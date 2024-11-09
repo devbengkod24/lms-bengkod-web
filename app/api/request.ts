@@ -119,3 +119,16 @@ export const createRequestNoAuth = async (
     throw new Error(`API Request for ${url} failed`);
   }
 };
+
+// Post No Auth
+export const createPostRequestNoAuth = async (
+  url: string,
+  data?: Record<string, any> | FormData
+): Promise<AxiosResponse> => {
+  try {
+    const response: AxiosResponse = await Axios.post(`${API_URL}${url}`, data);
+    return response.data;
+  } catch (error) {
+    throw new Error(`API Request for ${url} failed`);
+  }
+};
