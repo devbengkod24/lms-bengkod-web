@@ -62,12 +62,28 @@ import PostFormAsisten from "@/app/component/general/PostFormAsisten";
 import { dateFormated, dayFormated, hourFormated } from "@/app/lib/formatDate";
 import { deleteAssistant, postAssistant } from "@/app/api/kelas";
 import SkeletonDetailKelas from "@/app/component/skleton/SkeletonDetailKelas";
+import InputBasic from "@/app/component/general/InputBasic";
+import Pagination from "@/app/component/general/PaginationCustom";
 
 const DashboardDetailKelasPage = () => {
   const url = usePathname();
   const parts = url.split("/");
   const role_user = Cookies.get("user_role");
   const access = Cookies.get("access_token");
+
+  // search
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
+    setCurrentPage(1);
+  };
+
+  // page
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPageInfo, setCurrentPageInfo] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const itemsPerPage = 5;
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedMeeting, setSelectedMeeting] = useState<Presence | null>(null);
@@ -83,7 +99,7 @@ const DashboardDetailKelasPage = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [activeSection, setActiveSection] = useState("asisten");
+  const [activeSection, setActiveSection] = useState("pertemuan");
   const [isMobile, setIsMobile] = useState(window.innerWidth < 500);
 
   // BEGIN MODAL
@@ -432,10 +448,20 @@ const DashboardDetailKelasPage = () => {
         getAssignments = getAssigmentAdmin(parts[4]);
       } else if (role_user === "lecture") {
         getClassroomDetails = getDetailClassroomLecture(parts[4]);
-        getAssignments = getAssigmentLecture(parts[4]);
+        getAssignments = await getAssigmentLecture(
+          searchTerm,
+          currentPage,
+          itemsPerPage,
+          parts[4]
+        );
       } else if (role_user === "assistant") {
         getClassroomDetails = getDetailClassroomAssistant(parts[4]);
-        getAssignments = getAssigmentAssistant(parts[4]);
+        getAssignments = await getAssigmentAssistant(
+          searchTerm,
+          currentPage,
+          itemsPerPage,
+          parts[4]
+        );
       }
       //     const [response] = await Promise.all([getClassroomDetails]);
 
@@ -457,6 +483,7 @@ const DashboardDetailKelasPage = () => {
       setKelas(formatData(response.data));
       // KALO UDAH ADA APINYA PERLU GANTI
       setTugas(formatData(responseAssigment.data));
+      setTotalPages(responseAssigment.meta.pagination.total_pages);
     } catch (error) {
       setError("Failed to fetch classrooms");
     } finally {
@@ -464,9 +491,25 @@ const DashboardDetailKelasPage = () => {
     }
   };
 
+  // pagination info
+  let dataInfo = kelas[0]?.class_informations || [];
+
+  const filteredDataInfo = dataInfo.filter((info) =>
+    info.title.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const totalPagesInfo = Math.ceil(filteredDataInfo.length / itemsPerPage);
+
+  const currentDataInfo = filteredDataInfo.slice(
+    (currentPageInfo - 1) * itemsPerPage,
+    currentPageInfo * itemsPerPage
+  );
+
   useEffect(() => {
     fetchClassrooms();
-  }, []);
+  }, [searchTerm, currentPage, currentPageInfo]);
+
+  // tambahkan searchTerm sebagai dependency
 
   Cookies.set("current_classroom_id", kelas[0]?.classroom.id.toString());
 
@@ -698,7 +741,7 @@ const DashboardDetailKelasPage = () => {
                                         <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
                                       </svg>
                                     </Link>
-                                    <Link
+                                    {/* <Link
                                       href={`/delete/${presence.id}`}
                                       className="p-2 bg-red2 rounded-full hover:bg-red1 transition-all ease-in-out duration-150"
                                     >
@@ -711,7 +754,7 @@ const DashboardDetailKelasPage = () => {
                                         <path d="M0 0h24v24H0V0z" fill="none" />
                                         <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
                                       </svg>
-                                    </Link>
+                                    </Link> */}
                                   </div>
                                 </div>
                               </div>
@@ -742,7 +785,10 @@ const DashboardDetailKelasPage = () => {
                                 <th scope="col" className="px-6 py-3">
                                   Ruang
                                 </th>
-                                <th scope="col" className="px-6 py-3">
+                                <th
+                                  scope="col"
+                                  className="px-6 py-3 text-center "
+                                >
                                   Status
                                 </th>
                                 <th scope="col" className="px-6 py-3">
@@ -780,7 +826,7 @@ const DashboardDetailKelasPage = () => {
                                   <td className="px-6 py-3 text-xs">
                                     {kelasItem.classroom.room}
                                   </td>
-                                  <td className="px-6 py-3 w-36">
+                                  <td className="px-6 py-3 w-36 ">
                                     <span className="flex justify-center items-center text-xs font-medium w-full h-[2rem] rounded-full text-center  text-blue-800 bg-blue-100">
                                       <Link
                                         className="flex items-center justify-center text-center"
@@ -790,7 +836,7 @@ const DashboardDetailKelasPage = () => {
                                       </Link>
                                     </span>
                                   </td>
-                                  <td className="px-6 py-3">
+                                  <td className="px-6 py-3 ">
                                     <div className="flex gap-1">
                                       <Link
                                         href={`/edit/${presence.week}`}
@@ -813,7 +859,7 @@ const DashboardDetailKelasPage = () => {
                                           <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
                                         </svg>
                                       </Link>
-                                      <Link
+                                      {/* <Link
                                         href={`/delete/${presence.id}`}
                                         className="block bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
                                       >
@@ -829,7 +875,7 @@ const DashboardDetailKelasPage = () => {
                                           />
                                           <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
                                         </svg>
-                                      </Link>
+                                      </Link> */}
                                     </div>
                                   </td>
                                 </tr>
@@ -861,6 +907,10 @@ const DashboardDetailKelasPage = () => {
                 <div id="mahasiswa" className="mx-auto">
                   {isMobile ? (
                     <div className="overflow-auto">
+                      <div className="infoHead">
+                        <h3>Informasi Mahasiswa</h3>
+                        <p>Berikut list Mahasiswa pada kelas</p>
+                      </div>
                       <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
                         <thead className="text-sm text-neutral2 bg-gray-100">
                           <tr>
@@ -900,7 +950,26 @@ const DashboardDetailKelasPage = () => {
                                   </div>
                                 </td>
 
-                                <td className="p-2 text-center">{index + 1}</td>
+                                <td className="p-2 text-center">
+                                  <InputBasic
+                                    // placeholder={submission.id.toString()}
+                                    label=""
+                                    name={`grade-{submission.id}`}
+                                    type="number"
+                                    className="w-20 rounded-md p-1 font-semibold border text-center "
+                                    // value={
+                                    //   grades &&
+                                    //   grades[submission.id] !== undefined ? grades[submission.id]: ""
+                                    // }
+                                    // onChange={(e) =>
+                                    //   handleGradeChange(
+                                    //     submission.id,
+                                    //     parseInt(e.target.value)
+                                    //   )
+                                    // }
+                                    required
+                                  />
+                                </td>
 
                                 <td className="px-6 py-4">
                                   <div className="flex gap-1">
@@ -914,73 +983,96 @@ const DashboardDetailKelasPage = () => {
                       </table>
                     </div>
                   ) : (
-                    <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-                      <thead className="text-sm text-neutral2 bg-gray-100">
-                        <tr>
-                          <th scope="col" className="p-4">
-                            <div className="flex items-center">No</div>
-                          </th>
-                          <th scope="col" className="px-6 py-3">
-                            Nama
-                          </th>
-                          <th scope="col" className="px-6 py-3">
-                            Nim
-                          </th>
-                          <th scope="col" className=" text-center py-3">
-                            Nilai Akhir
-                          </th>
-                          <th scope="col" className="px-6 py-3 text-center">
-                            Aksi
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {/* sini student */}
-                        {kelas.flatMap((kelasItem) =>
-                          kelasItem.students.map((student, index) => (
-                            <tr
-                              key={student.id}
-                              className="bg-white border-b hover:bg-gray-50"
-                            >
-                              <td className="w-4 p-4">
-                                <div className="flex items-center">
-                                  {index + 1}
-                                </div>
-                              </td>
-                              <td className="px-2 py-4 whitespace-nowrap">
-                                <div className="text-xs flex flex-col gap-1">
-                                  <p className="font-medium text-neutral2">
-                                    {student.name}
-                                  </p>
-                                  <p className="font-normal text-neutral2">
-                                    Semester {student.semester}
-                                  </p>
-                                </div>
-                              </td>
-                              <td className="px-6 py-4">
-                                {student.identity_code}
-                              </td>
-                              <td className=" text-center py-4 ">
-                                {index + 1}
-                              </td>
-                              <td className="px-6 py-4">
-                                <div className="flex items-center justify-center gap-1">
-                                  <Button text="Konfirmasi" />
-                                </div>
-                              </td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
+                    <>
+                      <div className="infoHead mb-8">
+                        <h3>Informasi Mahasiswa</h3>
+                        <p>Berikut list Mahasiswa pada kelas</p>
+                      </div>
+                      <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
+                        <thead className="text-sm text-neutral2 bg-gray-100">
+                          <tr>
+                            <th scope="col" className="p-4">
+                              <div className="flex items-center">No</div>
+                            </th>
+                            <th scope="col" className="px-6 py-3">
+                              Nama
+                            </th>
+                            <th scope="col" className="px-6 py-3">
+                              Nim
+                            </th>
+                            <th scope="col" className=" text-center py-3">
+                              Nilai Akhir
+                            </th>
+                            <th scope="col" className="px-6 py-3 text-center">
+                              Aksi
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {/* sini student */}
+                          {kelas.flatMap((kelasItem) =>
+                            kelasItem.students.map((student, index) => (
+                              <tr
+                                key={student.id}
+                                className="bg-white border-b hover:bg-gray-50"
+                              >
+                                <td className="w-4 p-4">
+                                  <div className="flex items-center">
+                                    {index + 1}
+                                  </div>
+                                </td>
+                                <td className="px-2 py-4 whitespace-nowrap">
+                                  <div className="text-xs flex flex-col gap-1">
+                                    <p className="font-medium text-neutral2">
+                                      {student.name}
+                                    </p>
+                                    <p className="font-normal text-neutral2">
+                                      Semester {student.semester}
+                                    </p>
+                                  </div>
+                                </td>
+                                <td className="px-6 py-4">
+                                  {student.identity_code}
+                                </td>
+                                <td className=" text-center py-4 ">
+                                  <InputBasic
+                                    // placeholder={submission.id.toString()}
+                                    label=""
+                                    name={`grade-{submission.id}`}
+                                    type="number"
+                                    className="w-20 rounded-md p-1 font-semibold border text-center "
+                                    // value={
+                                    //   grades &&
+                                    //   grades[submission.id] !== undefined ? grades[submission.id]: ""
+                                    // }
+                                    // onChange={(e) =>
+                                    //   handleGradeChange(
+                                    //     submission.id,
+                                    //     parseInt(e.target.value)
+                                    //   )
+                                    // }
+                                    required
+                                  />
+                                </td>
+                                <td className="px-6 py-4">
+                                  <div className="flex items-center justify-center gap-1">
+                                    <Button text="Konfirmasi" />
+                                  </div>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </>
                   )}
                 </div>
               )}
 
-              {/* Asisten DISINI ALIF*/}
+              {/* Asisten*/}
               {activeSection === "asisten" && (
-                <div id="asisten" className="mx-auto">
-                  <div className="Info mb-3 flex justify-between items-center">
+                <div id="asisten" className="mx-auto w-full">
+                  <div className="Info mb-3 flex flex-col  items-center justify-between md:flex-row w-full md:text-start text-center ">
                     <div className="infoHead">
                       <h3>Informasi Asisten</h3>
                       <p>Berikut list asisten pada kelas</p>
@@ -992,10 +1084,10 @@ const DashboardDetailKelasPage = () => {
                         handleOpenModalAssist();
                       }}
                       className={` ${
-                        role_user === "lecture" || role_user === "student"
+                        role_user === "lecture" || role_user === "assistant"
                           ? "hidden"
                           : ""
-                      } flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300`}
+                      } flex items-center w-1/2 mb-3 md:w-[20%] justify-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300`}
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -1024,7 +1116,8 @@ const DashboardDetailKelasPage = () => {
                             <th
                               scope="col"
                               className={`${
-                                role_user == "lecture" || role_user == "student"
+                                role_user == "lecture" ||
+                                role_user == "assistant"
                                   ? "hidden"
                                   : ""
                               } px-6 py-3 `}
@@ -1055,7 +1148,7 @@ const DashboardDetailKelasPage = () => {
                                 <td
                                   className={`${
                                     role_user == "lecture" ||
-                                    role_user == "student"
+                                    role_user == "assistant"
                                       ? "hidden"
                                       : ""
                                   } px-6 py-3 `}
@@ -1108,7 +1201,7 @@ const DashboardDetailKelasPage = () => {
                           <th
                             scope="col"
                             className={`${
-                              role_user == "lecture" || role_user == "student"
+                              role_user == "lecture" || role_user == "assistant"
                                 ? "hidden"
                                 : ""
                             } px-6 py-3 `}
@@ -1143,7 +1236,7 @@ const DashboardDetailKelasPage = () => {
                               <td
                                 className={`${
                                   role_user == "lecture" ||
-                                  role_user == "student"
+                                  role_user == "assistant"
                                     ? "hidden"
                                     : ""
                                 } px-6 py-3 `}
@@ -1202,7 +1295,7 @@ const DashboardDetailKelasPage = () => {
 
               {/* Tugas */}
               {activeSection === "tugas" && (
-                <div id="tugas" className="mx-auto mt-4">
+                <div id="tugas" className="mx-auto mt-4 w-full">
                   {/* list Tugas */}
                   <h3 className="font-semibold mb-3">Tabel Penugasan</h3>
                   <div className="flex flex-col sm:flex-row sm:row gap-2  w-full justify-between items-center">
@@ -1210,16 +1303,13 @@ const DashboardDetailKelasPage = () => {
                     <div className=" w-auto flex ">
                       <input
                         type="text"
+                        onChange={handleSearchChange}
                         id="table-search"
-                        className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-                        placeholder="Cari kelas"
+                        className="block w-[200px] lg:w-[300px] p-2 ps-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+                        placeholder="Cari Tugas"
 
                         // onChange={(e) => setSearchTerm(e.target.value)}
                       />
-
-                      <button className="ml-2 px-4 py-2 bg-primary1 text-white rounded-md">
-                        Search
-                      </button>
                     </div>
 
                     <Link
@@ -1357,9 +1447,11 @@ const DashboardDetailKelasPage = () => {
                             </Link>
                             <button
                               onClick={() =>
-                                handleDeleteAssigment(
-                                  kelasItem.classroom.id,
-                                  tugasItem.id
+                                handleOpenDeleteModal(() =>
+                                  handleDeleteAssigment(
+                                    kelasItem.classroom.id,
+                                    tugasItem.id
+                                  )
                                 )
                               }
                               className="bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
@@ -1585,6 +1677,11 @@ const DashboardDetailKelasPage = () => {
                           )}
                         </tbody>
                       </table>
+                      <Pagination
+                        totalPages={totalPages}
+                        currentPage={currentPage}
+                        setCurrentPage={setCurrentPage}
+                      />
                     </>
                   )}
                 </div>
@@ -1653,20 +1750,14 @@ const DashboardDetailKelasPage = () => {
                     <div className=" w-auto flex flex-wrap ">
                       <input
                         type="text"
+                        onChange={handleSearchChange}
                         id="table-search"
-                        className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-                        placeholder="Cari kelas"
+                        className="block w-[200px] lg:w-[300px] p-2 ps-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+                        placeholder="Cari Informasi"
                         // value={searchTerm}
                         // onChange={(e) => setSearchTerm(e.target.value)}
                         // onChange={handleInputChange}
                       />
-
-                      <button
-                        // onClick={handleSearch}
-                        className="ml-2 px-4 py-2 bg-primary1 text-white rounded-md"
-                      >
-                        Search
-                      </button>
                     </div>
                     <button
                       onClick={(e) => {
@@ -1693,7 +1784,7 @@ const DashboardDetailKelasPage = () => {
                   <div className="mt-4">
                     <div className="flex flex-col gap-2">
                       {/* detail informasi */}
-                      {kelasItem.class_informations.map((informasi, index) => (
+                      {currentDataInfo.map((informasi, index) => (
                         <div
                           key={index}
                           className="w-full flex flex-col lg:flex-row justify-between items-center rounded-md border border-gray-200 hover:shadow-lg transition-all ease-out duration-200 cursor-pointer"
@@ -1817,6 +1908,13 @@ const DashboardDetailKelasPage = () => {
                         />
                       )}
                     </Modal>
+
+                    {/* lihat lif */}
+                    <Pagination
+                      totalPages={totalPagesInfo}
+                      currentPage={currentPageInfo}
+                      setCurrentPage={setCurrentPageInfo}
+                    />
                   </div>
                 </div>
               )}
@@ -1826,16 +1924,16 @@ const DashboardDetailKelasPage = () => {
           <Modal
             isOpen={isDeleteModalOpen}
             onClose={handleCloseDeleteModal}
-            title="Confirm Deletion"
+            title="Konfirmasi Hapus"
           >
-            <div className="p-4">
+            <div className="py-4">
               <p>Apakah kamu ingin menghapus?</p>
               <div className="flex justify-end mt-4">
                 <button
                   onClick={handleCloseDeleteModal}
                   className="px-4 py-2 bg-gray-300 rounded-md"
                 >
-                  Cancel
+                  Kembali
                 </button>
                 <button
                   onClick={handleConfirmDelete}

@@ -46,3 +46,40 @@ export const dateFormated = (startTime) => {
     year: "numeric",
   });
 };
+
+// Senin, 20 Januari 2023, 11:00
+export function formatDateTime(dateTime: string): string {
+  const hari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  const bulan = [
+    "Januari",
+    "Februari",
+    "Maret",
+    "April",
+    "Mei",
+    "Juni",
+    "Juli",
+    "Agustus",
+    "September",
+    "Oktober",
+    "November",
+    "Desember",
+  ];
+
+  const date = new Date(dateTime);
+
+  const namaHari = hari[date.getDay()];
+  const tanggal = date.getDate();
+  const namaBulan = bulan[date.getMonth()];
+  const tahun = date.getFullYear();
+  const jam = date.getHours().toString().padStart(2, "0");
+  const menit = date.getMinutes().toString().padStart(2, "0");
+
+  return `${namaHari}, ${tanggal} ${namaBulan} ${tahun}, ${jam}:${menit}`;
+}
+
+export function formatTimeRange(timeRange: string): string {
+  return timeRange
+    .split(" - ")
+    .map((time) => time.slice(0, 5))
+    .join(" - ");
+}
