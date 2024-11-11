@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import Cookies from "js-cookie";
@@ -18,6 +18,7 @@ import {
   postGradeLecture,
 } from "@/app/api/penugasan";
 import { stringify } from "querystring";
+import Pagination from "@/app/component/general/PaginationCustom";
 
 export default function PenilaianTugas() {
   const searchParams = useSearchParams();
@@ -26,8 +27,16 @@ export default function PenilaianTugas() {
   const IdAssignment = searchParams.get("idAssignment");
 
   const [submission, setSubmission] = useState<SubmissionResponse | null>(null);
-  const [page, setPage] = useState(1); // Halaman saat ini
-  const [perPage] = useState(10); // Jumlah data per halaman
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const itemsPerPage = 10;
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
+    setCurrentPage(1);
+  };
 
   const [grades, setGrades] = useState<{ [key: number]: number | null }>({});
 
@@ -38,35 +47,39 @@ export default function PenilaianTugas() {
     }));
   };
 
-  const fetchDataSubmission = async (currentPage: number) => {
+  const fetchDataSubmission = useCallback(async () => {
     try {
       let response;
       if (role_user === "superadmin" || role_user === "admin") {
         response = await getSubmissionAdmin(
-          IdClassroom,
-          IdAssignment,
+          parseInt(IdClassroom),
+          parseInt(IdAssignment),
+          searchTerm,
           currentPage,
-          perPage
+          itemsPerPage
         );
       } else if (role_user === "lecture") {
         response = await getSubmissionLecture(
-          IdClassroom,
-          IdAssignment,
+          parseInt(IdClassroom),
+          parseInt(IdAssignment),
+          searchTerm,
           currentPage,
-          perPage
+          itemsPerPage
         );
       } else if (role_user === "assistant") {
         response = await getSubmissionAssistant(
-          IdClassroom,
-          IdAssignment,
+          parseInt(IdClassroom),
+          parseInt(IdAssignment),
+          searchTerm,
           currentPage,
-          perPage
+          itemsPerPage
         );
       }
 
       if (response) {
         setSubmission(response);
 
+        setTotalPages(response.meta.pagination.total_pages);
         // Inisialisasi grades dari data response
         const initialGrades = response.data.reduce(
           (acc: any, submission: any) => {
@@ -82,7 +95,7 @@ export default function PenilaianTugas() {
     } catch (error) {
       console.error("Error fetching submission:", error);
     }
-  };
+  }, [searchTerm, currentPage, itemsPerPage]);
 
   const handleGrade = async (inputScore: number, taskId: number) => {
     try {
@@ -123,21 +136,36 @@ export default function PenilaianTugas() {
   };
 
   useEffect(() => {
-    fetchDataSubmission(page);
-  }, [page, IdClassroom, IdAssignment]);
-
-  const handleNextPage = () => {
-    setPage((prevPage) => prevPage + 1); // Pindah ke halaman berikutnya
-  };
-
-  const handlePreviousPage = () => {
-    if (page > 1) {
-      setPage((prevPage) => prevPage - 1); // Pindah ke halaman sebelumnya
-    }
-  };
+    fetchDataSubmission();
+  }, [currentPage, IdClassroom, IdAssignment, searchTerm]);
 
   return (
     <div className="overflow-auto">
+      <label className="sr-only">Search</label>
+      <div className="md:relative ml-2 mb-2">
+        <div className="hidden md:absolute inset-y-0 left-0 rtl:inset-r-0 rtl:right-0 md:flex items-center ps-3 pointer-events-none">
+          <svg
+            className="w-5 h-5 text-neutral3"
+            aria-hidden="true"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+              clip-rule="evenodd"
+            ></path>
+          </svg>
+        </div>
+        <input
+          type="text"
+          id="table-search"
+          onChange={handleSearchChange}
+          className="block w-[200px] lg:w-[300px] p-2 ps-2 md:ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+          placeholder="Cari Mahasiswa"
+        />
+      </div>
       <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
         <thead className="text-sm text-neutral2 bg-gray-100">
           <tr>
@@ -267,7 +295,7 @@ export default function PenilaianTugas() {
       </table>
 
       {/* Pagination Controls */}
-      <nav
+      {/* <nav
         className="flex items-center flex-column flex-wrap md:flex-row justify-between pt-4"
         aria-label="Table navigation"
       >
@@ -312,7 +340,13 @@ export default function PenilaianTugas() {
             </button>
           </li>
         </ul>
-      </nav>
+      </nav> */}
+
+      <Pagination
+        totalPages={totalPages}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+      />
       <ToastContainer />
     </div>
   );

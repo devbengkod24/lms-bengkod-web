@@ -3,7 +3,7 @@ import Cookies from "js-cookie";
 import { SubmissionResponse } from "../interface/Submission";
 import { AssignmentResponse } from "@/app/interface/Kelas";
 import { AssignmentData } from "@/app/interface/Assigment";
-import { createPostRequest } from "./request";
+import { createPostRequest, createRequest } from "./request";
 
 const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 
@@ -160,32 +160,15 @@ export const updateAssignmentAdmin = async (
 };
 
 export const getSubmissionAdmin = async (
-  idClassroom: string,
-  idAssignment: string,
-  page: number = 1,
-  perPage: number = 3
-): Promise<SubmissionResponse> => {
-  const access_token = Cookies.get("access_token");
-
-  if (!access_token) {
-    throw new Error("Access token not found");
-  }
-
-  try {
-    const response = await axios.get(
-      `${API_URL}/api/v1/admin/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?per_page=${perPage}&page=${page}`,
-      {
-        headers: {
-          Authorization: `Bearer ${access_token}`,
-        },
-      }
-    );
-    return response.data;
-  } catch (error) {
-    console.error("Error fetching Assigment :", error);
-    throw error;
-  }
-};
+  idClassroom: number,
+  idAssignment: number,
+  search: string,
+  page: number,
+  limit: number
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v1/admin/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?search=${search}&per_page=${limit}&page=${page}`
+  );
 
 export const postGradeAdmin = async (
   idClassroom: string,
@@ -234,29 +217,14 @@ export const createAssigmentLecture = async (data: FormData, id: string) => {
 };
 
 export const getAssigmentLecture = async (
+  search: string,
+  page: number,
+  limit: number,
   id: string
-): Promise<AssignmentResponse> => {
-  const access_token = Cookies.get("access_token");
-
-  if (!access_token) {
-    throw new Error("Access token not found");
-  }
-
-  try {
-    const response = await axios.get(
-      `${API_URL}/api/v1/lecture/classrooms/${id}/assignments`,
-      {
-        headers: {
-          Authorization: `Bearer ${access_token}`,
-        },
-      }
-    );
-    return response.data;
-  } catch (error) {
-    console.error("Error fetching classroom details:", error);
-    throw error;
-  }
-};
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v1/lecture/classrooms/${id}/assignments?search=${search}&page=${page}&limit=${limit}`
+  );
 
 export const getDetailAssignmentLecture = async (
   classroomId: string,
@@ -354,32 +322,17 @@ export const updateAssignmentLecture = async (
 };
 
 export const getSubmissionLecture = async (
-  idClassroom: string,
-  idAssignment: string,
-  page: number = 1,
-  perPage: number = 3
-): Promise<SubmissionResponse> => {
-  const access_token = Cookies.get("access_token");
+  idClassroom: number,
+  idAssignment: number,
+  search: string,
+  page: number,
+  limit: number
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v1/lecture/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?search=${search}&per_page=${limit}&page=${page}`
+  );
 
-  if (!access_token) {
-    throw new Error("Access token not found");
-  }
-
-  try {
-    const response = await axios.get(
-      `${API_URL}/api/v1/lecture/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?per_page=${perPage}&page=${page}`,
-      {
-        headers: {
-          Authorization: `Bearer ${access_token}`,
-        },
-      }
-    );
-    return response.data;
-  } catch (error) {
-    console.error("Error fetching Assigment :", error);
-    throw error;
-  }
-};
+//       `${API_URL}/api/v1/lecture/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?per_page=${perPage}&page=${page}`,
 
 export const postGradeLecture = async (
   idClassroom: string,
@@ -428,29 +381,14 @@ export const createAssigmentAssistant = async (data: FormData, id: string) => {
 };
 
 export const getAssigmentAssistant = async (
+  search: string,
+  page: number,
+  limit: number,
   id: string
-): Promise<AssignmentResponse> => {
-  const access_token = Cookies.get("access_token");
-
-  if (!access_token) {
-    throw new Error("Access token not found");
-  }
-
-  try {
-    const response = await axios.get(
-      `${API_URL}/api/v1/assistant/classrooms/${id}/assignments`,
-      {
-        headers: {
-          Authorization: `Bearer ${access_token}`,
-        },
-      }
-    );
-    return response.data;
-  } catch (error) {
-    console.error("Error fetching classroom details:", error);
-    throw error;
-  }
-};
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v1/assistant/classrooms/${id}/assignments?search=${search}&page=${page}&limit=${limit}`
+  );
 
 export const getDetailAssignmentAssistant = async (
   classroomId: string,
@@ -548,32 +486,15 @@ export const updateAssignmentAssistant = async (
 };
 
 export const getSubmissionAssistant = async (
-  idClassroom: string,
-  idAssignment: string,
-  page: number = 1,
-  perPage: number = 3
-): Promise<SubmissionResponse> => {
-  const access_token = Cookies.get("access_token");
-
-  if (!access_token) {
-    throw new Error("Access token not found");
-  }
-
-  try {
-    const response = await axios.get(
-      `${API_URL}/api/v1/assistant/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?per_page=${perPage}&page=${page}`,
-      {
-        headers: {
-          Authorization: `Bearer ${access_token}`,
-        },
-      }
-    );
-    return response.data;
-  } catch (error) {
-    console.error("Error fetching Assigment :", error);
-    throw error;
-  }
-};
+  idClassroom: number,
+  idAssignment: number,
+  search: string,
+  page: number,
+  limit: number
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v1/assistant/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?search=${search}&per_page=${limit}&page=${page}`
+  );
 
 export const postGradeAssistant = async (
   idClassroom: string,
