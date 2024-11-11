@@ -37,6 +37,28 @@ const HomeDashboardKelasPage = () => {
   // mobile size
   const [isMobile, setIsMobile] = useState<boolean>(false);
 
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [deleteAction, setDeleteAction] = useState<
+    (() => Promise<void>) | null
+  >(null);
+
+  const handleOpenDeleteModal = (deleteFunction: () => Promise<void>) => {
+    setDeleteAction(() => deleteFunction); // Store the delete function
+    setIsDeleteModalOpen(true); // Open the modal
+  };
+
+  const handleCloseDeleteModal = () => {
+    setIsDeleteModalOpen(false); // Close the modal
+    setDeleteAction(null); // Clear the delete function
+  };
+
+  const handleConfirmDelete = async () => {
+    if (deleteAction) {
+      await deleteAction(); // Call the stored delete function
+      setIsDeleteModalOpen(false);
+    }
+  };
+
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 650);
@@ -60,7 +82,9 @@ const HomeDashboardKelasPage = () => {
     try {
       await deleteClassroom(idClass);
       toast.success(`Berhasil Menghapus Kelas ${nameClassroom} 😁`);
-      window.location.reload();
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
     } catch (error) {
       console.error("Failed to delete classroom", error);
       toast.error(`Gagal Menghapus Kelas 😔: ${error.message}`);
@@ -260,9 +284,11 @@ const HomeDashboardKelasPage = () => {
 
                         <button
                           onClick={() =>
-                            handleDelete(classroom.id, classroom.name)
+                            handleOpenDeleteModal(() =>
+                              handleDelete(classroom.id, classroom.name)
+                            )
                           }
-                          className="block bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
+                          className="bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -394,9 +420,11 @@ const HomeDashboardKelasPage = () => {
 
                               <button
                                 onClick={() =>
-                                  handleDelete(classroom.id, classroom.name)
+                                  handleOpenDeleteModal(() =>
+                                    handleDelete(classroom.id, classroom.name)
+                                  )
                                 }
-                                className="block bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
+                                className="bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
                               >
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
@@ -495,6 +523,31 @@ const HomeDashboardKelasPage = () => {
           </li>
         </ul>
       </nav>
+
+      <Modal
+        isOpen={isDeleteModalOpen}
+        onClose={handleCloseDeleteModal}
+        title="Confirm Deletion"
+      >
+        <div className="p-4">
+          <p>Apakah kamu ingin menghapus?</p>
+          <div className="flex justify-end mt-4">
+            <button
+              onClick={handleCloseDeleteModal}
+              className="px-4 py-2 bg-gray-300 rounded-md"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleConfirmDelete}
+              className="ml-2 px-4 py-2 bg-red-600 text-white rounded-md"
+            >
+              Hapus
+            </button>
+          </div>
+        </div>
+      </Modal>
+
       <ToastContainer />
     </>
   );

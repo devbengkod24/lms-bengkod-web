@@ -768,7 +768,7 @@ const DetailKelasPageSesi = () => {
                 )}
               </div>
 
-              <nav
+              {/* <nav
                 className="flex items-center flex-column flex-wrap md:flex-row justify-start pt-4"
                 aria-label="Table navigation"
               >
@@ -836,7 +836,7 @@ const DetailKelasPageSesi = () => {
                     </a>
                   </li>
                 </ul>
-              </nav>
+              </nav> */}
             </div>
 
             {/* list izin */}
