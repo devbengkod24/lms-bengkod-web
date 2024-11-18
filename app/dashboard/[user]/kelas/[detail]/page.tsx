@@ -99,7 +99,7 @@ const DashboardDetailKelasPage = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [activeSection, setActiveSection] = useState("mahasiswa");
+  const [activeSection, setActiveSection] = useState("pertemuan");
   const [isMobile, setIsMobile] = useState(window.innerWidth < 500);
 
   // BEGIN MODAL
@@ -919,13 +919,13 @@ const DashboardDetailKelasPage = () => {
                                       </p>
                                       <div className="nilai mt-2 gap-3 flex">
                                         <div className="nTugas w-20 font-medium rounded-md  p-2 text-center bg-green-300">
-                                          Tugas : 12
+                                          Tugas : _
                                         </div>
                                         <div className="nUts w-20 font-medium rounded-md  p-2 text-center bg-red-300">
-                                          UTS : 12
+                                          UTS : -
                                         </div>
                                         <div className="nUa w-20  font-medium rounded-md p-2 text-center bg-blue-300">
-                                          UAS : 12
+                                          UAS : -
                                         </div>
                                       </div>
 
@@ -1008,27 +1008,19 @@ const DashboardDetailKelasPage = () => {
                                   {student.identity_code}
                                 </td>
                                 <td className="p-2 text-center">
-                                  <p className="font-normal text-gray-500">
-                                    90{" "}
-                                  </p>
+                                  <p className="font-normal text-gray-500">_</p>
                                 </td>
 
                                 <td className="p-2 text-center">
-                                  <p className="font-normal text-gray-500">
-                                    90{" "}
-                                  </p>
+                                  <p className="font-normal text-gray-500">_</p>
                                 </td>
 
                                 <td className="p-2 text-center">
-                                  <p className="font-normal text-gray-500">
-                                    90{" "}
-                                  </p>
+                                  <p className="font-normal text-gray-500">_</p>
                                 </td>
 
                                 <td className="p-2 text-center">
-                                  <p className=" text-neutral2 font-bold">
-                                    90{" "}
-                                  </p>
+                                  <p className=" text-neutral2 font-bold">_</p>
                                 </td>
                                 <td className="px-6 py-4">
                                   <div className="flex items-center justify-center gap-1">

@@ -13,6 +13,7 @@ import {
   getSubmissionAdmin,
   getSubmissionAssistant,
   getSubmissionLecture,
+  postForceSubmit,
   postForceSubmitLecture,
   postGradeAdmin,
   postGradeAssistant,
@@ -20,6 +21,7 @@ import {
 } from "@/app/api/penugasan";
 import { stringify } from "querystring";
 import Pagination from "@/app/component/general/PaginationCustom";
+import { getRolePath } from "@/app/lib/getRolePath";
 
 export default function PenilaianTugas() {
   const searchParams = useSearchParams();
@@ -28,8 +30,6 @@ export default function PenilaianTugas() {
   const IdAssignment = searchParams.get("idAssignment");
 
   const deadlineTask = searchParams.get("deadlineTask");
-
-  console.log("hasil dari deadline adalah ", deadlineTask);
 
   const [submission, setSubmission] = useState<SubmissionResponse | null>(null);
 
@@ -148,15 +148,17 @@ export default function PenilaianTugas() {
     const deadlineDate = new Date(deadlineTask);
     const now = new Date();
 
-    console.log("Menjalankan filter...");
+    // console.log("Menjalankan filter...");
     return submissions.filter((submission) => {
       const isTaskIdNull = submission.task_id === null;
       const isSubmitDateNull = submission.submit_date === null;
       const isAfterDeadline = now > deadlineDate;
 
-      console.log(
-        `Mahasiswa ID: ${submission.id} -> Task ID Null: ${isTaskIdNull}, Submit Date Null: ${isSubmitDateNull}, Setelah Deadline: ${isAfterDeadline}`
-      );
+      // console.log(
+      //   `Mahasiswa ID: ${submission.id} -> Task ID Null: ${isTaskIdNull}, Submit Date Null: ${isSubmitDateNull}, Setelah Deadline: ${isAfterDeadline}`
+      // );
+
+      // console.log("hasil dari hari ini adalah ", now);
 
       return isTaskIdNull && isSubmitDateNull && isAfterDeadline;
     });
@@ -172,33 +174,28 @@ export default function PenilaianTugas() {
         submission.data
       );
 
-      console.log(
-        "Mahasiswa yang akan di-force submit:",
-        lateAndNullTaskSubmissions
-      );
+      // console.log(
+      //   "Mahasiswa yang akan di-force submit:",
+      //   lateAndNullTaskSubmissions
+      // );
 
       if (lateAndNullTaskSubmissions.length === 0) {
-        console.log("Tidak ada mahasiswa untuk force submit.");
+        // console.log("Tidak ada mahasiswa untuk force submit.");
         return;
       }
 
       for (const lateSubmission of lateAndNullTaskSubmissions) {
         try {
-          console.log(
-            `Mengirim request force submit untuk ID mahasiswa: ${lateSubmission.id}`
-          );
-          await postForceSubmitLecture(
+          await postForceSubmit(
             IdClassroom,
             IdAssignment,
-            lateSubmission.id
+            lateSubmission.id,
+            getRolePath(role_user)
           );
         } catch (error) {
           console.error(
             `Gagal force submit untuk ID: ${lateSubmission.id}`,
             error
-          );
-          toast.error(
-            `Gagal force submit untuk mahasiswa: ${lateSubmission.name}`
           );
         }
       }
