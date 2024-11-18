@@ -515,3 +515,14 @@ export const postGradeAssistant = async (
       score: inpuScore,
     }
   );
+
+// try general
+export const postForceSubmit = async (
+  idClassroom: string,
+  idAssignment: string,
+  idStudent: string,
+  user: string
+): Promise<AxiosResponse> =>
+  createPostRequest(
+    `/api/v1/${user}/classrooms/${idClassroom}/assignments/${idAssignment}/tasks/force-submit/${idStudent}`
+  );
