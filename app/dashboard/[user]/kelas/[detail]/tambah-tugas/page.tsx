@@ -104,10 +104,25 @@ export default function DetailTambahKelas() {
 
   const maxDescriptionLength = 255;
 
+  // const formatDateTime = (dateString: string) => {
+  //   // Pastikan format sesuai dengan yang diharapkan input datetime-local
+  //   const date = new Date(dateString);
+  //   return date.toISOString().slice(0, 16); // Format YYYY-MM-DDTHH:MM
+  // };
+
   const formatDateTime = (dateString: string) => {
-    // Pastikan format sesuai dengan yang diharapkan input datetime-local
     const date = new Date(dateString);
-    return date.toISOString().slice(0, 16); // Format YYYY-MM-DDTHH:MM
+    const offset = date.getTimezoneOffset() * 60000; // Konversi offset menit ke milidetik
+    const localDate = new Date(date.getTime() - offset); // Sesuaikan ke waktu lokal
+    return localDate.toISOString().slice(0, 16); // Format untuk input datetime-local
+  };
+
+  const convertToUTC = (localDateTime: string) => {
+    const localDate = new Date(localDateTime);
+    const utcDate = new Date(
+      localDate.getTime() + localDate.getTimezoneOffset() * 60000
+    );
+    return utcDate.toISOString(); // Format lengkap ISO untuk API
   };
 
   const handleChange = (
