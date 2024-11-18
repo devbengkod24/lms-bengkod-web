@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import Cookies from "js-cookie";
@@ -13,6 +13,7 @@ import {
   getSubmissionAdmin,
   getSubmissionAssistant,
   getSubmissionLecture,
+  postForceSubmitLecture,
   postGradeAdmin,
   postGradeAssistant,
   postGradeLecture,
@@ -25,6 +26,10 @@ export default function PenilaianTugas() {
   const role_user = Cookies.get("user_role");
   const IdClassroom = searchParams.get("idClassroom");
   const IdAssignment = searchParams.get("idAssignment");
+
+  const deadlineTask = searchParams.get("deadlineTask");
+
+  console.log("hasil dari deadline adalah ", deadlineTask);
 
   const [submission, setSubmission] = useState<SubmissionResponse | null>(null);
 
@@ -134,6 +139,82 @@ export default function PenilaianTugas() {
       toast.error("Gagal Menilai Mahasiswa 😔");
     }
   };
+
+  const hasAutoForceSubmitted = useRef(false); // Untuk mencegah eksekusi berulang
+
+  // Fungsi untuk memfilter mahasiswa yang memenuhi kriteria
+  // Fungsi untuk memfilter mahasiswa yang memenuhi kriteria
+  const filterLateAndNullTaskSubmissions = (submissions) => {
+    const deadlineDate = new Date(deadlineTask);
+    const now = new Date();
+
+    console.log("Menjalankan filter...");
+    return submissions.filter((submission) => {
+      const isTaskIdNull = submission.task_id === null;
+      const isSubmitDateNull = submission.submit_date === null;
+      const isAfterDeadline = now > deadlineDate;
+
+      console.log(
+        `Mahasiswa ID: ${submission.id} -> Task ID Null: ${isTaskIdNull}, Submit Date Null: ${isSubmitDateNull}, Setelah Deadline: ${isAfterDeadline}`
+      );
+
+      return isTaskIdNull && isSubmitDateNull && isAfterDeadline;
+    });
+  };
+
+  // Auto force submit untuk mahasiswa yang memenuhi kriteria
+  useEffect(() => {
+    const autoForceSubmitLateTasks = async () => {
+      if (!submission?.data || !deadlineTask || hasAutoForceSubmitted.current)
+        return;
+
+      const lateAndNullTaskSubmissions = filterLateAndNullTaskSubmissions(
+        submission.data
+      );
+
+      console.log(
+        "Mahasiswa yang akan di-force submit:",
+        lateAndNullTaskSubmissions
+      );
+
+      if (lateAndNullTaskSubmissions.length === 0) {
+        console.log("Tidak ada mahasiswa untuk force submit.");
+        return;
+      }
+
+      for (const lateSubmission of lateAndNullTaskSubmissions) {
+        try {
+          console.log(
+            `Mengirim request force submit untuk ID mahasiswa: ${lateSubmission.id}`
+          );
+          await postForceSubmitLecture(
+            IdClassroom,
+            IdAssignment,
+            lateSubmission.id
+          );
+        } catch (error) {
+          console.error(
+            `Gagal force submit untuk ID: ${lateSubmission.id}`,
+            error
+          );
+          toast.error(
+            `Gagal force submit untuk mahasiswa: ${lateSubmission.name}`
+          );
+        }
+      }
+
+      hasAutoForceSubmitted.current = true;
+      fetchDataSubmission(); // Refresh data setelah selesai
+    };
+
+    autoForceSubmitLateTasks();
+  }, [
+    submission,
+    deadlineTask,
+    IdClassroom,
+    IdAssignment,
+    fetchDataSubmission,
+  ]);
 
   useEffect(() => {
     fetchDataSubmission();
@@ -254,19 +335,45 @@ export default function PenilaianTugas() {
                 </td>
                 <td className="px-6 py-4">
                   <InputBasic
-                    // placeholder={submission.id.toString()}
                     label=""
                     name={`grade-${submission.id}`}
                     type="number"
-                    className="w-14 font-semibold border ..."
+                    className="w-14 text-center font-semibold border ..."
                     value={
                       grades && grades[submission.id] !== undefined
                         ? grades[submission.id]
                         : ""
                     }
-                    onChange={(e) =>
-                      handleGradeChange(submission.id, parseInt(e.target.value))
-                    }
+                    onChange={(e) => {
+                      let value = e.target.value;
+
+                      // Hapus tanda minus jika ada
+                      if (value.includes("-")) {
+                        value = value.replace("-", "");
+                        toast.error("Nilai tidak boleh negatif");
+                      }
+
+                      // Jika input kosong, perbarui nilai menjadi kosong
+                      if (value === "") {
+                        handleGradeChange(submission.id, null); // Atur null atau "" untuk menandakan kosong
+                        return;
+                      }
+
+                      // Menghapus awalan nol kecuali jika hanya "0"
+                      if (value.length > 1 && value.startsWith("0")) {
+                        value = value.replace(/^0+/, "");
+                      }
+
+                      const numericValue = parseInt(value);
+                      if (numericValue >= 0 && numericValue <= 100) {
+                        handleGradeChange(submission.id, numericValue);
+                      } else {
+                        toast.error("Hanya diperbolehkan nilai 0 hingga 100");
+                      }
+
+                      // Update nilai input
+                      e.target.value = value;
+                    }}
                     required
                   />
                 </td>
