@@ -20,7 +20,10 @@ const PageNotFound = () => {
       <p className="text-neutral3">
         Maaf, kami tidak dapat menemukan halaman yang Anda cari.
       </p>
-      <Link href={"/"} className="mt-8 flex items-center gap-2 font-medium text-primary1 fill-primary1 hover:text-primary2 hover:fill-primary2">
+      <Link
+        href={"/"}
+        className="mt-8 flex items-center gap-2 font-medium text-primary1 fill-primary1 hover:text-primary2 hover:fill-primary2"
+      >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           height="24px"
