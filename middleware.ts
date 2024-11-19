@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { getRolePath } from "./app/lib/getRolePath";
 
 // Role-based access control mapping
 const rolePaths: Record<string, string[]> = {
@@ -15,7 +16,9 @@ export function middleware(request: NextRequest) {
 
   // Ambil cookies untuk token dan role
   const accessToken = request.cookies.get("access_token")?.value;
-  const userRole = request.cookies.get("user_role")?.value;
+  const role = request.cookies.get("user_role")?.value;
+
+  const userRole = getRolePath(role);
 
   // Redirect ke login jika tidak ada token atau role
   if (!accessToken || !userRole) {

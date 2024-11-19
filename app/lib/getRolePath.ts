@@ -8,6 +8,8 @@ export const getRolePath = (role: string) => {
       return "asisten";
     case "lecture":
       return "dosen";
+    case "student":
+      return "student";
     default:
       return "user"; // Nilai default jika tidak cocok
   }
