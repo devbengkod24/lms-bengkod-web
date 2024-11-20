@@ -4,12 +4,18 @@ import Button from "@/app/component/general/Button";
 import Modal from "@/app/component/general/Modal";
 import Image from "next/image";
 import Link from "next/link";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import Cookies from "js-cookie";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import Input from "@/app/component/general/Input";
+import { CourseResponse } from "@/app/interface/dashboard/admin/Courses";
+import Pagination from "@/app/component/general/PaginationCustom";
 
 const DashboardKursus = () => {
+  const access_token = Cookies.get("access_token");
+  const role_user = Cookies.get("user_role");
+
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -20,19 +26,17 @@ const DashboardKursus = () => {
   //   setSearchTerm(e.target.value);
   // };
 
-  const [listCourses, setListCourses] = useState([
-    {
-      id: 0,
-      first_article_id: 0,
-      title: "",
-      image: "",
-      background_image: "",
-      tools: "",
-      rating: 0,
-      level: "",
-      student_count: 0,
-    },
-  ]);
+  const [listCourses, setListCourses] = useState<CourseResponse>();
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const itemsPerPage = 10;
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
+    setCurrentPage(1);
+  };
 
   const toolsArray = (tools: string) => {
     const data = tools?.split(", ");
@@ -46,21 +50,50 @@ const DashboardKursus = () => {
     ));
   };
 
-  const fetchData = async () => {
-    try {
-      // Response ListCourses
-      const responseListCourses = await getAdminListCourses();
-      setListCourses(responseListCourses.data);
-      setIsLoading(false);
-    } catch (err) {
-      setError("Failed to load data. Please try again.");
-      setIsLoading(false);
-    }
-  };
+  // const fetchData = async () => {
+  //   try {
+  //     // Response ListCourses
+  //     const responseListCourses = await getAdminListCourses();
+  //     setListCourses(responseListCourses.data);
+  //     setIsLoading(false);
+  //   } catch (err) {
+  //     setError("Failed to load data. Please try again.");
+  //     setIsLoading(false);
+  //   }
+  // };
 
+  // useEffect(() => {
+  //   fetchData();
+  // }, []);
+
+  const fetchData = useCallback(async () => {
+    if (!access_token) {
+      throw new Error("Access token not found");
+    }
+    try {
+      let response;
+      if (role_user && (role_user === "superadmin" || role_user === "admin")) {
+        response = await getAdminListCourses(
+          searchTerm,
+          currentPage,
+          itemsPerPage
+        );
+      }
+
+      if (response) {
+        setListCourses(response);
+        setTotalPages(response.meta.pagination.total_pages);
+        setIsLoading(false);
+      }
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
+
+  // useEffect untuk memanggil fetchData setiap kali searchTerm berubah
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]); // Jalankan fetchData saat searchTerm berubah
 
   const [courseId, setCourseId] = useState(0);
   const [courseTitle, setCourseTitle] = useState("");
@@ -93,6 +126,7 @@ const DashboardKursus = () => {
       setIsModalOpen(false);
     }
   };
+
   if (isLoading) {
     return (
       <div className="bg-[#f7f9fa]">
@@ -115,24 +149,36 @@ const DashboardKursus = () => {
     return <p>{error}</p>;
   }
 
+  console.log(listCourses);
+
   return (
     <div>
       <section className="flex lg:max-w-screen-xl flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center justify-between pb-4">
-        {/* Filter Status */}
-        <div className="ml-2">
-          <p className="text-xs text-neutral2">Filter</p>
-          <div className="flex gap-2 mt-1">
-            <select
-              className="py-1.5 px-2 bg-white border rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm border-neutral4"
-              name="isUsed"
-              id="isUsed"
-              // onChange={(e) => setUsed(e.target.value)}
+        {/* Search */}
+        <label className="sr-only">Search</label>
+        <div className="relative ml-2">
+          <div className="absolute inset-y-0 left-0 rtl:inset-r-0 rtl:right-0 flex items-center ps-3 pointer-events-none">
+            <svg
+              className="w-5 h-5 text-neutral3"
+              aria-hidden="true"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+              xmlns="http://www.w3.org/2000/svg"
             >
-              <option value="">Semua</option>
-              <option value="true">Digunakan</option>
-              <option value="false">Belum Digunakan</option>
-            </select>
+              <path
+                fill-rule="evenodd"
+                d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                clip-rule="evenodd"
+              ></path>
+            </svg>
           </div>
+          <input
+            type="text"
+            id="table-search"
+            onChange={handleSearchChange}
+            className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+            placeholder="Cari kursus"
+          />
         </div>
         <Link
           href={"kursus/tambah"}
@@ -155,8 +201,8 @@ const DashboardKursus = () => {
         aria-label="Kursus Bengkel Koding"
         className="grid lg:max-w-screen-xl grid-cols-1 gap-6 md:gap-8 sm:grid-cols-2 lg:grid-cols-3"
       >
-        {listCourses.length > 0 ? (
-          listCourses.map((k, index) => (
+        {listCourses.data ? (
+          listCourses.data.map((k, index) => (
             <div
               key={index}
               className="max-w-[90%] lg:max-w-full mx-auto rounded-xl transition-all duration-200 ease-in-out transform hover:shadow-[rgba(7,_65,_210,_0.1)_0px_9px_30px] hover:scale-105"
@@ -312,6 +358,14 @@ const DashboardKursus = () => {
           </div>
         )}
       </section>
+      <div className="overflow-x-auto max-w-7xl">
+        {/* pagination */}
+        <Pagination
+          totalPages={totalPages}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+        />
+      </div>
 
       <Modal
         title="Hapus Kursus"
