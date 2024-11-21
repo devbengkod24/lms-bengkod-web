@@ -2,8 +2,11 @@
 import {
   getAdminDropdownCourses,
   getAdminDropdownStudents,
-} from "@/app/api/admin/dropdown-select/route";
-import { getAdminDetailFeedback, putAdminFeedback } from "@/app/api/admin/feedback";
+} from "@/app/api/admin/dropdown-select/dropdown";
+import {
+  getAdminDetailFeedback,
+  putAdminFeedback,
+} from "@/app/api/admin/feedback";
 import Button from "@/app/component/general/Button";
 import Input from "@/app/component/general/Input";
 import InputBasic from "@/app/component/general/InputBasic";
@@ -117,7 +120,13 @@ const DashboardEditFeedbackPage = () => {
   const handlePutFeedback = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-        await putAdminFeedback(feedbackId, feedback.course_id, feedback.student_id, feedback.rating, feedback.comment);
+      await putAdminFeedback(
+        feedbackId,
+        feedback.course_id,
+        feedback.student_id,
+        feedback.rating,
+        feedback.comment
+      );
       toast.success("Berhasil edit feedback");
       window.location.href = "./../";
     } catch (error: any) {

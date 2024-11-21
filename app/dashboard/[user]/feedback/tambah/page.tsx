@@ -2,7 +2,7 @@
 import {
   getAdminDropdownCourses,
   getAdminDropdownStudents,
-} from "@/app/api/admin/dropdown-select/route";
+} from "@/app/api/admin/dropdown-select/dropdown";
 import { postAdminFeedback } from "@/app/api/admin/feedback";
 import Button from "@/app/component/general/Button";
 import Input from "@/app/component/general/Input";
