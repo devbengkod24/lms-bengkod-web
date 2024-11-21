@@ -8,9 +8,9 @@ import {
 
 // List Courses
 export const getAdminListCourses = async (
-  search: string,
-  page: number,
-  limit: number
+  search?: string,
+  page?: number,
+  limit?: number
 ): Promise<AxiosResponse> =>
   createRequest(
     `/api/v1/admin/courses?search=${search}&page=${page}&limit=${limit}`
