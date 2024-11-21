@@ -14,11 +14,7 @@ import Cookies from "js-cookie";
 
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
-import {
-  postUpdateStatusAbsenceAdmin,
-  postUpdateStatusAbsenceAssistant,
-  postUpdateStatusAbsenceLecture,
-} from "@/app/api/absence";
+
 import {
   getDetailQrSessionAdmin,
   getDetailQrSessionAssistant,
@@ -30,6 +26,8 @@ import {
   postManualPresenceAssistant,
   postManualPresenceLecture,
 } from "@/app/api/presensi";
+import { postUpdateStatusAbsence } from "@/app/api/absence";
+import { getRole } from "@/app/api/general";
 
 const DetailKelasPageSesi = () => {
   // const router = useRouter();
@@ -94,6 +92,50 @@ const DetailKelasPageSesi = () => {
     setIsKetModalOpen(true);
   };
 
+  const [user, setUser] = useState<{ role: string | null }>({ role: null });
+
+  // useEffect(() => {
+  //   const fetchRole = async () => {
+  //     if (!user.role) return;
+  //     try {
+  //       const responseRole = await getRole();
+  //       // setRole(response.data.role); // Simpan role di state
+
+  //       setUser({ role: responseRole.data.role });
+  //     } catch (error) {
+  //       console.error("Error fetching role:", error);
+  //     }
+  //   };
+  //   fetchRole();
+  // }, []);
+
+  useEffect(() => {
+    const fetchRole = async () => {
+      try {
+        const responseRole = await getRole();
+        if (responseRole?.data?.role) {
+          setUser({ role: responseRole.data.role });
+        } else {
+          console.error("Role data is missing in the API response.");
+          setError("Role data is missing.");
+        }
+      } catch (err) {
+        console.error("Error fetching role:", err);
+        setError("Failed to fetch user role.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRole();
+  }, []);
+
+  useEffect(() => {
+    if (user.role) {
+      console.log("User role:", user.role); // Log hanya ketika user.role berubah
+    }
+  }, [user.role]);
+
   // save keterangan izin
   const handleSaveKeterangan = async () => {
     if (
@@ -105,46 +147,20 @@ const DetailKelasPageSesi = () => {
       const actionText = approvalAction === "approve" ? "Diterima" : "Ditolak";
 
       try {
-        if (role_user == "superadmin" || role_user == "admin") {
-          const response = await postUpdateStatusAbsenceAdmin(
-            selectedIdClassroom,
-            selectedIdAbsence,
-            status, // Status 2 for "Approved" and 3 for "Rejected"
-            keterangan
-          );
-          toast.success(`Absen Mahasiswa ${actionText} 😁`);
+        const response = await postUpdateStatusAbsence(
+          selectedIdClassroom,
+          selectedIdAbsence,
+          status, // Status 2 for "Approved" and 3 for "Rejected"
+          keterangan,
+          user.role
+        );
 
-          // mari dapatkan datanya lagi
-          fetchDetailSession();
+        toast.success(`Absen Mahasiswa ${actionText} 😁`);
 
-          setIsKetModalOpen(false);
-        } else if (role_user == "lecture") {
-          const response = await postUpdateStatusAbsenceLecture(
-            selectedIdClassroom,
-            selectedIdAbsence,
-            status, // Status 2 for "Approved" and 3 for "Rejected"
-            keterangan
-          );
-          toast.success(`Absen Mahasiswa ${actionText} 😁`);
+        // mari dapatkan datanya lagi
+        fetchDetailSession();
 
-          // mari dapatkan datanya lagi
-          fetchDetailSession();
-
-          setIsKetModalOpen(false);
-        } else if (role_user == "assistant") {
-          const response = await postUpdateStatusAbsenceAssistant(
-            selectedIdClassroom,
-            selectedIdAbsence,
-            status, // Status 2 for "Approved" and 3 for "Rejected"
-            keterangan
-          );
-          toast.success(`Absen Mahasiswa ${actionText} 😁`);
-
-          // mari dapatkan datanya lagi
-          fetchDetailSession();
-
-          setIsKetModalOpen(false);
-        }
+        setIsKetModalOpen(false);
       } catch (error) {
         console.error(`Error ${actionText} absence:`, error);
         toast.error(`Absen Mahasiswa ${actionText} 😁`);

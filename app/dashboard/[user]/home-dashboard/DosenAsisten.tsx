@@ -2,10 +2,6 @@
 import { getDataDashboard } from "@/app/api/dashboardDosenAsisten";
 import { getProfile } from "@/app/api/general";
 import Pagination from "@/app/component/general/PaginationCustom";
-import {
-  ListPenugasanTerdekat,
-  ListPertemuanDummy,
-} from "@/app/data/pertemuanList-Dummy";
 import { DashboardData } from "@/app/interface/DashBoardDosenAsisten";
 import { formatDateTime, formatTimeRange } from "@/app/lib/formatDate";
 import Image from "next/image";
@@ -264,7 +260,7 @@ const HomeDosenAsisten = () => {
                 </tr>
               </thead>
               <tbody>
-                {/* implement .map dari dumyy data disini */}
+                {/* pertemuan terdekat */}
                 {currentData.map((pertemuanItem, index) => (
                   <tr
                     key={index}
@@ -363,22 +359,6 @@ const HomeDosenAsisten = () => {
                     </td>
                     <td className="px-3 py-4 text-center">
                       <div className=" flex items-center justify-center gap-0.5 ">
-                        {/* <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          enable-background="new 0 0 24 24"
-                          height="24px"
-                          viewBox="0 0 24 24"
-                          width="24px"
-                          className="fill-secondary1 h-max"
-                        >
-                          <g>
-                            <path d="M0 0h24v24H0V0z" fill="none" />
-                            <path d="M0 0h24v24H0V0z" fill="none" />
-                          </g>
-                          <g>
-                            <path d="m12 17.27 4.15 2.51c.76.46 1.69-.22 1.49-1.08l-1.1-4.72 3.67-3.18c.67-.58.31-1.68-.57-1.75l-4.83-.41-1.89-4.46c-.34-.81-1.5-.81-1.84 0L9.19 8.63l-4.83.41c-.88.07-1.24 1.17-.57 1.75l3.67 3.18-1.1 4.72c-.2.86.73 1.54 1.49 1.08l4.15-2.5z" />
-                          </g>
-                        </svg> */}
                         <p className="text-center ">
                           {taskItem.student.total_submitted} /{" "}
                           {taskItem.student.student_need_to_submit}
@@ -387,7 +367,23 @@ const HomeDosenAsisten = () => {
                     </td>
                     <td className="px-3 py-4 max-w-40">
                       <Link
-                        href={`/dashboard/asisten/kelas/${taskItem.id}/penilaian?idClassroom=${taskItem.classroom_id}&idAssignment=${taskItem.id}`}
+                        // href={`/dashboard/asisten/kelas/${taskItem.id}/penilaian?idClassroom=${taskItem.classroom_id}&idAssignment=${taskItem.id}`}
+                        // href={{
+                        //   pathname: `/dashboard/asisten/kelas/${taskItem.id}/penilaian?idClassroom=${taskItem.classroom_id}&idAssignment=${taskItem.id}`, // atau halaman yang sesuai jika berbeda
+                        //   query: {
+                        //     deadlineTask: taskItem.deadline,
+                        //   },
+                        // }}
+                        href={{
+                          pathname: `/dashboard/${getRolePath(
+                            profile.role
+                          )}/kelas/${taskItem.id}/penilaian`,
+                          query: {
+                            idClassroom: taskItem.classroom_id,
+                            idAssignment: taskItem.id,
+                            deadlineTask: taskItem.deadline, // tambahkan deadline jika diperlukan
+                          },
+                        }}
                       >
                         <button className="px-5 py-1 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300 bg-primary1 text-white hover:bg-primary2 focus:ring-primary5">
                           <svg

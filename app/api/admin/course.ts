@@ -7,8 +7,14 @@ import {
 } from "../request";
 
 // List Courses
-export const getAdminListCourses = async (): Promise<AxiosResponse> =>
-  createRequest(`/api/v1/admin/courses`);
+export const getAdminListCourses = async (
+  search?: string,
+  page?: number,
+  limit?: number
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v1/admin/courses?search=${search}&page=${page}&limit=${limit}`
+  );
 
 // Course List Articles
 export const getAdminListArticles = async (
@@ -136,12 +142,9 @@ export const putAdminSortSectionCourses = async (
   course_id: string,
   sections: SortSection[]
 ): Promise<AxiosResponse> =>
-  createPutRequest(
-    `/api/v1/admin/courses/${course_id}/sections`,
-    {
-      sections,
-    }
-  );
+  createPutRequest(`/api/v1/admin/courses/${course_id}/sections`, {
+    sections,
+  });
 
 // List Article Courses
 export const getAdminArticleCourse = async (
