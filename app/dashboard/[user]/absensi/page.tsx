@@ -12,14 +12,9 @@ import { Absence } from "@/app/interface/Absence";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import PdfViewer from "@/app/component/general/PDFView";
-import {
-  getAllAbsence,
-  getAllAbsenceAssistant,
-  getAllAbsenceLecture,
-  postUpdateStatusAbsenceAdmin,
-  postUpdateStatusAbsenceLecture,
-} from "@/app/api/absence";
+import { getAllAbsence, postUpdateStatusAbsence } from "@/app/api/absence";
 import Pagination from "@/app/component/general/PaginationCustom";
+import { getRole } from "@/app/api/general";
 
 // dropdown
 const StatusFilterDropdown = ({
@@ -87,25 +82,34 @@ const HomeDashboardAbsensiPage = () => {
     setCurrentPage(1);
   };
 
+  const [user, setUser] = useState({
+    role: "",
+  });
+
+  useEffect(() => {
+    const fetchRole = async () => {
+      try {
+        const response = await getRole();
+        // setRole(response.data.role); // Simpan role di state
+        setUser({ role: response.data.role });
+      } catch (error) {
+        console.error("Error fetching role:", error);
+      }
+    };
+    fetchRole();
+  }, []);
+
   const fetchData = useCallback(async () => {
+    if (!user.role) return;
     try {
       let response;
-      // Check the user's role and fetch data accordingly
-      if (role_user === "superadmin" || role_user === "admin") {
-        response = await getAllAbsence(searchTerm, currentPage, itemsPerPage);
-      } else if (role_user === "lecture") {
-        response = await getAllAbsenceLecture(
-          searchTerm,
-          currentPage,
-          itemsPerPage
-        );
-      } else if (role_user === "assistant") {
-        response = await getAllAbsenceAssistant(
-          searchTerm,
-          currentPage,
-          itemsPerPage
-        );
-      }
+
+      response = await getAllAbsence(
+        searchTerm,
+        currentPage,
+        itemsPerPage,
+        user.role
+      );
 
       if (response) {
         setDataAbsence(response.data);
@@ -115,7 +119,7 @@ const HomeDashboardAbsensiPage = () => {
       console.error("Error fetching data:", error);
       window.location.reload();
     }
-  }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
+  }, [role_user, searchTerm, access_token, currentPage, itemsPerPage, user]);
 
   useEffect(() => {
     fetchData();
@@ -164,30 +168,17 @@ const HomeDashboardAbsensiPage = () => {
       const status = approvalAction === "approve" ? 2 : 3;
       const actionText = approvalAction === "approve" ? "Diterima" : "Ditolak";
 
+      if (!user.role) return;
       try {
         let response;
-        if (role_user == "superadmin" || role_user == "admin") {
-          response = await postUpdateStatusAbsenceAdmin(
-            selectedIdClassroom,
-            selectedIdAbsence,
-            status, // Status 2 for "Approved" and 3 for "Rejected"
-            keterangan
-          );
-        } else if (role_user == "lecture") {
-          response = await postUpdateStatusAbsenceLecture(
-            selectedIdClassroom,
-            selectedIdAbsence,
-            status, // Status 2 for "Approved" and 3 for "Rejected"
-            keterangan
-          );
-        } else if (role_user == "assistant") {
-          response = await postUpdateStatusAbsenceLecture(
-            selectedIdClassroom,
-            selectedIdAbsence,
-            status, // Status 2 for "Approved" and 3 for "Rejected"
-            keterangan
-          );
-        }
+
+        response = await postUpdateStatusAbsence(
+          selectedIdClassroom,
+          selectedIdAbsence,
+          status,
+          keterangan,
+          user.role
+        );
         toast.success(`Absen Mahasiswa ${actionText} 😁`);
 
         // mari dapatkan datanya lagi

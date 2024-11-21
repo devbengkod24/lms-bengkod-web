@@ -607,19 +607,21 @@ const DashboardDetailKelasPage = () => {
                   ))}
                 </select>
               ) : (
-                sections.map((section) => (
-                  <button
-                    key={section.id}
-                    onClick={() => setActiveSection(section.id)}
-                    className={`w-max px-4 py-2 font-medium rounded-t-md transition-all ease-in-out duration-200 ${
-                      activeSection === section.id
-                        ? "bg-slate-50 text-primary1"
-                        : "bg-gray-100 text-black hover:bg-slate-50 hover:text-primary1"
-                    }`}
-                  >
-                    {section.label}
-                  </button>
-                ))
+                <div className="flex flex-wrap gap-3">
+                  {sections.map((section) => (
+                    <button
+                      key={section.id}
+                      onClick={() => setActiveSection(section.id)}
+                      className={`w-max px-4 py-2 font-medium rounded-t-md transition-all ease-in-out duration-200 ${
+                        activeSection === section.id
+                          ? "bg-slate-50 text-primary1"
+                          : "bg-gray-100 text-black hover:bg-slate-50 hover:text-primary1"
+                      }`}
+                    >
+                      {section.label}
+                    </button>
+                  ))}
+                </div>
               )}
             </nav>
 
@@ -634,8 +636,8 @@ const DashboardDetailKelasPage = () => {
                   <div className="flex flex-col gap-3 Box-Pertemuan">
                     <div className="flex gap-5 flex-col-reverse md:flex-col-reverse lg:flex-row ">
                       {/* list */}
-                      <div className="lg:w-[70%] shadow-md px-2 rounded-md">
-                        <div id="chart">
+                      <div className="lg:w-[70%]  w-full shadow-md px-2 rounded-md">
+                        <div id="chart" className="">
                           <p className="p-2">Statistik Kehadiran</p>
                           {kelas.length > 0 && (
                             <ReactApexChart
@@ -741,20 +743,6 @@ const DashboardDetailKelasPage = () => {
                                         <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
                                       </svg>
                                     </Link>
-                                    {/* <Link
-                                      href={`/delete/${presence.id}`}
-                                      className="p-2 bg-red2 rounded-full hover:bg-red1 transition-all ease-in-out duration-150"
-                                    >
-                                      <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        height="18px"
-                                        viewBox="0 0 24 24"
-                                        width="18px"
-                                      >
-                                        <path d="M0 0h24v24H0V0z" fill="none" />
-                                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
-                                      </svg>
-                                    </Link> */}
                                   </div>
                                 </div>
                               </div>
@@ -762,19 +750,12 @@ const DashboardDetailKelasPage = () => {
                           </div>
                         </>
                       ) : (
-                        <>
+                        <div className="overflow-x-auto">
                           <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
                             <thead className="text-neutral2 bg-gray-100">
                               <tr>
                                 <th scope="col" className="p-4">
-                                  <div className="flex items-center">
-                                    <input
-                                      id="checkbox-all-search"
-                                      type="checkbox"
-                                      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                                    />
-                                    <label className="sr-only">checkbox</label>
-                                  </div>
+                                  <div className="flex items-center">No</div>
                                 </th>
                                 <th scope="col" className="px-6 py-3">
                                   Sesi Pertemuan
@@ -804,14 +785,7 @@ const DashboardDetailKelasPage = () => {
                                 >
                                   <td className="w-4 p-4">
                                     <div className="flex items-center">
-                                      <input
-                                        id={`checkbox-table-search-${index}`}
-                                        type="checkbox"
-                                        className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                                      />
-                                      <label className="sr-only">
-                                        checkbox
-                                      </label>
+                                      {index + 1}
                                     </div>
                                   </td>
 
@@ -882,7 +856,7 @@ const DashboardDetailKelasPage = () => {
                               ))}
                             </tbody>
                           </table>
-                        </>
+                        </div>
                       )}
                     </div>
 
@@ -920,12 +894,6 @@ const DashboardDetailKelasPage = () => {
                             <th scope="col" className="px-6 py-3">
                               Nama
                             </th>
-                            <th scope="col" className="px-6 py-3">
-                              Nilai Akhir
-                            </th>
-                            <th scope="col" className="px-6 py-3 text-center">
-                              Aksi
-                            </th>
                           </tr>
                         </thead>
                         <tbody>
@@ -937,43 +905,39 @@ const DashboardDetailKelasPage = () => {
                               >
                                 <td className="p-2 text-center">{index + 1}</td>
                                 <td className="px-6 py-4 whitespace-nowrap">
-                                  <div className="text-xs flex flex-col gap-1">
+                                  <div className="text-xs flex flex-col gap-1 text-center">
                                     <p className="font-medium text-neutral2">
                                       {student.name}
                                     </p>
                                     <p className="font-normal text-neutral2">
                                       {student.identity_code}
                                     </p>
-                                    <p className="font-normal text-neutral2">
-                                      Semester {student.semester}
-                                    </p>
-                                  </div>
-                                </td>
 
-                                <td className="p-2 text-center">
-                                  <InputBasic
-                                    // placeholder={submission.id.toString()}
-                                    label=""
-                                    name={`grade-{submission.id}`}
-                                    type="number"
-                                    className="w-20 rounded-md p-1 font-semibold border text-center "
-                                    // value={
-                                    //   grades &&
-                                    //   grades[submission.id] !== undefined ? grades[submission.id]: ""
-                                    // }
-                                    // onChange={(e) =>
-                                    //   handleGradeChange(
-                                    //     submission.id,
-                                    //     parseInt(e.target.value)
-                                    //   )
-                                    // }
-                                    required
-                                  />
-                                </td>
+                                    <div className="penilaian mt-2 flex justify-center flex-col items-center">
+                                      <p className="font-semibold ">
+                                        Penilaian :
+                                      </p>
+                                      <div className="nilai mt-2 gap-3 flex">
+                                        <div className="nTugas w-20 font-medium rounded-md  p-2 text-center bg-green-300">
+                                          Tugas : _
+                                        </div>
+                                        <div className="nUts w-20 font-medium rounded-md  p-2 text-center bg-red-300">
+                                          UTS : -
+                                        </div>
+                                        <div className="nUa w-20  font-medium rounded-md p-2 text-center bg-blue-300">
+                                          UAS : -
+                                        </div>
+                                      </div>
 
-                                <td className="px-6 py-4">
-                                  <div className="flex gap-1">
-                                    <Button text="Submit" />
+                                      <div className="nAkhir flex flex-col  mt-3 gap-3 items-center justify-center">
+                                        <p>Nilai Akhir :</p>
+                                        <p className="text-xl">12</p>
+                                      </div>
+
+                                      <div className="w-full mt-3 flex justify-center">
+                                        <Button text="Konfirmasi" />
+                                      </div>
+                                    </div>
                                   </div>
                                 </td>
                               </tr>
@@ -1000,7 +964,16 @@ const DashboardDetailKelasPage = () => {
                             <th scope="col" className="px-6 py-3">
                               Nim
                             </th>
-                            <th scope="col" className=" text-center py-3">
+                            <th scope="col" className="px-6 py-3 text-center">
+                              Nilai Tugas
+                            </th>
+                            <th scope="col" className="px-6 py-3 text-center">
+                              Nilai UTS
+                            </th>
+                            <th scope="col" className="px-6 py-3 text-center">
+                              Nilai UAS
+                            </th>
+                            <th scope="col" className="px-6 py-3 text-center">
                               Nilai Akhir
                             </th>
                             <th scope="col" className="px-6 py-3 text-center">
@@ -1034,25 +1007,20 @@ const DashboardDetailKelasPage = () => {
                                 <td className="px-6 py-4">
                                   {student.identity_code}
                                 </td>
-                                <td className=" text-center py-4 ">
-                                  <InputBasic
-                                    // placeholder={submission.id.toString()}
-                                    label=""
-                                    name={`grade-{submission.id}`}
-                                    type="number"
-                                    className="w-20 rounded-md p-1 font-semibold border text-center "
-                                    // value={
-                                    //   grades &&
-                                    //   grades[submission.id] !== undefined ? grades[submission.id]: ""
-                                    // }
-                                    // onChange={(e) =>
-                                    //   handleGradeChange(
-                                    //     submission.id,
-                                    //     parseInt(e.target.value)
-                                    //   )
-                                    // }
-                                    required
-                                  />
+                                <td className="p-2 text-center">
+                                  <p className="font-normal text-gray-500">_</p>
+                                </td>
+
+                                <td className="p-2 text-center">
+                                  <p className="font-normal text-gray-500">_</p>
+                                </td>
+
+                                <td className="p-2 text-center">
+                                  <p className="font-normal text-gray-500">_</p>
+                                </td>
+
+                                <td className="p-2 text-center">
+                                  <p className=" text-neutral2 font-bold">_</p>
                                 </td>
                                 <td className="px-6 py-4">
                                   <div className="flex items-center justify-center gap-1">
@@ -1655,6 +1623,7 @@ const DashboardDetailKelasPage = () => {
                                               idClassroom:
                                                 kelasItem.classroom.id,
                                               idAssignment: tugasItem.id,
+                                              deadlineTask: tugasItem.deadline,
                                             },
                                           }}
                                         >
@@ -1754,9 +1723,6 @@ const DashboardDetailKelasPage = () => {
                         id="table-search"
                         className="block w-[200px] lg:w-[300px] p-2 ps-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
                         placeholder="Cari Informasi"
-                        // value={searchTerm}
-                        // onChange={(e) => setSearchTerm(e.target.value)}
-                        // onChange={handleInputChange}
                       />
                     </div>
                     <button

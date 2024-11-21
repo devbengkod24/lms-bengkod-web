@@ -332,8 +332,6 @@ export const getSubmissionLecture = async (
     `/api/v1/lecture/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?search=${search}&per_page=${limit}&page=${page}`
   );
 
-//       `${API_URL}/api/v1/lecture/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?per_page=${perPage}&page=${page}`,
-
 export const postGradeLecture = async (
   idClassroom: string,
   idAssignment: string,
@@ -345,6 +343,15 @@ export const postGradeLecture = async (
     {
       score: inpuScore,
     }
+  );
+
+export const postForceSubmitLecture = async (
+  idClassroom: string,
+  idAssignment: string,
+  idStudent: string
+): Promise<AxiosResponse> =>
+  createPostRequest(
+    `/api/v1/lecture/classrooms/${idClassroom}/assignments/${idAssignment}/tasks/force-submit/${idStudent}`
   );
 
 // assistant
@@ -507,4 +514,15 @@ export const postGradeAssistant = async (
     {
       score: inpuScore,
     }
+  );
+
+// try general
+export const postForceSubmit = async (
+  idClassroom: string,
+  idAssignment: string,
+  idStudent: string,
+  user: string
+): Promise<AxiosResponse> =>
+  createPostRequest(
+    `/api/v1/${user}/classrooms/${idClassroom}/assignments/${idAssignment}/tasks/force-submit/${idStudent}`
   );

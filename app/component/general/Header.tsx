@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { logout } from "@/app/api/auth";
+import { getRolePath } from "@/app/lib/getRolePath";
 
 const Header = () => {
   const url = usePathname();
@@ -99,7 +100,7 @@ const Header = () => {
           {login ? (
             <div className="flex gap-3 items-center">
               <Link
-                href={`/dashboard/${user.role}`}
+                href={`/dashboard/${getRolePath(user.role)}`}
                 className="font-medium hover:text-primary1"
               >
                 Dashboard
@@ -183,7 +184,7 @@ const Header = () => {
               {login ? (
                 <div className="flex flex-col gap-2 items-end">
                   <Link
-                    href={`/dashboard/${user.role}`}
+                    href={`/dashboard/${getRolePath(user.role)}`}
                     className="font-medium hover:text-primary1"
                   >
                     Dashboard
