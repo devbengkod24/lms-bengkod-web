@@ -25,11 +25,10 @@ const MarkdownReader = dynamic(
   { ssr: false }
 );
 
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["100", "300", "400", "500", "700", "900"],
-});
-
+// const roboto = Roboto({
+//   subsets: ["latin"],
+//   weight: ["100", "300", "400", "500", "700", "900"],
+// });
 
 const ArticlesPage = () => {
   const user_role = Cookies.get("user_role");
@@ -376,9 +375,7 @@ const ArticlesPage = () => {
             className="prose prose-slate mx-auto"
           /> */}
           {/* <MarkdownEditor.Markdown source={detailArticle.content} className="prose prose-slate mx-auto" /> */}
-          <div
-            className={`${roboto.className} lg:w-[83%] p-4 prose-lg prose-slate mx-auto`}
-          >
+          <div className={`lg:w-[83%] p-4 prose-lg prose-slate mx-auto`}>
             <MarkdownReader content={markdownToHtml.toString()} />
           </div>
         </article>
