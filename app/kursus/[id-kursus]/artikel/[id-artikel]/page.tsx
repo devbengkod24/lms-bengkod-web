@@ -18,11 +18,17 @@ import {
   getAssistantDetailArticles,
   getAssistantListArticles,
 } from "@/app/api/assistant/courses";
+import { Roboto } from "next/font/google";
 
 const MarkdownReader = dynamic(
   () => import("@/app/component/general/MarkdownReader"),
   { ssr: false }
 );
+
+// const roboto = Roboto({
+//   subsets: ["latin"],
+//   weight: ["100", "300", "400", "500", "700", "900"],
+// });
 
 const ArticlesPage = () => {
   const user_role = Cookies.get("user_role");
@@ -369,7 +375,7 @@ const ArticlesPage = () => {
             className="prose prose-slate mx-auto"
           /> */}
           {/* <MarkdownEditor.Markdown source={detailArticle.content} className="prose prose-slate mx-auto" /> */}
-          <div className="lg:w-[50%] p-4 prose prose-slate mx-auto">
+          <div className={`lg:w-[83%] p-4 prose-lg prose-slate mx-auto`}>
             <MarkdownReader content={markdownToHtml.toString()} />
           </div>
         </article>

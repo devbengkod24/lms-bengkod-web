@@ -13,6 +13,8 @@ import {
 } from "@/app/api/manageUser";
 import Pagination from "@/app/component/general/PaginationCustom";
 import Modal from "@/app/component/general/Modal";
+import { postImportStudent } from "@/app/api/admin/student";
+import Button from "@/app/component/general/Button";
 
 const HomeDashboardPenggunaMahasiswa = () => {
   const access_token = Cookies.get("access_token");
@@ -26,26 +28,26 @@ const HomeDashboardPenggunaMahasiswa = () => {
   const [totalPages, setTotalPages] = useState(0);
   const itemsPerPage = 10; // Jumlah data per halaman
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalDeleteOpen, setIsModalDeleteOpen] = useState(false);
   const [selectedStudents, setSelectedStudents] = useState<{
     id: number;
     name: string;
   } | null>(null);
 
-  const openModal = (id: number, name: string) => {
+  const openModalDelete = (id: number, name: string) => {
     setSelectedStudents({ id, name });
-    setIsModalOpen(true);
+    setIsModalDeleteOpen(true);
   };
 
-  const closeModal = () => {
-    setIsModalOpen(false);
+  const closeModalDelete = () => {
+    setIsModalDeleteOpen(false);
     setSelectedStudents(null);
   };
 
   const confirmDelete = () => {
     if (selectedStudents) {
       handleDelete(selectedStudents.id, selectedStudents.name);
-      closeModal();
+      closeModalDelete();
     }
   };
 
@@ -105,6 +107,100 @@ const HomeDashboardPenggunaMahasiswa = () => {
     }
   };
 
+  const handleDownloadFileXlsx = () => {
+    // Programmatically create a link and trigger the download
+    const filePath = "/data/template-student-import.xlsx";
+    const link = document.createElement("a");
+    link.href = filePath;
+    link.download = "template-student-import.xlsx";
+    link.click();
+  };
+
+  const allowedFileTypes = [
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", // .xlsx
+    "application/vnd.ms-excel",
+  ];
+
+  const [isModalImportOpen, setIsModalImportOpen] = useState(false);
+
+  const openModalImport = () => {
+    setIsModalImportOpen(true);
+  };
+
+  const closeModalImport = () => {
+    setIsModalImportOpen(false);
+    setSelectedStudents(null);
+  };
+
+  const [formData, setFormData] = useState({ studentData: null });
+  const [status, setStatus] = useState({
+    loading: true,
+    error: null,
+    success: null,
+  });
+
+  const handleFormChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { id, value } = e.target;
+
+    if (e.target instanceof HTMLInputElement && e.target.files) {
+      const files = e.target.files;
+      setFormData((prev) => ({
+        ...prev,
+        [id]: files[0],
+      }));
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        [id]: value,
+      }));
+    }
+  };
+
+  const handlePostImport = async () => {
+    const { studentData } = formData;
+
+    if (!studentData) {
+      setStatus({
+        loading: false,
+        error: "Please fill all fields",
+        success: null,
+      });
+      toast.error(status.error);
+      return;
+    }
+
+    if (!allowedFileTypes.includes(studentData.type)) {
+      setStatus({
+        loading: false,
+        error: "File must be of type xlsx",
+        success: null,
+      });
+      toast.error(status.error);
+      return;
+    }
+
+    try {
+      await postImportStudent(studentData);
+      setStatus({
+        loading: false,
+        error: null,
+        success: "File uploaded successfully",
+      });
+      toast.success("Berhasil import data!");
+      fetchData();
+      closeModalImport();
+    } catch (error) {
+      toast.error(status.error);
+      setStatus({
+        loading: false,
+        error: "File upload failed",
+        success: null,
+      });
+    }
+  };
+
   return (
     <>
       <div className=" overflow-x-auto">
@@ -136,21 +232,51 @@ const HomeDashboardPenggunaMahasiswa = () => {
               placeholder="Cari mahasiswa"
             />
           </div>
-          <Link
-            href={"mahasiswa/tambah"}
-            className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              height="20px"
-              viewBox="0 0 24 24"
-              width="20px"
+          <div className="flex gap-2">
+            <button
+              onClick={handleDownloadFileXlsx}
+              className="flex items-center gap-2 bg-green-700 text-white fill-white hover:bg-green-600 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
             >
-              <path d="M0 0h24v24H0V0z" fill="none" />
-              <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
-            </svg>
-            <p>Mahasiswa</p>
-          </Link>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                height="24px"
+                viewBox="0 -960 960 960"
+                width="24px"
+              >
+                <path d="M480-337q-8 0-15-2.5t-13-8.5L308-492q-12-12-11.5-28t11.5-28q12-12 28.5-12.5T365-549l75 75v-286q0-17 11.5-28.5T480-800q17 0 28.5 11.5T520-760v286l75-75q12-12 28.5-11.5T652-548q11 12 11.5 28T652-492L508-348q-6 6-13 8.5t-15 2.5ZM240-160q-33 0-56.5-23.5T160-240v-80q0-17 11.5-28.5T200-360q17 0 28.5 11.5T240-320v80h480v-80q0-17 11.5-28.5T760-360q17 0 28.5 11.5T800-320v80q0 33-23.5 56.5T720-160H240Z" />
+              </svg>
+              <p>Format Import</p>
+            </button>
+            <button
+              onClick={openModalImport}
+              className="flex items-center gap-2 bg-blue-700 text-white fill-white hover:bg-blue-600 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                height="24px"
+                viewBox="0 -960 960 960"
+                width="24px"
+              >
+                <path d="M440-367v127q0 17 11.5 28.5T480-200q17 0 28.5-11.5T520-240v-127l36 36q6 6 13.5 9t15 2.5q7.5-.5 14.5-3.5t13-9q11-12 11.5-28T612-388L508-492q-6-6-13-8.5t-15-2.5q-8 0-15 2.5t-13 8.5L348-388q-12 12-11.5 28t12.5 28q12 11 28 11.5t28-11.5l35-35ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h287q16 0 30.5 6t25.5 17l194 194q11 11 17 25.5t6 30.5v447q0 33-23.5 56.5T720-80H240Zm280-560v-160H240v640h480v-440H560q-17 0-28.5-11.5T520-640ZM240-800v200-200 640-640Z" />
+              </svg>
+              <p>Import Mahasiswa</p>
+            </button>
+            <Link
+              href={"mahasiswa/tambah"}
+              className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                height="20px"
+                viewBox="0 0 24 24"
+                width="20px"
+              >
+                <path d="M0 0h24v24H0V0z" fill="none" />
+                <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
+              </svg>
+              <p>Mahasiswa</p>
+            </Link>
+          </div>
         </div>
 
         {/* Table */}
@@ -222,7 +348,7 @@ const HomeDashboardPenggunaMahasiswa = () => {
                       </Link>
                       <button
                         onClick={() =>
-                          openModal(listStudent.id, listStudent.name)
+                          openModalDelete(listStudent.id, listStudent.name)
                         }
                         className="block bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
                       >
@@ -258,13 +384,17 @@ const HomeDashboardPenggunaMahasiswa = () => {
       <ToastContainer />
 
       {/* Modal konfirmasi */}
-      <Modal isOpen={isModalOpen} onClose={closeModal} title="Konfirmasi Hapus">
+      <Modal
+        isOpen={isModalDeleteOpen}
+        onClose={closeModalDelete}
+        title="Konfirmasi Hapus"
+      >
         <p>
           Apakah Anda yakin ingin menghapus Mahasiswa {selectedStudents?.name}?
         </p>
         <div className="mt-4 flex justify-end">
           <button
-            onClick={closeModal}
+            onClick={closeModalDelete}
             className="bg-gray-300 hover:bg-gray-400 text-black font-bold py-2 px-4 rounded mr-2"
           >
             Batal
@@ -276,6 +406,35 @@ const HomeDashboardPenggunaMahasiswa = () => {
             Hapus
           </button>
         </div>
+      </Modal>
+
+      {/* Modal Import Student Data */}
+      <Modal
+        isOpen={isModalImportOpen}
+        onClose={closeModalImport}
+        title="Import Data Mahasiswa"
+      >
+        {/* Answer File */}
+        <div className="flex flex-col space-y-2 mt-4 mb-2">
+          <label htmlFor="studentData" className="text-neutral-700 font-medium">
+            Upload File
+          </label>
+          <input
+            type="file"
+            id="studentData"
+            accept=".xlsx"
+            className="p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary2"
+            onChange={handleFormChange}
+            required
+          />
+        </div>
+
+        {/* Submit Button */}
+        <Button
+          text="Kirim"
+          onClick={handlePostImport}
+          className="bg-blue-500 text-white px-4 py-2 rounded-lg shadow-md hover:bg-blue-600 transition duration-200 ease-in-out"
+        />
       </Modal>
     </>
   );

@@ -338,7 +338,7 @@ const navigations = {
         </svg>
       ),
       title: "Learning Path",
-      link: "/dashboard/superadmin/learning-path",
+      link: "/dashboard/admin/learning-path",
     },
     {
       icon: (
