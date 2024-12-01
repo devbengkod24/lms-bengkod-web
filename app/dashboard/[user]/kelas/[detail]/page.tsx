@@ -16,7 +16,6 @@ import {
 
 import ApexCharts from "apexcharts";
 import ReactApexChart from "react-apexcharts";
-import { ApexOptions } from "apexcharts";
 import Cookies from "js-cookie";
 
 import "react-toastify/dist/ReactToastify.css";
@@ -25,51 +24,40 @@ import { toast, ToastContainer } from "react-toastify";
 import EditFormInfo from "@/app/component/general/EditFormInfo";
 
 import PostFormInfo from "@/app/component/general/PostFormInfo";
-import {
-  deleteInformationAdmin,
-  deleteInformationAssistant,
-  deleteInformationLecture,
-  postInformationAdmin,
-  postInformationAssistant,
-  postInformationLecture,
-  updateInformationAdmin,
-  updateInformationAssistant,
-  updateInformationLecture,
-} from "@/app/api/information";
-import {
-  deleteAssigmentAdmin,
-  deleteAssigmentAssistant,
-  deleteAssigmentLecture,
-  getAssigmentAdmin,
-  getAssigmentAssistant,
-  getAssigmentLecture,
-} from "@/app/api/penugasan";
-import {
-  updatePresenceAdmin,
-  updatePresenceAssistant,
-  updatePresenceLecture,
-} from "@/app/api/presensi";
-import {
-  getDetailClassroom,
-  getDetailClassroomAssistant,
-  getDetailClassroomLecture,
-} from "@/app/api/detailClassroom";
+
+import { deleteAssignment, getAssigment } from "@/app/api/penugasan";
+import { updatePresence } from "@/app/api/presensi";
+import { getDetailClassroom } from "@/app/api/detailClassroom";
 import splitTextByURL from "@/app/lib/validUrl";
 import Button from "@/app/component/general/Button";
 import { Student } from "@/app/interface/DetailSesi";
-import EditFormAsisten from "@/app/component/general/EditFormAsisten";
 import PostFormAsisten from "@/app/component/general/PostFormAsisten";
 import { dateFormated, dayFormated, hourFormated } from "@/app/lib/formatDate";
-import { deleteAssistant, postAssistant } from "@/app/api/kelas";
+import {
+  deleteAssistant,
+  deleteFinalScore,
+  postAssistant,
+  postFinalScore,
+} from "@/app/api/kelas";
 import SkeletonDetailKelas from "@/app/component/skleton/SkeletonDetailKelas";
-import InputBasic from "@/app/component/general/InputBasic";
+
 import Pagination from "@/app/component/general/PaginationCustom";
+import { routeModule } from "next/dist/build/templates/app-page";
+import {
+  deleteInformation,
+  postInformation,
+  updateInformation,
+} from "@/app/api/information";
 
 const DashboardDetailKelasPage = () => {
   const url = usePathname();
   const parts = url.split("/");
-  const role_user = Cookies.get("user_role");
+  let role_user = Cookies.get("user_role");
   const access = Cookies.get("access_token");
+
+  if (role_user == "superadmin") {
+    role_user = "admin";
+  }
 
   // search
   const [searchTerm, setSearchTerm] = useState("");
@@ -101,6 +89,10 @@ const DashboardDetailKelasPage = () => {
 
   const [activeSection, setActiveSection] = useState("pertemuan");
   const [isMobile, setIsMobile] = useState(window.innerWidth < 500);
+
+  // const [confirmedScores, setConfirmedScores] = useState<{
+  //   [studentId: string]: boolean;
+  // }>({});
 
   // BEGIN MODAL
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -204,6 +196,53 @@ const DashboardDetailKelasPage = () => {
     setSelectedMeeting(null);
   };
 
+  // Mahasiswa
+
+  const handleScoreConfirmation = async (
+    classroomId: number,
+    studentId: number,
+    savedScore: number | null
+  ) => {
+    try {
+      if (savedScore) {
+        // Jika sudah terkonfirmasi, lakukan cancel konfirmasi
+        await deleteFinalScore(classroomId, studentId, role_user);
+      } else {
+        // Jika belum terkonfirmasi, lakukan konfirmasi
+        await postFinalScore(classroomId, studentId, role_user, access);
+      }
+
+      // Fetch ulang data untuk memperbarui state
+      await fetchClassrooms();
+      toast.success("Data berhasil diperbarui 😁");
+    } catch (error) {
+      console.error("Error updating score:", error);
+      toast.error("Gagal memperbarui data");
+    }
+  };
+  // const handleScoreConfirmation = async (
+  //   classroomId: number,
+  //   studentId: number,
+  //   isConfirmed: boolean
+  // ) => {
+  //   try {
+  //     if (isConfirmed) {
+  //       await deleteFinalScore(classroomId, studentId, role_user);
+  //       toast.success("Nilai berhasil dibatalkan.");
+  //     } else {
+  //       await postFinalScore(classroomId, studentId, role_user);
+  //       toast.success("Nilai berhasil dikonfirmasi.");
+  //     }
+  //     setConfirmedScores((prev) => ({
+  //       ...prev,
+  //       [studentId]: !isConfirmed,
+  //     }));
+  //   } catch (error) {
+  //     console.error("Error during score confirmation:", error);
+  //     toast.error("Terjadi kesalahan. Silakan coba lagi.");
+  //   }
+  // };
+
   // Assistant
   const handleOpenModalAssist = (assistant?: Assistant) => {
     if (assistant) {
@@ -277,6 +316,8 @@ const DashboardDetailKelasPage = () => {
     setSelectedInformation(null);
   };
 
+  // Pertemuan
+
   const handleSaveMeeting = async (updatedMeeting: Presence) => {
     let updatedData;
     try {
@@ -295,22 +336,11 @@ const DashboardDetailKelasPage = () => {
         return;
       }
 
-      if (role_user === "superadmin" || role_user === "admin") {
-        updatedData = await updatePresenceAdmin(
-          updatedMeeting.id,
-          updatedMeeting.presence_date
-        );
-      } else if (role_user === "lecture") {
-        updatedData = await updatePresenceLecture(
-          updatedMeeting.id,
-          updatedMeeting.presence_date
-        );
-      } else if (role_user === "assistant") {
-        updatedData = await updatePresenceAssistant(
-          updatedMeeting.id,
-          updatedMeeting.presence_date
-        );
-      }
+      updatedData = await updatePresence(
+        updatedMeeting.id,
+        updatedMeeting.presence_date,
+        role_user
+      );
 
       handleCloseModal();
       fetchClassrooms();
@@ -320,6 +350,8 @@ const DashboardDetailKelasPage = () => {
     }
   };
 
+  // ---
+
   // Info handle
   const handleSaveInfo = async (
     savedInfo: ClassInformation,
@@ -327,25 +359,12 @@ const DashboardDetailKelasPage = () => {
   ) => {
     try {
       let response;
-      if (role_user === "superadmin" || role_user === "admin") {
-        response = await postInformationAdmin(
-          idClassroom,
-          savedInfo.title,
-          savedInfo.description
-        );
-      } else if (role_user === "lecture") {
-        response = await postInformationLecture(
-          idClassroom,
-          savedInfo.title,
-          savedInfo.description
-        );
-      } else if (role_user === "assistant") {
-        response = await postInformationAssistant(
-          idClassroom,
-          savedInfo.title,
-          savedInfo.description
-        );
-      }
+      response = await postInformation(
+        idClassroom,
+        savedInfo.title,
+        savedInfo.description,
+        role_user
+      );
 
       handleCloseModalInfo();
       fetchClassrooms(); // Memuat ulang data kelas setelah menyimpan
@@ -362,35 +381,14 @@ const DashboardDetailKelasPage = () => {
   ) => {
     try {
       let response;
-      if (role_user === "superadmin" || role_user === "admin") {
-        response = await updateInformationAdmin(
-          idClassroom,
-          idInfo,
-          savedInfo.title,
-          savedInfo.description,
-          access
-        );
-      }
-
-      if (role_user === "lecture") {
-        response = await updateInformationLecture(
-          idClassroom,
-          idInfo,
-          savedInfo.title,
-          savedInfo.description,
-          access
-        );
-      }
-
-      if (role_user === "assistant") {
-        response = await updateInformationAssistant(
-          idClassroom,
-          idInfo,
-          savedInfo.title,
-          savedInfo.description,
-          access
-        );
-      }
+      response = await updateInformation(
+        idClassroom,
+        idInfo,
+        savedInfo.title,
+        savedInfo.description,
+        access,
+        role_user
+      );
 
       handleCloseModalInfo();
       fetchClassrooms(); // Memuat ulang data kelas setelah menyimpan
@@ -402,13 +400,8 @@ const DashboardDetailKelasPage = () => {
 
   const handleDeleteInfo = async (idClassroom, idInfo) => {
     try {
-      if (role_user === "superadmin" || role_user === "admin") {
-        await deleteInformationAdmin(idClassroom, idInfo);
-      } else if (role_user === "lecture") {
-        await deleteInformationLecture(idClassroom, idInfo);
-      } else if (role_user === "assistant") {
-        await deleteInformationAssistant(idClassroom, idInfo);
-      }
+      await deleteInformation(idClassroom, idInfo, role_user);
+
       toast.success(`Berhasil menghapus Informasi 😁`);
       fetchClassrooms();
     } catch (error) {
@@ -419,16 +412,11 @@ const DashboardDetailKelasPage = () => {
 
   // ----
 
+  // Penugasan
+
   const handleDeleteAssigment = async (idClassroom, idAssignment) => {
     try {
-      if (role_user === "superadmin" || role_user === "admin") {
-        await deleteAssigmentAdmin(idClassroom, idAssignment);
-      } else if (role_user === "lecture") {
-        await deleteAssigmentLecture(idClassroom, idAssignment);
-      } else if (role_user === "assistant") {
-        await deleteAssigmentAssistant(idClassroom, idAssignment);
-      }
-
+      await deleteAssignment(idClassroom, idAssignment, role_user);
       toast.success(`Berhasil menghapus tugas 😁`);
       fetchClassrooms();
     } catch (error) {
@@ -437,32 +425,23 @@ const DashboardDetailKelasPage = () => {
     }
   };
 
+  // ----
+
   // end modal --
 
   const fetchClassrooms = async () => {
     try {
       let getClassroomDetails, getAssignments;
 
-      if (role_user === "superadmin" || role_user === "admin") {
-        getClassroomDetails = getDetailClassroom(parts[4]);
-        getAssignments = getAssigmentAdmin(parts[4]);
-      } else if (role_user === "lecture") {
-        getClassroomDetails = getDetailClassroomLecture(parts[4]);
-        getAssignments = await getAssigmentLecture(
-          searchTerm,
-          currentPage,
-          itemsPerPage,
-          parts[4]
-        );
-      } else if (role_user === "assistant") {
-        getClassroomDetails = getDetailClassroomAssistant(parts[4]);
-        getAssignments = await getAssigmentAssistant(
-          searchTerm,
-          currentPage,
-          itemsPerPage,
-          parts[4]
-        );
-      }
+      getClassroomDetails = getDetailClassroom(parts[4], role_user);
+      getAssignments = await getAssigment(
+        searchTerm,
+        currentPage,
+        itemsPerPage,
+        parts[4],
+        role_user
+      );
+
       //     const [response] = await Promise.all([getClassroomDetails]);
 
       const [response, responseAssigment] = await Promise.all([
@@ -640,12 +619,14 @@ const DashboardDetailKelasPage = () => {
                         <div id="chart" className="">
                           <p className="p-2">Statistik Kehadiran</p>
                           {kelas.length > 0 && (
-                            <ReactApexChart
-                              options={chartOptions}
-                              series={chartOptions.series}
-                              type="line"
-                              height={180}
-                            />
+                            <div className="block">
+                              <ReactApexChart
+                                options={chartOptions}
+                                series={chartOptions.series}
+                                type="line"
+                                height={180}
+                              />
+                            </div>
                           )}
                         </div>
                       </div>
@@ -888,10 +869,7 @@ const DashboardDetailKelasPage = () => {
                       <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
                         <thead className="text-sm text-neutral2 bg-gray-100">
                           <tr>
-                            <th scope="col" className="p-2">
-                              No
-                            </th>
-                            <th scope="col" className="px-6 py-3">
+                            <th scope="col" className="px-6 py-3 text-center">
                               Nama
                             </th>
                           </tr>
@@ -903,7 +881,6 @@ const DashboardDetailKelasPage = () => {
                                 key={student.id}
                                 className="bg-white border-b hover:bg-gray-50"
                               >
-                                <td className="p-2 text-center">{index + 1}</td>
                                 <td className="px-6 py-4 whitespace-nowrap">
                                   <div className="text-xs flex flex-col gap-1 text-center">
                                     <p className="font-medium text-neutral2">
@@ -919,23 +896,49 @@ const DashboardDetailKelasPage = () => {
                                       </p>
                                       <div className="nilai mt-2 gap-3 flex">
                                         <div className="nTugas w-20 font-medium rounded-md  p-2 text-center bg-green-300">
-                                          Tugas : _
+                                          Tugas : {student.task_score ?? "-"}
                                         </div>
                                         <div className="nUts w-20 font-medium rounded-md  p-2 text-center bg-red-300">
-                                          UTS : -
+                                          UTS : {student.uts_score ?? "-"}
                                         </div>
                                         <div className="nUa w-20  font-medium rounded-md p-2 text-center bg-blue-300">
-                                          UAS : -
+                                          UAS : {student.uas_score ?? "-"}
                                         </div>
                                       </div>
 
                                       <div className="nAkhir flex flex-col  mt-3 gap-3 items-center justify-center">
                                         <p>Nilai Akhir :</p>
-                                        <p className="text-xl">12</p>
+                                        <p className="text-xl">
+                                          {student.calculated_score ?? "-"}
+                                        </p>
                                       </div>
 
-                                      <div className="w-full mt-3 flex justify-center">
-                                        <Button text="Konfirmasi" />
+                                      <div
+                                        className={`w-full mt-3 flex justify-center ${
+                                          role_user == "assistant"
+                                            ? "hidden"
+                                            : ""
+                                        }`}
+                                      >
+                                        <Button
+                                          text={
+                                            student.saved_score
+                                              ? "Cancel"
+                                              : "Konfirmasi"
+                                          }
+                                          onClick={() =>
+                                            handleScoreConfirmation(
+                                              kelasItem.classroom.id,
+                                              student.id,
+                                              student.saved_score
+                                            )
+                                          }
+                                          className={
+                                            student.saved_score
+                                              ? "bg-red-500"
+                                              : ""
+                                          }
+                                        />
                                       </div>
                                     </div>
                                   </div>
@@ -1008,23 +1011,51 @@ const DashboardDetailKelasPage = () => {
                                   {student.identity_code}
                                 </td>
                                 <td className="p-2 text-center">
-                                  <p className="font-normal text-gray-500">_</p>
+                                  <p className="font-normal text-gray-500">
+                                    {student.task_score ?? "-"}
+                                  </p>
                                 </td>
 
                                 <td className="p-2 text-center">
-                                  <p className="font-normal text-gray-500">_</p>
+                                  <p className="font-normal text-gray-500">
+                                    {student.uts_score ?? "-"}
+                                  </p>
                                 </td>
 
                                 <td className="p-2 text-center">
-                                  <p className="font-normal text-gray-500">_</p>
+                                  <p className="font-normal text-gray-500">
+                                    {student.uas_score ?? "-"}
+                                  </p>
                                 </td>
 
                                 <td className="p-2 text-center">
-                                  <p className=" text-neutral2 font-bold">_</p>
+                                  <p className=" text-neutral2 font-bold">
+                                    {student.calculated_score ?? "-"}
+                                  </p>
                                 </td>
                                 <td className="px-6 py-4">
-                                  <div className="flex items-center justify-center gap-1">
-                                    <Button text="Konfirmasi" />
+                                  <div
+                                    className={`w-full mt-3 flex justify-center ${
+                                      role_user == "assistant" ? "hidden" : ""
+                                    }`}
+                                  >
+                                    <Button
+                                      text={
+                                        student.saved_score
+                                          ? "Cancel"
+                                          : "Konfirmasi"
+                                      }
+                                      onClick={() =>
+                                        handleScoreConfirmation(
+                                          kelasItem.classroom.id,
+                                          student.id,
+                                          student.saved_score
+                                        )
+                                      }
+                                      className={
+                                        student.saved_score ? "bg-red-500" : ""
+                                      }
+                                    />
                                   </div>
                                 </td>
                               </tr>
