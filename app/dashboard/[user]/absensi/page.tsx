@@ -50,7 +50,7 @@ const HomeDashboardAbsensiPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
-  const itemsPerPage = 20;
+  const itemsPerPage = 3;
 
   const [keterangan, setKeterangan] = useState("");
   const [selectedIdClassroom, setSelectedIdClassroom] = useState<number | null>(
@@ -113,6 +113,7 @@ const HomeDashboardAbsensiPage = () => {
 
       if (response) {
         setDataAbsence(response.data);
+        setTotalPages(response.meta.pagination.total_pages);
         countStatus(response.data);
       }
     } catch (error) {
@@ -143,6 +144,8 @@ const HomeDashboardAbsensiPage = () => {
     setTotalApproved(totalApproved);
     setTotalRejected(totalRejected);
   };
+
+  console.log("Props Pagination:", { totalPages, currentPage });
 
   // update status
   const openModalForApproval = (idClassroom: number, idAbsence: number) => {
