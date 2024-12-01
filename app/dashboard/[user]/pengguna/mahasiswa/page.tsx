@@ -157,15 +157,8 @@ const HomeDashboardPenggunaMahasiswa = () => {
         <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
           <thead className="text-sm text-neutral2 bg-gray-100">
             <tr>
-              <th scope="col" className="p-4">
-                <div className="flex items-center">
-                  <input
-                    id="checkbox-all-search"
-                    type="checkbox"
-                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                  />
-                  <label className="sr-only">checkbox</label>
-                </div>
+              <th scope="col" className="p-4 text-center">
+                No
               </th>
               <th scope="col" className="px-6 py-3">
                 Nama Asisten
@@ -186,16 +179,7 @@ const HomeDashboardPenggunaMahasiswa = () => {
             {DataStudent && DataStudent.data ? (
               DataStudent.data.map((listStudent, index) => (
                 <tr key={index} className="bg-white border-b hover:bg-gray-50">
-                  <td className="w-4 p-4">
-                    <div className="flex items-center">
-                      <input
-                        id="checkbox-table-search-1"
-                        type="checkbox"
-                        className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                      />
-                      <label className="sr-only">checkbox</label>
-                    </div>
-                  </td>
+                  <td className="w-4 p-4 texr-center">{index + 1}</td>
                   <td className="px-6 py-4 font-semibold">
                     {listStudent.name}
                   </td>
