@@ -16,15 +16,9 @@ import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 
 import {
-  getDetailQrSessionAdmin,
-  getDetailQrSessionAssistant,
-  getDetailQrSessionLecture,
-  getGenerateQrAdmin,
-  getGenerateQrAssistant,
-  getGenerateQrLecture,
-  postManualPresenceAdmin,
-  postManualPresenceAssistant,
-  postManualPresenceLecture,
+  getDetailQrSession,
+  getGenerateQr,
+  postManualPresence,
 } from "@/app/api/presensi";
 import { postUpdateStatusAbsence } from "@/app/api/absence";
 import { getRole } from "@/app/api/general";
@@ -36,7 +30,11 @@ const DetailKelasPageSesi = () => {
   const detail = params.detail;
 
   const access_token = Cookies.get("access_token");
-  const role_user = Cookies.get("user_role");
+  let role_user = Cookies.get("user_role");
+
+  if (role_user == "superadmin") {
+    role_user = "admin";
+  }
 
   // state qr
   const [qrText, setQrText] = useState<string>("");
@@ -94,21 +92,6 @@ const DetailKelasPageSesi = () => {
 
   const [user, setUser] = useState<{ role: string | null }>({ role: null });
 
-  // useEffect(() => {
-  //   const fetchRole = async () => {
-  //     if (!user.role) return;
-  //     try {
-  //       const responseRole = await getRole();
-  //       // setRole(response.data.role); // Simpan role di state
-
-  //       setUser({ role: responseRole.data.role });
-  //     } catch (error) {
-  //       console.error("Error fetching role:", error);
-  //     }
-  //   };
-  //   fetchRole();
-  // }, []);
-
   useEffect(() => {
     const fetchRole = async () => {
       try {
@@ -132,7 +115,7 @@ const DetailKelasPageSesi = () => {
 
   useEffect(() => {
     if (user.role) {
-      console.log("User role:", user.role); // Log hanya ketika user.role berubah
+      // console.log("User role:", user.role); // Log hanya ketika user.role berubah
     }
   }, [user.role]);
 
@@ -183,22 +166,12 @@ const DetailKelasPageSesi = () => {
 
     try {
       let updateData;
-      if (role_user == "superadmin" || role_user == "admin") {
-        updateData = await postManualPresenceAdmin(Number(sesi), updatedStatus);
-        fetchDetailSession();
-      } else if (role_user == "lecture") {
-        updateData = await postManualPresenceLecture(
-          Number(sesi),
-          updatedStatus
-        );
-        fetchDetailSession();
-      } else if (role_user == "assistant") {
-        updateData = await postManualPresenceAssistant(
-          Number(sesi),
-          updatedStatus
-        );
-        fetchDetailSession();
-      }
+      updateData = await postManualPresence(
+        Number(sesi),
+        updatedStatus,
+        role_user
+      );
+      fetchDetailSession();
     } catch (error) {
       console.error("Gagal memperbarui data", error);
     }
@@ -211,18 +184,8 @@ const DetailKelasPageSesi = () => {
       if (typeof sesi !== "string") {
         throw new Error("sesi harus bertipe string");
       }
-
-      if (role_user == "superadmin" || role_user == "admin") {
-        presenceData = await getDetailQrSessionAdmin(parseInt(sesi));
-
-        setdetailClassRoom(presenceData);
-      } else if (role_user == "lecture") {
-        presenceData = await getDetailQrSessionLecture(parseInt(sesi));
-        setdetailClassRoom(presenceData);
-      } else if (role_user == "assistant") {
-        presenceData = await getDetailQrSessionAssistant(parseInt(sesi));
-        setdetailClassRoom(presenceData);
-      }
+      presenceData = await getDetailQrSession(parseInt(sesi), role_user);
+      setdetailClassRoom(presenceData.data);
     } catch (error) {
       setError(error.message); // Tangani kesalahan yang terjadi dan set pesan kesalahan
     } finally {
@@ -242,17 +205,9 @@ const DetailKelasPageSesi = () => {
       if (typeof sesi !== "string") {
         throw new Error("sesi harus bertipe string");
       }
-
-      if (role_user == "superadmin" || role_user == "admin") {
-        const presenceQr = await getGenerateQrAdmin(sesi);
-        setQrText(presenceQr.qr_code);
-      } else if (role_user == "lecture") {
-        const presenceQr = await getGenerateQrLecture(sesi);
-        setQrText(presenceQr.qr_code);
-      } else if (role_user == "assistant") {
-        const presenceQr = await getGenerateQrAssistant(sesi);
-        setQrText(presenceQr.qr_code);
-      }
+      let presenceQr;
+      presenceQr = await getGenerateQr(sesi, role_user);
+      setQrText(presenceQr.data.presence);
     } catch (error) {
       console.error("Error generating QR code:", error);
     }
