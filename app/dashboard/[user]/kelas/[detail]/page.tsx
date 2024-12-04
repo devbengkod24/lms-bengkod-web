@@ -979,7 +979,12 @@ const DashboardDetailKelasPage = () => {
                             <th scope="col" className="px-6 py-3 text-center">
                               Nilai Akhir
                             </th>
-                            <th scope="col" className="px-6 py-3 text-center">
+                            <th
+                              scope="col"
+                              className={`px-6 py-3 text-center ${
+                                role_user == "assistant" ? "hidden" : ""
+                              }`}
+                            >
                               Aksi
                             </th>
                           </tr>
