@@ -1,7 +1,12 @@
 import axios, { AxiosResponse } from "axios";
 
 import { Student } from "@/app/interface/DetailSesi";
-import { createPostRequest, createPutRequest, createRequest } from "./request";
+import {
+  createPostRequest,
+  createPutRequest,
+  createRequest,
+  deleteRequest,
+} from "./request";
 
 // Detail
 
@@ -50,3 +55,9 @@ export const addPresence = async (
     classroom_id: id,
     presence_date: updatedPresence,
   });
+
+export const deletePresence = async (
+  idPresence: string,
+  user: string
+): Promise<AxiosResponse> =>
+  deleteRequest(`/api/v1/${user}/presences/${idPresence}/delete`);
