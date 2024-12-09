@@ -40,3 +40,13 @@ export const updatePresence = async (
   createPutRequest(`/api/v1/${user}/presences/${id}/update`, {
     presence_date: updatedPresence,
   });
+
+export const addPresence = async (
+  id: number,
+  updatedPresence: string,
+  user: string
+): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v1/${user}/presences/store`, {
+    classroom_id: id,
+    presence_date: updatedPresence,
+  });
