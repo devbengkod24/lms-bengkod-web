@@ -23,6 +23,7 @@ import {
 import { postUpdateStatusAbsence } from "@/app/api/absence";
 import { getRole } from "@/app/api/general";
 import SkeletonSesiKelas from "@/app/component/skleton/SkeletonSesiKelas";
+import Button from "@/app/component/general/Button";
 
 const DetailKelasPageSesi = () => {
   // const router = useRouter();
@@ -160,7 +161,7 @@ const DetailKelasPageSesi = () => {
 
   // end list izin confirm
 
-  const handleSaveStatus = async (student: Student) => {
+  const handleSaveStatus = async (student: Student, isAttend: boolean) => {
     const updatedStatus: Student = {
       ...student,
     };
@@ -170,6 +171,7 @@ const DetailKelasPageSesi = () => {
       updateData = await postManualPresence(
         Number(sesi),
         updatedStatus,
+        isAttend,
         role_user
       );
       fetchDetailSession();
@@ -378,7 +380,7 @@ const DetailKelasPageSesi = () => {
           </div>
         </div>
 
-        <div className="list-mhs flex flex-col ">
+        <div className="list-mhs flex flex-col mt-5 ">
           <div className="flex justify-between flex-wrap-reverse lg:flex-row gap-2">
             {/* List Mhs */}
             <div className="left-belumabsen w-full lg:w-[70%]">
@@ -448,7 +450,7 @@ const DetailKelasPageSesi = () => {
                           ) : (
                             <div className="flex gap-2">
                               <button
-                                onClick={() => handleSaveStatus(listMhs)}
+                                onClick={() => handleSaveStatus(listMhs, true)}
                                 className="p-2 rounded-full bg-green-100 hover:bg-green-200 transition-all ease-in-out duration-150"
                               >
                                 <svg
@@ -524,23 +526,19 @@ const DetailKelasPageSesi = () => {
 
                             <td className="px-6 py-4">
                               {listMhs.is_present ? (
-                                <div className="flex gap-1">
-                                  <div className="block bg-neutral3 p-1 rounded-md fill-white transition-all ease-in-out duration-150">
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      height="24px"
-                                      viewBox="0 -960 960 960"
-                                      width="24px"
-                                      fill="#e8eaed"
-                                    >
-                                      <path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm240-120q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM240-160v-400 400Z" />
-                                    </svg>
-                                  </div>
-                                </div>
+                                <Button
+                                  text="cancel"
+                                  onClick={() =>
+                                    handleSaveStatus(listMhs, false)
+                                  }
+                                  className="block bg-red-500 hover:bg-red-600 p-1 rounded-md fill-white "
+                                />
                               ) : (
                                 <div className="flex gap-1">
                                   <button
-                                    onClick={() => handleSaveStatus(listMhs)}
+                                    onClick={() =>
+                                      handleSaveStatus(listMhs, true)
+                                    }
                                     className="block bg-green2 p-1 rounded-md fill-white "
                                   >
                                     <svg
@@ -562,82 +560,12 @@ const DetailKelasPageSesi = () => {
                   </div>
                 )}
               </div>
-
-              {/* <nav
-                className="flex items-center flex-column flex-wrap md:flex-row justify-start pt-4"
-                aria-label="Table navigation"
-              >
-                <span className="text-sm font-normal text-neutral3 mb-4 md:mb-0 block w-full md:inline md:w-auto">
-                  Showing{" "}
-                  <span className="font-semibold text-gray-900">1-10</span> of{" "}
-                  <span className="font-semibold text-gray-900">1000</span>
-                </span>
-                <ul className="inline-flex -space-x-px rtl:space-x-reverse text-sm h-8">
-                  <li>
-                    <a
-                      href="#"
-                      className="flex items-center justify-center px-3 h-8 ms-0 leading-tight text-neutral3 bg-white border border-gray-300 rounded-s-lg hover:bg-gray-100 hover:text-neutral2"
-                    >
-                      Sebelumnya
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#"
-                      className="flex items-center justify-center px-3 h-8 leading-tight text-neutral3 bg-white border border-gray-300 hover:bg-gray-100 hover:text-neutral2"
-                    >
-                      1
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#"
-                      className="flex items-center justify-center px-3 h-8 leading-tight text-neutral3 bg-white border border-gray-300 hover:bg-gray-100 hover:text-neutral2"
-                    >
-                      2
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#"
-                      aria-current="page"
-                      className="flex items-center justify-center px-3 h-8 text-blue-600 border border-gray-300 bg-blue-50 hover:bg-blue-100 hover:text-blue-700"
-                    >
-                      3
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#"
-                      className="flex items-center justify-center px-3 h-8 leading-tight text-neutral3 bg-white border border-gray-300 hover:bg-gray-100 hover:text-neutral2"
-                    >
-                      4
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#"
-                      className="flex items-center justify-center px-3 h-8 leading-tight text-neutral3 bg-white border border-gray-300 hover:bg-gray-100 hover:text-neutral2"
-                    >
-                      5
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#"
-                      className="flex items-center justify-center px-3 h-8 leading-tight text-neutral3 bg-white border border-gray-300 rounded-e-lg hover:bg-gray-100 hover:text-neutral2"
-                    >
-                      Selanjutnya
-                    </a>
-                  </li>
-                </ul>
-              </nav> */}
             </div>
 
             {/* list izin */}
 
             <div className="right-izin w-full md:w-1/2 lg:w-[25%]">
-              <div className="flex flex-col lg:flex-row flex-wrap space-y-4 md:space-y-0 p-3 border-2 border-gray-200 border-dashed">
+              <div className="flex flex-col  flex-wrap space-y-4 md:space-y-0 p-3 border-2 border-gray-200 border-dashed">
                 <div className="text-center w-auto  flex justify-left ">
                   <p className="bg-yellow-200 p-1 px-4 w-auto rounded-lg mb-3 ">
                     List Izin

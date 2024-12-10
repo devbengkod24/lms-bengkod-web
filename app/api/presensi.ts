@@ -29,10 +29,12 @@ export const getGenerateQr = async (
 export const postManualPresence = async (
   id: number,
   student: Student,
+  isAttend: boolean,
   user: string
 ): Promise<AxiosResponse> =>
   createPostRequest(`/api/v1/${user}/presences/${id}/attendances/store`, {
     student_id: student.id,
+    is_attend: isAttend,
   });
 
 // Update week (Detail Kelas) presence
