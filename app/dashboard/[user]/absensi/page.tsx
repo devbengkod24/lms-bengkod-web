@@ -90,8 +90,12 @@ const HomeDashboardAbsensiPage = () => {
     const fetchRole = async () => {
       try {
         const response = await getRole();
+        if (response.data.role == "superadmin") {
+          setUser({ role: "admin" });
+        } else {
+          setUser({ role: response.data.role });
+        }
         // setRole(response.data.role); // Simpan role di state
-        setUser({ role: response.data.role });
       } catch (error) {
         console.error("Error fetching role:", error);
       }
@@ -144,8 +148,6 @@ const HomeDashboardAbsensiPage = () => {
     setTotalApproved(totalApproved);
     setTotalRejected(totalRejected);
   };
-
-  console.log("Props Pagination:", { totalPages, currentPage });
 
   // update status
   const openModalForApproval = (idClassroom: number, idAbsence: number) => {
@@ -426,14 +428,7 @@ const HomeDashboardAbsensiPage = () => {
               <thead className="text-sm text-neutral2 bg-gray-100">
                 <tr>
                   <th scope="col" className="p-4">
-                    <div className="flex items-center">
-                      <input
-                        id="checkbox-all-search"
-                        type="checkbox"
-                        className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                      />
-                      <label className="sr-only">checkbox</label>
-                    </div>
+                    <div className="flex items-center">No</div>
                   </th>
                   <th scope="col" className="px-6 py-3">
                     Name
@@ -467,20 +462,13 @@ const HomeDashboardAbsensiPage = () => {
               </thead>
               <tbody>
                 {filteredData.length > 0 ? (
-                  filteredData.map((izin) => (
+                  filteredData.map((izin, index) => (
                     <tr
                       key={izin.id}
                       className="bg-white border-b hover:bg-gray-50"
                     >
                       <td className="w-4 p-4">
-                        <div className="flex items-center">
-                          <input
-                            id="checkbox-table-search-1"
-                            type="checkbox"
-                            className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                          />
-                          <label className="sr-only">checkbox</label>
-                        </div>
+                        <div className="flex items-center">{index + 1}</div>
                       </td>
                       <th scope="row" className="px-6 py-4 whitespace-nowrap ">
                         <div className="text-xs flex flex-col gap-1">
