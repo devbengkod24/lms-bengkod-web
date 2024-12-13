@@ -2,6 +2,15 @@ import axios, { AxiosResponse } from "axios";
 
 import { createPostRequest, createRequest, deleteRequest } from "./request";
 
+export const getDownloadAllFile = async (
+  classroomId: string,
+  assignmentId: string,
+  user: string
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v1/${user}/classrooms/${classroomId}/assignments/${assignmentId}/tasks/download-zip`
+  );
+
 export const createAssigment = async (
   data: FormData,
   id: string,

@@ -10,6 +10,7 @@ import { SubmissionResponse } from "@/app/interface/Submission";
 import InputBasic from "@/app/component/general/InputBasic";
 
 import {
+  getDownloadAllFile,
   getSubmissionAdmin,
   getSubmissionAssistant,
   getSubmissionLecture,
@@ -22,6 +23,8 @@ import {
 import { stringify } from "querystring";
 import Pagination from "@/app/component/general/PaginationCustom";
 import { getRolePath } from "@/app/lib/getRolePath";
+import Button from "@/app/component/general/Button";
+import { createRequestDownload } from "@/app/api/request";
 
 export default function PenilaianTugas() {
   const searchParams = useSearchParams();
@@ -36,6 +39,9 @@ export default function PenilaianTugas() {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
+
+  const [isDownloading, setIsDownloading] = useState(false);
+
   const itemsPerPage = 10;
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -50,6 +56,40 @@ export default function PenilaianTugas() {
       ...prevGrades,
       [id]: inputScore, // Simpan nilai berdasarkan id submission
     }));
+  };
+
+  const handleDownloadAllFile = async () => {
+    setIsDownloading(true); // Menunjukkan proses download sedang berjalan
+    try {
+      // Panggil API menggunakan fungsi `createRequestDownload`
+      const response = await createRequestDownload(
+        `/api/v1/${role_user}/classrooms/${IdClassroom}/assignments/${IdAssignment}/tasks/download-zip`
+      );
+
+      // Membuat Blob dari arraybuffer respons
+      const blob = new Blob([response.data], { type: "application/zip" });
+
+      // Membuat URL objek untuk Blob
+      const url = window.URL.createObjectURL(blob);
+
+      // Membuat elemen <a> untuk mendownload file
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "all-files.zip"; // Nama file ZIP
+      document.body.appendChild(a); // Tambahkan elemen <a> ke dokumen
+      a.click(); // Klik otomatis untuk memulai download
+      document.body.removeChild(a); // Hapus elemen <a> setelah digunakan
+
+      // Membersihkan URL Blob dari memori
+      window.URL.revokeObjectURL(url);
+
+      toast.success("Semua file berhasil didownload!"); // Notifikasi sukses
+    } catch (error) {
+      console.error("Error saat mendownload file:", error);
+      toast.error("Gagal mendownload file."); // Notifikasi error
+    } finally {
+      setIsDownloading(false); // Reset indikator download
+    }
   };
 
   const fetchDataSubmission = useCallback(async () => {
@@ -143,7 +183,6 @@ export default function PenilaianTugas() {
   const hasAutoForceSubmitted = useRef(false); // Untuk mencegah eksekusi berulang
 
   // Fungsi untuk memfilter mahasiswa yang memenuhi kriteria
-  // Fungsi untuk memfilter mahasiswa yang memenuhi kriteria
   const filterLateAndNullTaskSubmissions = (submissions) => {
     const deadlineDate = new Date(deadlineTask);
     const now = new Date();
@@ -173,11 +212,6 @@ export default function PenilaianTugas() {
       const lateAndNullTaskSubmissions = filterLateAndNullTaskSubmissions(
         submission.data
       );
-
-      // console.log(
-      //   "Mahasiswa yang akan di-force submit:",
-      //   lateAndNullTaskSubmissions
-      // );
 
       if (lateAndNullTaskSubmissions.length === 0) {
         // console.log("Tidak ada mahasiswa untuk force submit.");
@@ -220,42 +254,53 @@ export default function PenilaianTugas() {
   return (
     <div className="overflow-auto">
       <label className="sr-only">Search</label>
-      <div className="md:relative ml-2 mb-2">
-        <div className="hidden md:absolute inset-y-0 left-0 rtl:inset-r-0 rtl:right-0 md:flex items-center ps-3 pointer-events-none">
-          <svg
-            className="w-5 h-5 text-neutral3"
-            aria-hidden="true"
-            fill="currentColor"
-            viewBox="0 0 20 20"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              fill-rule="evenodd"
-              d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-              clip-rule="evenodd"
-            ></path>
-          </svg>
+      <div className="flex justify-between my-4">
+        <div className="md:relative ml-2 mb-2">
+          <div className="hidden md:absolute inset-y-0 left-0 rtl:inset-r-0 rtl:right-0 md:flex items-center ps-3 pointer-events-none">
+            <svg
+              className="w-5 h-5 text-neutral3"
+              aria-hidden="true"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                clip-rule="evenodd"
+              ></path>
+            </svg>
+          </div>
+          <input
+            type="text"
+            id="table-search"
+            onChange={handleSearchChange}
+            className="block w-[200px] lg:w-[300px] p-2 ps-2 md:ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+            placeholder="Cari Mahasiswa"
+          />
         </div>
-        <input
-          type="text"
-          id="table-search"
-          onChange={handleSearchChange}
-          className="block w-[200px] lg:w-[300px] p-2 ps-2 md:ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-          placeholder="Cari Mahasiswa"
-        />
+
+        <div className="flex items-center">
+          <Button
+            text="Download Semua File"
+            onClick={handleDownloadAllFile}
+            className="py-2"
+            disabled={isDownloading}
+          />
+          {isDownloading && (
+            <div className="flex items-center ml-4">
+              <div className="h-4 w-4 bg-blue-600 rounded-full animate-bounce mr-1"></div>
+              <div className="h-4 w-4 bg-blue-600 rounded-full animate-bounce [animation-delay:-0.2s] mr-1"></div>
+              <div className="h-4 w-4 bg-blue-600 rounded-full animate-bounce [animation-delay:-0.4s]"></div>
+            </div>
+          )}
+        </div>
       </div>
       <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
         <thead className="text-sm text-neutral2 bg-gray-100">
           <tr>
             <th scope="col" className="p-4">
-              <div className="flex items-center">
-                <input
-                  id="checkbox-all-search"
-                  type="checkbox"
-                  className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                />
-                <label className="sr-only">checkbox</label>
-              </div>
+              <div className="flex items-center">No</div>
             </th>
             <th scope="col" className="px-6 py-3">
               Nama
@@ -283,20 +328,13 @@ export default function PenilaianTugas() {
         </thead>
         <tbody>
           {submission?.data.length > 0 ? (
-            submission?.data.map((submission) => (
+            submission?.data.map((submission, index) => (
               <tr
                 key={submission.id}
                 className="bg-white border-b hover:bg-gray-50"
               >
                 <td className="w-4 p-4">
-                  <div className="flex items-center">
-                    <input
-                      id="checkbox-table-search-1"
-                      type="checkbox"
-                      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                    />
-                    <label className="sr-only">checkbox</label>
-                  </div>
+                  <div className="flex items-center">{index + 1}</div>
                 </td>
                 <td className="px-6 py-4">
                   <p className="font-medium text-sm text-neutral2">
@@ -391,60 +429,12 @@ export default function PenilaianTugas() {
           ) : (
             <tr>
               <td colSpan={7} className="text-center py-4">
-                Data kosong
+                Loading
               </td>
             </tr>
           )}
         </tbody>
       </table>
-
-      {/* Pagination Controls */}
-      {/* <nav
-        className="flex items-center flex-column flex-wrap md:flex-row justify-between pt-4"
-        aria-label="Table navigation"
-      >
-        <span className="text-sm font-normal text-neutral3 mb-4 md:mb-0 block w-full md:inline md:w-auto">
-          Showing {(page - 1) * perPage + 1}-
-          {Math.min(page * perPage, submission?.meta.pagination.total || 0)} of{" "}
-          {submission?.meta.pagination.total}
-        </span>
-        <ul className="inline-flex -space-x-px rtl:space-x-reverse text-sm h-8">
-          <li>
-            <button
-              onClick={handlePreviousPage}
-              disabled={page === 1}
-              className="flex items-center justify-center px-3 h-8 ms-0 leading-tight text-neutral3 bg-white border border-gray-300 rounded-s-lg hover:bg-gray-100 hover:text-neutral2 disabled:opacity-50"
-            >
-              Sebelumnya
-            </button>
-          </li>
-          {[...Array(submission?.meta.pagination.total_pages || 1)].map(
-            (_, index) => (
-              <li key={index}>
-                <button
-                  onClick={() => setPage(index + 1)}
-                  className={`flex items-center justify-center px-3 h-8 leading-tight ${
-                    page === index + 1
-                      ? "text-blue-600 border border-gray-300 bg-blue-50 hover:bg-blue-100 hover:text-blue-700"
-                      : "text-neutral3 bg-white border border-gray-300 hover:bg-gray-100 hover:text-neutral2"
-                  }`}
-                >
-                  {index + 1}
-                </button>
-              </li>
-            )
-          )}
-          <li>
-            <button
-              onClick={handleNextPage}
-              disabled={page === submission?.meta.pagination.total_pages}
-              className="flex items-center justify-center px-3 h-8 leading-tight text-neutral3 bg-white border border-gray-300 rounded-e-lg hover:bg-gray-100 hover:text-neutral2 disabled:opacity-50"
-            >
-              Selanjutnya
-            </button>
-          </li>
-        </ul>
-      </nav> */}
 
       <Pagination
         totalPages={totalPages}
