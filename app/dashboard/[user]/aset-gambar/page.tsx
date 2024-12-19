@@ -19,14 +19,29 @@ const HomeDashboardAsetGambarPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
-  const itemsPerPage = 20; // Jumlah data per halaman
+  const itemsPerPage = 10; // Jumlah data per halaman
 
   const [DataImage, setDataImage] = useState<ImageRespon>();
   const [selectedImage, setSelectedImage] = useState<ImageSimple | null>(null);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
+  const [isModalOpenEdit, setIsModalOpenEdit] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
+
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [imageToDelete, setImageToDelete] = useState<{
+    id: number;
+    title: string;
+  } | null>(null);
+
+  const openDeleteModal = (id: number, title: string) => {
+    setImageToDelete({ id, title });
+    setIsDeleteModalOpen(true);
+  };
+
+  const closeDeleteModal = () => {
+    setIsDeleteModalOpen(false);
+    setImageToDelete(null);
+  };
 
   const handleCopy = (url: string, index: number) => {
     navigator.clipboard
@@ -54,6 +69,9 @@ const HomeDashboardAsetGambarPage = () => {
       if (role_user && (role_user === "superadmin" || role_user === "admin")) {
         response = await getAllImage(searchTerm, currentPage, itemsPerPage);
       }
+      console.log("response", response);
+      console.log("----");
+      console.log("response data:", response.data);
 
       if (response) {
         setDataImage(response);
@@ -72,7 +90,7 @@ const HomeDashboardAsetGambarPage = () => {
     try {
       const response = await findImageData(String(id));
       setSelectedImage(response.data); // Set the selected image
-      setIsModalOpen(true); // Open the modal
+      setIsModalOpenEdit(true); // Open the modal
     } catch (error) {
       console.error("Error fetching image data:", error);
     }
@@ -80,7 +98,7 @@ const HomeDashboardAsetGambarPage = () => {
 
   // Close the modal
   const handleCloseModal = () => {
-    setIsModalOpen(false);
+    setIsModalOpenEdit(false);
     setSelectedImage(null); // Clear the selected image
   };
 
@@ -92,6 +110,13 @@ const HomeDashboardAsetGambarPage = () => {
     } catch (error) {
       console.error("Gagal menghapus tugas:", error);
       toast.error(`Gagal menghapus image`);
+    }
+  };
+
+  const confirmDelete = () => {
+    if (imageToDelete) {
+      handleDelete(imageToDelete.id);
+      closeDeleteModal();
     }
   };
 
@@ -148,14 +173,7 @@ const HomeDashboardAsetGambarPage = () => {
           <thead className="text-sm text-neutral2 bg-gray-100">
             <tr>
               <th scope="col" className="p-4">
-                <div className="flex items-center">
-                  <input
-                    id="checkbox-all-search"
-                    type="checkbox"
-                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                  />
-                  <label className="sr-only">checkbox</label>
-                </div>
+                <div className="flex items-center">No</div>
               </th>
               <th scope="col" className="px-6 py-3">
                 Image
@@ -174,14 +192,7 @@ const HomeDashboardAsetGambarPage = () => {
               DataImage.data.map((listImage, index) => (
                 <tr key={index} className="bg-white border-b hover:bg-gray-50">
                   <td className="w-4 p-4">
-                    <div className="flex items-center">
-                      <input
-                        id="checkbox-table-search-1"
-                        type="checkbox"
-                        className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                      />
-                      <label className="sr-only">checkbox</label>
-                    </div>
+                    <div className="flex items-center">{index + 1}</div>
                   </td>
                   <td className="px-6 py-4">
                     <Image
@@ -258,7 +269,12 @@ const HomeDashboardAsetGambarPage = () => {
                         </svg>
                       </Link>
                       <button
-                        onClick={() => handleDelete(listImage.id)}
+                        onClick={() =>
+                          openDeleteModal(
+                            listImage.id,
+                            listImage.title || "Gambar"
+                          )
+                        }
                         className="block bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
                       >
                         <svg
@@ -268,7 +284,7 @@ const HomeDashboardAsetGambarPage = () => {
                           width="18px"
                         >
                           <path d="M0 0h24v24H0V0z" fill="none" />
-                          <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
+                          <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45-1 1-1h12c-.55 0 1-.45 1-1s-.45-1-1-1z" />
                         </svg>
                       </button>
                     </div>
@@ -292,10 +308,32 @@ const HomeDashboardAsetGambarPage = () => {
         />
       </div>
 
+      <Modal
+        isOpen={isDeleteModalOpen}
+        onClose={closeDeleteModal}
+        title="Konfirmasi Hapus"
+      >
+        <p>Apakah Anda yakin ingin menghapus gambar {imageToDelete?.title}?</p>
+        <div className="mt-4 flex justify-end">
+          <button
+            onClick={closeDeleteModal}
+            className="bg-gray-300 hover:bg-gray-400 text-black font-bold py-2 px-4 rounded mr-2"
+          >
+            Batal
+          </button>
+          <button
+            onClick={confirmDelete}
+            className="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded"
+          >
+            Hapus
+          </button>
+        </div>
+      </Modal>
+
       {/* Modal to display larger image */}
       {selectedImage && (
         <Modal
-          isOpen={isModalOpen}
+          isOpen={isModalOpenEdit}
           onClose={handleCloseModal}
           title={selectedImage.title}
         >

@@ -17,14 +17,8 @@ import { toast, ToastContainer } from "react-toastify";
 import InputBasic from "@/app/component/general/InputBasic";
 import {
   createAssigment,
-  createAssigmentAssistant,
-  createAssigmentLecture,
-  getDetailAssignmentAdmin,
-  getDetailAssignmentAssistant,
-  getDetailAssignmentLecture,
-  updateAssignmentAdmin,
-  updateAssignmentAssistant,
-  updateAssignmentLecture,
+  getDetailAssignment,
+  updateAssignment,
 } from "@/app/api/penugasan";
 
 import Cookies from "js-cookie";
@@ -32,7 +26,11 @@ import Cookies from "js-cookie";
 export default function DetailTambahKelas() {
   const searchParams = useSearchParams();
 
-  const role_user = Cookies.get("user_role");
+  let role_user = Cookies.get("user_role");
+
+  if (role_user == "superadmin") {
+    role_user = "admin";
+  }
 
   const IdClassroom = searchParams.get("idClassroom");
   const idAssignment = searchParams.get("idAssignment"); // Cek apakah ada idAssignment
@@ -138,55 +136,21 @@ export default function DetailTambahKelas() {
   };
   useEffect(() => {
     if (idAssignment && IdClassroom) {
-      if (role_user == "superadmin" || role_user == "admin") {
-        getDetailAssignmentAdmin(IdClassroom, idAssignment)
-          .then((data) => {
-            setJudul(data.title);
-            setJenis(data.type);
-            setDescription(data.description);
-            const formattedStartTime = formatDateTime(data.start_time);
-            const formattedDeadline = formatDateTime(data.deadline);
+      getDetailAssignment(IdClassroom, idAssignment, role_user)
+        .then((response) => {
+          setJudul(response.data.title);
+          setJenis(response.data.type);
+          setDescription(response.data.description);
+          const formattedStartTime = formatDateTime(response.data.start_time);
+          const formattedDeadline = formatDateTime(response.data.deadline);
 
-            setStartTime(formattedStartTime);
-            setDeadline(formattedDeadline);
-          })
-          .catch((error) => {
-            console.error("Error fetching assignment details:", error);
-            toast.error("Gagal memuat detail tugas", error);
-          });
-      } else if (role_user == "lecture") {
-        getDetailAssignmentLecture(IdClassroom, idAssignment)
-          .then((data) => {
-            setJudul(data.title);
-            setJenis(data.type);
-            setDescription(data.description);
-            const formattedStartTime = formatDateTime(data.start_time);
-            const formattedDeadline = formatDateTime(data.deadline);
-
-            setStartTime(formattedStartTime);
-            setDeadline(formattedDeadline);
-          })
-          .catch((error) => {
-            console.error("Error fetching assignment details:", error);
-            toast.error("Gagal memuat detail tugas", error);
-          });
-      } else if (role_user == "assistant") {
-        getDetailAssignmentAssistant(IdClassroom, idAssignment)
-          .then((data) => {
-            setJudul(data.title);
-            setJenis(data.type);
-            setDescription(data.description);
-            const formattedStartTime = formatDateTime(data.start_time);
-            const formattedDeadline = formatDateTime(data.deadline);
-
-            setStartTime(formattedStartTime);
-            setDeadline(formattedDeadline);
-          })
-          .catch((error) => {
-            console.error("Error fetching assignment details:", error);
-            toast.error("Gagal memuat detail tugas", error);
-          });
-      }
+          setStartTime(formattedStartTime);
+          setDeadline(formattedDeadline);
+        })
+        .catch((error) => {
+          console.error("Error fetching assignment details:", error);
+          toast.error("Gagal memuat detail tugas", error);
+        });
     }
   }, [idAssignment, IdClassroom]);
 
@@ -210,28 +174,12 @@ export default function DetailTambahKelas() {
     setIsStatus(true);
     try {
       if (idAssignment) {
-        if (role_user == "superadmin" || role_user == "admin") {
-          await updateAssignmentAdmin(formData, IdClassroom, idAssignment);
-          toast.success("Tugas berhasil diperbarui");
-        } else if (role_user == "lecture") {
-          await updateAssignmentLecture(formData, IdClassroom, idAssignment);
-          toast.success("Tugas berhasil diperbarui");
-        } else if (role_user == "assistant") {
-          await updateAssignmentAssistant(formData, IdClassroom, idAssignment);
-          toast.success("Tugas berhasil diperbarui");
-        }
+        await updateAssignment(formData, IdClassroom, idAssignment, role_user);
+        toast.success("Tugas berhasil diperbarui");
       } else {
         // Tambah tugas baru jika tidak dalam mode edit
-        if (role_user == "superadmin" || role_user == "admin") {
-          await createAssigment(formData, IdClassroom);
-          toast.success("Tugas berhasil ditambahkan");
-        } else if (role_user == "lecture") {
-          await createAssigmentLecture(formData, IdClassroom);
-          toast.success("Tugas berhasil ditambahkan");
-        } else if (role_user == "assistant") {
-          await createAssigmentAssistant(formData, IdClassroom);
-          toast.success("Tugas berhasil ditambahkan");
-        }
+        await createAssigment(formData, IdClassroom, role_user);
+        toast.success("Tugas berhasil ditambahkan");
       }
       window.location.href = `./`;
     } catch (error) {

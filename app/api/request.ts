@@ -1,4 +1,4 @@
-import Axios, { AxiosResponse } from "axios";
+import Axios, { AxiosResponse, AxiosRequestConfig, ResponseType } from "axios";
 import Cookies from "js-cookie";
 
 const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
@@ -15,6 +15,33 @@ export const createRequest = async (url: string): Promise<AxiosResponse> => {
     const config = { headers: { Authorization: `Bearer ${access_token}` } };
     const response: AxiosResponse = await Axios.get(`${API_URL}${url}`, config);
     return response.data;
+  } catch (error) {
+    throw new Error(`API Request for ${url} failed`);
+  }
+};
+
+export const createRequestDownload = async (
+  url: string,
+  config: AxiosRequestConfig = {}
+): Promise<AxiosResponse> => {
+  const access_token = Cookies.get("access_token");
+
+  if (!access_token) {
+    throw new Error("Access token not found");
+  }
+
+  try {
+    const defaultConfig: AxiosRequestConfig = {
+      headers: { Authorization: `Bearer ${access_token}` },
+      responseType: "arraybuffer" as ResponseType, // Cast responseType ke ResponseType
+      ...config,
+    };
+
+    const response: AxiosResponse = await Axios.get(
+      `${API_URL}${url}`,
+      defaultConfig
+    );
+    return response; // Jangan return `response.data` langsung
   } catch (error) {
     throw new Error(`API Request for ${url} failed`);
   }

@@ -1,5 +1,10 @@
 import axios, { AxiosResponse } from "axios";
-import { createRequest, deleteRequest } from "@/app/api/request";
+import {
+  createPostRequest,
+  createPutRequest,
+  createRequest,
+  deleteRequest,
+} from "@/app/api/request";
 import Cookies from "js-cookie";
 import { ImageSimple } from "../interface/Image";
 
@@ -21,65 +26,16 @@ export const findImageData = async (
 
 // Add image post
 
-export const addImage = async (data: FormData) => {
-  const access_token = Cookies.get("access_token");
-
-  if (!access_token) {
-    throw new Error("Access token not found");
-  }
-
-  try {
-    const response = await axios.post(
-      `${API_URL}/api/v1/admin/image-assets`,
-      data,
-      {
-        headers: {
-          Authorization: `Bearer ${access_token}`,
-        },
-      }
-    );
-    return response.data;
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
-      throw new Error(error.response.data.message || "Failed to upload image");
-    } else {
-      console.error("Error upload image:", error);
-      throw new Error("An unexpected error occurred");
-    }
-  }
-};
+export const addImage = async (data: FormData): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v1/admin/image-assets`, data);
 
 // update
-export const updateImage = async (data: FormData, imageId: string) => {
-  const access_token = Cookies.get("access_token");
 
-  if (!access_token) {
-    throw new Error("Access token not found");
-  }
-
-  try {
-    const response = await axios.post(
-      `${API_URL}/api/v1/admin/image-assets/${imageId}?_method=PUT`,
-      data,
-      {
-        headers: {
-          Authorization: `Bearer ${access_token}`,
-        },
-      }
-    );
-
-    return response.data;
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
-      throw new Error(error.response.data.message || "Failed to update image");
-    } else {
-      console.error("Error updating image:", error);
-      throw new Error("An unexpected error occurred");
-    }
-  }
-};
+export const updateImage = async (
+  data: FormData,
+  imageId: string
+): Promise<AxiosResponse> =>
+  createPutRequest(`/api/v1/admin/image-assets/${imageId}?_method=PUT`, data);
 
 // Delete
 export const deleteImage = async (idImage: number): Promise<AxiosResponse> =>

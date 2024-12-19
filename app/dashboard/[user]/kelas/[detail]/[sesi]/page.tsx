@@ -16,18 +16,14 @@ import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 
 import {
-  getDetailQrSessionAdmin,
-  getDetailQrSessionAssistant,
-  getDetailQrSessionLecture,
-  getGenerateQrAdmin,
-  getGenerateQrAssistant,
-  getGenerateQrLecture,
-  postManualPresenceAdmin,
-  postManualPresenceAssistant,
-  postManualPresenceLecture,
+  getDetailQrSession,
+  getGenerateQr,
+  postManualPresence,
 } from "@/app/api/presensi";
 import { postUpdateStatusAbsence } from "@/app/api/absence";
 import { getRole } from "@/app/api/general";
+import SkeletonSesiKelas from "@/app/component/skleton/SkeletonSesiKelas";
+import Button from "@/app/component/general/Button";
 
 const DetailKelasPageSesi = () => {
   // const router = useRouter();
@@ -36,7 +32,11 @@ const DetailKelasPageSesi = () => {
   const detail = params.detail;
 
   const access_token = Cookies.get("access_token");
-  const role_user = Cookies.get("user_role");
+  let role_user = Cookies.get("user_role");
+
+  if (role_user == "superadmin") {
+    role_user = "admin";
+  }
 
   // state qr
   const [qrText, setQrText] = useState<string>("");
@@ -94,21 +94,6 @@ const DetailKelasPageSesi = () => {
 
   const [user, setUser] = useState<{ role: string | null }>({ role: null });
 
-  // useEffect(() => {
-  //   const fetchRole = async () => {
-  //     if (!user.role) return;
-  //     try {
-  //       const responseRole = await getRole();
-  //       // setRole(response.data.role); // Simpan role di state
-
-  //       setUser({ role: responseRole.data.role });
-  //     } catch (error) {
-  //       console.error("Error fetching role:", error);
-  //     }
-  //   };
-  //   fetchRole();
-  // }, []);
-
   useEffect(() => {
     const fetchRole = async () => {
       try {
@@ -132,7 +117,7 @@ const DetailKelasPageSesi = () => {
 
   useEffect(() => {
     if (user.role) {
-      console.log("User role:", user.role); // Log hanya ketika user.role berubah
+      // console.log("User role:", user.role); // Log hanya ketika user.role berubah
     }
   }, [user.role]);
 
@@ -176,29 +161,20 @@ const DetailKelasPageSesi = () => {
 
   // end list izin confirm
 
-  const handleSaveStatus = async (student: Student) => {
+  const handleSaveStatus = async (student: Student, isAttend: boolean) => {
     const updatedStatus: Student = {
       ...student,
     };
 
     try {
       let updateData;
-      if (role_user == "superadmin" || role_user == "admin") {
-        updateData = await postManualPresenceAdmin(Number(sesi), updatedStatus);
-        fetchDetailSession();
-      } else if (role_user == "lecture") {
-        updateData = await postManualPresenceLecture(
-          Number(sesi),
-          updatedStatus
-        );
-        fetchDetailSession();
-      } else if (role_user == "assistant") {
-        updateData = await postManualPresenceAssistant(
-          Number(sesi),
-          updatedStatus
-        );
-        fetchDetailSession();
-      }
+      updateData = await postManualPresence(
+        Number(sesi),
+        updatedStatus,
+        isAttend,
+        role_user
+      );
+      fetchDetailSession();
     } catch (error) {
       console.error("Gagal memperbarui data", error);
     }
@@ -211,18 +187,8 @@ const DetailKelasPageSesi = () => {
       if (typeof sesi !== "string") {
         throw new Error("sesi harus bertipe string");
       }
-
-      if (role_user == "superadmin" || role_user == "admin") {
-        presenceData = await getDetailQrSessionAdmin(parseInt(sesi));
-
-        setdetailClassRoom(presenceData);
-      } else if (role_user == "lecture") {
-        presenceData = await getDetailQrSessionLecture(parseInt(sesi));
-        setdetailClassRoom(presenceData);
-      } else if (role_user == "assistant") {
-        presenceData = await getDetailQrSessionAssistant(parseInt(sesi));
-        setdetailClassRoom(presenceData);
-      }
+      presenceData = await getDetailQrSession(parseInt(sesi), role_user);
+      setdetailClassRoom(presenceData.data);
     } catch (error) {
       setError(error.message); // Tangani kesalahan yang terjadi dan set pesan kesalahan
     } finally {
@@ -242,17 +208,9 @@ const DetailKelasPageSesi = () => {
       if (typeof sesi !== "string") {
         throw new Error("sesi harus bertipe string");
       }
-
-      if (role_user == "superadmin" || role_user == "admin") {
-        const presenceQr = await getGenerateQrAdmin(sesi);
-        setQrText(presenceQr.qr_code);
-      } else if (role_user == "lecture") {
-        const presenceQr = await getGenerateQrLecture(sesi);
-        setQrText(presenceQr.qr_code);
-      } else if (role_user == "assistant") {
-        const presenceQr = await getGenerateQrAssistant(sesi);
-        setQrText(presenceQr.qr_code);
-      }
+      let presenceQr;
+      presenceQr = await getGenerateQr(sesi, role_user);
+      setQrText(presenceQr.data.presence);
     } catch (error) {
       console.error("Error generating QR code:", error);
     }
@@ -296,153 +254,7 @@ const DetailKelasPageSesi = () => {
   }, [shouldRefresh]);
 
   if (loading) {
-    return (
-      <>
-        <div className="flex flex-col w-full">
-          <div className="flex flex-col lg:flex-row gap-4 justify-between w-full">
-            {/* kiri */}
-            <div className="up-left flex flex-col gap-2 lg:w-2/3">
-              <div className="flex justify-between pb-4 mb-4">
-                <div className="flex items-center">
-                  <div className="w-12 h-12 rounded-lg bg-gray-200 animate-pulse me-3"></div>
-                  <div>
-                    <h5 className="leading-none h-8 w-48 bg-gray-200 animate-pulse mb-2"></h5>
-                    <p className="h-4 w-32 bg-gray-200 animate-pulse"></p>
-                  </div>
-                </div>
-                <div>
-                  <span className="h-6 w-24 bg-gray-200 animate-pulse inline-flex items-center px-2.5 py-1 rounded-md"></span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3 mb-2">
-                <dl className="bg-gray-200 animate-pulse rounded-lg flex flex-col items-center justify-center h-[78px]"></dl>
-                <dl className="bg-gray-200 animate-pulse rounded-lg flex flex-col items-center justify-center h-[78px]"></dl>
-                <dl className="bg-gray-200 animate-pulse rounded-lg flex flex-col items-center justify-center h-[78px]"></dl>
-              </div>
-              <button className="w-1/4 mt-5 h-12 bg-gray-200 animate-pulse rounded-lg"></button>
-            </div>
-            {/* kanan */}
-            <div className="up-right lg:w-1/3">
-              <div className="canvas-qr">
-                <div className="flex items-center justify-center border-2 border-gray-200 border-dashed h-[40vh] rounded-lg dark:border-gray-700">
-                  <p className="h-12 w-32 bg-gray-200 animate-pulse"></p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="list-mhs flex flex-col">
-            <div className="search-compo flex justify-between py-3">
-              <div className="search-key">
-                <div className="relative ml-2">
-                  <div className="absolute inset-y-0 left-0 flex items-center ps-3 pointer-events-none">
-                    <div className="w-5 h-5 bg-gray-200 animate-pulse"></div>
-                  </div>
-                  <input
-                    type="text"
-                    className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-                    placeholder="Cari classRoom"
-                    disabled
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col lg:flex-row gap-3">
-              <div className="left-belumabsen w-full lg:w-[70%]">
-                <div className="flex items-center justify-between flex-column md:flex-row flex-wrap space-y-4 md:space-y-0 p-3 border-2 border-gray-200 border-dashed">
-                  <div className="text-center w-full flex justify-left">
-                    <p className="h-4 w-3/12 bg-gray-200 animate-pulse mb-3"></p>
-                  </div>
-                  <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-                    <thead className="text-sm text-neutral2 bg-gray-100">
-                      <tr>
-                        <th scope="col" className="p-4">
-                          <div className="h-4 w-4 bg-gray-200 animate-pulse"></div>
-                        </th>
-                        <th scope="col" className="px-6 py-3">
-                          <div className="h-4 w-24 bg-gray-200 animate-pulse"></div>
-                        </th>
-                        <th scope="col" className="px-6 py-3">
-                          <div className="h-4 w-24 bg-gray-200 animate-pulse"></div>
-                        </th>
-                        <th scope="col" className="px-6 py-3">
-                          <div className="h-4 w-24 bg-gray-200 animate-pulse"></div>
-                        </th>
-                        <th scope="col" className="px-6 py-3">
-                          <div className="h-4 w-24 bg-gray-200 animate-pulse"></div>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {Array.from({ length: 3 }).map((_, index) => (
-                        <tr
-                          key={index}
-                          className="bg-white border-b hover:bg-gray-50"
-                        >
-                          <td className="w-4 p-4">
-                            <div className="h-4 w-4 bg-gray-200 animate-pulse"></div>
-                          </td>
-                          <td className="px-6 py-4">
-                            <div className="h-4 w-48 bg-gray-200 animate-pulse"></div>
-                          </td>
-                          <td className="px-6 py-4">
-                            <div className="h-4 w-24 bg-gray-200 animate-pulse"></div>
-                          </td>
-                          <td className="px-6 py-4">
-                            <div className="h-4 w-24 bg-gray-200 animate-pulse"></div>
-                          </td>
-                          <td className="px-6 py-4">
-                            <div className="h-4 w-24 bg-gray-200 animate-pulse"></div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* list izin */}
-              <div className="right-izin w-full lg:w-[30%]">
-                <div className="flex items-center justify-between flex-column md:flex-row flex-wrap space-y-4 md:space-y-0 p-3 border-2 border-gray-200 border-dashed">
-                  <div className="text-center w-full flex justify-left">
-                    <p className="h-4 w-3/12 bg-gray-200 animate-pulse mb-3"></p>
-                  </div>
-                  <table className="text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-                    <thead className="text-sm text-neutral2 bg-gray-100">
-                      <tr>
-                        <th scope="col" className="p-4">
-                          <div className="h-4 w-4 bg-gray-200 animate-pulse"></div>
-                        </th>
-                        <th scope="col" className="px-6 py-3">
-                          <div className="h-4 w-24 bg-gray-200 animate-pulse"></div>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {Array.from({ length: 3 }).map((_, index) => (
-                        <tr
-                          key={index}
-                          className="bg-white border-b hover:bg-gray-50"
-                        >
-                          <td className="w-4 p-4">
-                            <div className="h-4 w-4 bg-gray-200 animate-pulse"></div>
-                          </td>
-                          <td className="px-6 py-4">
-                            <div className="h-4 w-48 bg-gray-200 animate-pulse"></div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </>
-    );
+    return <SkeletonSesiKelas />;
   }
 
   if (error) {
@@ -568,38 +380,7 @@ const DetailKelasPageSesi = () => {
           </div>
         </div>
 
-        <div className="list-mhs flex flex-col ">
-          <div className="search-compo flex justify-between py-3">
-            {/* <p className="font-semi text-2xl">List</p> */}
-            <div className="search-key">
-              <label className="sr-only">Search</label>
-
-              <div className="relative ml-2">
-                <div className="absolute inset-y-0 left-0 rtl:inset-r-0 rtl:right-0 flex items-center ps-3 pointer-events-none">
-                  <svg
-                    className="w-5 h-5 text-neutral3"
-                    aria-hidden="true"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      fill-rule="evenodd"
-                      d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                      clip-rule="evenodd"
-                    ></path>
-                  </svg>
-                </div>
-                <input
-                  type="text"
-                  id="table-search"
-                  className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-                  placeholder="Cari classRoom"
-                />
-              </div>
-            </div>
-          </div>
-
+        <div className="list-mhs flex flex-col mt-5 ">
           <div className="flex justify-between flex-wrap-reverse lg:flex-row gap-2">
             {/* List Mhs */}
             <div className="left-belumabsen w-full lg:w-[70%]">
@@ -669,7 +450,7 @@ const DetailKelasPageSesi = () => {
                           ) : (
                             <div className="flex gap-2">
                               <button
-                                onClick={() => handleSaveStatus(listMhs)}
+                                onClick={() => handleSaveStatus(listMhs, true)}
                                 className="p-2 rounded-full bg-green-100 hover:bg-green-200 transition-all ease-in-out duration-150"
                               >
                                 <svg
@@ -745,23 +526,19 @@ const DetailKelasPageSesi = () => {
 
                             <td className="px-6 py-4">
                               {listMhs.is_present ? (
-                                <div className="flex gap-1">
-                                  <div className="block bg-neutral3 p-1 rounded-md fill-white transition-all ease-in-out duration-150">
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      height="24px"
-                                      viewBox="0 -960 960 960"
-                                      width="24px"
-                                      fill="#e8eaed"
-                                    >
-                                      <path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm240-120q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM240-160v-400 400Z" />
-                                    </svg>
-                                  </div>
-                                </div>
+                                <Button
+                                  text="cancel"
+                                  onClick={() =>
+                                    handleSaveStatus(listMhs, false)
+                                  }
+                                  className="block bg-red-500 hover:bg-red-600 p-1 rounded-md fill-white "
+                                />
                               ) : (
                                 <div className="flex gap-1">
                                   <button
-                                    onClick={() => handleSaveStatus(listMhs)}
+                                    onClick={() =>
+                                      handleSaveStatus(listMhs, true)
+                                    }
                                     className="block bg-green2 p-1 rounded-md fill-white "
                                   >
                                     <svg
@@ -783,82 +560,12 @@ const DetailKelasPageSesi = () => {
                   </div>
                 )}
               </div>
-
-              {/* <nav
-                className="flex items-center flex-column flex-wrap md:flex-row justify-start pt-4"
-                aria-label="Table navigation"
-              >
-                <span className="text-sm font-normal text-neutral3 mb-4 md:mb-0 block w-full md:inline md:w-auto">
-                  Showing{" "}
-                  <span className="font-semibold text-gray-900">1-10</span> of{" "}
-                  <span className="font-semibold text-gray-900">1000</span>
-                </span>
-                <ul className="inline-flex -space-x-px rtl:space-x-reverse text-sm h-8">
-                  <li>
-                    <a
-                      href="#"
-                      className="flex items-center justify-center px-3 h-8 ms-0 leading-tight text-neutral3 bg-white border border-gray-300 rounded-s-lg hover:bg-gray-100 hover:text-neutral2"
-                    >
-                      Sebelumnya
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#"
-                      className="flex items-center justify-center px-3 h-8 leading-tight text-neutral3 bg-white border border-gray-300 hover:bg-gray-100 hover:text-neutral2"
-                    >
-                      1
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#"
-                      className="flex items-center justify-center px-3 h-8 leading-tight text-neutral3 bg-white border border-gray-300 hover:bg-gray-100 hover:text-neutral2"
-                    >
-                      2
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#"
-                      aria-current="page"
-                      className="flex items-center justify-center px-3 h-8 text-blue-600 border border-gray-300 bg-blue-50 hover:bg-blue-100 hover:text-blue-700"
-                    >
-                      3
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#"
-                      className="flex items-center justify-center px-3 h-8 leading-tight text-neutral3 bg-white border border-gray-300 hover:bg-gray-100 hover:text-neutral2"
-                    >
-                      4
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#"
-                      className="flex items-center justify-center px-3 h-8 leading-tight text-neutral3 bg-white border border-gray-300 hover:bg-gray-100 hover:text-neutral2"
-                    >
-                      5
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#"
-                      className="flex items-center justify-center px-3 h-8 leading-tight text-neutral3 bg-white border border-gray-300 rounded-e-lg hover:bg-gray-100 hover:text-neutral2"
-                    >
-                      Selanjutnya
-                    </a>
-                  </li>
-                </ul>
-              </nav> */}
             </div>
 
             {/* list izin */}
 
             <div className="right-izin w-full md:w-1/2 lg:w-[25%]">
-              <div className="flex flex-col lg:flex-row flex-wrap space-y-4 md:space-y-0 p-3 border-2 border-gray-200 border-dashed">
+              <div className="flex flex-col  flex-wrap space-y-4 md:space-y-0 p-3 border-2 border-gray-200 border-dashed">
                 <div className="text-center w-auto  flex justify-left ">
                   <p className="bg-yellow-200 p-1 px-4 w-auto rounded-lg mb-3 ">
                     List Izin
