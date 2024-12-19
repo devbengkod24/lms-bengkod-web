@@ -31,6 +31,11 @@ interface Student {
   name: string;
   email: string;
   semester?: number;
+  task_score: number;
+  uts_score: number;
+  uas_score: number;
+  calculated_score: number;
+  saved_score: number | null;
 }
 
 export interface Assistant {

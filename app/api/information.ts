@@ -6,110 +6,40 @@ import {
   deleteRequest,
 } from "@/app/api/request";
 
-// Admin
+// Post Information
 
-export const postInformationAdmin = async (
+export const postInformation = async (
   idClassroom: number,
   titleInformation: string,
-  descInformation: string
+  descInformation: string,
+  user: string
 ): Promise<AxiosResponse> =>
-  createPostRequest(`/api/v1/admin/classrooms/${idClassroom}/informations`, {
+  createPostRequest(`/api/v1/${user}/classrooms/${idClassroom}/informations`, {
     title: titleInformation,
     description: descInformation,
   });
 
-export const deleteInformationAdmin = async (
+// Delete Information
+export const deleteInformation = async (
   idClassroom: number,
-  idInfo: number
+  idInfo: number,
+  user: string
 ): Promise<AxiosResponse> =>
   deleteRequest(
-    `/api/v1/admin/classrooms/${idClassroom}/informations/${idInfo}`
+    `/api/v1/${user}/classrooms/${idClassroom}/informations/${idInfo}`
   );
 
-export const updateInformationAdmin = async (
+// Update Information
+export const updateInformation = async (
   idClassroom: number,
   idInfo: number,
   titleInformation: string,
   descInformation: string,
-  access_token: string
+  access_token: string,
+  user: string
 ): Promise<AxiosResponse> =>
   createPutRequest(
-    `/api/v1/admin/classrooms/${idClassroom}/informations/${idInfo}`,
-    {
-      title: titleInformation,
-      description: descInformation,
-    },
-    access_token
-  );
-
-// Lecture
-
-export const postInformationLecture = async (
-  idClassroom: number,
-  titleInformation: string,
-  descInformation: string
-): Promise<AxiosResponse> =>
-  createPostRequest(`/api/v1/lecture/classrooms/${idClassroom}/informations`, {
-    title: titleInformation,
-    description: descInformation,
-  });
-
-export const deleteInformationLecture = async (
-  idClassroom: number,
-  idInfo: number
-): Promise<AxiosResponse> =>
-  deleteRequest(
-    `/api/v1/lecture/classrooms/${idClassroom}/informations/${idInfo}`
-  );
-
-export const updateInformationLecture = async (
-  idClassroom: number,
-  idInfo: number,
-  titleInformation: string,
-  descInformation: string,
-  access_token: string
-): Promise<AxiosResponse> =>
-  createPutRequest(
-    `/api/v1/lecture/classrooms/${idClassroom}/informations/${idInfo}`,
-    {
-      title: titleInformation,
-      description: descInformation,
-    },
-    access_token
-  );
-
-// Assistant
-
-export const postInformationAssistant = async (
-  idClassroom: number,
-  titleInformation: string,
-  descInformation: string
-): Promise<AxiosResponse> =>
-  createPostRequest(
-    `/api/v1/assistant/classrooms/${idClassroom}/informations`,
-    {
-      title: titleInformation,
-      description: descInformation,
-    }
-  );
-
-export const deleteInformationAssistant = async (
-  idClassroom: number,
-  idInfo: number
-): Promise<AxiosResponse> =>
-  deleteRequest(
-    `/api/v1/assistant/classrooms/${idClassroom}/informations/${idInfo}`
-  );
-
-export const updateInformationAssistant = async (
-  idClassroom: number,
-  idInfo: number,
-  titleInformation: string,
-  descInformation: string,
-  access_token: string
-): Promise<AxiosResponse> =>
-  createPutRequest(
-    `/api/v1/assistant/classrooms/${idClassroom}/informations/${idInfo}`,
+    `/api/v1/${user}/classrooms/${idClassroom}/informations/${idInfo}`,
     {
       title: titleInformation,
       description: descInformation,

@@ -16,60 +16,52 @@ import {
 
 import ApexCharts from "apexcharts";
 import ReactApexChart from "react-apexcharts";
-import { ApexOptions } from "apexcharts";
 import Cookies from "js-cookie";
 
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 
 import EditFormInfo from "@/app/component/general/EditFormInfo";
-
 import PostFormInfo from "@/app/component/general/PostFormInfo";
+
+import { deleteAssignment, getAssigment } from "@/app/api/penugasan";
 import {
-  deleteInformationAdmin,
-  deleteInformationAssistant,
-  deleteInformationLecture,
-  postInformationAdmin,
-  postInformationAssistant,
-  postInformationLecture,
-  updateInformationAdmin,
-  updateInformationAssistant,
-  updateInformationLecture,
-} from "@/app/api/information";
-import {
-  deleteAssigmentAdmin,
-  deleteAssigmentAssistant,
-  deleteAssigmentLecture,
-  getAssigmentAdmin,
-  getAssigmentAssistant,
-  getAssigmentLecture,
-} from "@/app/api/penugasan";
-import {
-  updatePresenceAdmin,
-  updatePresenceAssistant,
-  updatePresenceLecture,
+  addPresence,
+  deletePresence,
+  updatePresence,
 } from "@/app/api/presensi";
-import {
-  getDetailClassroom,
-  getDetailClassroomAssistant,
-  getDetailClassroomLecture,
-} from "@/app/api/detailClassroom";
+import { getDetailClassroom } from "@/app/api/detailClassroom";
 import splitTextByURL from "@/app/lib/validUrl";
 import Button from "@/app/component/general/Button";
 import { Student } from "@/app/interface/DetailSesi";
-import EditFormAsisten from "@/app/component/general/EditFormAsisten";
 import PostFormAsisten from "@/app/component/general/PostFormAsisten";
 import { dateFormated, dayFormated, hourFormated } from "@/app/lib/formatDate";
-import { deleteAssistant, postAssistant } from "@/app/api/kelas";
+import {
+  deleteAssistant,
+  deleteFinalScore,
+  postAssistant,
+  postFinalScore,
+} from "@/app/api/kelas";
 import SkeletonDetailKelas from "@/app/component/skleton/SkeletonDetailKelas";
-import InputBasic from "@/app/component/general/InputBasic";
+
 import Pagination from "@/app/component/general/PaginationCustom";
+import { routeModule } from "next/dist/build/templates/app-page";
+import {
+  deleteInformation,
+  postInformation,
+  updateInformation,
+} from "@/app/api/information";
+import PostFormPresence from "@/app/component/general/PostFormPresence";
 
 const DashboardDetailKelasPage = () => {
   const url = usePathname();
   const parts = url.split("/");
-  const role_user = Cookies.get("user_role");
+  let role_user = Cookies.get("user_role");
   const access = Cookies.get("access_token");
+
+  if (role_user == "superadmin") {
+    role_user = "admin";
+  }
 
   // search
   const [searchTerm, setSearchTerm] = useState("");
@@ -93,6 +85,8 @@ const DashboardDetailKelasPage = () => {
   const [selectedAssistant, setSelectedAssistant] = useState<Assistant | null>(
     null
   );
+
+  const [modalMode, setModalMode] = useState<"edit" | "create" | null>(null);
 
   const [kelas, setKelas] = useState<ClassroomData[]>([]);
   const [tugas, setTugas] = useState<Assignment[]>([]);
@@ -193,15 +187,43 @@ const DashboardDetailKelasPage = () => {
     },
   };
 
-  // modal --
-  const handleOpenModal = (presence: Presence) => {
-    setSelectedMeeting(presence);
+  const handleOpenModal = (mode: "edit" | "create", presence?: Presence) => {
+    setModalMode(mode);
+    if (mode === "edit" && presence) {
+      setSelectedMeeting(presence);
+    }
     setIsModalOpen(true);
   };
 
   const handleCloseModal = () => {
-    setIsModalOpen(false);
+    setModalMode(null);
     setSelectedMeeting(null);
+    setIsModalOpen(false);
+  };
+
+  // Mahasiswa
+
+  const handleScoreConfirmation = async (
+    classroomId: number,
+    studentId: number,
+    savedScore: number | null
+  ) => {
+    try {
+      if (savedScore) {
+        // Jika sudah terkonfirmasi, lakukan cancel konfirmasi
+        await deleteFinalScore(classroomId, studentId, role_user);
+      } else {
+        // Jika belum terkonfirmasi, lakukan konfirmasi
+        await postFinalScore(classroomId, studentId, role_user, access);
+      }
+
+      // Fetch ulang data untuk memperbarui state
+      await fetchClassrooms();
+      toast.success("Data berhasil diperbarui 😁");
+    } catch (error) {
+      console.error("Error updating score:", error);
+      toast.error("Gagal memperbarui data");
+    }
   };
 
   // Assistant
@@ -295,22 +317,11 @@ const DashboardDetailKelasPage = () => {
         return;
       }
 
-      if (role_user === "superadmin" || role_user === "admin") {
-        updatedData = await updatePresenceAdmin(
-          updatedMeeting.id,
-          updatedMeeting.presence_date
-        );
-      } else if (role_user === "lecture") {
-        updatedData = await updatePresenceLecture(
-          updatedMeeting.id,
-          updatedMeeting.presence_date
-        );
-      } else if (role_user === "assistant") {
-        updatedData = await updatePresenceAssistant(
-          updatedMeeting.id,
-          updatedMeeting.presence_date
-        );
-      }
+      updatedData = await updatePresence(
+        updatedMeeting.id,
+        updatedMeeting.presence_date,
+        role_user
+      );
 
       handleCloseModal();
       fetchClassrooms();
@@ -320,6 +331,46 @@ const DashboardDetailKelasPage = () => {
     }
   };
 
+  const handleAddPresence = async (idClassroom: number, date: string) => {
+    try {
+      const presences = kelas.flatMap((item) => item.presences);
+
+      // Cek apakah tanggal sudah digunakan
+      const duplicatePresence = presences.find(
+        (presence) => presence.presence_date === date
+      );
+
+      if (duplicatePresence) {
+        toast.error(
+          `Tanggal pertemuan telah digunakan pada pertemuan week ${duplicatePresence.week}`
+        );
+        return;
+      }
+
+      // Panggil fungsi API
+      await addPresence(idClassroom, date, role_user);
+
+      handleCloseModal();
+      fetchClassrooms(); // Refresh data
+      toast.success("Tanggal berhasil ditambah 😁");
+    } catch (error) {
+      toast.error("Tanggal gagal ditambah 😢");
+    }
+  };
+
+  const handleDeletePresence = async (presenceId: string) => {
+    try {
+      const result = await deletePresence(presenceId, role_user);
+      toast.success("Pertemuan berhasil dihapus");
+      fetchClassrooms(); // Memuat ulang data kelas setelah penghapusan
+    } catch (error) {
+      console.error("Gagal menghapus pertemuan:", error);
+      toast.error("Gagal menghapus pertemuan");
+    }
+  };
+
+  // ---
+
   // Info handle
   const handleSaveInfo = async (
     savedInfo: ClassInformation,
@@ -327,25 +378,12 @@ const DashboardDetailKelasPage = () => {
   ) => {
     try {
       let response;
-      if (role_user === "superadmin" || role_user === "admin") {
-        response = await postInformationAdmin(
-          idClassroom,
-          savedInfo.title,
-          savedInfo.description
-        );
-      } else if (role_user === "lecture") {
-        response = await postInformationLecture(
-          idClassroom,
-          savedInfo.title,
-          savedInfo.description
-        );
-      } else if (role_user === "assistant") {
-        response = await postInformationAssistant(
-          idClassroom,
-          savedInfo.title,
-          savedInfo.description
-        );
-      }
+      response = await postInformation(
+        idClassroom,
+        savedInfo.title,
+        savedInfo.description,
+        role_user
+      );
 
       handleCloseModalInfo();
       fetchClassrooms(); // Memuat ulang data kelas setelah menyimpan
@@ -362,35 +400,14 @@ const DashboardDetailKelasPage = () => {
   ) => {
     try {
       let response;
-      if (role_user === "superadmin" || role_user === "admin") {
-        response = await updateInformationAdmin(
-          idClassroom,
-          idInfo,
-          savedInfo.title,
-          savedInfo.description,
-          access
-        );
-      }
-
-      if (role_user === "lecture") {
-        response = await updateInformationLecture(
-          idClassroom,
-          idInfo,
-          savedInfo.title,
-          savedInfo.description,
-          access
-        );
-      }
-
-      if (role_user === "assistant") {
-        response = await updateInformationAssistant(
-          idClassroom,
-          idInfo,
-          savedInfo.title,
-          savedInfo.description,
-          access
-        );
-      }
+      response = await updateInformation(
+        idClassroom,
+        idInfo,
+        savedInfo.title,
+        savedInfo.description,
+        access,
+        role_user
+      );
 
       handleCloseModalInfo();
       fetchClassrooms(); // Memuat ulang data kelas setelah menyimpan
@@ -402,13 +419,8 @@ const DashboardDetailKelasPage = () => {
 
   const handleDeleteInfo = async (idClassroom, idInfo) => {
     try {
-      if (role_user === "superadmin" || role_user === "admin") {
-        await deleteInformationAdmin(idClassroom, idInfo);
-      } else if (role_user === "lecture") {
-        await deleteInformationLecture(idClassroom, idInfo);
-      } else if (role_user === "assistant") {
-        await deleteInformationAssistant(idClassroom, idInfo);
-      }
+      await deleteInformation(idClassroom, idInfo, role_user);
+
       toast.success(`Berhasil menghapus Informasi 😁`);
       fetchClassrooms();
     } catch (error) {
@@ -419,16 +431,11 @@ const DashboardDetailKelasPage = () => {
 
   // ----
 
+  // Penugasan
+
   const handleDeleteAssigment = async (idClassroom, idAssignment) => {
     try {
-      if (role_user === "superadmin" || role_user === "admin") {
-        await deleteAssigmentAdmin(idClassroom, idAssignment);
-      } else if (role_user === "lecture") {
-        await deleteAssigmentLecture(idClassroom, idAssignment);
-      } else if (role_user === "assistant") {
-        await deleteAssigmentAssistant(idClassroom, idAssignment);
-      }
-
+      await deleteAssignment(idClassroom, idAssignment, role_user);
       toast.success(`Berhasil menghapus tugas 😁`);
       fetchClassrooms();
     } catch (error) {
@@ -437,32 +444,23 @@ const DashboardDetailKelasPage = () => {
     }
   };
 
+  // ----
+
   // end modal --
 
   const fetchClassrooms = async () => {
     try {
       let getClassroomDetails, getAssignments;
 
-      if (role_user === "superadmin" || role_user === "admin") {
-        getClassroomDetails = getDetailClassroom(parts[4]);
-        getAssignments = getAssigmentAdmin(parts[4]);
-      } else if (role_user === "lecture") {
-        getClassroomDetails = getDetailClassroomLecture(parts[4]);
-        getAssignments = await getAssigmentLecture(
-          searchTerm,
-          currentPage,
-          itemsPerPage,
-          parts[4]
-        );
-      } else if (role_user === "assistant") {
-        getClassroomDetails = getDetailClassroomAssistant(parts[4]);
-        getAssignments = await getAssigmentAssistant(
-          searchTerm,
-          currentPage,
-          itemsPerPage,
-          parts[4]
-        );
-      }
+      getClassroomDetails = getDetailClassroom(parts[4], role_user);
+      getAssignments = await getAssigment(
+        searchTerm,
+        currentPage,
+        itemsPerPage,
+        parts[4],
+        role_user
+      );
+
       //     const [response] = await Promise.all([getClassroomDetails]);
 
       const [response, responseAssigment] = await Promise.all([
@@ -640,18 +638,20 @@ const DashboardDetailKelasPage = () => {
                         <div id="chart" className="">
                           <p className="p-2">Statistik Kehadiran</p>
                           {kelas.length > 0 && (
-                            <ReactApexChart
-                              options={chartOptions}
-                              series={chartOptions.series}
-                              type="line"
-                              height={180}
-                            />
+                            <div className="block">
+                              <ReactApexChart
+                                options={chartOptions}
+                                series={chartOptions.series}
+                                type="line"
+                                height={180}
+                              />
+                            </div>
                           )}
                         </div>
                       </div>
                       {/* kontrak pertemuan */}
-                      <div className="lg:w-[30%]  ">
-                        <table className="w-full shadow-sm text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
+                      <div className="lg:w-[30%] gap-5 mb-5 flex flex-col justify-center ">
+                        <table className="w-full  shadow-sm text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
                           <thead className="text-sm text-neutral2 bg-gray-100">
                             <tr>
                               <th scope="col" className="px-6 py-3 w-max">
@@ -681,6 +681,17 @@ const DashboardDetailKelasPage = () => {
                             </tr>
                           </tbody>
                         </table>
+                        {/* button */}
+                        {role_user == "assistant" || role_user == "student" ? (
+                          <></>
+                        ) : (
+                          <>
+                            <Button
+                              text="Buatkan Pertemuan"
+                              onClick={() => handleOpenModal("create")} // Untuk mode create
+                            />
+                          </>
+                        )}
                       </div>
                     </div>
                     {/* sesi pertemuan */}
@@ -726,10 +737,10 @@ const DashboardDetailKelasPage = () => {
                                   </Link>
                                   <div className="flex items-center justify-end gap-2">
                                     <Link
-                                      href={`/edit/${presence.week}`}
+                                      href={`#`}
                                       onClick={(e) => {
                                         e.preventDefault();
-                                        handleOpenModal(presence);
+                                        handleOpenModal("edit", presence);
                                       }}
                                       className="p-2 bg-yellow2 rounded-full hover:bg-yellow1 transition-all ease-in-out duration-150"
                                     >
@@ -743,6 +754,37 @@ const DashboardDetailKelasPage = () => {
                                         <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
                                       </svg>
                                     </Link>
+
+                                    {role_user == "assistant" ||
+                                    role_user == "student" ? (
+                                      <></>
+                                    ) : (
+                                      <>
+                                        <button
+                                          onClick={() =>
+                                            handleOpenDeleteModal(() =>
+                                              handleDeletePresence(
+                                                String(presence.id)
+                                              )
+                                            )
+                                          }
+                                          className="bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
+                                        >
+                                          <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            height="18px"
+                                            viewBox="0 0 24 24"
+                                            width="18px"
+                                          >
+                                            <path
+                                              d="M0 0h24v24H0V0z"
+                                              fill="none"
+                                            />
+                                            <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
+                                          </svg>
+                                        </button>
+                                      </>
+                                    )}
                                   </div>
                                 </div>
                               </div>
@@ -813,10 +855,10 @@ const DashboardDetailKelasPage = () => {
                                   <td className="px-6 py-3 ">
                                     <div className="flex gap-1">
                                       <Link
-                                        href={`/edit/${presence.week}`}
+                                        href={`#`}
                                         onClick={(e) => {
                                           e.preventDefault();
-                                          handleOpenModal(presence);
+                                          handleOpenModal("edit", presence);
                                         }}
                                         className="block bg-yellow2 p-1 rounded-md fill-white hover:bg-yellow1 transition-all ease-in-out duration-150"
                                       >
@@ -833,23 +875,36 @@ const DashboardDetailKelasPage = () => {
                                           <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
                                         </svg>
                                       </Link>
-                                      {/* <Link
-                                        href={`/delete/${presence.id}`}
-                                        className="block bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
-                                      >
-                                        <svg
-                                          xmlns="http://www.w3.org/2000/svg"
-                                          height="18px"
-                                          viewBox="0 0 24 24"
-                                          width="18px"
-                                        >
-                                          <path
-                                            d="M0 0h24v24H0V0z"
-                                            fill="none"
-                                          />
-                                          <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
-                                        </svg>
-                                      </Link> */}
+                                      {role_user == "assistant" ||
+                                      role_user == "student" ? (
+                                        <></>
+                                      ) : (
+                                        <>
+                                          <button
+                                            onClick={() =>
+                                              handleOpenDeleteModal(() =>
+                                                handleDeletePresence(
+                                                  String(presence.id)
+                                                )
+                                              )
+                                            }
+                                            className="bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
+                                          >
+                                            <svg
+                                              xmlns="http://www.w3.org/2000/svg"
+                                              height="18px"
+                                              viewBox="0 0 24 24"
+                                              width="18px"
+                                            >
+                                              <path
+                                                d="M0 0h24v24H0V0z"
+                                                fill="none"
+                                              />
+                                              <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
+                                            </svg>
+                                          </button>
+                                        </>
+                                      )}
                                     </div>
                                   </td>
                                 </tr>
@@ -861,14 +916,26 @@ const DashboardDetailKelasPage = () => {
                     </div>
 
                     <Modal
-                      title="Pertemuan"
+                      title={
+                        modalMode === "edit"
+                          ? "Edit Pertemuan"
+                          : "Buat Presensi Baru"
+                      }
                       isOpen={isModalOpen}
                       onClose={handleCloseModal}
                     >
-                      {selectedMeeting && (
+                      {modalMode === "edit" && selectedMeeting && (
                         <EditForm
                           user={selectedMeeting}
                           onSave={handleSaveMeeting}
+                        />
+                      )}
+                      {modalMode === "create" && (
+                        <PostFormPresence
+                          idClassroom={kelasItem.classroom.id} // Kirim ID classroom
+                          onSave={(date) =>
+                            handleAddPresence(kelasItem.classroom.id, date)
+                          }
                         />
                       )}
                     </Modal>
@@ -888,10 +955,7 @@ const DashboardDetailKelasPage = () => {
                       <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
                         <thead className="text-sm text-neutral2 bg-gray-100">
                           <tr>
-                            <th scope="col" className="p-2">
-                              No
-                            </th>
-                            <th scope="col" className="px-6 py-3">
+                            <th scope="col" className="px-6 py-3 text-center">
                               Nama
                             </th>
                           </tr>
@@ -903,7 +967,6 @@ const DashboardDetailKelasPage = () => {
                                 key={student.id}
                                 className="bg-white border-b hover:bg-gray-50"
                               >
-                                <td className="p-2 text-center">{index + 1}</td>
                                 <td className="px-6 py-4 whitespace-nowrap">
                                   <div className="text-xs flex flex-col gap-1 text-center">
                                     <p className="font-medium text-neutral2">
@@ -919,23 +982,49 @@ const DashboardDetailKelasPage = () => {
                                       </p>
                                       <div className="nilai mt-2 gap-3 flex">
                                         <div className="nTugas w-20 font-medium rounded-md  p-2 text-center bg-green-300">
-                                          Tugas : _
+                                          Tugas : {student.task_score ?? "-"}
                                         </div>
                                         <div className="nUts w-20 font-medium rounded-md  p-2 text-center bg-red-300">
-                                          UTS : -
+                                          UTS : {student.uts_score ?? "-"}
                                         </div>
                                         <div className="nUa w-20  font-medium rounded-md p-2 text-center bg-blue-300">
-                                          UAS : -
+                                          UAS : {student.uas_score ?? "-"}
                                         </div>
                                       </div>
 
                                       <div className="nAkhir flex flex-col  mt-3 gap-3 items-center justify-center">
                                         <p>Nilai Akhir :</p>
-                                        <p className="text-xl">12</p>
+                                        <p className="text-xl">
+                                          {student.calculated_score ?? "-"}
+                                        </p>
                                       </div>
 
-                                      <div className="w-full mt-3 flex justify-center">
-                                        <Button text="Konfirmasi" />
+                                      <div
+                                        className={`w-full mt-3 flex justify-center ${
+                                          role_user == "assistant"
+                                            ? "hidden"
+                                            : ""
+                                        }`}
+                                      >
+                                        <Button
+                                          text={
+                                            student.saved_score
+                                              ? "Cancel"
+                                              : "Konfirmasi"
+                                          }
+                                          onClick={() =>
+                                            handleScoreConfirmation(
+                                              kelasItem.classroom.id,
+                                              student.id,
+                                              student.saved_score
+                                            )
+                                          }
+                                          className={
+                                            student.saved_score
+                                              ? "bg-red-500"
+                                              : ""
+                                          }
+                                        />
                                       </div>
                                     </div>
                                   </div>
@@ -976,7 +1065,12 @@ const DashboardDetailKelasPage = () => {
                             <th scope="col" className="px-6 py-3 text-center">
                               Nilai Akhir
                             </th>
-                            <th scope="col" className="px-6 py-3 text-center">
+                            <th
+                              scope="col"
+                              className={`px-6 py-3 text-center ${
+                                role_user == "assistant" ? "hidden" : ""
+                              }`}
+                            >
                               Aksi
                             </th>
                           </tr>
@@ -1008,23 +1102,51 @@ const DashboardDetailKelasPage = () => {
                                   {student.identity_code}
                                 </td>
                                 <td className="p-2 text-center">
-                                  <p className="font-normal text-gray-500">_</p>
+                                  <p className="font-normal text-gray-500">
+                                    {student.task_score ?? "-"}
+                                  </p>
                                 </td>
 
                                 <td className="p-2 text-center">
-                                  <p className="font-normal text-gray-500">_</p>
+                                  <p className="font-normal text-gray-500">
+                                    {student.uts_score ?? "-"}
+                                  </p>
                                 </td>
 
                                 <td className="p-2 text-center">
-                                  <p className="font-normal text-gray-500">_</p>
+                                  <p className="font-normal text-gray-500">
+                                    {student.uas_score ?? "-"}
+                                  </p>
                                 </td>
 
                                 <td className="p-2 text-center">
-                                  <p className=" text-neutral2 font-bold">_</p>
+                                  <p className=" text-neutral2 font-bold">
+                                    {student.calculated_score ?? "-"}
+                                  </p>
                                 </td>
                                 <td className="px-6 py-4">
-                                  <div className="flex items-center justify-center gap-1">
-                                    <Button text="Konfirmasi" />
+                                  <div
+                                    className={`w-full mt-3 flex justify-center ${
+                                      role_user == "assistant" ? "hidden" : ""
+                                    }`}
+                                  >
+                                    <Button
+                                      text={
+                                        student.saved_score
+                                          ? "Cancel"
+                                          : "Konfirmasi"
+                                      }
+                                      onClick={() =>
+                                        handleScoreConfirmation(
+                                          kelasItem.classroom.id,
+                                          student.id,
+                                          student.saved_score
+                                        )
+                                      }
+                                      className={
+                                        student.saved_score ? "bg-red-500" : ""
+                                      }
+                                    />
                                   </div>
                                 </td>
                               </tr>
@@ -1905,6 +2027,7 @@ const DashboardDetailKelasPage = () => {
                   onClick={handleConfirmDelete}
                   className="ml-2 px-4 py-2 bg-red-600 text-white rounded-md"
                 >
+                  {/* test */}
                   Hapus
                 </button>
               </div>

@@ -26,10 +26,17 @@ import {
   getDetailClassroom,
 } from "@/app/api/detailClassroom";
 
+import Cookies from "js-cookie";
+
 const DashboardTambahKelasPage: React.FC = () => {
   const searchParams = useSearchParams();
   const IdClassroom = searchParams.get("idClassroom");
   const StatusForm = searchParams.get("status");
+  let role_user = Cookies.get("user_role");
+
+  if (role_user == "superadmin") {
+    role_user = "admin";
+  }
 
   const [formData, setFormData] = useState<ClassFormData>({
     name: "",
@@ -70,7 +77,6 @@ const DashboardTambahKelasPage: React.FC = () => {
   const fetchSelectLecture = async () => {
     try {
       const response = await getSelectLecture();
-
       setSelectLectureApi(response.data);
     } catch (error) {
       console.error("Gagal mengambil data dosen:", error);
@@ -80,7 +86,6 @@ const DashboardTambahKelasPage: React.FC = () => {
   const fetchSelectPaths = async () => {
     try {
       const response = await getSelectPaths();
-
       setSelectPathApi(response.data);
     } catch (error) {
       console.error("error", error);
@@ -122,15 +127,25 @@ const DashboardTambahKelasPage: React.FC = () => {
     setIsDropdownOpen(true);
   };
 
-  // Fungsi untuk memilih dosen
   const handleSelectDosen = (dosenId: number, dosenName: string) => {
-    setSelectedDosenId(dosenId);
-    setSearchTerm(dosenName);
-    setIsDropdownOpen(false);
-    setFormData((prevData) => ({
-      ...prevData,
-      lecture_id: dosenId,
-    }));
+    setSelectedDosenId(dosenId); // Mengubah ID dosen yang dipilih
+
+    if (StatusForm) {
+      // Jika dalam mode edit, perbarui formDataEdit
+      setFormDataEdit((prevData) => ({
+        ...prevData,
+        lecture_id: dosenId,
+      }));
+    } else {
+      // Jika dalam mode tambah, perbarui formData
+      setFormData((prevData) => ({
+        ...prevData,
+        lecture_id: dosenId,
+      }));
+    }
+
+    setSearchTerm(dosenName); // Mengubah nama dosen pada input pencarian
+    setIsDropdownOpen(false); // Tutup dropdown setelah dipilih
   };
 
   // Filter dosen berdasarkan pencarian
@@ -149,7 +164,7 @@ const DashboardTambahKelasPage: React.FC = () => {
       setDescriptionCharCount(value.length);
     }
 
-    if (StatusForm) {
+    if (StatusForm == "edit") {
       setFormDataEdit((prevData) => {
         const updatedData = {
           ...prevData,
@@ -195,42 +210,29 @@ const DashboardTambahKelasPage: React.FC = () => {
     }
   };
 
-  // eksperimen
-
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (StatusForm) {
-      try {
-        const response = await updateClassroom(
-          formDataEdit,
-          parseInt(IdClassroom)
-        );
-        toast.success("Berhasil Mengubah Kelas 😁");
-        window.location.href = `./`;
-      } catch (error) {
-        console.error("Failed to update classroom", error);
-        toast.error(`Gagal Mengubah Kelas 😔: ${error.message}`);
-        if (error instanceof Error) {
-          console.error("Error message:", error.message);
-        }
+    if (!formData.lecture_id) {
+      console.error("ID dosen tidak boleh kosong");
+      toast.error("Pilih dosen sebelum menyimpan.");
+      return;
+    }
+
+    try {
+      if (StatusForm === "edit") {
+        await updateClassroom(formDataEdit, parseInt(IdClassroom));
+        toast.success("Berhasil mengubah kelas.");
+      } else {
+        await createClassroom(formData);
+        toast.success("Berhasil menambahkan kelas.");
       }
-    } else {
-      try {
-        const response = await createClassroom(formData);
-        toast.success("Berhasil Menambahkan Kelas 😁");
-        window.location.href = `./`;
-      } catch (error) {
-        console.error("Failed to create classroom", error);
-        toast.error(`Gagal Menambahkan Kelas 😔: ${error.message}`);
-        if (error instanceof Error) {
-          console.error("Error message:", error.message);
-        }
-      }
+      // window.location.href = `./`; // Redirect setelah sukses
+    } catch (error) {
+      console.error("Gagal menyimpan data:", error);
+      toast.error("Gagal menyimpan data.");
     }
   };
-
-  // UseEffect
 
   useEffect(() => {
     fetchSelectLecture();
@@ -257,7 +259,7 @@ const DashboardTambahKelasPage: React.FC = () => {
 
   useEffect(() => {
     if (StatusForm && IdClassroom) {
-      findDetailClassroom(IdClassroom)
+      findDetailClassroom(IdClassroom, role_user)
         .then((response) => {
           // Pastikan ini sesuai dengan perubahan tipe response
           if (response && response.data && response.data.length > 0) {
@@ -317,7 +319,7 @@ const DashboardTambahKelasPage: React.FC = () => {
 
   useEffect(() => {
     if (StatusForm === "edit" && selectLectureApi.length > 0 && IdClassroom) {
-      findDetailClassroom(IdClassroom)
+      findDetailClassroom(IdClassroom, role_user)
         .then((response) => {
           if (response) {
             const classroomData = response.data[0];
