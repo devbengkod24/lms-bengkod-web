@@ -8,31 +8,32 @@ import EditFormKelas from "@/app/component/general/EditFormKelas";
 
 import Cookies from "js-cookie";
 import SkletonListKelas from "@/app/component/skleton/SkletonListKelas";
-import {
-  deleteClassroom,
-  getAllClassroomAdmin,
-  getAllClassroomAssistent,
-  getAllClassroomLecture,
-} from "@/app/api/kelas";
+import { deleteClassroom, getAllClassroom } from "@/app/api/kelas";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getRole } from "@/app/api/general";
+import { access } from "fs";
+import Pagination from "@/app/component/general/PaginationCustom";
 
 const HomeDashboardKelasPage = () => {
   // token
   const role_user = Cookies.get("user_role");
+  const access_token = Cookies.get("access_token");
 
   const [kelas, setKelas] = useState<Kelas[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const [allClassrooms, setAllClassrooms] = useState<Kelas[]>([]);
-  const [filteredClassrooms, setFilteredClassrooms] = useState<Kelas[]>([]);
   // search feature
   const [searchTerm, setSearchTerm] = useState<string>("");
   // pagination
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [totalPages, setTotalPages] = useState<number>(1);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [user, setUser] = useState({
+    role: "",
+  });
+  const itemsPerPage = 10;
 
   // mobile size
   const [isMobile, setIsMobile] = useState<boolean>(false);
@@ -41,6 +42,55 @@ const HomeDashboardKelasPage = () => {
   const [deleteAction, setDeleteAction] = useState<
     (() => Promise<void>) | null
   >(null);
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
+    setCurrentPage(1);
+  };
+
+  // get role by getRoleApi
+  useEffect(() => {
+    const fetchRole = async () => {
+      try {
+        const response = await getRole();
+        setUser({ role: response.data.role });
+      } catch (error) {
+        console.error("Error fetching role:", error);
+      }
+    };
+    fetchRole();
+  }, []);
+
+  // ---------- end
+
+  const fetchData = useCallback(async () => {
+    if (!user.role) return;
+
+    try {
+      let response;
+
+      // karena api getAllClassroom di superadmin ga ada jd turun level ke admin
+      if (user.role == "superadmin") {
+        user.role = "admin";
+      }
+
+      response = await getAllClassroom(
+        searchTerm,
+        currentPage,
+        itemsPerPage,
+        user.role
+      );
+
+      if (response) {
+        setKelas(response.data);
+        setTotalPages(response.meta.pagination.total_pages);
+        setLoading(false);
+      }
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      window.location.reload();
+    }
+  }, [user, searchTerm, access_token, currentPage, itemsPerPage]);
 
   const handleOpenDeleteModal = (deleteFunction: () => Promise<void>) => {
     setDeleteAction(() => deleteFunction); // Store the delete function
@@ -60,6 +110,8 @@ const HomeDashboardKelasPage = () => {
   };
 
   useEffect(() => {
+    fetchData();
+
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 650);
     };
@@ -68,7 +120,7 @@ const HomeDashboardKelasPage = () => {
     handleResize();
 
     return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  }, [fetchData]);
 
   const handleOpenModal = () => {
     setIsModalOpen(true);
@@ -94,68 +146,11 @@ const HomeDashboardKelasPage = () => {
     }
   };
 
-  const fetchClassrooms = useCallback(
-    async (page: number = 1, searchTerm: string = "") => {
-      setLoading(true);
-      try {
-        let response;
-
-        if (role_user === "superadmin" || role_user === "admin") {
-          response = await getAllClassroomAdmin(searchTerm, page);
-        } else if (role_user === "lecture") {
-          response = await getAllClassroomLecture(searchTerm, page);
-        } else if (role_user === "assistant") {
-          response = await getAllClassroomAssistent(searchTerm, page);
-        }
-
-        const data = response.data;
-        setKelas(data); // Set state 'kelas' dengan hasil pencarian atau semua data
-        setAllClassrooms(data); // Simpan data untuk referensi pencarian yang kosong
-        setTotalPages(response.meta.pagination.total_pages);
-      } catch (error) {
-        setError("Failed to fetch classrooms");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [role_user]
-  );
-
   const [isSearching, setIsSearching] = useState(false);
 
   const handleInputChange = (e) => {
     const value = e.target.value;
     setSearchTerm(value);
-  };
-
-  useEffect(() => {
-    if (searchTerm === "") {
-      // Fetch all data jika input kosong
-      fetchClassrooms(currentPage);
-      setIsSearching(false); // Reset status pencarian
-    }
-  }, [searchTerm, currentPage, fetchClassrooms]);
-
-  const handleSearch = (event: React.FormEvent) => {
-    event.preventDefault();
-    setCurrentPage(1); // Reset ke halaman 1 setiap kali pencarian baru dilakukan
-    setIsSearching(true); // Set status pencarian
-    const filtered = allClassrooms.filter((classroom) =>
-      classroom.name.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-    setKelas(filtered); // Tampilkan hasil filter
-  };
-
-  const handleNextPage = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage(currentPage + 1);
-    }
-  };
-
-  const handlePreviousPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage(currentPage - 1);
-    }
   };
 
   if (loading) return SkletonListKelas();
@@ -167,22 +162,16 @@ const HomeDashboardKelasPage = () => {
         <div className="flex gap-2 flex-column sm:flex-row flex-wrap items-center justify-between pb-4">
           {/* Search */}
           <div className=" w-auto flex flex-wrap ">
-            <input
-              type="text"
-              id="table-search"
-              className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-              placeholder="Cari kelas"
-              value={searchTerm}
-              // onChange={(e) => setSearchTerm(e.target.value)}
-              onChange={handleInputChange}
-            />
-
-            <button
-              onClick={handleSearch}
-              className="ml-2 px-4 py-2 bg-primary1 text-white rounded-md"
-            >
-              Search
-            </button>
+            {/* Search */}
+            <div className=" ml-2">
+              <input
+                type="text"
+                id="table-search"
+                onChange={handleSearchChange}
+                className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+                placeholder="Cari Kelas"
+              />
+            </div>
           </div>
           {role_user == "superadmin" || role_user == "admin" ? (
             <Link
@@ -475,54 +464,11 @@ const HomeDashboardKelasPage = () => {
       </div>
 
       {/* Pagination Controls */}
-      <nav
-        className="flex items-center flex-column flex-wrap md:flex-row justify-between pt-4"
-        aria-label="Table navigation"
-      >
-        <span className="text-sm font-normal text-neutral3 mb-4 md:mb-0 block w-full md:inline md:w-auto">
-          Showing{" "}
-          <span className="font-semibold text-gray-900">
-            {(currentPage - 1) * 10 + 1}-
-            {Math.min(currentPage * 10, totalPages * 10)}
-          </span>{" "}
-          of{" "}
-          <span className="font-semibold text-gray-900">{totalPages * 10}</span>
-        </span>
-        <ul className="inline-flex -space-x-px rtl:space-x-reverse text-sm h-8">
-          <li>
-            <button
-              onClick={handlePreviousPage}
-              disabled={currentPage === 1}
-              className="flex items-center justify-center px-3 h-8 ms-0 leading-tight text-neutral3 bg-white border border-gray-300 rounded-s-lg hover:bg-gray-100 hover:text-neutral2 disabled:opacity-50"
-            >
-              Sebelumnya
-            </button>
-          </li>
-          {[...Array(totalPages)].map((_, index) => (
-            <li key={index}>
-              <button
-                onClick={() => setCurrentPage(index + 1)}
-                className={`flex items-center justify-center px-3 h-8 leading-tight ${
-                  currentPage === index + 1
-                    ? "text-blue-600 border border-gray-300 bg-blue-50 hover:bg-blue-100 hover:text-blue-700"
-                    : "text-neutral3 bg-white border border-gray-300 hover:bg-gray-100 hover:text-neutral2"
-                }`}
-              >
-                {index + 1}
-              </button>
-            </li>
-          ))}
-          <li>
-            <button
-              onClick={handleNextPage}
-              disabled={currentPage === totalPages}
-              className="flex items-center justify-center px-3 h-8 leading-tight text-neutral3 bg-white border border-gray-300 rounded-e-lg hover:bg-gray-100 hover:text-neutral2 disabled:opacity-50"
-            >
-              Selanjutnya
-            </button>
-          </li>
-        </ul>
-      </nav>
+      <Pagination
+        totalPages={totalPages}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+      />
 
       <Modal
         isOpen={isDeleteModalOpen}

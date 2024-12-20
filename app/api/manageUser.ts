@@ -1,5 +1,10 @@
 import axios, { AxiosResponse } from "axios";
-import { createPostRequest, createRequest } from "@/app/api/request";
+import {
+  createPostRequest,
+  createPutRequest,
+  createRequest,
+  deleteRequest,
+} from "@/app/api/request";
 import Cookies from "js-cookie";
 import {
   DosenData,
@@ -60,290 +65,52 @@ export const findStudentData = async (id: string): Promise<AxiosResponse> =>
 
 // POST
 
-export const createLecture = async (data: UpDosenData) => {
-  const access_token = Cookies.get("access_token");
+export const createLecture = async (
+  data: UpDosenData
+): Promise<AxiosResponse> => createPostRequest(`/api/v1/admin/lectures`, data);
 
-  if (!access_token) {
-    throw new Error("Access token not found");
-  }
+export const createAssitant = async (
+  data: UpAsistenData
+): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v1/admin/assistants`, data);
 
-  try {
-    const response = await axios.post(
-      `${API_URL}/api/v1/admin/lectures`,
-      data,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${access_token}`,
-        },
-      }
-    );
-    return response.data;
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
-      throw new Error(
-        error.response.data.message || "Failed to create lecture"
-      );
-    } else {
-      console.error("Error creating lecture:", error);
-      throw new Error("An unexpected error occurred");
-    }
-  }
-};
-
-export const createAssitant = async (data: UpAsistenData) => {
-  const access_token = Cookies.get("access_token");
-
-  if (!access_token) {
-    throw new Error("Access token not found");
-  }
-
-  try {
-    const response = await axios.post(
-      `${API_URL}/api/v1/admin/assistants`,
-      data,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${access_token}`,
-        },
-      }
-    );
-    return response.data;
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
-      throw new Error(
-        error.response.data.message || "Failed to create Asisten"
-      );
-    } else {
-      console.error("Error creating Asisten:", error);
-      throw new Error("An unexpected error occurred");
-    }
-  }
-};
-
-export const createStudent = async (data: UpStudentData) => {
-  const access_token = Cookies.get("access_token");
-
-  if (!access_token) {
-    throw new Error("Access token not found");
-  }
-
-  try {
-    const response = await axios.post(
-      `${API_URL}/api/v1/admin/students`,
-      data,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${access_token}`,
-        },
-      }
-    );
-    return response.data;
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
-      throw new Error(
-        error.response.data.message || "Failed to create students"
-      );
-    } else {
-      console.error("Error creating Asisten:", error);
-      throw new Error("An unexpected error occurred");
-    }
-  }
-};
+export const createStudent = async (
+  data: UpStudentData
+): Promise<AxiosResponse> => createPostRequest(`/api/v1/admin/students`, data);
 
 // Update
 
-export const updateLecture = async (data: UpDosenData, idLecture: number) => {
-  const access_token = Cookies.get("access_token");
-
-  if (!access_token) {
-    throw new Error("Access token not found");
-  }
-
-  try {
-    const response = await axios.put(
-      `${API_URL}/api/v1/admin/lectures/${idLecture}`,
-      data,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${access_token}`,
-        },
-      }
-    );
-    return response.data;
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
-      throw new Error(
-        error.response.data.message || "Failed to create lecture"
-      );
-    } else {
-      console.error("Error creating lecture:", error);
-      throw new Error("An unexpected error occurred");
-    }
-  }
-};
+export const updateLecture = async (
+  data: UpDosenData,
+  idLecture: number
+): Promise<AxiosResponse> =>
+  createPutRequest(`/api/v1/admin/lectures/${idLecture}`, data);
 
 export const updateAssistant = async (
   data: UpAsistenData,
   idAsisten: number
-) => {
-  const access_token = Cookies.get("access_token");
+): Promise<AxiosResponse> =>
+  createPutRequest(`/api/v1/admin/assistants/${idAsisten}`, data);
 
-  if (!access_token) {
-    throw new Error("Access token not found");
-  }
-
-  try {
-    const response = await axios.put(
-      `${API_URL}/api/v1/admin/assistants/${idAsisten}`,
-      data,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${access_token}`,
-        },
-      }
-    );
-    return response.data;
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
-      throw new Error(
-        error.response.data.message || "Failed to create Asisten"
-      );
-    } else {
-      console.error("Error creating Asisten:", error);
-      throw new Error("An unexpected error occurred");
-    }
-  }
-};
-
-export const updateStudent = async (data: UpStudentData, idStudent: number) => {
-  const access_token = Cookies.get("access_token");
-
-  if (!access_token) {
-    throw new Error("Access token not found");
-  }
-
-  try {
-    const response = await axios.put(
-      `${API_URL}/api/v1/admin/students/${idStudent}`,
-      data,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${access_token}`,
-        },
-      }
-    );
-    return response.data;
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
-      throw new Error(
-        error.response.data.message || "Failed to create Students"
-      );
-    } else {
-      console.error("Error creating Students:", error);
-      throw new Error("An unexpected error occurred");
-    }
-  }
-};
+export const updateStudent = async (
+  data: UpStudentData,
+  idStudent: number
+): Promise<AxiosResponse> =>
+  createPutRequest(`/api/v1/admin/students/${idStudent}`, data);
 
 // Delete
-export const deleteLecture = async (idLecture: number) => {
-  const access_token = Cookies.get("access_token");
 
-  if (!access_token) {
-    throw new Error("Access token not found");
-  }
+export const deleteLecture = async (
+  idLecture: number
+): Promise<AxiosResponse> =>
+  deleteRequest(`/api/v1/admin/lectures/${idLecture}`);
 
-  try {
-    const response = await axios.delete(
-      `${API_URL}/api/v1/admin/lectures/${idLecture}`,
-      {
-        headers: {
-          Authorization: `Bearer ${access_token}`,
-        },
-      }
-    );
-    return response.data;
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
-      throw new Error(
-        error.response.data.message || "Failed to delete classroom"
-      );
-    } else {
-      console.error("Error deleting classroom:", error);
-      throw new Error("An unexpected error occurred");
-    }
-  }
-};
+export const deleteAssistant = async (
+  idAsisten: number
+): Promise<AxiosResponse> =>
+  deleteRequest(`/api/v1/admin/assistants/${idAsisten}`);
 
-export const deleteAssistant = async (idAsisten: number) => {
-  const access_token = Cookies.get("access_token");
-
-  if (!access_token) {
-    throw new Error("Access token not found");
-  }
-
-  try {
-    const response = await axios.delete(
-      `${API_URL}/api/v1/admin/assistants/${idAsisten}`,
-      {
-        headers: {
-          Authorization: `Bearer ${access_token}`,
-        },
-      }
-    );
-    return response.data;
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
-      throw new Error(
-        error.response.data.message || "Failed to delete Assistant"
-      );
-    } else {
-      console.error("Error deleting Assistant:", error);
-      throw new Error("An unexpected error occurred");
-    }
-  }
-};
-
-export const deleteStudent = async (idStudent: number) => {
-  const access_token = Cookies.get("access_token");
-
-  if (!access_token) {
-    throw new Error("Access token not found");
-  }
-
-  try {
-    const response = await axios.delete(
-      `${API_URL}/api/v1/admin/students/${idStudent}`,
-      {
-        headers: {
-          Authorization: `Bearer ${access_token}`,
-        },
-      }
-    );
-    return response.data;
-  } catch (error) {
-    if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
-      throw new Error(
-        error.response.data.message || "Failed to delete Students"
-      );
-    } else {
-      console.error("Error deleting Students:", error);
-      throw new Error("An unexpected error occurred");
-    }
-  }
-};
+export const deleteStudent = async (
+  idStudent: number
+): Promise<AxiosResponse> =>
+  deleteRequest(`/api/v1/admin/students/${idStudent}`);

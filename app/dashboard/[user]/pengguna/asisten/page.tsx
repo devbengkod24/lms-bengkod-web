@@ -133,7 +133,7 @@ const HomeDashboardPenggunaAsisten = () => {
               id="table-search"
               onChange={handleSearchChange}
               className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-              placeholder="Cari dosen"
+              placeholder="Cari Asisten"
             />
           </div>
           <Link
@@ -158,14 +158,7 @@ const HomeDashboardPenggunaAsisten = () => {
           <thead className="text-sm text-neutral2 bg-gray-100">
             <tr>
               <th scope="col" className="p-4">
-                <div className="flex items-center">
-                  <input
-                    id="checkbox-all-search"
-                    type="checkbox"
-                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                  />
-                  <label className="sr-only">checkbox</label>
-                </div>
+                <div className="flex items-center">No</div>
               </th>
               <th scope="col" className="px-6 py-3">
                 Nama Asisten
@@ -187,14 +180,7 @@ const HomeDashboardPenggunaAsisten = () => {
               DataAssistant.data.map((listAsisten, index) => (
                 <tr key={index} className="bg-white border-b hover:bg-gray-50">
                   <td className="w-4 p-4">
-                    <div className="flex items-center">
-                      <input
-                        id="checkbox-table-search-1"
-                        type="checkbox"
-                        className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                      />
-                      <label className="sr-only">checkbox</label>
-                    </div>
+                    <div className="flex items-center">{index + 1}</div>
                   </td>
                   <td className="px-6 py-4 font-semibold">
                     {listAsisten.name}
