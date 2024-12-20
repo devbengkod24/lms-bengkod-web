@@ -69,7 +69,7 @@ const AboutPage = () => {
   const timDevs = [
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/19/riXpFmYmfNLAvmerQeHF.jpeg",
+        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/20/TRn3eFLSNkDU91ughu6a.jpg",
       name: "Arif Saputra",
       nim: "A11.2021.13480",
       role: "Web Developer",
@@ -80,7 +80,7 @@ const AboutPage = () => {
     },
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/19/ugxoKU1uTdlB7EPQDmKD.jpeg",
+        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/20/ypRvndFGa9M0Cg8TCieM.jpg",
       name: "Samuel Andrey Aji Prasetya",
       nim: "A11.2021.13716",
       role: "System Developer",
@@ -91,7 +91,7 @@ const AboutPage = () => {
     },
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/19/UW1LpSpdm9Oh3kNJ0wii.jpg",
+        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/20/vRptrc7XbSKULb7p3bmq.jpg",
       name: "Rayhan Ashlikh Rosyada",
       nim: "A11.2021.13398",
       role: "System Developer",
@@ -103,7 +103,7 @@ const AboutPage = () => {
     },
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/19/ehazLIhanmVPgyvtG01J.jpeg",
+        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/20/CofiPFJ5uZ7ssa6aA4YE.jpg",
       name: "Muhamad Alif Anwar",
       nim: "A11.2021.13717",
       role: "Web Developer",
@@ -114,7 +114,7 @@ const AboutPage = () => {
     },
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/19/UpASE7p0HJ5dSu0XW67v.jpeg",
+        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/20/1697SbbBZom5SgHeXMta.jpg",
       name: "Muhamad Fannan Najma Falahi",
       nim: "A11.2021.13639",
       role: "Mobile Developer",
@@ -137,7 +137,7 @@ const AboutPage = () => {
     },
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/19/P0rGgCSLXbVwBcfJepNg.jpeg",
+        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/20/rZ2eSgPIOZ1K3FxVTm7S.jpg",
       name: "Itsna Maulana Hasan",
       nim: "A11.2021.13366",
       role: "Mobile Developer",
@@ -148,13 +148,13 @@ const AboutPage = () => {
     },
     {
       image:
-        "https://mahasiswa.dinus.ac.id/images/foto/A/A11/2021/A11.2021.13603.jpg",
+        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/20/c2goWn5G7xfjTxeThtOR.jpg",
       name: "Ibrahim Mahardhika",
       nim: "A11.2021.13603",
       role: "Mobile Developer",
       social: {
-        linkedin: "https://www.linkedin.com/in/shaka-arisya/",
-        github: "https://github.com/ShakaArs",
+        linkedin: "http://linkedin.com/in/ibrahimmahardhika/",
+        github: "https://github.com/Ibrahimdk",
       },
     },
     {
@@ -164,8 +164,8 @@ const AboutPage = () => {
       nim: "A11.2021.13218",
       role: "Web Developer",
       social: {
-        linkedin: "https://www.linkedin.com/in/shaka-arisya/",
-        github: "https://github.com/ShakaArs",
+        linkedin: "/",
+        github: "/",
       },
     },
   ];
