@@ -14,6 +14,7 @@ import {
   getSubmissionAdmin,
   getSubmissionAssistant,
   getSubmissionLecture,
+  postChangeStatusTask,
   postForceSubmit,
   postForceSubmitLecture,
   postGradeAdmin,
@@ -28,7 +29,11 @@ import { createRequestDownload } from "@/app/api/request";
 
 export default function PenilaianTugas() {
   const searchParams = useSearchParams();
-  const role_user = Cookies.get("user_role");
+  let role_user = Cookies.get("user_role");
+
+  if (role_user == "superadmin") {
+    role_user = "admin";
+  }
   const IdClassroom = searchParams.get("idClassroom");
   const IdAssignment = searchParams.get("idAssignment");
 
@@ -41,8 +46,59 @@ export default function PenilaianTugas() {
   const [totalPages, setTotalPages] = useState(0);
 
   const [isDownloading, setIsDownloading] = useState(false);
-
   const itemsPerPage = 10;
+
+  const [statuses, setStatuses] = useState<{ [key: number]: number }>({});
+
+  const handleStatusChange = (id: number, status: number) => {
+    setStatuses((prev) => ({
+      ...prev,
+      [id]: status,
+    }));
+  };
+
+  useEffect(() => {
+    if (!submission) return;
+
+    submission.data.forEach((item) => {
+      setStatuses((prev) => ({
+        ...prev,
+        [item.id]: Number(item.status),
+      }));
+    });
+  }, [submission]);
+
+  useEffect(() => {
+    const updateStatuses = async () => {
+      for (const [id, status] of Object.entries(statuses)) {
+        const numericId = parseInt(id); // Konversi id menjadi number
+        const submissionItem = submission?.data.find(
+          (item) => item.id === numericId
+        );
+
+        if (submissionItem && Number(submissionItem.status) !== status) {
+          try {
+            await postChangeStatusTask(
+              IdClassroom,
+              IdAssignment,
+              submissionItem.task_id,
+              role_user,
+              status // Sertakan status
+            );
+            toast.success(`Status untuk ID ${numericId} berhasil diperbarui.`);
+          } catch (error) {
+            console.error(
+              `Gagal memperbarui status untuk ID ${numericId}:`,
+              error
+            );
+            toast.error(`Gagal memperbarui status untuk ID ${numericId}.`);
+          }
+        }
+      }
+    };
+
+    updateStatuses();
+  }, [statuses]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -174,6 +230,14 @@ export default function PenilaianTugas() {
         );
         toast.success("Berhasil Menilai Mahasiswa 😁");
       }
+
+      fetchDataSubmission();
+
+      // Jika penilaian berhasil, ubah status menjadi 2 (Sudah Dinilai dan Tervalidasi)
+      // setStatuses((prev) => ({
+      //   ...prev,
+      //   [taskId]: 2,
+      // }));
     } catch (error) {
       console.error("Error submit score:", error);
       toast.error("Gagal Menilai Mahasiswa 😔");
@@ -342,9 +406,27 @@ export default function PenilaianTugas() {
                   </p>
                 </td>
                 <td className="px-6 py-4">
-                  <p className="font-normal text-xs">
-                    {submission.status_label}
-                  </p>
+                  {submission.task_id == null ? (
+                    <select className="border rounded px-2 py-1">
+                      <option value={-1}>Belum Upload Tugas</option>
+                    </select>
+                  ) : (
+                    <select
+                      className="border rounded px-2 py-1"
+                      value={statuses[submission.id] || -1}
+                      onChange={(e) =>
+                        handleStatusChange(
+                          submission.id,
+                          parseInt(e.target.value)
+                        )
+                      }
+                    >
+                      <option value={-1}>Belum Upload Tugas</option>
+                      <option value={0}>Belum Submit Tugas</option>
+                      <option value={1}>Sudah submit tugas</option>
+                      <option value={2}>Tugas telah di finalisasi</option>
+                    </select>
+                  )}
                 </td>
                 <td className="px-6 py-4">
                   {submission.comment !== null ? submission.comment : "-"}
