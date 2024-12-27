@@ -163,3 +163,15 @@ export const postForceSubmit = async (
   createPostRequest(
     `/api/v1/${user}/classrooms/${idClassroom}/assignments/${idAssignment}/tasks/force-submit/${idStudent}`
   );
+
+export const postChangeStatusTask = async (
+  idClassroom: string,
+  idAssignment: string,
+  idTask: number,
+  user: string,
+  status: number
+): Promise<AxiosResponse> =>
+  createPostRequest(
+    `/api/v1/${user}/classrooms/${idClassroom}/assignments/${idAssignment}/tasks/${idTask}/change-status`,
+    { task_status: status }
+  );
