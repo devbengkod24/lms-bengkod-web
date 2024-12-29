@@ -69,9 +69,6 @@ const HomeDashboardAsetGambarPage = () => {
       if (role_user && (role_user === "superadmin" || role_user === "admin")) {
         response = await getAllImage(searchTerm, currentPage, itemsPerPage);
       }
-      console.log("response", response);
-      console.log("----");
-      console.log("response data:", response.data);
 
       if (response) {
         setDataImage(response);
