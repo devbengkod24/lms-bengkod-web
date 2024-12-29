@@ -2,7 +2,7 @@
 import { getDetailArticles, getListArticles } from "@/app/api/student/course";
 import { marked } from "marked";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import React, { use, useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import dynamic from "next/dynamic";
@@ -212,6 +212,16 @@ const ArticlesPage = () => {
     assistant: `/dashboard/asisten/kelas/${current_classroom_id}`,
   };
 
+  const router = useRouter();
+
+  const handleFeedbackClick = (
+    e: React.MouseEvent<HTMLAnchorElement, MouseEvent>
+  ) => {
+    e.preventDefault();
+    Cookies.set("current_course_id", idKursus.toString(), { expires: 7 });
+    router.push("/feedback");
+  };
+
   return (
     <div
       className="fixed scroll-smooth min-h-screen max-h-screen w-screen flex flex-col"
@@ -352,6 +362,23 @@ const ArticlesPage = () => {
                   )}
                 </div>
               ))}
+              {/* Button Give Feedback if course 100% */}
+              <div className="mt-6">
+                {listArticles.course_progress === 100 ||
+                detailArticle.next === null ? (
+                  <a
+                    href="/feedback"
+                    onClick={handleFeedbackClick}
+                    className="w-full bg-primary1 text-white hover:bg-primary2 focus:ring-primary5 px-5 py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+                  >
+                    Berikan Feedback
+                  </a>
+                ) : (
+                  <span className="w-full bg-neutral6 text-black border hover:bg-white px-5 py-2.5 font-medium rounded-lg cursor-not-allowed">
+                    Berikan Feedback
+                  </span>
+                )}
+              </div>
             </div>
           </nav>
         ) : (
