@@ -210,7 +210,7 @@ const DetailKelasPageSesi = () => {
       }
       let presenceQr;
       presenceQr = await getGenerateQr(sesi, role_user);
-      setQrText(presenceQr.data.presence);
+      setQrText(presenceQr.data.presence.qr_code);
     } catch (error) {
       console.error("Error generating QR code:", error);
     }

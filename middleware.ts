@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getRolePath } from "./app/lib/getRolePath";
 
-// Role-based access control mapping
 const rolePaths: Record<string, string[]> = {
   student: ["/dashboard/student"],
   asisten: ["/dashboard/asisten"],
@@ -14,27 +13,38 @@ const rolePaths: Record<string, string[]> = {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Ambil cookies untuk token dan role
   const accessToken = request.cookies.get("access_token")?.value;
   const role = request.cookies.get("user_role")?.value;
 
-  const userRole = getRolePath(role);
-
-  // Redirect ke login jika tidak ada token atau role
-  if (!accessToken || !userRole) {
+  if (!accessToken || !role) {
     return NextResponse.redirect(new URL("/masuk", request.url));
   }
 
-  // Validasi akses berdasarkan role
-  const allowedPaths = rolePaths[userRole as keyof typeof rolePaths] || [];
-  if (!allowedPaths.some((path) => pathname.startsWith(path))) {
-    return NextResponse.redirect(new URL("/unauthorized", request.url));
+  try {
+    // Decode payload JWT (part kedua)
+    const payloadBase64 = accessToken.split(".")[1];
+    const payloadJson = Buffer.from(payloadBase64, "base64").toString("utf-8");
+    const payload = JSON.parse(payloadJson);
+
+    // Periksa expiry (exp) dalam payload
+    const currentTime = Math.floor(Date.now() / 1000);
+    if (payload.exp && payload.exp < currentTime) {
+      throw new Error("Token expired");
+    }
+
+    const userRole = getRolePath(role);
+    const allowedPaths = rolePaths[userRole as keyof typeof rolePaths] || [];
+    if (!allowedPaths.some((path) => pathname.startsWith(path))) {
+      return NextResponse.redirect(new URL("/unauthorized", request.url));
+    }
+  } catch (error) {
+    // Redirect ke login jika token tidak valid atau expired
+    return NextResponse.redirect(new URL("/masuk", request.url));
   }
 
-  return NextResponse.next(); // Izinkan request jika valid
+  return NextResponse.next();
 }
 
-// Terapkan middleware untuk route tertentu saja
 export const config = {
-  matcher: ["/dashboard/:path*"], // Middleware akan diterapkan pada semua halaman di bawah /dashboard
+  matcher: ["/dashboard/:path*"],
 };
