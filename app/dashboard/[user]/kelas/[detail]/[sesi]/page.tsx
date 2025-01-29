@@ -273,9 +273,21 @@ const DetailKelasPageSesi = () => {
   // 2024-07-15
   // HAPUS ALIF
   // test 2024-04-05
-  const today = new Date().toISOString().split("T")[0];
+  const now = new Date();
+  const wibDate = new Date(now.getTime() + 7 * 60 * 60 * 1000); // Tambahkan offset 7 jam
+  const today = wibDate.toISOString().split("T")[0];
   // const today = "2024-04-04";
   const isDateMatching = detailClassRoom.presence.presence_date === today;
+
+  {
+    console.log(
+      "datenya",
+      isDateMatching,
+      detailClassRoom.presence.presence_date,
+      "sekarang",
+      today
+    );
+  }
 
   let count = 1;
   return (
@@ -341,6 +353,7 @@ const DetailKelasPageSesi = () => {
                 <dd className="text-neutral5  text-sm font-medium">Hadir</dd>
               </dl>
             </div>
+
             <button
               onClick={isDateMatching ? generateRandomText : null}
               className={`btn-generate w-1/2 lg:w-1/3 mt-5 p-3 font-semibold text-white border-2 border-slate-200 
