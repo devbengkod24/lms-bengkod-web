@@ -126,7 +126,7 @@ const AboutPage = () => {
     },
     {
       image:
-        "https://mahasiswa.dinus.ac.id/images/foto/A/A11/2021/A11.2021.13406.jpg",
+        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2025/01/30/S4U77lw6hHSgTeAt7DUy.jpg",
       name: "Shaka Arisya",
       nim: "A11.2021.13406",
       role: "Mobile Developer",
