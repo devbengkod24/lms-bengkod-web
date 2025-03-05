@@ -77,8 +77,7 @@ const HomeDashboardPilihPeriode = () => {
     setSelectedSemester(e.target.value);
   };
 
-  const handlePostActivePeriod = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handlePostActivePeriod = async () => {
     try {
       await postSetActivePeriod(selectedYear, selectedSemester);
       toast.success("Successfully changed the period 😁");
@@ -87,6 +86,8 @@ const HomeDashboardPilihPeriode = () => {
       await fetchData();
     } catch (error: any) {
       toast.error(`Failed to change the period 😔: ${error.message}`);
+    } finally {
+      handleCloseModal();
     }
   };
 
@@ -191,7 +192,7 @@ const HomeDashboardPilihPeriode = () => {
             <Button
               text="Ganti Periode"
               className="w-full"
-              onClick={() => handlePostActivePeriod}
+              onClick={handlePostActivePeriod}
             />
           )}
         </div>
