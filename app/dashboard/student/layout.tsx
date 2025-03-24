@@ -27,11 +27,9 @@ const Layout = ({ children }: LayoutProps) => {
       <Nav open={sidebarIsOpen} setOpen={toggleSidebar} />
       <Aside user={userRole} open={sidebarIsOpen} setOpen={toggleSidebar} />
       <div className="min-h-screen py-4 sm:ml-64 bg-[#DEDFE1]a">
-        <div className="py-4">
-          <main className="min-h-screen lg:mt-4 max-w-6xl mx-auto px-4 lg:px-2 py-4">
-            {children}
-          </main>
-        </div>
+        <main className="min-h-screen lg:mt-4 max-w-6xl mx-auto px-4 lg:px-2 py-4">
+          {children}
+        </main>
       </div>
       <StudentFooter />
     </div>

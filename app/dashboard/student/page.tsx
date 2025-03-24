@@ -542,7 +542,7 @@ const StudentPage = () => {
             Tugas
           </h3>
           <div className="p-2 border rounded-b-[12px] rounded-tr-[12px]">
-            {/* Lanjut Belajar Item */}
+            {/* Tugas Item */}
             <div className="flex flex-row gap-2 m-2 p-1 border-b">
               <div className="w-1/5">
                 <svg
