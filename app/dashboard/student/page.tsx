@@ -143,500 +143,241 @@ const StudentPage = () => {
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-2 lg:gap-x-4 gap-y-2 md:gap-y-4 lg:gap-y-6">
+    <div className="flex flex-col gap-4">
       {/* Profile */}
-      <div
-        id="StudentProfile"
-        className="bg-gradient-to-r from-blue-500 to-blue-700 p-2 md:p-3 lg:p-4 rounded-xl flex flex-col gap-2 md:gap-3 lg:gap-4 justify-center"
-      >
-        {/* Data Profil */}
-        <div className="flex items-center gap-2 md:gap-3 lg:gap-4">
-          <div className="min-w-32 lg:min-w-40 max-h-32 lg:max-h-40 overflow-hidden rounded-lg">
-            <Image
-              src={statistik.image}
-              alt="student"
-              width={500}
-              height={500}
-              className="w-full"
-            />
-          </div>
-          <div className="flex flex-col gap-2 md:gap-3 lg:gap-4">
-            <div className="text-white">
-              <h2 className="font-semibold text-xl lg:text-2xl">
-                Hallo, {statistik.name} !
-              </h2>
-              <p className="font-medium text-xs lg:text-sm mt-1">
-                {statistik.nim}
-              </p>
-              <p className="text-white text-sm lg:text-base font-medium mt-4">
-                Ayooo, mulai belajar lagi mengubah idemu menjadi kode.
-              </p>
-            </div>
-          </div>
-        </div>
+      <div className="bg-blue1 w-full h-[152px] rounded-[16px] text-white pt-4 px-4 lg:pl-12">
+        <h2 className="text-2xl">HALO, NURUDIN WAFIQ MUSTAQIM</h2>
+        <p className="text-white text-sm lg:text-base font-medium mt-4">
+          Ayooo, mulai belajar lagi mengubah idemu menjadi kode.
+        </p>
       </div>
 
-      {/* Statistik */}
-      <div
-        id="Statistik"
-        className="bg-gradient-to-r from-emerald-500 to-emerald-700 p-2 md:p-3 lg:p-4 rounded-xl flex flex-col justify-between"
-      >
-        {/* Judul Statistik */}
-        <div className="flex gap-2 md:gap-4 mb-4 items-center">
-          <div className="h-6 w-6 lg:h-8 lg:w-8 bg-white bg-opacity-40 fill-white rounded-full flex items-center justify-center">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 -960 960 960"
-              className="h-3 w-3 lg:h-4 lg:w-4"
-            >
-              <path d="M120-240q-33 0-56.5-23.5T40-320q0-33 23.5-56.5T120-400h10.5q4.5 0 9.5 2l182-182q-2-5-2-9.5V-600q0-33 23.5-56.5T400-680q33 0 56.5 23.5T480-600q0 2-2 20l102 102q5-2 9.5-2h21q4.5 0 9.5 2l142-142q-2-5-2-9.5V-640q0-33 23.5-56.5T840-720q33 0 56.5 23.5T920-640q0 33-23.5 56.5T840-560h-10.5q-4.5 0-9.5-2L678-420q2 5 2 9.5v10.5q0 33-23.5 56.5T600-320q-33 0-56.5-23.5T520-400v-10.5q0-4.5 2-9.5L420-522q-5 2-9.5 2H400q-2 0-20-2L198-340q2 5 2 9.5v10.5q0 33-23.5 56.5T120-240Z" />
-            </svg>
-          </div>
-          <h2 className="text-base md:text-lg lg:text-xl font-semibold text-white">
-            Statistik Anda
-          </h2>
-        </div>
-        {/* Statistik Profil */}
-        <div className="bg-white bg-opacity-40 rounded-lg p-2 grid grid-cols-3">
-          {/* Total Kelas */}
-          <div className="text-center">
-            <p className="font-semibold text-xs md:text-sm lg:text-base pb-1.5 md:pb-2 border-b border-neutral4 text-emerald-900">
-              Kelas
-            </p>
-            <div className="flex justify-center items-baseline py-1.5 md:py-2">
-              <p className="text-3xl lg:text-5xl font-semibold text-white">
-                {statistik.classroom_count}
-              </p>
+      <div className="flex flex-col lg:flex-row gap-4">
+        {/* Info Card */}
+        <div className="w-full grid grid-cols-2 lg:grid-cols-4 gap-2">
+          {/* Card Kelas */}
+          <div className="bg-gradient-to-br from-[#EF5488] to-[#EF5454] p-4 text-white rounded-[12px]">
+            <div className="flex flex-row justify-between">
+              <div>
+                <h3 className="text-2xl">2</h3>
+                <p className="text-xs absolute">Kelas</p>
+              </div>
               <svg
+                width="54"
+                height="60"
+                viewBox="0 0 54 60"
+                fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 -960 960 960"
-                className="fill-emerald-900 w-3 h-3 lg:h-5 lg:w-5"
               >
-                <path d="M242-249q-20-11-31-29.5T200-320v-192l-96-53q-11-6-16-15t-5-20q0-11 5-20t16-15l338-184q9-5 18.5-7.5T480-829q10 0 19.5 2.5T518-819l381 208q10 5 15.5 14.5T920-576v256q0 17-11.5 28.5T880-280q-17 0-28.5-11.5T840-320v-236l-80 44v192q0 23-11 41.5T718-249L518-141q-9 5-18.5 7.5T480-131q-10 0-19.5-2.5T442-141L242-249Zm238-203 274-148-274-148-274 148 274 148Zm0 241 200-108v-151l-161 89q-9 5-19 7.5t-20 2.5q-10 0-20-2.5t-19-7.5l-161-89v151l200 108Zm0-241Zm0 121Zm0 0Z" />
+                <path
+                  d="M50.858 24.7208C48.7601 24.3412 46.6316 24.1557 44.4997 24.1667C43.2747 24.1667 42.0788 24.1667 40.883 24.4C39.3943 22.4134 37.494 20.7718 35.3122 19.5875C37.1863 17.5407 38.2267 14.8668 38.2288 12.0917C38.2288 9.10577 37.0427 6.24217 34.9313 4.13082C32.82 2.01947 29.9564 0.833328 26.9705 0.833328C23.9846 0.833328 21.121 2.01947 19.0096 4.13082C16.8983 6.24217 15.7122 9.10577 15.7122 12.0917C15.7143 14.8668 16.7547 17.5407 18.6288 19.5875C16.46 20.778 14.5628 22.407 13.058 24.3708C11.9205 24.1667 10.7247 24.1667 9.49966 24.1667C7.36589 24.1749 5.23743 24.38 3.14132 24.7792C2.46186 24.9034 1.84854 25.2647 1.41057 25.7989C0.972595 26.333 0.738391 27.0052 0.749656 27.6958V51.7583C0.74896 52.1868 0.842683 52.6102 1.02416 52.9984C1.20564 53.3865 1.47041 53.7299 1.79966 54.0042C2.12682 54.28 2.51068 54.4805 2.92401 54.5914C3.33734 54.7023 3.77001 54.7209 4.19132 54.6458C5.93669 54.2657 7.71399 54.0509 9.49966 54.0042C15.1495 53.998 20.6768 55.6511 25.3955 58.7583L25.7747 58.9042C26.1615 59.0721 26.578 59.1613 26.9997 59.1667C27.278 59.1632 27.5539 59.1139 27.8163 59.0208H28.0205L28.3997 58.875C33.1633 55.688 38.7683 53.9923 44.4997 54.0042C46.2816 54.0125 48.0589 54.1882 49.808 54.5292C50.2293 54.6042 50.662 54.5856 51.0753 54.4747C51.4886 54.3639 51.8725 54.1634 52.1997 53.8875C52.5289 53.6133 52.7937 53.2699 52.9751 52.8817C53.1566 52.4935 53.2503 52.0702 53.2497 51.6417V27.5792C53.2472 26.8985 53.0067 26.2402 52.5699 25.7182C52.1331 25.1962 51.5275 24.8433 50.858 24.7208ZM26.9997 6.66666C28.366 6.76705 29.6437 7.38065 30.5763 8.38424C31.5088 9.38783 32.0271 10.7071 32.0271 12.0771C32.0271 13.4471 31.5088 14.7663 30.5763 15.7699C29.6437 16.7735 28.366 17.3871 26.9997 17.4875C25.6334 17.3871 24.3556 16.7735 23.4231 15.7699C22.4905 14.7663 21.9722 13.4471 21.9722 12.0771C21.9722 10.7071 22.4905 9.38783 23.4231 8.38424C24.3556 7.38065 25.6334 6.76705 26.9997 6.66666ZM24.083 51.3792C19.5116 49.2661 14.5358 48.1714 9.49966 48.1708C8.53716 48.1708 7.57466 48.1708 6.58299 48.3167V30C9.0288 29.7264 11.5 29.7754 13.933 30.1458H14.2538C17.7293 30.7846 21.0598 32.0496 24.083 33.8792V51.3792ZM26.9997 28.8333C25.7027 28.0852 24.3581 27.4226 22.9747 26.85H22.7997C21.8372 26.4708 20.8747 26.0917 19.883 25.8C21.9081 24.1882 24.4116 23.2955 26.9997 23.2625C29.5808 23.2789 32.0837 24.1508 34.1163 25.7417C31.6403 26.5147 29.2545 27.5512 26.9997 28.8333ZM47.4163 48.3167C41.4274 47.7149 35.3864 48.7218 29.9163 51.2333V33.7333C32.945 31.9507 36.2775 30.7442 39.7455 30.175H40.3288C42.6738 29.8098 45.0562 29.751 47.4163 30V48.3167Z"
+                  fill="#AD283A"
+                  fill-opacity="0.6"
+                />
               </svg>
             </div>
           </div>
-          {/* Total Sertifikat */}
-          <div className="text-center border-x">
-            <p className="font-semibold text-xs md:text-sm lg:text-base pb-1.5 md:pb-2 border-b border-neutral4 text-emerald-900">
-              Sertifikat
-            </p>
-            <div className="flex justify-center items-baseline py-1.5 md:py-2">
-              <p className="text-3xl lg:text-5xl font-semibold text-white">
-                {statistik.certificate_count}
-              </p>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 -960 960 960"
-                className="fill-emerald-900 w-3 h-3 lg:h-5 lg:w-5"
-              >
-                <path d="m480-483-68 52q-6 5-12 .5t-4-11.5l26-84-70-56q-5-5-3-11.5t9-6.5h86l26-82q2-7 10-7t10 7l26 82h85q7 0 9.5 6.5T608-582l-71 56 26 84q2 7-4 11.5t-12-.5l-67-52Zm0 363L293-58q-20 7-36.5-5T240-95v-254q-38-42-59-96t-21-115q0-134 93-227t227-93q134 0 227 93t93 227q0 61-21 115t-59 96v254q0 20-16.5 32T667-58l-187-62Zm0-200q100 0 170-70t70-170q0-100-70-170t-170-70q-100 0-170 70t-70 170q0 100 70 170t170 70ZM320-159l160-41 160 41v-124q-35 20-75.5 31.5T480-240q-44 0-84.5-11.5T320-283v124Zm160-62Z" />
-              </svg>
-            </div>
-          </div>
-          {/* Total Tugas */}
-          <div className="text-center">
-            <p className="font-semibold text-xs md:text-sm lg:text-base pb-1.5 md:pb-2 border-b border-neutral4 text-emerald-900">
-              Tugas
-            </p>
-            <div className="flex justify-center items-baseline py-1.5 md:py-2">
-              <p className="text-3xl lg:text-5xl font-semibold text-white">
-                {statistik.assignment_count}
-              </p>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 -960 960 960"
-                className="fill-emerald-900 w-3 h-3 lg:h-5 lg:w-5"
-              >
-                <path d="M240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h480q33 0 56.5 23.5T800-800v640q0 33-23.5 56.5T720-80H240Zm0-80h480v-640h-80v245q0 12-10 17.5t-20-.5l-49-30q-10-6-20.5-6t-20.5 6l-49 30q-10 6-20.5.5T440-555v-245H240v640Zm0 0v-640 640Zm200-395q0 12 10.5 17.5t20.5-.5l49-30q10-6 20.5-6t20.5 6l49 30q10 6 20 .5t10-17.5q0 12-10 17.5t-20-.5l-49-30q-10-6-20.5-6t-20.5 6l-49 30q-10 6-20.5.5T440-555Z" />
-              </svg>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Kelas */}
-      <div id="KelasAnda">
-        {/* Judul Kelas */}
-        <div className="flex gap-2 md:gap-4 border-b border-neutral4 mb-2 md:mb-3 lg:mb-4 p-2 md:p-3 lg:p-4 items-center">
-          <div className="h-6 w-6 lg:h-8 lg:w-8 bg-primary5 fill-primary3 rounded-full flex items-center justify-center">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 -960 960 960"
-              className="h-3 w-3 lg:h-4 lg:w-4"
-            >
-              <path d="M242-249q-20-11-31-29.5T200-320v-192l-96-53q-11-6-16-15t-5-20q0-11 5-20t16-15l338-184q9-5 18.5-7.5T480-829q10 0 19.5 2.5T518-819l381 208q10 5 15.5 14.5T920-576v256q0 17-11.5 28.5T880-280q-17 0-28.5-11.5T840-320v-236l-80 44v192q0 23-11 41.5T718-249L518-141q-9 5-18.5 7.5T480-131q-10 0-19.5-2.5T442-141L242-249Zm238-203 274-148-274-148-274 148 274 148Zm0 241 200-108v-151l-161 89q-9 5-19 7.5t-20 2.5q-10 0-20-2.5t-19-7.5l-161-89v151l200 108Zm0-241Zm0 121Zm0 0Z" />
-            </svg>
-          </div>
-          <h2 className="text-base md:text-lg lg:text-xl font-semibold">
-            Kelas Anda
-          </h2>
-        </div>
-        {/* List Kelas */}
-        {classrooms.length > 0 ? (
-          <div id="ListKelasAnda" className="flex flex-col gap-2 lg:gap-3">
-            {classrooms.map((classroom) => (
-              <Link
-                key={classroom.id}
-                href={`student/classroom/${classroom.id}`}
-                className="group relative p-2 md:p-3 lg:p-4 rounded-xl border border-neutral4 flex justify-between items-center cursor-pointer transition-all duration-200 ease-in-out transform hover:shadow-[rgba(7,_65,_210,_0.1)_0px_9px_30px]"
-              >
-                <div className="flex gap-2 md:gap-3 lg:gap-4 items-center">
-                  {/* Icon Kelas */}
-                  <div className="min-w-16 h-16 lg:min-w-20 lg:h-20 bg-primary5 fill-primary3 rounded-lg flex items-center justify-center">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 -960 960 960"
-                      className="w-8 h-8 lg:w-10 lg:h-10"
-                    >
-                      <path d="M242-249q-20-11-31-29.5T200-320v-192l-96-53q-11-6-16-15t-5-20q0-11 5-20t16-15l338-184q9-5 18.5-7.5T480-829q10 0 19.5 2.5T518-819l381 208q10 5 15.5 14.5T920-576v256q0 17-11.5 28.5T880-280q-17 0-28.5-11.5T840-320v-236l-80 44v192q0 23-11 41.5T718-249L518-141q-9 5-18.5 7.5T480-131q-10 0-19.5-2.5T442-141L242-249Zm238-203 274-148-274-148-274 148 274 148Zm0 241 200-108v-151l-161 89q-9 5-19 7.5t-20 2.5q-10 0-20-2.5t-19-7.5l-161-89v151l200 108Zm0-241Zm0 121Zm0 0Z" />
-                    </svg>
-                  </div>
-                  {/* Informasi Kelas */}
-                  <div className="flex flex-col gap-2">
-                    <p className="text-base lg:text-lg font-semibold">
-                      {classroom.name}
-                    </p>
-                    <div className="flex gap-4 lg:gap-6 text-neutral2 fill-neutral3">
-                      <p className="text-[10px] lg:text-sm flex items-center gap-0.5 lg:gap-1">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 -960 960 960"
-                          className="w-3 h-3 lg:w-4 lg:h-4"
-                        >
-                          <path d="M580-240q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-40q0-17 11.5-28.5T280-880q17 0 28.5 11.5T320-840v40h320v-40q0-17 11.5-28.5T680-880q17 0 28.5 11.5T720-840v40h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z" />
-                        </svg>
-                        {classroom.day}
-                      </p>{" "}
-                      <p className="text-[10px] lg:text-sm flex items-center gap-0.5 lg:gap-1">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 -960 960 960"
-                          className="w-3 h-3 lg:w-4 lg:h-4"
-                        >
-                          <path d="M520-496v-144q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640v159q0 8 3 15.5t9 13.5l132 132q11 11 28 11t28-11q11-11 11-28t-11-28L520-496ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-400Zm0 320q133 0 226.5-93.5T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160Z" />
-                        </svg>
-                        {classroom.time_start} - {classroom.time_end}
-                      </p>{" "}
-                      <p className="text-[10px] lg:text-sm flex items-center gap-0.5 lg:gap-1">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 -960 960 960"
-                          className="w-3 h-3 lg:w-4 lg:h-4"
-                        >
-                          <path d="M480-186q122-112 181-203.5T720-552q0-109-69.5-178.5T480-800q-101 0-170.5 69.5T240-552q0 71 59 162.5T480-186Zm0 79q-14 0-28-5t-25-15q-65-60-115-117t-83.5-110.5q-33.5-53.5-51-103T160-552q0-150 96.5-239T480-880q127 0 223.5 89T800-552q0 45-17.5 94.5t-51 103Q698-301 648-244T533-127q-11 10-25 15t-28 5Zm0-453Zm0 80q33 0 56.5-23.5T560-560q0-33-23.5-56.5T480-640q-33 0-56.5 23.5T400-560q0 33 23.5 56.5T480-480Z" />
-                        </svg>
-                        {classroom.room}
-                      </p>
-                    </div>
-                    <p className="text-xs lg:text-sm text-neutral2 line-clamp-2">
-                      {classroom.description}
-                    </p>
-                  </div>
-                  <div className="absolute w-full h-full hidden group-hover:flex left-0 items-center justify-center">
-                    <p className="bg-primary5 text-primary3 font-semibold px-3 py-2 text-sm lg:text-base rounded-md">
-                      Detail Kelas
-                    </p>
-                  </div>
-                </div>
-                {/* Nilai Akhir Kelas */}
-                <div className="bg-primary5 rounded-lg min-w-20 lg:min-w-24 text-center overflow-hidden">
-                  <p className="text-[10px] md:text-xs lg:text-sm bg-primary3 text-white font-medium py-0.5 lg:py-1">
-                    Nilai Akhir
-                  </p>
-                  <strong className="block text-xl lg:text-3xl text-primary3 py-1.5 lg:py-2">
-                    {classroom.final_score ? classroom.final_score : "-"}
-                  </strong>
-                </div>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <div className="p-4 rounded-xl border border-neutral4 text-center text-xs md:text-sm lg:text-base">
-            Anda belum masuk ke kelas!
-          </div>
-        )}
-      </div>
-
-      {/* Log Kehadiran */}
-      <div id="LogKehadiran">
-        {/* Judul Log Kehadiran */}
-        <div className="flex gap-2 md:gap-4 border-b border-neutral4 mb-2 md:mb-3 lg:mb-4 p-2 md:p-3 lg:p-4 items-center">
-          <div className="h-6 w-6 lg:h-8 lg:w-8 bg-primary5 fill-primary3 rounded-full flex items-center justify-center">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 -960 960 960"
-              className="h-3 w-3 lg:h-4 lg:w-4"
-            >
-              <path d="M320-160q-33 0-56.5-23.5T240-240v-80q0-17 11.5-28.5T280-360h80v-90q-30-2-59.5-12.5T249-494q-6-6-9.5-13.5T236-523v-27h-29q-8 0-15.5-3t-13.5-9l-90-90q-12-12-12-28t12-28q29-29 78-42.5t90-13.5q27 0 52.5 4t51.5 15q0-23 16-39t39-16h345q33 0 56.5 23.5T840-720v440q0 50-35 85t-85 35H320Zm120-200h200q17 0 28.5 11.5T680-320v40q0 17 11.5 28.5T720-240q17 0 28.5-11.5T760-280v-440H440v24l229 229q9 9 11 20.5t-3 22.5q-5 11-14 17.5t-23 6.5q-8 0-15.5-3.5T612-412L510-514l-8 8q-14 14-29.5 25T440-464v104ZM224-630h52q17 0 28.5 11.5T316-590v46q12 8 25 11t27 3q23 0 41.5-7t36.5-25l8-8-56-56q-29-29-65-43.5T256-684q-20 0-38 3t-36 9l42 42Zm376 350H320v40h286q-3-9-4.5-19t-1.5-21Zm-280 40v-40 40Z" />
-            </svg>
-          </div>
-          <h2 className="text-base md:text-lg lg:text-xl font-semibold">
-            Log Kehadiran
-          </h2>
-          <p className="text-xs lg:text-sm text-white font-semibold bg-gradient-to-r from-blue-500 to-emerald-600 px-1.5 lg:px-2 py-0.5 lg:py-1 rounded-md">
-            Minggu ini
-          </p>
-        </div>
-        {/* List Log Kehadiran */}
-        {presences.length > 0 ? (
-          <div className="flex flex-col gap-2 lg:gap-3">
-            {presences.map((presence) => (
-              <div
-                key={presence.id}
-                className="flex justify-between rounded-xl border border-neutral4 p-2 md:p-3 lg:p-4 items-center gap-4 transition-all duration-200 ease-in-out transform hover:shadow-[rgba(7,_65,_210,_0.1)_0px_9px_30px]"
-              >
-                {/* Informasi Log Kehadiran */}
+          {/* Card Learning Path */}
+          <div className="bg-gradient-to-br from-[#69D4FF] to-[#2E63EA] text-white rounded-[12px] overflow-hidden flex flex-col justify-between">
+            <div className="px-4 pt-2">
+              <div className="flex flex-row justify-between">
                 <div>
-                  <div className="flex gap-2 md:gap-3 lg:gap-4 items-center mb-2">
-                    <p className="min-w-max bg-gradient-to-r from-blue-500 to-blue-700 px-1.5 lg:px-2 py-1 rounded-md text-white font-semibold text-[10px] lg:text-sm">
-                      Pertemuan {presence.week}
-                    </p>
-                    <p className="font-medium text-sm lg:text-base">
-                      {presence.classroom_name}
-                    </p>
-                  </div>
-                  <div className="flex justify-between">
-                    {/* Waktu Kehadiran */}
-                    <div className="text-neutral2 fill-neutral2 flex gap-6">
-                      <p className="text-[10px] lg:text-sm flex items-center gap-0.5 lg:gap-1">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 -960 960 960"
-                          className="w-3 h-3 lg:w-4 lg:h-4"
-                        >
-                          <path d="M580-240q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-40q0-17 11.5-28.5T280-880q17 0 28.5 11.5T320-840v40h320v-40q0-17 11.5-28.5T680-880q17 0 28.5 11.5T720-840v40h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z" />
-                        </svg>
-                        {presence.day}, {presence.presence_date_formatted}
-                      </p>
-                      <p className="text-[10px] lg:text-sm flex items-center gap-0.5 lg:gap-1">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 -960 960 960"
-                          className="w-3 h-3 lg:w-4 lg:h-4"
-                        >
-                          <path d="M520-496v-144q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640v159q0 8 3 15.5t9 13.5l132 132q11 11 28 11t28-11q11-11 11-28t-11-28L520-496ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-400Zm0 320q133 0 226.5-93.5T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160Z" />
-                        </svg>
-                        {presence.time_start} - {presence.time_end} WIB
-                      </p>
-                    </div>
-                  </div>
+                  <h3 className="text-2xl">2</h3>
+                  <p className="text-xs absolute">Learning Path</p>
                 </div>
-                {/* Status Kehadiran */}
-                <div className="w-max bg-primary5 p-1.5 lg:p-2 rounded-lg">
-                  {/* Judul Status */}
-                  <div className="mb-0.5 lg:mb-2">
-                    <p className="min-w-max text-xs lg:text-sm">
-                      Status Absensi
-                    </p>
-                  </div>
-                  {/* Informasi Lengkap Status */}
-                  <div>
-                    <p
-                      className={`border-2 border-dashed font-medium py-0.5 lg:py-1 px-1.5 lg:px-2 text-xs lg:text-sm rounded-md text-center ${getStatusColor(
-                        presence.attendance_status
-                      )}`}
-                    >
-                      {presence.attendance_status_label}
-                    </p>
-                    {/* <p className="bg-green-100 border-2 border-dashed border-green-500 text-green-500 font-medium py-0.5 lg:py-1 px-1.5 lg:px-2 text-xs lg:text-sm rounded-md">
-                    Hadir
-                  </p>
-                  <p className="bg-yellow-100 border-2 border-dashed border-yellow-500 text-yellow-500 font-medium py-0.5 lg:py-1 px-1.5 lg:px-2 text-xs lg:text-sm rounded-md">
-                    Belum hadir
-                  </p>
-                  <p className="bg-blue-100 border-2 border-dashed border-blue-500 text-blue-500 font-medium py-0.5 lg:py-1 px-1.5 lg:px-2 text-xs lg:text-sm rounded-md">
-                    Izin
-                  </p> */}
-                  </div>
+                <svg
+                  width="55"
+                  height="55"
+                  viewBox="0 0 55 55"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M13.9582 38.3333C13.4225 38.3333 12.8989 38.4921 12.4535 38.7897C12.0081 39.0873 11.661 39.5103 11.456 40.0052C11.251 40.5001 11.1974 41.0446 11.3019 41.57C11.4064 42.0954 11.6643 42.578 12.0431 42.9567C12.4219 43.3355 12.9044 43.5934 13.4298 43.6979C13.9552 43.8024 14.4997 43.7488 14.9946 43.5438C15.4895 43.3388 15.9125 42.9917 16.2101 42.5463C16.5077 42.1009 16.6665 41.5773 16.6665 41.0416C16.6665 40.3233 16.3812 39.6345 15.8733 39.1266C15.3653 38.6186 14.6765 38.3333 13.9582 38.3333ZM46.6207 27.5L49.9519 24.1687C51.4735 22.6453 52.3281 20.5802 52.3281 18.4271C52.3281 16.2739 51.4735 14.2088 49.9519 12.6854L42.2873 5.04789C40.7639 3.52635 38.6988 2.67171 36.5457 2.67171C34.3925 2.67171 32.3274 3.52635 30.804 5.04789L27.4998 8.37914C27.4573 6.25254 26.5825 4.22743 25.0634 2.73866C23.5442 1.2499 21.5019 0.416216 19.3748 0.416641H8.5415C6.38662 0.416641 4.31999 1.27267 2.79626 2.7964C1.27253 4.32013 0.416504 6.38676 0.416504 8.54164V46.4583C0.416504 48.6132 1.27253 50.6798 2.79626 52.2035C4.31999 53.7273 6.38662 54.5833 8.5415 54.5833H46.4582C48.6131 54.5833 50.6797 53.7273 52.2034 52.2035C53.7271 50.6798 54.5832 48.6132 54.5832 46.4583V35.625C54.5836 33.498 53.7499 31.4556 52.2612 29.9364C50.7724 28.4173 48.7473 27.5425 46.6207 27.5ZM22.0832 46.4583C22.0832 47.1766 21.7978 47.8655 21.2899 48.3734C20.782 48.8813 20.0931 49.1666 19.3748 49.1666H8.5415C7.82321 49.1666 7.13433 48.8813 6.62642 48.3734C6.11851 47.8655 5.83317 47.1766 5.83317 46.4583V8.54164C5.83317 7.82335 6.11851 7.13447 6.62642 6.62656C7.13433 6.11865 7.82321 5.83331 8.5415 5.83331H19.3748C20.0931 5.83331 20.782 6.11865 21.2899 6.62656C21.7978 7.13447 22.0832 7.82335 22.0832 8.54164V46.4583ZM27.4998 16.0166L34.6498 8.86664C35.1573 8.36221 35.8437 8.07908 36.5592 8.07908C37.2747 8.07908 37.9611 8.36221 38.4686 8.86664L46.1332 16.6666C46.6376 17.1741 46.9207 17.8605 46.9207 18.576C46.9207 19.2915 46.6376 19.9779 46.1332 20.4854L38.3332 28.2854L27.4998 38.9833V16.0166ZM49.1665 46.4583C49.1665 47.1766 48.8812 47.8655 48.3733 48.3734C47.8653 48.8813 47.1765 49.1666 46.4582 49.1666H27.0123C27.2902 48.3639 27.4454 47.5239 27.4728 46.675L41.2311 32.9166H46.4582C47.1765 32.9166 47.8653 33.202 48.3733 33.7099C48.8812 34.2178 49.1665 34.9067 49.1665 35.625V46.4583Z"
+                    fill="#1B5DBB"
+                    fill-opacity="0.6"
+                  />
+                </svg>
+              </div>
+            </div>
+            <div className="py-1 bg-[#1B5DBB]/40 ">
+              <p className="text-xs flex flex-row items-center gap-2 justify-center">
+                Lihat Learning Path
+                <svg
+                  width="4"
+                  height="6"
+                  viewBox="0 0 4 6"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M0.515405 0.59494L2.69336 2.77289L0.515405 4.95085"
+                    stroke="white"
+                    stroke-width="0.871182"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </p>
+            </div>
+          </div>
+          {/* Card Tugas */}
+          <div className="bg-gradient-to-br from-[#FF7C50] to-[#FF5050] text-white rounded-[12px] overflow-hidden flex flex-col justify-between">
+            <div className="px-4 pt-2">
+              <div className="flex flex-row justify-between">
+                <div>
+                  <h3 className="text-2xl">2</h3>
+                  <p className="text-xs absolute">Tugas</p>
+                </div>
+                <svg
+                  width="45"
+                  height="55"
+                  viewBox="0 0 45 55"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    clip-rule="evenodd"
+                    d="M17.3337 1.34019e-06H27.6668C31.1053 -4.98226e-05 33.8768 -0.000100861 36.0564 0.298076C38.3195 0.607662 40.225 1.26994 41.7383 2.80973C43.2519 4.34953 43.9026 6.28827 44.2071 8.59087C44.5 10.8087 44.5 13.6286 44.5 17.1271V37.873C44.5 41.3715 44.5 44.1913 44.2071 46.4093C43.9026 48.7118 43.2519 50.6504 41.7383 52.1904C40.225 53.7301 38.3195 54.3924 36.0564 54.702C33.8768 55 31.105 55 27.6668 55H17.3338C13.8953 55 11.1237 55 8.94398 54.702C6.68087 54.3924 4.77537 53.7301 3.26201 52.1904C1.74863 50.6504 1.09771 48.7118 0.793436 46.4093C0.696134 45.6728 0.63114 44.8703 0.587744 43.9985C0.489487 43.6828 0.470354 43.338 0.547642 42.9941C0.500399 41.48 0.500424 39.7768 0.500475 37.873V17.1271C0.500424 13.6286 0.500374 10.8087 0.793436 8.59087C1.09771 6.28827 1.74863 4.34953 3.26201 2.80973C4.77537 1.26994 6.68087 0.607662 8.94395 0.298076C11.1237 -0.000100861 13.8953 -4.98226e-05 17.3337 1.34019e-06ZM4.33912 43.4861C4.37733 44.3911 4.43725 45.187 4.53118 45.8979C4.77924 47.775 5.23291 48.7689 5.92878 49.477C6.62463 50.1851 7.60159 50.6466 9.4465 50.899C11.3456 51.1587 13.8627 51.1628 17.4717 51.1628H27.5288C31.1377 51.1628 33.6548 51.1587 35.554 50.899C37.3987 50.6466 38.3758 50.1851 39.0717 49.477C39.7674 48.7689 40.2212 47.775 40.4691 45.8979C40.6776 44.3213 40.7186 42.3265 40.7266 39.6512H26.9002V46.7651C26.9002 46.7873 26.9002 46.8101 26.9002 46.8339C26.9007 47.1186 26.9012 47.5241 26.8477 47.8725C26.7823 48.2982 26.5671 49.1199 25.7308 49.6197C24.9253 50.1009 24.1373 49.9221 23.7629 49.8037C23.4366 49.7003 23.0785 49.5269 22.8115 49.3977C22.7904 49.3874 22.7698 49.3775 22.7499 49.3677L19.986 48.0319L17.222 49.3677C17.2021 49.3775 17.1815 49.3872 17.1604 49.3977C16.8935 49.5269 16.5355 49.7003 16.209 49.8037C15.8345 49.9221 15.0467 50.1009 14.2412 49.6197C13.4047 49.1199 13.1896 48.2982 13.1242 47.8725C13.0707 47.5241 13.0713 47.1186 13.0717 46.8339C13.0717 46.8101 13.0718 46.7873 13.0718 46.7651V39.6512H12.1862C9.72659 39.6512 8.86669 39.6675 8.20775 39.8474C6.3992 40.3403 4.95742 41.7082 4.33912 43.4861ZM16.8431 39.6512V45.3026L18.7271 44.3922C18.7316 44.3899 18.7392 44.386 18.7492 44.3809C18.8724 44.3167 19.3916 44.0466 19.986 44.0466C20.5801 44.0466 21.0993 44.3167 21.2228 44.3809C21.2328 44.386 21.2401 44.3899 21.2449 44.3922L23.1288 45.3026V39.6512H16.8431ZM12.1862 35.814C12.0877 35.814 11.9907 35.814 11.895 35.814C9.83845 35.8132 8.43512 35.8127 7.23164 36.1409C6.15559 36.4343 5.15746 36.9134 4.27186 37.543V17.2674C4.27186 13.5954 4.27586 11.0345 4.53118 9.10217C4.77924 7.22508 5.23291 6.23104 5.92878 5.52305C6.62463 4.81506 7.60159 4.35344 9.4465 4.10108C11.3456 3.84128 13.8627 3.83721 17.4717 3.83721H27.5288C31.1377 3.83721 33.6548 3.84128 35.554 4.10108C37.3987 4.35344 38.3758 4.81506 39.0717 5.52305C39.7674 6.23104 40.2212 7.22508 40.4691 9.10217C40.7246 11.0345 40.7286 13.5954 40.7286 17.2674V35.814H12.1862ZM10.5575 14.7093C10.5575 13.6497 11.4017 12.7907 12.4432 12.7907H32.5573C33.5987 12.7907 34.443 13.6497 34.443 14.7093C34.443 15.7689 33.5987 16.6279 32.5573 16.6279H12.4432C11.4017 16.6279 10.5575 15.7689 10.5575 14.7093ZM10.5575 23.6628C10.5575 22.6032 11.4017 21.7442 12.4432 21.7442H25.0145C26.0559 21.7442 26.9002 22.6032 26.9002 23.6628C26.9002 24.7224 26.0559 25.5814 25.0145 25.5814H12.4432C11.4017 25.5814 10.5575 24.7224 10.5575 23.6628Z"
+                    fill="#CB2A20"
+                    fill-opacity="0.6"
+                  />
+                </svg>
+              </div>
+            </div>
+            <div className="py-1 bg-[#CB2A20]/40">
+              <p className="text-xs flex flex-row items-center gap-2 justify-center">
+                Lihat Tugas
+                <svg
+                  width="4"
+                  height="6"
+                  viewBox="0 0 4 6"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M0.515405 0.59494L2.69336 2.77289L0.515405 4.95085"
+                    stroke="white"
+                    stroke-width="0.871182"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </p>
+            </div>
+          </div>
+          {/* Card Sertifikat */}
+          <div className="bg-gradient-to-br from-[#AF6AA8] to-[#6B6AAF] text-white rounded-[12px] overflow-hidden flex flex-col justify-between">
+            <div className="px-4 pt-2">
+              <div className="flex flex-row justify-between">
+                <div>
+                  <h3 className="text-2xl">2</h3>
+                  <p className="text-xs ">Sertifikat</p>
+                </div>
+                <svg
+                  width="59"
+                  height="63"
+                  viewBox="0 0 59 63"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M57.5885 48.125L49.0068 33.305C50.7629 30.0798 51.6777 26.464 51.6668 22.7917C51.6668 16.9127 49.3314 11.2745 45.1743 7.11747C41.0173 2.96041 35.3791 0.625 29.5001 0.625C23.6212 0.625 17.983 2.96041 13.8259 7.11747C9.66889 11.2745 7.33348 16.9127 7.33348 22.7917C7.32258 26.464 8.23742 30.0798 9.99348 33.305L1.41182 48.125C1.13334 48.6073 0.987 49.1546 0.98755 49.7115C0.988101 50.2684 1.13552 50.8154 1.41495 51.2971C1.69438 51.7789 2.09592 52.1785 2.57907 52.4555C3.06222 52.7325 3.60988 52.8772 4.16682 52.875H13.2551L17.8785 60.665C18.0343 60.9232 18.2263 61.1578 18.4485 61.3617C19.0355 61.9275 19.8182 62.2451 20.6335 62.2483H21.0768C21.5549 62.1829 22.0117 62.0091 22.4123 61.7402C22.813 61.4713 23.1468 61.1143 23.3885 60.6967L29.5001 50.1833L35.6118 60.7917C35.857 61.2034 36.1924 61.5542 36.5929 61.8175C36.9933 62.0808 37.4483 62.2497 37.9235 62.3117H38.3668C39.1931 62.3166 39.9886 61.9984 40.5835 61.425C40.7965 61.2327 40.9781 61.0084 41.1218 60.76L45.7451 52.97H54.8335C55.3915 52.9722 55.9402 52.827 56.424 52.5489C56.9077 52.2709 57.3095 51.8699 57.5885 51.3867C57.8844 50.8942 58.0407 50.3304 58.0407 49.7558C58.0407 49.1813 57.8844 48.6175 57.5885 48.125ZM20.6018 52.97L17.7835 48.2517C17.506 47.7835 17.1125 47.3948 16.641 47.123C16.1695 46.8513 15.636 46.7056 15.0918 46.7H9.61348L14.1418 38.8467C17.2601 41.8515 21.1902 43.8771 25.4468 44.6733L20.6018 52.97ZM29.5001 38.625C26.3686 38.625 23.3074 37.6964 20.7036 35.9566C18.0998 34.2168 16.0704 31.744 14.8721 28.8508C13.6737 25.9577 13.3601 22.7741 13.971 19.7027C14.582 16.6314 16.09 13.8101 18.3043 11.5958C20.5186 9.38148 23.3399 7.8735 26.4112 7.26257C29.4826 6.65163 32.6661 6.96519 35.5593 8.16357C38.4525 9.36196 40.9253 11.3914 42.6651 13.9951C44.4049 16.5989 45.3335 19.6601 45.3335 22.7917C45.3335 26.9909 43.6653 31.0182 40.696 33.9875C37.7267 36.9569 33.6994 38.625 29.5001 38.625ZM43.9085 46.7C43.3643 46.7056 42.8307 46.8513 42.3593 47.123C41.8878 47.3948 41.4943 47.7835 41.2168 48.2517L38.3985 52.97L33.5851 44.5783C37.8268 43.7658 41.7424 41.742 44.8585 38.7517L49.3868 46.605L43.9085 46.7Z"
+                    fill="#5A4F8A"
+                    fill-opacity="0.6"
+                  />
+                </svg>
+              </div>
+            </div>
+            <div className="py-1 bg-[#5A4F8A]/40">
+              <p className="text-xs flex flex-row items-center gap-2 justify-center">
+                Lihat Sertifikat
+                <svg
+                  width="4"
+                  height="6"
+                  viewBox="0 0 4 6"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M0.515405 0.59494L2.69336 2.77289L0.515405 4.95085"
+                    stroke="white"
+                    stroke-width="0.871182"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Lanjut Belajar */}
+        <div className="lg:w-2/5">
+          <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px]">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 18 18"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M6.96484 16.9641H2.96484C1.86026 16.9641 0.964837 16.0686 0.964844 14.9641L0.964921 2.9641C0.964928 1.85954 1.86036 0.964111 2.96492 0.964111H11.9651C13.0697 0.964111 13.9651 1.85954 13.9651 2.96411V6.96411M4.46516 4.96411H10.4652M4.46516 7.96411H10.4652M4.46516 10.9641H7.46516M9.96501 14.2066L14.2076 9.96399L17.0361 12.7924L12.7934 17.0351H9.96501V14.2066Z"
+                stroke="white"
+                stroke-width="1.66667"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            Lanjut Belajar
+          </h3>
+          <div className="rounded-b-[12px] rounded-tr-[12px]">
+            {/* Lanjut Belajar Item */}
+            <div className="flex flex-row gap-2 m-2 p-1 border-b">
+              <svg
+                width="56"
+                height="56"
+                viewBox="0 0 56 56"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  y="0.301117"
+                  width="55.15"
+                  height="55.15"
+                  fill="#DEDFE1"
+                />
+              </svg>
+
+              <div className="flex flex-col gap-1">
+                <span className="text-xs font-semibold">Web Development</span>
+                <p className="text-xs font-semibold text-blue1">
+                  Pengenalan Web Development
+                </p>
+                <div className="flex flex-row gap-1 items-center">
+                  <svg
+                    width="13"
+                    height="10"
+                    viewBox="0 0 10 8"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M7.44581 2.33991L4.48754 5.29819C4.13576 5.64996 3.56543 5.64996 3.21366 5.29819C2.86115 4.94568 2.862 4.37389 3.21555 4.02243L5.5096 1.74192L6.08572 1.1658C6.78669 0.464829 7.9232 0.464829 8.62417 1.1658C9.32514 1.86678 9.32514 3.00328 8.62417 3.70425L8.05672 4.27171L5.90609 6.42233C4.79362 7.58116 3.10795 7.75748 1.92936 6.62604C0.765209 5.50845 0.962529 3.83293 2.13961 2.65585L4.28176 0.513367"
+                      stroke="black"
+                      stroke-width="0.833333"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span className="text-xs">4/8 materi</span>
                 </div>
               </div>
-            ))}
+            </div>
           </div>
-        ) : (
-          <div className="p-4 rounded-xl border border-neutral4 text-center text-xs md:text-sm lg:text-base">
-            Anda belum memiliki log kehadiran!
-          </div>
-        )}
-      </div>
-
-      {/* Tugas */}
-      <div id="TugasAnda" className="md:col-span-2">
-        {/* Judul Tugas */}
-        <div className="flex gap-2 md:gap-4 border-b border-neutral4 mb-2 md:mb-3 lg:mb-4 p-2 md:p-3 lg:p-4 items-center">
-          <div className="h-6 w-6 lg:h-8 lg:w-8 bg-primary5 fill-primary3 rounded-full flex items-center justify-center">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 -960 960 960"
-              className="h-3 w-3 lg:h-4 lg:w-4"
-            >
-              <path d="M240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h480q33 0 56.5 23.5T800-800v640q0 33-23.5 56.5T720-80H240Zm0-80h480v-640h-80v245q0 12-10 17.5t-20-.5l-49-30q-10-6-20.5-6t-20.5 6l-49 30q-10 6-20.5.5T440-555v-245H240v640Zm0 0v-640 640Zm200-395q0 12 10.5 17.5t20.5-.5l49-30q10-6 20.5-6t20.5 6l49 30q10 6 20 .5t10-17.5q0 12-10 17.5t-20-.5l-49-30q-10-6-20.5-6t-20.5 6l-49 30q-10 6-20.5.5T440-555Z" />
-            </svg>
-          </div>
-          <h2 className="text-base md:text-lg lg:text-xl font-semibold">
-            Tugas Anda
-          </h2>
         </div>
-        {/* List Tugas */}
-        {assignments.length > 0 ? (
-          <div id="ListTugasAnda" className="flex flex-col gap-2 lg:gap-3">
-            {assignments.map((assignment) => (
-              <Link
-                key={assignment.id}
-                href={
-                  assignment.deadline < today || assignment.start_time > today
-                    ? "#"
-                    : `student/classroom/${assignment.classroom.id}/assignment/${assignment.id}`
-                }
-                className={`group relative overflow-hidden flex flex-col md:flex-row justify-between rounded-xl border border-neutral4 p-2 md:p-3 lg:p-4 md:items-center gap-2 md:gap-3 lg:gap-4 transition-all duration-200 ease-in-out transform ${
-                  assignment.deadline < today || assignment.start_time > today
-                    ? "cursor-default"
-                    : "cursor-pointer hover:shadow-[rgba(7,_65,_210,_0.1)_0px_9px_30px]"
-                }`}
-                onClick={(e) => {
-                  if (
-                    assignment.deadline < today ||
-                    assignment.start_time > today
-                  ) {
-                    e.preventDefault();
-                  }
-                }}
-              >
-                {assignment.deadline < today ||
-                  (assignment.start_time > today ? (
-                    <div className="absolute w-full h-full bg-neutral4 left-0 flex items-center justify-center bg-opacity-30 fill-neutral3">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        height="24px"
-                        viewBox="0 -960 960 960"
-                        width="24px"
-                      >
-                        <path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm240-120q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM240-160v-400 400Z" />
-                      </svg>
-                    </div>
-                  ) : (
-                    <div className="absolute w-full h-full hidden group-hover:flex left-0 items-center justify-center">
-                      <p className="bg-primary5 text-primary3 font-semibold px-3 py-2 text-sm lg:text-base rounded-md">
-                        Upload Tugas
-                      </p>
-                    </div>
-                  ))}
-                {/* Data Informasi Tugas */}
-                <div className="flex gap-4 lg:gap-6 items-center">
-                  {/* Icon Tugas */}
-                  <div className="min-w-16 h-16 lg:min-w-20 lg:h-20 bg-primary5 fill-primary3 rounded-lg flex items-center justify-center">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 -960 960 960"
-                      className="w-8 h-8 lg:w-10 lg:h-10"
-                    >
-                      <path d="M240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h480q33 0 56.5 23.5T800-800v640q0 33-23.5 56.5T720-80H240Zm0-80h480v-640h-80v245q0 12-10 17.5t-20-.5l-49-30q-10-6-20.5-6t-20.5 6l-49 30q-10 6-20.5.5T440-555v-245H240v640Zm0 0v-640 640Zm200-395q0 12 10.5 17.5t20.5-.5l49-30q10-6 20.5-6t20.5 6l49 30q10 6 20 .5t10-17.5q0 12-10 17.5t-20-.5l-49-30q-10-6-20.5-6t-20.5 6l-49 30q-10 6-20.5.5T440-555Z" />
-                    </svg>
-                  </div>
-                  {/* Informasi Tugas */}
-                  <div>
-                    <div className="flex gap-8 items-center">
-                      <div>
-                        <p className="text-base lg:text-lg font-semibold">
-                          {assignment.title}
-                        </p>
-                        <p className="text-sm lg:text-base font-medium">
-                          {assignment.classroom.name}
-                        </p>
-                      </div>
-                      {/* <p className="h-max text-xs bg-primary3 rounded-md text-white font-medium py-1.5 px-2">
-                        {assignment}
-                      </p> */}
-                    </div>
-                    <div className="hidden md:flex items-center gap-2 md:gap-3 lg:gap-4 mt-2">
-                      <div className="flex flex-col md:flex-row gap-0.5 md:gap-6">
-                        <p className="text-neutral2 text-xs md:text-sm">
-                          Diberikan{" "}
-                          <strong className="font-normal text-black">
-                            {formatDate(assignment.start_time)}
-                          </strong>
-                        </p>
-                        <p className="text-neutral2 text-xs md:text-sm">
-                          Deadline{" "}
-                          <strong className="font-normal text-red-500">
-                            {formatDate(assignment.deadline)}
-                          </strong>
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                {/* Status */}
-                <div className="flex justify-between items-start">
-                  <div className="md:hidden flex items-center gap-2 md:gap-3 lg:gap-4 mt-2">
-                    <div className="flex flex-col lg:flex-row gap-0.5 lg:gap-6">
-                      <p className="text-neutral2 text-xs md:text-sm">
-                        Diberikan{" "}
-                        <strong className="font-normal text-black">
-                          {formatDate(assignment.start_time)}
-                        </strong>
-                      </p>
-                      <p className="text-neutral2 text-xs md:text-sm">
-                        Deadline{" "}
-                        <strong className="font-normal text-red-500">
-                          {formatDate(assignment.deadline)}
-                        </strong>
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-end gap-2">
-                    <div className="w-max bg-primary5 p-1.5 lg:p-2 rounded-lg">
-                      {/* Judul Status */}
-                      <div className="flex justify-between mb-1 lg:mb-2 items-center">
-                        <p className="text-xs lg:text-sm">Status</p>
-                        {/* Status Terlambat */}
-                        {assignment.deadline < today &&
-                          !assignment.is_uploaded && (
-                            <p className="h-max text-[10px] lg:text-xs bg-red-500 text-white p-0.5 lg:p-1 rounded-md">
-                              Terlambat
-                            </p>
-                          )}
-                        {assignment.start_time > today && (
-                          <p className="h-max text-[10px] lg:text-xs bg-green-500 text-white p-0.5 lg:p-1 rounded-md">
-                            Belum dibuka
-                          </p>
-                        )}
-                      </div>
-                      {/* Informasi Lengkap Status */}
-                      <div>
-                        {assignment.is_uploaded ? (
-                          <p className="bg-green-100 border-2 border-dashed border-green-500 text-green-500 font-medium py-0.5 lg:py-1 px-1.5 lg:px-2 text-xs lg:text-sm rounded-md">
-                            Sudah dikumpulkan
-                          </p>
-                        ) : (
-                          <p className="bg-red-100 border-2 border-dashed border-red-500 text-red-500 font-medium py-0.5 lg:py-1 px-1.5 lg:px-2 text-xs lg:text-sm rounded-md">
-                            Belum dikumpulkan
-                          </p>
-                        )}
-                        {/* <p className="bg-blue-100 border-2 border-dashed border-blue-500 text-blue-500 font-medium py-0.5 lg:py-1 px-1.5 lg:px-2 text-xs lg:text-sm rounded-md">
-                        Menunggu penilaian
-                      </p> */}
-                      </div>
-                    </div>
-                    {/* Informasi Tanggal Diserahkan */}
-                    {assignment.is_uploaded && (
-                      <p className="text-neutral2 text-xs md:text-sm">
-                        Diserahkan{" "}
-                        <strong className="font-normal text-primary2">
-                          {formatDate(assignment.tasks?.submitted_at)}
-                        </strong>
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <div className="p-4 rounded-xl border border-neutral4 text-center text-xs md:text-sm lg:text-base">
-            Anda belum memiliki tugas!
-          </div>
-        )}
       </div>
     </div>
   );

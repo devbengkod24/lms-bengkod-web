@@ -1,19 +1,38 @@
 "use client";
 import StudentFooter from "@/app/component/dashboard/student/Footer";
 import StudentHeader from "@/app/component/dashboard/student/Header";
-import React from "react";
+import Aside from "@/app/component/dashboard/student/Aside";
+import React, { useState } from "react";
+import { usePathname } from "next/navigation";
+import Nav from "@/app/component/dashboard/admin/Nav";
 
 interface LayoutProps {
   children: React.ReactNode;
 }
 
 const Layout = ({ children }: LayoutProps) => {
+  const url = usePathname();
+  const parts = url.split("/");
+  const userRole = parts[2];
+
+  const [sidebarIsOpen, setSidebarIsOpen] = useState(false);
+
+  const toggleSidebar = () => {
+    setSidebarIsOpen(!sidebarIsOpen);
+  };
+
   return (
     <div>
       <StudentHeader />
-      <main className="min-h-screen lg:mt-4 max-w-6xl mx-auto px-2 lg:px-4 py-4">
-        {children}
-      </main>
+      <Nav open={sidebarIsOpen} setOpen={toggleSidebar} />
+      <Aside user={userRole} open={sidebarIsOpen} setOpen={toggleSidebar} />
+      <div className="min-h-screen py-4 sm:ml-64 bg-[#DEDFE1]a">
+        <div className="py-4">
+          <main className="min-h-screen lg:mt-4 max-w-6xl mx-auto px-4 lg:px-2 py-4">
+            {children}
+          </main>
+        </div>
+      </div>
       <StudentFooter />
     </div>
   );
