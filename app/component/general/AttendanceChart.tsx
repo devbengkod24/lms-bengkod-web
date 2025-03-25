@@ -25,6 +25,8 @@ interface AttendanceChartProps {
   height?: number;
   // Show the legend
   showLegend?: boolean;
+  // Show the legend on selected place
+  place?: string;
   // Custom class name
   className?: string;
 }
@@ -37,6 +39,7 @@ export default function AttendanceChart({
   centerValue,
   height = 200,
   showLegend = true,
+  place = "top",
   className = "",
 }: AttendanceChartProps) {
   const [mounted, setMounted] = useState(false);
@@ -109,33 +112,65 @@ export default function AttendanceChart({
       </div>
     );
 
-  return (
-    <div
-      className={`w-full max-w-md mx-auto bg-white rounded-lg shadow-sm  ${className}`}
-    >
-      <div className="p-6">
-        {showLegend && (
-          <div className="flex flex-wrap items-center justify-center gap-4 mb-4">
-            {labels.map((label, index) => (
-              <div key={index} className="flex items-center gap-2">
-                <div
-                  className="w-4 h-4 rounded-full"
-                  style={{ backgroundColor: colors[index] }}
-                ></div>
-                <span>{label}</span>
-              </div>
-            ))}
-          </div>
-        )}
-        {typeof window !== "undefined" && (
-          <ReactApexChart
-            options={options}
-            series={data}
-            type="donut"
-            height={height}
-          />
-        )}
+  if (place == "top") {
+    return (
+      <div
+        className={`w-full max-w-md mx-auto bg-white rounded-lg shadow-sm  ${className}`}
+      >
+        <div className="p-6">
+          {showLegend && (
+            <div className="flex flex-wrap items-center justify-center gap-4 mb-4">
+              {labels.map((label, index) => (
+                <div key={index} className="flex items-center gap-2">
+                  <div
+                    className="w-4 h-4 rounded-full"
+                    style={{ backgroundColor: colors[index] }}
+                  ></div>
+                  <span>{label}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {typeof window !== "undefined" && (
+            <ReactApexChart
+              options={options}
+              series={data}
+              type="donut"
+              height={height}
+            />
+          )}
+        </div>
       </div>
-    </div>
-  );
+    );
+  } else if (place == "right") {
+    return (
+      <div
+        className={`w-full max-w-md mx-auto bg-white rounded-lg shadow-sm  ${className}`}
+      >
+        <div className="p-6 flex flex-row-reverse">
+          {showLegend && (
+            <div className="flex flex-col items-start justify-center gap-4 mb-4">
+              {labels.map((label, index) => (
+                <div key={index} className="flex items-center gap-2">
+                  <div
+                    className="w-4 h-4 rounded-[4px]"
+                    style={{ backgroundColor: colors[index] }}
+                  ></div>
+                  <span>{label}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {typeof window !== "undefined" && (
+            <ReactApexChart
+              options={options}
+              series={data}
+              type="donut"
+              height={height}
+            />
+          )}
+        </div>
+      </div>
+    );
+  }
 }
