@@ -66,7 +66,7 @@ const AboutPage = () => {
     },
   ];
 
-  const timDevs = [
+  const batch21 = [
     {
       image:
         "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/20/TRn3eFLSNkDU91ughu6a.jpg",
@@ -170,6 +170,53 @@ const AboutPage = () => {
     },
   ];
 
+  const batch22 = [
+    {
+      image:
+        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2025/04/10/mI8gDnHao9PLUFAC3wF6.jpg",
+      name: "Gayuh Widyanata",
+      nim: "A11.2022.14636",
+      role: "Backend Developer",
+      social: {
+        linkedin: "https://www.linkedin.com/in/gayuh-widyanata",
+        github: "https://github.com/pearlgw",
+      },
+    },
+    {
+      image:
+        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2025/04/10/en7lJKpv0k82mP18heXi.jpg",
+      name: "Nurudin Wafiq Mustaqim",
+      nim: "A11.2022.14797",
+      role: "Fullstack Developer",
+      social: {
+        linkedin: "https://www.linkedin.com/in/nurudin-wafiq-mustaqim",
+        github: "https://github.com/BlutzerZ",
+      },
+    },
+    {
+      image:
+        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2025/04/10/YjrlLok7qVoAHvKSH6b5.jpg",
+      name: "Restu Aditya Setyawan",
+      nim: "A11.2022.14654",
+      role: "Mobile Developer",
+      social: {
+        linkedin: "https://www.linkedin.com/in/restu-aditya-setyawan-8601382b7",
+        github: "https://github.com/aditstywn",
+      },
+    },
+    {
+      image:
+        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2025/04/10/eqquPWwZlmhUwwUnETBF.jpg",
+      name: "Maulidya Ayu Ardiena",
+      nim: "A11.2022.14310",
+      role: "UI/UX",
+      social: {
+        linkedin: "https://www.linkedin.com/in/ardiena",
+        github: "https://github.com/MaulidyaAyu",
+      },
+    },
+  ];
+
   useEffect(() => {
     const fetchData = async () => {
       // Response Statistics
@@ -178,6 +225,10 @@ const AboutPage = () => {
     };
     fetchData();
   }, []);
+
+  const [selectedBatch, setSelectedBatch] = useState<'21' | '22'>('22');
+
+  const timDevs = selectedBatch === '21' ? batch21 : batch22;
 
   return (
     <div className="bg-[#f7f9fa] z-50">
@@ -245,7 +296,7 @@ const AboutPage = () => {
           </div>
         </article>
 
-        {/* <article className="max-w-5xl mx-auto my-10 lg:mb-20 grid grid-cols-3 gap-8">
+        <article className="max-w-5xl mx-auto my-10 lg:mb-20 grid grid-cols-3 gap-8">
           <div>
             <div className="w-full max-h-72 overflow-hidden rounded-lg">
               <Image
@@ -268,7 +319,7 @@ const AboutPage = () => {
               </p>
             </div>
           </div>
-      </article> */}
+      </article>
 
         <article className="max-w-5xl mx-auto my-6 md:my-10">
           <div className="pb-10 text-center">
@@ -278,7 +329,38 @@ const AboutPage = () => {
             <p className="text-neutral2">Bengkel Koding</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+          <div className="flex justify-center">
+            <ul className="flex bg-gray-100 p-1 rounded-xl border">
+              <li>
+                <button
+                  onClick={() => setSelectedBatch('22')}
+                  className={`px-6 py-2 rounded-xl text-sm font-medium ${selectedBatch === '22'
+                      ? 'bg-primary1 text-white'
+                      : 'text-gray-700'
+                    }`}
+                >
+                  Batch '22
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => setSelectedBatch('21')}
+                  className={`px-6 py-2 rounded-xl text-sm font-medium ${selectedBatch === '21'
+                      ? 'bg-primary1 text-white'
+                      : 'text-gray-700'
+                    }`}
+                >
+                  Batch '21
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* <p className="text-xl font-medium mt-5 mb-5 text-center tracking-widest">
+            Batch '{selectedBatch}
+          </p> */}
+
+          <div className="grid grid-cols-1 mt-12 md:grid-cols-2 xl:grid-cols-3 gap-8">
             {timDevs.map((person, index) => (
               <div key={index}>
                 <div className="w-full max-h-72 overflow-hidden rounded-lg">
@@ -330,6 +412,59 @@ const AboutPage = () => {
               </div>
             ))}
           </div>
+
+          {/* <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+            {timDevs.map((person, index) => (
+              <div key={index}>
+                <div className="w-full max-h-72 overflow-hidden rounded-lg">
+                  <Image
+                    src={person.image}
+                    alt="Mahasiswa"
+                    width={1000}
+                    height={1000}
+                    className="w-full"
+                  />
+                </div>
+                <div className="mt-2 flex flex-col gap-1">
+                  <p className="font-semibold text-lg">{person.name}</p>
+                  <div className="flex justify-between items-center">
+                    <p className="font-medium text-base text-neutral2">
+                      {person.nim}
+                    </p>
+                    <div className="flex gap-1 items-center">
+                      <Link
+                        href={person.social.linkedin}
+                        target="_blank"
+                        className="w-6 fill-neutral2 hover:fill-blue-600"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 50 50"
+                        >
+                          <path d="M25,2C12.318,2,2,12.317,2,25s10.318,23,23,23s23-10.317,23-23S37.682,2,25,2z M18,35h-4V20h4V35z M16,17c-1.105,0-2-0.895-2-2c0-1.105,0.895-2,2-2s2,0.895,2,2C18,16.105,17.105,17,16,17z M37,35h-4v-5v-2.5c0-1.925-1.575-3.5-3.5-3.5S26,25.575,26,27.5V35h-4V20h4v1.816C27.168,20.694,28.752,20,30.5,20c3.59,0,6.5,2.91,6.5,6.5V35z" />
+                        </svg>
+                      </Link>
+                      <Link
+                        href={person.social.github}
+                        target="_blank"
+                        className="w-6 fill-neutral2 hover:fill-black"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 50 50"
+                        >
+                          <path d="M17.791,46.836C18.502,46.53,19,45.823,19,45v-5.4c0-0.197,0.016-0.402,0.041-0.61C19.027,38.994,19.014,38.997,19,39c0,0-3,0-3.6,0c-1.5,0-2.8-0.6-3.4-1.8c-0.7-1.3-1-3.5-2.8-4.7C8.9,32.3,9.1,32,9.7,32c0.6,0.1,1.9,0.9,2.7,2c0.9,1.1,1.8,2,3.4,2c2.487,0,3.82-0.125,4.622-0.555C21.356,34.056,22.649,33,24,33v-0.025c-5.668-0.182-9.289-2.066-10.975-4.975c-3.665,0.042-6.856,0.405-8.677,0.707c-0.058-0.327-0.108-0.656-0.151-0.987c1.797-0.296,4.843-0.647,8.345-0.714c-0.112-0.276-0.209-0.559-0.291-0.849c-3.511-0.178-6.541-0.039-8.187,0.097c-0.02-0.332-0.047-0.663-0.051-0.999c1.649-0.135,4.597-0.27,8.018-0.111c-0.079-0.5-0.13-1.011-0.13-1.543c0-1.7,0.6-3.5,1.7-5c-0.5-1.7-1.2-5.3,0.2-6.6c2.7,0,4.6,1.3,5.5,2.1C21,13.4,22.9,13,25,13s4,0.4,5.6,1.1c0.9-0.8,2.8-2.1,5.5-2.1c1.5,1.4,0.7,5,0.2,6.6c1.1,1.5,1.7,3.2,1.6,5c0,0.484-0.045,0.951-0.11,1.409c3.499-0.172,6.527-0.034,8.204,0.102c-0.002,0.337-0.033,0.666-0.051,0.999c-1.671-0.138-4.775-0.28-8.359-0.089c-0.089,0.336-0.197,0.663-0.325,0.98c3.546,0.046,6.665,0.389,8.548,0.689c-0.043,0.332-0.093,0.661-0.151,0.987c-1.912-0.306-5.171-0.664-8.879-0.682C35.112,30.873,31.557,32.75,26,32.969V33c2.6,0,5,3.9,5,6.6V45c0,0.823,0.498,1.53,1.209,1.836C41.37,43.804,48,35.164,48,25C48,12.318,37.683,2,25,2S2,12.318,2,25C2,35.164,8.63,43.804,17.791,46.836z" />
+                        </svg>
+                      </Link>
+                    </div>
+                  </div>
+                  <p className="font-medium text-base text-neutral2">
+                    {person.role}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div> */}
         </article>
       </main>
 
