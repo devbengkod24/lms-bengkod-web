@@ -335,22 +335,22 @@ const AboutPage = () => {
                 <button
                   onClick={() => setSelectedBatch('22')}
                   className={`px-6 py-2 rounded-xl text-sm font-medium ${selectedBatch === '22'
-                      ? 'bg-primary1 text-white'
-                      : 'text-gray-700'
+                    ? 'bg-primary1 text-white'
+                    : 'text-gray-700'
                     }`}
                 >
-                  Batch '22
+                  Batch &apos;22
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => setSelectedBatch('21')}
                   className={`px-6 py-2 rounded-xl text-sm font-medium ${selectedBatch === '21'
-                      ? 'bg-primary1 text-white'
-                      : 'text-gray-700'
+                    ? 'bg-primary1 text-white'
+                    : 'text-gray-700'
                     }`}
                 >
-                  Batch '21
+                  Batch &apos;21
                 </button>
               </li>
             </ul>
