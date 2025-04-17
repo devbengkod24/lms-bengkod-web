@@ -215,7 +215,7 @@ const HomePage = () => {
           </div>
 
           <Image
-            src={"/img/bengkod.png"}
+            src={"/img/bengkod3.png"}
             alt={"Home Image"}
             width={380}
             height={380}
