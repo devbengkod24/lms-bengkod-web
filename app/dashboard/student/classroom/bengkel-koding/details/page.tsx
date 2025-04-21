@@ -375,6 +375,7 @@ const StudentClassroomPage = () => {
                 <AttendanceChart
                   data={attendanceData.data}
                   labels={attendanceData.labels}
+                  colors={attendanceData.colors}
                 />
               </div>
             </div>

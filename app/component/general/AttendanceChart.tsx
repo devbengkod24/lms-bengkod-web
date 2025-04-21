@@ -33,8 +33,8 @@ interface AttendanceChartProps {
 
 export default function AttendanceChart({
   data,
-  labels,
-  colors = ["#1e3a8a", "#f59e0b", "#dc2626"], // Default colors: blue, gold, red
+  labels = ["complete", "incomplete"],
+  colors = ["#1e3a8a", "#f59e0b"], // Default colors: blue, gold, red
   centerLabel = labels[0] || "",
   centerValue,
   height = 200,
@@ -73,8 +73,8 @@ export default function AttendanceChart({
               show: false,
             },
             value: {
-              show: true,
-              fontSize: "24px",
+              show: false,
+              fontSize: `${Math.max(12, (height / 200) * 24)}px`,
               fontWeight: 600,
               formatter: (val) => val + "%",
             },
@@ -82,7 +82,7 @@ export default function AttendanceChart({
               show: true,
               showAlways: true,
               label: centerLabel,
-              fontSize: "16px",
+              fontSize: `${Math.max(10, (height / 200) * 16)}px`,
               fontWeight: 400,
               formatter: () => displayCenterValue,
             },
@@ -145,30 +145,40 @@ export default function AttendanceChart({
   } else if (place == "right") {
     return (
       <div
-        className={`w-full max-w-md mx-auto bg-white rounded-lg shadow-sm  ${className}`}
+        className={`relative w-full max-w-md mx-auto bg-white rounded-lg shadow-sm  ${className}`}
       >
-        <div className="p-6 flex flex-row-reverse">
-          {showLegend && (
-            <div className="flex flex-col items-start justify-center gap-4 mb-4">
-              {labels.map((label, index) => (
-                <div key={index} className="flex items-center gap-2">
-                  <div
-                    className="w-4 h-4 rounded-[4px]"
-                    style={{ backgroundColor: colors[index] }}
-                  ></div>
-                  <span>{label}</span>
-                </div>
-              ))}
-            </div>
-          )}
-          {typeof window !== "undefined" && (
-            <ReactApexChart
-              options={options}
-              series={data}
-              type="donut"
-              height={height}
-            />
-          )}
+        {showLegend && (
+          <div className="flex flex-wrap items-center justify-center gap-4 mb-4">
+            {labels.map((label, index) => (
+              <div key={index} className="flex items-center gap-2">
+                <div
+                  className="w-4 h-4 rounded-full"
+                  style={{ backgroundColor: colors[index] }}
+                ></div>
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="relative">
+          <ReactApexChart
+            options={options}
+            series={data}
+            type="donut"
+            height={height}
+          />
+          <div
+            className="absolute flex flex-col justify-center items-center"
+            style={{
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)", // Centering
+              fontSize: `${Math.max(10, (height / 200) * 30)}px`, // Dinamis
+              fontWeight: 600,
+            }}
+          >
+            <span>{displayCenterValue}</span>
+          </div>
         </div>
       </div>
     );
