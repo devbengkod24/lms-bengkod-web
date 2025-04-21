@@ -369,7 +369,7 @@ const HomePage = () => {
               </div>
 
               <Image
-                src={"/img/bengkod-2.png"}
+                src={"/img/bengkod5.png"}
                 alt="bengkod"
                 width={310}
                 height={310}
