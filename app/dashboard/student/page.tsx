@@ -1,9 +1,11 @@
 "use client";
 import {
+  getLastStudys,
   getPresencesThisWeek,
   getStudentAssignments,
   getStudentClassrooms,
   getStudentStatistics,
+  getStudentStatistics2,
 } from "@/app/api/student/dashboard";
 import { formatDate } from "@/app/lib/formatDate";
 import { timeNow } from "@/app/lib/timeNow";
@@ -20,9 +22,22 @@ const StudentPage = () => {
     nim: "",
     image: "",
     classroom_count: 0,
-    certificate_count: 0,
+    learning_path_count: 0,
     assignment_count: 0,
+    certificate_count: 0,
   });
+
+  const [lastStudys, setLastStudys] = useState([
+    {
+      title: "",
+      image: "",
+      progress: "",
+      last_article: {
+        id: 0,
+        title: "",
+      },
+    },
+  ]);
 
   const [classrooms, setClassrooms] = useState([
     {
@@ -81,20 +96,24 @@ const StudentPage = () => {
     const fetchData = async () => {
       try {
         // Get Statistics Data
-        const responseStatistics = await getStudentStatistics();
+        const responseStatistics = await getStudentStatistics2();
         setStatistik(responseStatistics.data);
 
-        // Get List Classrooms
-        const responseClassrooms = await getStudentClassrooms();
-        setClassrooms(responseClassrooms.data);
+        const responseLastStudys = await getLastStudys();
+        setLastStudys(responseLastStudys.data);
+
+        // // Get List Classrooms
+        // const responseClassrooms = await getStudentClassrooms();
+        // setClassrooms(responseClassrooms.data);
 
         // Get List Assignments
+        // masih pakai v1
         const responseAssignments = await getStudentAssignments();
         setAssignments(responseAssignments.data);
 
-        // Get Presences This Week
-        const responsePresences = await getPresencesThisWeek();
-        setPresences(responsePresences.data);
+        // // Get Presences This Week
+        // const responsePresences = await getPresencesThisWeek();
+        // setPresences(responsePresences.data);
 
         setIsLoading(false);
       } catch (err) {
@@ -160,7 +179,7 @@ const StudentPage = () => {
             <div className="bg-gradient-to-br from-[#EF5488] to-[#EF5454] p-4 text-white rounded-[12px]">
               <div className="flex flex-row justify-between">
                 <div>
-                  <h3 className="text-2xl">2</h3>
+                  <h3 className="text-2xl">{statistik.classroom_count}</h3>
                   <p className="text-xs absolute">Kelas</p>
                 </div>
                 <svg
@@ -183,7 +202,9 @@ const StudentPage = () => {
               <div className="px-4 pt-2">
                 <div className="flex flex-row justify-between">
                   <div>
-                    <h3 className="text-2xl">2</h3>
+                    <h3 className="text-2xl">
+                      {statistik.learning_path_count}
+                    </h3>
                     <p className="text-xs absolute">Learning Path</p>
                   </div>
                   <svg
@@ -227,7 +248,7 @@ const StudentPage = () => {
               <div className="px-4 pt-2">
                 <div className="flex flex-row justify-between">
                   <div>
-                    <h3 className="text-2xl">2</h3>
+                    <h3 className="text-2xl">{statistik.assignment_count}</h3>
                     <p className="text-xs absolute">Tugas</p>
                   </div>
                   <svg
@@ -273,7 +294,7 @@ const StudentPage = () => {
               <div className="px-4 pt-2">
                 <div className="flex flex-row justify-between">
                   <div>
-                    <h3 className="text-2xl">2</h3>
+                    <h3 className="text-2xl">{statistik.certificate_count}</h3>
                     <p className="text-xs ">Sertifikat</p>
                   </div>
                   <svg
@@ -348,175 +369,37 @@ const StudentPage = () => {
           </h3>
           <div className="p-2 border rounded-b-[12px] rounded-tr-[12px]">
             {/* Lanjut Belajar Item */}
-            <div className="flex flex-row gap-2 m-2 p-1 border-b">
-              <svg
-                width="56"
-                height="56"
-                viewBox="0 0 56 56"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <rect
-                  y="0.301117"
-                  width="55.15"
-                  height="55.15"
-                  fill="#DEDFE1"
-                />
-              </svg>
-
-              <div className="flex flex-col gap-1">
-                <span className="text-xs font-semibold">Web Development</span>
-                <p className="text-xs font-semibold text-blue1">
-                  Pengenalan Web Development
-                </p>
-                <div className="flex flex-row gap-1 items-center">
-                  <svg
-                    width="13"
-                    height="10"
-                    viewBox="0 0 10 8"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M7.44581 2.33991L4.48754 5.29819C4.13576 5.64996 3.56543 5.64996 3.21366 5.29819C2.86115 4.94568 2.862 4.37389 3.21555 4.02243L5.5096 1.74192L6.08572 1.1658C6.78669 0.464829 7.9232 0.464829 8.62417 1.1658C9.32514 1.86678 9.32514 3.00328 8.62417 3.70425L8.05672 4.27171L5.90609 6.42233C4.79362 7.58116 3.10795 7.75748 1.92936 6.62604C0.765209 5.50845 0.962529 3.83293 2.13961 2.65585L4.28176 0.513367"
-                      stroke="black"
-                      stroke-width="0.833333"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                  <span className="text-xs">4/8 materi</span>
+            {lastStudys.map((lastStudy) => (
+              <div className="flex flex-row gap-2 m-2 p-1 border-b">
+                <img src={lastStudy.image} width={56} height={56} alt="" />
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-semibold">
+                    {lastStudy.title}
+                  </span>
+                  <p className="text-xs font-semibold text-blue1">
+                    {lastStudy.last_article.title}
+                  </p>
+                  <div className="flex flex-row gap-1 items-center">
+                    <svg
+                      width="13"
+                      height="10"
+                      viewBox="0 0 10 8"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M7.44581 2.33991L4.48754 5.29819C4.13576 5.64996 3.56543 5.64996 3.21366 5.29819C2.86115 4.94568 2.862 4.37389 3.21555 4.02243L5.5096 1.74192L6.08572 1.1658C6.78669 0.464829 7.9232 0.464829 8.62417 1.1658C9.32514 1.86678 9.32514 3.00328 8.62417 3.70425L8.05672 4.27171L5.90609 6.42233C4.79362 7.58116 3.10795 7.75748 1.92936 6.62604C0.765209 5.50845 0.962529 3.83293 2.13961 2.65585L4.28176 0.513367"
+                        stroke="black"
+                        stroke-width="0.833333"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    <span className="text-xs">{lastStudy.progress}</span>
+                  </div>
                 </div>
               </div>
-            </div>
-            {/* Lanjut Belajar Item */}
-            <div className="flex flex-row gap-2 m-2 p-1 border-b">
-              <svg
-                width="56"
-                height="56"
-                viewBox="0 0 56 56"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <rect
-                  y="0.301117"
-                  width="55.15"
-                  height="55.15"
-                  fill="#DEDFE1"
-                />
-              </svg>
-
-              <div className="flex flex-col gap-1">
-                <span className="text-xs font-semibold">Web Development</span>
-                <p className="text-xs font-semibold text-blue1">
-                  Pengenalan Web Development
-                </p>
-                <div className="flex flex-row gap-1 items-center">
-                  <svg
-                    width="13"
-                    height="10"
-                    viewBox="0 0 10 8"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M7.44581 2.33991L4.48754 5.29819C4.13576 5.64996 3.56543 5.64996 3.21366 5.29819C2.86115 4.94568 2.862 4.37389 3.21555 4.02243L5.5096 1.74192L6.08572 1.1658C6.78669 0.464829 7.9232 0.464829 8.62417 1.1658C9.32514 1.86678 9.32514 3.00328 8.62417 3.70425L8.05672 4.27171L5.90609 6.42233C4.79362 7.58116 3.10795 7.75748 1.92936 6.62604C0.765209 5.50845 0.962529 3.83293 2.13961 2.65585L4.28176 0.513367"
-                      stroke="black"
-                      stroke-width="0.833333"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                  <span className="text-xs">4/8 materi</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Lanjut Belajar Item */}
-            <div className="flex flex-row gap-2 m-2 p-1 border-b">
-              <svg
-                width="56"
-                height="56"
-                viewBox="0 0 56 56"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <rect
-                  y="0.301117"
-                  width="55.15"
-                  height="55.15"
-                  fill="#DEDFE1"
-                />
-              </svg>
-
-              <div className="flex flex-col gap-1">
-                <span className="text-xs font-semibold">Web Development</span>
-                <p className="text-xs font-semibold text-blue1">
-                  Pengenalan Web Development
-                </p>
-                <div className="flex flex-row gap-1 items-center">
-                  <svg
-                    width="13"
-                    height="10"
-                    viewBox="0 0 10 8"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M7.44581 2.33991L4.48754 5.29819C4.13576 5.64996 3.56543 5.64996 3.21366 5.29819C2.86115 4.94568 2.862 4.37389 3.21555 4.02243L5.5096 1.74192L6.08572 1.1658C6.78669 0.464829 7.9232 0.464829 8.62417 1.1658C9.32514 1.86678 9.32514 3.00328 8.62417 3.70425L8.05672 4.27171L5.90609 6.42233C4.79362 7.58116 3.10795 7.75748 1.92936 6.62604C0.765209 5.50845 0.962529 3.83293 2.13961 2.65585L4.28176 0.513367"
-                      stroke="black"
-                      stroke-width="0.833333"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                  <span className="text-xs">4/8 materi</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Lanjut Belajar Item */}
-            <div className="flex flex-row gap-2 m-2 p-1 border-b">
-              <svg
-                width="56"
-                height="56"
-                viewBox="0 0 56 56"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <rect
-                  y="0.301117"
-                  width="55.15"
-                  height="55.15"
-                  fill="#DEDFE1"
-                />
-              </svg>
-
-              <div className="flex flex-col gap-1">
-                <span className="text-xs font-semibold">Web Development</span>
-                <p className="text-xs font-semibold text-blue1">
-                  Pengenalan Web Development
-                </p>
-                <div className="flex flex-row gap-1 items-center">
-                  <svg
-                    width="13"
-                    height="10"
-                    viewBox="0 0 10 8"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M7.44581 2.33991L4.48754 5.29819C4.13576 5.64996 3.56543 5.64996 3.21366 5.29819C2.86115 4.94568 2.862 4.37389 3.21555 4.02243L5.5096 1.74192L6.08572 1.1658C6.78669 0.464829 7.9232 0.464829 8.62417 1.1658C9.32514 1.86678 9.32514 3.00328 8.62417 3.70425L8.05672 4.27171L5.90609 6.42233C4.79362 7.58116 3.10795 7.75748 1.92936 6.62604C0.765209 5.50845 0.962529 3.83293 2.13961 2.65585L4.28176 0.513367"
-                      stroke="black"
-                      stroke-width="0.833333"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                  <span className="text-xs">4/8 materi</span>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
@@ -543,119 +426,123 @@ const StudentPage = () => {
           </h3>
           <div className="p-2 border rounded-b-[12px] rounded-tr-[12px]">
             {/* Tugas Item */}
-            <div className="flex flex-row gap-2 m-2 p-1 border-b">
-              <div className="w-1/5">
-                <svg
-                  width="56"
-                  height="56"
-                  viewBox="0 0 56 56"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <rect
-                    y="0.301117"
-                    width="55.15"
-                    height="55.15"
-                    fill="#DEDFE1"
-                  />
-                </svg>
-              </div>
-              <div className="w-full flex flex-col gap-1">
-                <span className="text-xs font-semibold">
-                  Tugas 3 - Nama materi/minggu ke-x
-                </span>
-                <p className="text-xs">
-                  lorem ipsum dolar sit amet, consectetur...
-                </p>
-                <div className="flex flex-row gap-1 items-center bg-[#FFC150]/25 py-1 px-4 rounded-full text-xs text-[#1E3A8A]">
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 10 10"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M8.66343 5.29584C8.66343 5.06573 8.47688 4.87918 8.24676 4.87918C8.01664 4.87918 7.8301 5.06573 7.8301 5.29584H8.66343ZM4.68393 2.1831C4.91405 2.1831 5.1006 1.99655 5.1006 1.76643C5.1006 1.53631 4.91405 1.34977 4.68393 1.34977V2.1831ZM6.88201 5.29584C6.88201 5.06573 6.69546 4.87918 6.46535 4.87918C6.23523 4.87918 6.04868 5.06573 6.04868 5.29584H6.88201ZM4.68393 3.94781C4.91405 3.94781 5.1006 3.76126 5.1006 3.53114C5.1006 3.30102 4.91405 3.11447 4.68393 3.11447V3.94781ZM6.55173 3.96093C6.71521 3.79898 6.71646 3.53516 6.55451 3.37168C6.39256 3.20819 6.12874 3.20695 5.96526 3.3689L6.55173 3.96093ZM4.39069 4.92869C4.22721 5.09064 4.22597 5.35446 4.38792 5.51794C4.54987 5.68143 4.81368 5.68267 4.97716 5.52072L4.39069 4.92869ZM8.62109 2.57309L8.91433 2.8691C9.02677 2.75772 9.0664 2.59224 9.0166 2.442C8.96681 2.29177 8.83619 2.18271 8.67948 2.16054L8.62109 2.57309ZM7.20399 3.97691L7.07334 4.37256C7.22213 4.42169 7.3859 4.38319 7.49722 4.27292L7.20399 3.97691ZM5.94433 2.72907L5.6511 2.43306C5.53817 2.54493 5.49873 2.7113 5.54942 2.86195L5.94433 2.72907ZM7.36144 1.32526L7.77384 1.26578C7.75138 1.11003 7.64308 0.980212 7.49387 0.930195C7.34466 0.880178 7.18001 0.918493 7.06821 1.02924L7.36144 1.32526ZM6.25925 3.66495L5.86434 3.79783C5.90616 3.92213 6.00407 4.01948 6.1286 4.0606L6.25925 3.66495ZM7.5189 2.41711L7.1065 2.47658C7.13293 2.65987 7.27716 2.80372 7.46051 2.82967L7.5189 2.41711ZM7.8301 5.29584C7.8301 7.01127 6.42522 8.40859 4.68393 8.40859V9.24192C6.87804 9.24192 8.66343 7.4789 8.66343 5.29584H7.8301ZM4.68393 8.40859C2.94264 8.40859 1.53776 7.01127 1.53776 5.29584H0.704427C0.704427 7.4789 2.48982 9.24192 4.68393 9.24192V8.40859ZM1.53776 5.29584C1.53776 3.58042 2.94264 2.1831 4.68393 2.1831V1.34977C2.48982 1.34977 0.704427 3.11279 0.704427 5.29584H1.53776ZM6.04868 5.29584C6.04868 6.03665 5.44137 6.64388 4.68393 6.64388V7.47722C5.89419 7.47722 6.88201 6.50428 6.88201 5.29584H6.04868ZM4.68393 6.64388C3.92649 6.64388 3.31918 6.03665 3.31918 5.29584H2.48584C2.48584 6.50428 3.47367 7.47722 4.68393 7.47722V6.64388ZM3.31918 5.29584C3.31918 4.55504 3.92649 3.94781 4.68393 3.94781V3.11447C3.47367 3.11447 2.48584 4.08741 2.48584 5.29584H3.31918ZM5.96526 3.3689L4.39069 4.92869L4.97716 5.52072L6.55173 3.96093L5.96526 3.3689ZM8.32786 2.27708L6.91075 3.68089L7.49722 4.27292L8.91433 2.8691L8.32786 2.27708ZM6.23757 3.02508L7.65468 1.62127L7.06821 1.02924L5.6511 2.43306L6.23757 3.02508ZM7.33463 3.58125L6.38989 3.26929L6.1286 4.0606L7.07334 4.37256L7.33463 3.58125ZM6.65416 3.53206L6.33924 2.59619L5.54942 2.86195L5.86434 3.79783L6.65416 3.53206ZM6.94904 1.38473L7.1065 2.47658L7.9313 2.35764L7.77384 1.26578L6.94904 1.38473ZM7.46051 2.82967L8.56271 2.98565L8.67948 2.16054L7.57728 2.00456L7.46051 2.82967Z"
-                      fill="#1E3A8A"
-                    />
-                  </svg>
-                  <span className="text-xs">Deadline:</span>
-                  <span>1 Maret 2025, 23:59 WIB</span>
-                </div>
-              </div>
-              <div className="w-1/5 flex flex-col justify-between items-end">
-                <svg
-                  width="8"
-                  height="8"
-                  viewBox="0 0 8 8"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <circle cx="4" cy="4" r="4" fill="#068913" />
-                </svg>
-                <button className="bg-blue1 py-1 px-2 text-white rounded-[5px] flex flex-row items-center">
-                  Buka
-                  <svg
-                    width="13"
-                    height="14"
-                    viewBox="0 0 11 12"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <g filter="url(#filter0_d_61_1589)">
-                      <path
-                        d="M4.00293 2.99852L6.92124 5.49993L4.00293 8.00149"
-                        stroke="white"
-                        stroke-width="1.2507"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
+            {assignments?.length ? (
+              assignments?.map((assignment) => (
+                <div className="flex flex-row gap-2 m-2 p-1 border-b">
+                  <div className="w-1/5">
+                    <svg
+                      width="56"
+                      height="56"
+                      viewBox="0 0 56 56"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <rect
+                        y="0.301117"
+                        width="55.15"
+                        height="55.15"
+                        fill="#DEDFE1"
                       />
-                    </g>
-                    <defs>
-                      <filter
-                        id="filter0_d_61_1589"
-                        x="0.876277"
-                        y="0.705548"
-                        width="9.17176"
-                        height="11.2565"
-                        filterUnits="userSpaceOnUse"
-                        color-interpolation-filters="sRGB"
+                    </svg>
+                  </div>
+                  <div className="w-full flex flex-col gap-1">
+                    <span className="text-xs font-semibold">
+                      {assignment.title}
+                    </span>
+                    <p className="text-xs">{assignment.description}</p>
+                    <div className="flex flex-row gap-1 items-center bg-[#FFC150]/25 py-1 px-4 rounded-full text-xs text-[#1E3A8A]">
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 10 10"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
                       >
-                        <feFlood
-                          flood-opacity="0"
-                          result="BackgroundImageFix"
+                        <path
+                          d="M8.66343 5.29584C8.66343 5.06573 8.47688 4.87918 8.24676 4.87918C8.01664 4.87918 7.8301 5.06573 7.8301 5.29584H8.66343ZM4.68393 2.1831C4.91405 2.1831 5.1006 1.99655 5.1006 1.76643C5.1006 1.53631 4.91405 1.34977 4.68393 1.34977V2.1831ZM6.88201 5.29584C6.88201 5.06573 6.69546 4.87918 6.46535 4.87918C6.23523 4.87918 6.04868 5.06573 6.04868 5.29584H6.88201ZM4.68393 3.94781C4.91405 3.94781 5.1006 3.76126 5.1006 3.53114C5.1006 3.30102 4.91405 3.11447 4.68393 3.11447V3.94781ZM6.55173 3.96093C6.71521 3.79898 6.71646 3.53516 6.55451 3.37168C6.39256 3.20819 6.12874 3.20695 5.96526 3.3689L6.55173 3.96093ZM4.39069 4.92869C4.22721 5.09064 4.22597 5.35446 4.38792 5.51794C4.54987 5.68143 4.81368 5.68267 4.97716 5.52072L4.39069 4.92869ZM8.62109 2.57309L8.91433 2.8691C9.02677 2.75772 9.0664 2.59224 9.0166 2.442C8.96681 2.29177 8.83619 2.18271 8.67948 2.16054L8.62109 2.57309ZM7.20399 3.97691L7.07334 4.37256C7.22213 4.42169 7.3859 4.38319 7.49722 4.27292L7.20399 3.97691ZM5.94433 2.72907L5.6511 2.43306C5.53817 2.54493 5.49873 2.7113 5.54942 2.86195L5.94433 2.72907ZM7.36144 1.32526L7.77384 1.26578C7.75138 1.11003 7.64308 0.980212 7.49387 0.930195C7.34466 0.880178 7.18001 0.918493 7.06821 1.02924L7.36144 1.32526ZM6.25925 3.66495L5.86434 3.79783C5.90616 3.92213 6.00407 4.01948 6.1286 4.0606L6.25925 3.66495ZM7.5189 2.41711L7.1065 2.47658C7.13293 2.65987 7.27716 2.80372 7.46051 2.82967L7.5189 2.41711ZM7.8301 5.29584C7.8301 7.01127 6.42522 8.40859 4.68393 8.40859V9.24192C6.87804 9.24192 8.66343 7.4789 8.66343 5.29584H7.8301ZM4.68393 8.40859C2.94264 8.40859 1.53776 7.01127 1.53776 5.29584H0.704427C0.704427 7.4789 2.48982 9.24192 4.68393 9.24192V8.40859ZM1.53776 5.29584C1.53776 3.58042 2.94264 2.1831 4.68393 2.1831V1.34977C2.48982 1.34977 0.704427 3.11279 0.704427 5.29584H1.53776ZM6.04868 5.29584C6.04868 6.03665 5.44137 6.64388 4.68393 6.64388V7.47722C5.89419 7.47722 6.88201 6.50428 6.88201 5.29584H6.04868ZM4.68393 6.64388C3.92649 6.64388 3.31918 6.03665 3.31918 5.29584H2.48584C2.48584 6.50428 3.47367 7.47722 4.68393 7.47722V6.64388ZM3.31918 5.29584C3.31918 4.55504 3.92649 3.94781 4.68393 3.94781V3.11447C3.47367 3.11447 2.48584 4.08741 2.48584 5.29584H3.31918ZM5.96526 3.3689L4.39069 4.92869L4.97716 5.52072L6.55173 3.96093L5.96526 3.3689ZM8.32786 2.27708L6.91075 3.68089L7.49722 4.27292L8.91433 2.8691L8.32786 2.27708ZM6.23757 3.02508L7.65468 1.62127L7.06821 1.02924L5.6511 2.43306L6.23757 3.02508ZM7.33463 3.58125L6.38989 3.26929L6.1286 4.0606L7.07334 4.37256L7.33463 3.58125ZM6.65416 3.53206L6.33924 2.59619L5.54942 2.86195L5.86434 3.79783L6.65416 3.53206ZM6.94904 1.38473L7.1065 2.47658L7.9313 2.35764L7.77384 1.26578L6.94904 1.38473ZM7.46051 2.82967L8.56271 2.98565L8.67948 2.16054L7.57728 2.00456L7.46051 2.82967Z"
+                          fill="#1E3A8A"
                         />
-                        <feColorMatrix
-                          in="SourceAlpha"
-                          type="matrix"
-                          values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
-                          result="hardAlpha"
-                        />
-                        <feOffset dy="0.833803" />
-                        <feGaussianBlur stdDeviation="1.2507" />
-                        <feComposite in2="hardAlpha" operator="out" />
-                        <feColorMatrix
-                          type="matrix"
-                          values="0 0 0 0 0.117647 0 0 0 0 0.164706 0 0 0 0 0.368627 0 0 0 1 0"
-                        />
-                        <feBlend
-                          mode="normal"
-                          in2="BackgroundImageFix"
-                          result="effect1_dropShadow_61_1589"
-                        />
-                        <feBlend
-                          mode="normal"
-                          in="SourceGraphic"
-                          in2="effect1_dropShadow_61_1589"
-                          result="shape"
-                        />
-                      </filter>
-                    </defs>
-                  </svg>
-                </button>
-              </div>
-            </div>
+                      </svg>
+                      <span className="text-xs">Deadline:</span>
+                      <span>{assignment.deadline}</span>
+                    </div>
+                  </div>
+                  <div className="w-1/5 flex flex-col justify-between items-end">
+                    <svg
+                      width="8"
+                      height="8"
+                      viewBox="0 0 8 8"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <circle cx="4" cy="4" r="4" fill="#068913" />
+                    </svg>
+                    <button className="bg-blue1 py-1 px-2 text-white rounded-[5px] flex flex-row items-center">
+                      Buka
+                      <svg
+                        width="13"
+                        height="14"
+                        viewBox="0 0 11 12"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <g filter="url(#filter0_d_61_1589)">
+                          <path
+                            d="M4.00293 2.99852L6.92124 5.49993L4.00293 8.00149"
+                            stroke="white"
+                            stroke-width="1.2507"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </g>
+                        <defs>
+                          <filter
+                            id="filter0_d_61_1589"
+                            x="0.876277"
+                            y="0.705548"
+                            width="9.17176"
+                            height="11.2565"
+                            filterUnits="userSpaceOnUse"
+                            color-interpolation-filters="sRGB"
+                          >
+                            <feFlood
+                              flood-opacity="0"
+                              result="BackgroundImageFix"
+                            />
+                            <feColorMatrix
+                              in="SourceAlpha"
+                              type="matrix"
+                              values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
+                              result="hardAlpha"
+                            />
+                            <feOffset dy="0.833803" />
+                            <feGaussianBlur stdDeviation="1.2507" />
+                            <feComposite in2="hardAlpha" operator="out" />
+                            <feColorMatrix
+                              type="matrix"
+                              values="0 0 0 0 0.117647 0 0 0 0 0.164706 0 0 0 0 0.368627 0 0 0 1 0"
+                            />
+                            <feBlend
+                              mode="normal"
+                              in2="BackgroundImageFix"
+                              result="effect1_dropShadow_61_1589"
+                            />
+                            <feBlend
+                              mode="normal"
+                              in="SourceGraphic"
+                              in2="effect1_dropShadow_61_1589"
+                              result="shape"
+                            />
+                          </filter>
+                        </defs>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="text-gray-500 italic">Belum ada tugas.</div>
+            )}
           </div>
         </div>
         {/* Aktivitas */}

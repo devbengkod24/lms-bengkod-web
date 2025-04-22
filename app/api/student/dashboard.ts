@@ -63,3 +63,10 @@ export const getPresences = async (
   classroom_id: number
 ): Promise<AxiosResponse> =>
   createRequest(`/api/v1/student/classrooms/${classroom_id}/presences`);
+
+// student stats
+export const getStudentStatistics2 = async (): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/dashboards/statistics`);
+
+export const getLastStudys = async (): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/dashboards/last-study-courses`);
