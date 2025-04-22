@@ -226,9 +226,20 @@ const AboutPage = () => {
     fetchData();
   }, []);
 
-  const [selectedBatch, setSelectedBatch] = useState<'21' | '22'>('22');
+
+  /**
+   * IMPORTANT DOC for All Gen!
+   * 
+   * Please sort from oldest gen e.g. 21 > 22 > 23 > 24 etc.
+   * 
+   * Please be respect 🙏🙏.
+   */
+
+  const [selectedBatch, setSelectedBatch] = useState<'21' | '22'>('21');
 
   const timDevs = selectedBatch === '21' ? batch21 : batch22;
+
+
 
   return (
     <div className="bg-[#f7f9fa] z-50">
