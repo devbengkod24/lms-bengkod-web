@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect, usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import Cookies from "js-cookie";
-import { getStudentClassrooms } from "@/app/api/student/dashboard";
+
 import { logout as apiLogout } from "@/app/api/auth";
 
 interface asideProps {
@@ -109,11 +109,11 @@ const navigations = [
 
 const Aside = ({ open, setOpen }: asideProps) => {
   const pathname = usePathname();
+  let userNavigations;
 
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  userNavigations = navigations;
+
   const [childrenIsOpen, setChildrenIsOpen] = useState(false);
-  const [navigationClassroom, setNavigationClassroom] = useState(navigations);
 
   const toggleChildren = () => {
     setChildrenIsOpen(!childrenIsOpen);
@@ -122,22 +122,6 @@ const Aside = ({ open, setOpen }: asideProps) => {
   const setOpenFalse = () => {
     setOpen(false);
   };
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        // Get List Classrooms
-        const responseClassrooms = await getStudentClassrooms();
-        setNavigationClassroom(responseClassrooms.data);
-      } catch (err) {
-        setError("Failed to load data. Please try again.");
-        setIsLoading(false);
-        window.location.reload();
-      }
-    };
-
-    fetchData();
-  }, []);
 
   return (
     <div className="fixed h-screen z-10">
@@ -152,7 +136,7 @@ const Aside = ({ open, setOpen }: asideProps) => {
       >
         <div className="h-full px-3 pb-4 overflow-y-auto bg-white">
           <ul className="space-y-2 font-normal">
-            {navigationClassroom?.map((nav, index) =>
+            {userNavigations?.map((nav, index) =>
               nav.child ? (
                 <li key={index}>
                   <button

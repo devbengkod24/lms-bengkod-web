@@ -202,3 +202,9 @@ export interface EditFormClassroom {
 export interface EditFormClassroomResponse {
   data: EditFormClassroom[];
 }
+
+export interface Discussion {
+  article_id: number;
+  title: string;
+  comment: string;
+}

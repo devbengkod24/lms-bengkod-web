@@ -1,8 +1,194 @@
+"use client";
+import {
+  createDiscussion,
+  getDiscussions,
+  getListArticles2,
+} from "@/app/api/student/course";
 import TextArea from "@/app/component/general/TextArea";
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import Cookies from "js-cookie";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { ClassFormData, Discussion } from "@/app/interface/Kelas";
+import { toast, ToastContainer } from "react-toastify";
+import { createClassroom } from "@/app/api/dosen/api-kelas/tambah-kelas/post-kelas";
 
 const DiskusiPage = () => {
+  const params = useParams<{ "id-kursus": string }>();
+  const idClassroom = params["id-kursus"];
+
+  const router = useRouter();
+  const searchParams = new URLSearchParams(window.location.search);
+  const articleParams = searchParams.get("article");
+
+  Cookies.set("current_classroom_id", idClassroom);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const [articles, setArticles] = useState({
+    id: 0,
+    title: "",
+    sections: [
+      {
+        id: 0,
+        name: "",
+        sort_order: 0,
+        articles: [
+          {
+            id: 0,
+            title: "",
+            sort_order: 0,
+          },
+          {
+            id: 0,
+            title: "",
+            sort_order: 0,
+          },
+        ],
+      },
+    ],
+  });
+
+  const [discussions, setDiscussions] = useState([
+    {
+      id: 0,
+      course_id: 0,
+      article_id: 0,
+      student_id: 0,
+      student: {
+        name: "",
+      },
+      pinned: null,
+      title: "",
+      comment: "",
+      images: null,
+      created_ago: "",
+      created_at: "",
+      updated_at: "",
+    },
+  ]);
+
+  const [selectedArticle, setSelectedArticle] = useState("");
+  const [discussionTitle, setDiscussionsTitle] = useState("");
+  const [discussionComment, setDiscussionsComment] = useState("");
+
+  const [formData, setFormData] = useState<Discussion>({
+    article_id: undefined,
+    title: undefined,
+    comment: undefined,
+  });
+
+  const handleDiscussionTitle = async (
+    event: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    const value = event.target.value;
+    setDiscussionsTitle(value);
+    setFormData((prevData) => ({
+      ...prevData,
+      title: value,
+    }));
+  };
+
+  const handleDiscussionComment = async (
+    event: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    const value = event.target.value;
+    setDiscussionsComment(value);
+    setFormData((prevData) => ({
+      ...prevData,
+      comment: value,
+    }));
+  };
+
+  const handleSelectArticle = async (
+    event: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    const selectedValue = event.target.value;
+    setSelectedArticle(selectedValue);
+
+    const params = new URLSearchParams(window.location.search);
+    params.set("article", selectedValue);
+    window.history.replaceState(
+      {},
+      "",
+      `${window.location.pathname}?${params.toString()}`
+    );
+    setSelectedArticle(selectedValue);
+
+    setFormData((prevData) => ({
+      ...prevData,
+      article_id: parseInt(selectedValue),
+    }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!formData.article_id) {
+      console.error("ID dosen tidak boleh kosong");
+      toast.error("Pilih dosen sebelum menyimpan.");
+      return;
+    }
+
+    try {
+      await createDiscussion(parseInt(idClassroom), formData);
+      toast.success("Berhasil menambahkan kelas.");
+      setFormData({
+        article_id: undefined,
+        title: undefined,
+        comment: undefined,
+      });
+      setDiscussionsTitle("");
+      setDiscussionsComment("");
+      fetchData(selectedArticle);
+    } catch (error) {
+      console.error("Gagal menyimpan data:", error);
+      toast.error("Gagal menyimpan data.");
+    }
+  };
+
+  const fetchData = async (selectedArticle) => {
+    // Get Articles
+    const responseArticles = await getListArticles2(parseInt(idClassroom));
+    setArticles(responseArticles.data);
+
+    // Get Discussions
+    const responseDiscussions = await getDiscussions(
+      parseInt(idClassroom),
+      selectedArticle
+    );
+    setDiscussions(responseDiscussions.data);
+  };
+
+  useEffect(() => {
+    try {
+      fetchData(selectedArticle);
+      setSelectedArticle(articleParams);
+      setFormData((prevData) => ({
+        ...prevData,
+        article_id: parseInt(articleParams),
+      }));
+      setIsLoading(false);
+    } catch (err) {
+      setError("Failed to load data. Please try again.");
+      setIsLoading(false);
+    }
+  }, [idClassroom, selectedArticle]);
+
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-2 lg:gap-x-4 gap-y-2 md:gap-y-4 lg:gap-y-6">
+        <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg md:col-span-2" />
+        <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
+        <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
+        <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
+        <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
+        <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Top navigation */}
@@ -136,14 +322,21 @@ const DiskusiPage = () => {
                     </button>
                   </div>
                   <div className="w-full sm:w-48">
-                    <select className="w-full h-10 px-3 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
-                      <option value="" disabled selected>
+                    <select
+                      className="w-full h-10 px-3 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
+                      onChange={handleSelectArticle}
+                      value={selectedArticle}
+                    >
+                      <option value="" disabled>
                         Pilih Artikel
                       </option>
-                      <option value="all">Semua Kursus</option>
-                      <option value="javascript">JavaScript</option>
-                      <option value="react">React</option>
-                      <option value="nextjs">Next.js</option>
+                      {articles.sections.map((sections) =>
+                        sections.articles.map((article) => (
+                          <option key={article.id} value={article.id}>
+                            {article.title}
+                          </option>
+                        ))
+                      )}
                     </select>
                   </div>
                 </div>
@@ -151,100 +344,108 @@ const DiskusiPage = () => {
 
               {/* Create discussion */}
               <div className="p-4 border-b">
-                <div className="mb-4">
-                  <input
-                    type="text"
-                    placeholder="Tuliskan judul diskusimu"
-                    className="w-full h-10 px-3 mb-2 text-sm focus:border-l-4 focus:border-[#1E3A8A] focus:outline-none focus:px-2"
-                  />
-                  <TextArea
-                    placeholder={"Diskusikan ide atau masalah yang kamu hadapi"}
-                    autoResize={true}
-                    minRows={3}
-                    maxRows={10}
-                  />
-                </div>
-
-                <div className="flex flex-col items-start gap-3 sm:gap-4">
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <span>Tambahkan tagar:</span>
-                    <span className="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">
-                      #contoh
-                    </span>
-                    <span className="bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded border border-orange-200">
-                      + Tagar
-                    </span>
+                <form onSubmit={handleSubmit}>
+                  <div className="mb-4">
+                    <input
+                      type="text"
+                      value={discussionTitle}
+                      onChange={handleDiscussionTitle}
+                      placeholder="Tuliskan judul diskusimu"
+                      className="w-full h-10 px-3 mb-2 text-sm focus:border-l-4 focus:border-[#1E3A8A] font-semibold focus:outline-none focus:px-2"
+                    />
+                    <TextArea
+                      value={discussionComment}
+                      onChange={handleDiscussionComment}
+                      placeholder={
+                        "Diskusikan ide atau masalah yang kamu hadapi"
+                      }
+                      autoResize={true}
+                      minRows={3}
+                      maxRows={10}
+                    />
                   </div>
 
-                  <div className="flex flex-row items-center gap-3 w-full  justify-between mt-3 bg-[#F7F9FA]">
-                    <div className="flex gap-1">
-                      <button className="p-2 text-gray-500 rounded-md hover:bg-gray-100">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="lucide lucide-smile"
-                        >
-                          <circle cx="12" cy="12" r="10" />
-                          <path d="M8 14s1.5 2 4 2 4-2 4-2" />
-                          <line x1="9" x2="9.01" y1="9" y2="9" />
-                          <line x1="15" x2="15.01" y1="9" y2="9" />
-                        </svg>
-                      </button>
-                      <button className="p-2 text-gray-500 rounded-md hover:bg-gray-100">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="lucide lucide-image"
-                        >
-                          <rect
-                            width="18"
-                            height="18"
-                            x="3"
-                            y="3"
-                            rx="2"
-                            ry="2"
-                          />
-                          <circle cx="9" cy="9" r="2" />
-                          <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-                        </svg>
-                      </button>
-                      <button className="p-2 text-gray-500 rounded-md hover:bg-gray-100">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="lucide lucide-link"
-                        >
-                          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                        </svg>
+                  <div className="flex flex-col items-start gap-3 sm:gap-4">
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                      <span>Tambahkan tagar:</span>
+                      <span className="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">
+                        #contoh
+                      </span>
+                      <span className="bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded border border-orange-200">
+                        + Tagar
+                      </span>
+                    </div>
+
+                    <div className="flex flex-row items-center gap-3 w-full  justify-between mt-3 bg-[#F7F9FA]">
+                      <div className="flex gap-1">
+                        <button className="p-2 text-gray-500 rounded-md hover:bg-gray-100">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="lucide lucide-smile"
+                          >
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                            <line x1="9" x2="9.01" y1="9" y2="9" />
+                            <line x1="15" x2="15.01" y1="9" y2="9" />
+                          </svg>
+                        </button>
+                        <button className="p-2 text-gray-500 rounded-md hover:bg-gray-100">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="lucide lucide-image"
+                          >
+                            <rect
+                              width="18"
+                              height="18"
+                              x="3"
+                              y="3"
+                              rx="2"
+                              ry="2"
+                            />
+                            <circle cx="9" cy="9" r="2" />
+                            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                          </svg>
+                        </button>
+                        <button className="p-2 text-gray-500 rounded-md hover:bg-gray-100">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="lucide lucide-link"
+                          >
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                          </svg>
+                        </button>
+                      </div>
+                      <button className="px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-md hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Post
                       </button>
                     </div>
-                    <button className="px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-md hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-                      Post
-                    </button>
                   </div>
-                </div>
+                </form>
               </div>
 
               {/* Discussion list */}
@@ -252,9 +453,9 @@ const DiskusiPage = () => {
                 <h2 className="p-4 font-medium text-lg">DISKUSI</h2>
 
                 {/* Discussion items */}
-                <DiscussionItem />
-                <DiscussionItem />
-                <DiscussionItem />
+                {discussions.map((discussion) => (
+                  <DiscussionItem data={discussion} />
+                ))}
               </div>
             </div>
           </div>
@@ -264,7 +465,7 @@ const DiskusiPage = () => {
   );
 };
 
-function DiscussionItem() {
+function DiscussionItem({ data }) {
   return (
     <div className="p-4 border-t">
       <div className="flex gap-3">
@@ -278,22 +479,20 @@ function DiscussionItem() {
         <div className="flex-1 min-w-0">
           <div className="flex flex-col sm:flex-row sm:items-center gap-0 sm:gap-1">
             <h3 className="font-medium text-sm sm:text-base truncate">
-              Nurudin Wafiq Mustaqim
+              {data.student.name}
             </h3>
             <div className="text-xs sm:text-sm text-gray-500 flex items-center">
               <span className="hidden sm:inline mx-1">•</span>
-              <span>2 hari lalu</span>
+              <span>{data.created_ago}</span>
             </div>
           </div>
           <p className="text-xs sm:text-sm text-gray-500 mb-1">Mahasiswa</p>
 
           <h4 className="font-medium text-sm sm:text-base mb-1">
-            Ini judulnya??
+            {data.title}
           </h4>
           <p className="text-xs sm:text-sm text-gray-700 mb-3 line-clamp-3 sm:line-clamp-2">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis
-            sodales Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-            Duis sodales.
+            {data.comment}
           </p>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
