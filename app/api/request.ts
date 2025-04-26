@@ -16,7 +16,8 @@ export const createRequest = async (url: string): Promise<AxiosResponse> => {
     const response: AxiosResponse = await Axios.get(`${API_URL}${url}`, config);
     return response.data;
   } catch (error) {
-    throw new Error(`API Request for ${url} failed`);
+    return error.response;
+    // throw new Error(`API Request for ${url} failed`);
   }
 };
 

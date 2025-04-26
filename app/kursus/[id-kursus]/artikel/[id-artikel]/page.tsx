@@ -1,9 +1,13 @@
 "use client";
-import { getDetailArticles, getListArticles } from "@/app/api/student/course";
+import {
+  getDetailArticles2,
+  getDetailExam,
+  getListArticles2,
+} from "@/app/api/student/course";
 import { marked } from "marked";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import React, { use, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import dynamic from "next/dynamic";
 import {
@@ -18,7 +22,8 @@ import {
   getAssistantDetailArticles,
   getAssistantListArticles,
 } from "@/app/api/assistant/courses";
-import { Roboto } from "next/font/google";
+import Button from "@/app/component/general/Button";
+import { startExam } from "@/app/api/student/exam";
 
 const MarkdownReader = dynamic(
   () => import("@/app/component/general/MarkdownReader"),
@@ -37,6 +42,9 @@ const ArticlesPage = () => {
   const pathParts = url.split("/");
   const idKursus = Number(pathParts[2]);
   const idArtikel = Number(pathParts[4]);
+
+  const [contentMode, setContentMode] = useState("article");
+  const [showAllHistory, setShowAllHistory] = useState(false);
 
   const [listArticles, setListArticles] = useState({
     id: 0,
@@ -73,6 +81,88 @@ const ArticlesPage = () => {
       name: "",
     },
   });
+
+  const [detailExam, setDetailExam] = useState({
+    course: {
+      name: "Data Science Pemula",
+      description:
+        "Kursus ini akan mengajarkan Anda dasar-dasar data science, termasuk pemahaman tentang data, teknik dasar pemrograman Python, dan pembuatan model machine learning sederhana. Anda akan belajar bagaimana mengumpulkan, membersihkan, dan menganalisis data untuk membuat keputusan yang lebih baik berdasarkan data.",
+    },
+    exams: [
+      {
+        duration_minutes: 2,
+        status: "graded",
+        start_time: "2025-04-21T14:03:10",
+        end_time: "2025-04-21T14:42:58",
+        score: null,
+        correct_answers: null,
+        wrong_answers: null,
+        result: "Belum dinilai",
+      },
+    ],
+  });
+
+  // Fungsi untuk memulai ujian
+  const handleStartExam = () => {
+    console.log("Memulai ujian...");
+    try {
+      startExam(idKursus);
+      router.push(`/kursus/${idKursus}/exam`);
+    } catch (error: any) {
+      console.error(error);
+      return;
+    }
+  };
+
+  // Format tanggal ujian
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  // Hitung durasi pengerjaan dalam menit dan detik
+  const calculateDuration = (startTime: string, endTime: string) => {
+    const start = new Date(startTime).getTime();
+    const end = new Date(endTime).getTime();
+    const durationMs = end - start;
+
+    const minutes = Math.floor(durationMs / 60000);
+    const seconds = Math.floor((durationMs % 60000) / 1000);
+
+    return `${minutes} menit ${seconds} detik`;
+  };
+
+  // Cek apakah ujian terakhir tidak lulus
+  const lastExam = detailExam.exams[0];
+  const isLastExamFailed = lastExam && lastExam.result !== "Lulus";
+
+  // Hitung waktu tunggu sebelum dapat mengulang ujian (simulasi)
+  const calculateWaitingTime = () => {
+    if (!isLastExamFailed) return null;
+
+    const lastExamEnd = new Date(lastExam.end_time);
+    const waitUntil = new Date(lastExamEnd.getTime() + 60 * 60 * 1000); // 60 menit setelah ujian terakhir
+    const now = new Date();
+
+    if (now > waitUntil) {
+      return { canRetake: true, message: "Anda sudah dapat mengulang ujian" };
+    } else {
+      const diffMs = waitUntil.getTime() - now.getTime();
+      const diffMins = Math.ceil(diffMs / 60000);
+      return {
+        canRetake: false,
+        message: `Anda dapat mengulang ujian dalam ${diffMins} menit lagi`,
+      };
+    }
+  };
+
+  const waitingStatus = calculateWaitingTime();
 
   const [isNavVisible, setIsNavVisible] = useState(true);
   useEffect(() => {
@@ -163,14 +253,23 @@ const ArticlesPage = () => {
         setDetailArticle(responseDetailArticle.data);
       } else {
         // Response List Articles
-        const responseListArticles = await getListArticles(idKursus);
+        const responseListArticles = await getListArticles2(idKursus);
         setListArticles(responseListArticles.data);
-        // Response Detail Article
-        const responseDetailArticle = await getDetailArticles(
-          idKursus,
-          idArtikel
-        );
-        setDetailArticle(responseDetailArticle.data);
+
+        if (idArtikel != 0) {
+          setContentMode("article");
+          // Response Detail Article
+          const responseDetailArticle = await getDetailArticles2(
+            idKursus,
+            idArtikel
+          );
+          setDetailArticle(responseDetailArticle.data);
+        } else {
+          setContentMode("exam");
+          // Response Detail Exam
+          const responseDetailExam = await getDetailExam(idKursus);
+          setDetailExam(responseDetailExam.data);
+        }
       }
     };
     fetchData();
@@ -362,6 +461,24 @@ const ArticlesPage = () => {
                   )}
                 </div>
               ))}
+
+              {/* Exam */}
+              <div className="mb-4">
+                <div className="cursor-pointer font-semibold flex justify-between items-center gap-2">
+                  <Link
+                    key={0}
+                    href={`${"0"}`}
+                    className={`flex items-center hover:underline cursor-pointer py-1 gap-3 ${
+                      0 == idArtikel
+                        ? "text-black font-semibold"
+                        : "text-neutral2"
+                    }`}
+                  >
+                    Exam
+                  </Link>
+                </div>
+              </div>
+
               {/* Button Give Feedback if course 100% */}
               <div className="mt-6">
                 {listArticles.course_progress === 100 ||
@@ -402,8 +519,342 @@ const ArticlesPage = () => {
             className="prose prose-slate mx-auto"
           /> */}
           {/* <MarkdownEditor.Markdown source={detailArticle.content} className="prose prose-slate mx-auto" /> */}
-          <div className={`lg:w-[83%] p-4 prose-lg prose-slate mx-auto`}>
-            <MarkdownReader content={markdownToHtml.toString()} />
+          <div>
+            <div className={`lg:w-[83%] p-4 prose-lg prose-slate mx-auto`}>
+              {contentMode != "exam" ? (
+                <MarkdownReader content={markdownToHtml.toString()} />
+              ) : (
+                <div className="mb-8">
+                  <h1 className="text-2xl font-bold flex items-center mb-4">
+                    <span className="text-red-500 mr-2">🚀</span> Aturan Ujian
+                    Akhir
+                  </h1>
+                  {/* Hasil Ujian Terakhir - Langsung Terlihat */}
+                  {lastExam && (
+                    <div
+                      className={`mb-6 p-4 rounded-lg border ${
+                        lastExam.result === "Lulus"
+                          ? "bg-green-50 border-green-200"
+                          : "bg-amber-50 border-amber-200"
+                      }`}
+                    >
+                      <div className="flex items-start">
+                        {lastExam.result === "Lulus" ? (
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="text-green-500 mr-3 mt-0.5"
+                          >
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                          </svg>
+                        ) : (
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="text-amber-500 mr-3 mt-0.5"
+                          >
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="15" y1="9" x2="9" y2="15"></line>
+                            <line x1="9" y1="9" x2="15" y2="15"></line>
+                          </svg>
+                        )}
+                        <div className="flex-grow">
+                          <div className="flex justify-between items-start">
+                            <div>
+                              <h3
+                                className={`font-semibold ${
+                                  lastExam.result === "Lulus"
+                                    ? "text-green-800"
+                                    : "text-amber-800"
+                                }`}
+                              >
+                                {lastExam.result === "Lulus"
+                                  ? "Selamat! Anda Lulus Ujian"
+                                  : "Ujian Terakhir Tidak Lulus"}
+                              </h3>
+                              <p className="text-sm mt-1 text-gray-600">
+                                {formatDate(lastExam.start_time)}
+                              </p>
+                            </div>
+                            <div className="text-right">
+                              <p
+                                className={`font-bold text-xl ${
+                                  lastExam.result === "Lulus"
+                                    ? "text-green-600"
+                                    : "text-red-600"
+                                }`}
+                              >
+                                {lastExam.score}%
+                              </p>
+                              <p className="text-sm text-gray-500">Nilai</p>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-3 gap-4 mt-3 text-sm">
+                            <div>
+                              <p className="text-gray-500">Durasi Pengerjaan</p>
+                              <p className="font-medium">
+                                {calculateDuration(
+                                  lastExam.start_time,
+                                  lastExam.end_time
+                                )}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-gray-500">Jawaban Benar</p>
+                              <p className="font-medium text-green-600">
+                                {lastExam.correct_answers} soal
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-gray-500">Jawaban Salah</p>
+                              <p className="font-medium text-red-600">
+                                {lastExam.wrong_answers} soal
+                              </p>
+                            </div>
+                          </div>
+
+                          {isLastExamFailed && waitingStatus && (
+                            <div className="mt-3 flex items-center">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="text-amber-500 mr-1"
+                              >
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                              </svg>
+                              <span
+                                className={`text-sm ${
+                                  waitingStatus.canRetake
+                                    ? "text-green-600"
+                                    : "text-amber-700"
+                                }`}
+                              >
+                                {waitingStatus.message}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <p className="mb-4 text-gray-800">
+                    Ujian Akhir dirancang untuk mengukur pemahaman Anda terhadap
+                    seluruh materi yang telah dipelajari dalam kursus ini.
+                  </p>
+
+                  <div className="space-y-2 mb-6">
+                    <div className="flex">
+                      <span className="text-blue-500 mr-2">◆</span>
+                      <span className="font-medium">Jumlah Soal</span>
+                      <span className="mx-2">:</span>
+                      <span>20 soal pilihan ganda.</span>
+                    </div>
+
+                    <div className="flex">
+                      <span className="text-blue-500 mr-2">◆</span>
+                      <span className="font-medium">Durasi Ujian</span>
+                      <span className="mx-2">:</span>
+                      <span>
+                        {detailExam.exams[0].duration_minutes} menit, tanpa
+                        jeda.
+                      </span>
+                    </div>
+
+                    <div className="flex">
+                      <span className="text-blue-500 mr-2">◆</span>
+                      <span className="font-medium">Minimal Kelulusan</span>
+                      <span className="mx-2">:</span>
+                      <span>75% jawaban benar.</span>
+                    </div>
+
+                    <div className="flex items-start">
+                      <span className="text-blue-500 mr-2">◆</span>
+                      <span className="font-medium">Kesempatan Ulang</span>
+                      <span className="mx-2">:</span>
+                      <span>
+                        Jika belum memenuhi syarat kelulusan, Anda harus
+                        menunggu 60 menit sebelum dapat mengulang ujian.
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-gray-800">
+                    Gunakan waktu yang tersedia sebaik mungkin dan pastikan Anda
+                    memahami materi sebelum memulai. Selamat mengerjakan!{" "}
+                    <span className="text-red-500">🚀</span>
+                  </p>
+                </div>
+              )}
+
+              {(detailExam.exams.length >= 1 && contentMode == "exam") ?? (
+                <>
+                  <button
+                    onClick={() => setShowAllHistory(!showAllHistory)}
+                    className="flex items-center text-blue-600 hover:text-blue-800 font-medium mb-4"
+                  >
+                    {showAllHistory ? (
+                      <>
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="mr-1"
+                        >
+                          <polyline points="18 15 12 9 6 15"></polyline>
+                        </svg>
+                        Sembunyikan Riwayat Ujian Lainnya
+                      </>
+                    ) : (
+                      <>
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="mr-1"
+                        >
+                          <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                        Lihat Semua Riwayat Ujian ({detailExam.exams.length})
+                      </>
+                    )}
+                  </button>
+
+                  {/* Riwayat Ujian Lainnya */}
+                  {showAllHistory && (
+                    <div className="mb-6 border rounded-lg overflow-hidden">
+                      <div className="bg-gray-50 p-3 border-b">
+                        <h3 className="font-medium">Semua Riwayat Ujian</h3>
+                      </div>
+                      <div className="divide-y">
+                        {detailExam.exams.map((attempt, index) => (
+                          <div key={index} className="p-4">
+                            <div className="flex justify-between items-start mb-2">
+                              <div>
+                                <p className="font-medium">
+                                  Ujian #{detailExam.exams.length - index - 1}
+                                  <span
+                                    className={`ml-2 text-sm px-2 py-0.5 rounded-full ${
+                                      attempt.result === "Lulus"
+                                        ? "bg-green-100 text-green-800"
+                                        : "bg-red-100 text-red-800"
+                                    }`}
+                                  >
+                                    {attempt.result === "Lulus"
+                                      ? "Lulus"
+                                      : "Tidak Lulus"}
+                                  </span>
+                                </p>
+                                <p className="text-sm text-gray-500">
+                                  {formatDate(attempt.start_time)}
+                                </p>
+                              </div>
+                              <div className="text-right">
+                                <p
+                                  className={`font-bold text-lg ${
+                                    attempt.result === "Lulus"
+                                      ? "text-green-600"
+                                      : "text-red-600"
+                                  }`}
+                                >
+                                  {attempt.score}%
+                                </p>
+                                <p className="text-sm text-gray-500">Nilai</p>
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-3 gap-4 mt-3 text-sm">
+                              <div>
+                                <p className="text-gray-500">
+                                  Durasi Pengerjaan
+                                </p>
+                                <p className="font-medium">
+                                  {calculateDuration(
+                                    attempt.start_time,
+                                    attempt.end_time
+                                  )}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-gray-500">Jawaban Benar</p>
+                                <p className="font-medium text-green-600">
+                                  {attempt.correct_answers} soal
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-gray-500">Jawaban Salah</p>
+                                <p className="font-medium text-red-600">
+                                  {attempt.wrong_answers} soal
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {contentMode == "exam" && (
+                <div className="flex justify-end">
+                  <Button
+                    className={`${
+                      listArticles.course_progress === 100 &&
+                      isLastExamFailed &&
+                      waitingStatus &&
+                      !waitingStatus.canRetake
+                        ? "!bg-gray-400 cursor-not-allowed"
+                        : "!bg-primary hover:bg-blue-700"
+                    } text-white px-4 py-2 rounded`}
+                    onClick={handleStartExam}
+                    disabled={
+                      listArticles.course_progress === 100 &&
+                      isLastExamFailed &&
+                      waitingStatus &&
+                      !waitingStatus.canRetake
+                    }
+                    text={
+                      isLastExamFailed ? "Mulai Ulang Ujian" : "Mulai Ujian"
+                    }
+                  />
+                </div>
+              )}
+            </div>
           </div>
         </article>
       </main>

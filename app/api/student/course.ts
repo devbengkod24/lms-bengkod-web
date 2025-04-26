@@ -71,3 +71,16 @@ export const createDiscussion = async (course_id: number, data: Discussion) => {
     }
   }
 };
+
+// Course Detail Articles
+export const getDetailArticles2 = async (
+  course_id: number,
+  article_id: number
+): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/courses/${course_id}/articles/${article_id}`);
+
+// Exam Info
+export const getDetailExam = async (
+  course_id: number
+): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/course/${course_id}/exam-informations`);

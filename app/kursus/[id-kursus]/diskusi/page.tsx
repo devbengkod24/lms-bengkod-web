@@ -18,7 +18,6 @@ const DiskusiPage = () => {
   const params = useParams<{ "id-kursus": string }>();
   const idClassroom = params["id-kursus"];
 
-  const router = useRouter();
   const searchParams = new URLSearchParams(window.location.search);
   const articleParams = searchParams.get("article");
 
@@ -366,7 +365,7 @@ const DiskusiPage = () => {
                   </div>
 
                   <div className="flex flex-col items-start gap-3 sm:gap-4">
-                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                    {/* <div className="flex flex-wrap items-center gap-2 text-sm">
                       <span>Tambahkan tagar:</span>
                       <span className="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">
                         #contoh
@@ -374,7 +373,7 @@ const DiskusiPage = () => {
                       <span className="bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded border border-orange-200">
                         + Tagar
                       </span>
-                    </div>
+                    </div> */}
 
                     <div className="flex flex-row items-center gap-3 w-full  justify-between mt-3 bg-[#F7F9FA]">
                       <div className="flex gap-1">
