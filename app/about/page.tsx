@@ -226,7 +226,16 @@ const AboutPage = () => {
     fetchData();
   }, []);
 
-  const [selectedBatch, setSelectedBatch] = useState<'21' | '22'>('22');
+
+  /**
+   * IMPORTANT DOC for All Gen!
+   * 
+   * Please sort from oldest gen e.g. 21 > 22 > 23 > 24 etc.
+   * 
+   * Please be respect 🙏🙏.
+   */
+
+  const [selectedBatch, setSelectedBatch] = useState<'21' | '22'>('21');
 
   const timDevs = selectedBatch === '21' ? batch21 : batch22;
 
@@ -333,17 +342,6 @@ const AboutPage = () => {
             <ul className="flex bg-gray-100 p-1 rounded-xl border">
               <li>
                 <button
-                  onClick={() => setSelectedBatch('22')}
-                  className={`px-6 py-2 rounded-xl text-sm font-medium ${selectedBatch === '22'
-                    ? 'bg-primary1 text-white'
-                    : 'text-gray-700'
-                    }`}
-                >
-                  Batch &apos;22
-                </button>
-              </li>
-              <li>
-                <button
                   onClick={() => setSelectedBatch('21')}
                   className={`px-6 py-2 rounded-xl text-sm font-medium ${selectedBatch === '21'
                     ? 'bg-primary1 text-white'
@@ -351,6 +349,17 @@ const AboutPage = () => {
                     }`}
                 >
                   Batch &apos;21
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => setSelectedBatch('22')}
+                  className={`px-6 py-2 rounded-xl text-sm font-medium ${selectedBatch === '22'
+                    ? 'bg-primary1 text-white'
+                    : 'text-gray-700'
+                    }`}
+                >
+                  Batch &apos;22
                 </button>
               </li>
             </ul>

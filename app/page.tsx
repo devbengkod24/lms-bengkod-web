@@ -367,6 +367,13 @@ const HomePage = () => {
                   </div>
                 </div>
               </div>
+              
+              {/* 
+
+              Suggestion: please use a professional and context-appropriate image. 
+              It's best to avoid images that place too much emphasis on personal appearance.
+              
+              */}
 
               <Image
                 src={"/img/bengkod5.png"}
