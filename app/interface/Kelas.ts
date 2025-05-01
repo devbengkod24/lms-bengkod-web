@@ -207,4 +207,9 @@ export interface Discussion {
   article_id: number;
   title: string;
   comment: string;
+  images: File[];
+}
+export interface DiscussionReply {
+  comment_reply: string;
+  images: File[];
 }

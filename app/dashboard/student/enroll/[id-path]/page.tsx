@@ -4,7 +4,7 @@ import {
   getStudentClassroomDetail,
 } from "@/app/api/student/dashboard";
 import Breadcrumb from "@/app/component/general/Breadcrumb";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import Button from "@/app/component/general/Button";
@@ -12,40 +12,46 @@ import { postAktivasiToken } from "@/app/api/learning-path/aktivasiToken";
 import Modal from "@/app/component/general/Modal";
 import Input from "@/app/component/general/Input";
 import { toast } from "react-toastify";
+import { getClassroomByPath } from "@/app/api/student/path";
 
-const StudentClassroomPage = () => {
-  const url = usePathname();
-  const parts = url.split("/");
-  const idClassroom = parts[parts.length - 1];
+const SelectClassEnrollPage = () => {
+  const params = useParams<{ "id-path": string }>();
+  const pathId = Number(params["id-path"]);
 
-  Cookies.set("current_classroom_id", idClassroom);
+  const tokenEnroll = Cookies.get("token_enroll");
+  const classCategoryId = Number(Cookies.get("class_category_id"));
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [classroomId, setClassroomId] = useState(0);
-  const [classroomTitle, setClassroomTitle] = useState("");
   const [confirmJoinClass, setConfirmJoinClass] = useState("");
-  const [token, setToken] = useState("");
+  const [classroomId, setClassroomId] = useState<number | null>(null);
+  const [classroomTitle, setClassroomTitle] = useState<string>("");
+  const dataBreadcrumb = [
+    { text: "Enroll" },
+    { text: `Select Learning Path`, href: `/dashboard/student/enroll/` },
+    { text: `Select Classroom`, href: `/dashboard/student/enroll/${pathId}` },
+  ];
 
-  useEffect(() => {
-    try {
-      const fetchData = async () => {
-        // Get Detail Classroom
-        const responseClassroom = await getStudentClassroomDetail(idClassroom);
+  const [classrooms, setClassrooms] = useState([
+    {
+      id: 61,
+      name: "SI Kelas Wafiq 1",
+      lecture: "DEFRI KURNIAWAN, M.Kom",
+      period: "Semester Genap (2025)",
+      class_category: "Sistem Informasi",
+      description: "SI Kelas Wafiq 1 deskripsi",
+      time_start: "10.42",
+      time_end: "10.42",
+      day: null,
+      room: "h62",
+      quota: 120,
+      student_count: null,
+      is_active: true,
+    },
+  ]);
 
-        // Get Presences
-        const responsePresences = await getPresences(Number(idClassroom));
-      };
-
-      fetchData();
-      setIsLoading(false);
-    } catch (err) {
-      setError("Failed to load data. Please try again.");
-      setIsLoading(false);
-    }
-  }, [idClassroom]);
   const handleOpenModalAktivasiToken = (
     id_classroom: number,
     title_classroom: string
@@ -60,12 +66,13 @@ const StudentClassroomPage = () => {
 
   const handlePostActivateToken = async () => {
     try {
-      const response = await postAktivasiToken(classroomId, token);
-
+      const response = await postAktivasiToken(classroomId, tokenEnroll);
       // Success handling
       toast.success("Anda Berhasil Mengaktifkan Token 😁");
       setIsModalOpen(false);
-      window.location.href = `./dashboard/student`;
+      window.location.href = `/dashboard/student`;
+      Cookies.remove("token_enroll");
+      Cookies.remove("class_category_id");
     } catch (error) {
       // Log error and show toast message
       console.error("Failed to activate token", error);
@@ -74,11 +81,25 @@ const StudentClassroomPage = () => {
     }
   };
 
-  const dataBreadcrumb = [
-    { text: "Kelas", href: "/dashboard/student" },
-    { text: `Bengkel Koding` },
-    { text: `learning_path_name` },
-  ];
+  const fetchAllClassroom = async () => {
+    try {
+      const response = await getClassroomByPath(pathId, classCategoryId);
+      setClassrooms(response.data);
+    } catch (error) {
+      console.error(error.message);
+    }
+    setIsLoading(false);
+    return;
+  };
+
+  useEffect(() => {
+    fetchAllClassroom();
+    const interval = setInterval(() => {
+      fetchAllClassroom();
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [pathId]);
 
   if (isLoading) {
     return (
@@ -112,8 +133,10 @@ const StudentClassroomPage = () => {
             type="text"
             name="token"
             placeholder="Masukkan Token"
+            value={tokenEnroll}
+            disabled
             required
-            onChange={(e) => setToken(e.target.value)}
+            // onChange={(e) => setToken(e.target.value)}
           />
           <p className="mb-1 text-sm">
             Konfirmasi masuk kelas dengan menginputkan judul kelas berikut:{" "}
@@ -158,19 +181,38 @@ const StudentClassroomPage = () => {
             </tr>
           </thead>
           <tbody>
-            <tr className="border-b">
-              <td className="py-2 px-6">Kelas</td>
-              <td className="py-2 px-6">Hari</td>
-              <td className="py-2 px-6">Jam</td>
-              <td className="py-2 px-6">Ruang</td>
-              <td className="py-2 px-6">Kuota</td>
-              <td className="py-2 px-6">
-                <button className="bg-[#ED3E3E] py-2 px-4 text-white rounded-[12px]">
-                  Penuh
-                </button>
-              </td>
-            </tr>
-            <tr className="border-b">
+            {classrooms.map((classroom, index) => (
+              <tr key={index} className="border">
+                <td className="py-2 px-6">{classroom.name}</td>
+                <td className="py-2 px-6">{classroom.day ?? "-"}</td>
+                <td className="py-2 px-6">
+                  {classroom.time_start} - {classroom.time_end}
+                </td>
+                <td className="py-2 px-6">{classroom.room}</td>
+                <td className="py-2 px-6">{classroom.quota}</td>
+                <td className="py-2 px-6">
+                  {classroom.quota <= 0 ? (
+                    <button className="bg-[#ED3E3E] py-2 px-4 text-white rounded-[12px]">
+                      Penuh
+                    </button>
+                  ) : (
+                    <button
+                      className="bg-[#1E3A8A] py-2 px-4 text-white rounded-[12px]
+                "
+                      onClick={() =>
+                        handleOpenModalAktivasiToken(
+                          classroom.id,
+                          classroom.name
+                        )
+                      }
+                    >
+                      Masuk
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+            {/* <tr className="border-b">
               <td className="py-2 px-6">Kelas</td>
               <td className="py-2 px-6">Hari</td>
               <td className="py-2 px-6">Jam</td>
@@ -197,7 +239,7 @@ const StudentClassroomPage = () => {
                   Masuk
                 </button>
               </td>
-            </tr>
+            </tr> */}
           </tbody>
         </table>
       </div>
@@ -205,4 +247,4 @@ const StudentClassroomPage = () => {
   );
 };
 
-export default StudentClassroomPage;
+export default SelectClassEnrollPage;

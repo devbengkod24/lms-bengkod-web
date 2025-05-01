@@ -70,3 +70,13 @@ export const getStudentStatistics2 = async (): Promise<AxiosResponse> =>
 
 export const getLastStudys = async (): Promise<AxiosResponse> =>
   createRequest(`/api/v2/dashboards/last-study-courses`);
+
+// Get Classrooms
+export const getStudentClassroomsV2 = async (): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/categories/enrolled`);
+
+// Decrypt Token
+export const getDecryptedToken = async (
+  token: string
+): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v2/decrypt-token`, { token });

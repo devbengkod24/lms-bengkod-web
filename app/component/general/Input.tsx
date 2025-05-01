@@ -11,7 +11,9 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     | "time"
     | "date"
     | "datetime"
-    | "datetime-local";
+    | "datetime-local"
+    | "radio"
+    | "checkbox";
   name: string;
   placeholder?: string;
   errorMessage?: string;

@@ -53,7 +53,7 @@ export const createDiscussion = async (course_id: number, data: Discussion) => {
       data,
       {
         headers: {
-          "Content-Type": "application/json",
+          "Content-Type": "multipart/form-data",
           Authorization: `Bearer ${access_token}`,
         },
       }
@@ -72,6 +72,50 @@ export const createDiscussion = async (course_id: number, data: Discussion) => {
   }
 };
 
+export const getDiscussionReply = async (
+  course_id: number,
+  discussion_id: number
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v2/course/${course_id}/discussions/${discussion_id}/reply`
+  );
+
+export const createDiscussionReply = async (
+  course_id: number,
+  discussion_id: number,
+  data: FormData
+) => {
+  const access_token = Cookies.get("access_token");
+
+  if (!access_token) {
+    throw new Error("Access token not found");
+  }
+
+  try {
+    const response = await axios.post(
+      `${API_URL}/api/v2/course/${course_id}/discussions/${discussion_id}/reply`,
+      data,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: `Bearer ${access_token}`,
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response) {
+      console.error("Error response data:", error.response.data);
+      throw new Error(
+        error.response.data.message || "Failed to create discussion reply"
+      );
+    } else {
+      console.error("Error creating discussion reply:", error);
+      throw new Error("An unexpected error occurred");
+    }
+  }
+};
+
 // Course Detail Articles
 export const getDetailArticles2 = async (
   course_id: number,
@@ -84,3 +128,25 @@ export const getDetailExam = async (
   course_id: number
 ): Promise<AxiosResponse> =>
   createRequest(`/api/v2/course/${course_id}/exam-informations`);
+
+export const getClassroomDetail2 = async (
+  course_id: number
+): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/classroom/${course_id}/detail`);
+
+export const getGradesByClassroom2 = async (
+  classroom_id: number
+): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/classroom/${classroom_id}/grades`);
+
+export const getClassroomPresence2 = async (
+  classroom_id: number
+): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/classroom/${classroom_id}/presences`);
+
+export const getAllCertificate = async (
+  search_course?: string
+): Promise<AxiosResponse> => {
+  const query = search_course ? `?search_course=${search_course}` : "";
+  return createRequest(`/api/v2/certificates${query}`);
+};

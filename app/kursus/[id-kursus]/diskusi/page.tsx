@@ -1,27 +1,28 @@
 "use client";
 import {
   createDiscussion,
+  createDiscussionReply,
+  getDiscussionReply,
   getDiscussions,
   getListArticles2,
 } from "@/app/api/student/course";
 import TextArea from "@/app/component/general/TextArea";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import Cookies from "js-cookie";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ClassFormData, Discussion } from "@/app/interface/Kelas";
 import { toast, ToastContainer } from "react-toastify";
-import { createClassroom } from "@/app/api/dosen/api-kelas/tambah-kelas/post-kelas";
+import EmojiPicker from "emoji-picker-react";
 
 const DiskusiPage = () => {
   const params = useParams<{ "id-kursus": string }>();
-  const idClassroom = params["id-kursus"];
-
+  const courseId = params["id-kursus"];
   const searchParams = new URLSearchParams(window.location.search);
   const articleParams = searchParams.get("article");
 
-  Cookies.set("current_classroom_id", idClassroom);
+  Cookies.set("current_classroom_id", courseId);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -68,9 +69,13 @@ const DiskusiPage = () => {
     },
   ]);
 
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const [showEmoji, setShowEmoji] = useState(false);
   const [selectedArticle, setSelectedArticle] = useState("");
   const [discussionTitle, setDiscussionsTitle] = useState("");
   const [discussionComment, setDiscussionsComment] = useState("");
+  const [discussionCommentImages, setDiscussionsCommentImages] = useState([]);
 
   const [formData, setFormData] = useState<Discussion>({
     article_id: undefined,
@@ -125,13 +130,23 @@ const DiskusiPage = () => {
     e.preventDefault();
 
     if (!formData.article_id) {
-      console.error("ID dosen tidak boleh kosong");
+      console.error("ID artikel tidak boleh kosong");
       toast.error("Pilih dosen sebelum menyimpan.");
       return;
     }
 
     try {
-      await createDiscussion(parseInt(idClassroom), formData);
+      const form = new FormData();
+      form.append("article_id", String(formData.article_id));
+      if (formData.title) form.append("title", formData.title);
+      if (formData.comment) form.append("comment", formData.comment);
+
+      // Append semua gambar
+      discussionCommentImages.forEach((file) => {
+        form.append("images[]", file);
+      });
+
+      await createDiscussion(parseInt(courseId), form);
       toast.success("Berhasil menambahkan kelas.");
       setFormData({
         article_id: undefined,
@@ -147,14 +162,34 @@ const DiskusiPage = () => {
     }
   };
 
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const filesArray = Array.from(e.target.files);
+      setDiscussionsCommentImages((prevImages) => [
+        ...prevImages,
+        ...filesArray,
+      ]);
+    }
+  };
+
+  const handleEmojiClick = (emojiData: any) => {
+    setDiscussionsComment((prev) => prev + emojiData.emoji);
+  };
+
+  const removeImage = (index: number) => {
+    setDiscussionsCommentImages((prevImages) =>
+      prevImages.filter((_, i) => i !== index)
+    );
+  };
+
   const fetchData = async (selectedArticle) => {
     // Get Articles
-    const responseArticles = await getListArticles2(parseInt(idClassroom));
+    const responseArticles = await getListArticles2(parseInt(courseId));
     setArticles(responseArticles.data);
 
     // Get Discussions
     const responseDiscussions = await getDiscussions(
-      parseInt(idClassroom),
+      parseInt(courseId),
       selectedArticle
     );
     setDiscussions(responseDiscussions.data);
@@ -173,7 +208,7 @@ const DiskusiPage = () => {
       setError("Failed to load data. Please try again.");
       setIsLoading(false);
     }
-  }, [idClassroom, selectedArticle]);
+  }, [courseId, selectedArticle]);
 
   if (isLoading) {
     return (
@@ -227,7 +262,7 @@ const DiskusiPage = () => {
           <div className="md:col-span-1 space-y-4">
             {/* Sort options */}
             <div className="bg-white p-4 md:p-6 rounded-lg shadow-sm">
-              <h2 className="font-medium mb-3">Urutkan berdasarkan</h2>
+              <h3 className="font-medium mb-3">Urutkan berdasarkan</h3>
               <div className="space-y-2">
                 <div className="flex items-center space-x-2">
                   <div className="relative flex items-center">
@@ -264,28 +299,6 @@ const DiskusiPage = () => {
                     </label>
                   </div>
                 </div>
-              </div>
-            </div>
-
-            {/* Popular tags */}
-            <div className="bg-white p-4 md:p-6 rounded-lg shadow-sm">
-              <h2 className="font-medium mb-3">Tagar populer</h2>
-              <div className="flex flex-wrap gap-2">
-                <span className="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">
-                  #contoh
-                </span>
-                <span className="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">
-                  #contoh
-                </span>
-                <span className="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">
-                  #contohlagideh
-                </span>
-                <span className="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">
-                  #contohkeempat
-                </span>
-                <span className="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">
-                  #contohkelima
-                </span>
               </div>
             </div>
           </div>
@@ -353,6 +366,7 @@ const DiskusiPage = () => {
                       className="w-full h-10 px-3 mb-2 text-sm focus:border-l-4 focus:border-[#1E3A8A] font-semibold focus:outline-none focus:px-2"
                     />
                     <TextArea
+                      ref={textareaRef}
                       value={discussionComment}
                       onChange={handleDiscussionComment}
                       placeholder={
@@ -364,20 +378,32 @@ const DiskusiPage = () => {
                     />
                   </div>
 
-                  <div className="flex flex-col items-start gap-3 sm:gap-4">
-                    {/* <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <span>Tambahkan tagar:</span>
-                      <span className="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">
-                        #contoh
-                      </span>
-                      <span className="bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded border border-orange-200">
-                        + Tagar
-                      </span>
-                    </div> */}
-
+                  <div className="flex flex-wrap gap-2">
+                    {discussionCommentImages.map((image, index) => (
+                      <div key={index} className="relative">
+                        <img
+                          src={URL.createObjectURL(image)}
+                          alt="Preview"
+                          className="w-16 h-16 object-cover rounded-md"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeImage(index)}
+                          className="absolute top-0 right-0 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
                     <div className="flex flex-row items-center gap-3 w-full  justify-between mt-3 bg-[#F7F9FA]">
-                      <div className="flex gap-1">
-                        <button className="p-2 text-gray-500 rounded-md hover:bg-gray-100">
+                      <div className="flex gap-1 relative">
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setShowEmoji(!showEmoji);
+                          }}
+                          className="p-2 text-gray-500 rounded-md hover:bg-gray-100"
+                        >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
                             width="16"
@@ -396,7 +422,23 @@ const DiskusiPage = () => {
                             <line x1="15" x2="15.01" y1="9" y2="9" />
                           </svg>
                         </button>
-                        <button className="p-2 text-gray-500 rounded-md hover:bg-gray-100">
+
+                        {showEmoji && (
+                          <div
+                            className="absolute top-full left-0 z-10 mt-2 bg-white shadow-lg rounded-md"
+                            onMouseDown={(e) => e.preventDefault()} // Prevents blur when clicking inside the emoji picker
+                          >
+                            <EmojiPicker
+                              autoFocusSearch={false}
+                              onEmojiClick={handleEmojiClick}
+                            />
+                          </div>
+                        )}
+
+                        <label
+                          htmlFor="upload-images"
+                          className="p-2 text-gray-500 rounded-md cursor-pointer"
+                        >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
                             width="16"
@@ -420,7 +462,15 @@ const DiskusiPage = () => {
                             <circle cx="9" cy="9" r="2" />
                             <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
                           </svg>
-                        </button>
+                        </label>
+                        <input
+                          id="upload-images"
+                          type="file"
+                          multiple
+                          accept="image/*"
+                          onChange={handleImageUpload}
+                          className="hidden"
+                        />
                         <button className="p-2 text-gray-500 rounded-md hover:bg-gray-100">
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -439,6 +489,7 @@ const DiskusiPage = () => {
                           </svg>
                         </button>
                       </div>
+
                       <button className="px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-md hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                         Post
                       </button>
@@ -463,13 +514,109 @@ const DiskusiPage = () => {
     </div>
   );
 };
-
 function DiscussionItem({ data }) {
+  const params = useParams<{ "id-kursus": string }>();
+  const courseId = params["id-kursus"];
+
+  const [showReplies, setShowReplies] = useState(false);
+  const [replyText, setReplyText] = useState("");
+  const [replyImages, setReplyImages] = useState<File[]>([]);
+  const [showEmoji, setShowEmoji] = useState(false);
+  const [replies, setReplies] = useState([
+    {
+      id: 0,
+      user_id: 0,
+      user: {
+        name: "",
+        role: "",
+        image: "",
+      },
+      comment_reply: "",
+      images: [],
+      created_ago: "",
+      created_at: "",
+      updated_at: "",
+    },
+  ]);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const toggleReplies = () => {
+    setShowReplies((prev) => !prev);
+  };
+
+  const handleReplySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (replyText.trim() || replyImages.length > 0) {
+      const formData = new FormData();
+      formData.append("discussion_id", data.id.toString());
+      formData.append("comment_reply", replyText);
+
+      replyImages.forEach((image, index) => {
+        formData.append(`images[${index}]`, image);
+      });
+
+      try {
+        console.log("Reply submitted:", formData);
+        await createDiscussionReply(Number(courseId), data.id, formData);
+        setReplyText("");
+        setReplyImages([]);
+        fetchReplies();
+      } catch (error) {
+        console.error("Failed to submit reply:", error);
+      }
+    }
+  };
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const filesArray = Array.from(e.target.files);
+      setReplyImages((prevImages) => [...prevImages, ...filesArray]);
+    }
+  };
+
+  const handleEmojiClick = (emojiData: any) => {
+    if (!textareaRef.current) return;
+
+    const textarea = textareaRef.current;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const newText =
+      replyText.substring(0, start) +
+      emojiData.emoji +
+      replyText.substring(end);
+
+    setReplyText(newText);
+
+    // Setelah insert, kita pindahkan kursor setelah emoji
+    setTimeout(() => {
+      textarea.focus();
+      textarea.selectionStart = textarea.selectionEnd =
+        start + emojiData.emoji.length;
+    }, 0);
+  };
+
+  const removeImage = (index: number) => {
+    setReplyImages((prevImages) => prevImages.filter((_, i) => i !== index));
+  };
+
+  const fetchReplies = async () => {
+    try {
+      const response = await getDiscussionReply(data.course_id, data.id);
+      setReplies(response.data);
+    } catch (error) {
+      console.error("Error fetching replies:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchReplies();
+  }, [showReplies]);
+
   return (
     <div className="p-4 border-t">
       <div className="flex gap-3">
         <Image
-          src="/placeholder.svg?height=48&width=48"
+          src={data.student.image}
           alt="User Avatar"
           width={48}
           height={48}
@@ -493,21 +640,36 @@ function DiscussionItem({ data }) {
           <p className="text-xs sm:text-sm text-gray-700 mb-3 line-clamp-3 sm:line-clamp-2">
             {data.comment}
           </p>
+          <div className="flex flex-row gap-3">
+            {data.images?.map((image, index) => (
+              <div key={index} className="relative">
+                <img
+                  src={image.replace(
+                    "https://bengkod-api-dev.rayhanashlikh.my.id/",
+                    "https://devbengkod.natagw.my.id/"
+                  )}
+                  alt={`Reply Image ${index + 1}`}
+                  className="w-16 h-16 object-cover rounded-md cursor-pointer"
+                  onClick={() =>
+                    window.open(
+                      image.replace(
+                        "https://bengkod-api-dev.rayhanashlikh.my.id/",
+                        "https://devbengkod.natagw.my.id/"
+                      ),
+                      "_blank"
+                    )
+                  }
+                />
+              </div>
+            ))}
+          </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="flex flex-wrap gap-1">
-              <span className="bg-gray-100 text-gray-800 text-xs px-2 py-0.5 rounded">
-                #contoh
-              </span>
-              <span className="bg-gray-100 text-gray-800 text-xs px-2 py-0.5 rounded">
-                #contoh
-              </span>
-              <span className="bg-gray-100 text-gray-800 text-xs px-2 py-0.5 rounded">
-                #contoh
-              </span>
-            </div>
             <div className="flex gap-4 text-xs sm:text-sm">
-              <button className="flex items-center gap-1 text-gray-500">
+              <button
+                onClick={toggleReplies}
+                className="flex items-center gap-1 text-gray-500"
+              >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="14"
@@ -522,7 +684,7 @@ function DiscussionItem({ data }) {
                 >
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
-                <span>21 Pembahasan</span>
+                <span>{data.number_of_replies} Balasan</span>
               </button>
               <button className="flex items-center gap-1 text-gray-500">
                 <svg
@@ -545,6 +707,197 @@ function DiscussionItem({ data }) {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Replies Section */}
+      <div className="mt-4">
+        {showReplies && (
+          <div className="mt-4 space-y-4">
+            {replies?.map((reply, index) => (
+              <div
+                key={index}
+                className="flex gap-3 pl-6 border-l-2 border-gray-200"
+              >
+                <Image
+                  src={reply.user.image}
+                  alt="User Avatar"
+                  width={32}
+                  height={32}
+                  className="rounded-full h-8 w-8 flex-shrink-0"
+                />
+                <div className="flex-1">
+                  <div className="flex items-center gap-1">
+                    <h4 className="font-medium text-sm">{reply.user.name}</h4>
+                    <span className="text-xs text-gray-500">
+                      {reply.created_ago}
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-700">{reply.comment_reply}</p>
+                  {reply.images && (
+                    <div className="flex gap-2 mt-2">
+                      {reply.images.map((image, index) => (
+                        <div key={index} className="relative">
+                          <img
+                            src={image}
+                            alt={`Reply Image ${index + 1}`}
+                            className="w-16 h-16 object-cover rounded-md cursor-pointer"
+                            onClick={() => window.open(image, "_blank")}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+
+            {/* Reply Input */}
+            <form
+              onSubmit={handleReplySubmit}
+              className="flex flex-col gap-3 mt-4 pl-6 border-l-2 border-gray-200"
+            >
+              <div className="flex gap-3">
+                <Image
+                  src="/placeholder.svg?height=32&width=32"
+                  alt="User Avatar"
+                  width={32}
+                  height={32}
+                  className="rounded-full h-8 w-8 flex-shrink-0"
+                />
+                <textarea
+                  ref={textareaRef}
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  placeholder="Tulis balasanmu..."
+                  className="w-full p-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  rows={2}
+                />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {replyImages.map((image, index) => (
+                  <div key={index} className="relative">
+                    <img
+                      src={URL.createObjectURL(image)}
+                      alt="Preview"
+                      className="w-16 h-16 object-cover rounded-md"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeImage(index)}
+                      className="absolute top-0 right-0 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+                <div className="flex flex-row items-center gap-3 w-full justify-between mt-3 bg-[#F7F9FA]">
+                  <div className="flex gap-1 relative">
+                    <button
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setShowEmoji(!showEmoji);
+                      }}
+                      className="p-2 text-gray-500 rounded-md hover:bg-gray-100"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="lucide lucide-smile"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                        <line x1="9" x2="9.01" y1="9" y2="9" />
+                        <line x1="15" x2="15.01" y1="9" y2="9" />
+                      </svg>
+                    </button>
+
+                    {showEmoji && (
+                      <div
+                        className="absolute top-full left-0 z-10 mt-2 bg-white shadow-lg rounded-md"
+                        onMouseDown={(e) => e.preventDefault()} // Prevents blur when clicking inside the emoji picker
+                      >
+                        <EmojiPicker
+                          autoFocusSearch={false}
+                          onEmojiClick={handleEmojiClick}
+                        />
+                      </div>
+                    )}
+
+                    <label
+                      htmlFor="upload-images"
+                      className="p-2 text-gray-500 rounded-md cursor-pointer"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="lucide lucide-image"
+                      >
+                        <rect
+                          width="18"
+                          height="18"
+                          x="3"
+                          y="3"
+                          rx="2"
+                          ry="2"
+                        />
+                        <circle cx="9" cy="9" r="2" />
+                        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                      </svg>
+                    </label>
+                    <input
+                      id="upload-images"
+                      type="file"
+                      multiple
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      className="hidden"
+                    />
+                    <button className="p-2 text-gray-500 rounded-md hover:bg-gray-100">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="lucide lucide-link"
+                      >
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                      </svg>
+                    </button>
+                  </div>
+                  <button className="px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-md hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                    Post
+                  </button>
+                </div>
+              </div>
+            </form>
+            {showEmoji && (
+              <div
+                className="fixed inset-0 z-0"
+                onClick={() => setShowEmoji(false)}
+              />
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

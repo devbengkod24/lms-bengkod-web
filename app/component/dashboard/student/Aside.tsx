@@ -11,7 +11,15 @@ interface asideProps {
   setOpen: (isOpen: boolean) => void;
 }
 
-const navigations = [
+const listClassroom = (() => {
+  try {
+    return JSON.parse(Cookies.get("list_classroom") || "[]");
+  } catch (error) {
+    return [];
+  }
+})();
+
+const rawNavigations = [
   // dashboard
   {
     icon: (
@@ -106,6 +114,21 @@ const navigations = [
     child: false,
   },
 ];
+
+const updatedNavigations = rawNavigations.map((nav) => {
+  if (nav.title === "Kelas") {
+    return {
+      ...nav,
+      children: listClassroom.map((classroom) => ({
+        title: classroom.name,
+        link: `/dashboard/student/classroom/${classroom.id}`, // atau slug kalau mau URL lebih rapi
+      })),
+    };
+  }
+  return nav;
+});
+
+const navigations = updatedNavigations;
 
 const Aside = ({ open, setOpen }: asideProps) => {
   const pathname = usePathname();

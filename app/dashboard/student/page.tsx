@@ -377,7 +377,7 @@ const StudentPage = () => {
                     {lastStudy.title}
                   </span>
                   <p className="text-xs font-semibold text-blue1">
-                    {lastStudy.last_article.title}
+                    {lastStudy.last_article?.title}
                   </p>
                   <div className="flex flex-row gap-1 items-center">
                     <svg

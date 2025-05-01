@@ -11,6 +11,7 @@ import { login } from "../api/auth";
 import { LoginResponse } from "../component/types/auth";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
+import { getStudentClassroomsV2 } from "../api/student/dashboard";
 
 const LOGIN_WITH_GOOGLE: string =
   process.env.NEXT_PUBLIC_API_LOGIN_WITH_GOOGLE || "";
@@ -45,6 +46,21 @@ const MasukPage = () => {
         // set cookie
         Cookies.set("access_token", response.token);
         Cookies.set("user_role", response.data.role);
+
+        // set class
+        Cookies.set("access_token", response.token);
+
+        // get class
+        try {
+          const responseListClassroom = await getStudentClassroomsV2();
+          Cookies.set(
+            "list_classroom",
+            JSON.stringify(responseListClassroom.data)
+          );
+        } catch (error) {
+          console.error(error.message);
+        }
+
         // push to dashboard
         const path =
           roleToPath[response.data.role as keyof typeof roleToPath] || "/";

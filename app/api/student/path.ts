@@ -1,0 +1,26 @@
+import axios, { AxiosResponse } from "axios";
+import { createRequest } from "../request";
+import { Discussion } from "@/app/interface/Kelas";
+import Cookies from "js-cookie";
+
+const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
+
+// Course List Articles
+export const getAllPath = async (): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/learning-paths/`);
+
+export const getPathByCategories = async (
+  category_id: number
+): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/categories/${category_id}/paths`);
+
+export const getClassroomByPath = async (
+  path_id: number,
+  category_id: number
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v2/learning-paths/${path_id}/categories/${category_id}/classrooms`
+  );
+
+export const getAllPathTaken = async (): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/path-students`);
