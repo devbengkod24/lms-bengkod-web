@@ -137,15 +137,12 @@ const DiskusiPage = () => {
     }
 
     try {
-      const form = new FormData();
-      form.append("article_id", String(formData.article_id));
-      if (formData.title) form.append("title", formData.title);
-      if (formData.comment) form.append("comment", formData.comment);
-
-      // Append semua gambar
-      discussionCommentImages.forEach((file) => {
-        form.append("images[]", file);
-      });
+      const form: Discussion = {
+        article_id: formData.article_id!,
+        title: formData.title || "",
+        comment: formData.comment || "",
+        images: discussionCommentImages,
+      };
 
       await createDiscussion(parseInt(courseId), form);
       toast.success("Berhasil menambahkan kelas.");
