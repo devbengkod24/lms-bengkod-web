@@ -15,6 +15,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ClassFormData, Discussion } from "@/app/interface/Kelas";
 import { toast, ToastContainer } from "react-toastify";
 import EmojiPicker from "emoji-picker-react";
+import StudentHeader from "@/app/component/dashboard/student/Header";
 
 const DiskusiPage = () => {
   const params = useParams<{ "id-kursus": string }>();
@@ -77,7 +78,7 @@ const DiskusiPage = () => {
   const [discussionComment, setDiscussionsComment] = useState("");
   const [discussionCommentImages, setDiscussionsCommentImages] = useState([]);
 
-  const [formData, setFormData] = useState<Discussion>({
+  const [formData, setFormData] = useState({
     article_id: undefined,
     title: undefined,
     comment: undefined,
@@ -226,27 +227,7 @@ const DiskusiPage = () => {
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Top navigation */}
-      <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-        <div className="flex items-center">
-          <Image
-            src="/placeholder.svg?height=40&width=40"
-            alt="Bengkel Koding Logo"
-            width={40}
-            height={40}
-            className="mr-2"
-          />
-          <h1 className="text-lg font-bold hidden sm:block">Bengkel Koding</h1>
-        </div>
-        <div>
-          <Image
-            src="/placeholder.svg?height=40&width=40"
-            alt="User Avatar"
-            width={40}
-            height={40}
-            className="rounded-full"
-          />
-        </div>
-      </div>
+      <StudentHeader />
 
       {/* Back button */}
       <div className="container mx-auto px-4 py-2">
