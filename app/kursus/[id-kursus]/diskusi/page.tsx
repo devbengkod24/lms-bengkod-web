@@ -344,7 +344,7 @@ const DiskusiPage = () => {
                       className="w-full h-10 px-3 mb-2 text-sm focus:border-l-4 focus:border-[#1E3A8A] font-semibold focus:outline-none focus:px-2"
                     />
                     <TextArea
-                      ref={textareaRef}
+                      // ref={textareaRef}
                       value={discussionComment}
                       onChange={handleDiscussionComment}
                       placeholder={
