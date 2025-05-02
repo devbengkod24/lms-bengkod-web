@@ -85,7 +85,7 @@ const DiskusiPage = () => {
   });
 
   const handleDiscussionTitle = async (
-    event: React.ChangeEvent<HTMLSelectElement>
+    event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const value = event.target.value;
     setDiscussionsTitle(value);
@@ -96,7 +96,7 @@ const DiskusiPage = () => {
   };
 
   const handleDiscussionComment = async (
-    event: React.ChangeEvent<HTMLSelectElement>
+    event: React.ChangeEvent<HTMLTextAreaElement>
   ) => {
     const value = event.target.value;
     setDiscussionsComment(value);
