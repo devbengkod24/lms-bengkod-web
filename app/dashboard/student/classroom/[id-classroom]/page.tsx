@@ -4,9 +4,6 @@ import { useParams, usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import AttendanceChart from "@/app/component/general/AttendanceChart";
-import Modal from "@/app/component/general/Modal";
-import Button from "@/app/component/general/Button";
-import Input from "@/app/component/general/Input";
 import {
   getClassroomDetail2,
   getClassroomPresence2,

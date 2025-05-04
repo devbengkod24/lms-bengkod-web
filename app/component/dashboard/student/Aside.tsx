@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 
 import { logout as apiLogout } from "@/app/api/auth";
+import { list } from "postcss";
 
 interface asideProps {
   user: string;
@@ -11,7 +12,7 @@ interface asideProps {
   setOpen: (isOpen: boolean) => void;
 }
 
-const listClassroom = (() => {
+const listCategoriesClassroom = (() => {
   try {
     return JSON.parse(Cookies.get("list_classroom") || "[]");
   } catch (error) {
@@ -119,10 +120,12 @@ const updatedNavigations = rawNavigations.map((nav) => {
   if (nav.title === "Kelas") {
     return {
       ...nav,
-      children: listClassroom.map((classroom) => ({
-        title: classroom.name,
-        link: `/dashboard/student/classroom/${classroom.id}`, // atau slug kalau mau URL lebih rapi
-      })),
+      children: listCategoriesClassroom.flatMap((categoryClassrooms) =>
+        categoryClassrooms.classrooms.map((classroom) => ({
+          title: classroom.name,
+          link: `/dashboard/student/classroom/${classroom.id}`,
+        }))
+      ),
     };
   }
   return nav;
