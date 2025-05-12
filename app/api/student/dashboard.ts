@@ -28,6 +28,15 @@ export const getStudentAssignmentDetail = async (
     `/api/v1/student/classrooms/${classroom_id}/assignments/${assignment_id}/detail`
   );
 
+// Get Detail Assignment V2
+export const getStudentAssignmentDetail2 = async (
+  classroom_id: number,
+  assignment_id: number
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v2/classroom/${classroom_id}/assignments/${assignment_id}/detail`
+  );
+
 // Post Upload Task
 export const postUploadTask = async (
   classroom_id: string,
@@ -63,3 +72,20 @@ export const getPresences = async (
   classroom_id: number
 ): Promise<AxiosResponse> =>
   createRequest(`/api/v1/student/classrooms/${classroom_id}/presences`);
+
+// student stats
+export const getStudentStatistics2 = async (): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/dashboards/statistics`);
+
+export const getLastStudys = async (): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/dashboards/last-study-courses`);
+
+// Get Classrooms
+export const getStudentClassroomsV2 = async (): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/categories/enrolled`);
+
+// Decrypt Token
+export const getDecryptedToken = async (
+  token: string
+): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v2/decrypt-token`, { token });
