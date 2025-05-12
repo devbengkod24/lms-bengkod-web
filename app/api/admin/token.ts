@@ -1,6 +1,7 @@
 import Axios, { AxiosRequestConfig, AxiosResponse } from "axios";
 import Cookies from "js-cookie";
 import { createPostRequest, createRequest } from "../request";
+import { SendTokenByFormRequest } from "@/app/interface/Tokens";
 
 const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 
@@ -55,3 +56,19 @@ export const postGenerateToken = async (
     started: formatDate(start_date),
     expired: formatDate(end_date),
   });
+
+export const postSendTokenByForm = async (
+  data: SendTokenByFormRequest
+): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v2/students/send-token`, {
+    identity_code: data.identityCode,
+    name: data.name,
+    email: data.email,
+    password: data.password,
+    category_class_id: data.categoryClassId,
+  });
+
+export const postSendTokenByExcel = async (
+  data: FormData
+): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v2/students/send-token/import`, data);

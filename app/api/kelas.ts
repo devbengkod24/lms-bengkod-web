@@ -97,3 +97,6 @@ export const deleteClassroom = async (
   idClass: number
 ): Promise<AxiosResponse> =>
   deleteRequest(`/api/v1/superadmin/classrooms/${idClass}/destroy`);
+
+export const getClassroomCategory = async (): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/classroom-category`);
