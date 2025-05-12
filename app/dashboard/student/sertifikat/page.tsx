@@ -70,7 +70,7 @@ const StudentSertifikatPage = () => {
       <div className="p-4 lg:p-6 gap-x-4 gap-y-6 mt-2 border rounded-[8px] flex flex-col gap-2">
         <div className="flex flex-col gap-2">
           <h1 className="text-lg font-semibold">Sertifikat</h1>
-          <p className="text-sm text-neutral3">
+          <p className="text-md text-neutral3">
             Dapatkan sertifikat setelah menyelesaikan semua modul dan ujian pada
             path ini.
           </p>
@@ -104,7 +104,7 @@ const StudentSertifikatPage = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-2 lg:gap-x-4 gap-y-2 md:gap-y-4 lg:gap-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-2 lg:gap-x-4 gap-y-2 lg:gap-y-6">
           {allCertificate.map((certificate) => (
             <div
               key={certificate.id}
@@ -115,86 +115,48 @@ const StudentSertifikatPage = () => {
                   <h2 className="text-base font-medium">
                     {certificate.course.title}
                   </h2>
-                  <p className="text-sm text-neutral3 mt-1">
+                  <p className="text-md text-neutral3 mt-1">
                     Pengenalan Web Development
                   </p>
                 </div>
-                <span className="text-sm text-neutral3">
-                  {certificate.created_at}
-                </span>
-              </div>
 
-              <div className="flex justify-end mt-2">
-                <Link
-                  href={certificate.certificate_url ?? "#"}
-                  className={`bg-[#1E3A8A] text-white px-4 py-2 rounded-lg hover:bg-blue-800 transition-colors duration-300 flex items-center gap-1 text-sm`}
-                >
-                  Download
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+                <div className="flex flex-col gap-2 mt-2">
+                  <span className="text-sm text-neutral3 text-end">
+                    {new Date(certificate.created_at).toLocaleDateString(
+                      "id-ID",
+                      {
+                        day: "2-digit",
+                        month: "long",
+                        year: "numeric",
+                      }
+                    )}
+                  </span>
+                  <Link
+                    href={certificate.certificate_url ?? "#"}
+                    className={`bg-[#1E3A8A] text-white px-4 py-2 rounded-lg hover:bg-blue-800 transition-colors duration-300 flex items-center gap-1 text-md`}
                   >
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="7 10 12 15 17 10"></polyline>
-                    <line x1="12" y1="15" x2="12" y2="3"></line>
-                  </svg>
-                </Link>
+                    Download
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                  </Link>
+                </div>
               </div>
             </div>
           ))}
         </div>
-
-        {/* <div className="flex flex-col gap-2">
-          <h1 className="text-lg font-semibold">Sertifikat</h1>
-          <p className="text-sm text-neutral3">
-            Dapatkan sertifikat setelah menyelesaikan semua modul dan ujian pada
-            path ini.
-          </p>
-        </div>
-
-        <div className="flex justify-between items-center mb-4">
-          <input
-            type="text"
-            placeholder="Cari sertifikat..."
-            className="border rounded-lg p-2 w-full max-w-md"
-          />
-          <button className="bg-blue-600 text-white px-4 py-2 rounded-lg ml-4">
-            Download Semua
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-2 lg:gap-x-4 gap-y-2 md:gap-y-4 lg:gap-y-6">
-          {allPathData.map((path) => (
-            <div
-              key={path.id}
-              className="w-full min-h-[200px] bg-white rounded-lg shadow-sm p-4 flex flex-col gap-2"
-            >
-              <img
-                src={path.image}
-                alt={path.name}
-                className="w-full h-[100px] object-cover rounded-lg"
-              />
-              <h2 className="text-base font-semibold">{path.name}</h2>
-              <p className="text-sm text-neutral3">
-                Asal: {path.type_path === "free" ? "Gratis" : "Berbayar"}
-              </p>
-              <p className="text-sm text-neutral3">
-                Sertifikat: {path.name} Completion
-              </p>
-              <p className="text-sm text-neutral3">Tanggal: {today}</p>
-              <button className="bg-blue-600 text-white px-4 py-2 rounded-lg mt-auto">
-                Download Sertifikat
-              </button>
-            </div>
-          ))}
-        </div> */}
       </div>
     </>
   );

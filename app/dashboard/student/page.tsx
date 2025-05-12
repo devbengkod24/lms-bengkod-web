@@ -1,14 +1,10 @@
 "use client";
 import {
   getLastStudys,
-  getPresencesThisWeek,
   getStudentAssignments,
-  getStudentClassrooms,
-  getStudentStatistics,
   getStudentStatistics2,
 } from "@/app/api/student/dashboard";
-import { formatDate } from "@/app/lib/formatDate";
-import { timeNow } from "@/app/lib/timeNow";
+import StudentDashboardEventSlider from "@/app/component/dashboard/student/StudentDashboardEventSlider";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
@@ -29,6 +25,7 @@ const StudentPage = () => {
 
   const [lastStudys, setLastStudys] = useState([
     {
+      id: 0,
       title: "",
       image: "",
       progress: "",
@@ -36,38 +33,6 @@ const StudentPage = () => {
         id: 0,
         title: "",
       },
-    },
-  ]);
-
-  const [classrooms, setClassrooms] = useState([
-    {
-      id: 0,
-      name: "",
-      description: "",
-      time_start: "",
-      time_end: "",
-      day: "",
-      room: "",
-      final_score: 0,
-    },
-  ]);
-
-  const [presences, setPresences] = useState([
-    {
-      id: 0,
-      week: 0,
-      classroom_name: "",
-      presence_date: "",
-      presence_date_formatted: "",
-      time_start: "",
-      time_end: "",
-      day: "",
-      room: "",
-      attendance_status: 0,
-      attendance_status_label: "",
-      is_enabled: 0,
-      is_enabled_label: "",
-      qr_is_generated: 0,
     },
   ]);
 
@@ -95,25 +60,14 @@ const StudentPage = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Get Statistics Data
         const responseStatistics = await getStudentStatistics2();
         setStatistik(responseStatistics.data);
 
         const responseLastStudys = await getLastStudys();
         setLastStudys(responseLastStudys.data);
 
-        // // Get List Classrooms
-        // const responseClassrooms = await getStudentClassrooms();
-        // setClassrooms(responseClassrooms.data);
-
-        // Get List Assignments
-        // masih pakai v1
         const responseAssignments = await getStudentAssignments();
         setAssignments(responseAssignments.data);
-
-        // // Get Presences This Week
-        // const responsePresences = await getPresencesThisWeek();
-        // setPresences(responsePresences.data);
 
         setIsLoading(false);
       } catch (err) {
@@ -142,7 +96,7 @@ const StudentPage = () => {
     }
   };
 
-  const today = timeNow();
+  const today = new Date();
 
   if (isLoading) {
     return (
@@ -164,9 +118,9 @@ const StudentPage = () => {
   return (
     <div className="flex flex-col gap-4">
       {/* Profile */}
-      <div className="bg-blue1 w-full h-[152px] rounded-[16px] text-white pt-4 px-4 lg:pl-12">
+      <div className="bg-blue1 w-full rounded-[16px] text-white py-4 px-4 lg:px-8 lg:py-8">
         <h2 className="text-2xl">HALO, NURUDIN WAFIQ MUSTAQIM</h2>
-        <p className="text-white text-sm lg:text-base font-medium mt-4">
+        <p className="text-white text-md lg:text-base font-medium mt-4">
           Ayooo, mulai belajar lagi mengubah idemu menjadi kode.
         </p>
       </div>
@@ -176,25 +130,27 @@ const StudentPage = () => {
           {/* Info Card */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
             {/* Card Kelas */}
-            <div className="bg-gradient-to-br from-[#EF5488] to-[#EF5454] p-4 text-white rounded-[12px]">
-              <div className="flex flex-row justify-between">
-                <div>
-                  <h3 className="text-2xl">{statistik.classroom_count}</h3>
-                  <p className="text-xs absolute">Kelas</p>
+            <div className="bg-gradient-to-br from-[#EF5488] to-[#EF5454] text-white rounded-[12px] overflow-hidden flex flex-col justify-between">
+              <div className="px-4 pt-2">
+                <div className="flex flex-row justify-between">
+                  <div>
+                    <h3 className="text-2xl">{statistik.classroom_count}</h3>
+                    <p className="text-md absolute">Kelas</p>
+                  </div>
+                  <svg
+                    width="54"
+                    height="60"
+                    viewBox="0 0 54 60"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M50.858 24.7208C48.7601 24.3412 46.6316 24.1557 44.4997 24.1667C43.2747 24.1667 42.0788 24.1667 40.883 24.4C39.3943 22.4134 37.494 20.7718 35.3122 19.5875C37.1863 17.5407 38.2267 14.8668 38.2288 12.0917C38.2288 9.10577 37.0427 6.24217 34.9313 4.13082C32.82 2.01947 29.9564 0.833328 26.9705 0.833328C23.9846 0.833328 21.121 2.01947 19.0096 4.13082C16.8983 6.24217 15.7122 9.10577 15.7122 12.0917C15.7143 14.8668 16.7547 17.5407 18.6288 19.5875C16.46 20.778 14.5628 22.407 13.058 24.3708C11.9205 24.1667 10.7247 24.1667 9.49966 24.1667C7.36589 24.1749 5.23743 24.38 3.14132 24.7792C2.46186 24.9034 1.84854 25.2647 1.41057 25.7989C0.972595 26.333 0.738391 27.0052 0.749656 27.6958V51.7583C0.74896 52.1868 0.842683 52.6102 1.02416 52.9984C1.20564 53.3865 1.47041 53.7299 1.79966 54.0042C2.12682 54.28 2.51068 54.4805 2.92401 54.5914C3.33734 54.7023 3.77001 54.7209 4.19132 54.6458C5.93669 54.2657 7.71399 54.0509 9.49966 54.0042C15.1495 53.998 20.6768 55.6511 25.3955 58.7583L25.7747 58.9042C26.1615 59.0721 26.578 59.1613 26.9997 59.1667C27.278 59.1632 27.5539 59.1139 27.8163 59.0208H28.0205L28.3997 58.875C33.1633 55.688 38.7683 53.9923 44.4997 54.0042C46.2816 54.0125 48.0589 54.1882 49.808 54.5292C50.2293 54.6042 50.662 54.5856 51.0753 54.4747C51.4886 54.3639 51.8725 54.1634 52.1997 53.8875C52.5289 53.6133 52.7937 53.2699 52.9751 52.8817C53.1566 52.4935 53.2503 52.0702 53.2497 51.6417V27.5792C53.2472 26.8985 53.0067 26.2402 52.5699 25.7182C52.1331 25.1962 51.5275 24.8433 50.858 24.7208ZM26.9997 6.66666C28.366 6.76705 29.6437 7.38065 30.5763 8.38424C31.5088 9.38783 32.0271 10.7071 32.0271 12.0771C32.0271 13.4471 31.5088 14.7663 30.5763 15.7699C29.6437 16.7735 28.366 17.3871 26.9997 17.4875C25.6334 17.3871 24.3556 16.7735 23.4231 15.7699C22.4905 14.7663 21.9722 13.4471 21.9722 12.0771C21.9722 10.7071 22.4905 9.38783 23.4231 8.38424C24.3556 7.38065 25.6334 6.76705 26.9997 6.66666ZM24.083 51.3792C19.5116 49.2661 14.5358 48.1714 9.49966 48.1708C8.53716 48.1708 7.57466 48.1708 6.58299 48.3167V30C9.0288 29.7264 11.5 29.7754 13.933 30.1458H14.2538C17.7293 30.7846 21.0598 32.0496 24.083 33.8792V51.3792ZM26.9997 28.8333C25.7027 28.0852 24.3581 27.4226 22.9747 26.85H22.7997C21.8372 26.4708 20.8747 26.0917 19.883 25.8C21.9081 24.1882 24.4116 23.2955 26.9997 23.2625C29.5808 23.2789 32.0837 24.1508 34.1163 25.7417C31.6403 26.5147 29.2545 27.5512 26.9997 28.8333ZM47.4163 48.3167C41.4274 47.7149 35.3864 48.7218 29.9163 51.2333V33.7333C32.945 31.9507 36.2775 30.7442 39.7455 30.175H40.3288C42.6738 29.8098 45.0562 29.751 47.4163 30V48.3167Z"
+                      fill="#AD283A"
+                      fill-opacity="0.6"
+                    />
+                  </svg>
                 </div>
-                <svg
-                  width="54"
-                  height="60"
-                  viewBox="0 0 54 60"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M50.858 24.7208C48.7601 24.3412 46.6316 24.1557 44.4997 24.1667C43.2747 24.1667 42.0788 24.1667 40.883 24.4C39.3943 22.4134 37.494 20.7718 35.3122 19.5875C37.1863 17.5407 38.2267 14.8668 38.2288 12.0917C38.2288 9.10577 37.0427 6.24217 34.9313 4.13082C32.82 2.01947 29.9564 0.833328 26.9705 0.833328C23.9846 0.833328 21.121 2.01947 19.0096 4.13082C16.8983 6.24217 15.7122 9.10577 15.7122 12.0917C15.7143 14.8668 16.7547 17.5407 18.6288 19.5875C16.46 20.778 14.5628 22.407 13.058 24.3708C11.9205 24.1667 10.7247 24.1667 9.49966 24.1667C7.36589 24.1749 5.23743 24.38 3.14132 24.7792C2.46186 24.9034 1.84854 25.2647 1.41057 25.7989C0.972595 26.333 0.738391 27.0052 0.749656 27.6958V51.7583C0.74896 52.1868 0.842683 52.6102 1.02416 52.9984C1.20564 53.3865 1.47041 53.7299 1.79966 54.0042C2.12682 54.28 2.51068 54.4805 2.92401 54.5914C3.33734 54.7023 3.77001 54.7209 4.19132 54.6458C5.93669 54.2657 7.71399 54.0509 9.49966 54.0042C15.1495 53.998 20.6768 55.6511 25.3955 58.7583L25.7747 58.9042C26.1615 59.0721 26.578 59.1613 26.9997 59.1667C27.278 59.1632 27.5539 59.1139 27.8163 59.0208H28.0205L28.3997 58.875C33.1633 55.688 38.7683 53.9923 44.4997 54.0042C46.2816 54.0125 48.0589 54.1882 49.808 54.5292C50.2293 54.6042 50.662 54.5856 51.0753 54.4747C51.4886 54.3639 51.8725 54.1634 52.1997 53.8875C52.5289 53.6133 52.7937 53.2699 52.9751 52.8817C53.1566 52.4935 53.2503 52.0702 53.2497 51.6417V27.5792C53.2472 26.8985 53.0067 26.2402 52.5699 25.7182C52.1331 25.1962 51.5275 24.8433 50.858 24.7208ZM26.9997 6.66666C28.366 6.76705 29.6437 7.38065 30.5763 8.38424C31.5088 9.38783 32.0271 10.7071 32.0271 12.0771C32.0271 13.4471 31.5088 14.7663 30.5763 15.7699C29.6437 16.7735 28.366 17.3871 26.9997 17.4875C25.6334 17.3871 24.3556 16.7735 23.4231 15.7699C22.4905 14.7663 21.9722 13.4471 21.9722 12.0771C21.9722 10.7071 22.4905 9.38783 23.4231 8.38424C24.3556 7.38065 25.6334 6.76705 26.9997 6.66666ZM24.083 51.3792C19.5116 49.2661 14.5358 48.1714 9.49966 48.1708C8.53716 48.1708 7.57466 48.1708 6.58299 48.3167V30C9.0288 29.7264 11.5 29.7754 13.933 30.1458H14.2538C17.7293 30.7846 21.0598 32.0496 24.083 33.8792V51.3792ZM26.9997 28.8333C25.7027 28.0852 24.3581 27.4226 22.9747 26.85H22.7997C21.8372 26.4708 20.8747 26.0917 19.883 25.8C21.9081 24.1882 24.4116 23.2955 26.9997 23.2625C29.5808 23.2789 32.0837 24.1508 34.1163 25.7417C31.6403 26.5147 29.2545 27.5512 26.9997 28.8333ZM47.4163 48.3167C41.4274 47.7149 35.3864 48.7218 29.9163 51.2333V33.7333C32.945 31.9507 36.2775 30.7442 39.7455 30.175H40.3288C42.6738 29.8098 45.0562 29.751 47.4163 30V48.3167Z"
-                    fill="#AD283A"
-                    fill-opacity="0.6"
-                  />
-                </svg>
               </div>
             </div>
             {/* Card Learning Path */}
@@ -205,7 +161,7 @@ const StudentPage = () => {
                     <h3 className="text-2xl">
                       {statistik.learning_path_count}
                     </h3>
-                    <p className="text-xs absolute">Learning Path</p>
+                    <p className="text-md absolute">Learning Path</p>
                   </div>
                   <svg
                     width="55"
@@ -222,26 +178,6 @@ const StudentPage = () => {
                   </svg>
                 </div>
               </div>
-              <div className="py-1 bg-[#1B5DBB]/40 ">
-                <p className="text-xs flex flex-row items-center gap-2 justify-center">
-                  Lihat Learning Path
-                  <svg
-                    width="4"
-                    height="6"
-                    viewBox="0 0 4 6"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M0.515405 0.59494L2.69336 2.77289L0.515405 4.95085"
-                      stroke="white"
-                      stroke-width="0.871182"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                </p>
-              </div>
             </div>
             {/* Card Tugas */}
             <div className="bg-gradient-to-br from-[#FF7C50] to-[#FF5050] text-white rounded-[12px] overflow-hidden flex flex-col justify-between">
@@ -249,7 +185,7 @@ const StudentPage = () => {
                 <div className="flex flex-row justify-between">
                   <div>
                     <h3 className="text-2xl">{statistik.assignment_count}</h3>
-                    <p className="text-xs absolute">Tugas</p>
+                    <p className="text-md absolute">Tugas</p>
                   </div>
                   <svg
                     width="45"
@@ -269,7 +205,10 @@ const StudentPage = () => {
                 </div>
               </div>
               <div className="py-1 bg-[#CB2A20]/40">
-                <p className="text-xs flex flex-row items-center gap-2 justify-center">
+                <Link
+                  className="text-sm flex flex-row items-center gap-2 justify-center"
+                  href={"#"}
+                >
                   Lihat Tugas
                   <svg
                     width="4"
@@ -286,7 +225,7 @@ const StudentPage = () => {
                       stroke-linejoin="round"
                     />
                   </svg>
-                </p>
+                </Link>
               </div>
             </div>
             {/* Card Sertifikat */}
@@ -295,7 +234,7 @@ const StudentPage = () => {
                 <div className="flex flex-row justify-between">
                   <div>
                     <h3 className="text-2xl">{statistik.certificate_count}</h3>
-                    <p className="text-xs ">Sertifikat</p>
+                    <p className="text-md ">Sertifikat</p>
                   </div>
                   <svg
                     width="59"
@@ -313,7 +252,10 @@ const StudentPage = () => {
                 </div>
               </div>
               <div className="py-1 bg-[#5A4F8A]/40">
-                <p className="text-xs flex flex-row items-center gap-2 justify-center">
+                <Link
+                  className="text-sm flex flex-row items-center gap-2 justify-center"
+                  href={"/dashboard/student/sertifikat"}
+                >
                   Lihat Sertifikat
                   <svg
                     width="4"
@@ -330,20 +272,28 @@ const StudentPage = () => {
                       stroke-linejoin="round"
                     />
                   </svg>
-                </p>
+                </Link>
               </div>
             </div>
           </div>
           {/* Kegiatan */}
-          <div>
-            <h3>Kegiatan</h3>
-            <div>
-              <img
-                className="w-full rounded-[21px]"
-                src="https://picsum.photos/seed/picsum/1000/300"
-                alt=""
-              />
-            </div>
+          <div className="mt-4">
+            <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px]">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M9 0.9C4.5 0.9 0.9 4.5 0.9 9C0.9 13.5 4.5 17.1 9 17.1C13.5 17.1 17.1 13.5 17.1 9C17.1 4.5 13.5 0.9 9 0.9ZM9 15.3C5.5 15.3 2.7 12.5 2.7 9C2.7 5.5 5.5 2.7 9 2.7C12.5 2.7 15.3 5.5 15.3 9C15.3 12.5 12.5 15.3 9 15.3ZM9.9 5.4H8.1V9.9H12.6V8.1H9.9V5.4Z"
+                  fill="white"
+                />
+              </svg>
+              Kegiatan
+            </h3>
+            <StudentDashboardEventSlider />
           </div>
         </div>
 
@@ -369,14 +319,29 @@ const StudentPage = () => {
           </h3>
           <div className="p-2 border rounded-b-[12px] rounded-tr-[12px]">
             {/* Lanjut Belajar Item */}
-            {lastStudys.map((lastStudy) => (
-              <div className="flex flex-row gap-2 m-2 p-1 border-b">
-                <img src={lastStudy.image} width={56} height={56} alt="" />
-                <div className="flex flex-col gap-1">
-                  <span className="text-xs font-semibold">
+            {lastStudys.slice(0, 4).map((lastStudy, index) => (
+              <Link
+                key={index}
+                className="flex flex-row gap-2 m-2 p-1 border-b"
+                href={
+                  "/kursus/" +
+                  lastStudy.id +
+                  "/artikel/" +
+                  lastStudy.last_article?.id
+                }
+              >
+                <Image
+                  width={400}
+                  height={400}
+                  src={lastStudy.image}
+                  className="bg-cover w-16 h-16 aspect-square object-cover rounded"
+                  alt=""
+                />
+                <div className="flex flex-col">
+                  <span className="text-md font-semibold">
                     {lastStudy.title}
                   </span>
-                  <p className="text-xs font-semibold text-blue1">
+                  <p className="text-sm font-semibold text-blue1">
                     {lastStudy.last_article?.title}
                   </p>
                   <div className="flex flex-row gap-1 items-center">
@@ -395,10 +360,10 @@ const StudentPage = () => {
                         stroke-linejoin="round"
                       />
                     </svg>
-                    <span className="text-xs">{lastStudy.progress}</span>
+                    <span className="text-sm">{lastStudy.progress}</span>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -427,116 +392,117 @@ const StudentPage = () => {
           <div className="p-2 border rounded-b-[12px] rounded-tr-[12px]">
             {/* Tugas Item */}
             {assignments?.length ? (
-              assignments?.map((assignment) => (
-                <div className="flex flex-row gap-2 m-2 p-1 border-b">
-                  <div className="w-1/5">
-                    <svg
-                      width="56"
-                      height="56"
-                      viewBox="0 0 56 56"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <rect
-                        y="0.301117"
-                        width="55.15"
-                        height="55.15"
-                        fill="#DEDFE1"
-                      />
-                    </svg>
-                  </div>
-                  <div className="w-full flex flex-col gap-1">
-                    <span className="text-xs font-semibold">
-                      {assignment.title}
-                    </span>
-                    <p className="text-xs">{assignment.description}</p>
-                    <div className="flex flex-row gap-1 items-center bg-[#FFC150]/25 py-1 px-4 rounded-full text-xs text-[#1E3A8A]">
+              assignments?.map((assignment, index) => (
+                <div
+                  key={index}
+                  className="w-full flex flex-col gap-2 justify-between border p-4 rounded-[12px] transition-all duration-300 hover:shadow-md hover:border-[#1E3A8A]/30 transform hover:-translate-y-1 animate-fadeIn"
+                  style={{ animationDelay: `${index * 150}ms` }}
+                >
+                  <div className="flex flex-row gap-2 w-full">
+                    <div className="bg-[#F0F5FE] p-4 aspect-square flex justify-center items-center transition-transform duration-300 hover:rotate-3 hover:scale-105 min-w-[60px]">
                       <svg
-                        width="15"
-                        height="15"
-                        viewBox="0 0 10 10"
+                        width="36"
+                        height="46"
+                        viewBox="0 0 36 46"
                         fill="none"
                         xmlns="http://www.w3.org/2000/svg"
+                        className="transition-transform duration-300 hover:scale-110"
                       >
                         <path
-                          d="M8.66343 5.29584C8.66343 5.06573 8.47688 4.87918 8.24676 4.87918C8.01664 4.87918 7.8301 5.06573 7.8301 5.29584H8.66343ZM4.68393 2.1831C4.91405 2.1831 5.1006 1.99655 5.1006 1.76643C5.1006 1.53631 4.91405 1.34977 4.68393 1.34977V2.1831ZM6.88201 5.29584C6.88201 5.06573 6.69546 4.87918 6.46535 4.87918C6.23523 4.87918 6.04868 5.06573 6.04868 5.29584H6.88201ZM4.68393 3.94781C4.91405 3.94781 5.1006 3.76126 5.1006 3.53114C5.1006 3.30102 4.91405 3.11447 4.68393 3.11447V3.94781ZM6.55173 3.96093C6.71521 3.79898 6.71646 3.53516 6.55451 3.37168C6.39256 3.20819 6.12874 3.20695 5.96526 3.3689L6.55173 3.96093ZM4.39069 4.92869C4.22721 5.09064 4.22597 5.35446 4.38792 5.51794C4.54987 5.68143 4.81368 5.68267 4.97716 5.52072L4.39069 4.92869ZM8.62109 2.57309L8.91433 2.8691C9.02677 2.75772 9.0664 2.59224 9.0166 2.442C8.96681 2.29177 8.83619 2.18271 8.67948 2.16054L8.62109 2.57309ZM7.20399 3.97691L7.07334 4.37256C7.22213 4.42169 7.3859 4.38319 7.49722 4.27292L7.20399 3.97691ZM5.94433 2.72907L5.6511 2.43306C5.53817 2.54493 5.49873 2.7113 5.54942 2.86195L5.94433 2.72907ZM7.36144 1.32526L7.77384 1.26578C7.75138 1.11003 7.64308 0.980212 7.49387 0.930195C7.34466 0.880178 7.18001 0.918493 7.06821 1.02924L7.36144 1.32526ZM6.25925 3.66495L5.86434 3.79783C5.90616 3.92213 6.00407 4.01948 6.1286 4.0606L6.25925 3.66495ZM7.5189 2.41711L7.1065 2.47658C7.13293 2.65987 7.27716 2.80372 7.46051 2.82967L7.5189 2.41711ZM7.8301 5.29584C7.8301 7.01127 6.42522 8.40859 4.68393 8.40859V9.24192C6.87804 9.24192 8.66343 7.4789 8.66343 5.29584H7.8301ZM4.68393 8.40859C2.94264 8.40859 1.53776 7.01127 1.53776 5.29584H0.704427C0.704427 7.4789 2.48982 9.24192 4.68393 9.24192V8.40859ZM1.53776 5.29584C1.53776 3.58042 2.94264 2.1831 4.68393 2.1831V1.34977C2.48982 1.34977 0.704427 3.11279 0.704427 5.29584H1.53776ZM6.04868 5.29584C6.04868 6.03665 5.44137 6.64388 4.68393 6.64388V7.47722C5.89419 7.47722 6.88201 6.50428 6.88201 5.29584H6.04868ZM4.68393 6.64388C3.92649 6.64388 3.31918 6.03665 3.31918 5.29584H2.48584C2.48584 6.50428 3.47367 7.47722 4.68393 7.47722V6.64388ZM3.31918 5.29584C3.31918 4.55504 3.92649 3.94781 4.68393 3.94781V3.11447C3.47367 3.11447 2.48584 4.08741 2.48584 5.29584H3.31918ZM5.96526 3.3689L4.39069 4.92869L4.97716 5.52072L6.55173 3.96093L5.96526 3.3689ZM8.32786 2.27708L6.91075 3.68089L7.49722 4.27292L8.91433 2.8691L8.32786 2.27708ZM6.23757 3.02508L7.65468 1.62127L7.06821 1.02924L5.6511 2.43306L6.23757 3.02508ZM7.33463 3.58125L6.38989 3.26929L6.1286 4.0606L7.07334 4.37256L7.33463 3.58125ZM6.65416 3.53206L6.33924 2.59619L5.54942 2.86195L5.86434 3.79783L6.65416 3.53206ZM6.94904 1.38473L7.1065 2.47658L7.9313 2.35764L7.77384 1.26578L6.94904 1.38473ZM7.46051 2.82967L8.56271 2.98565L8.67948 2.16054L7.57728 2.00456L7.46051 2.82967Z"
+                          fillRule="evenodd"
+                          clipRule="evenodd"
+                          d="M13.773 0.633546H22.2274C25.0407 0.633504 27.3083 0.633462 29.0916 0.877425C30.9432 1.13072 32.5023 1.67259 33.7405 2.93242C34.9788 4.19225 35.5112 5.77849 35.7603 7.66244C36 9.47703 36 11.7842 36 14.6466V31.6205C36 34.483 36 36.7901 35.7603 38.6048C35.5112 40.4887 34.9788 42.0748 33.7405 43.3348C32.5023 44.5946 30.9432 45.1365 29.0916 45.3897C27.3083 45.6335 25.0405 45.6335 22.2274 45.6335H13.7731C10.9598 45.6335 8.69215 45.6335 6.90871 45.3897C5.05708 45.1365 3.49803 44.5946 2.25983 43.3348C1.0216 42.0748 0.489036 40.4887 0.240084 38.6048C0.160473 38.0022 0.107297 37.3456 0.0717908 36.6323C-0.0086014 36.374 -0.024256 36.0919 0.0389799 35.8106C0.000326574 34.5717 0.000347216 33.1782 0.000388358 31.6205V14.6466C0.000347216 11.7842 0.000305936 9.47703 0.240084 7.66244C0.489036 5.77849 1.0216 4.19225 2.25983 2.93242C3.49803 1.67259 5.05708 1.13072 6.90869 0.877425C8.69215 0.633462 10.9598 0.633504 13.773 0.633546ZM3.1411 36.2131C3.17236 36.9536 3.22139 37.6047 3.29824 38.1864C3.50119 39.7222 3.87238 40.5354 4.44173 41.1147C5.01106 41.6941 5.81039 42.0716 7.31987 42.2782C8.87371 42.4907 10.9331 42.494 13.886 42.494H22.1144C25.0672 42.494 27.1266 42.4907 28.6806 42.2782C30.1899 42.0716 30.9893 41.6941 31.5587 41.1147C32.1279 40.5354 32.4992 39.7222 32.702 38.1864C32.8726 36.8964 32.9061 35.2643 32.9127 33.0754H21.6002V38.8959C21.6002 38.9141 21.6002 38.9327 21.6002 38.9522C21.6006 39.1852 21.601 39.5169 21.5572 39.802C21.5037 40.1502 21.3276 40.8225 20.6434 41.2315C19.9843 41.6252 19.3396 41.4789 19.0333 41.382C18.7663 41.2974 18.4733 41.1555 18.2549 41.0498C18.2376 41.0415 18.2207 41.0333 18.2045 41.0253L15.9431 39.9324L13.6816 41.0253C13.6653 41.0333 13.6485 41.0412 13.6312 41.0498C13.4128 41.1555 13.1199 41.2974 12.8528 41.382C12.5464 41.4789 11.9018 41.6252 11.2428 41.2315C10.5584 40.8225 10.3824 40.1502 10.3289 39.802C10.2851 39.5169 10.2856 39.1852 10.2859 38.9522C10.2859 38.9327 10.286 38.9141 10.286 38.8959V33.0754H9.56141C7.54903 33.0754 6.84547 33.0888 6.30634 33.2359C4.82662 33.6393 3.64698 34.7584 3.1411 36.2131ZM13.3717 33.0754V37.6993L14.9131 36.9544C14.9168 36.9525 14.923 36.9494 14.9312 36.9452C15.032 36.8927 15.4568 36.6716 15.9431 36.6716C16.4292 36.6716 16.854 36.8927 16.955 36.9452C16.9632 36.9494 16.9692 36.9525 16.9731 36.9544L18.5145 37.6993V33.0754H13.3717ZM9.56141 29.9359C9.48083 29.9359 9.40144 29.9359 9.32321 29.9359C7.64055 29.9352 6.49237 29.9348 5.50771 30.2034C4.6273 30.4434 3.81065 30.8355 3.08607 31.3505V14.7615C3.08607 11.7571 3.08934 9.66174 3.29824 8.08077C3.50119 6.54498 3.87238 5.73167 4.44173 5.1524C5.01106 4.57314 5.81039 4.19545 7.31987 3.98898C8.87371 3.77641 10.9331 3.77308 13.886 3.77308H22.1144C25.0672 3.77308 27.1266 3.77641 28.6806 3.98898C30.1899 4.19545 30.9893 4.57314 31.5587 5.1524C32.1279 5.73167 32.4992 6.54498 32.702 8.08077C32.911 9.66174 32.9143 11.7571 32.9143 14.7615V29.9359H9.56141ZM8.22887 12.6684C8.22887 11.8015 8.91961 11.0987 9.77171 11.0987H26.2287C27.0807 11.0987 27.7715 11.8015 27.7715 12.6684C27.7715 13.5354 27.0807 14.2382 26.2287 14.2382H9.77171C8.91961 14.2382 8.22887 13.5354 8.22887 12.6684ZM8.22887 19.994C8.22887 19.1271 8.91961 18.4242 9.77171 18.4242H20.0573C20.9094 18.4242 21.6002 19.1271 21.6002 19.994C21.6002 20.8609 20.9094 21.5638 20.0573 21.5638H9.77171C8.91961 21.5638 8.22887 20.8609 8.22887 19.994Z"
                           fill="#1E3A8A"
                         />
                       </svg>
-                      <span className="text-xs">Deadline:</span>
-                      <span>{assignment.deadline}</span>
+                    </div>
+                    <div className="flex flex-col gap-2 flex-1">
+                      <div className="flex flex-row justify-between gap-1 items-start sm:items-center">
+                        <p className="transition-colors duration-300 hover:text-[#1E3A8A] font-medium">
+                          {assignment.title}
+                        </p>
+                        <span className="text-sm sm:text-md text-[#888888] animate-pulse">
+                          {new Date(assignment.start_time).toLocaleDateString(
+                            "id-ID",
+                            {
+                              day: "2-digit",
+                              month: "long",
+                              year: "numeric",
+                            }
+                          )}{" "}
+                          -{" "}
+                          {new Date(assignment.start_time).toLocaleTimeString(
+                            "id-ID",
+                            {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            }
+                          )}
+                        </span>
+                      </div>
+                      <p className="text-sm transition-opacity duration-300 hover:opacity-80">
+                        {assignment.description}
+                      </p>
+                      <div className="flex flex-col gap-1 items-start bg-[#FFC150]/25 py-1 px-4 rounded-[6px] text-sm text-[#1E3A8A] max-w-full group transition duration-300 hover:bg-[#FFC150]/40">
+                        <div className="flex flex-row">
+                          <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 10 10"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="transition-transform duration-300 group-hover:rotate-12"
+                          >
+                            <path
+                              d="M8.66343 5.29584C8.66343 5.06573 8.47688 4.87918 8.24676 4.87918C8.01664 4.87918 7.8301 5.06573 7.8301 5.29584H8.66343ZM4.68393 2.1831C4.91405 2.1831 5.1006 1.99655 5.1006 1.76643C5.1006 1.53631 4.91405 1.34977 4.68393 1.34977V2.1831ZM6.88201 5.29584C6.88201 5.06573 6.69546 4.87918 6.46535 4.87918C6.23523 4.87918 6.04868 5.06573 6.04868 5.29584H6.88201ZM4.68393 3.94781C4.91405 3.94781 5.1006 3.76126 5.1006 3.53114C5.1006 3.30102 4.91405 3.11447 4.68393 3.11447V3.94781ZM6.55173 3.96093C6.71521 3.79898 6.71646 3.53516 6.55451 3.37168C6.39256 3.20819 6.12874 3.20695 5.96526 3.3689L6.55173 3.96093ZM4.39069 4.92869C4.22721 5.09064 4.22597 5.35446 4.38792 5.51794C4.54987 5.68143 4.81368 5.68267 4.97716 5.52072L4.39069 4.92869ZM8.62109 2.57309L8.91433 2.8691C9.02677 2.75772 9.0664 2.59224 9.0166 2.442C8.96681 2.29177 8.83619 2.18271 8.67948 2.16054L8.62109 2.57309ZM7.20399 3.97691L7.07334 4.37256C7.22213 4.42169 7.3859 4.38319 7.49722 4.27292L7.20399 3.97691ZM5.94433 2.72907L5.6511 2.43306C5.53817 2.54493 5.49873 2.7113 5.54942 2.86195L5.94433 2.72907ZM7.36144 1.32526L7.77384 1.26578C7.75138 1.11003 7.64308 0.980212 7.49387 0.930195C7.34466 0.880178 7.18001 0.918493 7.06821 1.02924L7.36144 1.32526ZM6.25925 3.66495L5.86434 3.79783C5.90616 3.92213 6.00407 4.01948 6.1286 4.0606L6.25925 3.66495ZM7.5189 2.41711L7.1065 2.47658C7.13293 2.65987 7.27716 2.80372 7.46051 2.82967L7.5189 2.41711ZM7.8301 5.29584C7.8301 7.01127 6.42522 8.40859 4.68393 8.40859V9.24192C6.87804 9.24192 8.66343 7.4789 8.66343 5.29584H7.8301ZM4.68393 8.40859C2.94264 8.40859 1.53776 7.01127 1.53776 5.29584H0.704427C0.704427 7.4789 2.48982 9.24192 4.68393 9.24192V8.40859ZM1.53776 5.29584C1.53776 3.58042 2.94264 2.1831 4.68393 2.1831V1.34977C2.48982 1.34977 0.704427 3.11279 0.704427 5.29584H1.53776ZM6.04868 5.29584C6.04868 6.03665 5.44137 6.64388 4.68393 6.64388V7.47722C5.89419 7.47722 6.88201 6.50428 6.88201 5.29584H6.04868ZM4.68393 6.64388C3.92649 6.64388 3.31918 6.03665 3.31918 5.29584H2.48584C2.48584 6.50428 3.47367 7.47722 4.68393 7.47722V6.64388ZM3.31918 5.29584C3.31918 4.55504 3.92649 3.94781 4.68393 3.94781V3.11447C3.47367 3.11447 2.48584 4.08741 2.48584 5.29584H3.31918ZM5.96526 3.3689L4.39069 4.92869L4.97716 5.52072L6.55173 3.96093L5.96526 3.3689ZM8.32786 2.27708L6.91075 3.68089L7.49722 4.27292L8.91433 2.8691L8.32786 2.27708ZM6.23757 3.02508L7.65468 1.62127L7.06821 1.02924L5.6511 2.43306L6.23757 3.02508ZM7.33463 3.58125L6.38989 3.26929L6.1286 4.0606L7.07334 4.37256L7.33463 3.58125ZM6.65416 3.53206L6.33924 2.59619L5.54942 2.86195L5.86434 3.79783L6.65416 3.53206ZM6.94904 1.38473L7.1065 2.47658L7.9313 2.35764L7.77384 1.26578L6.94904 1.38473ZM7.46051 2.82967L8.56271 2.98565L8.67948 2.16054L7.57728 2.00456L7.46051 2.82967Z"
+                              fill="#1E3A8A"
+                            />
+                          </svg>
+                          <span className="text-sm">Deadline:</span>
+                        </div>
+                        <span className="group-hover:font-semibold transition-all duration-300">
+                          {new Date(assignment.deadline).toLocaleDateString(
+                            "id-ID",
+                            {
+                              day: "2-digit",
+                              month: "long",
+                              year: "numeric",
+                            }
+                          )}{" "}
+                          -{" "}
+                          {new Date(assignment.deadline).toLocaleTimeString(
+                            "id-ID",
+                            {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            }
+                          )}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                  <div className="w-1/5 flex flex-col justify-between items-end">
-                    <svg
-                      width="8"
-                      height="8"
-                      viewBox="0 0 8 8"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <circle cx="4" cy="4" r="4" fill="#068913" />
-                    </svg>
-                    <button className="bg-blue1 py-1 px-2 text-white rounded-[5px] flex flex-row items-center">
-                      Buka
-                      <svg
-                        width="13"
-                        height="14"
-                        viewBox="0 0 11 12"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
+                  <div className="w-full flex flex-row justify-between items-center gap-2 mt-2">
+                    {assignment.is_uploaded ? (
+                      <span className="text-sm bg-[#327B1E]/15 text-[#327B1E] px-2 py-1 transition-all duration-300 hover:bg-[#327B1E]/25 hover:font-medium">
+                        Sudah Dikumpulkan
+                      </span>
+                    ) : (
+                      <span className="text-sm bg-[#ED3E3E]/15 text-[#ED3E3E] px-2 py-1 transition-all duration-300 hover:bg-[#ED3E3E]/25 hover:font-medium">
+                        Belum Dikumpulkan
+                      </span>
+                    )}
+
+                    {new Date(assignment.deadline) >= today && (
+                      <Link
+                        href={`/dashboard/student/classroom/${assignment.classroom.id}/assignment/${assignment.id}`}
+                        className="flex py-1 px-4 bg-[#1E3A8A] text-white rounded-[8px] transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
                       >
-                        <g filter="url(#filter0_d_61_1589)">
-                          <path
-                            d="M4.00293 2.99852L6.92124 5.49993L4.00293 8.00149"
-                            stroke="white"
-                            stroke-width="1.2507"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          />
-                        </g>
-                        <defs>
-                          <filter
-                            id="filter0_d_61_1589"
-                            x="0.876277"
-                            y="0.705548"
-                            width="9.17176"
-                            height="11.2565"
-                            filterUnits="userSpaceOnUse"
-                            color-interpolation-filters="sRGB"
-                          >
-                            <feFlood
-                              flood-opacity="0"
-                              result="BackgroundImageFix"
-                            />
-                            <feColorMatrix
-                              in="SourceAlpha"
-                              type="matrix"
-                              values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
-                              result="hardAlpha"
-                            />
-                            <feOffset dy="0.833803" />
-                            <feGaussianBlur stdDeviation="1.2507" />
-                            <feComposite in2="hardAlpha" operator="out" />
-                            <feColorMatrix
-                              type="matrix"
-                              values="0 0 0 0 0.117647 0 0 0 0 0.164706 0 0 0 0 0.368627 0 0 0 1 0"
-                            />
-                            <feBlend
-                              mode="normal"
-                              in2="BackgroundImageFix"
-                              result="effect1_dropShadow_61_1589"
-                            />
-                            <feBlend
-                              mode="normal"
-                              in="SourceGraphic"
-                              in2="effect1_dropShadow_61_1589"
-                              result="shape"
-                            />
-                          </filter>
-                        </defs>
-                      </svg>
-                    </button>
+                        Buka{" "}
+                        <span className="transition-transform duration-300 inline-block group-hover:translate-x-1">
+                          &gt;
+                        </span>
+                      </Link>
+                    )}
                   </div>
                 </div>
               ))
@@ -569,42 +535,28 @@ const StudentPage = () => {
             {/* Aktivitas Item */}
             <div className="flex flex-row gap-2 m-2 p-1 border-b">
               <div className="flex flex-col gap-3">
-                <span className="text-xs font-semibold">
+                <span className="text-md font-semibold">
                   Ini judul pengumumannya Pengumuman
                 </span>
-                <p className="text-xs">
+                <p className="text-sm">
                   Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis
                   sodales Lorem ipsum dolor sit amet, consectetur adipiscing
                   elit. Duis sodales. Lorem ipsum dolor sit amet, consectetur
                   adipiscing elit.
                 </p>
-                <div className="flex flex-row gap-1 items-center text-[#888888] text-xs">
-                  <span>Oleh</span>
-                  <span className="font-semibold">
-                    Adhitya Nugraha S.Kom, M.CS
-                  </span>
-                  <span>25 Februari 2025 13:45 WIB</span>
-                </div>
               </div>
             </div>
             {/* Aktivitas Item */}
             <div className="flex flex-row gap-2 m-2 p-1 border-b">
               <div className="flex flex-col gap-3">
-                <span className="text-xs font-semibold">
+                <span className="text-md font-semibold">
                   Ini judul pengumumannya Tugas
                 </span>
-                <p className="text-xs">
+                <p className="text-md">
                   Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis
                   sodales Lorem ipsum dolor sit amet, consectetur adipiscing
                   elit. Duis sodales
                 </p>
-                <div className="flex flex-row gap-1 items-center text-[#888888] text-xs">
-                  <span>Oleh</span>
-                  <span className="font-semibold">
-                    Adhitya Nugraha S.Kom, M.CS
-                  </span>
-                  <span>25 Februari 2025 13:45 WIB</span>
-                </div>
               </div>
             </div>
           </div>

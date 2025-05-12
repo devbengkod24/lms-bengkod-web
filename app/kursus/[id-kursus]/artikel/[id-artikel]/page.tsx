@@ -2,6 +2,7 @@
 import {
   getDetailArticles2,
   getDetailExam,
+  getHistoriesExam,
   getListArticles2,
 } from "@/app/api/student/course";
 import { marked } from "marked";
@@ -30,11 +31,6 @@ const MarkdownReader = dynamic(
   { ssr: false }
 );
 
-// const roboto = Roboto({
-//   subsets: ["latin"],
-//   weight: ["100", "300", "400", "500", "700", "900"],
-// });
-
 const ArticlesPage = () => {
   const user_role = Cookies.get("user_role");
   const current_classroom_id = Cookies.get("current_classroom_id");
@@ -43,7 +39,7 @@ const ArticlesPage = () => {
   const idKursus = Number(pathParts[2]);
   const idArtikel = Number(pathParts[4]);
 
-  const [contentMode, setContentMode] = useState("article");
+  const [contentMode, setContentMode] = useState(null);
   const [showAllHistory, setShowAllHistory] = useState(false);
 
   const [listArticles, setListArticles] = useState({
@@ -83,24 +79,26 @@ const ArticlesPage = () => {
   });
 
   const [detailExam, setDetailExam] = useState({
-    course: {
-      name: "Data Science Pemula",
-      description:
-        "Kursus ini akan mengajarkan Anda dasar-dasar data science, termasuk pemahaman tentang data, teknik dasar pemrograman Python, dan pembuatan model machine learning sederhana. Anda akan belajar bagaimana mengumpulkan, membersihkan, dan menganalisis data untuk membuat keputusan yang lebih baik berdasarkan data.",
-    },
-    exams: [
-      {
-        duration_minutes: 2,
-        status: "graded",
-        start_time: "2025-04-21T14:03:10",
-        end_time: "2025-04-21T14:42:58",
-        score: null,
-        correct_answers: null,
-        wrong_answers: null,
-        result: "Belum dinilai",
-      },
-    ],
+    id: 0,
+    name: "Data Science Pemula",
+    description:
+      "Kursus ini akan mengajarkan Anda dasar-dasar data science, termasuk pemahaman tentang data, teknik dasar pemrograman Python, dan pembuatan model machine learning sederhana. Anda akan belajar bagaimana mengumpulkan, membersihkan, dan menganalisis data untuk membuat keputusan yang lebih baik berdasarkan data.",
   });
+
+  const [historiesExam, setHistoriesExam] = useState([
+    {
+      id: 157,
+      duration_minutes: 2,
+      status: "graded",
+      start_time: "20:11:59",
+      end_time: "20:13:59",
+      score: 40,
+      correct_answers: 2,
+      wrong_answers: 3,
+      date: "2025-05-12",
+      result: "Silahkan mengikuti ujian lagi",
+    },
+  ]);
 
   // Fungsi untuk memulai ujian
   const handleStartExam = () => {
@@ -127,9 +125,13 @@ const ArticlesPage = () => {
   };
 
   // Hitung durasi pengerjaan dalam menit dan detik
-  const calculateDuration = (startTime: string, endTime: string) => {
-    const start = new Date(startTime).getTime();
-    const end = new Date(endTime).getTime();
+  const calculateDuration = (
+    startTime: string,
+    endTime: string,
+    date: string
+  ) => {
+    const start = new Date(`${date} ${startTime}`).getTime();
+    const end = new Date(`${date} ${endTime}`).getTime();
     const durationMs = end - start;
 
     const minutes = Math.floor(durationMs / 60000);
@@ -139,14 +141,14 @@ const ArticlesPage = () => {
   };
 
   // Cek apakah ujian terakhir tidak lulus
-  const lastExam = detailExam.exams[0];
+  const lastExam = historiesExam[0];
   const isLastExamFailed = lastExam && lastExam.result !== "Lulus";
 
   // Hitung waktu tunggu sebelum dapat mengulang ujian (simulasi)
   const calculateWaitingTime = () => {
     if (!isLastExamFailed) return null;
 
-    const lastExamEnd = new Date(lastExam.end_time);
+    const lastExamEnd = new Date(`${lastExam.date} ${lastExam.end_time}`);
     const waitUntil = new Date(lastExamEnd.getTime() + 60 * 60 * 1000); // 60 menit setelah ujian terakhir
     const now = new Date();
 
@@ -219,59 +221,63 @@ const ArticlesPage = () => {
     });
   };
 
-  useEffect(() => {
-    const fetchData = async () => {
-      if (user_role === "admin" || user_role === "superadmin") {
-        // Response List Articles
-        const responseListArticles = await getAdminListArticles(idKursus);
-        setListArticles(responseListArticles.data);
+  const fetchData = async () => {
+    if (user_role === "admin" || user_role === "superadmin") {
+      // Response List Articles
+      const responseListArticles = await getAdminListArticles(idKursus);
+      setListArticles(responseListArticles.data);
+      // Response Detail Article
+      const responseDetailArticle = await getAdminDetailArticles(
+        idKursus,
+        idArtikel
+      );
+      setDetailArticle(responseDetailArticle.data);
+    } else if (user_role === "assistant") {
+      // Response List Articles
+      const responseListArticles = await getAssistantListArticles(idKursus);
+      setListArticles(responseListArticles.data);
+      // Response Detail Article
+      const responseDetailArticle = await getAssistantDetailArticles(
+        idKursus,
+        idArtikel
+      );
+      setDetailArticle(responseDetailArticle.data);
+    } else if (user_role === "lecture") {
+      // Response List Articles
+      const responseListArticles = await getLectureListArticles(idKursus);
+      setListArticles(responseListArticles.data);
+      // Response Detail Article
+      const responseDetailArticle = await getLectureDetailArticles(
+        idKursus,
+        idArtikel
+      );
+      setDetailArticle(responseDetailArticle.data);
+    } else {
+      // Response List Articles
+      const responseListArticles = await getListArticles2(idKursus);
+      setListArticles(responseListArticles.data);
+
+      if (idArtikel != 0) {
+        setContentMode("article");
         // Response Detail Article
-        const responseDetailArticle = await getAdminDetailArticles(
-          idKursus,
-          idArtikel
-        );
-        setDetailArticle(responseDetailArticle.data);
-      } else if (user_role === "assistant") {
-        // Response List Articles
-        const responseListArticles = await getAssistantListArticles(idKursus);
-        setListArticles(responseListArticles.data);
-        // Response Detail Article
-        const responseDetailArticle = await getAssistantDetailArticles(
-          idKursus,
-          idArtikel
-        );
-        setDetailArticle(responseDetailArticle.data);
-      } else if (user_role === "lecture") {
-        // Response List Articles
-        const responseListArticles = await getLectureListArticles(idKursus);
-        setListArticles(responseListArticles.data);
-        // Response Detail Article
-        const responseDetailArticle = await getLectureDetailArticles(
+        const responseDetailArticle = await getDetailArticles2(
           idKursus,
           idArtikel
         );
         setDetailArticle(responseDetailArticle.data);
       } else {
-        // Response List Articles
-        const responseListArticles = await getListArticles2(idKursus);
-        setListArticles(responseListArticles.data);
+        setContentMode("exam");
+        // Response Detail Exam
+        const responseDetailExam = await getDetailExam(idKursus);
+        setDetailExam(responseDetailExam.data);
 
-        if (idArtikel != 0) {
-          setContentMode("article");
-          // Response Detail Article
-          const responseDetailArticle = await getDetailArticles2(
-            idKursus,
-            idArtikel
-          );
-          setDetailArticle(responseDetailArticle.data);
-        } else {
-          setContentMode("exam");
-          // Response Detail Exam
-          const responseDetailExam = await getDetailExam(idKursus);
-          setDetailExam(responseDetailExam.data);
-        }
+        const responseHistoriesExam = await getHistoriesExam(idKursus);
+        setHistoriesExam(responseHistoriesExam.data);
       }
-    };
+    }
+  };
+
+  useEffect(() => {
     fetchData();
   }, [user_role, idKursus, idArtikel]);
 
@@ -463,21 +469,31 @@ const ArticlesPage = () => {
               ))}
 
               {/* Exam */}
-              <div className="mb-4">
-                <div className="cursor-pointer font-semibold flex justify-between items-center gap-2">
-                  <Link
-                    key={0}
-                    href={`${"0"}`}
-                    className={`flex items-center hover:underline cursor-pointer py-1 gap-3 ${
-                      0 == idArtikel
-                        ? "text-black font-semibold"
-                        : "text-neutral2"
-                    }`}
-                  >
-                    Exam
-                  </Link>
+              {user_role === "student" &&
+              listArticles.course_progress >= 100 ? (
+                <div className="mb-4">
+                  <div className="cursor-pointer font-semibold flex justify-between items-center gap-2">
+                    <Link key={0} href={`${"0"}`}>
+                      Exam
+                    </Link>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div
+                  className={`flex items-center hover:underline cursor-pointer py-1 gap-3 text-neutral2`}
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="16px"
+                    viewBox="0 -960 960 960"
+                    width="16px"
+                    className="w-4 h-4 fill-neutral3"
+                  >
+                    <path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm240-120q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM240-160v-400 400Z" />
+                  </svg>
+                  Exam
+                </div>
+              )}
 
               {/* Button Give Feedback if course 100% */}
               <div className="mt-6">
@@ -593,13 +609,13 @@ const ArticlesPage = () => {
                             </div>
                             <div className="text-right">
                               <p
-                                className={`font-bold text-xl ${
+                                className={`font-bold text-2xl ${
                                   lastExam.result === "Lulus"
                                     ? "text-green-600"
                                     : "text-red-600"
                                 }`}
                               >
-                                {lastExam.score}%
+                                {lastExam.score}
                               </p>
                               <p className="text-sm text-gray-500">Nilai</p>
                             </div>
@@ -611,7 +627,8 @@ const ArticlesPage = () => {
                               <p className="font-medium">
                                 {calculateDuration(
                                   lastExam.start_time,
-                                  lastExam.end_time
+                                  lastExam.end_time,
+                                  lastExam.date
                                 )}
                               </p>
                             </div>
@@ -680,8 +697,7 @@ const ArticlesPage = () => {
                       <span className="font-medium">Durasi Ujian</span>
                       <span className="mx-2">:</span>
                       <span>
-                        {detailExam.exams[0].duration_minutes} menit, tanpa
-                        jeda.
+                        {historiesExam[0].duration_minutes} menit, tanpa jeda.
                       </span>
                     </div>
 
@@ -710,7 +726,7 @@ const ArticlesPage = () => {
                 </div>
               )}
 
-              {(detailExam.exams.length >= 1 && contentMode == "exam") ?? (
+              {historiesExam.length >= 1 && contentMode == "exam" && (
                 <>
                   <button
                     onClick={() => setShowAllHistory(!showAllHistory)}
@@ -750,7 +766,7 @@ const ArticlesPage = () => {
                         >
                           <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>
-                        Lihat Semua Riwayat Ujian ({detailExam.exams.length})
+                        Lihat Semua Riwayat Ujian ({historiesExam.length})
                       </>
                     )}
                   </button>
@@ -762,12 +778,12 @@ const ArticlesPage = () => {
                         <h3 className="font-medium">Semua Riwayat Ujian</h3>
                       </div>
                       <div className="divide-y">
-                        {detailExam.exams.map((attempt, index) => (
+                        {historiesExam.map((attempt, index) => (
                           <div key={index} className="p-4">
                             <div className="flex justify-between items-start mb-2">
                               <div>
                                 <p className="font-medium">
-                                  Ujian #{detailExam.exams.length - index - 1}
+                                  Ujian #{historiesExam.length - index}
                                   <span
                                     className={`ml-2 text-sm px-2 py-0.5 rounded-full ${
                                       attempt.result === "Lulus"
@@ -786,13 +802,13 @@ const ArticlesPage = () => {
                               </div>
                               <div className="text-right">
                                 <p
-                                  className={`font-bold text-lg ${
+                                  className={`font-bold text-2xl ${
                                     attempt.result === "Lulus"
                                       ? "text-green-600"
                                       : "text-red-600"
                                   }`}
                                 >
-                                  {attempt.score}%
+                                  {attempt.score}
                                 </p>
                                 <p className="text-sm text-gray-500">Nilai</p>
                               </div>
@@ -805,7 +821,8 @@ const ArticlesPage = () => {
                                 <p className="font-medium">
                                   {calculateDuration(
                                     attempt.start_time,
-                                    attempt.end_time
+                                    attempt.end_time,
+                                    lastExam.date
                                   )}
                                 </p>
                               </div>

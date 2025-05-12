@@ -42,7 +42,13 @@ export const CountdownTimer = ({
 
   return (
     <div>
-      <p>{formatTime(remainingTime)}</p>
+      <p>
+        <span>{Math.floor(remainingTime / 60)}</span>
+        <span>m</span>
+        <span>{` `}</span>
+        {remainingTime % 60}
+        <span>s</span>
+      </p>
     </div>
   );
 };

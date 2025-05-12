@@ -7,38 +7,11 @@ import Button from "@/app/component/general/Button";
 import Modal from "@/app/component/general/Modal";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { getStudentAssignmentDetail } from "@/app/api/student/dashboard";
-
-// Mock API functions - replace with actual API calls
-// const getStudentAssignmentDetail = async (classroomId, assignmentId) => {
-//   // Simulate API call
-//   return {
-//     data: {
-//       id: assignmentId,
-//       title: "Tugas Pemrograman Web Minggu 3",
-//       type: "assignment",
-//       description:
-//         "Buatlah sebuah website portfolio sederhana menggunakan HTML, CSS, dan JavaScript. Website harus responsif dan memiliki minimal 3 halaman.",
-//       start_time: "2025-02-20T08:00:00",
-//       deadline: "2025-02-27T23:59:59",
-//       question_file: "https://example.com/files/tugas-web-minggu3.pdf",
-//       is_uploaded: false,
-//       tasks: {
-//         id: 0,
-//         score: null,
-//         is_submitted: false,
-//         answer_file: "",
-//         comment: "",
-//       },
-//     },
-//   };
-// };
-
-const postUploadTask = async (classroomId, assignmentId, file, comment) => {
-  // Simulate API call
-  console.log("Uploading task:", { classroomId, assignmentId, file, comment });
-  return { success: true };
-};
+import {
+  getStudentAssignmentDetail,
+  getStudentAssignmentDetail2,
+  postUploadTask,
+} from "@/app/api/student/dashboard";
 
 const postSubmitTask = async (classroomId, assignmentId) => {
   // Simulate API call
@@ -58,8 +31,8 @@ const POLLING_INTERVAL = 30000; // 30 seconds
 const StudentClassroomTaskDetailPage = () => {
   const params = useParams();
   const router = useRouter();
-  const idClassroom = params["id-classroom"];
-  const idAssignment = params["id-assignment"];
+  const idClassroom = Number(params["id-classroom"]);
+  const idAssignment = Number(params["id-assignment"]);
 
   const [assignment, setAssignment] = useState({
     id: 0,
@@ -107,14 +80,15 @@ const StudentClassroomTaskDetailPage = () => {
 
   const fetchAssignmentDetail = async () => {
     try {
-      const response = await getStudentAssignmentDetail(
-        String(idClassroom),
-        String(idAssignment)
+      const response = await getStudentAssignmentDetail2(
+        Number(idClassroom),
+        Number(idAssignment)
       );
-      console.log(response);
+      setAssignment(response.data);
     } catch (error) {
       if (error.data.error === "Assignment not found") {
-        router.back();
+        // router.back();
+        console.log("Assignment not found");
       } else {
         setStatus((prev) => ({ ...prev, error: error.message }));
       }
@@ -169,7 +143,12 @@ const StudentClassroomTaskDetailPage = () => {
     }
 
     try {
-      await postUploadTask(idClassroom, idAssignment, answerFile, comment);
+      await postUploadTask(
+        String(idClassroom),
+        String(idAssignment),
+        answerFile,
+        comment
+      );
       setStatus({
         loading: false,
         error: null,
@@ -278,7 +257,7 @@ const StudentClassroomTaskDetailPage = () => {
 
       <div className="pt-4 lg:pt-6">
         {/* Title */}
-        <div className="flex flex-col md:flex-row gap-4">
+        <div className="flex flex-col lg:flex-row gap-4">
           <div className="min-w-24 h-24 bg-[#ECF2FF] rounded-lg flex items-center justify-center">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -291,7 +270,7 @@ const StudentClassroomTaskDetailPage = () => {
             </svg>
           </div>
 
-          <div className="w-full flex flex-col md:flex-row justify-between items-start md:items-center">
+          <div className="w-full flex flex-col lg:flex-row justify-between items-start lg:items-center">
             <div>
               <h1 className="text-xl font-semibold text-neutral-800">
                 {assignment.title}
@@ -311,7 +290,7 @@ const StudentClassroomTaskDetailPage = () => {
                 </p>
               </div>
             </div>
-            <div className="h-max flex gap-6 bg-[#ECF2FF] p-4 rounded-lg mt-4 md:mt-0">
+            <div className="h-max w-full lg:w-auto flex justify-between lg:justify-normal gap-6 bg-[#ECF2FF] p-4 rounded-lg mt-4 lg:mt-0">
               <div>
                 <p className="text-sm mb-1">Status</p>
                 {assignment.is_uploaded ? (
@@ -453,10 +432,10 @@ const StudentClassroomTaskDetailPage = () => {
                 : "Upload Tugas"
             }
             onClick={toggleUploadForm}
-            className={`relative px-4 py-2 rounded-lg font-semibold text-white transition-all duration-300 ${
+            className={`relative px-4 py-2 rounded-lg text-white transition-all duration-300 ${
               uploadForm
                 ? "bg-red-500 hover:bg-red-600"
-                : "bg-[#1E3A8A] hover:bg-[#152A66]"
+                : "bg-yellow-600 hover:bg-[#152A66]"
             }`}
           />
           <Button
@@ -464,7 +443,7 @@ const StudentClassroomTaskDetailPage = () => {
             onClick={() => setIsModalOpen(true)}
             className={`${
               assignment.is_uploaded
-                ? "block bg-green-600 hover:bg-green-700 focus:ring-green-100"
+                ? "block font-semibold bg-green-600 hover:bg-green-700 focus:ring-green-100"
                 : "hidden"
             }`}
           />

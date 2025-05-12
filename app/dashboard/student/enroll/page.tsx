@@ -32,7 +32,11 @@ const StudentClassroomPage = () => {
       const responseCategory = await getPathByCategories(classCategoryId);
       setPathData(responseCategory.data);
     } catch (error) {
-      setError(error.message);
+      if (error.status == 404) {
+        setError(error.data.error);
+      } else {
+        setError("Terjadi kesalahan saat mengambil data");
+      }
     }
   };
 
@@ -73,8 +77,9 @@ const StudentClassroomPage = () => {
         <h2 className="text-2xl">Pilihan Learning Path</h2>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* card */}
-          {pathData.map((lp) => (
+          {pathData.map((lp, index) => (
             <Link
+              key={index}
               href={`enroll/${lp.id}`}
               className="p-5 flex flex-col relative rounded-[16px] overflow-hidden bg-gradient-to-br from-[#3554FE] to-[#69B8FC] text-white"
             >

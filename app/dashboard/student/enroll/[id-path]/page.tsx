@@ -212,34 +212,6 @@ const SelectClassEnrollPage = () => {
                 </td>
               </tr>
             ))}
-            {/* <tr className="border-b">
-              <td className="py-2 px-6">Kelas</td>
-              <td className="py-2 px-6">Hari</td>
-              <td className="py-2 px-6">Jam</td>
-              <td className="py-2 px-6">Ruang</td>
-              <td className="py-2 px-6">Kuota</td>
-              <td className="py-2 px-6">
-                <button className="bg-[#ED3E3E] py-2 px-4 text-white rounded-[12px]">
-                  Penuh
-                </button>
-              </td>
-            </tr>
-            <tr className="border-b">
-              <td className="py-2 px-6">Kelas</td>
-              <td className="py-2 px-6">Hari</td>
-              <td className="py-2 px-6">Jam</td>
-              <td className="py-2 px-6">Ruang</td>
-              <td className="py-2 px-6">Kuota</td>
-              <td className="py-2 px-6">
-                <button
-                  className="bg-[#1E3A8A] py-2 px-4 text-white rounded-[12px]
-                "
-                  onClick={() => handleOpenModalAktivasiToken(23, "Aku Tes")}
-                >
-                  Masuk
-                </button>
-              </td>
-            </tr> */}
           </tbody>
         </table>
       </div>

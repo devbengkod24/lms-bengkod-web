@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 // import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import { useSearchParams, useRouter, useParams } from "next/navigation";
 import { finishExam, getRunningExam, sendAnswer } from "@/app/api/student/exam";
-import { FooterExam } from "@/app/component/kelas/exam/FooterExam";
-import { HeaderExam } from "@/app/component/kelas/exam/HeaderExam";
+import { FooterExam } from "@/app/component/kursus/exam/FooterExam";
+import { HeaderExam } from "@/app/component/kursus/exam/HeaderExam";
 
 export default function ExamInterface() {
   const searchParams = useSearchParams();
@@ -130,16 +130,29 @@ export default function ExamInterface() {
   // fetch and effect ---------------------------------
 
   const fetchDataExam = async () => {
-    const responseArticles = await getRunningExam(
-      Number(idCourse),
-      Number(currentPage)
-    );
-
-    if (responseArticles.status == 400) {
-      return router.push(`/kursus/${idCourse}/exam/result`);
+    try {
+      const responseArticles = await getRunningExam(
+        Number(idCourse),
+        Number(currentPage)
+      );
+      setExamContent(responseArticles.data);
+    } catch (error) {
+      console.log(error);
+      if (
+        error.status === 400 &&
+        error.data.error.includes("Data tidak ditemukan untuk course ID")
+      ) {
+        router.push(`/kursus/${idCourse}/exam/result`);
+      } else if (
+        error.status === 400 &&
+        error.data.error.includes("Waktu ujian sudah habis")
+      ) {
+        router.push(`/kursus/${idCourse}/exam/result`);
+      } else {
+        setError("Failed to load data. Please try again.");
+      }
     }
-
-    setExamContent(responseArticles.data);
+    setIsLoading(false);
   };
 
   const sendExamAnswer = async () => {
@@ -151,15 +164,26 @@ export default function ExamInterface() {
   };
 
   useEffect(() => {
-    try {
-      fetchDataExam();
-      setIsLoading(false);
-    } catch (err) {
-      setError("Failed to load data. Please try again.");
-      setIsLoading(false);
-    }
-    console.log(examContent.exams.last_page, Number(pageParams));
+    fetchDataExam();
   }, [currentPage]);
+
+  useEffect(() => {
+    if (!examContent.duration) return;
+
+    const startTime = new Date(examContent.start_time).getTime();
+    const now = Date.now();
+    const durationMs = examContent.duration * 60 * 1000;
+    const endTime = startTime + durationMs;
+    const remainingMs = endTime - now;
+
+    if (remainingMs <= 0) return;
+
+    const interval = setInterval(() => {
+      fetchDataExam();
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [examContent.start_time, examContent.duration, currentPage]);
 
   useEffect(() => {
     if (examAnswerData.answer_id !== 0) {
@@ -173,8 +197,25 @@ export default function ExamInterface() {
     }
   }, [examAnswerData]);
 
+  // redirect when back button pressed
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      router.replace(`/kursus/${idCourse}/artike/0`);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, [idCourse, router]);
+
+  if (error) {
+    return <p className="text-red-500">{error}</p>;
+  }
+
   return (
-    <div className="flex flex-col justify-between h-screen mx-auto bg-white shadow-md">
+    <div className="flex flex-col justify-between h-dvh lG:h-screen mx-auto bg-white shadow-md">
       <HeaderExam
         examTitle={examContent.course}
         examStartTime={examContent.start_time}
@@ -182,7 +223,7 @@ export default function ExamInterface() {
       />
 
       {/* Main Content */}
-      <div className="flex flex-col container mx-auto md:flex-row">
+      <div className="flex flex-col h-full lg:h-auto justify-between lg:justify-normal container mx-auto md:flex-row">
         {/* Question Area */}
         {examContent && !isLoading ? (
           <div className="flex-1 p-6 md:p-10 border-b md:border-b-0 md:border-r">
@@ -229,9 +270,9 @@ export default function ExamInterface() {
             {Array.from(
               { length: examContent.exams.last_page },
               (_, i) => i + 1
-            ).map((num) => (
+            ).map((num, index) => (
               <button
-                key={num}
+                key={index}
                 onClick={() => handlePageChange(num)}
                 className={`h-10 w-10 flex items-center justify-center rounded ${
                   currentPage === num

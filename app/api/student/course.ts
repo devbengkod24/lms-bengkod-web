@@ -127,7 +127,13 @@ export const getDetailArticles2 = async (
 export const getDetailExam = async (
   course_id: number
 ): Promise<AxiosResponse> =>
-  createRequest(`/api/v2/course/${course_id}/exam-informations`);
+  createRequest(`/api/v2/course/${course_id}/detail-exam-informations`);
+
+// Exam History
+export const getHistoriesExam = async (
+  course_id: number
+): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/course/${course_id}/exam-histories`);
 
 export const getClassroomDetail2 = async (
   course_id: number
@@ -150,3 +156,8 @@ export const getAllCertificate = async (
   const query = search_course ? `?search_course=${search_course}` : "";
   return createRequest(`/api/v2/certificates${query}`);
 };
+
+export const getCertificate = async (
+  course_id: number
+): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/course/${course_id}/certificate`);

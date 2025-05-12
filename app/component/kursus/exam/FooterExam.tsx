@@ -1,5 +1,3 @@
-import { CountdownTimer } from "../../general/CountDown";
-
 export const FooterExam = ({
   isResult = false,
   handlePrevious = null,
@@ -46,7 +44,7 @@ export const FooterExam = ({
           Sebelumnya
         </button>
       )}
-      <div className="font-medium">Ujian Akhir</div>
+      <div className="font-medium text-center">Ujian Akhir</div>
 
       {!isResult &&
         (examContent.exams.last_page != pageParams ? (

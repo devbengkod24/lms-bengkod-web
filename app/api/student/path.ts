@@ -22,5 +22,19 @@ export const getClassroomByPath = async (
     `/api/v2/learning-paths/${path_id}/categories/${category_id}/classrooms`
   );
 
-export const getAllPathTaken = async (): Promise<AxiosResponse> =>
-  createRequest(`/api/v2/path-students`);
+export const getAllPathTaken = async (
+  query_status?: string
+): Promise<AxiosResponse> => {
+  const query = query_status ? `?learning_status=${query_status}` : "";
+  return createRequest(`/api/v2/path-students${query}`);
+};
+
+export const getDetailPathTaken = async (
+  path_id: number
+): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/path-students/${path_id}/detail`);
+
+export const getAllPivotCoursesPathTaken = async (
+  path_id: number
+): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/path-students/${path_id}/detail-path`);

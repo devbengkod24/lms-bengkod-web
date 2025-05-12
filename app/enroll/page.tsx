@@ -43,7 +43,7 @@ const EnrollCallbackPage = () => {
     };
 
     fetchData();
-  }, [token]);
+  }, []);
 
   return <></>;
 };

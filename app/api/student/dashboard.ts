@@ -28,6 +28,15 @@ export const getStudentAssignmentDetail = async (
     `/api/v1/student/classrooms/${classroom_id}/assignments/${assignment_id}/detail`
   );
 
+// Get Detail Assignment V2
+export const getStudentAssignmentDetail2 = async (
+  classroom_id: number,
+  assignment_id: number
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v2/classroom/${classroom_id}/assignments/${assignment_id}/detail`
+  );
+
 // Post Upload Task
 export const postUploadTask = async (
   classroom_id: string,
