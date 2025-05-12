@@ -4,17 +4,24 @@ import Input from "@/app/component/general/Input";
 import Modal from "@/app/component/general/Modal";
 import Cookies from "js-cookie";
 import React, { useCallback, useEffect, useState } from "react";
-import { Tokens } from "@/app/interface/Tokens";
+import {
+  SendTokenByExcelRequest,
+  SendTokenByFormRequest,
+  Tokens,
+} from "@/app/interface/Tokens";
 import {
   getExportTokens,
   getListTokens,
   postGenerateToken,
+  postSendTokenByExcel,
+  postSendTokenByForm,
 } from "@/app/api/admin/token";
 import Pagination from "@/app/component/general/PaginationCustom";
 import { formatDate } from "@/app/lib/formatDate";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { saveAs } from "file-saver";
+import { getClassroomCategory } from "@/app/api/kelas";
 
 const HomeDashboardTokenPage = () => {
   const access_token = Cookies.get("access_token");
@@ -32,6 +39,70 @@ const HomeDashboardTokenPage = () => {
   const [totalToken, setTotalToken] = useState(0);
   const [startDateToken, setStartDateToken] = useState("");
   const [endDateToken, setEndDateToken] = useState("");
+
+  const [isModalSendTokenByFormOpen, setIsModalSendTokenByFormOpen] =
+    useState(false);
+  const [sendTokenForm, setSendTokenForm] = useState<SendTokenByFormRequest>({
+    identityCode: "",
+    name: "",
+    email: "",
+    password: "",
+    categoryClassId: 0,
+  });
+
+  const [isModalSendTokenByExcelOpen, setIsModalSendTokenByExcelOpen] =
+    useState(false);
+  const [sendTokenExcel, setSendTokenExcel] = useState<SendTokenByExcelRequest>(
+    {
+      file: null,
+      categoryClassId: 0,
+    }
+  );
+
+  const [classroomCategoru, setClassroomCategory] = useState([
+    {
+      id: 0,
+      name: "",
+      description: "",
+      created_at: "",
+      updated_at: "",
+    },
+  ]);
+
+  const handleSendTokenByForm = async () => {
+    try {
+      const response = await postSendTokenByForm(sendTokenForm);
+
+      // Success handling
+      toast.success("Berhasil Mengirimkan Token");
+      setIsModalSendTokenByFormOpen(false);
+    } catch (error) {
+      // Log error and show toast message
+      console.log(error.data.error);
+      toast.error("Gagal Mengirimkan Token");
+    }
+  };
+
+  const handleSendTokenByExcel = async () => {
+    try {
+      const formData = new FormData();
+      formData.append("student_data", sendTokenExcel.file);
+      formData.append(
+        "category_class_id",
+        sendTokenExcel.categoryClassId.toString()
+      );
+
+      const response = await postSendTokenByExcel(formData);
+
+      // Success handling
+      toast.success("Berhasil Mengirimkan Token by Excel");
+      setIsModalSendTokenByExcelOpen(false);
+    } catch (error) {
+      // Log error and show toast message
+      console.log(error.data.error);
+      toast.error("Gagal Mengirimkan Token by Excel");
+    }
+  };
 
   // Fetch token data
   const fetchData = useCallback(async () => {
@@ -57,6 +128,19 @@ const HomeDashboardTokenPage = () => {
       console.error("Error fetching data:", error);
     }
   }, [used, expired, role_user, access_token, currentPage, itemsPerPage]);
+
+  const fetchListClassroomCategory = async () => {
+    if (!access_token) {
+      throw new Error("Access token not found");
+    }
+    try {
+      const response = await getClassroomCategory();
+      setClassroomCategory(response.data);
+      console.log(response.data);
+    } catch (error) {
+      console.error("Error fetching data:", error.message);
+    }
+  };
 
   useEffect(() => {
     fetchData();
@@ -159,6 +243,53 @@ const HomeDashboardTokenPage = () => {
             </div>
           </div>
           <div className="flex gap-2">
+            <div className="relative">
+              <button
+                className="cursor-pointer flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+                onClick={() => {
+                  const dropdown = document.getElementById(
+                    "dropdown-send-token"
+                  );
+                  if (dropdown) {
+                    dropdown.classList.toggle("hidden");
+                  }
+                }}
+              >
+                <p>Send Token</p>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  height="20px"
+                  viewBox="0 0 24 24"
+                  width="20px"
+                  fill="white"
+                >
+                  <path d="M7 10l5 5 5-5H7z" />
+                </svg>
+              </button>
+              <div
+                id="dropdown-send-token"
+                className="hidden absolute z-10 mt-2 w-48 bg-white rounded-md shadow-lg"
+              >
+                <button
+                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  onClick={() => {
+                    fetchListClassroomCategory();
+                    setIsModalSendTokenByFormOpen(true);
+                  }}
+                >
+                  Send Token By Form
+                </button>
+                <button
+                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  onClick={() => {
+                    fetchListClassroomCategory();
+                    setIsModalSendTokenByExcelOpen(true);
+                  }}
+                >
+                  Send Token By Excel
+                </button>
+              </div>
+            </div>
             <div
               onClick={() => handleOpenModalGenerateToken()}
               className="cursor-pointer flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
@@ -364,7 +495,7 @@ const HomeDashboardTokenPage = () => {
             placeholder="Masukkan Waktu Aktif"
             required
             onChange={(e) => setStartDateToken(e.target.value)}
-          />{" "}
+          />
           <Input
             label="End Date"
             type="datetime-local"
@@ -415,6 +546,158 @@ const HomeDashboardTokenPage = () => {
             text="Export Token"
             className="w-full"
             onClick={handleExportToken}
+          />
+        </div>
+      </Modal>
+      <Modal
+        title="Send Token"
+        isOpen={isModalSendTokenByFormOpen}
+        onClose={() => setIsModalSendTokenByFormOpen(false)}
+      >
+        <div className="mt-4">
+          <Input
+            label="Identity Code"
+            type="text"
+            name="identityCode"
+            placeholder="Masukkan Identity Code"
+            required
+            onChange={(e) =>
+              setSendTokenForm((prev) => ({
+                ...prev,
+                identityCode: e.target.value,
+              }))
+            }
+          />
+          <Input
+            label="Name"
+            type="text"
+            name="name"
+            placeholder="Masukkan Nama"
+            required
+            onChange={(e) =>
+              setSendTokenForm((prev) => ({ ...prev, name: e.target.value }))
+            }
+          />
+          <Input
+            label="Email"
+            type="email"
+            name="email"
+            placeholder="Masukkan Email"
+            required
+            onChange={(e) =>
+              setSendTokenForm((prev) => ({ ...prev, email: e.target.value }))
+            }
+          />
+          <Input
+            label="Password"
+            type="password"
+            name="password"
+            placeholder="Masukkan Password"
+            required
+            onChange={(e) =>
+              setSendTokenForm((prev) => ({
+                ...prev,
+                password: e.target.value,
+              }))
+            }
+          />
+          <div className="mb-4">
+            <label
+              htmlFor="categoryClassId"
+              className="block text-sm font-medium text-gray-700"
+            >
+              Category Class
+            </label>
+            <select
+              id="categoryClassId"
+              name="categoryClassId"
+              className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-primary5 focus:border-primary1 sm:text-sm"
+              required
+              onChange={(e) =>
+                setSendTokenForm((prev) => ({
+                  ...prev,
+                  categoryClassId: parseInt(e.target.value, 10),
+                }))
+              }
+            >
+              <option value="">Pilih Category Class</option>
+              {classroomCategoru.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <Button
+            text="Send Token"
+            className="w-full"
+            onClick={handleSendTokenByForm}
+          />
+        </div>
+      </Modal>
+      <Modal
+        title="Send Token By Excel"
+        isOpen={isModalSendTokenByExcelOpen}
+        onClose={() => setIsModalSendTokenByExcelOpen(false)}
+      >
+        <div className="mt-4">
+          <div className="mb-4">
+            <label
+              htmlFor="excelFile"
+              className="block text-sm font-medium text-gray-700"
+            >
+              Upload Excel File
+            </label>
+            <input
+              type="file"
+              id="excelFile"
+              name="excelFile"
+              accept=".xlsx, .xls"
+              className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-primary5 focus:border-primary1 sm:text-sm"
+              required
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  setSendTokenExcel((prev) => ({
+                    ...prev,
+                    file: file,
+                  }));
+                }
+              }}
+            />
+          </div>
+          <div className="mb-4">
+            <label
+              htmlFor="categoryClassIdExcel"
+              className="block text-sm font-medium text-gray-700"
+            >
+              Category Class
+            </label>
+            <select
+              id="categoryClassIdExcel"
+              name="categoryClassIdExcel"
+              className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-primary5 focus:border-primary1 sm:text-sm"
+              required
+              onChange={(e) => {
+                const selectedCategory = parseInt(e.target.value, 10);
+                setSendTokenExcel((prev) => ({
+                  ...prev,
+                  categoryClassId: selectedCategory,
+                }));
+              }}
+            >
+              <option value="">Pilih Category Class</option>
+              {classroomCategoru.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <Button
+            text="Send Token"
+            className="w-full"
+            onClick={handleSendTokenByExcel}
           />
         </div>
       </Modal>
