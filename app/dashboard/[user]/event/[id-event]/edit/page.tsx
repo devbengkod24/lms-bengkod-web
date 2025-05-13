@@ -58,7 +58,7 @@ const DashboardEditEventPage = () => {
     setForm((prev) => ({ ...prev, date_event: e.target.value }));
   };
 
-  const handlePostKursus = async (e) => {
+  const handlePostEvent = async (e) => {
     e.preventDefault();
 
     if (!isValidDomainImage) {
@@ -70,10 +70,10 @@ const DashboardEditEventPage = () => {
 
     try {
       await editAdminEvent(idEvent, form);
-      toast.success("Berhasil simpan kursus");
+      toast.success("Berhasil simpan event");
       window.location.href = "./../";
     } catch (error) {
-      toast.error(`Gagal simpan kursus: ${error.message}`);
+      toast.error(`Gagal simpan event: ${error.message}`);
     }
   };
 
@@ -96,7 +96,7 @@ const DashboardEditEventPage = () => {
 
   return (
     <>
-      <form onSubmit={handlePostKursus} className="max-w-7xl">
+      <form onSubmit={handlePostEvent} className="max-w-7xl">
         <div className="mb-4">
           <Input
             name="image"
@@ -177,7 +177,7 @@ const DashboardEditEventPage = () => {
         </div>
 
         <div className="text-end">
-          <Button text="Simpan Kursus" type="submit" />
+          <Button text="Simpan Event" type="submit" />
         </div>
       </form>
       <ToastContainer />
