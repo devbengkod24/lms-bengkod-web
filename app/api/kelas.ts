@@ -1,13 +1,15 @@
 import axios, { AxiosResponse } from "axios";
 import { EditFormClassroom } from "@/app/interface/Kelas";
 import { ClassFormData } from "@/app/interface/Kelas";
-
+import Cookies from "js-cookie";
 import {
   createPostRequest,
   createPutRequest,
   createRequest,
   deleteRequest,
 } from "./request";
+
+const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 
 // Get List Kelas
 export const getAllClassroom = async (
@@ -100,3 +102,35 @@ export const deleteClassroom = async (
 
 export const getClassroomCategory = async (): Promise<AxiosResponse> =>
   createRequest(`/api/v2/classroom-category`);
+
+export const exportGradesAndAttendance = async (idClassroom: number) => {
+  const access_token = Cookies.get("access_token");
+
+  if (!access_token) {
+    throw new Error("Access token not found");
+  }
+
+  try {
+    const response = await axios.get(
+      `${API_URL}/api/v2/classroom/${idClassroom}/export`,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: `Bearer ${access_token}`,
+        },
+        responseType: "blob",
+      }
+    );
+    return response;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response) {
+      console.error("Error response data:", error.response.data);
+      throw new Error(
+        error.response.data.message || "Failed to export grades and attendance"
+      );
+    } else {
+      console.error("Error exporting grades and attendance:", error);
+      throw new Error("An unexpected error occurred");
+    }
+  }
+};
