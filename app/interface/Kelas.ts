@@ -4,6 +4,7 @@ export interface Kelas {
   name: string;
   lecture: string;
   period: string;
+  class_category: string;
   description: string;
   time_start: string;
   time_end: string;
@@ -60,6 +61,7 @@ export interface ClassFormData {
   lecture_id: number;
   path_id: number;
   period_id: number;
+  class_category_id: number;
   description: string;
   quota: number;
   day: number;
@@ -186,6 +188,7 @@ export interface EditFormClassroom {
   lecture_id: number;
   period_id: number;
   path_id: number;
+  class_category_id: number;
   description: string;
   day: number;
   time_start: string;
