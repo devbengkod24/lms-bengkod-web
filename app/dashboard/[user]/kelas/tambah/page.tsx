@@ -27,6 +27,8 @@ import {
 } from "@/app/api/detailClassroom";
 
 import Cookies from "js-cookie";
+import { ClassroomCategoryResponse } from "@/app/interface/ClasroomCategory";
+import { getAllClassroomCategory } from "@/app/api/clasroomCategory";
 
 const DashboardTambahKelasPage: React.FC = () => {
   const searchParams = useSearchParams();
@@ -43,6 +45,7 @@ const DashboardTambahKelasPage: React.FC = () => {
     lecture_id: undefined,
     path_id: undefined,
     period_id: undefined,
+    class_category_id: undefined,
     description: "",
     quota: undefined,
     day: undefined,
@@ -66,7 +69,9 @@ const DashboardTambahKelasPage: React.FC = () => {
   const [selectLectureApi, setSelectLectureApi] = useState<SelectLecture[]>([]);
   const [selectPathApi, setSelectPathApi] = useState<SelectPath[]>([]);
   const [selectPeriodApi, setSelectPeriodApi] = useState<SelectPeriod[]>([]);
-
+  const [selectClasroomCategory, setSelectClasroomCategory] = useState<
+    ClassroomCategoryResponse[]
+  >([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -80,6 +85,15 @@ const DashboardTambahKelasPage: React.FC = () => {
       setSelectLectureApi(response.data);
     } catch (error) {
       console.error("Gagal mengambil data dosen:", error);
+    }
+  };
+
+  const fetchSelectClasroomCategory = async () => {
+    try {
+      const response = await getAllClassroomCategory();
+      setSelectClasroomCategory(response.data);
+    } catch (error) {
+      console.error("Gagal mengambil data kategori kelas:", error);
     }
   };
 
@@ -171,6 +185,7 @@ const DashboardTambahKelasPage: React.FC = () => {
           [name]:
             name === "day" ||
             name === "lecture_id" ||
+            name === "class_category_id" ||
             name === "path_id" ||
             name === "period_id" ||
             name === "quota" ||
@@ -227,7 +242,7 @@ const DashboardTambahKelasPage: React.FC = () => {
         await createClassroom(formData);
         toast.success("Berhasil menambahkan kelas.");
       }
-      // window.location.href = `./`; // Redirect setelah sukses
+      window.location.href = `./`; // Redirect setelah sukses
     } catch (error) {
       console.error("Gagal menyimpan data:", error);
       toast.error("Gagal menyimpan data.");
@@ -236,6 +251,7 @@ const DashboardTambahKelasPage: React.FC = () => {
 
   useEffect(() => {
     fetchSelectLecture();
+    fetchSelectClasroomCategory();
     fetchSelectPaths();
     fetchSelectPeriods();
   }, []);
@@ -270,6 +286,7 @@ const DashboardTambahKelasPage: React.FC = () => {
               name: classroomData.name,
               lecture_id: classroomData.lecture_id,
               path_id: classroomData.path_id,
+              class_category_id: classroomData.class_category_id,
               period_id: classroomData.period_id,
               description: classroomData.description,
               quota: classroomData.quota,
@@ -399,6 +416,35 @@ const DashboardTambahKelasPage: React.FC = () => {
                     )}
                   </div>
                 )}
+              </div>
+              {/* Kategori Kelas */}
+              <div className="mt-3">
+                <label
+                  htmlFor="class_category_id"
+                  className="block text-neutral2"
+                >
+                  Kategori Kelas
+                </label>
+                <select
+                  name="class_category_id"
+                  id="class_category_id"
+                  className="mt-1 block w-full px-3 py-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+                  // value={formData.path_id === undefined ? "" : formData.path_id}
+                  value={
+                    StatusForm === "edit"
+                      ? formDataEdit?.class_category_id || ""
+                      : formData.class_category_id
+                  }
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="">Pilih Kategori Kelas</option>
+                  {selectClasroomCategory.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.name}
+                    </option>
+                  ))}
+                </select>
               </div>
               {/* path */}
               <div className="mt-3">

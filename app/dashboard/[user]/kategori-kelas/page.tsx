@@ -25,7 +25,7 @@ const HomeDashboardClasroomCategoryPage = () => {
   const itemsPerPage = 10; // Jumlah data per halaman
 
   const [classroomCategoryData, setClassroomCategoryData] =
-    useState<[ClassroomCategoryResponse]>();
+    useState<ClassroomCategoryResponse[]>();
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [classroomCategoryToDelete, setClasroomCategoryToDelete] = useState<{
