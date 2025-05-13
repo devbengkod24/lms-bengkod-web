@@ -276,6 +276,26 @@ const navigations = {
       link: "/dashboard/admin/kelas",
       child: false,
     },
+    // kategoru kelas
+    {
+      icon: (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          height="24px"
+          viewBox="0 0 24 24"
+          width="24px"
+        >
+          <path d="M0 0h24v24H0V0z" fill="none" />
+          <path
+            d="M10 4H2v16h20V6h-8l-2-2zm0 2v2h10v12H4V6h6zm2 2l2 2h6v10H4V8h8zm2 2v6l2-1 2 1V10h-4z"
+            fill="currentColor"
+          />
+        </svg>
+      ),
+      title: "Kategori Kelas",
+      link: "/dashboard/admin/kategori-kelas",
+      child: false,
+    },
     // Absensi
     {
       icon: (
