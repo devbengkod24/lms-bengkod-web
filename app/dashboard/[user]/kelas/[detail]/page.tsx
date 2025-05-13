@@ -39,6 +39,7 @@ import { dateFormated, dayFormated, hourFormated } from "@/app/lib/formatDate";
 import {
   deleteAssistant,
   deleteFinalScore,
+  exportGradesAndAttendance,
   postAssistant,
   postFinalScore,
 } from "@/app/api/kelas";
@@ -143,6 +144,7 @@ const DashboardDetailKelasPage = () => {
     { id: "tugas", label: "Tugas" },
     { id: "kursus", label: "Kursus" },
     { id: "informasi", label: "Informasi" },
+    { id: "recap", label: "Rekap" },
   ];
 
   const chartOptions: ApexCharts.ApexOptions = {
@@ -486,6 +488,27 @@ const DashboardDetailKelasPage = () => {
       setError("Failed to fetch classrooms");
     } finally {
       setLoading(false);
+    }
+  };
+
+  // recao
+  const handleDownloadRecap = async (today, idClassroom, nameClassroom) => {
+    try {
+      const response = await exportGradesAndAttendance(idClassroom);
+      // response is a Blob (Excel file or similar)
+      const url = window.URL.createObjectURL(response.data);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute(
+        "download",
+        `${today}_${nameClassroom}_Nilai dan Kehadiran.xlsx`
+      );
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode?.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Error exporting grades and attendance:", error);
     }
   };
 
@@ -2003,6 +2026,38 @@ const DashboardDetailKelasPage = () => {
                       currentPage={currentPageInfo}
                       setCurrentPage={setCurrentPageInfo}
                     />
+                  </div>
+                </div>
+              )}
+              {/* Informasi Kelas */}
+              {activeSection === "recap" && (
+                <div id="recap" className="mx-auto">
+                  <h3 className="font-semibold mb-3">Rekap Kelas</h3>
+                  {/* Button Download Recap Absensi dan Nilai */}
+                  <div className="flex gap-2 flex-column sm:flex-row flex-wrap items-center justify-end pb-4">
+                    <button
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleDownloadRecap(
+                          today,
+                          kelasItem.classroom.id,
+                          kelasItem.classroom.name
+                        );
+                      }}
+                      className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        height="20px"
+                        viewBox="0 0 24 24"
+                        width="20px"
+                        fill="currentColor"
+                      >
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <path d="M5 20h14v-2H5v2zm7-18c-1.1 0-2 .9-2 2v8H8l4 4 4-4h-2V4c0-1.1-.9-2-2-2z" />
+                      </svg>
+                      <p>Download Rekap Nilai & Absensi</p>
+                    </button>
                   </div>
                 </div>
               )}
