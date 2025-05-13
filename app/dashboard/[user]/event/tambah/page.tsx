@@ -54,7 +54,7 @@ const DashboardCreateEventPage = () => {
     setForm((prev) => ({ ...prev, date_event: e.target.value }));
   };
 
-  const handlePostKursus = async (e) => {
+  const handlePostEvent = async (e) => {
     e.preventDefault();
 
     if (!isValidDomainImage) {
@@ -66,16 +66,16 @@ const DashboardCreateEventPage = () => {
 
     try {
       await createAdminEvent(form);
-      toast.success("Berhasil tambah kursus");
+      toast.success("Berhasil tambah event");
       window.location.href = "./";
     } catch (error) {
-      toast.error(`Gagal tambah kursus: ${error.message}`);
+      toast.error(`Gagal tambah event: ${error.message}`);
     }
   };
 
   return (
     <>
-      <form onSubmit={handlePostKursus} className="max-w-7xl">
+      <form onSubmit={handlePostEvent} className="max-w-7xl">
         <div className="mb-4">
           <Input
             name="image"
@@ -156,7 +156,7 @@ const DashboardCreateEventPage = () => {
         </div>
 
         <div className="text-end">
-          <Button text="Tambah Kursus" type="submit" />
+          <Button text="Tambah Event" type="submit" />
         </div>
       </form>
       <ToastContainer />

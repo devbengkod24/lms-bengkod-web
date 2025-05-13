@@ -183,7 +183,6 @@ const HomeDashboardEventPage = () => {
                   <td className="px-6 py-4">
                     <Image
                       src={`${event.images[0].image}`}
-                      // src={"/img/kursus-image-1.png"}
                       alt="Aset Image"
                       width={96}
                       height={150}
@@ -255,7 +254,7 @@ const HomeDashboardEventPage = () => {
         onClose={closeDeleteModal}
         title="Konfirmasi Hapus"
       >
-        <p>Apakah Anda yakin ingin menghapus gambar {imageToDelete?.title}?</p>
+        <p>Apakah Anda yakin ingin menghapus Event {imageToDelete?.title}?</p>
         <div className="mt-4 flex justify-end">
           <button
             onClick={closeDeleteModal}
