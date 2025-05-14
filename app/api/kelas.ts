@@ -3,6 +3,7 @@ import { EditFormClassroom } from "@/app/interface/Kelas";
 import { ClassFormData } from "@/app/interface/Kelas";
 import Cookies from "js-cookie";
 import {
+  createPatchRequest,
   createPostRequest,
   createPutRequest,
   createRequest,
@@ -134,3 +135,29 @@ export const exportGradesAndAttendance = async (idClassroom: number) => {
     }
   }
 };
+
+export const updateStudentClassroom = async (
+  idClassroom: number,
+  studentId: number,
+  selectedClassroomId: number
+): Promise<AxiosResponse> =>
+  createPatchRequest(
+    `/api/v2/classrooms/${idClassroom}/students/${studentId}/move`,
+    { classroom_id: selectedClassroomId }
+  );
+
+export const deleteStudentClassroom = async (
+  idClassroom: number,
+  studentId: number
+): Promise<AxiosResponse> =>
+  deleteRequest(
+    `/api/v2/classrooms/${idClassroom}/students/${studentId}/delete-student`
+  );
+
+export const addStudentClassroom = async (
+  idClassroom: number,
+  studentId: number
+): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v2/classrooms/${idClassroom}/student`, {
+    student_id: studentId,
+  });
