@@ -23,7 +23,7 @@ const DashboardEditLearningPathPage = () => {
     name: "",
     description: "",
     image: "",
-    pathType: "",
+    type_path: "",
   });
 
   useEffect(() => {
@@ -49,7 +49,7 @@ const DashboardEditLearningPathPage = () => {
         learningPath.name,
         learningPath.description,
         learningPath.image,
-        learningPath.pathType
+        learningPath.type_path
       );
       toast.success("Berhasil edit learning path");
       window.location.href = "./";
@@ -104,9 +104,9 @@ const DashboardEditLearningPathPage = () => {
           </label>
           <select
             className="w-full h-10 border border-neutral3 rounded-md px-3 text-sm"
-            value={learningPath.pathType}
+            value={learningPath.type_path}
             onChange={(e) =>
-              setLearningPath({ ...learningPath, pathType: e.target.value })
+              setLearningPath({ ...learningPath, type_path: e.target.value })
             }
           >
             <option value="free">Free</option>

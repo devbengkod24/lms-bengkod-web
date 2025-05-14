@@ -16,6 +16,12 @@ export const getAdminListLearningPath = async (
     `/api/v1/admin/learning-paths?search=${search}&page=${page}&limit=${limit}`
   );
 
+export const getAdminListLearningPath2 = async (
+  search: string,
+  page: number,
+  limit: number
+): Promise<AxiosResponse> => createRequest(`/api/v2/learning-paths`);
+
 // Course Detail Learning Path
 export const getAdminDetailLearningPath = async (
   learning_path_id: number

@@ -10,6 +10,7 @@ import Button from "@/app/component/general/Button";
 import {
   deleteAdminLerningPath,
   getAdminListLearningPath,
+  getAdminListLearningPath2,
 } from "@/app/api/admin/learning-path";
 import { LearningPathResponse } from "@/app/interface/dashboard/admin/LearningPath";
 import Image from "next/image";
@@ -46,6 +47,7 @@ const HomeDashboardLearningPathPage = () => {
       }
 
       if (response) {
+        console.log("Response data:", response);
         setListLearningPath(response);
         setTotalPages(response.meta.pagination.total_pages);
       }
