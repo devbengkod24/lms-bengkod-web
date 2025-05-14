@@ -12,6 +12,7 @@ import {
   putAdminFinalExamCourses,
   deleteAdminFinalExamCourses,
   postAdminFinalExamCoursesByExcel,
+  exportAdminFinalExamTemplate,
 } from "@/app/api/admin/course";
 import { usePathname } from "next/navigation";
 
@@ -325,6 +326,23 @@ const FinalExamPage = () => {
     });
   };
 
+  const handleDownloadTemplate = async () => {
+    try {
+      const response = await exportAdminFinalExamTemplate();
+      // response is a Blob (Excel file or similar)
+      const url = window.URL.createObjectURL(response.data);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `template_final_exam.xlsx`);
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode?.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Error exporting grades and attendance:", error);
+    }
+  };
+
   const fetchFinalExam = async () => {
     setIsLoading(true);
     try {
@@ -430,6 +448,11 @@ const FinalExamPage = () => {
                 text={"Import Excel"}
                 className={`!bg-green-600`}
                 onClick={handleOpenImportModal}
+              />
+              <Button
+                text={"Download Template"}
+                className={`!bg-blue-600`}
+                onClick={handleDownloadTemplate}
               />
               <Button
                 text={

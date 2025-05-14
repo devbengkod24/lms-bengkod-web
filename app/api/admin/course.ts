@@ -295,3 +295,35 @@ export const postAdminFinalExamCoursesByExcel = async (
     }
   }
 };
+
+export const exportAdminFinalExamTemplate = async () => {
+  const access_token = Cookies.get("access_token");
+
+  if (!access_token) {
+    throw new Error("Access token not found");
+  }
+
+  try {
+    const response = await axios.get(
+      `${API_URL}/api/v2/courses/final-exams/export-excel`,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: `Bearer ${access_token}`,
+        },
+        responseType: "blob",
+      }
+    );
+    return response;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response) {
+      console.error("Error response data:", error.response.data);
+      throw new Error(
+        error.response.data.message || "Failed to export grades and attendance"
+      );
+    } else {
+      console.error("Error exporting grades and attendance:", error);
+      throw new Error("An unexpected error occurred");
+    }
+  }
+};
