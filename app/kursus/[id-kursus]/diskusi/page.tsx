@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import Cookies from "js-cookie";
 import { useParams } from "next/navigation";
 import { Discussion } from "@/app/interface/Kelas";
+import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import EmojiPicker from "emoji-picker-react";
 import StudentHeader from "@/app/component/dashboard/student/Header";
@@ -512,6 +513,7 @@ const DiskusiPage = () => {
           </div>
         </div>
       </div>
+      <ToastContainer />
     </div>
   );
 };

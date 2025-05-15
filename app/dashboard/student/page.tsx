@@ -1,4 +1,5 @@
 "use client";
+import { getProfile } from "@/app/api/general";
 import {
   getLastStudys,
   getStudentAssignments,
@@ -94,6 +95,23 @@ const StudentPage = () => {
     fetchData();
   }, []);
 
+  const [profile, setProfile] = useState({
+    id: 0,
+    identity_code: "",
+    name: "",
+    email: "",
+    role: "",
+    image: "",
+  });
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const responseProfile = await getProfile();
+      setProfile(responseProfile.data);
+    };
+    fetchData();
+  }, []);
+
   // Get status presence style
   const getStatusColor = (attendance_status: number): string => {
     switch (attendance_status) {
@@ -133,7 +151,7 @@ const StudentPage = () => {
     <div className="flex flex-col gap-4">
       {/* Profile */}
       <div className="bg-blue1 w-full rounded-[16px] text-white py-4 px-4 lg:px-8 lg:py-8">
-        <h2 className="text-2xl">HALO, NURUDIN WAFIQ MUSTAQIM</h2>
+        <h2 className="text-2xl">HALO, {profile.name}</h2>
         <p className="text-white text-md lg:text-base font-medium mt-4">
           Ayooo, mulai belajar lagi mengubah idemu menjadi kode.
         </p>

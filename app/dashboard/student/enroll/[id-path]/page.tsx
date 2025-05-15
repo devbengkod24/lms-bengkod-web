@@ -7,6 +7,7 @@ import Button from "@/app/component/general/Button";
 import { postAktivasiToken } from "@/app/api/learning-path/aktivasiToken";
 import Modal from "@/app/component/general/Modal";
 import Input from "@/app/component/general/Input";
+import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { getClassroomByPath } from "@/app/api/student/path";
 
@@ -173,7 +174,7 @@ const SelectClassEnrollPage = () => {
               <th className="text-start p-2 px-6">Jam</th>
               <th className="text-start p-2 px-6">Ruang</th>
               <th className="text-start p-2 px-6">Kuota</th>
-              <th className="text-start p-2 px-6">Terisi</th>
+              {/* <th className="text-start p-2 px-6">Terisi</th> */}
               <th className="text-start p-2 px-6"></th>
             </tr>
           </thead>
@@ -187,13 +188,13 @@ const SelectClassEnrollPage = () => {
                 </td>
                 <td className="py-2 px-6">{classroom.room}</td>
                 <td className="py-2 px-6">{classroom.quota}</td>
-                <td className="py-2 px-6">
+                {/* <td className="py-2 px-6">
                   {classroom.student_count && classroom.student_count > 0 ? (
                     <p>{classroom.student_count}</p>
                   ) : (
                     <p>0</p>
                   )}
-                </td>
+                </td> */}
                 <td className="py-2 px-6">
                   {classroom.quota <= 0 ? (
                     <button className="bg-[#ED3E3E] py-2 px-4 text-white rounded-[12px]">

@@ -4,30 +4,7 @@ import type React from "react";
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
-
-const events = [
-  {
-    id: 1,
-    title: "Coding Bootcamp 2024",
-    description:
-      "Bergabunglah dalam program intensif untuk meningkatkan kemampuan coding Anda dalam 12 minggu.",
-    image: "https://picsum.photos/seed/event1/1000/300",
-  },
-  {
-    id: 2,
-    title: "Hackathon Nasional",
-    description:
-      "Kompetisi pemrograman 48 jam untuk membangun solusi inovatif bagi permasalahan sosial.",
-    image: "https://picsum.photos/seed/event2/1000/300",
-  },
-  {
-    id: 3,
-    title: "Workshop AI & Machine Learning",
-    description:
-      "Pelajari teknologi AI terkini dan aplikasinya dalam industri bersama para ahli.",
-    image: "https://picsum.photos/seed/event3/1000/300",
-  },
-];
+import { getStudentEvents } from "@/app/api/student/dashboard";
 
 const EventSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -35,6 +12,21 @@ const EventSlider = () => {
   const [isTouching, setIsTouching] = useState(false);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
+
+  const [events, setEvents] = useState([
+    {
+      id: 9,
+      title: "",
+      description: "",
+      date_event: "",
+      images: [
+        {
+          id: 0,
+          image: "",
+        },
+      ],
+    },
+  ]);
 
   const totalSlides = events.length;
 
@@ -101,12 +93,8 @@ const EventSlider = () => {
 
   const fetchData = async () => {
     try {
-      const response = await fetch("/api/events");
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-      const data = await response.json();
-      // Handle the fetched data as needed
+      const response = await getStudentEvents();
+      setEvents(response.data);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
@@ -137,13 +125,13 @@ const EventSlider = () => {
           {events.map((event) => (
             <div key={event.id} className="w-full flex-shrink-0 relative">
               <div className="relative w-full h-48 md:h-64 lg:h-72 aspect-16/9 object-cover">
-                <img
-                  src={event.image || "/placeholder.svg"}
+                <Image
+                  src={event.images[0].image}
                   alt={event.title}
-                  // fill
+                  fill
                   className="object-cover rounded-lg"
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  // priority={event.id === 1}
+                  priority={event.id === 1}
                 />
               </div>
               <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent text-white rounded-b-lg backdrop-blur-sm">

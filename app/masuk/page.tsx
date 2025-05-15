@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import { login } from "../api/auth";
 import { LoginResponse } from "../component/types/auth";
+import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { getStudentClassroomsV2 } from "../api/student/dashboard";
 

@@ -92,3 +92,6 @@ export const getDecryptedToken = async (
 
 export const getStudentInformations = async (): Promise<AxiosResponse> =>
   createRequest(`/api/v2/dashboards/informations`);
+
+export const getStudentEvents = async (): Promise<AxiosResponse> =>
+  createRequest(`/api/v1/public/events`);
