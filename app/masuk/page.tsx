@@ -9,7 +9,6 @@ import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import { login } from "../api/auth";
 import { LoginResponse } from "../component/types/auth";
-import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { getStudentClassroomsV2 } from "../api/student/dashboard";
 
@@ -31,6 +30,8 @@ const MasukPage = () => {
   };
 
   const router = useRouter();
+
+  const tokenEnroll = Cookies.get("enrypted_enroll_token");
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,6 +60,12 @@ const MasukPage = () => {
           );
         } catch (error) {
           console.error(error.message);
+        }
+
+        // if user is student and has token enroll
+        if (tokenEnroll && response.data.role === "student") {
+          router.push("/dashboard/student/enroll");
+          return;
         }
 
         // push to dashboard

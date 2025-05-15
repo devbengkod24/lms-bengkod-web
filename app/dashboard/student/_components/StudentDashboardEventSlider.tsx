@@ -99,6 +99,23 @@ const EventSlider = () => {
     }
   };
 
+  const fetchData = async () => {
+    try {
+      const response = await fetch("/api/events");
+      if (!response.ok) {
+        throw new Error("Network response was not ok");
+      }
+      const data = await response.json();
+      // Handle the fetched data as needed
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  });
+
   // Pause auto-play when hovering
   const handleMouseEnter = () => setIsAutoPlaying(false);
   const handleMouseLeave = () => setIsAutoPlaying(true);
@@ -123,10 +140,10 @@ const EventSlider = () => {
                 <img
                   src={event.image || "/placeholder.svg"}
                   alt={event.title}
-                  fill
+                  // fill
                   className="object-cover rounded-lg"
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  priority={event.id === 1}
+                  // priority={event.id === 1}
                 />
               </div>
               <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent text-white rounded-b-lg backdrop-blur-sm">
