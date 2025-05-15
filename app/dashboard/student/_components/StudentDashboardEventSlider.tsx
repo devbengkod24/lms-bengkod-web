@@ -122,26 +122,37 @@ const EventSlider = () => {
           className="flex transition-transform duration-500 ease-in-out"
           style={{ transform: `translateX(-${currentSlide * 100}%)` }}
         >
-          {events.map((event) => (
-            <div key={event.id} className="w-full flex-shrink-0 relative">
-              <div className="relative w-full h-48 md:h-64 lg:h-72 aspect-16/9 object-cover">
-                <Image
-                  src={event.images[0].image}
-                  alt={event.title}
-                  fill
-                  className="object-cover rounded-lg"
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  priority={event.id === 1}
-                />
+          {events && events.length > 0 && events[0].id !== 0 ? (
+            events.map((event) => (
+              <div key={event.id} className="w-full flex-shrink-0 relative">
+                <div className="relative w-full h-48 md:h-64 lg:h-72 aspect-16/9 object-cover">
+                  <Image
+                    src={event.images[0].image}
+                    alt={event.title}
+                    fill
+                    className="object-cover rounded-lg"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    priority={event.id === 1}
+                  />
+                </div>
+                <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent text-white rounded-b-lg backdrop-blur-sm">
+                  <h4 className="font-bold text-lg md:text-xl">
+                    {event.title}
+                  </h4>
+                  <p className="text-sm md:text-base line-clamp-2">
+                    {event.description}
+                  </p>
+                </div>
               </div>
-              <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent text-white rounded-b-lg backdrop-blur-sm">
-                <h4 className="font-bold text-lg md:text-xl">{event.title}</h4>
-                <p className="text-sm md:text-base line-clamp-2">
-                  {event.description}
-                </p>
-              </div>
+            ))
+          ) : (
+            <div className="w-full flex-shrink-0 flex flex-col items-center justify-center h-48 md:h-64 lg:h-72 bg-gray-100 rounded-lg">
+              <span className="text-gray-400 text-4xl mb-2">📅</span>
+              <p className="text-gray-500 text-center">
+                Belum ada event yang tersedia
+              </p>
             </div>
-          ))}
+          )}
         </div>
 
         {/* Navigation Buttons - with improved styling */}

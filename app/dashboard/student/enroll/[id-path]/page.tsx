@@ -10,6 +10,7 @@ import Input from "@/app/component/general/Input";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { getClassroomByPath } from "@/app/api/student/path";
+import { getStudentClassroomsV2 } from "@/app/api/student/dashboard";
 
 const SelectClassEnrollPage = () => {
   const params = useParams<{ "id-path": string }>();
@@ -63,13 +64,23 @@ const SelectClassEnrollPage = () => {
 
   const handlePostActivateToken = async () => {
     try {
-      const response = await postAktivasiToken(classroomId, tokenEnroll);
+      await postAktivasiToken(classroomId, tokenEnroll);
       // Success handling
       toast.success("Anda Berhasil Mengaktifkan Token 😁");
       setIsModalOpen(false);
       window.location.href = `/dashboard/student`;
       Cookies.remove("token_enroll");
       Cookies.remove("class_category_id");
+
+      try {
+        const responseListClassroom = await getStudentClassroomsV2();
+        Cookies.set(
+          "list_classroom",
+          JSON.stringify(responseListClassroom.data)
+        );
+      } catch (error) {
+        console.error(error.message);
+      }
     } catch (error) {
       // Log error and show toast message
       console.error("Failed to activate token", error);
