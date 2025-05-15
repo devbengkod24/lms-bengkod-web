@@ -1,5 +1,5 @@
 import axios, { AxiosResponse } from "axios";
-import { createRequest } from "../request";
+import { createPostRequest, createRequest } from "../request";
 import { Discussion } from "@/app/interface/Kelas";
 import Cookies from "js-cookie";
 
@@ -71,6 +71,11 @@ export const createDiscussion = async (course_id: number, data: Discussion) => {
     }
   }
 };
+
+export const postLikeDiscussion = async (
+  discussion_id: number
+): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v2/discussions/${discussion_id}/like`);
 
 export const getDiscussionReply = async (
   course_id: number,

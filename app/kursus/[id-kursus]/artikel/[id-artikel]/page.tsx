@@ -8,7 +8,8 @@ import {
 import { marked } from "marked";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import type React from "react";
+import { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import dynamic from "next/dynamic";
 import {
@@ -361,6 +362,33 @@ const ArticlesPage = () => {
           </svg>
         </div>
       </header>
+      {/* Modern Discussion Button */}
+      {contentMode === "article" && (
+        <div>
+          <button
+            onClick={() =>
+              router.push(`/kursus/${idKursus}/artikel/${idArtikel}/diskusi`)
+            }
+            className="flex items-center gap-2 text-primary1 hover:text-primary2 transition-colors"
+            title="Diskusi Artikel Ini"
+          >
+            <span className="font-medium">Diskusi Artikel Ini</span>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+            </svg>
+          </button>
+        </div>
+      )}
       <main className="flex flex-1 overflow-hidden">
         {isNavVisible ? (
           <nav className="w-80 max-h-screen border-r flex-shrink-0 flex flex-col">
@@ -378,6 +406,26 @@ const ArticlesPage = () => {
                 </svg>
               </div>
             </div>
+            <button
+              onClick={() => router.push(`/kursus/${idKursus}/diskusi`)}
+              className="flex items-center gap-2 p-4 text-primary1 hover:text-primary2 transition-colors"
+              title="Diskusi Kursus"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+              <span className="font-medium">Diskusi Kursus</span>
+            </button>
             {/* Progress Kursus */}
             {user_role === "student" && (
               <div className="border-b p-4 bg-neutral5">
@@ -426,42 +474,71 @@ const ArticlesPage = () => {
                   {expandedSections.has(section.id) && (
                     <div className="ml-2 mt-2">
                       {section.articles.map((article) => (
-                        <Link
+                        <div
                           key={article.id}
-                          href={`${
-                            article.completed == false ? "#" : `${article.id}`
-                          }`}
-                          className={`flex items-center hover:underline cursor-pointer py-1 gap-3 ${
-                            article.id == idArtikel
-                              ? "text-black font-semibold"
-                              : "text-neutral2"
-                          }`}
+                          className="flex items-center justify-between py-1"
                         >
-                          {user_role === "admin" ||
-                          user_role === "superadmin" ||
-                          user_role === "assistant" ||
-                          user_role === "lecture" ? (
-                            <div>{renderIcon(!article.completed)}</div>
-                          ) : (
-                            <div>
-                              {article.id == idArtikel &&
-                              article.completed == false ? (
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  height="16px"
-                                  viewBox="0 -960 960 960"
-                                  width="16px"
-                                  className="w-4 h-4 fill-green-600"
-                                >
-                                  <path d="M480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-155.5t86-127Q252-817 325-848.5T480-880q17 0 28.5 11.5T520-840q0 17-11.5 28.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160q133 0 226.5-93.5T800-480q0-17 11.5-28.5T840-520q17 0 28.5 11.5T880-480q0 82-31.5 155t-86 127.5q-54.5 54.5-127 86T480-80Z" />
-                                </svg>
-                              ) : (
-                                renderIcon(article.completed)
-                              )}
-                            </div>
-                          )}
-                          <p>{article.title}</p>
-                        </Link>
+                          <Link
+                            href={`${
+                              article.completed == false ? "#" : `${article.id}`
+                            }`}
+                            className={`flex items-center hover:underline cursor-pointer gap-3 flex-1 ${
+                              article.id == idArtikel
+                                ? "text-black font-semibold"
+                                : "text-neutral2"
+                            }`}
+                          >
+                            {user_role === "admin" ||
+                            user_role === "superadmin" ||
+                            user_role === "assistant" ||
+                            user_role === "lecture" ? (
+                              <div>{renderIcon(!article.completed)}</div>
+                            ) : (
+                              <div>
+                                {article.id == idArtikel &&
+                                article.completed == false ? (
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    height="16px"
+                                    viewBox="0 -960 960 960"
+                                    width="16px"
+                                    className="w-4 h-4 fill-green-600"
+                                  >
+                                    <path d="M480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-155.5t86-127Q252-817 325-848.5T480-880q17 0 28.5 11.5T520-840q0 17-11.5 28.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160q133 0 226.5-93.5T800-480q0-17 11.5-28.5T840-520q17 0 28.5 11.5T880-480q0 82-31.5 155t-86 127.5q-54.5 54.5-127 86T480-80Z" />
+                                  </svg>
+                                ) : (
+                                  renderIcon(article.completed)
+                                )}
+                              </div>
+                            )}
+                            <p className="flex-1">{article.title}</p>
+                          </Link>
+
+                          {/* Add discussion button for each article */}
+                          <button
+                            onClick={() =>
+                              router.push(
+                                `/kursus/${idKursus}/diskusi?article=${article.id}`
+                              )
+                            }
+                            className="p-1 text-neutral2 hover:text-primary1 transition-colors"
+                            title="Diskusi Artikel"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="16"
+                              height="16"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                            </svg>
+                          </button>
+                        </div>
                       ))}
                     </div>
                   )}
@@ -538,7 +615,9 @@ const ArticlesPage = () => {
           <div>
             <div className={`lg:w-[83%] p-4 prose-lg prose-slate mx-auto`}>
               {contentMode != "exam" ? (
-                <MarkdownReader content={markdownToHtml.toString()} />
+                <>
+                  <MarkdownReader content={markdownToHtml.toString()} />
+                </>
               ) : (
                 <div className="mb-8">
                   <h1 className="text-2xl font-bold flex items-center mb-4">
