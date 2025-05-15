@@ -1,10 +1,12 @@
 "use client";
+import { getProfile } from "@/app/api/general";
 import {
   getLastStudys,
   getStudentAssignments,
+  getStudentInformations,
   getStudentStatistics2,
 } from "@/app/api/student/dashboard";
-import StudentDashboardEventSlider from "@/app/component/dashboard/student/StudentDashboardEventSlider";
+import StudentDashboardEventSlider from "@/app/dashboard/student/_components/StudentDashboardEventSlider";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
@@ -57,6 +59,16 @@ const StudentPage = () => {
     },
   ]);
 
+  const [informations, setInformations] = useState([
+    {
+      id: 158,
+      title: "Pergantian jadwal pertemuan selanjutnya senin 14.00 3",
+      description: "Hari senin 14.00 WIB",
+      name_classroom: "Wafiq EXPERT 1",
+      created_at: "2025-05-12 16:51:14",
+    },
+  ]);
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -69,6 +81,9 @@ const StudentPage = () => {
         const responseAssignments = await getStudentAssignments();
         setAssignments(responseAssignments.data);
 
+        const responseInformations = await getStudentInformations();
+        setInformations(responseInformations.data);
+
         setIsLoading(false);
       } catch (err) {
         setError("Failed to load data. Please try again.");
@@ -77,6 +92,23 @@ const StudentPage = () => {
       }
     };
 
+    fetchData();
+  }, []);
+
+  const [profile, setProfile] = useState({
+    id: 0,
+    identity_code: "",
+    name: "",
+    email: "",
+    role: "",
+    image: "",
+  });
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const responseProfile = await getProfile();
+      setProfile(responseProfile.data);
+    };
     fetchData();
   }, []);
 
@@ -119,7 +151,7 @@ const StudentPage = () => {
     <div className="flex flex-col gap-4">
       {/* Profile */}
       <div className="bg-blue1 w-full rounded-[16px] text-white py-4 px-4 lg:px-8 lg:py-8">
-        <h2 className="text-2xl">HALO, NURUDIN WAFIQ MUSTAQIM</h2>
+        <h2 className="text-2xl">HALO, {profile.name}</h2>
         <p className="text-white text-md lg:text-base font-medium mt-4">
           Ayooo, mulai belajar lagi mengubah idemu menjadi kode.
         </p>
@@ -429,21 +461,13 @@ const StudentPage = () => {
                               month: "long",
                               year: "numeric",
                             }
-                          )}{" "}
-                          -{" "}
-                          {new Date(assignment.start_time).toLocaleTimeString(
-                            "id-ID",
-                            {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            }
                           )}
                         </span>
                       </div>
                       <p className="text-sm transition-opacity duration-300 hover:opacity-80">
                         {assignment.description}
                       </p>
-                      <div className="flex flex-col gap-1 items-start bg-[#FFC150]/25 py-1 px-4 rounded-[6px] text-sm text-[#1E3A8A] max-w-full group transition duration-300 hover:bg-[#FFC150]/40">
+                      <div className="flex flex-col lg:flex-row gap-1 items-start bg-[#FFC150]/25 py-1 px-4 rounded-[6px] text-sm text-[#1E3A8A] max-w-full group transition duration-300 hover:bg-[#FFC150]/40">
                         <div className="flex flex-row">
                           <svg
                             width="15"
@@ -511,7 +535,7 @@ const StudentPage = () => {
             )}
           </div>
         </div>
-        {/* Aktivitas */}
+        {/* Informations */}
         <div className="lg:w-auto">
           <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px]">
             <svg
@@ -529,36 +553,78 @@ const StudentPage = () => {
                 stroke-linejoin="round"
               />
             </svg>
-            Aktivitas
+            Informations
           </h3>
           <div className="p-2 border rounded-b-[12px] rounded-tr-[12px]">
-            {/* Aktivitas Item */}
-            <div className="flex flex-row gap-2 m-2 p-1 border-b">
-              <div className="flex flex-col gap-3">
-                <span className="text-md font-semibold">
-                  Ini judul pengumumannya Pengumuman
-                </span>
-                <p className="text-sm">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis
-                  sodales Lorem ipsum dolor sit amet, consectetur adipiscing
-                  elit. Duis sodales. Lorem ipsum dolor sit amet, consectetur
-                  adipiscing elit.
-                </p>
-              </div>
-            </div>
-            {/* Aktivitas Item */}
-            <div className="flex flex-row gap-2 m-2 p-1 border-b">
-              <div className="flex flex-col gap-3">
-                <span className="text-md font-semibold">
-                  Ini judul pengumumannya Tugas
-                </span>
-                <p className="text-md">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis
-                  sodales Lorem ipsum dolor sit amet, consectetur adipiscing
-                  elit. Duis sodales
-                </p>
-              </div>
-            </div>
+            {/* Information Item */}
+            {informations?.length ? (
+              informations?.map((information, index) => (
+                <div
+                  key={index}
+                  className="flex flex-col gap-2 p-3 mb-3 border rounded-lg hover:shadow-md transition-all duration-300 bg-white"
+                >
+                  <div className="flex justify-between items-start">
+                    <span className="text-sm text-blue1 font-medium px-2 py-1 bg-blue-50 rounded-md">
+                      {information.name_classroom}
+                    </span>
+                    <span className="text-xs text-gray-500">
+                      {new Date(information.created_at).toLocaleDateString(
+                        "id-ID",
+                        {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        }
+                      )}
+                    </span>
+                  </div>
+                  <h4 className="font-semibold text-md text-gray-800">
+                    {information.title}
+                  </h4>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    {information.description
+                      .split(/(\bhttps?:\/\/\S+\b|\bwww\.\S+\b)/)
+                      .map((part, i) => {
+                        // Check if this part matches a URL pattern
+                        if (/^(https?:\/\/|www\.)\S+$/.test(part)) {
+                          const url = part.startsWith("www.")
+                            ? `https://${part}`
+                            : part;
+                          return (
+                            <a
+                              key={i}
+                              href={url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1"
+                            >
+                              {part}
+                              <svg
+                                width="12"
+                                height="12"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                              >
+                                <path
+                                  d="M10 6H6C4.89543 6 4 6.89543 4 8V18C4 19.1046 4.89543 20 6 20H16C17.1046 20 18 19.1046 18 18V14M14 4H20M20 4V10M20 4L10 14"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            </a>
+                          );
+                        }
+                        return part;
+                      })}
+                  </p>
+                </div>
+              ))
+            ) : (
+              <div className="text-gray-500 italic">Belum ada informasi.</div>
+            )}
           </div>
         </div>
       </div>

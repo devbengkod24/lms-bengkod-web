@@ -1,18 +1,16 @@
 "use client";
-import {
-  getPresences,
-  getStudentClassroomDetail,
-} from "@/app/api/student/dashboard";
 import Breadcrumb from "@/app/component/general/Breadcrumb";
-import { useParams, usePathname } from "next/navigation";
+import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import Button from "@/app/component/general/Button";
 import { postAktivasiToken } from "@/app/api/learning-path/aktivasiToken";
 import Modal from "@/app/component/general/Modal";
 import Input from "@/app/component/general/Input";
-import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import { toast, ToastContainer } from "react-toastify";
 import { getClassroomByPath } from "@/app/api/student/path";
+import { getStudentClassroomsV2 } from "@/app/api/student/dashboard";
 
 const SelectClassEnrollPage = () => {
   const params = useParams<{ "id-path": string }>();
@@ -66,13 +64,23 @@ const SelectClassEnrollPage = () => {
 
   const handlePostActivateToken = async () => {
     try {
-      const response = await postAktivasiToken(classroomId, tokenEnroll);
+      await postAktivasiToken(classroomId, tokenEnroll);
       // Success handling
       toast.success("Anda Berhasil Mengaktifkan Token 😁");
       setIsModalOpen(false);
       window.location.href = `/dashboard/student`;
       Cookies.remove("token_enroll");
       Cookies.remove("class_category_id");
+
+      try {
+        const responseListClassroom = await getStudentClassroomsV2();
+        Cookies.set(
+          "list_classroom",
+          JSON.stringify(responseListClassroom.data)
+        );
+      } catch (error) {
+        console.error(error.message);
+      }
     } catch (error) {
       // Log error and show toast message
       console.error("Failed to activate token", error);
@@ -177,6 +185,7 @@ const SelectClassEnrollPage = () => {
               <th className="text-start p-2 px-6">Jam</th>
               <th className="text-start p-2 px-6">Ruang</th>
               <th className="text-start p-2 px-6">Kuota</th>
+              {/* <th className="text-start p-2 px-6">Terisi</th> */}
               <th className="text-start p-2 px-6"></th>
             </tr>
           </thead>
@@ -190,6 +199,13 @@ const SelectClassEnrollPage = () => {
                 </td>
                 <td className="py-2 px-6">{classroom.room}</td>
                 <td className="py-2 px-6">{classroom.quota}</td>
+                {/* <td className="py-2 px-6">
+                  {classroom.student_count && classroom.student_count > 0 ? (
+                    <p>{classroom.student_count}</p>
+                  ) : (
+                    <p>0</p>
+                  )}
+                </td> */}
                 <td className="py-2 px-6">
                   {classroom.quota <= 0 ? (
                     <button className="bg-[#ED3E3E] py-2 px-4 text-white rounded-[12px]">
@@ -215,6 +231,7 @@ const SelectClassEnrollPage = () => {
           </tbody>
         </table>
       </div>
+      <ToastContainer />
     </>
   );
 };

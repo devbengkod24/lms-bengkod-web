@@ -1,7 +1,7 @@
 import React from "react";
 
 interface buttonProps {
-  text: string;
+  text: any;
   type?: "button" | "submit" | "reset";
   theme?: "primary" | "secondary" | "tertiary";
   onClick?: () => void;

@@ -4,30 +4,7 @@ import type React from "react";
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
-
-const events = [
-  {
-    id: 1,
-    title: "Coding Bootcamp 2024",
-    description:
-      "Bergabunglah dalam program intensif untuk meningkatkan kemampuan coding Anda dalam 12 minggu.",
-    image: "https://picsum.photos/seed/event1/1000/300",
-  },
-  {
-    id: 2,
-    title: "Hackathon Nasional",
-    description:
-      "Kompetisi pemrograman 48 jam untuk membangun solusi inovatif bagi permasalahan sosial.",
-    image: "https://picsum.photos/seed/event2/1000/300",
-  },
-  {
-    id: 3,
-    title: "Workshop AI & Machine Learning",
-    description:
-      "Pelajari teknologi AI terkini dan aplikasinya dalam industri bersama para ahli.",
-    image: "https://picsum.photos/seed/event3/1000/300",
-  },
-];
+import { getStudentEvents } from "@/app/api/student/dashboard";
 
 const EventSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -35,6 +12,21 @@ const EventSlider = () => {
   const [isTouching, setIsTouching] = useState(false);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
+
+  const [events, setEvents] = useState([
+    {
+      id: 9,
+      title: "",
+      description: "",
+      date_event: "",
+      images: [
+        {
+          id: 0,
+          image: "",
+        },
+      ],
+    },
+  ]);
 
   const totalSlides = events.length;
 
@@ -99,6 +91,19 @@ const EventSlider = () => {
     }
   };
 
+  const fetchData = async () => {
+    try {
+      const response = await getStudentEvents();
+      setEvents(response.data);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  });
+
   // Pause auto-play when hovering
   const handleMouseEnter = () => setIsAutoPlaying(false);
   const handleMouseLeave = () => setIsAutoPlaying(true);
@@ -117,26 +122,37 @@ const EventSlider = () => {
           className="flex transition-transform duration-500 ease-in-out"
           style={{ transform: `translateX(-${currentSlide * 100}%)` }}
         >
-          {events.map((event) => (
-            <div key={event.id} className="w-full flex-shrink-0 relative">
-              <div className="relative w-full h-48 md:h-64 lg:h-72 aspect-16/9 object-cover">
-                <img
-                  src={event.image || "/placeholder.svg"}
-                  alt={event.title}
-                  fill
-                  className="object-cover rounded-lg"
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  priority={event.id === 1}
-                />
+          {events && events.length > 0 && events[0].id !== 0 ? (
+            events.map((event) => (
+              <div key={event.id} className="w-full flex-shrink-0 relative">
+                <div className="relative w-full h-48 md:h-64 lg:h-72 aspect-16/9 object-cover">
+                  <Image
+                    src={event.images[0].image}
+                    alt={event.title}
+                    fill
+                    className="object-cover rounded-lg"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    priority={event.id === 1}
+                  />
+                </div>
+                <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent text-white rounded-b-lg backdrop-blur-sm">
+                  <h4 className="font-bold text-lg md:text-xl">
+                    {event.title}
+                  </h4>
+                  <p className="text-sm md:text-base line-clamp-2">
+                    {event.description}
+                  </p>
+                </div>
               </div>
-              <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent text-white rounded-b-lg backdrop-blur-sm">
-                <h4 className="font-bold text-lg md:text-xl">{event.title}</h4>
-                <p className="text-sm md:text-base line-clamp-2">
-                  {event.description}
-                </p>
-              </div>
+            ))
+          ) : (
+            <div className="w-full flex-shrink-0 flex flex-col items-center justify-center h-48 md:h-64 lg:h-72 bg-gray-100 rounded-lg">
+              <span className="text-gray-400 text-4xl mb-2">📅</span>
+              <p className="text-gray-500 text-center">
+                Belum ada event yang tersedia
+              </p>
             </div>
-          ))}
+          )}
         </div>
 
         {/* Navigation Buttons - with improved styling */}

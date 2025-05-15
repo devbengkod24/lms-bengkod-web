@@ -38,6 +38,12 @@ const Footer = () => {
           >
             Tentang Kami
           </Link>
+          <Link
+            href="/verifikasi-sertifikat"
+            className="text-neutral3 hover:text-neutral1 text-xs lg:text-sm"
+          >
+            Verifikasi Sertifikat
+          </Link>
         </div>
         <div className="flex flex-col gap-2">
           <Link

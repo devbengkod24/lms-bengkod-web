@@ -32,6 +32,8 @@ const MasukPage = () => {
 
   const router = useRouter();
 
+  const tokenEnroll = Cookies.get("enrypted_enroll_token");
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -59,6 +61,12 @@ const MasukPage = () => {
           );
         } catch (error) {
           console.error(error.message);
+        }
+
+        // if user is student and has token enroll
+        if (tokenEnroll && response.data.role === "student") {
+          router.push("/dashboard/student/enroll");
+          return;
         }
 
         // push to dashboard

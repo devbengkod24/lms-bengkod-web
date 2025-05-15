@@ -3,9 +3,6 @@ import { redirect, usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 
-import { logout as apiLogout } from "@/app/api/auth";
-import { list } from "postcss";
-
 interface asideProps {
   user: string;
   open: boolean;
@@ -231,9 +228,9 @@ const Aside = ({ open, setOpen }: asideProps) => {
           <ul className="space-y-2 font-normal">
             <li>
               <Link
-                href={`/dashboard/student/profile`}
+                href={`/dashboard/student/setting`}
                 className={`flex items-center p-2 text-neutral1 fill-neutral1 rounded-lg transition-all ease-in-out duration-200 ${
-                  `/dashboard/student/profile` == pathname
+                  `/dashboard/student/setting` == pathname
                     ? "bg-primary1 text-white fill-white"
                     : "hover:bg-primary5"
                 }`}
