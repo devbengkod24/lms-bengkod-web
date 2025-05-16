@@ -363,32 +363,6 @@ const ArticlesPage = () => {
         </div>
       </header>
       {/* Modern Discussion Button */}
-      {contentMode === "article" && (
-        <div>
-          <button
-            onClick={() =>
-              router.push(`/kursus/${idKursus}/artikel/${idArtikel}/diskusi`)
-            }
-            className="flex items-center gap-2 text-primary1 hover:text-primary2 transition-colors"
-            title="Diskusi Artikel Ini"
-          >
-            <span className="font-medium">Diskusi Artikel Ini</span>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-            </svg>
-          </button>
-        </div>
-      )}
       <main className="flex flex-1 overflow-hidden">
         {isNavVisible ? (
           <nav className="w-80 max-h-screen border-r flex-shrink-0 flex flex-col">
