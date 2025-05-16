@@ -66,12 +66,6 @@ const SelectClassEnrollPage = () => {
     try {
       await postAktivasiToken(classroomId, tokenEnroll);
       // Success handling
-      toast.success("Anda Berhasil Mengaktifkan Token 😁");
-      setIsModalOpen(false);
-      window.location.href = `/dashboard/student`;
-      Cookies.remove("token_enroll");
-      Cookies.remove("class_category_id");
-
       try {
         const responseListClassroom = await getStudentClassroomsV2();
         Cookies.set(
@@ -81,6 +75,10 @@ const SelectClassEnrollPage = () => {
       } catch (error) {
         console.error(error.message);
       }
+      Cookies.remove("token_enroll");
+      Cookies.remove("class_category_id");
+      setIsModalOpen(false);
+      window.location.href = `/dashboard/student`;
     } catch (error) {
       // Log error and show toast message
       console.error("Failed to activate token", error);
