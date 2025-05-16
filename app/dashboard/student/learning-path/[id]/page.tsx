@@ -86,11 +86,11 @@ const StudentClassroomPage = () => {
 
       <div className="p-3 md:p-4 lg:p-6 gap-x-2 md:gap-x-4 gap-y-3 md:gap-y-6 mt-2 border rounded-[8px] flex flex-col gap-2">
         {/* Terakhir Dipelajari */}
-        <div className="flex flex-col gap-2">
-          <h3 className="text-[#1E3A8A] text-base md:text-lg">
-            Terakhir Dipelajari
-          </h3>
-          {detailPath.last_course ? (
+        {detailPath && detailPath.last_course ? (
+          <div className="flex flex-col gap-2">
+            <h3 className="text-[#1E3A8A] text-base md:text-lg">
+              Terakhir Dipelajari
+            </h3>
             <div className="relative flex flex-col sm:flex-row justify-between p-3 md:p-5 border rounded-tl-[8px] rounded-tr-[8px]">
               <div className="flex flex-row gap-2 mb-3 sm:mb-0">
                 <Image
@@ -121,10 +121,10 @@ const StudentClassroomPage = () => {
                 </Link>
               </div>
             </div>
-          ) : (
-            <div></div>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div></div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-3 md:gap-4">
           {/* Kursus */}
@@ -132,7 +132,7 @@ const StudentClassroomPage = () => {
             <h3 className="text-[#1E3A8A] text-base md:text-lg">Kursus</h3>
             <div className="flex flex-col gap-2">
               {/* Kursus Item */}
-              {pivotCourses.map((item, index) => (
+              {pivotCourses?.map((item, index) => (
                 <Link
                   key={index}
                   href={`/kursus/${item.course.id}/artikel/${item.course.last_article_id}`}
@@ -267,7 +267,7 @@ const StudentClassroomPage = () => {
                   <span className="text-[#1E3A8A]">Tim Bengkel Koding</span>
                 </p>
                 <h3 className="font-bold text-lg md:text-xl">
-                  {detailPath.name}
+                  {detailPath?.name}
                 </h3>
                 <div className="flex flex-wrap gap-1 md:gap-2">
                   <span className="bg-[#FFC150]/25 text-[#1E3A8A] text-sm py-1 px-2 md:px-3 rounded-full">
@@ -280,13 +280,13 @@ const StudentClassroomPage = () => {
                     PHP
                   </span>
                 </div>
-                <p className="text-sm md:text-md">{detailPath.description}</p>
+                <p className="text-sm md:text-md">{detailPath?.description}</p>
                 <div className="flex flex-col gap-2">
                   <p className="font-semibold text-sm md:text-md">
                     Kursus ini memiliki 4 Tahapan
                   </p>
                   <ul className="flex flex-col  space-y-2 md:space-y-3">
-                    {pivotCourses.map((pivot, index) => (
+                    {pivotCourses?.map((pivot, index) => (
                       <li
                         key={index}
                         className="flex flex-row gap-2 items-center"
