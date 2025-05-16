@@ -71,3 +71,57 @@ export interface MenuPath {
 export interface ResponMenuPath {
   data: MenuPath;
 }
+export interface LastReadArticle {
+  id: number;
+  title: string;
+}
+
+export interface LastCourse {
+  id: number;
+  title: string;
+  image: string;
+  last_read_article: LastReadArticle;
+}
+
+export interface DetailPathResponse {
+  id: number;
+  name: string;
+  description: string;
+  type_path: string;
+  image: string;
+  last_course: LastCourse;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Lecture {
+  lecture_id: number;
+  name: string;
+}
+
+export interface CourseDetails {
+  id: number;
+  lecture: Lecture;
+  image: string;
+  background_image: string;
+  title: string;
+  author: string;
+  url_trailer: string;
+  brief_description: string;
+  tools: string;
+  teaching_method: string;
+  level: string;
+  category: string;
+  description: string;
+  course_progress: number;
+  total_article: number;
+  last_article_id: number;
+}
+
+export interface PivotCourseResponse {
+  id: number;
+  title: string;
+  description: string;
+  sort_order: number;
+  course: CourseDetails;
+}

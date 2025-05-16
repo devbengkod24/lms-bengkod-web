@@ -10,6 +10,10 @@ import {
   getDetailPathTaken,
 } from "@/app/api/student/path";
 import Link from "next/link";
+import {
+  DetailPathResponse,
+  PivotCourseResponse,
+} from "@/app/interface/LearningPath";
 
 const StudentClassroomPage = () => {
   const url = usePathname();
@@ -27,58 +31,9 @@ const StudentClassroomPage = () => {
     colors: ["#1E3A8A", "#DEDFE1"],
   };
 
-  const [detailPath, setDetailPath] = useState({
-    id: 13,
-    name: "Wafiq course",
-    description: "wafiq course deskripsi",
-    type_path: "premium",
-    image:
-      "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/08/07/OTO6KNJ7Qqvh8SYrDpcZ.png",
-    last_course: {
-      id: 1,
-      title: "Data Science Pemula",
-      image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/ds-beginner.jpg",
-      last_read_article: {
-        id: 18,
-        title: "Contoh Evaluasi Model",
-      },
-    },
-    created_at: "2025-04-28 10:40:39",
-    updated_at: "2025-04-28 10:40:39",
-  });
+  const [detailPath, setDetailPath] = useState<DetailPathResponse>(null);
 
-  const [pivotCourses, setPivotCourses] = useState([
-    {
-      id: 9,
-      title: "GW Courses",
-      description: "GW Courses pokoknya",
-      sort_order: 1,
-      course: {
-        id: 17,
-        lecture: {
-          lecture_id: 4,
-          name: "DEFRI KURNIAWAN, M.Kom",
-        },
-        image:
-          "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/08/07/OTO6KNJ7Qqvh8SYrDpcZ.png",
-        background_image:
-          "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/08/07/OTO6KNJ7Qqvh8SYrDpcZ.png",
-        title: "Course Natagw",
-        author: "GW",
-        url_trailer: "https://adadeh/",
-        brief_description: "Natagw Course",
-        tools: "Kepercayaan masing masing",
-        teaching_method: "ya gitu",
-        level: "Sangat Expert",
-        category: "yy",
-        description: "Natagw Course Description",
-        course_progress: 70,
-        total_article: 5,
-        last_article_id: 1,
-      },
-    },
-  ]);
+  const [pivotCourses, setPivotCourses] = useState<PivotCourseResponse[]>(null);
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
