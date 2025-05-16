@@ -3,11 +3,8 @@ import Breadcrumb from "@/app/component/general/Breadcrumb";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import Cookies from "js-cookie";
-import { timeNow } from "@/app/lib/timeNow";
 import AttendanceChart from "@/app/component/general/AttendanceChart";
 import PaginationCustom from "@/app/component/general/PaginationCustom";
-import { get } from "http";
 import {
   getAllPivotCoursesPathTaken,
   getDetailPathTaken,
@@ -138,36 +135,40 @@ const StudentClassroomPage = () => {
           <h3 className="text-[#1E3A8A] text-base md:text-lg">
             Terakhir Dipelajari
           </h3>
-          <div className="relative flex flex-col sm:flex-row justify-between p-3 md:p-5 border rounded-tl-[8px] rounded-tr-[8px]">
-            <div className="flex flex-row gap-2 mb-3 sm:mb-0">
-              <Image
-                src={detailPath.last_course.image}
-                alt="Course Image"
-                width={250}
-                height={250}
-                className="h-20 w-20 rounded-[6px] object-cover"
-              />
-              <div className="flex flex-col justify-between">
-                <div className="flex flex-col gap-1 md:gap-2 font-semibold">
-                  <p className="text-sm md:text-md text-[#1E3A8A]">
-                    {detailPath.last_course.last_read_article.title}
-                  </p>
-                  <p className="text-sm md:text-md">
-                    {detailPath.last_course.title}
-                  </p>
+          {detailPath.last_course ? (
+            <div className="relative flex flex-col sm:flex-row justify-between p-3 md:p-5 border rounded-tl-[8px] rounded-tr-[8px]">
+              <div className="flex flex-row gap-2 mb-3 sm:mb-0">
+                <Image
+                  src={detailPath.last_course.image}
+                  alt="Course Image"
+                  width={250}
+                  height={250}
+                  className="h-20 w-20 rounded-[6px] object-cover"
+                />
+                <div className="flex flex-col justify-between">
+                  <div className="flex flex-col gap-1 md:gap-2 font-semibold">
+                    <p className="text-sm md:text-md text-[#1E3A8A]">
+                      {detailPath.last_course.last_read_article.title}
+                    </p>
+                    <p className="text-sm md:text-md">
+                      {detailPath.last_course.title}
+                    </p>
+                  </div>
+                  <span className="absolute left-0 bottom-0 h-1 w-full bg-[#1E3A8A]"></span>
                 </div>
-                <span className="absolute left-0 bottom-0 h-1 w-full bg-[#1E3A8A]"></span>
+              </div>
+              <div className="flex items-center">
+                <Link
+                  href={`/kursus/${detailPath.last_course.id}/artikel/${detailPath.last_course.last_read_article.id}`}
+                  className="text-sm md:text-md bg-[#1E3A8A] text-white px-3 md:px-4 py-1.5 md:py-2 rounded-[6px] whitespace-nowrap"
+                >
+                  Lanjut Belajar
+                </Link>
               </div>
             </div>
-            <div className="flex items-center">
-              <Link
-                href={`/kursus/${detailPath.last_course.id}/artikel/${detailPath.last_course.last_read_article.id}`}
-                className="text-sm md:text-md bg-[#1E3A8A] text-white px-3 md:px-4 py-1.5 md:py-2 rounded-[6px] whitespace-nowrap"
-              >
-                Lanjut Belajar
-              </Link>
-            </div>
-          </div>
+          ) : (
+            <div></div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-3 md:gap-4">
