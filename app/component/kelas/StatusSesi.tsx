@@ -2,9 +2,15 @@ import React from "react";
 import Link from "next/link";
 
 const StatusLabel = ({ presence, index, kelas }) => {
+  // const presenceDate = new Date(presence.presence_date);
+  // const today = new Date();
+  // const isToday = today.toDateString() === presenceDate.toDateString();
+
+  // TES ANOTHER DAY.
+
   const presenceDate = new Date(presence.presence_date);
-  const today = new Date();
-  const isToday = today.toDateString() === presenceDate.toDateString();
+  const today = "Wed Jun 26 2024";
+  const isToday = today === presenceDate.toDateString();
   // -------
   return (
     <span
