@@ -3,15 +3,12 @@ import Breadcrumb from "@/app/component/general/Breadcrumb";
 import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import Cookies from "js-cookie";
-import {
-  getClassroomDetail2,
-  getGradesByClassroom2,
-} from "@/app/api/student/course";
-import StudentClassroomAssignment from "@/app/component/kelas/StudentClassroomAssignment";
-import StudentClassroomAttendance from "@/app/component/kelas/StudentClassroomAttendance";
-import StudentClassroomAnnouncement from "@/app/component/kelas/StudentClassroomAnnouncement";
-import StudentClassroomParticipant from "@/app/component/kelas/StudentClassroomParticipant";
-import StudentClassroomGrades from "@/app/component/kelas/StudentClassroomGrades";
+import { getClassroomDetail2 } from "@/app/api/student/course";
+import StudentClassroomAssignment from "@/app/dashboard/student/classroom/[id-classroom]/_components/StudentClassroomAssignment";
+import StudentClassroomAttendance from "@/app/dashboard/student/classroom/[id-classroom]/_components/StudentClassroomAttendance";
+import StudentClassroomAnnouncement from "@/app/dashboard/student/classroom/[id-classroom]/_components/StudentClassroomAnnouncement";
+import StudentClassroomParticipant from "@/app/dashboard/student/classroom/[id-classroom]/_components/StudentClassroomParticipant";
+import StudentClassroomGrades from "@/app/dashboard/student/classroom/[id-classroom]/_components/StudentClassroomGrades";
 
 const StudentClassroomPage = () => {
   const params = useParams<{ "id-classroom": string }>();
@@ -23,7 +20,7 @@ const StudentClassroomPage = () => {
     { id: "Tugas", label: "Tugas" },
     { id: "Kehadiran", label: "Kehadiran" },
     { id: "Pengumuman", label: "Pengumuman" },
-    { id: "Partisipasi", label: "Partisipasi" },
+    { id: "Partisipan", label: "Partisipan" },
   ];
 
   Cookies.set("current_classroom_id", classroomId);
@@ -219,8 +216,8 @@ const StudentClassroomPage = () => {
           />
         )}
 
-        {/* Partisipasi */}
-        {activeSection == "Partisipasi" && (
+        {/* Partisipan */}
+        {activeSection == "Partisipan" && (
           <StudentClassroomParticipant
             lecture={classroomData.lecture}
             assistants={classroomData.assistants}
