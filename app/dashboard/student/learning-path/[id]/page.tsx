@@ -302,11 +302,11 @@ const StudentClassroomPage = () => {
               </div>
             </div>
             {/* Forum Diskusi */}
-            <div>
+            {/* <div>
               <button className="text-sm md:text-md bg-[#1E3A8A] text-white px-3 md:px-4 py-1.5 md:py-2 rounded-[6px]">
                 Forum Diskusi
               </button>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>
