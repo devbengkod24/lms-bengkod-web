@@ -128,6 +128,38 @@ const MasukPage = () => {
               </Link>
               <Button type="submit" text="Masuk" className="w-full" />
             </form>
+
+            {/* Disclaimer for class joining guide */}
+            <div className="my-6 p-4 bg-blue-50 border border-blue-200 rounded-lg flex items-start gap-3">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-5 h-5 text-blue-500 mt-0.5 flex-shrink-0"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+              <div>
+                <p className="text-sm font-medium text-blue-800">
+                  Baru bergabung?
+                </p>
+                <p className="text-xs text-blue-600">
+                  Baca panduan{" "}
+                  <Link
+                    href="/info/Panduan Pemilihan Kelas Mata Kuliah Bimbingan Karir Semester Genap TA 2024_2025.pdf"
+                    className="underline font-medium hover:text-blue-800"
+                  >
+                    cara masuk kelas
+                  </Link>{" "}
+                  untuk memulai pembelajaran Anda.
+                </p>
+              </div>
+            </div>
+
             {/* or login with google */}
             <div className="flex gap-2 items-center my-6">
               <div className="w-full h-0.5 bg-gray-200 rounded-full" />
