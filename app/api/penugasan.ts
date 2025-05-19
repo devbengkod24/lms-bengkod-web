@@ -84,6 +84,17 @@ export const getAssigment = async (
     `/api/v1/${user}/classrooms/${id}/assignments?search=${search}&page=${page}&limit=${limit}`
   );
 
+  export const getAssigment2 = async (
+    search: string,
+    page: number,
+    limit: number,
+    id: string,
+    user: string
+  ): Promise<AxiosResponse> =>
+    createRequest(
+      `/api/v2/classrooms/${id}/assignments?per_page=${limit}&page=${page}&search=${search}`
+    );
+
 export const getSubmissionLecture = async (
   idClassroom: number,
   idAssignment: number,

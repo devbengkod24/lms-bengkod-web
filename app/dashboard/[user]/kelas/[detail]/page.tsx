@@ -24,7 +24,11 @@ import { toast, ToastContainer } from "react-toastify";
 import EditFormInfo from "@/app/component/general/EditFormInfo";
 import PostFormInfo from "@/app/component/general/PostFormInfo";
 
-import { deleteAssignment, getAssigment } from "@/app/api/penugasan";
+import {
+  deleteAssignment,
+  getAssigment,
+  getAssigment2,
+} from "@/app/api/penugasan";
 import {
   addPresence,
   deletePresence,
@@ -461,7 +465,7 @@ const DashboardDetailKelasPage = () => {
       let getClassroomDetails, getAssignments;
 
       getClassroomDetails = getDetailClassroom(parts[4], role_user);
-      getAssignments = await getAssigment(
+      getAssignments = await getAssigment2(
         searchTerm,
         currentPage,
         itemsPerPage,
