@@ -55,7 +55,7 @@ export const getSubmissionAdmin = async (
   limit: number
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/admin/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?search=${search}&per_page=${limit}&page=${page}`
+    `/api/v2/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?search=${search}&per_page=${limit}&page=${page}`
   );
 
 export const postGradeAdmin = async (
@@ -84,16 +84,16 @@ export const getAssigment = async (
     `/api/v1/${user}/classrooms/${id}/assignments?search=${search}&page=${page}&limit=${limit}`
   );
 
-  export const getAssigment2 = async (
-    search: string,
-    page: number,
-    limit: number,
-    id: string,
-    user: string
-  ): Promise<AxiosResponse> =>
-    createRequest(
-      `/api/v2/classrooms/${id}/assignments?per_page=${limit}&page=${page}&search=${search}`
-    );
+export const getAssigment2 = async (
+  search: string,
+  page: number,
+  limit: number,
+  id: string,
+  user: string
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v2/classrooms/${id}/assignments?per_page=${limit}&page=${page}&search=${search}`
+  );
 
 export const getSubmissionLecture = async (
   idClassroom: number,
@@ -103,7 +103,7 @@ export const getSubmissionLecture = async (
   limit: number
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/lecture/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?search=${search}&per_page=${limit}&page=${page}`
+    `/api/v2/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?search=${search}&per_page=${limit}&page=${page}`
   );
 
 export const postGradeLecture = async (
@@ -148,7 +148,7 @@ export const getSubmissionAssistant = async (
   limit: number
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/assistant/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?search=${search}&per_page=${limit}&page=${page}`
+    `/api/v2/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?search=${search}&per_page=${limit}&page=${page}`
   );
 
 export const postGradeAssistant = async (
