@@ -16,7 +16,7 @@ export const createAssigment = async (
   id: string,
   user: string
 ): Promise<AxiosResponse> =>
-  createPostRequest(`/api/v1/${user}/classrooms/${id}/assignments`, data);
+  createPostRequest(`/api/v2/classrooms/${id}/assignments`, data);
 
 export const getDetailAssignment = async (
   classroomId: string,
@@ -24,7 +24,7 @@ export const getDetailAssignment = async (
   user: string
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/${user}/classrooms/${classroomId}/assignments/${assignmentId}/detail`
+    `/api/v2/classrooms/${classroomId}/assignments/${assignmentId}/detail`
   );
 
 export const updateAssignment = async (
@@ -43,9 +43,7 @@ export const deleteAssignment = async (
   idAssigment: string,
   user: string
 ): Promise<AxiosResponse> =>
-  deleteRequest(
-    `/api/v1/${user}/classrooms/${idClassroom}/assignments/${idAssigment}`
-  );
+  deleteRequest(`/api/v2/classrooms/${idClassroom}/assignments/${idAssigment}`);
 
 export const getSubmissionAdmin = async (
   idClassroom: number,
