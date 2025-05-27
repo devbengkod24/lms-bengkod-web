@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import { getStudentEvents } from "@/app/api/student/dashboard";
 
-const EventSlider = () => {
+const StudentDashboardEventSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [isTouching, setIsTouching] = useState(false);
@@ -102,7 +102,8 @@ const EventSlider = () => {
 
   useEffect(() => {
     fetchData();
-  });
+    console.log("Fetching events data...");
+  }, []);
 
   // Pause auto-play when hovering
   const handleMouseEnter = () => setIsAutoPlaying(false);
@@ -221,4 +222,4 @@ const EventSlider = () => {
   );
 };
 
-export default EventSlider;
+export default StudentDashboardEventSlider;
