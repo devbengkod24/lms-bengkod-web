@@ -465,7 +465,12 @@ const StudentPage = () => {
                         </span>
                       </div>
                       <p className="text-sm transition-opacity duration-300 hover:opacity-80">
-                        {assignment.description}
+                        {assignment.description
+                          .split(" ")
+                          .slice(0, 20)
+                          .join(" ")}
+                        {assignment.description.split(" ").length > 20 &&
+                          " ..."}
                       </p>
                       <div className="flex flex-col lg:flex-row gap-1 items-start bg-[#FFC150]/25 py-1 px-4 rounded-[6px] text-sm text-[#1E3A8A] max-w-full group transition duration-300 hover:bg-[#FFC150]/40">
                         <div className="flex flex-row">
