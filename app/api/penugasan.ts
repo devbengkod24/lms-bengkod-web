@@ -81,7 +81,7 @@ export const getAssigment = async (
   user: string
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/${user}/classrooms/${id}/assignments?search=${search}&page=${page}&limit=${limit}`
+    `/api/v1/admin/classrooms/${id}/assignments?search=${search}&page=${page}&limit=${limit}`
   );
 
 export const getSubmissionLecture = async (
@@ -126,7 +126,7 @@ export const getAssigmentAssistant = async (
   id: string
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/assistant/classrooms/${id}/assignments?search=${search}&page=${page}&limit=${limit}`
+    `/api/v1/admin/classrooms/${id}/assignments?search=${search}&page=${page}&limit=${limit}`
   );
 
 export const getSubmissionAssistant = async (
