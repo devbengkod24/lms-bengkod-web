@@ -21,6 +21,9 @@ const MasukPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  // btn state
+  const [isBtnLoading, setIsBtnLoading] = useState(false);
+
   // for user role path
   const roleToPath = {
     student: "/dashboard/student",
@@ -36,6 +39,8 @@ const MasukPage = () => {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsBtnLoading(true);
+
     try {
       // call login api
       const response: LoginResponse = await login(email, password);
@@ -52,15 +57,25 @@ const MasukPage = () => {
         // set class
         Cookies.set("access_token", response.token);
 
-        // get class
-        try {
-          const responseListClassroom = await getStudentClassroomsV2();
-          Cookies.set(
-            "list_classroom",
-            JSON.stringify(responseListClassroom.data)
-          );
-        } catch (error) {
-          console.error(error.message);
+        // try to get class with retry mechanism
+        let classroomData = null;
+        let attempts = 0;
+        const maxAttempts = 5;
+        while (attempts < maxAttempts) {
+          try {
+            const responseListClassroom = await getStudentClassroomsV2();
+            classroomData = responseListClassroom.data;
+            Cookies.set("list_classroom", JSON.stringify(classroomData));
+            break;
+          } catch (error) {
+            attempts += 1;
+            if (attempts >= maxAttempts) {
+              console.error(error.message);
+            } else {
+              // wait 200ms before retry
+              await new Promise((res) => setTimeout(res, 200));
+            }
+          }
         }
 
         // if user is student and has token enroll
@@ -78,6 +93,8 @@ const MasukPage = () => {
       }
     } catch (error) {
       toast.error("Gagal Masuk. Email atau Password Anda Salah!");
+    } finally {
+      setIsBtnLoading(false);
     }
   };
 
@@ -126,7 +143,12 @@ const MasukPage = () => {
               >
                 <p>Lupa password?</p>
               </Link>
-              <Button type="submit" text="Masuk" className="w-full" />
+              <Button
+                type="submit"
+                text={isBtnLoading ? "Loading..." : "Masuk"}
+                className="w-full"
+                disabled={isBtnLoading}
+              />
             </form>
 
             {/* Disclaimer for class joining guide */}
