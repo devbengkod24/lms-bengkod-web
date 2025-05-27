@@ -54,9 +54,6 @@ const MasukPage = () => {
         Cookies.set("access_token", response.token);
         Cookies.set("user_role", response.data.role);
 
-        // set class
-        Cookies.set("access_token", response.token);
-
         // try to get class with retry mechanism
         let classroomData = null;
         let attempts = 0;
