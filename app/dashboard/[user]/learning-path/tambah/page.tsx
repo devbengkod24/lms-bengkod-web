@@ -1,5 +1,8 @@
 "use client";
-import { postAdminLearningPath } from "@/app/api/admin/learning-path";
+import {
+  postAdminLearningPath,
+  postAdminLearningPath2,
+} from "@/app/api/admin/learning-path";
 import Button from "@/app/component/general/Button";
 import Input from "@/app/component/general/Input";
 import React, { useState } from "react";
@@ -10,11 +13,12 @@ const DashboardTambahLearningPathPage = () => {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("");
+  const [pathType, setPathType] = useState("");
 
   const handlePostLearningPath = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await postAdminLearningPath(name, description, image);
+      await postAdminLearningPath2(name, description, image, pathType);
       toast.success("Berhasil tambah learning path");
       window.location.href = "./";
     } catch (error: any) {
@@ -53,6 +57,20 @@ const DashboardTambahLearningPathPage = () => {
           name="description"
           onChange={(e) => setDescription(e.target.value)}
         />
+        <div className="mb-4">
+          <label className="text-sm text-neutral2 font-semibold mb-2">
+            Tipe Learning Path
+          </label>
+          <select
+            className="w-full h-10 border border-neutral3 rounded-md px-3"
+            onChange={(e) => setPathType(e.target.value)}
+            required
+          >
+            <option value="">Pilih Tipe Learning Path</option>
+            <option value="free">Free</option>
+            <option value="premium">Premium</option>
+          </select>
+        </div>
 
         <div className="text-end">
           <Button text="Tambah Learning Path" type="submit" />

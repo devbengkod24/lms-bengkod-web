@@ -1,10 +1,14 @@
-import { AxiosResponse } from "axios";
+import axios, { AxiosResponse } from "axios";
 import {
   createPostRequest,
   createPutRequest,
   createRequest,
   deleteRequest,
 } from "../request";
+import { ExamQuestion, ExamQuestionExcel } from "@/app/interface/Exam";
+import Cookies from "js-cookie";
+
+const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 
 // List Courses
 export const getAdminListCourses = async (
@@ -12,9 +16,7 @@ export const getAdminListCourses = async (
   page?: number,
   limit?: number
 ): Promise<AxiosResponse> =>
-  createRequest(
-    `/api/v1/admin/courses?search=${search}&page=${page}&limit=${limit}`
-  );
+  createRequest(`/api/v2/courses?search=${search}&page=${page}&limit=${limit}`);
 
 // Course List Articles
 export const getAdminListArticles = async (
@@ -221,3 +223,107 @@ export const putAdminSortArticleCourses = async (
     `/api/v1/admin/courses/${course_id}/sections/${section_id}/articles`,
     { articles }
   );
+
+export const getAdminFinalExamCourses = async (
+  course_id: number
+): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/courses/${course_id}/final-exams`);
+
+export const postAdminFinalExamCoursess = async (
+  course_id: number,
+  data: ExamQuestion
+): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v2/courses/${course_id}/final-exams`, data);
+
+export const putAdminFinalExamCourses = async (
+  course_id: number,
+  id_question: number,
+  data: ExamQuestion
+): Promise<AxiosResponse> =>
+  createPutRequest(
+    `/api/v2/courses/${course_id}/final-exams/${id_question}`,
+    data
+  );
+
+export const deleteAdminFinalExamCourses = async (
+  course_id: number,
+  id_question: number
+): Promise<AxiosResponse> =>
+  deleteRequest(`/api/v2/courses/${course_id}/final-exams/${id_question}`);
+
+export const postAdminFinalExamCoursesByExcel = async (
+  course_id: number,
+  data: ExamQuestionExcel
+) => {
+  const access_token = Cookies.get("access_token");
+
+  if (!access_token) {
+    throw new Error("Access token not found");
+  }
+
+  try {
+    const response = await axios.post(
+      `${API_URL}/api/v2/courses/${course_id}/final-exams/import`,
+      data,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: `Bearer ${access_token}`,
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    if (error.response) {
+      // Error dari server (status 4xx atau 5xx)
+      throw {
+        message: `API Request for /api/v2/courses/${course_id}/final-exams/import failed with status ${error.response.status}`,
+        status: error.response.status,
+        data: error.response.data.meta,
+      };
+    } else if (error.request) {
+      // Tidak ada respons dari server
+      throw {
+        message: `No response received for API Request to /api/v2/courses/${course_id}/final-exams/import`,
+        request: error.request,
+      };
+    } else {
+      // Error saat mengatur request
+      throw {
+        message: `Error setting up API Request to /api/v2/courses/${course_id}/final-exams/import: ${error.message}`,
+      };
+    }
+  }
+};
+
+export const exportAdminFinalExamTemplate = async () => {
+  const access_token = Cookies.get("access_token");
+
+  if (!access_token) {
+    throw new Error("Access token not found");
+  }
+
+  try {
+    const response = await axios.get(
+      `${API_URL}/api/v2/courses/final-exams/export-excel`,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: `Bearer ${access_token}`,
+        },
+        responseType: "blob",
+      }
+    );
+    return response;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response) {
+      console.error("Error response data:", error.response.data);
+      throw new Error(
+        error.response.data.message || "Failed to export grades and attendance"
+      );
+    } else {
+      console.error("Error exporting grades and attendance:", error);
+      throw new Error("An unexpected error occurred");
+    }
+  }
+};

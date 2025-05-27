@@ -348,6 +348,9 @@ const HomeDashboardKelasPage = () => {
                             {classroom.name}
                           </p>
                           <p className="font-normal text-sm text-neutral2">
+                            ({classroom.class_category || "-"})
+                          </p>
+                          <p className="font-normal text-sm text-neutral2">
                             {classroom.period}
                           </p>
                         </div>

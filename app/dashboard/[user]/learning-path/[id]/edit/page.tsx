@@ -2,6 +2,7 @@
 import {
   getAdminDetailLearningPath,
   putAdminLearningPath,
+  putAdminLearningPath2,
 } from "@/app/api/admin/learning-path";
 import Button from "@/app/component/general/Button";
 import Input from "@/app/component/general/Input";
@@ -22,6 +23,7 @@ const DashboardEditLearningPathPage = () => {
     name: "",
     description: "",
     image: "",
+    type_path: "",
   });
 
   useEffect(() => {
@@ -42,11 +44,12 @@ const DashboardEditLearningPathPage = () => {
   const handlePutLearningPath = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await putAdminLearningPath(
+      await putAdminLearningPath2(
         learningPathId,
         learningPath.name,
         learningPath.description,
-        learningPath.image
+        learningPath.image,
+        learningPath.type_path
       );
       toast.success("Berhasil edit learning path");
       window.location.href = "./";
@@ -95,6 +98,21 @@ const DashboardEditLearningPathPage = () => {
             setLearningPath({ ...learningPath, description: e.target.value })
           }
         />
+        <div className="mb-4">
+          <label className="text-sm text-neutral2 font-semibold mb-2">
+            Tipe Learning Path
+          </label>
+          <select
+            className="w-full h-10 border border-neutral3 rounded-md px-3 text-sm"
+            value={learningPath.type_path}
+            onChange={(e) =>
+              setLearningPath({ ...learningPath, type_path: e.target.value })
+            }
+          >
+            <option value="free">Free</option>
+            <option value="premium">Premium</option>
+          </select>
+        </div>
 
         <div className="text-end">
           <Button text="Edit Learning Path" type="submit" />

@@ -1,5 +1,8 @@
 "use client";
-import { getAdminDetailLearningPath } from "@/app/api/admin/learning-path";
+import {
+  getAdminDetailLearningPath,
+  getAdminDetailLearningPath2,
+} from "@/app/api/admin/learning-path";
 import {
   deleteAdminLerningPathItem,
   getAdminListLearningPathItem,
@@ -34,7 +37,7 @@ const DashboardDetailLearningPathPage = () => {
     const fetchData = async () => {
       try {
         // Response
-        const response = await getAdminDetailLearningPath(learningPathId);
+        const response = await getAdminDetailLearningPath2(learningPathId);
         setLearningPath(response.data);
       } catch (err) {
         console.error("Failed to load data. Please try again.");

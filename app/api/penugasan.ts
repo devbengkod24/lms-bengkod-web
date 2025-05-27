@@ -16,7 +16,7 @@ export const createAssigment = async (
   id: string,
   user: string
 ): Promise<AxiosResponse> =>
-  createPostRequest(`/api/v1/${user}/classrooms/${id}/assignments`, data);
+  createPostRequest(`/api/v2/classrooms/${id}/assignments`, data);
 
 export const getDetailAssignment = async (
   classroomId: string,
@@ -24,7 +24,7 @@ export const getDetailAssignment = async (
   user: string
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/${user}/classrooms/${classroomId}/assignments/${assignmentId}/detail`
+    `/api/v2/classrooms/${classroomId}/assignments/${assignmentId}/detail`
   );
 
 export const updateAssignment = async (
@@ -43,9 +43,7 @@ export const deleteAssignment = async (
   idAssigment: string,
   user: string
 ): Promise<AxiosResponse> =>
-  deleteRequest(
-    `/api/v1/${user}/classrooms/${idClassroom}/assignments/${idAssigment}`
-  );
+  deleteRequest(`/api/v2/classrooms/${idClassroom}/assignments/${idAssigment}`);
 
 export const getSubmissionAdmin = async (
   idClassroom: number,
@@ -55,7 +53,7 @@ export const getSubmissionAdmin = async (
   limit: number
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/admin/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?search=${search}&per_page=${limit}&page=${page}`
+    `/api/v2/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?search=${search}&per_page=${limit}&page=${page}`
   );
 
 export const postGradeAdmin = async (
@@ -84,6 +82,17 @@ export const getAssigment = async (
     `/api/v1/admin/classrooms/${id}/assignments?search=${search}&page=${page}&limit=${limit}`
   );
 
+export const getAssigment2 = async (
+  search: string,
+  page: number,
+  limit: number,
+  id: string,
+  user: string
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v2/classrooms/${id}/assignments?per_page=${limit}&page=${page}&search=${search}`
+  );
+
 export const getSubmissionLecture = async (
   idClassroom: number,
   idAssignment: number,
@@ -92,7 +101,7 @@ export const getSubmissionLecture = async (
   limit: number
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/lecture/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?search=${search}&per_page=${limit}&page=${page}`
+    `/api/v2/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?search=${search}&per_page=${limit}&page=${page}`
   );
 
 export const postGradeLecture = async (
@@ -137,7 +146,7 @@ export const getSubmissionAssistant = async (
   limit: number
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/assistant/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?search=${search}&per_page=${limit}&page=${page}`
+    `/api/v2/classrooms/${idClassroom}/assignments/${idAssignment}/tasks?search=${search}&per_page=${limit}&page=${page}`
   );
 
 export const postGradeAssistant = async (

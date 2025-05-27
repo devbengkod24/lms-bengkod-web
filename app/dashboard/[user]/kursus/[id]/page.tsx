@@ -139,6 +139,12 @@ const DetailKursusPage = () => {
             >
               Edit Kursus
             </Link>
+            <Link
+              href={`${course.id}/exam`}
+              className="block bg-amber-600 text-white hover:bg-amber-500 focus:ring-neutral5 border px-5 py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+            >
+              Edit Exam
+            </Link>
           </nav>
         </div>
       </section>

@@ -24,7 +24,11 @@ import { toast, ToastContainer } from "react-toastify";
 import EditFormInfo from "@/app/component/general/EditFormInfo";
 import PostFormInfo from "@/app/component/general/PostFormInfo";
 
-import { deleteAssignment, getAssigment } from "@/app/api/penugasan";
+import {
+  deleteAssignment,
+  getAssigment,
+  getAssigment2,
+} from "@/app/api/penugasan";
 import {
   addPresence,
   deletePresence,
@@ -37,10 +41,15 @@ import { Student } from "@/app/interface/DetailSesi";
 import PostFormAsisten from "@/app/component/general/PostFormAsisten";
 import { dateFormated, dayFormated, hourFormated } from "@/app/lib/formatDate";
 import {
+  addStudentClassroom,
   deleteAssistant,
   deleteFinalScore,
+  deleteStudentClassroom,
+  exportGradesAndAttendance,
+  getAllClassroom,
   postAssistant,
   postFinalScore,
+  updateStudentClassroom,
 } from "@/app/api/kelas";
 import SkeletonDetailKelas from "@/app/component/skleton/SkeletonDetailKelas";
 
@@ -52,6 +61,8 @@ import {
   updateInformation,
 } from "@/app/api/information";
 import PostFormPresence from "@/app/component/general/PostFormPresence";
+import { useRef } from "react";
+import { getAllStudentData } from "@/app/api/manageUser";
 
 const DashboardDetailKelasPage = () => {
   const url = usePathname();
@@ -143,6 +154,7 @@ const DashboardDetailKelasPage = () => {
     { id: "tugas", label: "Tugas" },
     { id: "kursus", label: "Kursus" },
     { id: "informasi", label: "Informasi" },
+    { id: "recap", label: "Rekap" },
   ];
 
   const chartOptions: ApexCharts.ApexOptions = {
@@ -453,7 +465,7 @@ const DashboardDetailKelasPage = () => {
       let getClassroomDetails, getAssignments;
 
       getClassroomDetails = getDetailClassroom(parts[4], role_user);
-      getAssignments = await getAssigment(
+      getAssignments = await getAssigment2(
         searchTerm,
         currentPage,
         itemsPerPage,
@@ -486,6 +498,162 @@ const DashboardDetailKelasPage = () => {
       setError("Failed to fetch classrooms");
     } finally {
       setLoading(false);
+    }
+  };
+
+  // recao
+  const handleDownloadRecap = async (today, idClassroom, nameClassroom) => {
+    try {
+      const response = await exportGradesAndAttendance(idClassroom);
+      // response is a Blob (Excel file or similar)
+      const url = window.URL.createObjectURL(response.data);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute(
+        "download",
+        `${today}_${nameClassroom}_Nilai dan Kehadiran.xlsx`
+      );
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode?.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Error exporting grades and attendance:", error);
+    }
+  };
+
+  // mahasiswa manage
+
+  // Modal tambah mahasiswa
+  const [isAddStudentModalOpen, setIsAddStudentModalOpen] = useState(false);
+
+  // Modal konfirmasi hapus mahasiswa
+
+  const [isDeleteStudentModalOpen, setIsDeleteStudentModalOpen] =
+    useState(false);
+  const [studentToDelete, setStudentToDelete] = useState<{
+    student: Student;
+    classroomId: number;
+  } | null>(null);
+
+  const handleOpenDeleteStudentModal = (student: any, classroomId: number) => {
+    setStudentToDelete({ student, classroomId });
+    setIsDeleteStudentModalOpen(true);
+  };
+
+  const handleCloseDeleteStudentModal = () => {
+    setIsDeleteStudentModalOpen(false);
+    setStudentToDelete(null);
+  };
+
+  const handleConfirmDeleteStudent = async () => {
+    if (!studentToDelete) return;
+    try {
+      await deleteStudentClassroom(
+        studentToDelete.classroomId,
+        studentToDelete.student.id
+      );
+
+      toast.success("Mahasiswa berhasil dihapus dari kelas");
+      fetchClassrooms();
+    } catch (error) {
+      toast.error("Gagal menghapus mahasiswa");
+    }
+    handleCloseDeleteStudentModal();
+  };
+
+  // Modal pindahkan mahasiswa
+  const [isMoveStudentModalOpen, setIsMoveStudentModalOpen] = useState(false);
+  const [studentToMove, setStudentToMove] = useState<{
+    student: Student;
+    classroomId: number;
+  } | null>(null);
+  const [classroomList, setClassroomList] = useState<
+    { id: number; name: string }[]
+  >([]);
+  const [selectedClassroomId, setSelectedClassroomId] = useState<number | null>(
+    null
+  );
+
+  const handleOpenMoveStudentModal = async (
+    student: any,
+    classroomId: number
+  ) => {
+    setStudentToMove({ student, classroomId });
+    setIsMoveStudentModalOpen(true);
+    setSelectedClassroomId(null);
+
+    // Fetch classroom list except current classroom
+    try {
+      const response = await getDetailClassroom(parts[4], role_user);
+      const classrooms = response.data.filter(
+        (classroom) => classroom.id !== classroomId
+      );
+      setClassroomList(classrooms);
+    } catch (error) {
+      toast.error("Gagal memuat daftar kelas");
+    }
+  };
+
+  const handleCloseMoveStudentModal = () => {
+    setIsMoveStudentModalOpen(false);
+    setStudentToMove(null);
+    setSelectedClassroomId(null);
+  };
+
+  const handleConfirmMoveStudent = async () => {
+    if (!studentToMove || !selectedClassroomId) return;
+    try {
+      await updateStudentClassroom(
+        studentToMove.classroomId,
+        studentToMove.student.id,
+        selectedClassroomId
+      );
+
+      toast.success("Mahasiswa berhasil dipindahkan ke kelas lain");
+      fetchClassrooms();
+    } catch (error) {
+      console.log("Error moving student:", error);
+      toast.error("Gagal memindahkan mahasiswa");
+    }
+    handleCloseMoveStudentModal();
+  };
+
+  // State and setter for student search results
+  const [studentSearchResults, setStudentSearchResults] = useState<any[]>([]);
+  const [searchStudentTerm, setSearchStudentTerm] = useState<string>("");
+
+  const handleAddStudentToClassroom = async () => {
+    if (!selectedStudent) return;
+    try {
+      await addStudentClassroom(kelas[0]?.classroom.id, selectedStudent.id);
+      toast.success("Mahasiswa berhasil ditambahkan ke kelas");
+      setIsAddStudentModalOpen(false);
+      setSearchStudentTerm("");
+      setSelectedStudent(null);
+      setStudentSearchResults([]);
+      fetchClassrooms();
+    } catch (error) {
+      console.log(error);
+      toast.error("Gagal menambahkan mahasiswa");
+    }
+  };
+
+  const handleSearchStudentChange = async (e) => {
+    setSearchStudentTerm(e.target.value);
+    setSelectedStudent(null);
+    if (e.target.value.length > 2) {
+      try {
+        // Ganti dengan API search mahasiswa yang benar
+        const response = await getAllStudentData(e.target.value, 1, 5);
+        setStudentSearchResults(
+          Array.isArray(response.data) ? response.data : []
+        );
+      } catch {
+        setStudentSearchResults([]);
+      }
+    } else {
+      setStudentSearchResults([]);
     }
   };
 
@@ -948,9 +1116,27 @@ const DashboardDetailKelasPage = () => {
                 <div id="mahasiswa" className="mx-auto">
                   {isMobile ? (
                     <div className="overflow-auto">
-                      <div className="infoHead">
-                        <h3>Informasi Mahasiswa</h3>
-                        <p>Berikut list Mahasiswa pada kelas</p>
+                      <div className="infoHead flex flex-row justify-between">
+                        <div>
+                          <h3>Informasi Mahasiswa</h3>
+                          <p>Berikut list Mahasiswa pada kelas xxx</p>
+                        </div>
+                        {/* Button Tambah Mahasiswa */}
+                        <button
+                          className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+                          onClick={() => setIsAddStudentModalOpen(true)}
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            height="20px"
+                            viewBox="0 0 24 24"
+                            width="20px"
+                          >
+                            <path d="M0 0h24v24H0V0z" fill="none" />
+                            <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
+                          </svg>
+                          <span>Tambah Mahasiswa</span>
+                        </button>
                       </div>
                       <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
                         <thead className="text-sm text-neutral2 bg-gray-100">
@@ -1037,9 +1223,28 @@ const DashboardDetailKelasPage = () => {
                     </div>
                   ) : (
                     <>
-                      <div className="infoHead mb-8">
-                        <h3>Informasi Mahasiswa</h3>
-                        <p>Berikut list Mahasiswa pada kelas</p>
+                      <div className="infoHead mb-8 flex flex-row justify-between">
+                        <div>
+                          <h3>Informasi Mahasiswa</h3>
+                          <p>Berikut list Mahasiswa pada kelas</p>
+                        </div>
+                        <button
+                          className={`flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300 ${
+                            role_user === "lecture" ? "hidden" : ""
+                          }`}
+                          onClick={() => setIsAddStudentModalOpen(true)}
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            height="20px"
+                            viewBox="0 0 24 24"
+                            width="20px"
+                          >
+                            <path d="M0 0h24v24H0V0z" fill="none" />
+                            <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
+                          </svg>
+                          <span>Tambah Mahasiswa</span>
+                        </button>
                       </div>
                       <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
                         <thead className="text-sm text-neutral2 bg-gray-100">
@@ -1126,15 +1331,15 @@ const DashboardDetailKelasPage = () => {
                                 </td>
                                 <td className="px-6 py-4">
                                   <div
-                                    className={`w-full mt-3 flex justify-center ${
+                                    className={`flex flex-col gap-2 ${
                                       role_user == "assistant" ? "hidden" : ""
                                     }`}
                                   >
                                     <Button
                                       text={
                                         student.saved_score
-                                          ? "Cancel"
-                                          : "Konfirmasi"
+                                          ? "Batalkan Nilai"
+                                          : "Konfirmasi Nilai"
                                       }
                                       onClick={() =>
                                         handleScoreConfirmation(
@@ -1143,10 +1348,38 @@ const DashboardDetailKelasPage = () => {
                                           student.saved_score
                                         )
                                       }
-                                      className={
-                                        student.saved_score ? "bg-red-500" : ""
-                                      }
+                                      className={`w-full ${
+                                        student.saved_score
+                                          ? "bg-red-500 hover:bg-red-600"
+                                          : "bg-green-600 hover:bg-green-700"
+                                      } text-white text-xs py-1.5`}
                                     />
+                                    <div
+                                      className={`flex gap-2 w-full ${
+                                        role_user === "lecture" ? "hidden" : ""
+                                      }`}
+                                    >
+                                      <Button
+                                        text="Hapus"
+                                        className="bg-red-600 hover:bg-red-700 text-white text-xs py-1.5 flex-1"
+                                        onClick={() =>
+                                          handleOpenDeleteStudentModal(
+                                            student,
+                                            kelasItem.classroom.id
+                                          )
+                                        }
+                                      />
+                                      <Button
+                                        text="Pindahkan"
+                                        className="bg-yellow-600 hover:bg-yellow-700 text-white text-xs py-1.5 flex-1"
+                                        onClick={() =>
+                                          handleOpenMoveStudentModal(
+                                            student,
+                                            kelasItem.classroom.id
+                                          )
+                                        }
+                                      />
+                                    </div>
                                   </div>
                                 </td>
                               </tr>
@@ -2006,6 +2239,38 @@ const DashboardDetailKelasPage = () => {
                   </div>
                 </div>
               )}
+              {/* Informasi Kelas */}
+              {activeSection === "recap" && (
+                <div id="recap" className="mx-auto">
+                  <h3 className="font-semibold mb-3">Rekap Kelas</h3>
+                  {/* Button Download Recap Absensi dan Nilai */}
+                  <div className="flex gap-2 flex-column sm:flex-row flex-wrap items-center justify-end pb-4">
+                    <button
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleDownloadRecap(
+                          today,
+                          kelasItem.classroom.id,
+                          kelasItem.classroom.name
+                        );
+                      }}
+                      className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        height="20px"
+                        viewBox="0 0 24 24"
+                        width="20px"
+                        fill="currentColor"
+                      >
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <path d="M5 20h14v-2H5v2zm7-18c-1.1 0-2 .9-2 2v8H8l4 4 4-4h-2V4c0-1.1-.9-2-2-2z" />
+                      </svg>
+                      <p>Download Rekap Nilai & Absensi</p>
+                    </button>
+                  </div>
+                </div>
+              )}
             </section>
           </article>
           {/* Konfirmasi delete modal */}
@@ -2033,6 +2298,194 @@ const DashboardDetailKelasPage = () => {
               </div>
             </div>
           </Modal>
+          <Modal
+            isOpen={isDeleteStudentModalOpen}
+            onClose={handleCloseDeleteStudentModal}
+            title="Konfirmasi Hapus Mahasiswa"
+          >
+            <div className="py-4">
+              <p>
+                Apakah Anda yakin ingin menghapus mahasiswa{" "}
+                <span className="font-bold">
+                  {studentToDelete?.student.name}
+                </span>{" "}
+                dari kelas?
+              </p>
+              <div className="flex justify-end mt-4">
+                <button
+                  onClick={handleCloseDeleteStudentModal}
+                  className="px-4 py-2 bg-gray-300 rounded-md"
+                >
+                  Kembali
+                </button>
+                <button
+                  onClick={handleConfirmDeleteStudent}
+                  className="ml-2 px-4 py-2 bg-red-600 text-white rounded-md"
+                >
+                  Hapus
+                </button>
+              </div>
+            </div>
+          </Modal>
+          <Modal
+            isOpen={isMoveStudentModalOpen}
+            onClose={handleCloseMoveStudentModal}
+            title="Pindahkan Mahasiswa ke Kelas Lain"
+          >
+            <div className="py-4">
+              <p>
+                Pilih kelas tujuan untuk memindahkan mahasiswa{" "}
+                <span className="font-bold">{studentToMove?.student.name}</span>
+                :
+              </p>
+              {/* Searchable select for classroom */}
+              <div className="mt-3 w-full">
+                {/* Searchable dropdown for classroom */}
+                <div className="relative">
+                  <input
+                    type="text"
+                    className="w-full border rounded-md p-2"
+                    placeholder="Cari kelas tujuan..."
+                    value={
+                      selectedClassroomId
+                        ? classroomList.find(
+                            (c) => c.id === selectedClassroomId
+                          )?.name || searchTerm
+                        : searchTerm
+                    }
+                    onChange={async (e) => {
+                      setSearchTerm(e.target.value);
+                      setSelectedClassroomId(null); // reset selection if user types
+                      try {
+                        const response = await getAllClassroom(
+                          e.target.value,
+                          1,
+                          4,
+                          role_user
+                        );
+                        const classrooms = Array.isArray(response.data)
+                          ? response.data.filter(
+                              (classroom) =>
+                                classroom.id !== studentToMove?.classroomId
+                            )
+                          : [];
+                        setClassroomList(classrooms);
+                      } catch (error) {
+                        toast.error("Gagal memuat daftar kelas");
+                      }
+                    }}
+                    disabled={!!selectedClassroomId}
+                  />
+                  {searchTerm &&
+                    classroomList.length > 0 &&
+                    !selectedClassroomId && (
+                      <ul className="absolute z-10 bg-white border w-full mt-1 rounded shadow max-h-48 overflow-auto">
+                        {classroomList.map((c) => (
+                          <li
+                            key={c.id}
+                            className={`px-4 py-2 cursor-pointer hover:bg-primary1 hover:text-white ${
+                              selectedClassroomId === c.id
+                                ? "bg-primary1 text-white"
+                                : ""
+                            }`}
+                            onClick={() => {
+                              setSelectedClassroomId(c.id);
+                              setSearchTerm(c.name);
+                            }}
+                          >
+                            {c.name}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  {selectedClassroomId && (
+                    <button
+                      type="button"
+                      className="absolute right-2 top-2 text-gray-400 hover:text-gray-700"
+                      onClick={() => {
+                        setSelectedClassroomId(null);
+                        setSearchTerm("");
+                      }}
+                      aria-label="Clear selection"
+                    >
+                      &times;
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="flex justify-end mt-4">
+                <button
+                  onClick={handleCloseMoveStudentModal}
+                  className="px-4 py-2 bg-gray-300 rounded-md"
+                >
+                  Kembali
+                </button>
+                <button
+                  onClick={handleConfirmMoveStudent}
+                  className="ml-2 px-4 py-2 bg-yellow-600 text-white rounded-md"
+                  disabled={!selectedClassroomId}
+                >
+                  Pindahkan
+                </button>
+              </div>
+            </div>
+          </Modal>
+          <Modal
+            isOpen={isAddStudentModalOpen}
+            onClose={() => setIsAddStudentModalOpen(false)}
+            title="Tambah Mahasiswa ke Kelas"
+          >
+            <div className="py-4">
+              <label
+                htmlFor="search-student"
+                className="block mb-2 font-medium"
+              >
+                Cari Mahasiswa
+              </label>
+              <div className="relative">
+                <input
+                  id="search-student"
+                  type="text"
+                  className="w-full border rounded-md p-2 mb-2"
+                  placeholder="Nama/NIM Mahasiswa..."
+                  value={searchStudentTerm}
+                  onChange={handleSearchStudentChange}
+                  autoComplete="off"
+                />
+                {studentSearchResults.length > 0 && !selectedStudent && (
+                  <ul className="absolute z-20 left-0 right-0 border rounded bg-white max-h-48 overflow-auto shadow-lg">
+                    {studentSearchResults.map((student) => (
+                      <li
+                        key={student.id}
+                        className="px-4 py-2 cursor-pointer hover:bg-primary1 hover:text-white"
+                        onClick={() => {
+                          setSelectedStudent(student);
+                          setSearchStudentTerm(student.name);
+                        }}
+                      >
+                        {student.nim} - {student.name}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <div className="flex justify-end mt-4">
+                <button
+                  onClick={() => setIsAddStudentModalOpen(false)}
+                  className="px-4 py-2 bg-gray-300 rounded-md"
+                >
+                  Kembali
+                </button>
+                <button
+                  onClick={handleAddStudentToClassroom}
+                  className="ml-2 px-4 py-2 bg-primary1 text-white rounded-md"
+                  disabled={!selectedStudent}
+                >
+                  Tambah
+                </button>
+              </div>
+            </div>
+          </Modal>
           {/* ---- */}
           <ToastContainer />
         </div>
@@ -2040,5 +2493,4 @@ const DashboardDetailKelasPage = () => {
     </>
   );
 };
-
 export default DashboardDetailKelasPage;

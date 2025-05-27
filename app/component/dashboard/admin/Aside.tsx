@@ -276,6 +276,26 @@ const navigations = {
       link: "/dashboard/admin/kelas",
       child: false,
     },
+    // kategoru kelas
+    {
+      icon: (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          height="24px"
+          viewBox="0 0 24 24"
+          width="24px"
+        >
+          <path d="M0 0h24v24H0V0z" fill="none" />
+          <path
+            d="M10 4H2v16h20V6h-8l-2-2zm0 2v2h10v12H4V6h6zm2 2l2 2h6v10H4V8h8zm2 2v6l2-1 2 1V10h-4z"
+            fill="currentColor"
+          />
+        </svg>
+      ),
+      title: "Kategori Kelas",
+      link: "/dashboard/admin/kategori-kelas",
+      child: false,
+    },
     // Absensi
     {
       icon: (
@@ -423,6 +443,28 @@ const navigations = {
       ),
       title: "Aset Gambar",
       link: "/dashboard/admin/aset-gambar",
+    },
+    {
+      icon: (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          enable-background="new 0 0 24 24"
+          height="24px"
+          viewBox="0 0 24 24"
+          width="24px"
+        >
+          <g>
+            <rect fill="none" height="24" width="24" />
+          </g>
+          <g>
+            <g>
+              <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zm0-13H5V6h14v1z" />
+            </g>
+          </g>
+        </svg>
+      ),
+      title: "Event",
+      link: "/dashboard/admin/event",
     },
   ],
   dosen: [

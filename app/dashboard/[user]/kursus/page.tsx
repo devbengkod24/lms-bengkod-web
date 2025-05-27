@@ -19,13 +19,6 @@ const DashboardKursus = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // const [searchTerm, setSearchTerm] = useState("");
-
-  // // Handler untuk mengubah nilai pencarian
-  // const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   setSearchTerm(e.target.value);
-  // };
-
   const [listCourses, setListCourses] = useState<CourseResponse>();
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -49,22 +42,6 @@ const DashboardKursus = () => {
       </p>
     ));
   };
-
-  // const fetchData = async () => {
-  //   try {
-  //     // Response ListCourses
-  //     const responseListCourses = await getAdminListCourses();
-  //     setListCourses(responseListCourses.data);
-  //     setIsLoading(false);
-  //   } catch (err) {
-  //     setError("Failed to load data. Please try again.");
-  //     setIsLoading(false);
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   fetchData();
-  // }, []);
 
   const fetchData = useCallback(async () => {
     if (!access_token) {

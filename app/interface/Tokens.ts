@@ -32,3 +32,16 @@ export interface Tokens {
   data: Token[];
   meta: Meta;
 }
+
+export interface SendTokenByFormRequest {
+  identityCode: string;
+  name: string;
+  email: string;
+  password: string;
+  categoryClassId: number;
+}
+
+export interface SendTokenByExcelRequest {
+  file: File;
+  categoryClassId: number;
+}

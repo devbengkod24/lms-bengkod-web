@@ -11,6 +11,7 @@ import { login } from "../api/auth";
 import { LoginResponse } from "../component/types/auth";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
+import { getStudentClassroomsV2 } from "../api/student/dashboard";
 
 const LOGIN_WITH_GOOGLE: string =
   process.env.NEXT_PUBLIC_API_LOGIN_WITH_GOOGLE || "";
@@ -31,6 +32,8 @@ const MasukPage = () => {
 
   const router = useRouter();
 
+  const tokenEnroll = Cookies.get("enrypted_enroll_token");
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -45,6 +48,27 @@ const MasukPage = () => {
         // set cookie
         Cookies.set("access_token", response.token);
         Cookies.set("user_role", response.data.role);
+
+        // set class
+        Cookies.set("access_token", response.token);
+
+        // get class
+        try {
+          const responseListClassroom = await getStudentClassroomsV2();
+          Cookies.set(
+            "list_classroom",
+            JSON.stringify(responseListClassroom.data)
+          );
+        } catch (error) {
+          console.error(error.message);
+        }
+
+        // if user is student and has token enroll
+        if (tokenEnroll && response.data.role === "student") {
+          router.push("/dashboard/student/enroll");
+          return;
+        }
+
         // push to dashboard
         const path =
           roleToPath[response.data.role as keyof typeof roleToPath] || "/";
@@ -104,6 +128,38 @@ const MasukPage = () => {
               </Link>
               <Button type="submit" text="Masuk" className="w-full" />
             </form>
+
+            {/* Disclaimer for class joining guide */}
+            <div className="my-6 p-4 bg-blue-50 border border-blue-200 rounded-lg flex items-start gap-3">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-5 h-5 text-blue-500 mt-0.5 flex-shrink-0"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+              <div>
+                <p className="text-sm font-medium text-blue-800">
+                  Baru bergabung?
+                </p>
+                <p className="text-xs text-blue-600">
+                  Baca panduan{" "}
+                  <Link
+                    href="/info/Panduan Pemilihan Kelas Mata Kuliah Bimbingan Karir Semester Genap TA 2024_2025.pdf"
+                    className="underline font-medium hover:text-blue-800"
+                  >
+                    cara masuk kelas
+                  </Link>{" "}
+                  untuk memulai pembelajaran Anda.
+                </p>
+              </div>
+            </div>
+
             {/* or login with google */}
             <div className="flex gap-2 items-center my-6">
               <div className="w-full h-0.5 bg-gray-200 rounded-full" />
