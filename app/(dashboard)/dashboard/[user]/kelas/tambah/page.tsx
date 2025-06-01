@@ -244,8 +244,14 @@ const DashboardTambahKelasPage: React.FC = () => {
       }
       window.location.href = `./`; // Redirect setelah sukses
     } catch (error) {
+      if (error.status !== 500) {
+        // Jika error bukan dari server, tampilkan pesan error dari response
+        console.error("Error response data:", error.data);
+        console.error("Error status:", error.status);
+        toast.error(`${error.data.message}`);
+      }
       console.error("Gagal menyimpan data:", error);
-      toast.error("Gagal menyimpan data.");
+      toast.error("Gagal menyimpan data. Terjadi kesalahn dalam sistem.");
     }
   };
 
