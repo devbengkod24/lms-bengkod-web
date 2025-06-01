@@ -46,6 +46,7 @@ export interface UpDosenData {
   identity_code: string;
   name: string;
   email: string;
+  signature: string;
   is_active: boolean;
   password: string;
 }

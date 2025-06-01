@@ -67,7 +67,15 @@ export const findStudentData = async (id: string): Promise<AxiosResponse> =>
 
 export const createLecture = async (
   data: UpDosenData
-): Promise<AxiosResponse> => createPostRequest(`/api/v1/admin/lectures`, data);
+): Promise<AxiosResponse> => {
+  const formData = new FormData();
+  Object.entries(data).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      formData.append(key, value as any);
+    }
+  });
+  return createPostRequest(`/api/v1/admin/lectures`, formData);
+};
 
 export const createAssitant = async (
   data: UpAsistenData
@@ -83,8 +91,15 @@ export const createStudent = async (
 export const updateLecture = async (
   data: UpDosenData,
   idLecture: number
-): Promise<AxiosResponse> =>
-  createPutRequest(`/api/v1/admin/lectures/${idLecture}`, data);
+): Promise<AxiosResponse> => {
+  const formData = new FormData();
+  Object.entries(data).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      formData.append(key, value as any);
+    }
+  });
+  return createPutRequest(`/api/v1/admin/lectures/${idLecture}`, data);
+};
 
 export const updateAssistant = async (
   data: UpAsistenData,

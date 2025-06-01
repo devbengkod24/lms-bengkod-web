@@ -28,36 +28,22 @@ const DashboardTambahPenggunaAdminPage = () => {
     name: "",
     email: "",
     password: "",
+    signature: "",
     is_active: undefined,
   });
 
   const [formDataEdit, setFormDataEdit] = useState<UpDosenData>();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
+    const { name, type, value, files } = e.target;
+
+    const finalValue = type === "file" ? files?.[0] : value;
 
     if (StatusForm) {
-      // setFormDataEdit((prevData) => {
-      //   const updatedData = {
-      //     ...prevData,
-      //     [name]:
-      //       name === "name" ||
-      //       name === "identity_code" ||
-      //       name === "email" ||
-      //       name === "password" ||
-      //       name === "is_active"
-      //         ? value === ""
-      //           ? undefined
-      //           : Boolean(value)
-      //         : value,
-      //   };
-      //   return updatedData;
-      // });
-
       setFormDataEdit((prevData) => {
         const updatedData = {
           ...prevData,
-          [name]: value,
+          [name]: finalValue,
         };
         return updatedData;
       });
@@ -70,14 +56,13 @@ const DashboardTambahPenggunaAdminPage = () => {
         );
       }
     } else {
-      // Mode Tambah Baru
       setFormData((prevData) => ({
         ...prevData,
-        [name]: value,
+        [name]: finalValue,
       }));
 
       if (name === "password") {
-        setIsPasswordValid(value.length >= 8); // Cek panjang password
+        setIsPasswordValid(value.length >= 8);
       }
 
       if (name === "password" || name === "confirmPassword") {
@@ -108,8 +93,9 @@ const DashboardTambahPenggunaAdminPage = () => {
 
     if (StatusForm) {
       // Logika untuk mode edit
-      const { name, identity_code, email, password, is_active } = formDataEdit;
-      if (name && identity_code && email) {
+      const { name, identity_code, email, signature, password, is_active } =
+        formDataEdit;
+      if (name && identity_code && email && signature) {
         try {
           // Panggil API untuk menambahkan dosen baru
           await updateLecture(
@@ -118,6 +104,7 @@ const DashboardTambahPenggunaAdminPage = () => {
               identity_code,
               name,
               email,
+              signature,
               password,
               is_active,
             },
@@ -133,8 +120,8 @@ const DashboardTambahPenggunaAdminPage = () => {
       }
     } else {
       // Logika untuk mode tambah baru
-      const { name, identity_code, email, password } = formData;
-      if (name && identity_code && email && password) {
+      const { name, identity_code, email, signature, password } = formData;
+      if (name && identity_code && email && signature && password) {
         try {
           // Panggil API untuk menambahkan dosen baru
           await createLecture({
@@ -142,6 +129,7 @@ const DashboardTambahPenggunaAdminPage = () => {
             identity_code,
             name,
             email,
+            signature,
             password,
             is_active: true,
           });
@@ -169,6 +157,7 @@ const DashboardTambahPenggunaAdminPage = () => {
               name: lectureData.name,
               identity_code: lectureData.identity_code,
               email: lectureData.email,
+              signature: lectureData.signature,
               password: lectureData.password,
               is_active: lectureData.is_active,
             });
@@ -245,6 +234,34 @@ const DashboardTambahPenggunaAdminPage = () => {
               onChange={handleChange}
               required
             />
+            <div className="mb-4">
+              <label htmlFor="signature" className="block text-neutral2">
+                Tanda Tangan
+              </label>
+              <div className="mt-1  rounded-md shadow-sm">
+                <input
+                  type="file"
+                  name="signature"
+                  id="signature"
+                  className={
+                    "block w-full px-3 py-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+                  }
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
+            {/* <InputBasic
+              type="file"
+              label="Tanda Tangan"
+              name="signature"
+              accept="image/*"
+              value={
+                StatusForm ? formDataEdit?.signature || "" : formData.signature
+              }
+              onChange={handleChange}
+              required
+            /> */}
           </div>
         </div>
 
