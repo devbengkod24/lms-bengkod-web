@@ -98,7 +98,9 @@ export const updateLecture = async (
       formData.append(key, value as any);
     }
   });
-  return createPutRequest(`/api/v2/lectures/${idLecture}`, data);
+  formData.append("_method", "PUT");
+  console.log(" Data:", formData);
+  return createPostRequest(`/api/v2/lectures/${idLecture}`, formData);
 };
 
 export const updateAssistant = async (

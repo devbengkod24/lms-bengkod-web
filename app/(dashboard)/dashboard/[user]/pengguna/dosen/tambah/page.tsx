@@ -237,6 +237,21 @@ const DashboardTambahPenggunaAdminPage = () => {
             <div className="mb-4">
               <label htmlFor="signature" className="block text-neutral2">
                 Tanda Tangan
+                {StatusForm ? (
+                  formDataEdit?.signature ? (
+                    <span className="text-sm text-green-600 ml-1">
+                      (Tanda tangan sudah ada)
+                    </span>
+                  ) : (
+                    ""
+                  )
+                ) : formData.signature ? (
+                  <span className="text-sm text-green-600 ml-1">
+                    (Tanda tangan sudah ada)
+                  </span>
+                ) : (
+                  ""
+                )}
               </label>
               <div className="mt-1  rounded-md shadow-sm">
                 <input
