@@ -4,6 +4,7 @@ import {
   createPatchRequest,
   createRequest,
   deleteRequest,
+  createRequestNoAuth,
 } from "@/app/api/request";
 import { EventForm } from "../interface/Event";
 
@@ -26,3 +27,6 @@ export const editAdminEvent = async (
 export const deleteAdminEvent = async (
   event_id: number
 ): Promise<AxiosResponse> => deleteRequest(`/api/v2/events/${event_id}`);
+
+export const getPublicAllEvent = async (): Promise<AxiosResponse> =>
+  createRequestNoAuth(`/api/v1/public/events`);

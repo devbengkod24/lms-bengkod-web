@@ -25,6 +25,10 @@ const Header = () => {
       link: "kursus",
       text: "Semua Kursus",
     },
+    {
+      link: "event",
+      text: "Event",
+    },
   ];
 
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
