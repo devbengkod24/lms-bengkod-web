@@ -156,7 +156,7 @@ const Aside = ({ open, setOpen }: asideProps) => {
 
   if (isLoading) {
     return (
-      <div className="fixed h-screen z-10 w-60 pt-20 bg-white border-r border-neutral4 animate-pulse">
+      <div className="fixed h-screen z-10 w-60 pt-5 bg-white border-r border-neutral4 animate-pulse">
         <div className="h-full px-3 pb-4 overflow-y-auto">
           <div className="space-y-4">
             {[...Array(4)].map((_, i) => (
