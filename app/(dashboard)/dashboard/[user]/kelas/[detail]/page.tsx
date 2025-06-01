@@ -844,7 +844,10 @@ const DashboardDetailKelasPage = () => {
                             <tr className="bg-white border-b hover:bg-gray-50">
                               <td className="px-6 py-4">Pertemuan dimulai</td>
                               <td className="px-6 py-4">
-                                {kelasItem.presences[0].presence_date_formatted}
+                                {
+                                  kelasItem.presences[0]
+                                    ?.presence_date_formatted
+                                }
                               </td>
                             </tr>
                           </tbody>
