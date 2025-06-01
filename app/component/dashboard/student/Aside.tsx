@@ -1,21 +1,14 @@
 import Link from "next/link";
-import { redirect, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import Cookies from "js-cookie";
+import { getStudentClassroomsV2 } from "@/app/api/student/dashboard";
+import { toast } from "react-toastify";
 
 interface asideProps {
   user: string;
   open: boolean;
   setOpen: (isOpen: boolean) => void;
 }
-
-const listCategoriesClassroom = (() => {
-  try {
-    return JSON.parse(Cookies.get("list_classroom") || "[]");
-  } catch (error) {
-    return [];
-  }
-})();
 
 const rawNavigations = [
   // dashboard
@@ -115,28 +108,28 @@ const rawNavigations = [
   },
 ];
 
-const updatedNavigations = rawNavigations.map((nav) => {
-  if (nav.title === "Kelas") {
-    return {
-      ...nav,
-      children: listCategoriesClassroom.flatMap((categoryClassrooms) =>
-        categoryClassrooms.classrooms.map((classroom) => ({
-          title: classroom.name,
-          link: `/dashboard/student/classroom/${classroom.id}`,
-        }))
-      ),
-    };
-  }
-  return nav;
-});
-
-const navigations = updatedNavigations;
-
 const Aside = ({ open, setOpen }: asideProps) => {
+  const [listClassroom, setListClassroom] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const pathname = usePathname();
   let userNavigations;
 
-  userNavigations = navigations;
+  const updatedNavigations = rawNavigations.map((nav) => {
+    if (nav.title === "Kelas") {
+      return {
+        ...nav,
+        children: listClassroom.flatMap((categoryClassrooms) =>
+          categoryClassrooms.classrooms.map((classroom) => ({
+            title: classroom.name,
+            link: `/dashboard/student/classroom/${classroom.id}`,
+          }))
+        ),
+      };
+    }
+    return nav;
+  });
+
+  userNavigations = updatedNavigations;
 
   const [childrenIsOpen, setChildrenIsOpen] = useState(false);
 
@@ -147,6 +140,41 @@ const Aside = ({ open, setOpen }: asideProps) => {
   const setOpenFalse = () => {
     setOpen(false);
   };
+
+  useEffect(() => {
+    const fetchListClassroom = async () => {
+      try {
+        const responseListClassroom = await getStudentClassroomsV2();
+        setListClassroom(responseListClassroom.data);
+      } catch (error) {
+        toast.error("Gagal memuat daftar kelas. Silakan coba lagi.");
+      }
+      setIsLoading(false);
+    };
+    fetchListClassroom();
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="fixed h-screen z-10 w-60 pt-20 bg-white border-r border-neutral4 animate-pulse">
+        <div className="h-full px-3 pb-4 overflow-y-auto">
+          <div className="space-y-4">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="flex items-center space-x-3 p-2">
+                <div className="w-6 h-6 bg-neutral4 rounded" />
+                <div className="h-4 bg-neutral4 rounded w-2/3" />
+              </div>
+            ))}
+            <div className="w-full h-0.5 my-4 bg-neutral4" />
+            <div className="flex items-center space-x-3 p-2">
+              <div className="w-6 h-6 bg-neutral4 rounded" />
+              <div className="h-4 bg-neutral4 rounded w-1/2" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed h-screen z-10">

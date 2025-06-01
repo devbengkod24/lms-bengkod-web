@@ -54,27 +54,6 @@ const MasukPage = () => {
         Cookies.set("access_token", response.token);
         Cookies.set("user_role", response.data.role);
 
-        // try to get class with retry mechanism
-        let classroomData = null;
-        let attempts = 0;
-        const maxAttempts = 5;
-        while (attempts < maxAttempts) {
-          try {
-            const responseListClassroom = await getStudentClassroomsV2();
-            classroomData = responseListClassroom.data;
-            Cookies.set("list_classroom", JSON.stringify(classroomData));
-            break;
-          } catch (error) {
-            attempts += 1;
-            if (attempts >= maxAttempts) {
-              console.error(error.message);
-            } else {
-              // wait 200ms before retry
-              await new Promise((res) => setTimeout(res, 200));
-            }
-          }
-        }
-
         // if user is student and has token enroll
         if (tokenEnroll && response.data.role === "student") {
           router.push("/dashboard/student/enroll");
