@@ -10,11 +10,19 @@ const CertificateVerificationPage = () => {
   const [certificateCode, setCertificateCode] = useState("");
   const [isVerifyLoading, setIsVerifyLoading] = useState(false);
   const [verificationResult, setVerificationResult] = useState<{
-    id: number;
+    id: string;
     identity_code: string;
     name: string;
     email: string;
-  }>();
+    image: string;
+    certificate: {
+      code_certificate: string;
+      created_at: string;
+    };
+    course: {
+      title: string;
+    };
+  }>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleVerify = async (certificateCode) => {
@@ -132,15 +140,13 @@ const CertificateVerificationPage = () => {
                 <div className="flex flex-col md:flex-row gap-6">
                   <div className="w-full md:w-1/3">
                     <div className="w-full max-h-72 overflow-hidden rounded-lg">
-                      {/* <Image
-                          src={
-                            verificationResult.data.image || "/placeholder.svg"
-                          }
-                          alt={verificationResult.data.name}
-                          width={300}
-                          height={300}
-                          className="w-full"
-                        /> */}
+                      <Image
+                        src={verificationResult.image || "/placeholder.svg"}
+                        alt={verificationResult.name}
+                        width={300}
+                        height={300}
+                        className="w-full"
+                      />
                     </div>
                   </div>
                   <div className="w-full md:w-2/3">
@@ -172,30 +178,30 @@ const CertificateVerificationPage = () => {
                       {verificationResult.identity_code}
                     </p>
 
-                    {/* <div className="mt-4 space-y-3">
-                        <div className="grid grid-cols-3 gap-2">
-                          <div className="text-neutral2 text-sm">Kursus</div>
-                          <div className="col-span-2 font-medium">
-                            {verificationResult.data.course}
-                          </div>
+                    <div className="mt-4 space-y-3">
+                      <div className="grid grid-cols-3 gap-2">
+                        <div className="text-neutral2 text-sm">Kursus</div>
+                        <div className="col-span-2 font-medium">
+                          {verificationResult.course.title}
                         </div>
-                        <div className="grid grid-cols-3 gap-2">
-                          <div className="text-neutral2 text-sm">
-                            Tanggal Terbit
-                          </div>
-                          <div className="col-span-2 font-medium">
-                            {verificationResult.data.issueDate}
-                          </div>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        <div className="text-neutral2 text-sm">
+                          Tanggal Terbit
                         </div>
-                        <div className="grid grid-cols-3 gap-2">
-                          <div className="text-neutral2 text-sm">
-                            ID Sertifikat
-                          </div>
-                          <div className="col-span-2 font-medium">
-                            {verificationResult.data.certificateId}
-                          </div>
+                        <div className="col-span-2 font-medium">
+                          {verificationResult.certificate.created_at}
                         </div>
-                      </div> */}
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        <div className="text-neutral2 text-sm">
+                          ID Sertifikat
+                        </div>
+                        <div className="col-span-2 font-medium">
+                          {verificationResult.certificate.code_certificate}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
