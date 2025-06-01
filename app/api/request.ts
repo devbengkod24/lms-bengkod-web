@@ -1,4 +1,7 @@
+"use server";
+
 import Axios, { AxiosResponse, AxiosRequestConfig, ResponseType } from "axios";
+import { cookies } from "next/headers";
 import Cookies from "js-cookie";
 
 const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
@@ -6,8 +9,7 @@ const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 // Request
 // Access Token + URL
 export const createRequest = async (url: string): Promise<AxiosResponse> => {
-  const access_token = Cookies.get("access_token");
-
+  const access_token = cookies().get("access_token")?.value ?? "";
   if (!access_token) {
     throw new Error("Access token not found");
   }
@@ -44,7 +46,7 @@ export const createRequestDownload = async (
   url: string,
   config: AxiosRequestConfig = {}
 ): Promise<AxiosResponse> => {
-  const access_token = Cookies.get("access_token");
+  const access_token = cookies().get("access_token")?.value ?? "";
 
   if (!access_token) {
     throw new Error("Access token not found");
@@ -73,7 +75,8 @@ export const createPostRequest = async (
   data?: Record<string, any> | FormData
 ): Promise<AxiosResponse> => {
   try {
-    const access_token = Cookies.get("access_token");
+    // const access_token = Cookies.get("access_token");
+    const access_token = cookies().get("access_token")?.value ?? "";
 
     if (!access_token) {
       throw new Error("Access token not found");
@@ -123,7 +126,8 @@ export const createPutRequest = async (
   access_token?: string
 ): Promise<AxiosResponse> => {
   try {
-    const access_token = Cookies.get("access_token");
+    // const access_token = Cookies.get("access_token");
+    const access_token = cookies().get("access_token")?.value ?? "";
     const config = { headers: { Authorization: `Bearer ${access_token}` } };
     const response: AxiosResponse = await Axios.put(
       `${API_URL}${url}`,
@@ -143,7 +147,8 @@ export const createPatchRequest = async (
   access_token?: string
 ): Promise<AxiosResponse> => {
   try {
-    const access_token = Cookies.get("access_token");
+    // const access_token = Cookies.get("access_token");
+    const access_token = cookies().get("access_token")?.value ?? "";
     const config = { headers: { Authorization: `Bearer ${access_token}` } };
     const response: AxiosResponse = await Axios.patch(
       `${API_URL}${url}`,
@@ -177,7 +182,8 @@ export const createPatchRequest = async (
 // Delete
 export const deleteRequest = async (url: string): Promise<AxiosResponse> => {
   try {
-    const access_token = Cookies.get("access_token");
+    // const access_token = Cookies.get("access_token");
+    const access_token = cookies().get("access_token")?.value ?? "";
     const config = {
       headers: { Authorization: `Bearer ${access_token}` },
     };

@@ -1,3 +1,5 @@
+"use server";
+
 import { AxiosResponse } from "axios";
 import { createPostRequest, createPutRequest, createRequest } from "../request";
 

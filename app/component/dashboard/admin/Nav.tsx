@@ -27,11 +27,13 @@ const Nav = ({ open, setOpen }: NavProps) => {
     role: "",
     image: "",
   });
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       const responseProfile = await getProfile();
       setProfile(responseProfile.data);
+      setIsLoading(false);
     };
     fetchData();
   }, []);
@@ -75,6 +77,13 @@ const Nav = ({ open, setOpen }: NavProps) => {
     }
   };
 
+  // Skeleton component
+  const Skeleton = () => (
+    <div className="animate-pulse flex items-center gap-2">
+      <div className="w-8 h-8 bg-gray-200 rounded-full" />
+    </div>
+  );
+
   return (
     <nav className="fixed top-0 z-50 w-full bg-white border-b border-neutral4">
       <div className="max-w-7xl mx-auto px-3 py-3 lg:px-5 lg:pl-3">
@@ -111,81 +120,69 @@ const Nav = ({ open, setOpen }: NavProps) => {
                 </svg>
               )}
             </button>
-            <Link href="/" className="flex items-center gap-2">
-              <Image
-                src={"/logo/bengkelkoding-text.png"}
-                alt="Bengkel Koding"
-                width={110}
-                height={110}
-              />
-            </Link>
+            {isLoading ? (
+              <div className="animate-pulse flex items-center gap-2">
+                <div className="w-[110px] h-8 bg-gray-200 rounded" />
+              </div>
+            ) : (
+              <Link href="/" className="flex items-center gap-2">
+                <Image
+                  src={"/logo/bengkelkoding-text.png"}
+                  alt="Bengkel Koding"
+                  width={110}
+                  height={110}
+                />
+              </Link>
+            )}
           </div>
           <div className="flex items-center gap-3">
             <div className="relative flex items-center" ref={dropdownRef}>
-              {/* Icon notification */}
-              {/* <div>
-                <button
-                  type="button"
-                  className="p-1 rounded-full fill-neutral2 hover:bg-neutral5 focus:bg-neutral5"
-                  aria-expanded="false"
-                  data-dropdown-toggle="dropdown-notification"
-                  onClick={toggleNotification}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    height="24px"
-                    viewBox="0 0 24 24"
-                    width="24px"
-                  >
-                    <path d="M0 0h24v24H0V0z" fill="none" />
-                    <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-1.29 1.29c-.63.63-.19 1.71.7 1.71h13.17c.89 0 1.34-1.08.71-1.71L18 16z" />
-                  </svg>
-                </button>
-              </div> */}
-              {/* {notificationIsOpen && ( */}
+              {/* Notification button, skeleton not needed */}
               {notificationIsOpen && (
                 <div
                   className="absolute top-8 right-0 z-50 my-4 text-base list-none bg-white divide-y divide-gray-100 rounded shadow"
                   id="dropdown-notification"
                 >
-                  {/* notification data on here */}
                   <div className="px-4 py-3">This is Notification</div>
                 </div>
               )}
-              {/* )} */}
             </div>
             <div className="relative flex items-center" ref={dropdownRef}>
               <div>
-                <button
-                  type="button"
-                  className="flex text-sm rounded-full focus:ring-4 focus:ring-primary5"
-                  aria-expanded="false"
-                  data-dropdown-toggle="dropdown-profile"
-                  onClick={toggleProfile}
-                >
-                  <span className="sr-only">Open user menu</span>
-                  <div className="w-8 h-8 overflow-hidden rounded-full mx-auto">
-                    {profile.image !== null ? (
-                      <Image
-                        src={profile.image}
-                        alt="Image Profile"
-                        className="w-full scale-110"
-                        width={100}
-                        height={100}
-                      />
-                    ) : (
-                      <Image
-                        src="/img/user.png"
-                        alt="Image Profile"
-                        className="w-full"
-                        width={100}
-                        height={100}
-                      />
-                    )}
-                  </div>
-                </button>
+                {isLoading ? (
+                  <Skeleton />
+                ) : (
+                  <button
+                    type="button"
+                    className="flex text-sm rounded-full focus:ring-4 focus:ring-primary5"
+                    aria-expanded="false"
+                    data-dropdown-toggle="dropdown-profile"
+                    onClick={toggleProfile}
+                  >
+                    <span className="sr-only">Open user menu</span>
+                    <div className="w-8 h-8 overflow-hidden rounded-full mx-auto">
+                      {profile.image ? (
+                        <Image
+                          src={profile.image}
+                          alt="Image Profile"
+                          className="w-full scale-110"
+                          width={100}
+                          height={100}
+                        />
+                      ) : (
+                        <Image
+                          src="/img/user.png"
+                          alt="Image Profile"
+                          className="w-full"
+                          width={100}
+                          height={100}
+                        />
+                      )}
+                    </div>
+                  </button>
+                )}
               </div>
-              {profileIsOpen && (
+              {profileIsOpen && !isLoading && (
                 <div
                   className="absolute top-8 right-0 z-50 my-4 text-base list-none bg-white divide-y divide-gray-100 rounded shadow"
                   id="dropdown-profile"
