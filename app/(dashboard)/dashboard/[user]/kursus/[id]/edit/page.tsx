@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Input from "@/app/component/general/Input";
 import Button from "@/app/component/general/Button";
 import MarkdownEditor from "@uiw/react-markdown-editor";
@@ -8,6 +8,9 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
+import { SelectLecture } from "@/app/interface/SelectData";
+import { getSelectLecture } from "@/app/api/kelas";
+import InputBasic from "@/app/component/general/InputBasic";
 
 const EditKursusPage = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -30,11 +33,18 @@ const EditKursusPage = () => {
     teaching_method: "",
     level: "",
     category: "",
+    lecture_name: "",
+    lecture_id: 0,
   });
   const [isValidDomainImage, setIsValidDomainImage] = useState(true);
   const [errorLoadingImage, setErrorLoadingImage] = useState(false);
   const [isValidDomainBackground, setIsValidDomainBackground] = useState(true);
   const [errorLoadingBackground, setErrorLoadingBackground] = useState(false);
+
+  const [selectLectureApi, setSelectLectureApi] = useState<SelectLecture[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
 
   const defaultImage = "/img/default-kursus/gambar-kosong.png";
   const errorImage = "/img/default-kursus/gambar-rusak.png";
@@ -52,6 +62,27 @@ const EditKursusPage = () => {
     }
   };
 
+  // Fungsi untuk menangani perubahan pada input pencarian dosen
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { value } = e.target;
+    console.log("Search Term:", value);
+    setSearchTerm(value);
+    setIsDropdownOpen(true);
+  };
+
+  const handleSelectDosen = (dosenId: number, dosenName: string) => {
+    // Jika dalam mode tambah, perbarui formData
+
+    setCourse((prev) => ({ ...prev, lecture_id: dosenId }));
+    setSearchTerm(dosenName); // Mengubah nama dosen pada input pencarian
+    setIsDropdownOpen(false); // Tutup dropdown setelah dipilih
+  };
+
+  // Filter dosen berdasarkan pencarian
+  const filteredDosenOptions = selectLectureApi.filter((option) =>
+    option.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   const handleImageChange = (e) => {
     const url = e.target.value;
     setCourse({ ...course, image: url });
@@ -66,12 +97,22 @@ const EditKursusPage = () => {
     setErrorLoadingBackground(false);
   };
 
+  const fetchSelectLecture = async () => {
+    try {
+      const response = await getSelectLecture();
+      setSelectLectureApi(response.data);
+    } catch (error) {
+      console.error("Gagal mengambil data dosen:", error);
+    }
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       try {
         // Response courses
         const responseCourse = await getAdminCourse(courseId);
         setCourse(responseCourse.data);
+        setSearchTerm(responseCourse.data.lecture_name);
         setIsLoading(false);
       } catch (err) {
         setError("Failed to load data. Please try again.");
@@ -79,6 +120,7 @@ const EditKursusPage = () => {
       }
     };
     fetchData();
+    fetchSelectLecture();
   }, [courseId]);
 
   const handlePutKursus = async (e: React.FormEvent) => {
@@ -96,7 +138,8 @@ const EditKursusPage = () => {
         course.tools,
         course.teaching_method,
         course.level,
-        course.category
+        course.category,
+        course.lecture_id
       );
       toast.success("Successfully changed the course 😁");
       window.location.href = "./";
@@ -134,6 +177,38 @@ const EditKursusPage = () => {
               setCourse({ ...course, url_trailer: e.target.value })
             }
           />
+        </div>
+        <div className="grid grid-cols-4 gap-x-4">
+          <div className="block col-span-4" ref={dropdownRef}>
+            <InputBasic
+              type="text"
+              label="Cari Dosen"
+              name="searchDosen"
+              value={searchTerm}
+              onChange={handleSearchChange}
+              onFocus={() => setIsDropdownOpen(true)}
+            />
+
+            {isDropdownOpen && (
+              <div className="absolute z-10 w-[90%] sm:w-[40%] mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
+                {filteredDosenOptions.length > 0 ? (
+                  filteredDosenOptions.map((option) => (
+                    <div
+                      key={option.id}
+                      className="cursor-pointer p-2 hover:bg-gray-100"
+                      onClick={() => handleSelectDosen(option.id, option.name)}
+                    >
+                      {option.name}
+                    </div>
+                  ))
+                ) : (
+                  <div className="p-2 text-gray-500">
+                    Tidak ada dosen yang cocok
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
         <div className="grid grid-cols-4 gap-x-4">
           <Input

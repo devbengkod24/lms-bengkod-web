@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Input from "@/app/component/general/Input";
 import Button from "@/app/component/general/Button";
 import MarkdownEditor from "@uiw/react-markdown-editor";
@@ -7,6 +7,9 @@ import { postAdminCourses } from "@/app/api/admin/course";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Image from "next/image";
+import InputBasic from "@/app/component/general/InputBasic";
+import { SelectLecture } from "@/app/interface/SelectData";
+import { getSelectLecture } from "@/app/api/kelas";
 
 const TambahKursusPage = () => {
   const [image, setImage] = useState("");
@@ -20,10 +23,16 @@ const TambahKursusPage = () => {
   const [teachingMethod, setTeachingMethod] = useState("");
   const [level, setLevel] = useState("Pemula");
   const [category, setCategory] = useState("");
+  const [lectureId, setLectureId] = useState(0);
   const [isValidDomainImage, setIsValidDomainImage] = useState(true);
   const [errorLoadingImage, setErrorLoadingImage] = useState(false);
   const [isValidDomainBackground, setIsValidDomainBackground] = useState(true);
   const [errorLoadingBackground, setErrorLoadingBackground] = useState(false);
+
+  const [selectLectureApi, setSelectLectureApi] = useState<SelectLecture[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
 
   const defaultImage = "/img/default-kursus/gambar-kosong.png";
   const errorImage = "/img/default-kursus/gambar-rusak.png";
@@ -31,6 +40,15 @@ const TambahKursusPage = () => {
 
   // Allowed domains from environment variable
   const allowedDomains = process.env.NEXT_PUBLIC_IMAGE_DOMAINS.split(",");
+
+  const fetchSelectLecture = async () => {
+    try {
+      const response = await getSelectLecture();
+      setSelectLectureApi(response.data);
+    } catch (error) {
+      console.error("Gagal mengambil data dosen:", error);
+    }
+  };
 
   const validateDomain = (url) => {
     try {
@@ -40,6 +58,26 @@ const TambahKursusPage = () => {
       return false;
     }
   };
+
+  // Fungsi untuk menangani perubahan pada input pencarian dosen
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { value } = e.target;
+    console.log("Search Term:", value);
+    setSearchTerm(value);
+    setIsDropdownOpen(true);
+  };
+
+  const handleSelectDosen = (dosenId: number, dosenName: string) => {
+    // Jika dalam mode tambah, perbarui formData
+
+    setLectureId(dosenId), setSearchTerm(dosenName); // Mengubah nama dosen pada input pencarian
+    setIsDropdownOpen(false); // Tutup dropdown setelah dipilih
+  };
+
+  // Filter dosen berdasarkan pencarian
+  const filteredDosenOptions = selectLectureApi.filter((option) =>
+    option.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   const handleImageChange = (e) => {
     const url = e.target.value;
@@ -78,7 +116,8 @@ const TambahKursusPage = () => {
         tools,
         teachingMethod,
         level,
-        category
+        category,
+        lectureId
       );
       toast.success("Berhasil tambah kursus");
       window.location.href = "./";
@@ -86,6 +125,10 @@ const TambahKursusPage = () => {
       toast.error(`Gagal tambah kursus: ${error.message}`);
     }
   };
+
+  useEffect(() => {
+    fetchSelectLecture();
+  }, []);
 
   return (
     <>
@@ -113,6 +156,38 @@ const TambahKursusPage = () => {
           />
         </div>
 
+        <div className="grid grid-cols-4 gap-x-4">
+          <div className="block col-span-4" ref={dropdownRef}>
+            <InputBasic
+              type="text"
+              label="Cari Dosen"
+              name="searchDosen"
+              value={searchTerm}
+              onChange={handleSearchChange}
+              onFocus={() => setIsDropdownOpen(true)}
+            />
+
+            {isDropdownOpen && (
+              <div className="absolute z-10 w-[90%] sm:w-[40%] mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
+                {filteredDosenOptions.length > 0 ? (
+                  filteredDosenOptions.map((option) => (
+                    <div
+                      key={option.id}
+                      className="cursor-pointer p-2 hover:bg-gray-100"
+                      onClick={() => handleSelectDosen(option.id, option.name)}
+                    >
+                      {option.name}
+                    </div>
+                  ))
+                ) : (
+                  <div className="p-2 text-gray-500">
+                    Tidak ada dosen yang cocok
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
         <div className="grid grid-cols-4 gap-x-4">
           <Input
             name="tools"

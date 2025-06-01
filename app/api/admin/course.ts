@@ -43,9 +43,10 @@ export const postAdminCourses = async (
   tools: string,
   teaching_method: string,
   level: string,
-  category: string
+  category: string,
+  lecture_id: number
 ): Promise<AxiosResponse> =>
-  createPostRequest(`/api/v1/admin/courses`, {
+  createPostRequest(`/api/v2/courses`, {
     image: image,
     background_image: background_image,
     title: title,
@@ -57,6 +58,7 @@ export const postAdminCourses = async (
     teaching_method: teaching_method,
     level: level,
     category: category,
+    lecture_id: lecture_id,
   });
 
 // Update Courses
@@ -72,9 +74,10 @@ export const putAdminCourses = async (
   tools: string,
   teaching_method: string,
   level: string,
-  category: string
+  category: string,
+  lecture_id: number
 ): Promise<AxiosResponse> =>
-  createPutRequest(`/api/v1/admin/courses/${course_id}`, {
+  createPutRequest(`/api/v2/courses/${course_id}`, {
     image: image,
     background_image: background_image,
     title: title,
@@ -86,6 +89,7 @@ export const putAdminCourses = async (
     teaching_method: teaching_method,
     level: level,
     category: category,
+    lecture_id: lecture_id,
   });
 
 // Delete Course
