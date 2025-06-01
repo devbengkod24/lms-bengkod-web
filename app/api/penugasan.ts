@@ -34,7 +34,7 @@ export const updateAssignment = async (
   user: string
 ): Promise<AxiosResponse> =>
   createPostRequest(
-    `/api/v1/${user}/classrooms/${classroomId}/assignments/${assignmentId}?_method=PUT`,
+    `/api/v2/classrooms/${classroomId}/assignments/${assignmentId}?_method=PUT`,
     data
   );
 
