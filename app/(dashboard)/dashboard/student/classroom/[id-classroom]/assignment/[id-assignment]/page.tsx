@@ -384,10 +384,12 @@ const StudentClassroomTaskDetailPage = () => {
             </>
           )}
 
-          {assignment.tasks?.answer_file && (
+          {assignment.tasks?.[0].answer_file && (
             <>
               <h2 className="text-lg font-medium mt-6">Jawaban Anda</h2>
-              <p className="text-gray-600 mt-1">{assignment.tasks?.comment}</p>
+              <p className="text-gray-600 mt-1">
+                {assignment.tasks?.[0].comment}
+              </p>
               <div className="mt-2 w-full lg:max-w-md flex justify-between items-center p-3 border rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
                 <div className="flex gap-3 items-center">
                   <div className="w-10 h-10 bg-green-500/20 text-green-500 rounded-md flex items-center justify-center">
@@ -402,11 +404,11 @@ const StudentClassroomTaskDetailPage = () => {
                     </svg>
                   </div>
                   <p className="max-w-60 text-sm truncate">
-                    {getFileNameFromUrl(assignment.tasks?.answer_file)}
+                    {getFileNameFromUrl(assignment.tasks?.[0].answer_file)}
                   </p>
                 </div>
                 <Link
-                  href={assignment.tasks?.answer_file}
+                  href={assignment.tasks?.[0].answer_file}
                   target="_blank"
                   className="flex gap-1 items-center text-green-600 hover:text-green-700 transition duration-200"
                 >
@@ -420,7 +422,7 @@ const StudentClassroomTaskDetailPage = () => {
         {/* Upload Form Toggle */}
         <div
           className={`mt-8 flex gap-2 ${
-            assignment.tasks?.is_submitted ? "hidden" : ""
+            assignment.tasks?.[0].is_submitted ? "hidden" : ""
           }`}
         >
           <Button
