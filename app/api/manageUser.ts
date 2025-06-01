@@ -74,7 +74,7 @@ export const createLecture = async (
       formData.append(key, value as any);
     }
   });
-  return createPostRequest(`/api/v1/admin/lectures`, formData);
+  return createPostRequest(`/api/v2/lectures`, formData);
 };
 
 export const createAssitant = async (
@@ -98,7 +98,7 @@ export const updateLecture = async (
       formData.append(key, value as any);
     }
   });
-  return createPutRequest(`/api/v1/admin/lectures/${idLecture}`, data);
+  return createPutRequest(`/api/v2/lectures/${idLecture}`, data);
 };
 
 export const updateAssistant = async (

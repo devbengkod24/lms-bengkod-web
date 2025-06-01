@@ -106,7 +106,7 @@ const DashboardTambahPenggunaAdminPage = () => {
               email,
               signature,
               password,
-              is_active,
+              is_active: is_active === "true" ? "1" : "0",
             },
             parseInt(IdLecture)
           );
@@ -131,7 +131,7 @@ const DashboardTambahPenggunaAdminPage = () => {
             email,
             signature,
             password,
-            is_active: true,
+            is_active: "1",
           });
           toast.success("Berhasil menambahkan dosen!");
           window.location.href = "./";
@@ -325,19 +325,19 @@ const DashboardTambahPenggunaAdminPage = () => {
                 value="true"
                 checked={
                   StatusForm
-                    ? formDataEdit?.is_active === true
-                    : formData.is_active === true
+                    ? formDataEdit?.is_active === "true"
+                    : formData.is_active === "true"
                 }
                 onChange={() => {
                   if (StatusForm) {
                     setFormDataEdit((prevData) => ({
                       ...prevData,
-                      is_active: true,
+                      is_active: "true",
                     }));
                   } else {
                     setFormData((prevData) => ({
                       ...prevData,
-                      is_active: true,
+                      is_active: "true",
                     }));
                   }
                 }}
@@ -352,19 +352,19 @@ const DashboardTambahPenggunaAdminPage = () => {
                 value="false"
                 checked={
                   StatusForm
-                    ? formDataEdit?.is_active === false
-                    : formData.is_active === false
+                    ? formDataEdit?.is_active === "false"
+                    : formData.is_active === "false"
                 }
                 onChange={() => {
                   if (StatusForm) {
                     setFormDataEdit((prevData) => ({
                       ...prevData,
-                      is_active: false,
+                      is_active: "false",
                     }));
                   } else {
                     setFormData((prevData) => ({
                       ...prevData,
-                      is_active: false,
+                      is_active: "false",
                     }));
                   }
                 }}
