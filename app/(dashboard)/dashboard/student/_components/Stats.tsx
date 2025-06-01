@@ -109,29 +109,6 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
             </svg>
           </div>
         </div>
-        <div className="py-1 bg-[#CB2A20]/40">
-          <Link
-            className="text-sm flex flex-row items-center gap-2 justify-center"
-            href={"#"}
-          >
-            Lihat Tugas
-            <svg
-              width="4"
-              height="6"
-              viewBox="0 0 4 6"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M0.515405 0.59494L2.69336 2.77289L0.515405 4.95085"
-                stroke="white"
-                stroke-width="0.871182"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </Link>
-        </div>
       </div>
       {/* Card Sertifikat */}
       <div className="bg-gradient-to-br from-[#AF6AA8] to-[#6B6AAF] text-white rounded-[12px] overflow-hidden flex flex-col justify-between">
