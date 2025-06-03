@@ -58,16 +58,31 @@ const StudentClassroomAssignment = ({ classroomData, classroomId }) => {
                 </svg>
                 <span className="text-sm">Deadline:</span>
                 <span className="group-hover:font-semibold transition-all duration-300">
-                  {assignment.deadline}
+                  {new Date(assignment.deadline).toLocaleTimeString("id-ID", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}{" "}
+                  |{" "}
+                  {new Date(assignment.deadline).toLocaleDateString("id-ID", {
+                    day: "2-digit",
+                    month: "long",
+                    year: "numeric",
+                  })}
                 </span>
               </div>
             </div>
           </div>
           <div className="lg:w-1/4 w-full flex flex-row lg:flex-col justify-between items-center lg:items-end gap-2 lg:gap-0 mt-2 lg:mt-0">
             {assignment.is_uploaded ? (
-              <span className="text-sm bg-[#327B1E]/15 text-[#327B1E] px-2 py-1 transition-all duration-300 hover:bg-[#327B1E]/25 hover:font-medium">
-                Sudah Dikumpulkan
-              </span>
+              assignment.tasks?.is_submitted ? (
+                <span className="text-sm bg-blue-100 text-blue-500 px-2 py-1 transition-all duration-300 hover:text-blue-500/25 hover:font-medium">
+                  Sudah Dikonfirmasi
+                </span>
+              ) : (
+                <span className="text-sm bg-[#327B1E]/15 text-[#327B1E] px-2 py-1 transition-all duration-300 hover:bg-[#327B1E]/25 hover:font-medium">
+                  Sudah Dikumpulkan
+                </span>
+              )
             ) : (
               <span className="text-sm bg-[#ED3E3E]/15 text-[#ED3E3E] px-2 py-1 transition-all duration-300 hover:bg-[#ED3E3E]/25 hover:font-medium">
                 Belum Dikumpulkan

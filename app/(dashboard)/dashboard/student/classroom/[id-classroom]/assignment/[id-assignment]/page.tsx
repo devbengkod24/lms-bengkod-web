@@ -10,14 +10,9 @@ import "react-toastify/dist/ReactToastify.css";
 import {
   getStudentAssignmentDetail,
   getStudentAssignmentDetail2,
+  postSubmitTask,
   postUploadTask,
 } from "@/app/api/student/dashboard";
-
-const postSubmitTask = async (classroomId, assignmentId) => {
-  // Simulate API call
-  console.log("Submitting task:", { classroomId, assignmentId });
-  return { success: true };
-};
 
 const allowedFileTypes = [
   "application/pdf",
@@ -43,13 +38,15 @@ const StudentClassroomTaskDetailPage = () => {
     deadline: "",
     question_file: "",
     is_uploaded: false,
-    tasks: {
-      id: 0,
-      score: 0,
-      is_submitted: false,
-      answer_file: "",
-      comment: "",
-    },
+    tasks: [
+      {
+        id: 0,
+        score: 0,
+        is_submitted: false,
+        answer_file: "",
+        comment: "",
+      },
+    ],
   });
 
   const [formData, setFormData] = useState({ answerFile: null, comment: "" });
@@ -155,7 +152,9 @@ const StudentClassroomTaskDetailPage = () => {
         success: "File uploaded successfully",
       });
       toast.success("Berhasil upload tugas!");
-      fetchAssignmentDetail(); // Fetch updated data after successful upload
+      fetchAssignmentDetail();
+      setUploadForm(false);
+      setFormData({ answerFile: null, comment: "" });
     } catch (error) {
       toast.error("Gagal upload tugas!");
       setStatus({
@@ -163,24 +162,25 @@ const StudentClassroomTaskDetailPage = () => {
         error: "File upload failed",
         success: null,
       });
+      setUploadForm(false);
     }
   };
 
   const handlePostSubmitTask = async () => {
     try {
-      await postSubmitTask(idClassroom, idAssignment);
+      const response = await postSubmitTask(idClassroom, idAssignment);
       setStatus({
         loading: false,
         error: null,
-        success: "Task submitted successfully",
+        success: "Berhasil konfirmasi upload tugas!",
       });
       setIsModalOpen(false);
       toast.success("Berhasil konfirmasi upload tugas!");
-      fetchAssignmentDetail(); // Fetch updated data after successful submission
+      fetchAssignmentDetail();
     } catch (error) {
       setStatus({
         loading: false,
-        error: "Failed to submit task",
+        error: error.message || "Gagal konfirmasi upload tugas!",
         success: null,
       });
     }
@@ -294,19 +294,35 @@ const StudentClassroomTaskDetailPage = () => {
               <div>
                 <p className="text-sm mb-1">Status</p>
                 {assignment.is_uploaded ? (
-                  <div className="flex items-center bg-green-100 border-2 border-dashed border-green-500 text-green-500 font-medium py-1 px-2 text-sm rounded-md">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      height="16px"
-                      viewBox="0 -960 960 960"
-                      width="16px"
-                      fill="currentColor"
-                      className="mr-1"
-                    >
-                      <path d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Zm-36 116 198-198-56-58-142 142-86-84-56 56 142 142Z" />
-                    </svg>
-                    <span>Sudah dikumpulkan</span>
-                  </div>
+                  assignment.tasks?.[0]?.is_submitted ? (
+                    <div className="flex items-center bg-blue-100 border-2 border-dashed border-blue-500 text-blue-500 font-medium py-1 px-2 text-sm rounded-md">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        height="16px"
+                        viewBox="0 -960 960 960"
+                        width="16px"
+                        fill="currentColor"
+                        className="mr-1"
+                      >
+                        <path d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Zm-36 116 198-198-56-58-142 142-86-84-56 56 142 142Z" />
+                      </svg>
+                      <span>Sudah Dikonfirmasi</span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center bg-green-100 border-2 border-dashed border-green-500 text-green-500 font-medium py-1 px-2 text-sm rounded-md">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        height="16px"
+                        viewBox="0 -960 960 960"
+                        width="16px"
+                        fill="currentColor"
+                        className="mr-1"
+                      >
+                        <path d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Zm-36 116 198-198-56-58-142 142-86-84-56 56 142 142Z" />
+                      </svg>
+                      <span>Sudah dikumpulkan</span>
+                    </div>
+                  )
                 ) : (
                   <div className="flex items-center bg-red-100 border-2 border-dashed border-red-500 text-red-500 font-medium py-1 px-2 text-sm rounded-md">
                     <svg
@@ -420,40 +436,38 @@ const StudentClassroomTaskDetailPage = () => {
         </div>
 
         {/* Upload Form Toggle */}
-        <div
-          className={`mt-8 flex gap-2 ${
-            assignment.tasks?.[0]?.is_submitted ? "hidden" : ""
-          }`}
-        >
-          <Button
-            text={
-              uploadForm
-                ? "Cancel"
-                : assignment.is_uploaded
-                ? "Edit Tugas"
-                : "Upload Tugas"
-            }
-            onClick={toggleUploadForm}
-            className={`relative px-4 py-2 rounded-lg text-white transition-all duration-300 ${
-              uploadForm
-                ? "bg-red-500 hover:bg-red-600"
-                : "bg-yellow-600 hover:bg-[#152A66]"
-            }`}
-          />
-          <Button
-            text="Konfirmasi Upload"
-            onClick={() => setIsModalOpen(true)}
-            className={`${
-              assignment.is_uploaded
-                ? "block font-semibold bg-green-600 hover:bg-green-700 focus:ring-green-100"
-                : "hidden"
-            }`}
-          />
-        </div>
+        {!assignment.tasks?.[0]?.is_submitted && (
+          <div className={`mt-8 flex gap-2`}>
+            <Button
+              text={
+                uploadForm
+                  ? "Cancel"
+                  : assignment.is_uploaded
+                  ? "Edit Tugas"
+                  : "Upload Tugas"
+              }
+              onClick={toggleUploadForm}
+              className={`relative px-4 py-2 rounded-lg text-white transition-all duration-300 ${
+                uploadForm
+                  ? "bg-red-500 hover:bg-red-600"
+                  : "bg-yellow-600 hover:bg-yellow-700"
+              }`}
+            />
+            <Button
+              text="Konfirmasi Upload"
+              onClick={() => setIsModalOpen(true)}
+              className={`${
+                assignment.is_uploaded
+                  ? "block font-semibold bg-green-600 hover:bg-green-700 focus:ring-green-100"
+                  : "hidden"
+              }`}
+            />
+          </div>
+        )}
 
         {/* Upload Form */}
         <div
-          className={`mt-4 p-6 rounded-lg border border-gray-200 shadow-sm transition-all duration-500 ease-in-out transform ${
+          className={`mt-4 p-6 uploadFormrounded-lg border border-gray-200 shadow-sm transition-all duration-500 ease-in-out transform ${
             uploadForm
               ? "opacity-100 translate-y-0"
               : "opacity-0 -translate-y-10 hidden"
@@ -583,14 +597,14 @@ const StudentClassroomTaskDetailPage = () => {
       >
         <div className="mt-4">
           <div className="bg-yellow-50 p-4 rounded-lg mb-4">
-            <div className="flex">
+            <div className="flex flex-row items-start">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                height="20px"
+                height="24px"
                 viewBox="0 -960 960 960"
-                width="20px"
+                width="24px"
                 fill="#D97706"
-                className="mr-2"
+                className="flex-shrink-0 mr-2 mt-0.5"
               >
                 <path d="M480-280q17 0 28.5-11.5T520-320q0-17-11.5-28.5T480-360q-17 0-28.5 11.5T440-320q0 17 11.5 28.5T480-280Zm-40-160h80v-240h-80v240Zm40 360q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z" />
               </svg>

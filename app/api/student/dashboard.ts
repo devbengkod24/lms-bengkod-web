@@ -37,6 +37,8 @@ export const getStudentAssignmentDetail2 = async (
     `/api/v2/classroom/${classroom_id}/assignments/${assignment_id}/detail`
   );
 
+// Post Confirm Assignment
+
 // Post Upload Task
 export const postUploadTask = async (
   classroom_id: string,
@@ -56,11 +58,11 @@ export const postUploadTask = async (
 
 // Post Submit Task
 export const postSubmitTask = async (
-  classroom_id: string,
-  assignment_id: string
+  classroom_id: number,
+  assignment_id: number
 ): Promise<AxiosResponse> =>
   createPostRequest(
-    `/api/v1/mobile/student/assignment/classroom/${classroom_id}/assignments/${assignment_id}/task/submit`
+    `/api/v2/classroom/${classroom_id}/assignments/${assignment_id}/task/submit`
   );
 
 // Get Presences This Week
