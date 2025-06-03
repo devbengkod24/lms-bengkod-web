@@ -113,7 +113,7 @@ const StudentClassroomPage = () => {
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-2 lg:gap-x-4 gap-y-2 lg:gap-y-4 lg:gap-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-2 lg:gap-x-4 gap-y-2 lg:gap-y-6">
         <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg lg:col-span-2" />
         <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
         <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
@@ -161,7 +161,7 @@ const StudentClassroomPage = () => {
                 xmlns="http://www.w3.org/2000/svg"
               >
                 <path
-                  d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM17 13H13V17H11V13H7V11H11V7H13V11H17V13Z"
+                  d="M12 2C8.13 2 5 5.13 5 9C5 13.17 9.42 18.92 11.24 21.11C11.64 21.59 12.37 21.59 12.77 21.11C14.58 18.92 19 13.17 19 9C19 5.13 15.87 2 12 2ZM12 11.5C10.62 11.5 9.5 10.38 9.5 9C9.5 7.62 10.62 6.5 12 6.5C13.38 6.5 14.5 7.62 14.5 9C14.5 10.38 13.38 11.5 12 11.5Z"
                   fill="currentColor"
                 />
               </svg>
