@@ -235,9 +235,16 @@ export const putAdminSortArticleCourses = async (
   );
 
 export const getAdminFinalExamCourses = async (
-  course_id: number
+  course_id?: number,
+  search?: string,
+  page?: number,
+  limit: number = 100
 ): Promise<AxiosResponse> =>
-  createRequest(`/api/v2/courses/${course_id}/final-exams`);
+  createRequest(
+    `/api/v2/courses/${course_id}/final-exams?search=${search ?? ""}&page=${
+      page ?? ""
+    }&limit=${limit}`
+  );
 
 export const postAdminFinalExamCoursess = async (
   course_id: number,
