@@ -86,20 +86,20 @@ const ArticlesPage = () => {
       "Kursus ini akan mengajarkan Anda dasar-dasar data science, termasuk pemahaman tentang data, teknik dasar pemrograman Python, dan pembuatan model machine learning sederhana. Anda akan belajar bagaimana mengumpulkan, membersihkan, dan menganalisis data untuk membuat keputusan yang lebih baik berdasarkan data.",
   });
 
-  const [historiesExam, setHistoriesExam] = useState([
+  const [historiesExam, setHistoriesExam] = useState<
     {
-      id: 157,
-      duration_minutes: 2,
-      status: "graded",
-      start_time: "20:11:59",
-      end_time: "20:13:59",
-      score: 40,
-      correct_answers: 2,
-      wrong_answers: 3,
-      date: "2025-05-12",
-      result: "Silahkan mengikuti ujian lagi",
-    },
-  ]);
+      id: number;
+      duration_minutes: number;
+      status: string;
+      start_time: string;
+      end_time: string;
+      score: number;
+      correct_answers: number;
+      wrong_answers: number;
+      date: string;
+      result: string;
+    }[]
+  >([]);
 
   // Fungsi untuk memulai ujian
   const handleStartExam = () => {
@@ -320,14 +320,6 @@ const ArticlesPage = () => {
 
   const router = useRouter();
 
-  const handleFeedbackClick = (
-    e: React.MouseEvent<HTMLAnchorElement, MouseEvent>
-  ) => {
-    e.preventDefault();
-    Cookies.set("current_course_id", idKursus.toString(), { expires: 7 });
-    router.push("/feedback");
-  };
-
   return (
     <div
       className="fixed scroll-smooth min-h-screen max-h-screen w-screen flex flex-col"
@@ -519,47 +511,19 @@ const ArticlesPage = () => {
                 </div>
               ))}
 
-              {/* Exam */}
-              {user_role === "student" &&
-              listArticles.course_progress >= 100 ? (
-                <div className="mb-4">
-                  <div className="cursor-pointer font-semibold flex justify-between items-center gap-2">
-                    <Link key={0} href={`${"0"}`}>
-                      Exam
-                    </Link>
-                  </div>
-                </div>
-              ) : (
-                <div
-                  className={`flex items-center hover:underline cursor-pointer py-1 gap-3 text-neutral2`}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    height="16px"
-                    viewBox="0 -960 960 960"
-                    width="16px"
-                    className="w-4 h-4 fill-neutral3"
-                  >
-                    <path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm240-120q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM240-160v-400 400Z" />
-                  </svg>
-                  Exam
-                </div>
-              )}
-
               {/* Button Give Feedback if course 100% */}
               <div className="mt-6">
-                {listArticles.course_progress === 100 ||
-                detailArticle.next === null ? (
-                  <a
-                    href="/feedback"
-                    onClick={handleFeedbackClick}
+                {user_role === "student" &&
+                listArticles.course_progress >= 100 ? (
+                  <Link
+                    href={`${"0"}`}
                     className="w-full bg-primary1 text-white hover:bg-primary2 focus:ring-primary5 px-5 py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
                   >
-                    Berikan Feedback
-                  </a>
+                    Final Exam
+                  </Link>
                 ) : (
                   <span className="w-full bg-neutral6 text-black border hover:bg-white px-5 py-2.5 font-medium rounded-lg cursor-not-allowed">
-                    Berikan Feedback
+                    Final Exam
                   </span>
                 )}
               </div>
@@ -750,7 +714,7 @@ const ArticlesPage = () => {
                       <span className="font-medium">Durasi Ujian</span>
                       <span className="mx-2">:</span>
                       <span>
-                        {historiesExam[0].duration_minutes} menit, tanpa jeda.
+                        {historiesExam[0]?.duration_minutes} menit, tanpa jeda.
                       </span>
                     </div>
 

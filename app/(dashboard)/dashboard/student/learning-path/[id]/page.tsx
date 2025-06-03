@@ -14,6 +14,7 @@ import {
   DetailPathResponse,
   PivotCourseResponse,
 } from "@/app/interface/LearningPath";
+import Pagination from "@/app/component/general/PaginationCustom";
 
 const StudentClassroomPage = () => {
   const url = usePathname();
@@ -230,15 +231,13 @@ const StudentClassroomPage = () => {
                 </Link>
               ))}
             </div>
-            <div className="mt-2 md:mt-4">
-              <PaginationCustom
-                totalPages={4}
-                currentPage={1}
-                setCurrentPage={(page: number): void => {
-                  throw new Error("Function not implemented.");
-                }}
+            {/* <div className="mt-2 md:mt-4">
+              <Pagination
+                totalPages={totalPages}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
               />
-            </div>
+            </div> */}
           </div>
           <div className="lg:col-span-2 order-1 lg:order-2 flex flex-col gap-3 md:gap-4 mb-4 lg:mb-0">
             {/* Overview */}
@@ -269,7 +268,15 @@ const StudentClassroomPage = () => {
                 <h3 className="font-bold text-lg md:text-xl">
                   {detailPath?.name}
                 </h3>
-                <div className="flex flex-wrap gap-1 md:gap-2">
+                {/* <div className="flex flex-wrap gap-1 md:gap-2">
+                  {detailPath?.course.tools.split(",").map((tool, index) => (
+                    <span
+                      key={index}
+                      className="bg-[#FFC150]/25 text-[#1E3A8A] text-sm py-1 px-2 md:px-3 rounded-full inline-block"
+                    >
+                      {tool}
+                    </span>
+                  ))}
                   <span className="bg-[#FFC150]/25 text-[#1E3A8A] text-sm py-1 px-2 md:px-3 rounded-full">
                     HTML
                   </span>
@@ -279,7 +286,7 @@ const StudentClassroomPage = () => {
                   <span className="bg-[#FFC150]/25 text-[#1E3A8A] text-sm py-1 px-2 md:px-3 rounded-full">
                     PHP
                   </span>
-                </div>
+                </div> */}
                 <p className="text-sm md:text-md">{detailPath?.description}</p>
                 <div className="flex flex-col gap-2">
                   <p className="font-semibold text-sm md:text-md">

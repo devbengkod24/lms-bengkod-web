@@ -23,6 +23,7 @@ const FeedbackPage = () => {
   // Fetch initial data
   useEffect(() => {
     const courseId = Cookies.get("current_course_id");
+    console.log("Current Course ID from cookies:", courseId);
     if (!courseId) {
       router.push("/not-found");
       return;
@@ -60,7 +61,7 @@ const FeedbackPage = () => {
       toast.success("Feedback berhasil dikirim 😁");
       setIsSubmitted(true);
     } catch (error: any) {
-      toast.error(`Gagal mengirim feedback 😔: ${error.message}`);
+      toast.error(`Gagal mengirim feedback 😔: ${error.data.error}`);
     }
   };
 

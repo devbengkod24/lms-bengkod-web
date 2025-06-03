@@ -11,7 +11,7 @@ export const postFeedback = async (
   rating: number,
   comment: string
 ): Promise<AxiosResponse> =>
-  createPostRequest(`/api/v1/student/course/${id_course}/feedbacks`, {
+  createPostRequest(`/api/v2/course/${id_course}/feedback`, {
     rating: rating,
     comment: comment,
   });

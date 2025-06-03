@@ -10,6 +10,8 @@ import { CountdownTimer } from "@/app/component/general/CountDown";
 import { getCertificate, getHistoriesExam } from "@/app/api/student/course";
 import { toast } from "react-toastify";
 import { startExam } from "@/app/api/student/exam";
+import { getFeedback } from "@/app/api/student/feedback";
+import Cookies from "js-cookie";
 
 export default function ExamInterface() {
   const router = useRouter();
@@ -25,20 +27,26 @@ export default function ExamInterface() {
     description:
       "Kursus ini dirancang sebagai panduan komprehensif untuk memahami dan menerapkan teknik computer vision menggunakan bahasa pemrograman Python. Kursus ini ditujukan untuk individu yang berminat dalam bidang computer vision, baik mereka yang baru memulai perjalanan mereka atau mereka yang sudah memiliki pengalaman dasar dalam bidang ini dan ingin memperdalam pengetahuan mereka.\n\nKursus ini mencakup berbagai topik mulai dari konsep dasar computer vision dan image processing, hingga teknik machine learning dan deep learning yang canggih yang digunakan dalam aplikasi computer vision. Selain itu, kursus ini juga mencakup bagian penting tentang etika dalam computer vision, suatu topik yang sering diabaikan tetapi sangat penting.\n\nDalam kursus ini, pembaca akan belajar melalui penjelasan konsep, contoh kode, gambar, diagram, latihan, dan proyek praktis. Tujuan utama kursus ini adalah untuk memberikan pemahaman yang solid tentang konsep dasar dan lanjutan dalam computer vision dan bagaimana menerapkannya dalam situasi dunia nyata menggunakan Python.",
   });
-  const [historeisExam, setHistoriesExam] = useState([
+  const [historeisExam, setHistoriesExam] = useState<
     {
-      id: 157,
-      duration_minutes: 2,
-      status: "graded",
-      start_time: "20:11:59",
-      end_time: "20:13:59",
-      score: 40,
-      correct_answers: 2,
-      wrong_answers: 3,
-      date: "2025-05-12",
-      result: "Silahkan mengikuti ujian lagi",
-    },
-  ]);
+      id: 157;
+      duration_minutes: 2;
+      status: "graded";
+      start_time: "20:11:59";
+      end_time: "20:13:59";
+      score: 40;
+      correct_answers: 2;
+      wrong_answers: 3;
+      date: "2025-05-12";
+      result: "Silahkan mengikuti ujian lagi";
+    }[]
+  >();
+  const [feedback, setFeedback] = useState<{
+    id: any;
+    rating: any;
+    comment: any;
+    created_at: any;
+  }>(null);
   // handling --------------------------
 
   const handleDownloadCertificate = async () => {
@@ -66,21 +74,40 @@ export default function ExamInterface() {
   // fetch and effect ---------------------------------
 
   const fetchAllExamData = async () => {
-    const responseExamHistory = await getHistoriesExam(idCourse);
+    try {
+      const responseExamHistory = await getHistoriesExam(idCourse);
+      setHistoriesExam(responseExamHistory.data);
+    } catch (error) {
+      console.error("Error fetching exam data:", error);
+      // setError("Failed to load exam data. Please try again.");
+      return;
+    }
+  };
 
-    setHistoriesExam(responseExamHistory.data);
+  const fetchFeedback = async () => {
+    try {
+      const response = await getFeedback(idCourse);
+      setFeedback(response.data);
+      console.log("Feedback:", response.data);
+    } catch (error) {
+      console.error("Error fetching certificate:", error);
+      toast.error("Gagal mendapatkan sertifikat");
+    }
+  };
+
+  const handleFeedbackClick = (
+    e: React.MouseEvent<HTMLAnchorElement, MouseEvent>
+  ) => {
+    e.preventDefault();
+    Cookies.set("current_course_id", idCourse.toString(), { expires: 7 });
+    router.push("/feedback");
   };
 
   useEffect(() => {
     const fetchData = async () => {
-      try {
-        await fetchAllExamData();
-      } catch (err) {
-        console.error(err);
-        setError("Failed to load data. Please try again.");
-      } finally {
-        setIsLoading(false);
-      }
+      fetchAllExamData();
+      fetchFeedback();
+      setIsLoading(false);
     };
 
     fetchData();
@@ -130,11 +157,11 @@ export default function ExamInterface() {
           <h1 className="text-2xl font-semibold mb-4">Ujian Selesai!</h1>
           {historeisExam?.length > 0 ? (
             <ScoreGauge
-              score={historeisExam[0].score ?? 0}
-              correct={historeisExam[0].correct_answers ?? 0}
+              score={historeisExam?.[0]?.score ?? 0}
+              correct={historeisExam?.[0]?.correct_answers ?? 0}
               total={
-                (historeisExam[0].correct_answers ?? 0) +
-                (historeisExam[0].wrong_answers ?? 0)
+                (historeisExam?.[0]?.correct_answers ?? 0) +
+                (historeisExam?.[0]?.wrong_answers ?? 0)
               }
             />
           ) : (
@@ -147,18 +174,28 @@ export default function ExamInterface() {
             >
               Halaman Utama
             </Link>
-            {historeisExam[0].score >= 75 ? (
-              <button
-                onClick={handleDownloadCertificate}
-                className="px-4 py-2 bg-blue-800 text-white rounded-md hover:bg-blue-900"
-              >
-                Unduh Sertifikat
-              </button>
+            {historeisExam?.[0]?.score >= 75 ? (
+              feedback?.id === "" ? (
+                <a
+                  href="/feedback"
+                  onClick={handleFeedbackClick}
+                  className="px-4 py-2 bg-blue-800 text-white rounded-md hover:bg-blue-900"
+                >
+                  Berikan Feedback
+                </a>
+              ) : (
+                <button
+                  onClick={handleDownloadCertificate}
+                  className="px-4 py-2 bg-blue-800 text-white rounded-md hover:bg-blue-900"
+                >
+                  Unduh Sertifikat
+                </button>
+              )
             ) : (
               (() => {
                 // Hitung waktu selesai ujian
                 const endDateTime = new Date(
-                  `${historeisExam[0].date}T${historeisExam[0].end_time}`
+                  `${historeisExam?.[0]?.date}T${historeisExam?.[0]?.end_time}`
                 );
                 // Hitung waktu sekarang
                 const now = new Date();
@@ -184,7 +221,7 @@ export default function ExamInterface() {
                       <span className="flex flex-row">
                         (
                         <CountdownTimer
-                          datetime={`${historeisExam[0].date} ${historeisExam[0].end_time}`}
+                          datetime={`${historeisExam?.[0]?.date} ${historeisExam?.[0].end_time}`}
                           durationMinutes={60}
                         />
                         )

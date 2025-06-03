@@ -200,7 +200,7 @@ export default function ExamInterface() {
   // redirect when back button pressed
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
-      router.replace(`/kursus/${idCourse}/artike/0`);
+      router.replace(`/kursus/${idCourse}/artikel/0`);
     };
 
     window.addEventListener("popstate", handlePopState);
