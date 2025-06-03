@@ -44,52 +44,76 @@ const StudentClassroomGrades = ({ classroomId }) => {
   }
 
   return (
-    <div className="flex flex-row gap-2">
-      <table>
-        <tr className="text-md text-white font-semibold text-center h-10">
-          <td></td>
-          <td className="rounded-tl-[8px] bg-[#1E3A8A] text-sm py-2 w-[60px] border-r text-center">
-            Tugas
-          </td>
-          <td className="bg-[#1E3A8A] py-2 w-[60px] border-r text-sm">UTS</td>
-          <td className="rounded-tr-[8px] bg-[#1E3A8A] py-2 w-[60px] text-sm">
-            UAS
-          </td>
-        </tr>
-        <tr className="text-center border-b h-10">
-          <td className="text-sm rounded-tl-[8px] bg-[#1E3A8A] text-white font-semibold py-2 px-4">
-            Kontrak Kuliah
-          </td>
-          <td className="border-r text-md">30%</td>
-          <td className="border-r text-md">30%</td>
-          <td className="border-r text-md">30%</td>
-        </tr>
-        <tr className="text-center border-b h-10">
-          <td className="text-sm rounded-bl-[8px] bg-[#1E3A8A] text-white font-semibold py-2 px-4">
-            Hasil Belajar
-          </td>
-          <td className="border-r text-md">{gradesData.task_score ?? "-"}</td>
-          <td className="border-r text-md">{gradesData.uts_score ?? "-"}</td>
-          <td className="border-r text-md">{gradesData.uas_score ?? "-"}</td>
-        </tr>
-      </table>
-      <table>
-        <tr className="text-md text-white font-semibold text-center h-10">
-          <td className="rounded-t-[8px] bg-[#1E3A8A] text-sm py-2 w-[60px] border-r text-center">
-            Nilai
-          </td>
-        </tr>
-        <tr className="h-10">
-          <td className="border text-3xl text-center font-semibold">
-            {gradesData.grade_info.grade ?? "-"}
-          </td>
-        </tr>
-        <tr className="h-10">
-          <td className="border text-xl text-center py-2">
-            {gradesData.final_score ?? "-"}
-          </td>
-        </tr>
-      </table>
+    <div className="flex flex-col lg:flex-row gap-6 p-4 bg-white rounded-lg">
+      <div className="w-full">
+        <div className="overflow-hidden rounded-lg border border-gray-200">
+          <table className="w-full table-fixed">
+            <thead>
+              <tr className="bg-blue-900 text-white">
+                <th className="py-3 px-2 text-left font-medium text-xs sm:text-sm w-1/4"></th>
+                <th className="py-3 px-2 text-center font-medium text-xs sm:text-sm w-1/4">
+                  Tugas
+                </th>
+                <th className="py-3 px-2 text-center font-medium text-xs sm:text-sm w-1/4">
+                  UTS
+                </th>
+                <th className="py-3 px-2 text-center font-medium text-xs sm:text-sm w-1/4">
+                  UAS
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b">
+                <td className="py-3 px-2 bg-blue-50 font-medium text-xs sm:text-sm text-blue-900">
+                  Kontrak Kuliah
+                </td>
+                <td className="py-3 px-2 text-center text-xs sm:text-sm">
+                  30%
+                </td>
+                <td className="py-3 px-2 text-center text-xs sm:text-sm">
+                  30%
+                </td>
+                <td className="py-3 px-2 text-center text-xs sm:text-sm">
+                  30%
+                </td>
+              </tr>
+              <tr>
+                <td className="py-3 px-2 bg-blue-50 font-medium text-xs sm:text-sm text-blue-900">
+                  Hasil Belajar
+                </td>
+                <td className="py-3 px-2 text-center font-medium text-xs sm:text-sm">
+                  {gradesData.task_score ?? "-"}
+                </td>
+                <td className="py-3 px-2 text-center font-medium text-xs sm:text-sm">
+                  {gradesData.uts_score ?? "-"}
+                </td>
+                <td className="py-3 px-2 text-center font-medium text-xs sm:text-sm">
+                  {gradesData.uas_score ?? "-"}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="w-full sm:w-40 mx-auto">
+        <div className="overflow-hidden rounded-lg border border-gray-200 h-full">
+          <div className="bg-blue-900 text-white py-3 px-2 text-center font-medium text-sm">
+            Nilai Akhir
+          </div>
+          <div className="flex flex-col items-center justify-center py-4">
+            <div className="text-4xl font-bold text-blue-900 mb-1">
+              {gradesData.grade_info.grade ?? "-"}
+            </div>
+            <div className="text-2xl font-medium text-gray-700">
+              {gradesData.final_score ?? "-"}
+            </div>
+            <div className="text-xs text-gray-500 mt-1">
+              {gradesData.grade_info.description}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

@@ -9,18 +9,18 @@ const StudentClassroomAssignment = ({ classroomData, classroomId }) => {
       {classroomData.assignments?.map((assignment, index) => (
         <div
           key={index}
-          className="w-full flex flex-col gap-2 lg:flex-row lg:gap-0 justify-between border p-4 rounded-[12px] transition-all duration-300 hover:shadow-md hover:border-[#1E3A8A]/30 transform hover:-translate-y-1 animate-fadeIn"
+          className="w-full flex flex-col gap-2 lg:flex-row lg:gap-0 justify-between border p-3 sm:p-4 rounded-[12px] transition-all duration-300 hover:shadow-md hover:border-[#1E3A8A]/30 transform hover:-translate-y-1 animate-fadeIn"
           style={{ animationDelay: `${index * 150}ms` }}
         >
           <div className="flex flex-row gap-2 lg:w-3/4 w-full">
-            <div className="bg-[#F0F5FE] p-4 lg:p-6 aspect-square flex justify-center items-center transition-transform duration-300 hover:rotate-3 hover:scale-105 min-w-[60px] lg:min-w-[96px]">
+            <div className="bg-[#F0F5FE] p-3 sm:p-4 lg:p-6 aspect-square flex justify-center items-center transition-transform duration-300 hover:rotate-3 hover:scale-105 min-w-[50px] sm:min-w-[60px] lg:min-w-[96px]">
               <svg
-                width="36"
-                height="46"
+                width="100%"
+                height="100%"
                 viewBox="0 0 36 46"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                className="transition-transform duration-300 hover:scale-110"
+                className="w-6 h-6 sm:w-8 sm:h-8 lg:w-9 lg:h-9 transition-transform duration-300 hover:scale-110"
               >
                 <path
                   fillRule="evenodd"
@@ -32,32 +32,34 @@ const StudentClassroomAssignment = ({ classroomData, classroomId }) => {
             </div>
             <div className="flex flex-col gap-2 flex-1">
               <div className="flex flex-col sm:flex-row gap-1 sm:gap-2 items-start sm:items-center">
-                <p className="transition-colors duration-300 hover:text-[#1E3A8A] font-medium">
+                <p className="transition-colors duration-300 hover:text-[#1E3A8A] font-medium text-sm sm:text-base">
                   {assignment.title}
                 </p>
-                <span className="text-sm sm:text-md text-[#888888] animate-pulse">
+                <span className="text-xs sm:text-sm text-[#888888] animate-pulse">
                   {assignment.start_time}
                 </span>
               </div>
-              <p className="text-md transition-opacity duration-300 hover:opacity-80">
+              <p className="text-xs sm:text-sm md:text-md transition-opacity duration-300 hover:opacity-80">
                 {assignment.description}
               </p>
-              <div className="flex flex-row gap-1 items-center bg-[#FFC150]/25 py-1 px-4 rounded-[6px] text-sm text-[#1E3A8A] max-w-full lg:max-w-[300px] group transition duration-300 hover:bg-[#FFC150]/40">
+              <div className="flex flex-wrap flex-row gap-1 items-center bg-[#FFC150]/25 py-1 px-2 sm:px-4 rounded-[6px] text-xs sm:text-sm text-[#1E3A8A] w-fit group transition duration-300 hover:bg-[#FFC150]/40">
                 <svg
-                  width="15"
-                  height="15"
+                  width="12"
+                  height="12"
                   viewBox="0 0 10 10"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
-                  className="transition-transform duration-300 group-hover:rotate-12"
+                  className="transition-transform duration-300 group-hover:rotate-12 min-w-[12px]"
                 >
                   <path
                     d="M8.66343 5.29584C8.66343 5.06573 8.47688 4.87918 8.24676 4.87918C8.01664 4.87918 7.8301 5.06573 7.8301 5.29584H8.66343ZM4.68393 2.1831C4.91405 2.1831 5.1006 1.99655 5.1006 1.76643C5.1006 1.53631 4.91405 1.34977 4.68393 1.34977V2.1831ZM6.88201 5.29584C6.88201 5.06573 6.69546 4.87918 6.46535 4.87918C6.23523 4.87918 6.04868 5.06573 6.04868 5.29584H6.88201ZM4.68393 3.94781C4.91405 3.94781 5.1006 3.76126 5.1006 3.53114C5.1006 3.30102 4.91405 3.11447 4.68393 3.11447V3.94781ZM6.55173 3.96093C6.71521 3.79898 6.71646 3.53516 6.55451 3.37168C6.39256 3.20819 6.12874 3.20695 5.96526 3.3689L6.55173 3.96093ZM4.39069 4.92869C4.22721 5.09064 4.22597 5.35446 4.38792 5.51794C4.54987 5.68143 4.81368 5.68267 4.97716 5.52072L4.39069 4.92869ZM8.62109 2.57309L8.91433 2.8691C9.02677 2.75772 9.0664 2.59224 9.0166 2.442C8.96681 2.29177 8.83619 2.18271 8.67948 2.16054L8.62109 2.57309ZM7.20399 3.97691L7.07334 4.37256C7.22213 4.42169 7.3859 4.38319 7.49722 4.27292L7.20399 3.97691ZM5.94433 2.72907L5.6511 2.43306C5.53817 2.54493 5.49873 2.7113 5.54942 2.86195L5.94433 2.72907ZM7.36144 1.32526L7.77384 1.26578C7.75138 1.11003 7.64308 0.980212 7.49387 0.930195C7.34466 0.880178 7.18001 0.918493 7.06821 1.02924L7.36144 1.32526ZM6.25925 3.66495L5.86434 3.79783C5.90616 3.92213 6.00407 4.01948 6.1286 4.0606L6.25925 3.66495ZM7.5189 2.41711L7.1065 2.47658C7.13293 2.65987 7.27716 2.80372 7.46051 2.82967L7.5189 2.41711ZM7.8301 5.29584C7.8301 7.01127 6.42522 8.40859 4.68393 8.40859V9.24192C6.87804 9.24192 8.66343 7.4789 8.66343 5.29584H7.8301ZM4.68393 8.40859C2.94264 8.40859 1.53776 7.01127 1.53776 5.29584H0.704427C0.704427 7.4789 2.48982 9.24192 4.68393 9.24192V8.40859ZM1.53776 5.29584C1.53776 3.58042 2.94264 2.1831 4.68393 2.1831V1.34977C2.48982 1.34977 0.704427 3.11279 0.704427 5.29584H1.53776ZM6.04868 5.29584C6.04868 6.03665 5.44137 6.64388 4.68393 6.64388V7.47722C5.89419 7.47722 6.88201 6.50428 6.88201 5.29584H6.04868ZM4.68393 6.64388C3.92649 6.64388 3.31918 6.03665 3.31918 5.29584H2.48584C2.48584 6.50428 3.47367 7.47722 4.68393 7.47722V6.64388ZM3.31918 5.29584C3.31918 4.55504 3.92649 3.94781 4.68393 3.94781V3.11447C3.47367 3.11447 2.48584 4.08741 2.48584 5.29584H3.31918ZM5.96526 3.3689L4.39069 4.92869L4.97716 5.52072L6.55173 3.96093L5.96526 3.3689ZM8.32786 2.27708L6.91075 3.68089L7.49722 4.27292L8.91433 2.8691L8.32786 2.27708ZM6.23757 3.02508L7.65468 1.62127L7.06821 1.02924L5.6511 2.43306L6.23757 3.02508ZM7.33463 3.58125L6.38989 3.26929L6.1286 4.0606L7.07334 4.37256L7.33463 3.58125ZM6.65416 3.53206L6.33924 2.59619L5.54942 2.86195L5.86434 3.79783L6.65416 3.53206ZM6.94904 1.38473L7.1065 2.47658L7.9313 2.35764L7.77384 1.26578L6.94904 1.38473ZM7.46051 2.82967L8.56271 2.98565L8.67948 2.16054L7.57728 2.00456L7.46051 2.82967Z"
                     fill="#1E3A8A"
                   />
                 </svg>
-                <span className="text-sm">Deadline:</span>
-                <span className="group-hover:font-semibold transition-all duration-300">
+                <span className="text-xs sm:text-sm whitespace-nowrap">
+                  Deadline:
+                </span>
+                <span className="group-hover:font-semibold transition-all duration-300 text-xs sm:text-sm">
                   {new Date(assignment.deadline).toLocaleTimeString("id-ID", {
                     hour: "2-digit",
                     minute: "2-digit",
@@ -72,30 +74,32 @@ const StudentClassroomAssignment = ({ classroomData, classroomId }) => {
               </div>
             </div>
           </div>
-          <div className="lg:w-1/4 w-full flex flex-row lg:flex-col justify-between items-center lg:items-end gap-2 lg:gap-0 mt-2 lg:mt-0">
-            {assignment.is_uploaded ? (
-              assignment.tasks?.is_submitted ? (
-                <span className="text-sm bg-blue-100 text-blue-500 px-2 py-1 transition-all duration-300 hover:text-blue-500/25 hover:font-medium">
-                  Sudah Dikonfirmasi
-                </span>
+          <div className="lg:w-1/4 w-full flex flex-row lg:flex-col justify-between items-center lg:items-end gap-2 lg:gap-3 mt-2 lg:mt-0">
+            <div className="text-center w-full lg:w-auto">
+              {assignment.is_uploaded ? (
+                assignment.tasks?.is_submitted ? (
+                  <span className="text-[10px] sm:text-xs bg-blue-100 text-blue-500 px-2 py-1 transition-all duration-300 hover:text-blue-500/25 hover:font-medium inline-block">
+                    Sudah Dikonfirmasi
+                  </span>
+                ) : (
+                  <span className="text-[10px] sm:text-xs bg-[#327B1E]/15 text-[#327B1E] px-2 py-1 transition-all duration-300 hover:bg-[#327B1E]/25 hover:font-medium inline-block">
+                    Sudah Dikumpulkan
+                  </span>
+                )
               ) : (
-                <span className="text-sm bg-[#327B1E]/15 text-[#327B1E] px-2 py-1 transition-all duration-300 hover:bg-[#327B1E]/25 hover:font-medium">
-                  Sudah Dikumpulkan
+                <span className="text-[10px] sm:text-xs bg-[#ED3E3E]/15 text-[#ED3E3E] px-2 py-1 transition-all duration-300 hover:bg-[#ED3E3E]/25 hover:font-medium inline-block">
+                  Belum Dikumpulkan
                 </span>
-              )
-            ) : (
-              <span className="text-sm bg-[#ED3E3E]/15 text-[#ED3E3E] px-2 py-1 transition-all duration-300 hover:bg-[#ED3E3E]/25 hover:font-medium">
-                Belum Dikumpulkan
-              </span>
-            )}
+              )}
+            </div>
 
             {new Date(assignment.deadline) >= today && (
               <Link
                 href={`${classroomId}/assignment/${assignment.id}`}
-                className="flex py-1 px-4 bg-[#1E3A8A] text-white rounded-[8px] transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
+                className="flex py-1 px-3 sm:px-4 bg-[#1E3A8A] text-white text-xs sm:text-sm rounded-[8px] transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none w-full lg:w-auto justify-center"
               >
                 Buka{" "}
-                <span className="transition-transform duration-300 inline-block group-hover:translate-x-1">
+                <span className="transition-transform duration-300 inline-block group-hover:translate-x-1 ml-1">
                   &gt;
                 </span>
               </Link>
