@@ -156,12 +156,12 @@ const StudentClassroomTaskDetailPage = () => {
       setUploadForm(false);
       setFormData({ answerFile: null, comment: "" });
     } catch (error) {
-      toast.error("Gagal upload tugas!");
-      setStatus({
-        loading: false,
-        error: "File upload failed",
-        success: null,
-      });
+      toast.error(error.data?.error?.answer_file[0] || "Gagal upload tugas!");
+      // setStatus({
+      //   loading: false,
+      //   error: error.data?.error?.answer_file[0] || "Gagal upload tugas!",
+      //   success: null,
+      // });
       setUploadForm(false);
     }
   };
