@@ -51,7 +51,7 @@ export const postUploadTask = async (
   formData.append("comment", comment);
 
   return await createPostRequest(
-    `/api/v1/mobile/student/assignment/classroom/${classroom_id}/assignments/${assignment_id}/task`,
+    `/api/v2/classroom/${classroom_id}/assignments/${assignment_id}/task`,
     formData
   );
 };
