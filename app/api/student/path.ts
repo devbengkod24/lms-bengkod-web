@@ -1,7 +1,8 @@
 import axios, { AxiosResponse } from "axios";
-import { createRequest } from "../request";
+import { createPostRequest, createRequest } from "../request";
 import { Discussion } from "@/app/interface/Kelas";
 import Cookies from "js-cookie";
+import path from "path";
 
 const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 
@@ -38,3 +39,6 @@ export const getAllPivotCoursesPathTaken = async (
   path_id: number
 ): Promise<AxiosResponse> =>
   createRequest(`/api/v2/path-students/${path_id}/detail-path`);
+
+export const enrollPath = async (path_id: number): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v2/path-students/${path_id}`);

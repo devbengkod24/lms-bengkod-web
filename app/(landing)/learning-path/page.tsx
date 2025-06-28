@@ -5,6 +5,7 @@ import Footer from "../../component/general/Footer";
 import ContentPath from "../../component/learning-path/ContentPath";
 import { MenuPath } from "../../interface/LearningPath";
 import { getMenuLearningPath } from "../../api/learning-path/getMenu-learningpaths";
+import LearningPathContent from "./_components/LearningPathContent";
 
 export default function LearningPathPage() {
   const [menusPath, setMenusPath] = useState<MenuPath[]>([]);
@@ -168,7 +169,7 @@ export default function LearningPathPage() {
             className="flex justify-center items-center flex-col content-section"
             data-section-id={selectedMenu.id}
           >
-            <ContentPath selectedMenu={selectedMenu.id} />
+            <LearningPathContent selectedMenu={selectedMenu.id} />
           </div>
         )}
       </main>
