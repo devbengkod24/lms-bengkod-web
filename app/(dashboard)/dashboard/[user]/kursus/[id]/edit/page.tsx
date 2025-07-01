@@ -11,6 +11,7 @@ import Image from "next/image";
 import { SelectLecture } from "@/app/interface/SelectData";
 import { getSelectLecture } from "@/app/api/kelas";
 import InputBasic from "@/app/component/general/InputBasic";
+import ImageSelector from "@/app/component/general/ImageSelector";
 
 const EditKursusPage = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -19,6 +20,10 @@ const EditKursusPage = () => {
   const url = usePathname();
   const segments = url.split("/"); // Split the URL by '/'
   const courseId = segments[segments.indexOf("kursus") + 1];
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedImageTarget, setSelectedImageTarget] = useState<
+    "image" | "background" | null
+  >(null);
 
   const [course, setCourse] = useState({
     id: 0,
@@ -254,14 +259,27 @@ const EditKursusPage = () => {
         </div>
         <div className="grid grid-cols-2 gap-x-4 mb-4">
           <div>
-            <Input
-              label="Image URL"
-              type="text"
-              name="image"
-              value={course.image}
-              onChange={handleImageChange}
-              required
-            />
+            <div className="flex flex-col lg:flex-row items-end gap-2 mb-2">
+              <div className="w-full">
+                <Input
+                  label="Image URL"
+                  type="text"
+                  name="image"
+                  value={course.image}
+                  onChange={handleImageChange}
+                  required
+                />
+              </div>
+              <Button
+                className="mb-4 !py-[7px] w-full lg:w-1/2"
+                text="Choose Image"
+                type="button"
+                onClick={() => {
+                  setIsModalOpen(true);
+                  setSelectedImageTarget("image");
+                }}
+              />
+            </div>
             <div className="border p-4 rounded-md">
               {course.image === "" ? (
                 <Image
@@ -296,14 +314,27 @@ const EditKursusPage = () => {
             </div>
           </div>
           <div>
-            <Input
-              label="Background Image URL"
-              type="text"
-              name="background_image"
-              value={course.background_image}
-              onChange={handleBackgroundImageChange}
-              required
-            />
+            <div className="flex flex-col lg:flex-row items-end gap-2 mb-2">
+              <div className="w-full">
+                <Input
+                  label="Background Image URL"
+                  type="text"
+                  name="background_image"
+                  value={course.background_image}
+                  onChange={handleBackgroundImageChange}
+                  required
+                />
+              </div>
+              <Button
+                className="mb-4 !py-[7px] w-full lg:w-1/2"
+                text="Choose Image"
+                type="button"
+                onClick={() => {
+                  setIsModalOpen(true);
+                  setSelectedImageTarget("background");
+                }}
+              />
+            </div>
             <div className="border p-4 rounded-md">
               {course.background_image === "" ? (
                 <Image
@@ -377,6 +408,29 @@ const EditKursusPage = () => {
           <Button text="Edit Kursus" type="submit" />
         </div>
       </form>
+      {isModalOpen && (
+        <ImageSelector
+          onClose={() => setIsModalOpen(false)}
+          onSelect={(img: {
+            title: string;
+            file: string;
+            path_name: string;
+            full_url: string;
+          }) => {
+            const url = img.full_url;
+            if (selectedImageTarget === "image") {
+              setCourse({ ...course, image: url });
+              setIsValidDomainImage(validateDomain(url));
+              setErrorLoadingImage(false);
+            } else {
+              setCourse({ ...course, background_image: url });
+              setIsValidDomainBackground(validateDomain(url));
+              setErrorLoadingBackground(false);
+            }
+            setIsModalOpen(false);
+          }}
+        />
+      )}
       <ToastContainer />
     </>
   );

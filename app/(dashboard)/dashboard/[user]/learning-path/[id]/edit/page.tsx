@@ -5,6 +5,7 @@ import {
   putAdminLearningPath2,
 } from "@/app/api/admin/learning-path";
 import Button from "@/app/component/general/Button";
+import ImageSelector from "@/app/component/general/ImageSelector";
 import Input from "@/app/component/general/Input";
 import { LearningPathData } from "@/app/interface/dashboard/admin/LearningPath";
 import { usePathname } from "next/navigation";
@@ -18,6 +19,7 @@ const DashboardEditLearningPathPage = () => {
   const learningPathId = Number(
     segments[segments.indexOf("learning-path") + 1]
   );
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [learningPath, setLearningPath] = useState({
     name: "",
@@ -78,16 +80,28 @@ const DashboardEditLearningPathPage = () => {
             }
             required
           />
-          <Input
-            label="Image URL"
-            type="text"
-            name="image"
-            value={learningPath.image}
-            onChange={(e) =>
-              setLearningPath({ ...learningPath, image: e.target.value })
-            }
-            required
-          />
+          <div className="flex flex-col lg:flex-row items-end gap-2 mb-2">
+            <div className="w-full">
+              <Input
+                label="Image URL"
+                type="text"
+                name="image"
+                value={learningPath.image}
+                onChange={(e) =>
+                  setLearningPath({ ...learningPath, image: e.target.value })
+                }
+                required
+              />
+            </div>
+            <Button
+              className="mb-4 !py-[7px] w-full lg:w-1/2"
+              text="Choose Image"
+              type="button"
+              onClick={() => {
+                setIsModalOpen(true);
+              }}
+            />
+          </div>
         </div>
         <Input
           label="Description"
@@ -118,6 +132,21 @@ const DashboardEditLearningPathPage = () => {
           <Button text="Edit Learning Path" type="submit" />
         </div>
       </form>
+      {isModalOpen && (
+        <ImageSelector
+          onClose={() => setIsModalOpen(false)}
+          onSelect={(img: {
+            title: string;
+            file: string;
+            path_name: string;
+            full_url: string;
+          }) => {
+            setLearningPath({ ...learningPath, image: img.full_url });
+            // setImageUrl(img.full_url);
+            setIsModalOpen(false);
+          }}
+        />
+      )}
       <ToastContainer />
     </>
   );

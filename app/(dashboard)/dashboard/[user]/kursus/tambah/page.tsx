@@ -10,6 +10,7 @@ import Image from "next/image";
 import InputBasic from "@/app/component/general/InputBasic";
 import { SelectLecture } from "@/app/interface/SelectData";
 import { getSelectLecture } from "@/app/api/kelas";
+import ImageSelector from "@/app/component/general/ImageSelector";
 
 const TambahKursusPage = () => {
   const [image, setImage] = useState("");
@@ -28,6 +29,12 @@ const TambahKursusPage = () => {
   const [errorLoadingImage, setErrorLoadingImage] = useState(false);
   const [isValidDomainBackground, setIsValidDomainBackground] = useState(true);
   const [errorLoadingBackground, setErrorLoadingBackground] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedImageTarget, setSelectedImageTarget] = useState<
+    "image" | "background" | null
+  >(null);
+  const [imageUrl, setImageUrl] = useState("");
+  const [backgroundImageUrl, setBackgroundImageUrl] = useState("");
 
   const [selectLectureApi, setSelectLectureApi] = useState<SelectLecture[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -81,6 +88,7 @@ const TambahKursusPage = () => {
 
   const handleImageChange = (e) => {
     const url = e.target.value;
+    setImageUrl(url);
     setImage(url);
     setIsValidDomainImage(validateDomain(url));
     setErrorLoadingImage(false);
@@ -88,6 +96,7 @@ const TambahKursusPage = () => {
 
   const handleBackgroundImageChange = (e) => {
     const url = e.target.value;
+    setBackgroundImageUrl(url);
     setBackgroundImage(url);
     setIsValidDomainBackground(validateDomain(url));
     setErrorLoadingBackground(false);
@@ -227,13 +236,27 @@ const TambahKursusPage = () => {
 
         <div className="grid grid-cols-2 gap-x-4 mb-4">
           <div>
-            <Input
-              name="image"
-              label="Image URL"
-              type="text"
-              onChange={handleImageChange}
-              required
-            />
+            <div className="flex flex-col lg:flex-row items-end gap-2 mb-2">
+              <div className="w-full">
+                <Input
+                  name="image"
+                  label="Image URL"
+                  type="text"
+                  value={imageUrl}
+                  onChange={handleImageChange}
+                  required
+                />
+              </div>
+              <Button
+                className="mb-4 !py-[7px] w-full lg:w-1/2"
+                text="Choose Image"
+                type="button"
+                onClick={() => {
+                  setIsModalOpen(true);
+                  setSelectedImageTarget("image");
+                }}
+              />
+            </div>
             <div className="border p-4 rounded-md">
               {image === "" ? (
                 <Image
@@ -242,7 +265,7 @@ const TambahKursusPage = () => {
                   width={800}
                   height={500}
                 />
-              ) : !isValidDomainImage ? (
+              ) : !isValidDomainImage && !image.startsWith("data:") ? (
                 <Image
                   src={urlNotValidImage}
                   alt="URL Not Valid"
@@ -269,13 +292,27 @@ const TambahKursusPage = () => {
           </div>
 
           <div>
-            <Input
-              name="background-image"
-              label="Background Image URL"
-              type="text"
-              onChange={handleBackgroundImageChange}
-              required
-            />
+            <div className="flex flex-col lg:flex-row items-end gap-2 mb-2">
+              <div className="w-full">
+                <Input
+                  name="background-image"
+                  label="Background Image URL"
+                  type="text"
+                  value={backgroundImageUrl}
+                  onChange={handleBackgroundImageChange}
+                  required
+                />
+              </div>
+              <Button
+                className="mb-4 !py-[7px] w-full lg:w-1/2"
+                text="Choose Image"
+                type="button"
+                onClick={() => {
+                  setIsModalOpen(true);
+                  setSelectedImageTarget("background");
+                }}
+              />
+            </div>
             <div className="border p-4 rounded-md">
               {backgroundImage === "" ? (
                 <Image
@@ -339,6 +376,34 @@ const TambahKursusPage = () => {
           <Button text="Tambah Kursus" type="submit" />
         </div>
       </form>
+
+      {isModalOpen && (
+        <ImageSelector
+          onClose={function (): void {
+            setIsModalOpen(false);
+          }}
+          onSelect={function (img: {
+            title: string;
+            file: string;
+            path_name: string;
+            full_url: string;
+          }): void {
+            const url = img.full_url;
+            if (selectedImageTarget === "image") {
+              setImageUrl(url);
+              setImage(url);
+              setIsValidDomainImage(validateDomain(url));
+              setErrorLoadingImage(false);
+            } else {
+              setBackgroundImageUrl(url);
+              setBackgroundImage(url);
+              setIsValidDomainBackground(validateDomain(url));
+              setErrorLoadingBackground(false);
+            }
+            setIsModalOpen(false);
+          }}
+        />
+      )}
       <ToastContainer />
     </>
   );

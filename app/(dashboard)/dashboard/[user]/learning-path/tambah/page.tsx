@@ -4,6 +4,7 @@ import {
   postAdminLearningPath2,
 } from "@/app/api/admin/learning-path";
 import Button from "@/app/component/general/Button";
+import ImageSelector from "@/app/component/general/ImageSelector";
 import Input from "@/app/component/general/Input";
 import React, { useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
@@ -14,6 +15,8 @@ const DashboardTambahLearningPathPage = () => {
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("");
   const [pathType, setPathType] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [imageUrl, setImageUrl] = useState("");
 
   const handlePostLearningPath = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,13 +46,29 @@ const DashboardTambahLearningPathPage = () => {
             onChange={(e) => setName(e.target.value)}
             required
           />
-          <Input
-            label="Image URL"
-            type="text"
-            name="image"
-            onChange={(e) => setImage(e.target.value)}
-            required
-          />
+          <div className="flex flex-col lg:flex-row items-end gap-2 mb-2">
+            <div className="w-full">
+              <Input
+                label="Image URL"
+                type="text"
+                name="image"
+                value={imageUrl}
+                onChange={(e) => {
+                  setImage(e.target.value);
+                  setImageUrl(e.target.value);
+                }}
+                required
+              />
+            </div>
+            <Button
+              className="mb-4 !py-[7px] w-full lg:w-1/2"
+              text="Choose Image"
+              type="button"
+              onClick={() => {
+                setIsModalOpen(true);
+              }}
+            />
+          </div>
         </div>
         <Input
           label="Description"
@@ -76,6 +95,24 @@ const DashboardTambahLearningPathPage = () => {
           <Button text="Tambah Learning Path" type="submit" />
         </div>
       </form>
+
+      {isModalOpen && (
+        <ImageSelector
+          onClose={function (): void {
+            setIsModalOpen(false);
+          }}
+          onSelect={(img: {
+            title: string;
+            file: string;
+            path_name: string;
+            full_url: string;
+          }) => {
+            setImage(img.full_url);
+            setImageUrl(img.full_url);
+            setIsModalOpen(false);
+          }}
+        />
+      )}
       <ToastContainer />
     </>
   );
