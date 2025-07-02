@@ -29,6 +29,7 @@ import {
 import Cookies from "js-cookie";
 import { ClassroomCategoryResponse } from "@/app/interface/ClasroomCategory";
 import { getAllClassroomCategory } from "@/app/api/clasroomCategory";
+import { Step, Stepper } from "@/app/component/general/Stepper";
 
 const DashboardTambahKelasPage: React.FC = () => {
   const searchParams = useSearchParams();
@@ -78,6 +79,19 @@ const DashboardTambahKelasPage: React.FC = () => {
 
   const [descriptionCharCount, setDescriptionCharCount] = useState<number>(0);
   const maxDescriptionLength = 255;
+
+  const steps: Step[] = [
+    { title: "Info Kelas", description: "Informasi indentitas kelas" },
+    { title: "Detail Kelas", description: "Informasi detail terkait kelas" },
+    { title: "Kontrak Kelas", description: "Kontrak kuliah dan pertemuan" },
+  ];
+  const [currentStep, setCurrentStep] = useState(1);
+  const handleNextStep = () => {
+    setCurrentStep(currentStep + 1);
+  };
+  const handlePrevStep = () => {
+    setCurrentStep(currentStep - 1);
+  };
 
   const fetchSelectLecture = async () => {
     try {
@@ -367,362 +381,478 @@ const DashboardTambahKelasPage: React.FC = () => {
 
   return (
     <>
-      <form className="max-w-5xl flex flex-col gap-4" onSubmit={handleSubmit}>
-        <div>
-          {StatusForm == "edit" ? (
-            <p className="font-semibold text-neutral2 text-base">Ubah Data</p>
-          ) : (
-            <p className="font-semibold text-neutral2 text-base">Tambah Data</p>
-          )}
-          <p className="text-neutral3 text-sm">Indentitas kelas</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 mt-2">
-            {/* nama */}
-            <div>
-              <InputBasic
-                type="text"
-                label="Nama"
-                name="name"
-                value={
-                  StatusForm === "edit"
-                    ? formDataEdit?.name || ""
-                    : formData.name
-                }
-                onChange={handleChange}
-                required
-              />
-              {/* dosen */}
-              <div className="block" ref={dropdownRef}>
+      <Stepper
+        steps={steps}
+        currentStep={currentStep}
+        className="flex justify-center w-full"
+      />
+
+      <form
+        className="max-w-5xl flex flex-col gap-4 mt-6"
+        onSubmit={handleSubmit}
+      >
+        {/* Info Kelas */}
+        {currentStep == 1 && (
+          <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 mt-2">
+              {/* nama */}
+              <div>
                 <InputBasic
                   type="text"
-                  label="Cari Dosen"
-                  name="searchDosen"
-                  value={searchTerm}
-                  onChange={handleSearchChange}
-                  onFocus={() => setIsDropdownOpen(true)}
+                  label="Nama"
+                  name="name"
+                  value={
+                    StatusForm === "edit"
+                      ? formDataEdit?.name || ""
+                      : formData.name
+                  }
+                  onChange={handleChange}
+                  required
                 />
+                {/* dosen */}
+                <div className="block" ref={dropdownRef}>
+                  <InputBasic
+                    type="text"
+                    label="Cari Dosen"
+                    name="searchDosen"
+                    value={searchTerm}
+                    onChange={handleSearchChange}
+                    onFocus={() => setIsDropdownOpen(true)}
+                  />
 
-                {isDropdownOpen && (
-                  <div className="absolute z-10 w-[90%] sm:w-[40%] mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
-                    {filteredDosenOptions.length > 0 ? (
-                      filteredDosenOptions.map((option) => (
-                        <div
-                          key={option.id}
-                          className="cursor-pointer p-2 hover:bg-gray-100"
-                          onClick={() =>
-                            handleSelectDosen(option.id, option.name)
-                          }
-                        >
-                          {option.name}
+                  {isDropdownOpen && (
+                    <div className="absolute z-10 w-[90%] sm:w-[40%] mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
+                      {filteredDosenOptions.length > 0 ? (
+                        filteredDosenOptions.map((option) => (
+                          <div
+                            key={option.id}
+                            className="cursor-pointer p-2 hover:bg-gray-100"
+                            onClick={() =>
+                              handleSelectDosen(option.id, option.name)
+                            }
+                          >
+                            {option.name}
+                          </div>
+                        ))
+                      ) : (
+                        <div className="p-2 text-gray-500">
+                          Tidak ada dosen yang cocok
                         </div>
-                      ))
-                    ) : (
-                      <div className="p-2 text-gray-500">
-                        Tidak ada dosen yang cocok
-                      </div>
-                    )}
-                  </div>
-                )}
+                      )}
+                    </div>
+                  )}
+                </div>
+                {/* Kategori Kelas */}
+                <div className="mt-3">
+                  <label
+                    htmlFor="class_category_id"
+                    className="block text-neutral2"
+                  >
+                    Kategori Kelas
+                  </label>
+                  <select
+                    name="class_category_id"
+                    id="class_category_id"
+                    className="mt-1 block w-full px-3 py-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+                    value={
+                      StatusForm === "edit"
+                        ? formDataEdit?.class_category_id || ""
+                        : formData.class_category_id
+                    }
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Pilih Kategori Kelas</option>
+                    {selectClasroomCategory.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {/* path */}
+                <div className="mt-3">
+                  <label htmlFor="path_id" className="block text-neutral2">
+                    Path kursus
+                  </label>
+                  <select
+                    name="path_id"
+                    id="path_id"
+                    className="mt-1 block w-full px-3 py-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+                    value={
+                      StatusForm === "edit"
+                        ? formDataEdit?.path_id || ""
+                        : formData.path_id
+                    }
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Pilih Path Kursus</option>
+                    {selectPathApi.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {/* periode */}
+                <div className="mt-3">
+                  <label htmlFor="period_id" className="block text-neutral2">
+                    Periode Kelas
+                  </label>
+                  <select
+                    name="period_id"
+                    id="period_id"
+                    className="mt-1 block w-full px-3 py-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+                    value={
+                      StatusForm === "edit"
+                        ? formDataEdit?.period_id || ""
+                        : formData.period_id
+                    }
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Pilih Periode Kelas</option>
+                    {selectPeriodApi.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.period}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
-              {/* Kategori Kelas */}
-              <div className="mt-3">
-                <label
-                  htmlFor="class_category_id"
-                  className="block text-neutral2"
-                >
-                  Kategori Kelas
+              {/* deskripsi */}
+              <div className="h-full mt-3 mb-24 sm:mt-0 sm:mb-4">
+                <label htmlFor="description" className="block text-neutral2">
+                  Deskripsi
                 </label>
-                <select
-                  name="class_category_id"
-                  id="class_category_id"
-                  className="mt-1 block w-full px-3 py-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-                  // value={formData.path_id === undefined ? "" : formData.path_id}
+                <textarea
+                  name="description"
+                  id="description"
+                  className="h-[82%] mt-1  shadow-sm block w-full px-3 py-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
                   value={
                     StatusForm === "edit"
-                      ? formDataEdit?.class_category_id || ""
-                      : formData.class_category_id
+                      ? formDataEdit?.description || ""
+                      : formData.description
                   }
                   onChange={handleChange}
+                  maxLength={maxDescriptionLength}
                   required
+                ></textarea>
+                <div
+                  className={`text-sm mt-1 ${
+                    descriptionCharCount == maxDescriptionLength
+                      ? "text-red-500"
+                      : "text-neutral2"
+                  }`}
                 >
-                  <option value="">Pilih Kategori Kelas</option>
-                  {selectClasroomCategory.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              {/* path */}
-              <div className="mt-3">
-                <label htmlFor="path_id" className="block text-neutral2">
-                  Path kursus
-                </label>
-                <select
-                  name="path_id"
-                  id="path_id"
-                  className="mt-1 block w-full px-3 py-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-                  // value={formData.path_id === undefined ? "" : formData.path_id}
-                  value={
-                    StatusForm === "edit"
-                      ? formDataEdit?.path_id || ""
-                      : formData.path_id
-                  }
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="">Pilih Path Kursus</option>
-                  {selectPathApi.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              {/* periode */}
-              <div className="mt-3">
-                <label htmlFor="period_id" className="block text-neutral2">
-                  Periode Kelas
-                </label>
-                <select
-                  name="period_id"
-                  id="period_id"
-                  className="mt-1 block w-full px-3 py-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-                  // value={
-                  //   formData.period_id === undefined ? "" : formData.period_id
-                  // }
-                  value={
-                    StatusForm === "edit"
-                      ? formDataEdit?.period_id || ""
-                      : formData.period_id
-                  }
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="">Pilih Periode Kelas</option>
-                  {selectPeriodApi.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.period}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            {/* deskripsi */}
-            <div className="h-full mt-3 mb-24 sm:mt-0 sm:mb-4">
-              <label htmlFor="description" className="block text-neutral2">
-                Deskripsi
-              </label>
-              <textarea
-                name="description"
-                id="description"
-                className="h-[82%] mt-1  shadow-sm block w-full px-3 py-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-                value={
-                  StatusForm === "edit"
-                    ? formDataEdit?.description || ""
-                    : formData.description
-                }
-                onChange={handleChange}
-                maxLength={maxDescriptionLength}
-                required
-              ></textarea>
-              <div
-                className={`text-sm mt-1 ${
-                  descriptionCharCount == maxDescriptionLength
-                    ? "text-red-500"
-                    : "text-neutral2"
-                }`}
-              >
-                {descriptionCharCount}/{maxDescriptionLength} karakter
+                  {descriptionCharCount}/{maxDescriptionLength} karakter
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
 
-        <div>
-          <p className="font-semibold text-neutral2 text-base mt-3 ">Detail</p>
-          <p className="text-neutral3 text-sm">
-            Informasi detail terkait kelas
-          </p>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 mt-2">
-            {/* kuota */}
-            <InputBasic
-              type="number"
-              label="Kuota"
-              name="quota"
-              value={
-                StatusForm === "edit"
-                  ? formDataEdit?.quota || ""
-                  : formData.quota
-              }
-              onChange={handleChange}
-              required
-            />
-            {/* Hari */}
-            <div>
-              <label htmlFor="day" className="block text-neutral2">
-                Hari
-              </label>
-              <select
-                name="day"
-                id="day"
-                className="mt-1 block w-full px-3 py-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-                value={
-                  StatusForm === "edit" ? formDataEdit?.day || "" : formData.day
-                }
-                onChange={handleChange}
-                required
-              >
-                <option value="">Pilih Hari</option>
-                <option value={1}>Senin</option>
-                <option value={2}>Selasa</option>
-                <option value={3}>Rabu</option>
-                <option value={4}>Kamis</option>
-                <option value={5}>Jumat</option>
-                <option value={6}>Sabtu</option>
-                <option value={0}>Minggu</option>
-              </select>
-            </div>
-
-            {/* jam mulai */}
-            <InputBasic
-              type="time"
-              label="Jam Mulai"
-              name="time_start"
-              value={
-                StatusForm === "edit"
-                  ? formDataEdit?.time_start || ""
-                  : formData.time_start
-              }
-              onChange={handleChange}
-              required
-            />
-            <InputBasic
-              type="time"
-              label="Jam selesai"
-              name="time_end"
-              value={
-                StatusForm === "edit"
-                  ? formDataEdit?.time_end || ""
-                  : formData.time_end
-              }
-              onChange={handleChange}
-              required
-            />
-            <InputBasic
-              type="text"
-              label="Ruangan"
-              name="room"
-              value={
-                StatusForm === "edit" ? formDataEdit?.room || "" : formData.room
-              }
-              onChange={handleChange}
-              required
-            />
-          </div>
-        </div>
-
-        <div>
-          <p className="font-semibold text-neutral2 text-base">
-            Kontrak Kuliah
-          </p>
-          <p className="text-neutral3 text-sm">
-            Presentase untuk penghitungan nilai akhir
-          </p>
-          <div className="grid grid-cols-3 gap-x-4 mt-2">
-            <InputBasic
-              type="number"
-              label="Tugas"
-              name="task_percent"
-              value={
-                StatusForm === "edit"
-                  ? formDataEdit?.task_percent || ""
-                  : formData.task_percent
-              }
-              onChange={handleChange}
-              required
-            />
-            <InputBasic
-              type="number"
-              label="UTS"
-              name="uts_percent"
-              value={
-                StatusForm === "edit"
-                  ? formDataEdit?.uts_percent || ""
-                  : formData.uts_percent
-              }
-              onChange={handleChange}
-              required
-            />
-            <InputBasic
-              type="number"
-              label="UAS"
-              name="uas_percent"
-              value={
-                StatusForm === "edit"
-                  ? formDataEdit?.uas_percent || ""
-                  : formData.uas_percent
-              }
-              onChange={handleChange}
-              required
-            />
-          </div>
-        </div>
-        <div>
-          <p className="font-semibold text-neutral2 text-base">
-            Kontrak Pertemuan
-          </p>
-          <p className="text-neutral3 text-sm">Ketentuan penjadwalan</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 mt-2">
-            <InputBasic
-              type="number"
-              label="Maksimal izin"
-              name="max_absent"
-              value={
-                StatusForm === "edit"
-                  ? formDataEdit?.max_absent || ""
-                  : formData.max_absent
-              }
-              onChange={handleChange}
-              required
-            />
-
-            {StatusForm ? (
-              <></>
-            ) : (
+        {/* Detail Kelas */}
+        {currentStep == 2 && (
+          <div>
+            <div className="grid grid-cols-2 gap-x-4 mt-2">
+              {/* kuota */}
               <InputBasic
                 type="number"
-                label="Jumlah Pertemuan"
-                name="total_class_session"
-                value={formData.total_class_session}
+                label="Kuota"
+                name="quota"
+                value={
+                  StatusForm === "edit"
+                    ? formDataEdit?.quota || ""
+                    : formData.quota
+                }
                 onChange={handleChange}
                 required
               />
-            )}
 
-            <InputBasic
-              type="date"
-              label="Mulai Pertemuan"
-              name="start_date"
-              value={
-                StatusForm === "edit"
-                  ? formDataEdit?.start_date || ""
-                  : formData.start_date
-              }
-              onChange={handleChange}
-              required
-            />
+              {/* jam mulai */}
+              <InputBasic
+                type="time"
+                label="Jam Mulai"
+                name="time_start"
+                value={
+                  StatusForm === "edit"
+                    ? formDataEdit?.time_start || ""
+                    : formData.time_start
+                }
+                onChange={handleChange}
+                required
+              />
+
+              {/* Hari */}
+              <div>
+                <label htmlFor="day" className="block text-neutral2">
+                  Hari
+                </label>
+                <select
+                  name="day"
+                  id="day"
+                  className="mt-1 block w-full px-3 py-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+                  value={
+                    StatusForm === "edit"
+                      ? formDataEdit?.day || ""
+                      : formData.day
+                  }
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="">Pilih Hari</option>
+                  <option value={1}>Senin</option>
+                  <option value={2}>Selasa</option>
+                  <option value={3}>Rabu</option>
+                  <option value={4}>Kamis</option>
+                  <option value={5}>Jumat</option>
+                  <option value={6}>Sabtu</option>
+                  <option value={0}>Minggu</option>
+                </select>
+              </div>
+
+              <InputBasic
+                type="time"
+                label="Jam selesai"
+                name="time_end"
+                value={
+                  StatusForm === "edit"
+                    ? formDataEdit?.time_end || ""
+                    : formData.time_end
+                }
+                onChange={handleChange}
+                required
+              />
+              <InputBasic
+                type="text"
+                label="Ruangan"
+                name="room"
+                value={
+                  StatusForm === "edit"
+                    ? formDataEdit?.room || ""
+                    : formData.room
+                }
+                onChange={handleChange}
+                required
+              />
+            </div>
           </div>
-        </div>
+        )}
 
-        <div className="text-end">
-          {StatusForm == "edit" ? (
-            <Button text="Update Kelas" type="submit" />
-          ) : (
-            <Button text="Tambah Kelas" type="submit" />
+        {/* Kontrak Kelas */}
+        {currentStep == 3 && (
+          <div className="grid grid-cols-2 gap-x-4">
+            <div>
+              <p className="font-semibold text-neutral2 text-base">
+                Kontrak Kuliah
+              </p>
+              <p className="text-neutral3 text-sm">
+                Presentase untuk penghitungan nilai akhir
+              </p>
+              <div className="flex flex-col gap-x-4 mt-2">
+                <InputBasic
+                  type="number"
+                  label="Tugas"
+                  name="task_percent"
+                  value={
+                    StatusForm === "edit"
+                      ? formDataEdit?.task_percent || ""
+                      : formData.task_percent
+                  }
+                  onChange={handleChange}
+                  required
+                />
+                <InputBasic
+                  type="number"
+                  label="UTS"
+                  name="uts_percent"
+                  value={
+                    StatusForm === "edit"
+                      ? formDataEdit?.uts_percent || ""
+                      : formData.uts_percent
+                  }
+                  onChange={handleChange}
+                  required
+                />
+                <InputBasic
+                  type="number"
+                  label="UAS"
+                  name="uas_percent"
+                  value={
+                    StatusForm === "edit"
+                      ? formDataEdit?.uas_percent || ""
+                      : formData.uas_percent
+                  }
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <p className="font-semibold text-neutral2 text-base">
+                Kontrak Pertemuan
+              </p>
+              <p className="text-neutral3 text-sm">Ketentuan penjadwalan</p>
+              <div className="flex flex-col gap-x-4 mt-2">
+                <InputBasic
+                  type="number"
+                  label="Maksimal izin"
+                  name="max_absent"
+                  value={
+                    StatusForm === "edit"
+                      ? formDataEdit?.max_absent || ""
+                      : formData.max_absent
+                  }
+                  onChange={handleChange}
+                  required
+                />
+
+                {StatusForm ? (
+                  <></>
+                ) : (
+                  <InputBasic
+                    type="number"
+                    label="Jumlah Pertemuan"
+                    name="total_class_session"
+                    value={formData.total_class_session}
+                    onChange={handleChange}
+                    required
+                  />
+                )}
+
+                <InputBasic
+                  type="date"
+                  label="Mulai Pertemuan"
+                  name="start_date"
+                  value={
+                    StatusForm === "edit"
+                      ? formDataEdit?.start_date || ""
+                      : formData.start_date
+                  }
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="flex justify-between mt-4">
+          {currentStep > 1 && (
+            <Button text="Kembali" type="button" onClick={handlePrevStep} />
+          )}
+          {currentStep < steps.length && (
+            <>
+              <div></div>
+              <Button
+                text="Selanjutnya"
+                type="button"
+                onClick={handleNextStep}
+                className={
+                  currentStep === 1
+                    ? !formData.name ||
+                      !formData.lecture_id ||
+                      !formData.class_category_id ||
+                      !formData.path_id ||
+                      !formData.period_id ||
+                      !formData.description ||
+                      formData.name.trim() === "" ||
+                      formData.description.trim() === ""
+                      ? "!bg-neutral4"
+                      : "!bg-primary1"
+                    : currentStep === 2
+                    ? !formData.quota ||
+                      !formData.time_start ||
+                      (!formData.day && formData.day !== 0) ||
+                      !formData.time_end ||
+                      !formData.room ||
+                      formData.room.trim() === ""
+                      ? "!bg-neutral4"
+                      : "!bg-primary1"
+                    : "primary"
+                }
+                disabled={
+                  (currentStep === 1 &&
+                    (!formData.name ||
+                      !formData.lecture_id ||
+                      !formData.class_category_id ||
+                      !formData.path_id ||
+                      !formData.period_id ||
+                      !formData.description ||
+                      formData.name.trim() === "" ||
+                      formData.description.trim() === "")) ||
+                  (currentStep === 2 &&
+                    (!formData.quota ||
+                      !formData.time_start ||
+                      (!formData.day && formData.day !== 0) ||
+                      !formData.time_end ||
+                      !formData.room ||
+                      formData.room.trim() === ""))
+                }
+              />
+            </>
+          )}
+          {currentStep == steps.length && (
+            <div className="text-end">
+              <Button
+              text={StatusForm == "edit" ? "Update Kelas" : "Tambah Kelas"}
+              type="submit"
+              className={
+                !(
+                (StatusForm === "edit"
+                  ? formDataEdit?.task_percent
+                  : formData.task_percent) &&
+                (StatusForm === "edit"
+                  ? formDataEdit?.uts_percent
+                  : formData.uts_percent) &&
+                (StatusForm === "edit"
+                  ? formDataEdit?.uas_percent
+                  : formData.uas_percent) &&
+                (StatusForm === "edit"
+                  ? formDataEdit?.max_absent
+                  : formData.max_absent) &&
+                (StatusForm === "edit"
+                  ? formDataEdit?.start_date
+                  : formData.start_date) &&
+                (StatusForm === "edit" ||
+                  (formData.total_class_session !== undefined &&
+                  formData.total_class_session !== null &&
+                  formData.total_class_session !== null))
+                )
+                ? "!bg-neutral4"
+                : "!bg-primary1"
+              }
+              disabled={
+                !(
+                (StatusForm === "edit"
+                  ? formDataEdit?.task_percent
+                  : formData.task_percent) &&
+                (StatusForm === "edit"
+                  ? formDataEdit?.uts_percent
+                  : formData.uts_percent) &&
+                (StatusForm === "edit"
+                  ? formDataEdit?.uas_percent
+                  : formData.uas_percent) &&
+                (StatusForm === "edit"
+                  ? formDataEdit?.max_absent
+                  : formData.max_absent) &&
+                (StatusForm === "edit"
+                  ? formDataEdit?.start_date
+                  : formData.start_date) &&
+                (StatusForm === "edit" ||
+                  (formData.total_class_session !== undefined &&
+                  formData.total_class_session !== null &&
+                  formData.total_class_session !== null))
+                )
+              }
+              />
+            </div>
           )}
         </div>
       </form>
-
       <ToastContainer />
     </>
   );
