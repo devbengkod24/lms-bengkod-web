@@ -28,7 +28,7 @@ const DashboardTambahPenggunaAdminPage = () => {
     name: "",
     email: "",
     password: "",
-    signature: "",
+    signature: null,
     is_active: undefined,
   });
 
@@ -104,16 +104,19 @@ const DashboardTambahPenggunaAdminPage = () => {
               identity_code,
               name,
               email,
-              signature,
+              signature:
+                typeof signature === "object" && signature instanceof File
+                  ? signature
+                  : null,
               password,
               is_active: is_active === "true" ? "1" : "0",
             },
             parseInt(IdLecture)
           );
-          toast.success("Berhasil menambahkan dosen!");
+          toast.success("Berhasil mengedit dosen!");
           window.location.href = "./";
         } catch (error) {
-          toast.error(`Gagal menambahkan dosen: ${error.message}`);
+          toast.error(`Gagal mengedit dosen: ${error.message}`);
         }
       } else {
         toast.error("Form belum lengkap");
@@ -262,7 +265,6 @@ const DashboardTambahPenggunaAdminPage = () => {
                     "block w-full px-3 py-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
                   }
                   onChange={handleChange}
-                  required
                 />
               </div>
             </div>
