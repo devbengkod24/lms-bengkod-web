@@ -21,7 +21,7 @@ export function Stepper({ steps, currentStep, className }: StepperProps) {
 
           // Circle classes
           let circleClasses =
-            "w-10 h-10 rounded-full flex items-center justify-center text-base font-medium border-2 flex-shrink-0";
+            "w-8 h-8 rounded-full flex items-center justify-center text-base font-medium border-2 flex-shrink-0";
           if (isActive) {
             circleClasses += "border border-primary1 text-primary1";
           } else if (isCompleted) {
