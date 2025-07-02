@@ -49,7 +49,12 @@ const DashboardKursus = () => {
     }
     try {
       let response;
-      if (role_user && (role_user === "superadmin" || role_user === "admin")) {
+      if (
+        role_user &&
+        (role_user === "superadmin" ||
+          role_user === "admin" ||
+          role_user === "lecture")
+      ) {
         response = await getAdminListCourses(
           searchTerm,
           currentPage,
