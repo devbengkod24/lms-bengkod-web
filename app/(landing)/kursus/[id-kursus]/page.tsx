@@ -562,7 +562,9 @@ const DetailKursusPage = () => {
               </div>
             ) : (
               <div className="max-w-5xl min-h-96 mx-auto">
-                <p className="text-neutral2 font-medium text-sm lg:text-base">Belum ada testimoni di kursus ini</p>
+                <p className="text-neutral2 font-medium text-sm lg:text-base">
+                  Belum ada testimoni di kursus ini
+                </p>
               </div>
             ))}
         </section>
