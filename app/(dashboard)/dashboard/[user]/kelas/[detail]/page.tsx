@@ -745,6 +745,38 @@ const DashboardDetailKelasPage = () => {
                   </span>
                 </div>
               </div>
+              <div>
+                <table className="min-w-max text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
+                  <thead className=" text-neutral2 bg-gray-100">
+                    <tr>
+                      <th scope="col" className="px-6 py-3 w-max">
+                        Kontrak Kuliah
+                      </th>
+                      <th scope="col" className="px-6 py-3"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className="bg-white border-b hover:bg-gray-50">
+                      <td className="px-6 py-4 w-max">Presentase UTS</td>
+                      <td className="px-6 py-4">
+                        {kelasItem.classroom.uts_percent}
+                      </td>
+                    </tr>
+                    <tr className="bg-white border-b hover:bg-gray-50">
+                      <td className="px-6 py-4">Presentase UAS</td>
+                      <td className="px-6 py-4">
+                        {kelasItem.classroom.uas_percent}
+                      </td>
+                    </tr>
+                    <tr className="bg-white border-b hover:bg-gray-50">
+                      <td className="px-6 py-4">Presentase Tugas</td>
+                      <td className="px-6 py-4">
+                        {kelasItem.classroom.task_percent}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
             {/* <div className="lg:w-1/2">
               <StudentClassroomGrades classroomId={Number(classroomId)} />
@@ -795,7 +827,7 @@ const DashboardDetailKelasPage = () => {
             )}
           </div>
 
-          <h1 className="text-3xl mb-2 sm:mb-4 sm:text-5xl">
+          {/* <h1 className="text-3xl mb-2 sm:mb-4 sm:text-5xl">
             {kelasItem.classroom.name}
           </h1>
 
@@ -862,43 +894,9 @@ const DashboardDetailKelasPage = () => {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </div> */}
 
           <article className="mt-4 mx-auto">
-            {/* Navigasi untuk management active section */}
-
-            <nav className="flex border-t py-3">
-              {isMobile ? (
-                <select
-                  value={activeSection}
-                  onChange={(e) => setActiveSection(e.target.value)}
-                  className="w-max px-4 mt-3 py-2 font-medium rounded-md transition-all ease-in-out duration-200 bg-slate-50 text-primary1"
-                >
-                  {sections.map((section) => (
-                    <option key={section.id} value={section.id}>
-                      {section.label}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <div className="flex flex-wrap gap-3">
-                  {sections.map((section) => (
-                    <button
-                      key={section.id}
-                      onClick={() => setActiveSection(section.id)}
-                      className={`w-max px-4 py-2 font-medium rounded-t-md transition-all ease-in-out duration-200 ${
-                        activeSection === section.id
-                          ? "bg-slate-50 text-primary1"
-                          : "bg-gray-100 text-black hover:bg-slate-50 hover:text-primary1"
-                      }`}
-                    >
-                      {section.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </nav>
-
             <section
               id="group-content"
               className="px-2 lg:px-4 py-4 w-full bg-slate-50 rounded-b-lg rounded-tr-lg"
@@ -907,138 +905,223 @@ const DashboardDetailKelasPage = () => {
               {activeSection === "pertemuan" && (
                 <div id="pertemuan" className="mx-auto">
                   {/*Pertemuan */}
-                  <div className="flex flex-col gap-3 Box-Pertemuan">
-                    <div className="flex gap-5 flex-col-reverse md:flex-col-reverse lg:flex-row ">
-                      {/* list */}
-                      <div className="lg:w-[70%]  w-full shadow-md px-2 rounded-md">
+                  <div className="flex flex-col gap-6 Box-Pertemuan">
+                    <div className="flex gap-6 flex-col-reverse md:flex-col-reverse lg:flex-row ">
+                      {/* Statistics Chart */}
+                      <div className="lg:w-[70%] w-full bg-white shadow-lg rounded-xl border border-gray-100 overflow-hidden transition-all duration-300 hover:shadow-xl">
                         <div id="chart" className="">
-                          <p className="p-2">Statistik Kehadiran</p>
-                          {kelas.length > 0 && (
-                            <div className="block">
-                              <ReactApexChart
-                                options={chartOptions}
-                                series={chartOptions.series}
-                                type="line"
-                                height={180}
-                              />
-                            </div>
-                          )}
+                          <div className="p-6 border-b border-gray-100">
+                            <h3 className="text-lg font-semibold text-gray-800">
+                              Statistik Kehadiran
+                            </h3>
+                          </div>
+                          <div className="p-4">
+                            {kelas.length > 0 && (
+                              <div className="block">
+                                <ReactApexChart
+                                  options={chartOptions}
+                                  series={chartOptions.series}
+                                  type="line"
+                                  height={180}
+                                />
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
-                      {/* kontrak pertemuan */}
-                      <div className="lg:w-[30%] gap-5 mb-5 flex flex-col justify-center ">
-                        <table className="w-full  shadow-sm text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-                          <thead className="text-sm text-neutral2 bg-gray-100">
-                            <tr>
-                              <th scope="col" className="px-6 py-3 w-max">
-                                Kontrak Pertemuan
-                              </th>
-                              <th scope="col" className="px-6 py-3"></th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            <tr className="bg-white border-b hover:bg-gray-50">
-                              <td className="px-6 py-4 w-max">Maksimal Izin</td>
-                              <td className="px-6 py-4">
-                                {kelasItem.classroom.max_absent}
-                              </td>
-                            </tr>
-                            <tr className="bg-white border-b hover:bg-gray-50">
-                              <td className="px-6 py-4">Jumlah pertemuan</td>
-                              <td className="px-6 py-4">
-                                {kelasItem.presences.length}
-                              </td>
-                            </tr>
-                            <tr className="bg-white border-b hover:bg-gray-50">
-                              <td className="px-6 py-4">Pertemuan dimulai</td>
-                              <td className="px-6 py-4">
-                                {
-                                  kelasItem.presences[0]
-                                    ?.presence_date_formatted
-                                }
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
-                        {/* button */}
-                        {role_user == "assistant" || role_user == "student" ? (
-                          <></>
-                        ) : (
-                          <>
-                            <Button
-                              text="Buatkan Pertemuan"
-                              onClick={() => handleOpenModal("create")} // Untuk mode create
-                            />
-                          </>
-                        )}
+
+                      {/* Kontrak Pertemuan */}
+                      <div className="lg:w-[30%] gap-6 mb-6 flex flex-col justify-center">
+                        <div className="bg-white shadow-lg rounded-xl border border-gray-100 overflow-hidden transition-all duration-300 hover:shadow-xl">
+                          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 px-6 py-4 border-b border-gray-100">
+                            <h3 className="text-lg font-semibold text-gray-800">
+                              Kontrak Pertemuan
+                            </h3>
+                          </div>
+                          <div className="p-0">
+                            <div className="divide-y divide-gray-100">
+                              <div className="px-6 py-4 flex justify-between items-center hover:bg-gray-50 transition-colors duration-200">
+                                <span className="text-sm font-medium text-gray-600">
+                                  Maksimal Izin
+                                </span>
+                                <span className="text-sm font-semibold text-[#1E3A8A]">
+                                  {kelasItem.classroom.max_absent}
+                                </span>
+                              </div>
+                              <div className="px-6 py-4 flex justify-between items-center hover:bg-gray-50 transition-colors duration-200">
+                                <span className="text-sm font-medium text-gray-600">
+                                  Jumlah pertemuan
+                                </span>
+                                <span className="text-sm font-semibold text-[#1E3A8A]">
+                                  {kelasItem.presences.length}
+                                </span>
+                              </div>
+                              <div className="px-6 py-4 flex justify-between items-center hover:bg-gray-50 transition-colors duration-200">
+                                <span className="text-sm font-medium text-gray-600">
+                                  Pertemuan dimulai
+                                </span>
+                                <span className="text-sm font-semibold text-[#1E3A8A]">
+                                  {
+                                    kelasItem.presences[0]
+                                      ?.presence_date_formatted
+                                  }
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Create Button */}
+                        {role_user !== "assistant" &&
+                          role_user !== "student" && (
+                            <button
+                              onClick={() => handleOpenModal("create")}
+                              className="flex items-center justify-center gap-2 py-3 px-6 bg-[#1E3A8A] text-white text-sm font-medium rounded-xl transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none shadow-lg hover:shadow-xl"
+                            >
+                              <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="transition-transform duration-300 group-hover:rotate-90"
+                              >
+                                <path
+                                  d="M12 5V19M5 12H19"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                              Buatkan Pertemuan
+                            </button>
+                          )}
                       </div>
                     </div>
-                    {/* sesi pertemuan */}
-                    <div className="shadow-md">
+
+                    {/* Sesi Pertemuan */}
+                    <div className="bg-white shadow-lg rounded-xl border border-gray-100 overflow-hidden">
+                      <div className="px-6 py-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-100">
+                        <h3 className="text-lg font-semibold text-gray-800">
+                          Daftar Pertemuan
+                        </h3>
+                      </div>
+
                       {isMobile ? (
-                        <>
-                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            {kelasItem.presences.map((presence) => (
+                        // Mobile Card Layout
+                        <div className="p-4">
+                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            {kelasItem.presences.map((presence, index) => (
                               <div
                                 key={presence.id}
-                                className="bg-white border border-gray-200 rounded-lg shadow-md p-4 hover:bg-gray-100 transition-all ease-in-out duration-150"
+                                className="bg-white border border-gray-200 rounded-xl p-4 hover:shadow-md transition-all duration-300 hover:border-[#1E3A8A]/30 transform hover:-translate-y-1 animate-fadeIn"
+                                style={{ animationDelay: `${index * 150}ms` }}
                               >
-                                <div className="flex items-center justify-between">
-                                  <div className="text-sm font-semibold">
-                                    Pertemuan {presence.week}
+                                <div className="flex items-center justify-between mb-3">
+                                  <div className="flex items-center gap-3">
+                                    <div className="bg-[#1E3A8A]/10 p-2 rounded-lg">
+                                      <svg
+                                        width="20"
+                                        height="20"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                      >
+                                        <path
+                                          d="M8 2V5M16 2V5M3.5 9.09H20.5M21 8.5V17C21 20 19.5 22 16 22H8C4.5 22 3 20 3 17V8.5C3 5.5 4.5 3.5 8 3.5H16C19.5 3.5 21 5.5 21 8.5Z"
+                                          stroke="#1E3A8A"
+                                          strokeWidth="1.5"
+                                          strokeMiterlimit="10"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                        />
+                                      </svg>
+                                    </div>
+                                    <div>
+                                      <h4 className="text-sm font-semibold text-gray-800">
+                                        Pertemuan {presence.week}
+                                      </h4>
+                                      <p className="text-xs text-gray-500">
+                                        {presence.presence_date_formatted}
+                                      </p>
+                                    </div>
                                   </div>
-                                  <div>
-                                    <p className="text-xs font-semibold">
-                                      {today === presence.presence_date ? (
-                                        <span className="ml-2 text-green-500 font-bold">
-                                          aktif
-                                        </span>
-                                      ) : (
-                                        <span className="ml-2 text-red-500 font-bold">
-                                          Belum waktunya
-                                        </span>
-                                      )}
-                                    </p>
+                                  <div className="text-right">
+                                    {today === presence.presence_date ? (
+                                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        <div className="w-1.5 h-1.5 bg-green-400 rounded-full mr-1 animate-pulse"></div>
+                                        Aktif
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                                        <div className="w-1.5 h-1.5 bg-gray-400 rounded-full mr-1"></div>
+                                        Menunggu
+                                      </span>
+                                    )}
                                   </div>
                                 </div>
-                                <div className="mt-2 text-xs font-semibold">
-                                  Tanggal: {presence.presence_date_formatted}
+
+                                <div className="mb-4">
+                                  <div className="flex items-center text-xs text-gray-600 mb-1">
+                                    <svg
+                                      width="14"
+                                      height="14"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      className="mr-1"
+                                    >
+                                      <path
+                                        d="M12 2C8.13 2 5 5.13 5 9C5 14.25 12 22 12 22S19 14.25 19 9C19 5.13 15.87 2 12 2ZM12 11.5C10.62 11.5 9.5 10.38 9.5 9S10.62 6.5 12 6.5S14.5 7.62 14.5 9S13.38 11.5 12 11.5Z"
+                                        fill="currentColor"
+                                      />
+                                    </svg>
+                                    Ruang: {kelasItem.classroom.room}
+                                  </div>
                                 </div>
-                                <div className="mt-1 text-xs">
-                                  Ruang: {kelasItem.classroom.room}
-                                </div>
-                                <div className=" flex items-center justify-between mt-5">
+
+                                <div className="flex items-center justify-between gap-2">
                                   <Link
-                                    className=" flex items-center justify-center w-1/2  h-10 gap-4 text-center text-xs font-medium text-blue-800 bg-blue-100 rounded-full"
+                                    className="flex items-center justify-center flex-1 h-9 gap-2 text-xs font-medium text-[#1E3A8A] bg-[#1E3A8A]/10 rounded-lg hover:bg-[#1E3A8A]/20 transition-all duration-300"
                                     href={`${kelasItem.classroom.id}/${presence.id}`}
                                   >
-                                    <p>Masuk</p>
+                                    <svg
+                                      width="14"
+                                      height="14"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                      <path
+                                        d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.89 22 5.99 22H18C19.1 22 20 21.1 20 20V8L14 2ZM18 20H6V4H13V9H18V20Z"
+                                        fill="currentColor"
+                                      />
+                                    </svg>
+                                    Masuk
                                   </Link>
-                                  <div className="flex items-center justify-end gap-2">
-                                    <Link
-                                      href={`#`}
+
+                                  <div className="flex items-center gap-1">
+                                    <button
                                       onClick={(e) => {
                                         e.preventDefault();
                                         handleOpenModal("edit", presence);
                                       }}
-                                      className="p-2 bg-yellow2 rounded-full hover:bg-yellow1 transition-all ease-in-out duration-150"
+                                      className="p-2 bg-[#FFC150]/20 rounded-lg text-[#B8860B] hover:bg-[#FFC150]/30 transition-all duration-300 hover:scale-105"
                                     >
                                       <svg
                                         xmlns="http://www.w3.org/2000/svg"
-                                        height="18px"
+                                        height="16px"
                                         viewBox="0 0 24 24"
-                                        width="18px"
+                                        width="16px"
+                                        fill="currentColor"
                                       >
-                                        <path d="M0 0h24v24H0V0z" fill="none" />
                                         <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
                                       </svg>
-                                    </Link>
+                                    </button>
 
-                                    {role_user == "assistant" ||
-                                    role_user == "student" ? (
-                                      <></>
-                                    ) : (
-                                      <>
+                                    {role_user !== "assistant" &&
+                                      role_user !== "student" && (
                                         <button
                                           onClick={() =>
                                             handleOpenDeleteModal(() =>
@@ -1047,118 +1130,161 @@ const DashboardDetailKelasPage = () => {
                                               )
                                             )
                                           }
-                                          className="bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
+                                          className="p-2 bg-red-100 rounded-lg text-red-600 hover:bg-red-200 transition-all duration-300 hover:scale-105"
                                         >
                                           <svg
                                             xmlns="http://www.w3.org/2000/svg"
-                                            height="18px"
+                                            height="16px"
                                             viewBox="0 0 24 24"
-                                            width="18px"
+                                            width="16px"
+                                            fill="currentColor"
                                           >
-                                            <path
-                                              d="M0 0h24v24H0V0z"
-                                              fill="none"
-                                            />
                                             <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
                                           </svg>
                                         </button>
-                                      </>
-                                    )}
+                                      )}
                                   </div>
                                 </div>
                               </div>
                             ))}
                           </div>
-                        </>
+                        </div>
                       ) : (
+                        // Desktop Table Layout
                         <div className="overflow-x-auto">
-                          <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-                            <thead className="text-neutral2 bg-gray-100">
+                          <table className="w-full">
+                            <thead className="bg-gray-50">
                               <tr>
-                                <th scope="col" className="p-4">
-                                  <div className="flex items-center">No</div>
+                                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                  No
                                 </th>
-                                <th scope="col" className="px-6 py-3">
+                                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                                   Sesi Pertemuan
                                 </th>
-                                <th scope="col" className="px-6 py-3">
+                                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                                   Tanggal
                                 </th>
-                                <th scope="col" className="px-6 py-3">
+                                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                                   Ruang
                                 </th>
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-center "
-                                >
+                                <th className="px-6 py-4 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">
                                   Status
                                 </th>
-                                <th scope="col" className="px-6 py-3">
+                                <th className="px-6 py-4 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">
                                   Aksi
                                 </th>
                               </tr>
                             </thead>
-                            <tbody>
+                            <tbody className="divide-y divide-gray-100">
                               {kelasItem.presences.map((presence, index) => (
                                 <tr
                                   key={presence.id}
-                                  className="bg-white border-b hover:bg-gray-100"
+                                  className="hover:bg-gray-50 transition-colors duration-200"
                                 >
-                                  <td className="w-4 p-4">
-                                    <div className="flex items-center">
+                                  <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                                    <div className="flex items-center justify-center w-8 h-8 bg-[#1E3A8A]/10 rounded-full text-[#1E3A8A] font-semibold">
                                       {index + 1}
                                     </div>
                                   </td>
-
-                                  <td className="px-6 py-3 text-sm font-semibold">
-                                    Pertemuan {presence.week}
+                                  <td className="px-6 py-4">
+                                    <div className="flex items-center gap-3">
+                                      <div className="bg-[#1E3A8A]/10 p-2 rounded-lg">
+                                        <svg
+                                          width="16"
+                                          height="16"
+                                          viewBox="0 0 24 24"
+                                          fill="none"
+                                          xmlns="http://www.w3.org/2000/svg"
+                                        >
+                                          <path
+                                            d="M8 2V5M16 2V5M3.5 9.09H20.5M21 8.5V17C21 20 19.5 22 16 22H8C4.5 22 3 20 3 17V8.5C3 5.5 4.5 3.5 8 3.5H16C19.5 3.5 21 5.5 21 8.5Z"
+                                            stroke="#1E3A8A"
+                                            strokeWidth="1.5"
+                                            strokeMiterlimit="10"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                          />
+                                        </svg>
+                                      </div>
+                                      <span className="text-sm font-semibold text-gray-800">
+                                        Pertemuan {presence.week}
+                                      </span>
+                                    </div>
                                   </td>
-                                  <td className="px-6 py-3">
-                                    <p className="text-xs font-semibold">
-                                      {presence.presence_date_formatted}
-                                    </p>
+                                  <td className="px-6 py-4 text-sm text-gray-600">
+                                    {presence.presence_date_formatted}
                                   </td>
-                                  <td className="px-6 py-3 text-xs">
-                                    {kelasItem.classroom.room}
+                                  <td className="px-6 py-4">
+                                    <div className="flex items-center gap-1 text-sm text-gray-600">
+                                      <svg
+                                        width="14"
+                                        height="14"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                      >
+                                        <path
+                                          d="M12 2C8.13 2 5 5.13 5 9C5 14.25 12 22 12 22S19 14.25 19 9C19 5.13 15.87 2 12 2ZM12 11.5C10.62 11.5 9.5 10.38 9.5 9S10.62 6.5 12 6.5S14.5 7.62 14.5 9S13.38 11.5 12 11.5Z"
+                                          fill="currentColor"
+                                        />
+                                      </svg>
+                                      {kelasItem.classroom.room}
+                                    </div>
                                   </td>
-                                  <td className="px-6 py-3 w-36 ">
-                                    <span className="flex justify-center items-center text-xs font-medium w-full h-[2rem] rounded-full text-center  text-blue-800 bg-blue-100">
+                                  <td className="px-6 py-4 text-center">
+                                    {today === presence.presence_date ? (
+                                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        <div className="w-1.5 h-1.5 bg-green-400 rounded-full mr-2 animate-pulse"></div>
+                                        Aktif
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                                        <div className="w-1.5 h-1.5 bg-gray-400 rounded-full mr-2"></div>
+                                        Menunggu
+                                      </span>
+                                    )}
+                                  </td>
+                                  <td className="px-6 py-4">
+                                    <div className="flex items-center justify-center gap-2">
                                       <Link
-                                        className="flex items-center justify-center text-center"
+                                        className="flex items-center justify-center gap-1 px-4 py-2 text-xs font-medium text-[#1E3A8A] bg-[#1E3A8A]/10 rounded-lg hover:bg-[#1E3A8A]/20 transition-all duration-300 hover:scale-105"
                                         href={`${kelasItem.classroom.id}/${presence.id}`}
                                       >
+                                        <svg
+                                          width="14"
+                                          height="14"
+                                          viewBox="0 0 24 24"
+                                          fill="none"
+                                          xmlns="http://www.w3.org/2000/svg"
+                                        >
+                                          <path
+                                            d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.89 22 5.99 22H18C19.1 22 20 21.1 20 20V8L14 2ZM18 20H6V4H13V9H18V20Z"
+                                            fill="currentColor"
+                                          />
+                                        </svg>
                                         Masuk
                                       </Link>
-                                    </span>
-                                  </td>
-                                  <td className="px-6 py-3 ">
-                                    <div className="flex gap-1">
-                                      <Link
-                                        href={`#`}
+
+                                      <button
                                         onClick={(e) => {
                                           e.preventDefault();
                                           handleOpenModal("edit", presence);
                                         }}
-                                        className="block bg-yellow2 p-1 rounded-md fill-white hover:bg-yellow1 transition-all ease-in-out duration-150"
+                                        className="p-2 bg-[#FFC150]/20 rounded-lg text-[#B8860B] hover:bg-[#FFC150]/30 transition-all duration-300 hover:scale-105"
                                       >
                                         <svg
                                           xmlns="http://www.w3.org/2000/svg"
-                                          height="18px"
+                                          height="16px"
                                           viewBox="0 0 24 24"
-                                          width="18px"
+                                          width="16px"
+                                          fill="currentColor"
                                         >
-                                          <path
-                                            d="M0 0h24v24H0V0z"
-                                            fill="none"
-                                          />
                                           <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
                                         </svg>
-                                      </Link>
-                                      {role_user == "assistant" ||
-                                      role_user == "student" ? (
-                                        <></>
-                                      ) : (
-                                        <>
+                                      </button>
+
+                                      {role_user !== "assistant" &&
+                                        role_user !== "student" && (
                                           <button
                                             onClick={() =>
                                               handleOpenDeleteModal(() =>
@@ -1167,23 +1293,19 @@ const DashboardDetailKelasPage = () => {
                                                 )
                                               )
                                             }
-                                            className="bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
+                                            className="p-2 bg-red-100 rounded-lg text-red-600 hover:bg-red-200 transition-all duration-300 hover:scale-105"
                                           >
                                             <svg
                                               xmlns="http://www.w3.org/2000/svg"
-                                              height="18px"
+                                              height="16px"
                                               viewBox="0 0 24 24"
-                                              width="18px"
+                                              width="16px"
+                                              fill="currentColor"
                                             >
-                                              <path
-                                                d="M0 0h24v24H0V0z"
-                                                fill="none"
-                                              />
                                               <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
                                             </svg>
                                           </button>
-                                        </>
-                                      )}
+                                        )}
                                     </div>
                                   </td>
                                 </tr>
@@ -1194,6 +1316,7 @@ const DashboardDetailKelasPage = () => {
                       )}
                     </div>
 
+                    {/* Modal */}
                     <Modal
                       title={
                         modalMode === "edit"
@@ -1211,7 +1334,7 @@ const DashboardDetailKelasPage = () => {
                       )}
                       {modalMode === "create" && (
                         <PostFormPresence
-                          idClassroom={kelasItem.classroom.id} // Kirim ID classroom
+                          idClassroom={kelasItem.classroom.id}
                           onSave={(date) =>
                             handleAddPresence(kelasItem.classroom.id, date)
                           }
@@ -1227,14 +1350,40 @@ const DashboardDetailKelasPage = () => {
                 <div id="mahasiswa" className="mx-auto">
                   {isMobile ? (
                     <div className="overflow-auto">
-                      <div className="infoHead flex flex-row justify-between">
-                        <div>
-                          <h3>Informasi Mahasiswa</h3>
-                          <p>Berikut list Mahasiswa pada kelas xxx</p>
+                      <div className="flex flex-col gap-4 mb-6">
+                        <div className="flex flex-col gap-2">
+                          <h3 className="text-lg font-semibold text-[#1E3A8A]">
+                            Informasi Mahasiswa
+                          </h3>
+                          <p className="text-sm text-[#888888]">
+                            Berikut list Mahasiswa pada kelas
+                          </p>
                         </div>
-                        {/* Button Tambah Mahasiswa */}
                         <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleDownloadRecap(
+                              today,
+                              kelasItem.classroom.id,
+                              kelasItem.classroom.name
+                            );
+                          }}
                           className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            height="20px"
+                            viewBox="0 0 24 24"
+                            width="20px"
+                            fill="currentColor"
+                          >
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            <path d="M5 20h14v-2H5v2zm7-18c-1.1 0-2 .9-2 2v8H8l4 4 4-4h-2V4c0-1.1-.9-2-2-2z" />
+                          </svg>
+                          <p>Download Rekap Nilai & Absensi</p>
+                        </button>
+                        <button
+                          className="flex items-center gap-2 bg-[#1E3A8A] text-white px-4 py-2 rounded-[8px] font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
                           onClick={() => setIsAddStudentModalOpen(true)}
                         >
                           <svg
@@ -1242,319 +1391,449 @@ const DashboardDetailKelasPage = () => {
                             height="20px"
                             viewBox="0 0 24 24"
                             width="20px"
+                            className="fill-white"
                           >
-                            <path d="M0 0h24v24H0V0z" fill="none" />
                             <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
                           </svg>
                           <span>Tambah Mahasiswa</span>
                         </button>
                       </div>
-                      <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-                        <thead className="text-sm text-neutral2 bg-gray-100">
-                          <tr>
-                            <th scope="col" className="px-6 py-3 text-center">
-                              Nama
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {kelas.flatMap((kelasItem) =>
-                            kelasItem.students.map((student, index) => (
-                              <tr
-                                key={student.id}
-                                className="bg-white border-b hover:bg-gray-50"
-                              >
-                                <td className="px-6 py-4 whitespace-nowrap">
-                                  <div className="text-xs flex flex-col gap-1 text-center">
-                                    <p className="font-medium text-neutral2">
+
+                      <section className="flex flex-col gap-4">
+                        {kelas.flatMap((kelasItem) =>
+                          kelasItem.students.map((student, index) => (
+                            <div
+                              key={student.id}
+                              className="w-full flex flex-col gap-4 border p-4 rounded-[12px] bg-white transition-all duration-300 hover:shadow-md hover:border-[#1E3A8A]/30 transform hover:-translate-y-1 animate-fadeIn"
+                              style={{ animationDelay: `${index * 150}ms` }}
+                            >
+                              <div className="flex flex-row gap-3 items-start">
+                                <div className="bg-[#F0F5FE] p-4 aspect-square flex justify-center items-center rounded-[8px] min-w-[60px]">
+                                  <svg
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                  >
+                                    <path
+                                      d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+                                      fill="#1E3A8A"
+                                    />
+                                  </svg>
+                                </div>
+                                <div className="flex flex-col gap-2 flex-1">
+                                  <div className="flex flex-col gap-1">
+                                    <p className="font-medium text-[#1E3A8A]">
                                       {student.name}
                                     </p>
-                                    <p className="font-normal text-neutral2">
+                                    <p className="text-sm text-[#888888]">
                                       {student.identity_code}
                                     </p>
-
-                                    <div className="penilaian mt-2 flex justify-center flex-col items-center">
-                                      <p className="font-semibold ">
-                                        Penilaian :
-                                      </p>
-                                      <div className="nilai mt-2 gap-3 flex">
-                                        <div className="nTugas w-20 font-medium rounded-md  p-2 text-center bg-green-300">
-                                          Tugas : {student.task_score ?? "-"}
-                                        </div>
-                                        <div className="nUts w-20 font-medium rounded-md  p-2 text-center bg-red-300">
-                                          UTS : {student.uts_score ?? "-"}
-                                        </div>
-                                        <div className="nUa w-20  font-medium rounded-md p-2 text-center bg-blue-300">
-                                          UAS : {student.uas_score ?? "-"}
-                                        </div>
-                                      </div>
-
-                                      <div className="nAkhir flex flex-col  mt-3 gap-3 items-center justify-center">
-                                        <p>Nilai Akhir :</p>
-                                        <p className="text-xl">
-                                          {student.calculated_score ?? "-"}
-                                        </p>
-                                      </div>
-
-                                      <div
-                                        className={`w-full mt-3 flex justify-center ${
-                                          role_user == "assistant"
-                                            ? "hidden"
-                                            : ""
-                                        }`}
-                                      >
-                                        <Button
-                                          text={
-                                            student.saved_score
-                                              ? "Cancel"
-                                              : "Konfirmasi"
-                                          }
-                                          onClick={() =>
-                                            handleScoreConfirmation(
-                                              kelasItem.classroom.id,
-                                              student.id,
-                                              student.saved_score
-                                            )
-                                          }
-                                          className={
-                                            student.saved_score
-                                              ? "bg-red-500"
-                                              : ""
-                                          }
-                                        />
-                                      </div>
-                                    </div>
-                                  </div>
-                                </td>
-                              </tr>
-                            ))
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="infoHead mb-8 flex flex-row justify-between">
-                        <div>
-                          <h3>Informasi Mahasiswa</h3>
-                          <p>Berikut list Mahasiswa pada kelas</p>
-                        </div>
-                        <button
-                          className={`flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300 ${
-                            role_user === "lecture" ? "hidden" : ""
-                          }`}
-                          onClick={() => setIsAddStudentModalOpen(true)}
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            height="20px"
-                            viewBox="0 0 24 24"
-                            width="20px"
-                          >
-                            <path d="M0 0h24v24H0V0z" fill="none" />
-                            <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
-                          </svg>
-                          <span>Tambah Mahasiswa</span>
-                        </button>
-                      </div>
-                      <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-                        <thead className="text-sm text-neutral2 bg-gray-100">
-                          <tr>
-                            <th scope="col" className="p-4">
-                              <div className="flex items-center">No</div>
-                            </th>
-                            <th scope="col" className="px-6 py-3">
-                              Nama
-                            </th>
-                            <th scope="col" className="px-6 py-3">
-                              Nim
-                            </th>
-                            <th scope="col" className="px-6 py-3 text-center">
-                              Nilai Tugas
-                            </th>
-                            <th scope="col" className="px-6 py-3 text-center">
-                              Nilai UTS
-                            </th>
-                            <th scope="col" className="px-6 py-3 text-center">
-                              Nilai UAS
-                            </th>
-                            <th scope="col" className="px-6 py-3 text-center">
-                              Nilai Akhir
-                            </th>
-                            <th
-                              scope="col"
-                              className={`px-6 py-3 text-center ${
-                                role_user == "assistant" ? "hidden" : ""
-                              }`}
-                            >
-                              Aksi
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {/* sini student */}
-                          {kelas.flatMap((kelasItem) =>
-                            kelasItem.students.map((student, index) => (
-                              <tr
-                                key={student.id}
-                                className="bg-white border-b hover:bg-gray-50"
-                              >
-                                <td className="w-4 p-4">
-                                  <div className="flex items-center">
-                                    {index + 1}
-                                  </div>
-                                </td>
-                                <td className="px-2 py-4 whitespace-nowrap">
-                                  <div className="text-xs flex flex-col gap-1">
-                                    <p className="font-medium text-neutral2">
-                                      {student.name}
-                                    </p>
-                                    <p className="font-normal text-neutral2">
+                                    <p className="text-xs text-[#888888]">
                                       Semester {student.semester}
                                     </p>
                                   </div>
-                                </td>
-                                <td className="px-6 py-4">
-                                  {student.identity_code}
-                                </td>
-                                <td className="p-2 text-center">
-                                  <p className="font-normal text-gray-500">
-                                    {student.task_score ?? "-"}
-                                  </p>
-                                </td>
+                                </div>
+                              </div>
 
-                                <td className="p-2 text-center">
-                                  <p className="font-normal text-gray-500">
-                                    {student.uts_score ?? "-"}
-                                  </p>
-                                </td>
-
-                                <td className="p-2 text-center">
-                                  <p className="font-normal text-gray-500">
-                                    {student.uas_score ?? "-"}
-                                  </p>
-                                </td>
-
-                                <td className="p-2 text-center">
-                                  <p className=" text-neutral2 font-bold">
-                                    {student.calculated_score ?? "-"}
-                                  </p>
-                                </td>
-                                <td className="px-6 py-4">
-                                  <div
-                                    className={`flex flex-col gap-2 ${
-                                      role_user == "assistant" ? "hidden" : ""
-                                    }`}
-                                  >
-                                    <Button
-                                      text={
-                                        student.saved_score
-                                          ? "Batalkan Nilai"
-                                          : "Konfirmasi Nilai"
-                                      }
-                                      onClick={() =>
-                                        handleScoreConfirmation(
-                                          kelasItem.classroom.id,
-                                          student.id,
-                                          student.saved_score
-                                        )
-                                      }
-                                      className={`w-full ${
-                                        student.saved_score
-                                          ? "bg-red-500 hover:bg-red-600"
-                                          : "bg-green-600 hover:bg-green-700"
-                                      } text-white text-xs py-1.5`}
-                                    />
-                                    <div
-                                      className={`flex gap-2 w-full ${
-                                        role_user === "lecture" ? "hidden" : ""
-                                      }`}
-                                    >
-                                      <Button
-                                        text="Hapus"
-                                        className="bg-red-600 hover:bg-red-700 text-white text-xs py-1.5 flex-1"
-                                        onClick={() =>
-                                          handleOpenDeleteStudentModal(
-                                            student,
-                                            kelasItem.classroom.id
-                                          )
-                                        }
-                                      />
-                                      <Button
-                                        text="Pindahkan"
-                                        className="bg-yellow-600 hover:bg-yellow-700 text-white text-xs py-1.5 flex-1"
-                                        onClick={() =>
-                                          handleOpenMoveStudentModal(
-                                            student,
-                                            kelasItem.classroom.id
-                                          )
-                                        }
-                                      />
+                              <div className="bg-[#FFC150]/10 p-4 rounded-[8px]">
+                                <p className="font-semibold text-sm mb-3 text-[#1E3A8A]">
+                                  Penilaian:
+                                </p>
+                                <div className="grid grid-cols-3 gap-2 mb-4">
+                                  <div className="bg-green-100 text-green-700 p-2 rounded-[6px] text-center">
+                                    <div className="text-xs font-medium">
+                                      Tugas
+                                    </div>
+                                    <div className="font-semibold">
+                                      {student.task_score ?? "-"}
                                     </div>
                                   </div>
-                                </td>
-                              </tr>
-                            ))
-                          )}
-                        </tbody>
-                      </table>
+                                  <div className="bg-red-100 text-red-700 p-2 rounded-[6px] text-center">
+                                    <div className="text-xs font-medium">
+                                      UTS
+                                    </div>
+                                    <div className="font-semibold">
+                                      {student.uts_score ?? "-"}
+                                    </div>
+                                  </div>
+                                  <div className="bg-blue-100 text-blue-700 p-2 rounded-[6px] text-center">
+                                    <div className="text-xs font-medium">
+                                      UAS
+                                    </div>
+                                    <div className="font-semibold">
+                                      {student.uas_score ?? "-"}
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="text-center mb-4">
+                                  <p className="text-xs text-[#888888] mb-1">
+                                    Nilai Akhir:
+                                  </p>
+                                  <p className="text-xl font-bold text-[#1E3A8A]">
+                                    {student.calculated_score ?? "-"}
+                                  </p>
+                                </div>
+                                {role_user !== "assistant" && (
+                                  <button
+                                    onClick={() =>
+                                      handleScoreConfirmation(
+                                        kelasItem.classroom.id,
+                                        student.id,
+                                        student.saved_score
+                                      )
+                                    }
+                                    className={`w-full py-2 px-4 rounded-[8px] font-medium transition-all duration-300 transform hover:scale-105 active:scale-95 focus:ring-2 focus:outline-none ${
+                                      student.saved_score
+                                        ? "bg-red-500 hover:bg-red-600 text-white focus:ring-red-500/50"
+                                        : "bg-[#1E3A8A] hover:bg-[#152A66] text-white focus:ring-[#1E3A8A]/50"
+                                    }`}
+                                  >
+                                    {student.saved_score
+                                      ? "Cancel"
+                                      : "Konfirmasi"}
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </section>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex flex-row justify-between items-center mb-8">
+                        <div>
+                          <h3 className="text-lg font-semibold text-[#1E3A8A]">
+                            Informasi Mahasiswa
+                          </h3>
+                          <p className="text-sm text-[#888888]">
+                            Berikut list Mahasiswa pada kelas
+                          </p>
+                        </div>
+                        <div className="flex flex-row gap-4">
+                          <button
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleDownloadRecap(
+                                today,
+                                kelasItem.classroom.id,
+                                kelasItem.classroom.name
+                              );
+                            }}
+                            className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              height="20px"
+                              viewBox="0 0 24 24"
+                              width="20px"
+                              fill="currentColor"
+                            >
+                              <path d="M0 0h24v24H0z" fill="none" />
+                              <path d="M5 20h14v-2H5v2zm7-18c-1.1 0-2 .9-2 2v8H8l4 4 4-4h-2V4c0-1.1-.9-2-2-2z" />
+                            </svg>
+                            <p>Download Rekap Nilai & Absensi</p>
+                          </button>
+                          <button
+                            className={`flex items-center gap-2 bg-[#1E3A8A] text-white px-4 py-2 rounded-[8px] font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none ${
+                              role_user === "lecture" ? "hidden" : ""
+                            }`}
+                            onClick={() => setIsAddStudentModalOpen(true)}
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              height="20px"
+                              viewBox="0 0 24 24"
+                              width="20px"
+                              className="fill-white"
+                            >
+                              <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
+                            </svg>
+                            <span>Tambah Mahasiswa</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="bg-white rounded-[12px] shadow-sm border border-gray-200 overflow-hidden">
+                        <table className="w-full text-sm">
+                          <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
+                            <tr>
+                              <th className="px-6 py-4 text-left font-medium">
+                                No
+                              </th>
+                              <th className="px-6 py-4 text-left font-medium">
+                                Nama
+                              </th>
+                              <th className="px-6 py-4 text-left font-medium">
+                                NIM
+                              </th>
+                              <th className="px-6 py-4 text-center font-medium">
+                                Nilai Tugas
+                              </th>
+                              <th className="px-6 py-4 text-center font-medium">
+                                Nilai UTS
+                              </th>
+                              <th className="px-6 py-4 text-center font-medium">
+                                Nilai UAS
+                              </th>
+                              <th className="px-6 py-4 text-center font-medium">
+                                Nilai Akhir
+                              </th>
+                              <th
+                                className={`px-6 py-4 text-center font-medium ${
+                                  role_user === "assistant" ? "hidden" : ""
+                                }`}
+                              >
+                                Aksi
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {kelas.flatMap((kelasItem) =>
+                              kelasItem.students.map((student, index) => (
+                                <tr
+                                  key={student.id}
+                                  className="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200"
+                                >
+                                  <td className="px-6 py-4 text-[#888888]">
+                                    {index + 1}
+                                  </td>
+                                  <td className="px-6 py-4">
+                                    <div className="flex flex-col gap-1">
+                                      <p className="font-medium text-[#1E3A8A]">
+                                        {student.name}
+                                      </p>
+                                      <p className="text-xs text-[#888888]">
+                                        Semester {student.semester}
+                                      </p>
+                                    </div>
+                                  </td>
+                                  <td className="px-6 py-4 text-[#888888]">
+                                    {student.identity_code}
+                                  </td>
+                                  <td className="px-6 py-4 text-center">
+                                    <span className="inline-block bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs font-medium">
+                                      {student.task_score ?? "-"}
+                                    </span>
+                                  </td>
+                                  <td className="px-6 py-4 text-center">
+                                    <span className="inline-block bg-red-100 text-red-700 px-2 py-1 rounded-[6px] text-xs font-medium">
+                                      {student.uts_score ?? "-"}
+                                    </span>
+                                  </td>
+                                  <td className="px-6 py-4 text-center">
+                                    <span className="inline-block bg-blue-100 text-blue-700 px-2 py-1 rounded-[6px] text-xs font-medium">
+                                      {student.uas_score ?? "-"}
+                                    </span>
+                                  </td>
+                                  <td className="px-6 py-4 text-center">
+                                    <span className="text-lg font-bold text-[#1E3A8A]">
+                                      {student.calculated_score ?? "-"}
+                                    </span>
+                                  </td>
+                                  <td className="px-6 py-4">
+                                    <div
+                                      className={`flex flex-col gap-2 ${
+                                        role_user === "assistant"
+                                          ? "hidden"
+                                          : ""
+                                      }`}
+                                    >
+                                      <button
+                                        onClick={() =>
+                                          handleScoreConfirmation(
+                                            kelasItem.classroom.id,
+                                            student.id,
+                                            student.saved_score
+                                          )
+                                        }
+                                        className={`px-3 py-1.5 rounded-[6px] text-xs font-medium transition-all duration-300 hover:scale-105 focus:ring-2 focus:outline-none ${
+                                          student.saved_score
+                                            ? "bg-red-500 hover:bg-red-600 text-white focus:ring-red-500/50"
+                                            : "bg-green-600 hover:bg-green-700 text-white focus:ring-green-600/50"
+                                        }`}
+                                      >
+                                        {student.saved_score
+                                          ? "Batalkan Nilai"
+                                          : "Konfirmasi Nilai"}
+                                      </button>
+                                      {role_user !== "lecture" && (
+                                        <div className="flex gap-2">
+                                          <button
+                                            onClick={() =>
+                                              handleOpenDeleteStudentModal(
+                                                student,
+                                                kelasItem.classroom.id
+                                              )
+                                            }
+                                            className="flex-1 bg-red-600 hover:bg-red-700 text-white py-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-600/50 focus:outline-none flex items-center justify-center"
+                                            title="Hapus Mahasiswa"
+                                          >
+                                            <svg
+                                              xmlns="http://www.w3.org/2000/svg"
+                                              height="16px"
+                                              viewBox="0 0 24 24"
+                                              width="16px"
+                                              className="fill-white"
+                                            >
+                                              <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
+                                            </svg>
+                                          </button>
+                                          <button
+                                            onClick={() =>
+                                              handleOpenMoveStudentModal(
+                                                student,
+                                                kelasItem.classroom.id
+                                              )
+                                            }
+                                            className="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white py-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-600/50 focus:outline-none flex items-center justify-center"
+                                            title="Pindahkan Mahasiswa"
+                                          >
+                                            <svg
+                                              xmlns="http://www.w3.org/2000/svg"
+                                              height="16px"
+                                              width="16px"
+                                              viewBox="0 0 22 22"
+                                              className="fill-white"
+                                            >
+                                              <path d="M19 10v2h-1v1h-1v1h-1v1h-1v1h-2v-2h1v-1h1v-1H7v1h1v1h1v2H7v-1H6v-1H5v-1H4v-1H3v-2h1V9h1V8h1V7h1V6h2v2H8v1H7v1h8V9h-1V8h-1V6h2v1h1v1h1v1h1v1" />
+                                            </svg>
+                                          </button>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </td>
+                                </tr>
+                              ))
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
                     </>
                   )}
                 </div>
               )}
 
-              {/* Asisten*/}
+              {/* Asisten */}
               {activeSection === "asisten" && (
                 <div id="asisten" className="mx-auto w-full">
-                  <div className="Info mb-3 flex flex-col  items-center justify-between md:flex-row w-full md:text-start text-center ">
-                    <div className="infoHead">
-                      <h3>Informasi Asisten</h3>
-                      <p>Berikut list asisten pada kelas</p>
+                  <div className="flex flex-col md:flex-row items-center justify-between mb-6 gap-4">
+                    <div className="text-center md:text-left">
+                      <h3 className="text-lg font-semibold text-[#1E3A8A]">
+                        Informasi Asisten
+                      </h3>
+                      <p className="text-sm text-[#888888]">
+                        Berikut list asisten pada kelas
+                      </p>
                     </div>
-                    {/* button */}
                     <button
                       onClick={(e) => {
                         e.preventDefault();
                         handleOpenModalAssist();
                       }}
-                      className={` ${
+                      className={`${
                         role_user === "lecture" || role_user === "assistant"
                           ? "hidden"
                           : ""
-                      } flex items-center w-1/2 mb-3 md:w-[20%] justify-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300`}
+                      } flex items-center gap-2 bg-[#1E3A8A] text-white px-4 py-2 rounded-[8px] font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none`}
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         height="20px"
                         viewBox="0 0 24 24"
                         width="20px"
+                        className="fill-white"
                       >
-                        <path d="M0 0h24v24H0V0z" fill="none" />
                         <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
                       </svg>
-                      <p>Tambah Asisten</p>
+                      <span>Tambah Asisten</span>
                     </button>
                   </div>
+
                   {isMobile ? (
-                    <div className="overflow-auto">
-                      <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-                        <thead className="text-sm text-neutral2 bg-gray-100">
+                    <section className="flex flex-col gap-4">
+                      {kelas.flatMap((kelasItem) =>
+                        kelasItem.assistants.map((asisten, index) => (
+                          <div
+                            key={asisten.id}
+                            className="w-full flex flex-col gap-4 border p-4 rounded-[12px] bg-white transition-all duration-300 hover:shadow-md hover:border-[#1E3A8A]/30 transform hover:-translate-y-1 animate-fadeIn"
+                            style={{ animationDelay: `${index * 150}ms` }}
+                          >
+                            <div className="flex flex-row gap-3 items-center">
+                              <div className="bg-[#F0F5FE] p-4 aspect-square flex justify-center items-center rounded-[8px] min-w-[60px]">
+                                <svg
+                                  width="24"
+                                  height="24"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                >
+                                  <path
+                                    d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+                                    fill="#1E3A8A"
+                                  />
+                                </svg>
+                              </div>
+                              <div className="flex flex-col gap-1 flex-1">
+                                <p className="font-medium text-[#1E3A8A]">
+                                  {asisten.name}
+                                </p>
+                                <p className="text-sm text-[#888888]">
+                                  {asisten.nim}
+                                </p>
+                              </div>
+                              {role_user !== "lecture" &&
+                                role_user !== "assistant" && (
+                                  <button
+                                    onClick={() =>
+                                      handleOpenDeleteModal(() =>
+                                        handleDeleteAssist(
+                                          kelasItem.classroom.id,
+                                          asisten.id
+                                        )
+                                      )
+                                    }
+                                    className="bg-red-500 hover:bg-red-600 p-2 rounded-[8px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"
+                                  >
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      height="18px"
+                                      viewBox="0 0 24 24"
+                                      width="18px"
+                                      className="fill-white"
+                                    >
+                                      <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
+                                    </svg>
+                                  </button>
+                                )}
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </section>
+                  ) : (
+                    <div className="bg-white rounded-[12px] shadow-sm border border-gray-200 overflow-hidden">
+                      <table className="w-full text-sm">
+                        <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
                           <tr>
-                            <th scope="col" className="p-2">
+                            <th className="px-6 py-4 text-left font-medium">
                               No
                             </th>
-                            <th scope="col" className="px-4 py-3">
+                            <th className="px-6 py-4 text-left font-medium">
                               Nama
                             </th>
-
+                            <th className="px-6 py-4 text-left font-medium">
+                              NIM
+                            </th>
                             <th
-                              scope="col"
-                              className={`${
-                                role_user == "lecture" ||
-                                role_user == "assistant"
+                              className={`px-6 py-4 text-center font-medium ${
+                                role_user === "lecture" ||
+                                role_user === "assistant"
                                   ? "hidden"
                                   : ""
-                              } px-6 py-3 `}
+                              }`}
                             >
                               Aksi
                             </th>
@@ -1565,117 +1844,27 @@ const DashboardDetailKelasPage = () => {
                             kelasItem.assistants.map((asisten, index) => (
                               <tr
                                 key={asisten.id}
-                                className="bg-white border-b hover:bg-gray-50"
+                                className="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200"
                               >
-                                <td className="p-2 text-center">{index + 1}</td>
-                                <td className="px-1 py-4 whitespace-nowrap">
-                                  <div className="text-xs flex flex-col gap-1">
-                                    <p className="font-medium text-neutral2">
-                                      {asisten.name}
-                                    </p>
-                                    <p className="font-normal text-neutral2">
-                                      {asisten.nim}
-                                    </p>
-                                  </div>
-                                </td>
-
-                                <td
-                                  className={`${
-                                    role_user == "lecture" ||
-                                    role_user == "assistant"
-                                      ? "hidden"
-                                      : ""
-                                  } px-6 py-3 `}
-                                >
-                                  <div className="flex gap-1">
-                                    <button
-                                      onClick={() =>
-                                        handleOpenDeleteModal(() =>
-                                          handleDeleteAssist(
-                                            kelasItem.classroom.id,
-                                            asisten.id
-                                          )
-                                        )
-                                      }
-                                      className="bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
-                                    >
-                                      {" "}
-                                      <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        height="18px"
-                                        viewBox="0 0 24 24"
-                                        width="18px"
-                                      >
-                                        <path d="M0 0h24v24H0V0z" fill="none" />
-                                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
-                                      </svg>
-                                    </button>
-                                  </div>
-                                </td>
-                              </tr>
-                            ))
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : (
-                    <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-                      <thead className="text-sm text-neutral2 bg-gray-100">
-                        <tr>
-                          <th scope="col" className="p-4">
-                            <div className="flex items-center">No</div>
-                          </th>
-                          <th scope="col" className="px-6 py-3">
-                            Nama
-                          </th>
-                          <th scope="col" className="px-6 py-3">
-                            Nim
-                          </th>
-
-                          <th
-                            scope="col"
-                            className={`${
-                              role_user == "lecture" || role_user == "assistant"
-                                ? "hidden"
-                                : ""
-                            } px-6 py-3 `}
-                          >
-                            Aksi
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {kelas.flatMap((kelasItem) =>
-                          // sini asisten table
-                          kelasItem.assistants.map((asisten, index) => (
-                            <tr
-                              key={asisten.id}
-                              className="bg-white border-b hover:bg-gray-50"
-                            >
-                              <td className="w-4 p-4">
-                                <div className="flex items-center">
+                                <td className="px-6 py-4 text-[#888888]">
                                   {index + 1}
-                                </div>
-                              </td>
-
-                              <td className="px-2 py-4 whitespace-nowrap">
-                                <div className="text-xs flex flex-col gap-1">
-                                  <p className="font-medium text-neutral2">
+                                </td>
+                                <td className="px-6 py-4">
+                                  <p className="font-medium text-[#1E3A8A]">
                                     {asisten.name}
                                   </p>
-                                </div>
-                              </td>
-                              <td className="px-6 py-4">{asisten.nim}</td>
-
-                              <td
-                                className={`${
-                                  role_user == "lecture" ||
-                                  role_user == "assistant"
-                                    ? "hidden"
-                                    : ""
-                                } px-6 py-3 `}
-                              >
-                                <div className="flex gap-1">
+                                </td>
+                                <td className="px-6 py-4 text-[#888888]">
+                                  {asisten.nim}
+                                </td>
+                                <td
+                                  className={`px-6 py-4 text-center ${
+                                    role_user === "lecture" ||
+                                    role_user === "assistant"
+                                      ? "hidden"
+                                      : ""
+                                  }`}
+                                >
                                   <button
                                     onClick={() =>
                                       handleOpenDeleteModal(() =>
@@ -1685,28 +1874,27 @@ const DashboardDetailKelasPage = () => {
                                         )
                                       )
                                     }
-                                    className="bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
+                                    className="bg-red-500 hover:bg-red-600 p-2 rounded-[8px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"
                                   >
                                     <svg
                                       xmlns="http://www.w3.org/2000/svg"
                                       height="18px"
                                       viewBox="0 0 24 24"
                                       width="18px"
+                                      className="fill-white"
                                     >
-                                      <path d="M0 0h24v24H0V0z" fill="none" />
                                       <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
                                     </svg>
                                   </button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
                   )}
 
-                  {/* Update modal */}
                   <Modal
                     title={
                       selectedAssistant?.id
@@ -1721,7 +1909,7 @@ const DashboardDetailKelasPage = () => {
                       user={selectedAssistant}
                       onSave={(postedUser) =>
                         handleSaveAssist(postedUser, kelasItem.classroom.id)
-                      } // Mengirim postedUser ke parent
+                      }
                     />
                   </Modal>
                 </div>
@@ -1730,333 +1918,356 @@ const DashboardDetailKelasPage = () => {
               {/* Tugas */}
               {activeSection === "tugas" && (
                 <div id="tugas" className="mx-auto mt-4 w-full">
-                  {/* list Tugas */}
-                  <h3 className="font-semibold mb-3">Tabel Penugasan</h3>
-                  <div className="flex flex-col sm:flex-row sm:row gap-2  w-full justify-between items-center">
-                    {/* Search */}
-                    <div className=" w-auto flex ">
+                  <div className="flex flex-col sm:flex-row gap-4 items-center justify-between mb-6">
+                    <div>
+                      <h3 className="text-lg font-semibold text-[#1E3A8A]">
+                        Tabel Penugasan
+                      </h3>
+                      <p className="text-sm text-[#888888]">
+                        Kelola tugas dan penugasan kelas
+                      </p>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                       <input
                         type="text"
                         onChange={handleSearchChange}
-                        id="table-search"
-                        className="block w-[200px] lg:w-[300px] p-2 ps-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+                        className="px-4 py-2 border border-gray-200 rounded-[8px] text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/50 focus:border-[#1E3A8A] transition-all duration-300"
                         placeholder="Cari Tugas"
-
-                        // onChange={(e) => setSearchTerm(e.target.value)}
                       />
+                      <Link
+                        href={{
+                          pathname: `${kelasItem.classroom.id}/tambah-tugas`,
+                          query: { idClassroom: `${kelasItem.classroom.id}` },
+                        }}
+                        className="flex items-center gap-2 bg-[#1E3A8A] text-white px-4 py-2 rounded-[8px] font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none justify-center"
+                      >
+                        + Tambah Tugas
+                      </Link>
                     </div>
-
-                    <Link
-                      href={{
-                        pathname: `${kelasItem.classroom.id}/tambah-tugas`,
-                        query: {
-                          idClassroom: `${kelasItem.classroom.id}`,
-                        },
-                      }}
-                      className="w-max bg-white border border-blue-600 hover:text-white hover:bg-primary2 focus:ring-primary5 px-5 py-2 lg:px-3 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration- mb-3"
-                    >
-                      + Tambah Tugas
-                    </Link>
                   </div>
+
                   {isMobile ? (
-                    <>
-                      {" "}
+                    <section className="flex flex-col gap-4">
                       {tugas.map((tugasItem, index) => (
                         <div
                           key={tugasItem.id}
-                          className="bg-white rounded-lg shadow-md p-4 mt-2"
+                          className="w-full flex flex-col gap-4 border p-4 rounded-[12px] bg-white transition-all duration-300 hover:shadow-md hover:border-[#1E3A8A]/30 transform hover:-translate-y-1 animate-fadeIn"
+                          style={{ animationDelay: `${index * 150}ms` }}
                         >
-                          <div className="flex justify-between items-center border-b pb-2 mb-2">
-                            <h3 className="text-base font-semibold">
-                              {tugasItem.title}
-                            </h3>
-                            <span className="bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded">
-                              {tugasItem.type}
-                            </span>
-                          </div>
-                          {/* waktu */}
-                          <div className="flex justify-between items-center text-xs mb-2">
-                            {/* start */}
-                            <div className="mulai flex gap-2 items-center text-green-700">
+                          <div className="flex flex-row gap-3">
+                            <div className="bg-[#F0F5FE] p-4 aspect-square flex justify-center items-center rounded-[8px] min-w-[60px]">
                               <svg
+                                width="24"
+                                height="24"
+                                viewBox="0 0 36 46"
+                                fill="none"
                                 xmlns="http://www.w3.org/2000/svg"
-                                height="20px"
-                                viewBox="0 -960 960 960"
-                                width="20px"
-                                className="fill-green-700"
                               >
-                                <path d="M320-160h320v-120q0-66-47-113t-113-47q-66 0-113 47t-47 113v120ZM160-80v-80h80v-120q0-61 28.5-114.5T348-480q-51-32-79.5-85.5T240-680v-120h-80v-80h640v80h-80v120q0 61-28.5 114.5T612-480q51 32 79.5 85.5T720-280v120h80v80H160Z" />
+                                <path
+                                  fillRule="evenodd"
+                                  clipRule="evenodd"
+                                  d="M13.773 0.633546H22.2274C25.0407 0.633504 27.3083 0.633462 29.0916 0.877425C30.9432 1.13072 32.5023 1.67259 33.7405 2.93242C34.9788 4.19225 35.5112 5.77849 35.7603 7.66244C36 9.47703 36 11.7842 36 14.6466V31.6205C36 34.483 36 36.7901 35.7603 38.6048C35.5112 40.4887 34.9788 42.0748 33.7405 43.3348C32.5023 44.5946 30.9432 45.1365 29.0916 45.3897C27.3083 45.6335 25.0405 45.6335 22.2274 45.6335H13.7731C10.9598 45.6335 8.69215 45.6335 6.90871 45.3897C5.05708 45.1365 3.49803 44.5946 2.25983 43.3348C1.0216 42.0748 0.489036 40.4887 0.240084 38.6048C0.160473 38.0022 0.107297 37.3456 0.0717908 36.6323C-0.0086014 36.374 -0.024256 36.0919 0.0389799 35.8106C0.000326574 34.5717 0.000347216 33.1782 0.000388358 31.6205V14.6466C0.000347216 11.7842 0.000305936 9.47703 0.240084 7.66244C0.489036 5.77849 1.0216 4.19225 2.25983 2.93242C3.49803 1.67259 5.05708 1.13072 6.90869 0.877425C8.69215 0.633462 10.9598 0.633504 13.773 0.633546Z"
+                                  fill="#1E3A8A"
+                                />
                               </svg>
-                              <div className="detail-time">
-                                <div>
-                                  {dayFormated(tugasItem.start_time)} -{" "}
-                                  {hourFormated(tugasItem.start_time)}
-                                </div>
-                                <div className="font-semibold">
-                                  {dateFormated(tugasItem.start_time)}
-                                </div>
-                              </div>
                             </div>
-                            <div className="h-5 w-[1px] rounded-full bg-slate-500 mx-4 "></div>
-                            {/* end */}
-                            <div className="selesai flex gap-2 items-center text-red-700">
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                height="20px"
-                                viewBox="0 -960 960 960"
-                                width="20px"
-                                className="fill-red-700"
-                              >
-                                <path d="M480-516q65 0 110.5-45.5T636-672v-120H324v120q0 65 45.5 110.5T480-516ZM192-96v-72h60v-120q0-59 28-109.5t78-82.5q-49-32-77.5-82.5T252-672v-120h-60v-72h576v72h-60v120q0 59-28.5 109.5T602-480q50 32 78 82.5T708-288v120h60v72H192Z" />
-                              </svg>
-                              <div className="detail-time">
-                                <div>
-                                  {dayFormated(tugasItem.deadline)} -{" "}
-                                  {hourFormated(tugasItem.deadline)}
-                                </div>
-                                <div className="font-semibold">
-                                  {dateFormated(tugasItem.deadline)}
-                                </div>
+                            <div className="flex flex-col gap-2 flex-1">
+                              <div className="flex flex-col gap-1">
+                                <p className="font-medium text-[#1E3A8A]">
+                                  {tugasItem.title}
+                                </p>
+                                <span className="inline-block bg-blue-100 text-blue-700 px-2 py-1 rounded-[6px] text-xs font-medium w-fit">
+                                  {tugasItem.type}
+                                </span>
                               </div>
-                            </div>
-                          </div>
-                          {/* deskripsi */}
-                          <div className="text-xs mb-2">
-                            <p className="text-justify my-3">
-                              {tugasItem.description}
-                            </p>
-                          </div>
-
-                          {/* detail terkumpul + file */}
-                          <div className="flex gap-2">
-                            <div className="flex justify-center items-center text-xs w-full rounded-md bg-neutral-100">
-                              <p>
-                                {tugasItem.student.total_submitted} /{" "}
-                                {tugasItem.student.student_need_to_submit}
+                              <p className="text-sm text-[#888888]">
+                                {tugasItem.description}
                               </p>
                             </div>
-                            <div className="w-full flex items-center justify-center py-2 rounded-md bg-blue-100">
-                              {tugasItem.file == null ? (
-                                <p>Tidak ada file</p>
-                              ) : (
-                                <a
-                                  href={tugasItem.file}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                >
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    height="24px"
-                                    viewBox="0 -960 960 960"
-                                    width="24px"
-                                    fill="#2014c8"
-                                  >
-                                    <path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520h200L520-800v200Z" />
-                                  </svg>
-                                </a>
-                              )}
-                            </div>
                           </div>
 
-                          <div className="flex justify-center items-center gap-4 mt-3">
-                            <Link
-                              href={{
-                                pathname: `${kelasItem.classroom.id}/tambah-tugas`,
-                                query: {
-                                  idClassroom: kelasItem.classroom.id,
-                                  idAssignment: tugasItem.id,
-                                },
-                              }}
-                              className="bg-yellow2 p-1 rounded-md fill-white hover:bg-yellow1 transition-all ease-in-out duration-150"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                height="18px"
-                                viewBox="0 0 24 24"
-                                width="18px"
+                          <div className="flex flex-col gap-3">
+                            <div className="flex justify-between text-xs">
+                              <div className="flex items-center gap-2 text-green-700 bg-green-100 px-3 py-2 rounded-[6px]">
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  height="16px"
+                                  viewBox="0 -960 960 960"
+                                  width="16px"
+                                  className="fill-current"
+                                >
+                                  <path d="M320-160h320v-120q0-66-47-113t-113-47q-66 0-113 47t-47 113v120ZM160-80v-80h80v-120q0-61 28.5-114.5T348-480q-51-32-79.5-85.5T240-680v-120h-80v-80h640v80h-80v120q0 61-28.5 114.5T612-480q51 32 79.5 85.5T720-280v120h80v80H160Z" />
+                                </svg>
+                                <div>
+                                  <div>
+                                    {dayFormated(tugasItem.start_time)} -{" "}
+                                    {hourFormated(tugasItem.start_time)}
+                                  </div>
+                                  <div className="font-semibold">
+                                    {dateFormated(tugasItem.start_time)}
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2 text-red-700 bg-red-100 px-3 py-2 rounded-[6px]">
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  height="16px"
+                                  viewBox="0 -960 960 960"
+                                  width="16px"
+                                  className="fill-current"
+                                >
+                                  <path d="M480-516q65 0 110.5-45.5T636-672v-120H324v120q0 65 45.5 110.5T480-516ZM192-96v-72h60v-120q0-59 28-109.5t78-82.5q-49-32-77.5-82.5T252-672v-120h-60v-72h576v72h-60v120q0 59-28.5 109.5T602-480q50 32 78 82.5T708-288v120h60v72H192Z" />
+                                </svg>
+                                <div>
+                                  <div>
+                                    {dayFormated(tugasItem.deadline)} -{" "}
+                                    {hourFormated(tugasItem.deadline)}
+                                  </div>
+                                  <div className="font-semibold">
+                                    {dateFormated(tugasItem.deadline)}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex gap-2">
+                              <div className="flex-1 bg-[#FFC150]/25 py-2 px-3 rounded-[6px] text-center">
+                                <p className="text-xs text-[#1E3A8A] font-medium">
+                                  Terkumpul: {tugasItem.student.total_submitted}
+                                  /{tugasItem.student.student_need_to_submit}
+                                </p>
+                              </div>
+                              <div className="flex-1 bg-blue-100 py-2 px-3 rounded-[6px] text-center">
+                                {tugasItem.file === null ? (
+                                  <p className="text-xs text-blue-700">
+                                    Tidak ada file
+                                  </p>
+                                ) : (
+                                  <a
+                                    href={tugasItem.file}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-xs text-blue-700 hover:text-blue-800"
+                                  >
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      height="16px"
+                                      viewBox="0 -960 960 960"
+                                      width="16px"
+                                      fill="currentColor"
+                                      className="mx-auto"
+                                    >
+                                      <path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520h200L520-800v200Z" />
+                                    </svg>
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="flex gap-2">
+                              <Link
+                                href={{
+                                  pathname: `${kelasItem.classroom.id}/tambah-tugas`,
+                                  query: {
+                                    idClassroom: kelasItem.classroom.id,
+                                    idAssignment: tugasItem.id,
+                                  },
+                                }}
+                                className="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white py-2 px-3 rounded-[6px] text-xs font-medium transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none text-center"
                               >
-                                <path d="M0 0h24v24H0V0z" fill="none" />
-                                <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                              </svg>
-                            </Link>
-                            <button
-                              onClick={() =>
-                                handleOpenDeleteModal(() =>
-                                  handleDeleteAssigment(
-                                    kelasItem.classroom.id,
-                                    tugasItem.id
+                                Edit
+                              </Link>
+                              <button
+                                onClick={() =>
+                                  handleOpenDeleteModal(() =>
+                                    handleDeleteAssigment(
+                                      kelasItem.classroom.id,
+                                      tugasItem.id
+                                    )
                                   )
-                                )
-                              }
-                              className="bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                height="18px"
-                                viewBox="0 0 24 24"
-                                width="18px"
+                                }
+                                className="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 px-3 rounded-[6px] text-xs font-medium transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"
                               >
-                                <path d="M0 0h24v24H0V0z" fill="none" />
-                                <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
-                              </svg>
-                            </button>
-                            <Link
-                              href={{
-                                pathname: `${kelasItem.classroom.id}/penilaian`,
-                                query: {
-                                  idClassroom: kelasItem.classroom.id,
-                                  idAssignment: tugasItem.id,
-                                },
-                              }}
-                              className="bg-green-800 p-1 rounded-md fill-white hover:bg-green-700 transition-all ease-in-out duration-150"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                height="18px"
-                                viewBox="0 -960 960 960"
-                                width="18px"
-                                fill="#F3F3F3"
+                                Hapus
+                              </button>
+                              <Link
+                                href={{
+                                  pathname: `${kelasItem.classroom.id}/penilaian`,
+                                  query: {
+                                    idClassroom: kelasItem.classroom.id,
+                                    idAssignment: tugasItem.id,
+                                  },
+                                }}
+                                className="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-3 rounded-[6px] text-xs font-medium transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-green-600/50 focus:outline-none text-center"
                               >
-                                <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm80-160h280v-80H280v80Zm0-160h400v-80H280v80Zm0-160h400v-80H280v80Zm200-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790Z" />
-                              </svg>
-                            </Link>
+                                Penilaian
+                              </Link>
+                            </div>
                           </div>
                         </div>
                       ))}
-                    </>
+                    </section>
                   ) : (
                     <>
-                      {" "}
-                      <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden mt-5 ">
-                        <thead className="text-sm text-neutral2 bg-gray-100">
-                          <tr className="text-center">
-                            <th scope="col" className="p-4">
-                              No
-                            </th>
-                            <th scope="col" className="px-6 py-3">
-                              Nama Tugas
-                            </th>
-                            <th scope="col" className="px-6 py-3 text-left">
-                              Deskripsi
-                            </th>
-                            <th scope="col" className="px-6 py-3 text-center ">
-                              Tanggal Mulai
-                            </th>
-                            <th scope="col" className="px-6 py-3 text-center ">
-                              Tanggal Selesai
-                            </th>
-                            <th scope="col" className="px-6 py-3">
-                              File
-                            </th>
-                            <th scope="col" className="px-6 py-3 text-center">
-                              Jenis
-                            </th>
-                            <th scope="col" className="px-6 py-3 text-center">
-                              Terkumpul
-                            </th>
-
-                            <th scope="col" className="px-6 py-3">
-                              Aksi
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {tugas.length === 0 ? (
-                            <tr>
-                              <td
-                                colSpan={9}
-                                className="px-6 py-4 text-center "
-                              >
-                                Tidak ada tugas diberikan
-                              </td>
+                      <div className="overflow-x-scroll bg-white rounded-[12px] shadow-sm border border-gray-200">
+                        <table className="w-full text-sm">
+                          <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
+                            <tr className="text-center">
+                              <th className="px-6 py-4 text-left font-medium">
+                                No
+                              </th>
+                              <th className="px-6 py-4 text-left font-medium">
+                                Nama Tugas
+                              </th>
+                              <th className="px-6 py-4 text-left font-medium">
+                                Deskripsi
+                              </th>
+                              <th className="px-6 py-4 text-center font-medium">
+                                Tanggal Mulai
+                              </th>
+                              <th className="px-6 py-4 text-center font-medium">
+                                Tanggal Selesai
+                              </th>
+                              <th className="px-6 py-4 text-center font-medium">
+                                File
+                              </th>
+                              <th className="px-6 py-4 text-center font-medium">
+                                Jenis
+                              </th>
+                              <th className="px-6 py-4 text-center font-medium">
+                                Terkumpul
+                              </th>
+                              <th className="px-6 py-4 text-center font-medium">
+                                Aksi
+                              </th>
                             </tr>
-                          ) : (
-                            tugas.map((tugasItem, index = 0) => {
-                              return (
+                          </thead>
+                          <tbody>
+                            {tugas.length === 0 ? (
+                              <tr>
+                                <td
+                                  colSpan={9}
+                                  className="px-6 py-8 text-center text-[#888888]"
+                                >
+                                  <div className="flex flex-col items-center gap-2">
+                                    <svg
+                                      width="48"
+                                      height="48"
+                                      viewBox="0 0 36 46"
+                                      fill="none"
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      className="opacity-30"
+                                    >
+                                      <path
+                                        fillRule="evenodd"
+                                        clipRule="evenodd"
+                                        d="M13.773 0.633546H22.2274C25.0407 0.633504 27.3083 0.633462 29.0916 0.877425C30.9432 1.13072 32.5023 1.67259 33.7405 2.93242C34.9788 4.19225 35.5112 5.77849 35.7603 7.66244C36 9.47703 36 11.7842 36 14.6466V31.6205C36 34.483 36 36.7901 35.7603 38.6048C35.5112 40.4887 34.9788 42.0748 33.7405 43.3348C32.5023 44.5946 30.9432 45.1365 29.0916 45.3897C27.3083 45.6335 25.0405 45.6335 22.2274 45.6335H13.7731C10.9598 45.6335 8.69215 45.6335 6.90871 45.3897C5.05708 45.1365 3.49803 44.5946 2.25983 43.3348C1.0216 42.0748 0.489036 40.4887 0.240084 38.6048C0.160473 38.0022 0.107297 37.3456 0.0717908 36.6323C-0.0086014 36.374 -0.024256 36.0919 0.0389799 35.8106C0.000326574 34.5717 0.000347216 33.1782 0.000388358 31.6205V14.6466C0.000347216 11.7842 0.000305936 9.47703 0.240084 7.66244C0.489036 5.77849 1.0216 4.19225 2.25983 2.93242C3.49803 1.67259 5.05708 1.13072 6.90869 0.877425C8.69215 0.633462 10.9598 0.633504 13.773 0.633546Z"
+                                        fill="currentColor"
+                                      />
+                                    </svg>
+                                    <p>Tidak ada tugas diberikan</p>
+                                  </div>
+                                </td>
+                              </tr>
+                            ) : (
+                              tugas.map((tugasItem, index) => (
                                 <tr
                                   key={tugasItem.id}
-                                  className="bg-white border-b hover:bg-gray-50"
+                                  className="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200"
                                 >
-                                  <td className="w-4 p-4">{index + 1}</td>
-                                  <td className="px-6 py-4 font-semibold">
-                                    {tugasItem.title}
+                                  <td className="px-6 py-4 text-[#888888]">
+                                    {index + 1}
                                   </td>
                                   <td className="px-6 py-4">
-                                    {tugasItem.description}
+                                    <p className="font-semibold text-[#1E3A8A]">
+                                      {tugasItem.title}
+                                    </p>
                                   </td>
-                                  <td className="px-2 py-4  text-center">
-                                    <div>
-                                      {dayFormated(tugasItem.start_time)} -{" "}
-                                      {hourFormated(tugasItem.start_time)}
-                                    </div>
-                                    <div className="font-semibold">
-                                      {dateFormated(tugasItem.start_time)}
+                                  <td className="px-6 py-4 text-[#888888] max-w-xs">
+                                    <p className="truncate">
+                                      {tugasItem.description}
+                                    </p>
+                                  </td>
+                                  <td className="px-6 py-4 text-center">
+                                    <div className="bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs">
+                                      <div>
+                                        {dayFormated(tugasItem.start_time)} -{" "}
+                                        {hourFormated(tugasItem.start_time)}
+                                      </div>
+                                      <div className="font-semibold">
+                                        {dateFormated(tugasItem.start_time)}
+                                      </div>
                                     </div>
                                   </td>
-                                  <td className="px-2 py-4  text-center">
-                                    <div>
-                                      {dayFormated(tugasItem.deadline)} -{" "}
-                                      {hourFormated(tugasItem.deadline)}
-                                    </div>
-                                    <div className="font-semibold">
-                                      {dateFormated(tugasItem.deadline)}
+                                  <td className="px-6 py-4 text-center">
+                                    <div className="bg-red-100 text-red-700 px-2 py-1 rounded-[6px] text-xs">
+                                      <div>
+                                        {dayFormated(tugasItem.deadline)} -{" "}
+                                        {hourFormated(tugasItem.deadline)}
+                                      </div>
+                                      <div className="font-semibold">
+                                        {dateFormated(tugasItem.deadline)}
+                                      </div>
                                     </div>
                                   </td>
-                                  <td className="px-6 py-4">
-                                    {/* "file": null, jika tidak null maka tugasItem.file */}
-                                    {tugasItem.file == null ? (
-                                      <p>Tidak ada file</p>
+                                  <td className="px-6 py-4 text-center">
+                                    {tugasItem.file === null ? (
+                                      <span className="text-[#888888] text-xs">
+                                        Tidak ada file
+                                      </span>
                                     ) : (
-                                      <a href={tugasItem.file}>
+                                      <a
+                                        href={tugasItem.file}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-blue-600 hover:text-blue-800"
+                                      >
                                         <svg
                                           xmlns="http://www.w3.org/2000/svg"
                                           height="24px"
                                           viewBox="0 -960 960 960"
                                           width="24px"
-                                          fill="#2014c8"
+                                          fill="currentColor"
+                                          className="mx-auto"
                                         >
                                           <path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520h200L520-800v200Z" />
                                         </svg>
                                       </a>
                                     )}
                                   </td>
-                                  <td className="px-6 py-4 ">
-                                    <span className="bg-blue-100 text-blue-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded   ms-3">
+                                  <td className="px-6 py-4 text-center">
+                                    <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-[6px] text-xs font-medium">
                                       {tugasItem.type}
                                     </span>
                                   </td>
-                                  <td className="px-6 py-4 text-center font-semibold">
-                                    {tugasItem.student.total_submitted} /{" "}
-                                    {tugasItem.student.student_need_to_submit}
+                                  <td className="px-6 py-4 text-center">
+                                    <span className="bg-[#FFC150]/25 text-[#1E3A8A] px-2 py-1 rounded-[6px] text-xs font-semibold">
+                                      {tugasItem.student.total_submitted} /{" "}
+                                      {tugasItem.student.student_need_to_submit}
+                                    </span>
                                   </td>
-
                                   <td className="px-6 py-4">
-                                    <div className="flex gap-1">
-                                      {/* edit */}
+                                    <div className="flex gap-1 justify-center">
                                       <Link
                                         href={{
-                                          pathname: `${kelasItem.classroom.id}/tambah-tugas`, // atau halaman yang sesuai jika berbeda
+                                          pathname: `${kelasItem.classroom.id}/tambah-tugas`,
                                           query: {
                                             idClassroom: kelasItem.classroom.id,
-                                            idAssignment: tugasItem.id, // Parameter untuk mode edit
+                                            idAssignment: tugasItem.id,
                                           },
                                         }}
-                                        className="block bg-yellow2 p-1 rounded-md fill-white hover:bg-yellow1 transition-all ease-in-out duration-150"
+                                        className="bg-yellow-500 hover:bg-yellow-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none"
                                       >
                                         <svg
                                           xmlns="http://www.w3.org/2000/svg"
-                                          height="18px"
+                                          height="16px"
                                           viewBox="0 0 24 24"
-                                          width="18px"
+                                          width="16px"
+                                          className="fill-white"
                                         >
-                                          <path
-                                            d="M0 0h24v24H0V0z"
-                                            fill="none"
-                                          />
                                           <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
                                         </svg>
                                       </Link>
-                                      {/* delete */}
                                       <button
                                         onClick={() =>
                                           handleOpenDeleteModal(() =>
@@ -2066,52 +2277,47 @@ const DashboardDetailKelasPage = () => {
                                             )
                                           )
                                         }
-                                        className="bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
+                                        className="bg-red-500 hover:bg-red-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"
                                       >
                                         <svg
                                           xmlns="http://www.w3.org/2000/svg"
-                                          height="18px"
+                                          height="16px"
                                           viewBox="0 0 24 24"
-                                          width="18px"
+                                          width="16px"
+                                          className="fill-white"
                                         >
-                                          <path
-                                            d="M0 0h24v24H0V0z"
-                                            fill="none"
-                                          />
                                           <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
                                         </svg>
                                       </button>
-                                      <span className="block bg-green-800 p-1 rounded-md fill-white hover:bg-green-700 transition-all ease-in-out duration-150">
-                                        <Link
-                                          href={{
-                                            pathname: `${kelasItem.classroom.id}/penilaian`,
-                                            query: {
-                                              idClassroom:
-                                                kelasItem.classroom.id,
-                                              idAssignment: tugasItem.id,
-                                              deadlineTask: tugasItem.deadline,
-                                            },
-                                          }}
+                                      <Link
+                                        href={{
+                                          pathname: `${kelasItem.classroom.id}/penilaian`,
+                                          query: {
+                                            idClassroom: kelasItem.classroom.id,
+                                            idAssignment: tugasItem.id,
+                                            deadlineTask: tugasItem.deadline,
+                                          },
+                                        }}
+                                        className="bg-green-600 hover:bg-green-700 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-green-600/50 focus:outline-none"
+                                      >
+                                        <svg
+                                          xmlns="http://www.w3.org/2000/svg"
+                                          height="16px"
+                                          viewBox="0 -960 960 960"
+                                          width="16px"
+                                          className="fill-white"
                                         >
-                                          <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            height="18px"
-                                            viewBox="0 -960 960 960"
-                                            width="18px"
-                                            fill="#F3F3F3"
-                                          >
-                                            <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm80-160h280v-80H280v80Zm0-160h400v-80H280v80Zm0-160h400v-80H280v80Zm200-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790Z" />
-                                          </svg>
-                                        </Link>
-                                      </span>
+                                          <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm80-160h280v-80H280v80Zm0-160h400v-80H280v80Zm0-160h400v-80H280v80Zm200-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790Z" />
+                                        </svg>
+                                      </Link>
                                     </div>
                                   </td>
                                 </tr>
-                              );
-                            })
-                          )}
-                        </tbody>
-                      </table>
+                              ))
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
                       <Pagination
                         totalPages={totalPages}
                         currentPage={currentPage}
@@ -2125,50 +2331,66 @@ const DashboardDetailKelasPage = () => {
               {/* Kursus */}
               {activeSection === "kursus" && (
                 <div id="kursus" className="mx-auto">
-                  {/* list kursus */}
-                  <section
-                    id="kursus"
-                    aria-label="Kursus Bengkel Koding"
-                    className="grid lg:max-w-screen-lg grid-cols-1 gap-6 md:gap-8 sm:grid-cols-2 lg:grid-cols-3"
-                  >
+                  <div className="mb-6">
+                    <h3 className="text-lg font-semibold text-[#1E3A8A]">
+                      Kursus Tersedia
+                    </h3>
+                    <p className="text-sm text-[#888888]">
+                      Daftar kursus yang tersedia untuk kelas ini
+                    </p>
+                  </div>
+
+                  <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {kelasItem.courses.length > 0 ? (
                       kelasItem.courses.map((k, index) => (
                         <Link
                           href={`/kursus/${k.id}/artikel/${k.first_article_id}`}
                           key={index}
                           target="_blank"
-                          className="max-w-[90%] lg:max-w-full mx-auto rounded-xl transition-all duration-200 ease-in-out transform hover:shadow-[rgba(7,_65,_210,_0.1)_0px_9px_30px] hover:scale-105"
+                          className="group block bg-white rounded-[12px] border border-gray-200 overflow-hidden transition-all duration-300 hover:shadow-md hover:border-[#1E3A8A]/30 transform hover:-translate-y-1 animate-fadeIn"
+                          style={{ animationDelay: `${index * 150}ms` }}
                         >
-                          <div className="h-full bg-white rounded-lg p-4">
+                          <div className="aspect-video overflow-hidden">
                             <Image
                               src={k.image}
                               alt={k.title}
                               width={800}
                               height={500}
-                              className="w-full h-auto rounded-md"
+                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                             />
-                            <div className="mt-2 flex flex-col justify-between gap-1">
-                              {/* Judul Kursus */}
-                              <p className="font-semibold text-base md:text-lg">
-                                {k.title}
-                              </p>
-
-                              {/* Deskripsi Kursus */}
-                              <div>
-                                <p className="text-sm text-neutral2">
-                                  {k.description}
-                                </p>
-                              </div>
-                            </div>
+                          </div>
+                          <div className="p-4">
+                            <h4 className="font-semibold text-[#1E3A8A] mb-2 group-hover:text-[#152A66] transition-colors duration-300">
+                              {k.title}
+                            </h4>
+                            <p className="text-sm text-[#888888] line-clamp-2">
+                              {k.description}
+                            </p>
                           </div>
                         </Link>
                       ))
                     ) : (
-                      <div className="w-full mx-auto col-span-3 text-center">
-                        <p className="text-2xl md:text-3xl my-4">😔</p>
-                        <h2 className="font-semibold text-lg md:text-xl">
-                          Upss, kursus tidak ditemukan
-                        </h2>
+                      <div className="col-span-full flex flex-col items-center justify-center py-12">
+                        <div className="bg-[#F0F5FE] p-6 rounded-full mb-4">
+                          <svg
+                            width="48"
+                            height="48"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"
+                              fill="#1E3A8A"
+                            />
+                          </svg>
+                        </div>
+                        <h3 className="font-semibold text-lg text-[#1E3A8A] mb-2">
+                          Belum ada kursus
+                        </h3>
+                        <p className="text-sm text-[#888888] text-center">
+                          Kursus untuk kelas ini belum tersedia
+                        </p>
                       </div>
                     )}
                   </section>
@@ -2178,179 +2400,154 @@ const DashboardDetailKelasPage = () => {
               {/* Informasi Kelas */}
               {activeSection === "informasi" && (
                 <div id="informasi" className="mx-auto">
-                  <h3 className="font-semibold mb-3">List Informasi</h3>
-
-                  <div className="flex gap-2 flex-column sm:flex-row flex-wrap items-center justify-between pb-4">
-                    {/* Search */}
-                    <div className=" w-auto flex flex-wrap ">
+                  <div className="flex flex-col sm:flex-row gap-4 items-center justify-between mb-6">
+                    <div>
+                      <h3 className="text-lg font-semibold text-[#1E3A8A]">
+                        Informasi Kelas
+                      </h3>
+                      <p className="text-sm text-[#888888]">
+                        Kelola informasi dan pengumuman kelas
+                      </p>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                       <input
                         type="text"
                         onChange={handleSearchChange}
-                        id="table-search"
-                        className="block w-[200px] lg:w-[300px] p-2 ps-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+                        className="px-4 py-2 border border-gray-200 rounded-[8px] text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/50 focus:border-[#1E3A8A] transition-all duration-300"
                         placeholder="Cari Informasi"
                       />
-                    </div>
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleOpenModalInfo();
-                      }}
-                      className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        height="20px"
-                        viewBox="0 0 24 24"
-                        width="20px"
+                      <button
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleOpenModalInfo();
+                        }}
+                        className="flex items-center gap-2 bg-[#1E3A8A] text-white px-4 py-2 rounded-[8px] font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none justify-center"
                       >
-                        <path d="M0 0h24v24H0V0z" fill="none" />
-                        <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
-                      </svg>
-                      <p>Tambah Informasi</p>
-                    </button>
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          height="20px"
+                          viewBox="0 0 24 24"
+                          width="20px"
+                          className="fill-white"
+                        >
+                          <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
+                        </svg>
+                        <span>Tambah Informasi</span>
+                      </button>
+                    </div>
                   </div>
 
-                  {/* list informasi */}
-
-                  <div className="mt-4">
-                    <div className="flex flex-col gap-2">
-                      {/* detail informasi */}
-                      {currentDataInfo.map((informasi, index) => (
-                        <div
-                          key={index}
-                          className="w-full flex flex-col lg:flex-row justify-between items-center rounded-md border border-gray-200 hover:shadow-lg transition-all ease-out duration-200 cursor-pointer"
-                        >
-                          <div className="flex flex-col w-full">
-                            <div className="iconInfo lg:hidden items-center flex p-2 rounded-full">
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                height="34px"
-                                viewBox="0 -960 960 960"
-                                width="34px"
-                                className="fill-primary2"
-                              >
-                                <path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 520q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z" />
-                              </svg>
-                            </div>
-                            {/* card */}
-                            <div className="detailInformasi h-auto flex w-full gap-2">
-                              {/* icon */}
-                              <div className="iconInfo lg:flex items-center hidden justify-center p-2 rounded-full">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  height="34px"
-                                  viewBox="0 -960 960 960"
-                                  width="34px"
-                                  className="fill-primary2"
-                                >
-                                  <path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 520q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z" />
-                                </svg>
-                              </div>
-                              {/* info */}
-                              <div className="info-content w-full px-4 rounded-md">
-                                {/* judul */}
-                                <h4 className="text-primary1 font-medium text-sm rounded-md p-1">
-                                  {informasi.title}
-                                </h4>
-                                {/* descrip */}
-                                {informasi.description && (
-                                  <p className="text-sm mt-2 break-words">
-                                    {splitTextByURL(informasi.description)}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
+                  <section className="flex flex-col gap-4">
+                    {currentDataInfo.map((informasi, index) => (
+                      <div
+                        key={index}
+                        className="w-full flex flex-col lg:flex-row gap-4 border p-4 rounded-[12px] bg-white transition-all duration-300 hover:shadow-md hover:border-[#1E3A8A]/30 transform hover:-translate-y-1 animate-fadeIn"
+                        style={{ animationDelay: `${index * 150}ms` }}
+                      >
+                        <div className="flex flex-row gap-3 flex-1">
+                          <div className="bg-[#F0F5FE] p-4 aspect-square flex justify-center items-center rounded-[8px] min-w-[60px]">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              height="24px"
+                              viewBox="0 -960 960 960"
+                              width="24px"
+                              fill="#1E3A8A"
+                            >
+                              <path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 520q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z" />
+                            </svg>
                           </div>
-
-                          {/* Aksi buttons */}
-                          <div className="aksi w-full justify-end lg:w-auto flex gap-2 p-2 sm:p-4">
-                            {/* edit */}
-                            <Link
-                              href={`/edit/${informasi.id}`}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                handleOpenModalInfo(informasi);
-                              }}
-                              className="bg-yellow-400 p-2 rounded-md hover:bg-yellow-500 transition-all ease-in-out duration-150"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                height="18px"
-                                viewBox="0 0 24 24"
-                                width="18px"
-                                className="fill-white"
-                              >
-                                <path d="M0 0h24v24H0V0z" fill="none" />
-                                <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                              </svg>
-                            </Link>
-
-                            {/* delete */}
-                            <button
-                              onClick={() =>
-                                handleOpenDeleteModal(() =>
-                                  handleDeleteInfo(
-                                    kelasItem.classroom.id,
-                                    informasi.id
-                                  )
-                                )
-                              }
-                              className="bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                height="18px"
-                                viewBox="0 0 24 24"
-                                width="18px"
-                                className="fill-white"
-                              >
-                                <path d="M0 0h24v24H0V0z" fill="none" />
-                                <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
-                              </svg>
-                            </button>
+                          <div className="flex flex-col gap-2 flex-1">
+                            <h4 className="font-semibold text-[#1E3A8A]">
+                              {informasi.title}
+                            </h4>
+                            {informasi.description && (
+                              <div className="text-sm text-[#888888] break-words">
+                                {splitTextByURL(informasi.description)}
+                              </div>
+                            )}
                           </div>
                         </div>
-                      ))}
-                    </div>
-                    <Modal
-                      title={
-                        selectedInformation?.id ? "Update Info" : "Tambah Info"
-                      }
-                      isOpen={isModalOpen}
-                      onClose={handleCloseModalInfo}
-                    >
-                      {selectedInformation && selectedInformation.id ? (
-                        <EditFormInfo
-                          user={selectedInformation}
-                          onSave={(updatedInfo) =>
-                            handleUpdateInfo(
-                              updatedInfo,
-                              kelasItem.classroom.id,
-                              selectedInformation.id
-                            )
-                          }
-                        />
-                      ) : (
-                        <PostFormInfo
-                          user={selectedInformation}
-                          onSave={(newInfo) =>
-                            handleSaveInfo(newInfo, kelasItem.classroom.id)
-                          }
-                        />
-                      )}
-                    </Modal>
+                        <div className="flex gap-2 lg:flex-col">
+                          <button
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleOpenModalInfo(informasi);
+                            }}
+                            className="bg-yellow-500 hover:bg-yellow-600 p-2 rounded-[8px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              height="18px"
+                              viewBox="0 0 24 24"
+                              width="18px"
+                              className="fill-white"
+                            >
+                              <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                            </svg>
+                          </button>
+                          <button
+                            onClick={() =>
+                              handleOpenDeleteModal(() =>
+                                handleDeleteInfo(
+                                  kelasItem.classroom.id,
+                                  informasi.id
+                                )
+                              )
+                            }
+                            className="bg-red-500 hover:bg-red-600 p-2 rounded-[8px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              height="18px"
+                              viewBox="0 0 24 24"
+                              width="18px"
+                              className="fill-white"
+                            >
+                              <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </section>
 
-                    {/* lihat lif */}
-                    <Pagination
-                      totalPages={totalPagesInfo}
-                      currentPage={currentPageInfo}
-                      setCurrentPage={setCurrentPageInfo}
-                    />
-                  </div>
+                  <Modal
+                    title={
+                      selectedInformation?.id ? "Update Info" : "Tambah Info"
+                    }
+                    isOpen={isModalOpen}
+                    onClose={handleCloseModalInfo}
+                  >
+                    {selectedInformation && selectedInformation.id ? (
+                      <EditFormInfo
+                        user={selectedInformation}
+                        onSave={(updatedInfo) =>
+                          handleUpdateInfo(
+                            updatedInfo,
+                            kelasItem.classroom.id,
+                            selectedInformation.id
+                          )
+                        }
+                      />
+                    ) : (
+                      <PostFormInfo
+                        user={selectedInformation}
+                        onSave={(newInfo) =>
+                          handleSaveInfo(newInfo, kelasItem.classroom.id)
+                        }
+                      />
+                    )}
+                  </Modal>
+
+                  <Pagination
+                    totalPages={totalPagesInfo}
+                    currentPage={currentPageInfo}
+                    setCurrentPage={setCurrentPageInfo}
+                  />
                 </div>
               )}
-              {/* Informasi Kelas */}
+
+              {/* Recap */}
               {activeSection === "recap" && (
                 <div id="recap" className="mx-auto">
                   <h3 className="font-semibold mb-3">Rekap Kelas</h3>
