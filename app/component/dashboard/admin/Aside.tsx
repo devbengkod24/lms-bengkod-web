@@ -663,7 +663,7 @@ const navigations = {
         </svg>
       ),
       title: "Kursus",
-      link: "/dashboard/admin/kursus",
+      link: "/dashboard/dosen/kursus",
     },
   ],
   asisten: [
@@ -789,7 +789,7 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
                     onClick={toggleChildren}
                   >
                     {nav.icon}
-                    <span className="flex-1 ms-3 text-left whitespace-nowrap">
+                    <span className="flex-1 ms-3 text-left whitespace-nowrap text-neutral1 text-sm">
                       {nav.title}
                     </span>
                     <svg
@@ -832,7 +832,16 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
                     }`}
                   >
                     {nav.icon}
-                    <span className="ms-3">{nav.title}</span>
+                    <span
+                      className={`ms-3 text-neutral1 text-sm
+                      ${
+                        nav.link == pathname
+                          ? "bg-primary1 text-white fill-white"
+                          : ""
+                      }`}
+                    >
+                      {nav.title}
+                    </span>
                   </Link>
                 </li>
               )
@@ -862,7 +871,7 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
                     stroke-linecap="round"
                   />
                 </svg>
-                <span className="ms-3">Profile</span>
+                <span className="ms-3 text-neutral1">Profile</span>
               </Link>
             </li>
             <li>
@@ -885,7 +894,7 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
                     stroke-linejoin="round"
                   />
                 </svg>
-                <span className="ms-3">Keluar</span>
+                <span className="ms-3 text-neutral1">Keluar</span>
               </button>
             </li>
           </ul>
