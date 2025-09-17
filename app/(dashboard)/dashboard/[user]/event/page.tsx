@@ -23,7 +23,7 @@ const HomeDashboardEventPage = () => {
   const [totalPages, setTotalPages] = useState(0);
   const itemsPerPage = 10; // Jumlah data per halaman
 
-  const [eventData, setEventData] = useState<[EventResponse]>();
+  const [eventData, setEventData] = useState<EventResponse[]>([]);
   const [selectedImage, setSelectedImage] = useState<ImageSimple | null>(null);
 
   const [isModalOpenEdit, setIsModalOpenEdit] = useState(false);
@@ -220,10 +220,7 @@ const HomeDashboardEventPage = () => {
                           {event.title}
                         </p>
                         <p className="text-[#888888] whitespace-normal">
-                          {event.category || "Kategori tidak tersedia"}
-                        </p>
-                        <p className="text-[#888888] whitespace-normal">
-                          {event.date || "Tanggal belum ditentukan"}
+                          {event.date_event || "Tanggal belum ditentukan"}
                         </p>
                       </div>
                     </td>
