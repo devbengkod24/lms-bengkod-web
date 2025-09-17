@@ -487,26 +487,38 @@ const HomeDashboardKelasPage = () => {
         ) : (
           <>
             {/* Table */}
-            <div className="overflow-x-scroll bg-white rounded-[12px] shadow-sm border border-gray-200">
-              <table className="w-full text-sm">
+            <div className="overflow-x-auto bg-white rounded-[12px] shadow-sm border border-gray-200">
+              <table className="min-w-full text-sm">
                 <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
                   <tr className="text-center">
-                    <th className="px-6 py-4 text-left font-medium">No</th>
-                    <th className="px-6 py-4 text-left font-medium">
+                    <th className="px-6 py-4 text-left font-medium w-16">No</th>
+                    <th className="px-6 py-4 text-left font-medium min-w-[250px]">
                       Nama Kelas
                     </th>
-                    <th className="px-6 py-4 text-left font-medium">Dosen</th>
-                    <th className="px-6 py-4 text-center font-medium">Hari</th>
-                    <th className="px-6 py-4 text-center font-medium">Jam</th>
-                    <th className="px-6 py-4 text-center font-medium">Ruang</th>
-                    <th className="px-6 py-4 text-center font-medium">Kuota</th>
-                    <th className="px-6 py-4 text-center font-medium">
+                    <th className="px-6 py-4 text-left font-medium min-w-[150px]">
+                      Dosen
+                    </th>
+                    <th className="px-6 py-4 text-center font-medium w-20">
+                      Hari
+                    </th>
+                    <th className="px-6 py-4 text-center font-medium min-w-[120px]">
+                      Jam
+                    </th>
+                    <th className="px-6 py-4 text-center font-medium w-20">
+                      Ruang
+                    </th>
+                    <th className="px-6 py-4 text-center font-medium w-20">
+                      Kuota
+                    </th>
+                    <th className="px-6 py-4 text-center font-medium w-20">
                       Terisi
                     </th>
-                    <th className="px-6 py-4 text-center font-medium">
+                    <th className="px-6 py-4 text-center font-medium w-24">
                       Status
                     </th>
-                    <th className="px-6 py-4 text-center font-medium">Aksi</th>
+                    <th className="px-6 py-4 text-center font-medium min-w-[120px]">
+                      Aksi
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -536,55 +548,57 @@ const HomeDashboardKelasPage = () => {
                         key={classroom.id}
                         className="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200"
                       >
-                        <td className="px-6 py-4 text-[#888888]">
+                        <td className="px-6 py-4 text-[#888888] w-16">
                           {index + 1}
                         </td>
-                        <td className="px-6 py-4">
+                        <td className="px-6 py-4 min-w-[250px]">
                           <div className="text-xs flex flex-col gap-1">
-                            <p className="font-semibold text-[#1E3A8A]">
+                            <p className="font-semibold text-[#1E3A8A] whitespace-normal break-words">
                               {classroom.name}
                             </p>
-                            <p className="text-[#888888]">
+                            <p className="text-[#888888] whitespace-normal">
                               ({classroom.class_category || "-"})
                             </p>
-                            <p className="text-[#888888]">{classroom.period}</p>
+                            <p className="text-[#888888] whitespace-normal">
+                              {classroom.period}
+                            </p>
                           </div>
                         </td>
-                        <td className="px-6 py-4 text-[#888888]">
+                        <td className="px-6 py-4 text-[#888888] min-w-[150px] whitespace-normal break-words">
                           {classroom.lecture}
                         </td>
-                        <td className="px-6 py-4 text-center">
-                          <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-[6px] text-xs font-medium">
+                        <td className="px-6 py-4 text-center w-20">
+                          <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-[6px] text-xs font-medium whitespace-nowrap">
                             {classroom.day}
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-center">
-                          <div className="bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs">
+                        <td className="px-6 py-4 text-center min-w-[120px]">
+                          <div className="bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs whitespace-nowrap">
                             {classroom.time_start} - {classroom.time_end}
                           </div>
                         </td>
-                        <td className="px-6 py-4 text-center text-[#888888]">
+                        <td className="px-6 py-4 text-center text-[#888888] w-20">
                           {classroom.room}
                         </td>
-                        <td className="px-6 py-4 text-center text-[#888888]">
+                        <td className="px-6 py-4 text-center text-[#888888] w-20">
                           {classroom.quota}
                         </td>
-                        <td className="px-6 py-4 text-center text-[#888888]">
+                        <td className="px-6 py-4 text-center text-[#888888] w-20">
                           {classroom.student_count}
                         </td>
-                        <td className="px-6 py-4 text-center">
+                        <td className="px-6 py-4 text-center w-24">
                           {classroom.is_active ? (
-                            <span className="bg-green-100 text-green-700 px-3 py-1 rounded-[6px] text-xs font-medium">
+                            <span className="bg-green-100 text-green-700 px-3 py-1 rounded-[6px] text-xs font-medium whitespace-nowrap">
                               Aktif
                             </span>
                           ) : (
-                            <span className="bg-red-100 text-red-700 px-3 py-1 rounded-[6px] text-xs font-medium">
+                            <span className="bg-red-100 text-red-700 px-3 py-1 rounded-[6px] text-xs font-medium whitespace-nowrap">
                               Tidak Aktif
                             </span>
                           )}
                         </td>
-                        <td className="px-6 py-4">
-                          <div className="flex gap-1 justify-center">
+                        <td className="px-6 py-4 min-w-[120px]">
+                          <div className="flex gap-1 justify-center flex-wrap">
                             <Link
                               href={`kelas/${classroom.id}`}
                               className="bg-[#1E3A8A] hover:bg-[#152A66] p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
