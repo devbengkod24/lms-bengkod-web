@@ -322,144 +322,155 @@ const HomeDashboardTokenPage = () => {
         </div>
 
         {/* Table */}
-        <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-          <thead className="text-sm text-neutral2 bg-gray-100">
-            <tr>
-              <th scope="col" className="p-4">
-                <div className="flex items-center">
-                  <input
-                    id="checkbox-all-search"
-                    type="checkbox"
-                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                  />
-                  <label className="sr-only">checkbox</label>
-                </div>
-              </th>
-              <th scope="col" className="px-6 py-3">
-                Token
-              </th>
-              <th scope="col" className="px-6 py-3">
-                Tanggal Aktif
-              </th>
-              <th scope="col" className="px-6 py-3">
-                Tanggal Kadaluarsa
-              </th>
-              <th scope="col" className="px-6 py-3">
-                Status
-              </th>
-              <th scope="col" className="px-6 py-3"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {listTokens && listTokens.data ? (
-              listTokens.data.map((token, index) => (
-                <tr key={index} className="bg-white border-b hover:bg-gray-50">
-                  <td className="w-4 p-4">
-                    <div className="flex items-center">
-                      <input
-                        id="checkbox-table-search-1"
-                        type="checkbox"
-                        className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                      />
-                      <label className="sr-only">checkbox</label>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 font-semibold">{token.token}</td>
-                  <td className="px-6 py-4">{formatDate(token.started)}</td>
-                  <td className="px-6 py-4">{formatDate(token.expired)}</td>
-                  <td className="px-6 py-4 flex flex-col gap-1">
-                    {token.is_expired ? (
-                      <p className="w-max px-4 rounded-sm text-red-600 bg-red-100">
-                        Kadaluarsa
-                      </p>
-                    ) : (
-                      <p className="w-max px-4 rounded-sm text-green-600 bg-green-100">
-                        Aktif
-                      </p>
-                    )}
-                    {token.is_used ? (
-                      <p className="w-max px-4 rounded-sm text-red-600 bg-red-100">
-                        Digunakan
-                      </p>
-                    ) : (
-                      <p className="w-max px-4 rounded-sm text-green-600 bg-green-100">
-                        Tidak Digunakan
-                      </p>
-                    )}
-                  </td>
-                  <td className="px-6 py-4">
-                    <div className="flex gap-1">
-                      <button
-                        className={`block bg-blue2 p-1 rounded-md fill-white transition-all ease-in-out duration-150 ${
-                          copied === index ? "bg-green-500" : "hover:bg-blue1"
-                        }`}
-                        onClick={() => handleCopy(token.token, index)}
-                        title={copied === index ? "Copied!" : "Copy URL"}
-                      >
-                        {copied === index ? (
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            height="20px"
-                            viewBox="0 0 24 24"
-                            width="20px"
-                            fill="white"
-                          >
-                            <path d="M0 0h24v24H0V0z" fill="none" />
-                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.59l-3.3-3.3a.996.996 0 111.41-1.41L11 13.17l5.3-5.3a.996.996 0 111.41 1.41L11 16.59z" />
-                          </svg>
+        <div className="overflow-x-auto bg-white rounded-[12px] shadow-sm border border-gray-200">
+          <table className="min-w-full text-sm">
+            <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
+              <tr className="text-center">
+                <th className="px-6 py-4 text-left font-medium w-16">
+                  <div className="flex items-center">
+                    <input
+                      id="checkbox-all-search"
+                      type="checkbox"
+                      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+                    />
+                    <label className="sr-only">checkbox</label>
+                  </div>
+                </th>
+                <th className="px-6 py-4 text-left font-medium min-w-[200px]">
+                  Token
+                </th>
+                <th className="px-6 py-4 text-center font-medium min-w-[120px]">
+                  Tanggal Aktif
+                </th>
+                <th className="px-6 py-4 text-center font-medium min-w-[120px]">
+                  Tanggal Kadaluarsa
+                </th>
+                <th className="px-6 py-4 text-center font-medium w-32">
+                  Status
+                </th>
+                <th className="px-6 py-4 text-center font-medium min-w-[80px]">
+                  Aksi
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {listTokens && listTokens.data ? (
+                listTokens.data.map((token, index) => (
+                  <tr
+                    key={index}
+                    className="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200"
+                  >
+                    <td className="px-6 py-4 w-16">
+                      <div className="flex items-center">
+                        <input
+                          id="checkbox-table-search-1"
+                          type="checkbox"
+                          className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+                        />
+                        <label className="sr-only">checkbox</label>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 min-w-[200px]">
+                      <div className="text-xs">
+                        <p className="font-semibold text-[#1E3A8A] whitespace-normal break-words">
+                          {token.token}
+                        </p>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-center min-w-[120px]">
+                      <div className="bg-blue-100 text-blue-700 px-2 py-1 rounded-[6px] text-xs whitespace-nowrap">
+                        {formatDate(token.started)}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-center min-w-[120px]">
+                      <div className="bg-purple-100 text-purple-700 px-2 py-1 rounded-[6px] text-xs whitespace-nowrap">
+                        {formatDate(token.expired)}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-center w-32">
+                      <div className="flex flex-col gap-1">
+                        {token.is_expired ? (
+                          <span className="bg-red-100 text-red-700 px-3 py-1 rounded-[6px] text-xs font-medium whitespace-nowrap">
+                            Kadaluarsa
+                          </span>
                         ) : (
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            height="20px"
-                            viewBox="0 -960 960 960"
-                            width="20px"
-                            fill="white"
-                          >
-                            <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h167q11-35 43-57.5t70-22.5q40 0 71.5 22.5T594-840h166q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560h-80v120H280v-120h-80v560Zm280-560q17 0 28.5-11.5T520-800q0-17-11.5-28.5T480-840q-17 0-28.5 11.5T440-800q0 17 11.5 28.5T480-760Z" />
-                          </svg>
+                          <span className="bg-green-100 text-green-700 px-3 py-1 rounded-[6px] text-xs font-medium whitespace-nowrap">
+                            Aktif
+                          </span>
                         )}
-                      </button>
-                      {/* <Link
-                        href={"/"}
-                        className="block bg-yellow2 p-1 rounded-md fill-white hover:bg-yellow1 transition-all ease-in-out duration-150"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          height="18px"
-                          viewBox="0 0 24 24"
-                          width="18px"
+                        {token.is_used ? (
+                          <span className="bg-red-100 text-red-700 px-3 py-1 rounded-[6px] text-xs font-medium whitespace-nowrap">
+                            Digunakan
+                          </span>
+                        ) : (
+                          <span className="bg-green-100 text-green-700 px-3 py-1 rounded-[6px] text-xs font-medium whitespace-nowrap">
+                            Belum Digunakan
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 min-w-[80px]">
+                      <div className="flex gap-1 justify-center">
+                        <button
+                          className={`p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:outline-none ${
+                            copied === index
+                              ? "bg-green-500 hover:bg-green-600 focus:ring-green-500/50"
+                              : "bg-[#1E3A8A] hover:bg-[#152A66] focus:ring-[#1E3A8A]/50"
+                          }`}
+                          onClick={() => handleCopy(token.token, index)}
+                          title={copied === index ? "Copied!" : "Copy Token"}
                         >
-                          <path d="M0 0h24v24H0V0z" fill="none" />
-                          <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                        </svg>
-                      </Link>
-                      <Link
-                        href={"/"}
-                        className="block bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
+                          {copied === index ? (
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              height="16px"
+                              viewBox="0 0 24 24"
+                              width="16px"
+                              className="fill-white"
+                            >
+                              <path d="M0 0h24v24H0V0z" fill="none" />
+                              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.59l-3.3-3.3a.996.996 0 111.41-1.41L11 13.17l5.3-5.3a.996.996 0 111.41 1.41L11 16.59z" />
+                            </svg>
+                          ) : (
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              height="16px"
+                              viewBox="0 -960 960 960"
+                              width="16px"
+                              className="fill-white"
+                            >
+                              <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h167q11-35 43-57.5t70-22.5q40 0 71.5 22.5T594-840h166q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560h-80v120H280v-120h-80v560Zm280-560q17 0 28.5-11.5T520-800q0-17-11.5-28.5T480-840q-17 0-28.5 11.5T440-800q0 17 11.5 28.5T480-760Z" />
+                            </svg>
+                          )}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-6 py-8 text-center text-[#888888]"
+                  >
+                    <div className="flex flex-col items-center gap-2">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        height="48"
+                        width="48"
+                        viewBox="0 -960 960 960"
+                        className="opacity-30 fill-current"
                       >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          height="18px"
-                          viewBox="0 0 24 24"
-                          width="18px"
-                        >
-                          <path d="M0 0h24v24H0V0z" fill="none" />
-                          <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
-                        </svg>
-                      </Link> */}
+                        <path d="M240-80q-50 0-85-35t-35-85v-120h120v-560l60-80h360l60 80v560h120v120q0 50-35 85t-85 35H240Zm480-80q17 0 28.5-11.5T760-200v-40H200v40q0 17 11.5 28.5T240-160h480Zm-360-160h240v-480H360v480Zm-80 0h40v-480h-40v480Zm320 0h40v-480h-40v480ZM200-200v-40 40Z" />
+                      </svg>
+                      <p>Tidak ada token tersedia</p>
                     </div>
                   </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={6} className="text-center p-4">
-                  Loading data...
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              )}
+            </tbody>
+          </table>
+        </div>
         <Pagination
           totalPages={totalPages}
           currentPage={currentPage}
