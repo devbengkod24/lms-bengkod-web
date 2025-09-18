@@ -323,10 +323,12 @@ const SectionKursusPage = () => {
       updatedArticles.splice(destination.index, 0, reorderedArticle);
 
       // Update sort order for each article
-      const sortedArticles = updatedArticles.map((article, index) => ({
-        ...article,
-        sort_order: index + 1,
-      }));
+      const sortedArticles = (updatedArticles as any[]).map(
+        (article, index) => ({
+          ...article,
+          sort_order: index + 1,
+        })
+      );
 
       setSectionArticles((prev) => ({
         ...prev,
