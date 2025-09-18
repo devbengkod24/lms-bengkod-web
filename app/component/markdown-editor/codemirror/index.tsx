@@ -1,8 +1,6 @@
 import { useAtomValue, useSetAtom } from "jotai";
 import { FC, useLayoutEffect, useRef } from "react";
 
-import { useDarkMode } from "@/providers";
-
 import { cmAPI, markdown, focus } from "../atom";
 import { createCodeMirrorState, createCodeMirrorView } from "./setup";
 
@@ -11,10 +9,8 @@ export interface CodemirrorProps {
 }
 export const Codemirror: FC<CodemirrorProps> = ({ onChange }) => {
   const divRef = useRef<HTMLDivElement>(null);
-  const dark = useDarkMode();
   const content = useAtomValue(markdown);
   const setCmAPI = useSetAtom(cmAPI);
-  const setFocus = useSetAtom(focus);
 
   useLayoutEffect(() => {
     if (!divRef.current) return;
@@ -22,17 +18,13 @@ export const Codemirror: FC<CodemirrorProps> = ({ onChange }) => {
     const editor = createCodeMirrorView({
       root: divRef.current,
       onChange,
-      setFocus,
       content,
-      dark,
     });
     setCmAPI({
       loaded: true,
       update: (markdown: string) => {
         const state = createCodeMirrorState({
           onChange,
-          setFocus,
-          dark,
           content: markdown,
         });
         editor.setState(state);
@@ -46,7 +38,7 @@ export const Codemirror: FC<CodemirrorProps> = ({ onChange }) => {
         update: () => {},
       });
     };
-  }, [onChange, content, dark, setCmAPI, setFocus]);
+  }, [onChange, content, setCmAPI]);
 
   return (
     <div

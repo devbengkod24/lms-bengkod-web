@@ -4,18 +4,18 @@ import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FC, useCallback, useEffect, useState } from "react";
 
-import Loading from "@/components/loading";
+// import Loading from "@/components/loading";
 
 import { cmAPI, crepeAPI, focus } from "./atom";
 
 const PlaygroundMilkdown = dynamic(() => import("./Crepe"), {
   ssr: false,
-  loading: () => <Loading />,
+  // loading: () => <Loading />,
 });
 
 const ControlPanel = dynamic(() => import("./ControlPanel"), {
   ssr: false,
-  loading: () => <Loading />,
+  // loading: () => <Loading />,
 });
 
 export const Dual: FC = () => {
@@ -38,7 +38,7 @@ export const Dual: FC = () => {
       if (lock) return;
 
       cmAPIValue.update(markdown);
-    }, []),
+    }, [])
   );
 
   const onCodemirrorChange = useAtomCallback(
@@ -46,7 +46,7 @@ export const Dual: FC = () => {
       const value = getCode();
       const crepeAPIValue = get(crepeAPI);
       crepeAPIValue.update(value);
-    }, []),
+    }, [])
   );
 
   return (
@@ -56,7 +56,7 @@ export const Dual: FC = () => {
           "h-[calc(50vh-2rem)] md:h-[calc(100vh-72px)]",
           expand
             ? "expanded relative col-span-2 mx-auto mb-24 flex h-fit! min-h-[80vh] w-screen max-w-5xl flex-col border-gray-300 dark:border-gray-600"
-            : "fixed left-0 w-full md:bottom-0 md:w-1/2",
+            : "fixed left-0 w-full md:bottom-0 md:w-1/2"
         )}
       >
         <PlaygroundMilkdown onChange={onMilkdownChange} />
@@ -64,7 +64,7 @@ export const Dual: FC = () => {
       <div
         className={clsx(
           "h-[calc(50vh-2rem)] border-l border-gray-300 md:h-[calc(100vh-72px)] dark:border-gray-600",
-          expand ? "h-0!" : "fixed right-0 bottom-0 w-full md:w-1/2",
+          expand ? "h-0!" : "fixed right-0 bottom-0 w-full md:w-1/2"
         )}
       >
         <ControlPanel

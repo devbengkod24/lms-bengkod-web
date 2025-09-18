@@ -384,7 +384,7 @@ const DetailKursusPage = () => {
                 <div id="deskripsi-utama" className="md:w-[60%] lg:w-[80%]">
                   <div
                     dangerouslySetInnerHTML={{
-                      __html: marked(detailKursus.description),
+                      __html: marked.parse(detailKursus.description) as string,
                     }}
                     className="prose prose-slate"
                   />

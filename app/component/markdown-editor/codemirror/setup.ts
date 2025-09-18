@@ -32,8 +32,6 @@ import { eclipse } from "@uiw/codemirror-theme-eclipse";
 import { nord } from "@uiw/codemirror-theme-nord";
 import debounce from "lodash.debounce";
 
-import { FocusType } from "@/components/playground/atom";
-
 const basicSetup: Extension = [
   highlightActiveLineGutter(),
   highlightSpecialChars(),
@@ -60,28 +58,18 @@ const basicSetup: Extension = [
 ];
 
 interface StateOptions {
-  dark: boolean;
-  setFocus: (focus: FocusType) => void;
   onChange: (getString: () => string) => void;
   content: string;
 }
 
-export const createCodeMirrorState = ({
-  onChange,
-  setFocus,
-  content,
-  dark,
-}: StateOptions) => {
+export const createCodeMirrorState = ({ onChange, content }: StateOptions) => {
   return EditorState.create({
     doc: content,
     extensions: [
-      dark ? nord : eclipse,
+      eclipse,
       basicSetup,
       markdown(),
       EditorView.updateListener.of((viewUpdate) => {
-        if (viewUpdate.focusChanged)
-          setFocus(viewUpdate.view.hasFocus ? "cm" : null);
-
         onCodeMirrorUpdate(onChange, viewUpdate);
       }),
     ],
@@ -96,7 +84,7 @@ const onCodeMirrorUpdate = debounce(
     const getString = () => viewUpdate.state.doc.toString();
     onChange(getString);
   },
-  200,
+  200
 );
 
 interface ViewOptions extends StateOptions {

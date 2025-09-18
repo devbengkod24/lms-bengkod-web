@@ -284,7 +284,7 @@ const DetailKursusPage = () => {
                 <h4 className="mb-1 font-semibold">Deskripsi</h4>
                 <div
                   dangerouslySetInnerHTML={{
-                    __html: marked(course.description),
+                    __html: marked.parse(course.description) as string,
                   }}
                   className="prose prose-slate"
                 />
