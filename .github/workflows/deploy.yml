@@ -21,7 +21,8 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
             cd ~/Bengkel Koding/dev-bengkelkoding-web-v2
-            git pull origin development
+            git checkout development
+            git pull
             npm install
             npm run build
             pm2 restart dev-bengkelkoding-web
