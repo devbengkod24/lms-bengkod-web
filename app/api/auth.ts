@@ -1,7 +1,7 @@
 import Axios, { AxiosResponse } from "axios";
 import { LoginResponse } from "../component/types/auth";
 import Cookies from "js-cookie";
-import { createPutRequest } from "./request";
+import { createPostRequestNoAuth, createPutRequest } from "./request";
 
 const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 
@@ -52,4 +52,26 @@ export const putProfile = async (
     old_password: old_password,
     new_password: new_password,
     retype_password: retype_password,
+  });
+
+// Forgot Password
+export const postForgotPassword = async (
+  email: string
+): Promise<AxiosResponse> =>
+  createPostRequestNoAuth("/api/v1/auth/forgot-password", {
+    email: email,
+  });
+
+// Change Password
+export const postChangePassword = async (
+  email: string,
+  token: string,
+  password: string,
+  password_confirmation: string
+): Promise<AxiosResponse> =>
+  createPostRequestNoAuth("/api/v1/auth/reset-password", {
+    email: email,
+    token: token,
+    password: password,
+    password_confirmation: password_confirmation,
   });

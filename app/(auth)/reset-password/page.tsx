@@ -1,10 +1,45 @@
+"use client";
+
+import "react-toastify/dist/ReactToastify.css";
 import Image from "next/image";
 import React from "react";
 import Input from "../../component/general/Input";
 import Button from "../../component/general/Button";
 import Link from "next/link";
+import { useSearchParams, useRouter } from "next/navigation";
+import { postChangePassword } from "@/app/api/auth";
+import { toast, ToastContainer } from "react-toastify";
 
 const ResetPasswordPage = () => {
+  const route = useRouter();
+
+  const searchParams = useSearchParams();
+  const token = searchParams.get("token");
+  const email = searchParams.get("email");
+  if (!token || !email) {
+    route.push("/masuk");
+  }
+
+  const [password, setPassword] = React.useState("");
+  const [passwordConfirmation, setPasswordConfirmation] = React.useState("");
+  const [btnLoading, setBtnLoading] = React.useState(false);
+
+  const HandleChangePassword = async () => {
+    setBtnLoading(true);
+    try {
+      await postChangePassword(email, token, password, passwordConfirmation);
+      toast.success(
+        "Password berhasil diubah. Mengalihkan ke halaman masuk dalam 3 detik..."
+      );
+      setTimeout(() => {
+        route.push("/masuk");
+      }, 3000); // 3 detik
+    } catch (error) {
+      toast.error(error.data.error);
+    }
+    setBtnLoading(false);
+  };
+
   return (
     <div className="min-h-screen w-full flex">
       <div className="h-screen mx-auto md:w-[40%] lg:p-5 flex items-center">
@@ -33,6 +68,7 @@ const ResetPasswordPage = () => {
               name="password"
               placeholder="Input password anda"
               required
+              onChange={(e) => setPassword(e.target.value)}
             />
             <Input
               label="Konfirmasi Password Baru"
@@ -40,6 +76,7 @@ const ResetPasswordPage = () => {
               name="konfirmasiPassword"
               placeholder="Input password anda"
               required
+              onChange={(e) => setPasswordConfirmation(e.target.value)}
             />
             <Link
               href={"/"}
@@ -47,7 +84,18 @@ const ResetPasswordPage = () => {
             >
               <p></p>
             </Link>
-            <Button text="Reset Password" className="w-full" />
+            <Button
+              disabled={btnLoading}
+              text={
+                btnLoading ? (
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
+                ) : (
+                  <span className="text-white font-medium">Ubah Password</span>
+                )
+              }
+              className="w-full"
+              onClick={HandleChangePassword}
+            />
           </form>
         </div>
       </div>
@@ -72,6 +120,7 @@ const ResetPasswordPage = () => {
           </div>
         </div>
       </div>
+      <ToastContainer />
     </div>
   );
 };

@@ -207,7 +207,6 @@ export const createRequestNoAuth = async (
     const response: AxiosResponse = await Axios.get(`${API_URL}${url}`);
     return response.data;
   } catch (error) {
-    console.log(error);
     if (error.response) {
       // Error dari server (status 4xx atau 5xx)
       throw {
@@ -239,6 +238,24 @@ export const createPostRequestNoAuth = async (
     const response: AxiosResponse = await Axios.post(`${API_URL}${url}`, data);
     return response.data;
   } catch (error) {
-    throw new Error(`API Request for ${url} failed`);
+    if (error.response) {
+      // Error dari server (status 4xx atau 5xx)
+      throw {
+        message: `API Request for ${url} failed with status ${error.response.status}`,
+        status: error.response.status,
+        data: error.response.data.meta,
+      };
+    } else if (error.request) {
+      // Tidak ada respons dari server
+      throw {
+        message: `No response received for API Request to ${url}`,
+        request: error.request,
+      };
+    } else {
+      // Error saat mengatur request
+      throw {
+        message: `Error setting up API Request to ${url}: ${error.message}`,
+      };
+    }
   }
 };

@@ -1,10 +1,29 @@
+"use client";
+
+import "react-toastify/dist/ReactToastify.css";
 import Image from "next/image";
-import React from "react";
+import React, { useState } from "react";
 import Input from "../../component/general/Input";
 import Button from "../../component/general/Button";
 import Link from "next/link";
+import { postForgotPassword } from "@/app/api/auth";
+import { toast, ToastContainer } from "react-toastify";
 
 const LupaPasswordPage = () => {
+  const [email, setEmail] = useState("");
+  const [btnLoading, setBtnLoading] = useState(false);
+
+  const handleForgotPassword = async () => {
+    setBtnLoading(true);
+    try {
+      await postForgotPassword(email);
+      toast.success("Cek email untuk reset password.");
+    } catch (error) {
+      toast.error("Email tidak valid.");
+    }
+    setBtnLoading(false);
+  };
+
   return (
     <div className="min-h-screen w-full flex">
       <div className="h-screen mx-auto md:w-[40%] lg:p-5 flex items-center">
@@ -33,14 +52,25 @@ const LupaPasswordPage = () => {
               name="email"
               placeholder="11120210001@mhs.dinus.ac.id"
               required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
             />
             <Link
               href={"/"}
               className="block mb-8 lg:mb-10 text-neutral3 hover:underline"
-            >
-              <p></p>
-            </Link>
-            <Button text="Kirim" className="w-full" />
+            ></Link>
+            <Button
+              disabled={btnLoading}
+              text={
+                btnLoading ? (
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
+                ) : (
+                  <span className="text-white font-medium">Kirim Email</span>
+                )
+              }
+              className="w-full"
+              onClick={handleForgotPassword}
+            />
           </form>
         </div>
       </div>
@@ -65,6 +95,7 @@ const LupaPasswordPage = () => {
           </div>
         </div>
       </div>
+      <ToastContainer />
     </div>
   );
 };
