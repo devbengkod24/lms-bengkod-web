@@ -21,6 +21,6 @@ jobs:
           script: |
             cd ~/Bengkel\ Koding/dev-bengkelkoding-web-v2
             git pull origin development
-            npm install --production=false
-            npm run build
-            pm2 restart dev-bengkelkoding-web
+            /root/.nvm/versions/node/v18.20.3/bin/npm i
+            /root/.nvm/versions/node/v18.20.3/bin/npm run build
+            /root/.nvm/versions/node/v18.20.3/bin/pm2 restart dev-bengkelkoding-web
