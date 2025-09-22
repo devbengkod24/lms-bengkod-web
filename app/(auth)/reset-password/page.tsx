@@ -2,29 +2,40 @@
 
 import "react-toastify/dist/ReactToastify.css";
 import Image from "next/image";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Input from "../../component/general/Input";
 import Button from "../../component/general/Button";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { postChangePassword } from "@/app/api/auth";
 import { toast, ToastContainer } from "react-toastify";
+import { Suspense } from "react";
 
-const ResetPasswordPage = () => {
-  const route = useRouter();
-
+const ResetPasswordForm = () => {
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const token = searchParams.get("token");
-  const email = searchParams.get("email");
-  if (!token || !email) {
-    route.push("/masuk");
-  }
 
-  const [password, setPassword] = React.useState("");
-  const [passwordConfirmation, setPasswordConfirmation] = React.useState("");
-  const [btnLoading, setBtnLoading] = React.useState(false);
+  const [token, setToken] = useState<string | null>(null);
+  const [email, setEmail] = useState<string | null>(null);
+  const [password, setPassword] = useState("");
+  const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [btnLoading, setBtnLoading] = useState(false);
 
-  const HandleChangePassword = async () => {
+  useEffect(() => {
+    const t = searchParams.get("token");
+    const e = searchParams.get("email");
+
+    if (!t || !e) {
+      router.push("/masuk");
+      return;
+    }
+
+    setToken(t);
+    setEmail(e);
+  }, [searchParams, router]);
+
+  const handleChangePassword = async () => {
+    if (!token || !email) return;
     setBtnLoading(true);
     try {
       await postChangePassword(email, token, password, passwordConfirmation);
@@ -32,13 +43,15 @@ const ResetPasswordPage = () => {
         "Password berhasil diubah. Mengalihkan ke halaman masuk dalam 3 detik..."
       );
       setTimeout(() => {
-        route.push("/masuk");
-      }, 3000); // 3 detik
-    } catch (error) {
-      toast.error(error.data.error);
+        router.push("/masuk");
+      }, 3000);
+    } catch (error: any) {
+      toast.error(error.data?.error || "Terjadi kesalahan");
     }
     setBtnLoading(false);
   };
+
+  if (!token || !email) return null; // jangan render form sebelum client mount
 
   return (
     <div className="min-h-screen w-full flex">
@@ -78,12 +91,6 @@ const ResetPasswordPage = () => {
               required
               onChange={(e) => setPasswordConfirmation(e.target.value)}
             />
-            <Link
-              href={"/"}
-              className="block mb-8 lg:mb-10 text-neutral3 hover:underline"
-            >
-              <p></p>
-            </Link>
             <Button
               disabled={btnLoading}
               text={
@@ -94,34 +101,21 @@ const ResetPasswordPage = () => {
                 )
               }
               className="w-full"
-              onClick={HandleChangePassword}
+              onClick={handleChangePassword}
             />
           </form>
         </div>
       </div>
-      <div className="hidden md:block h-screen w-[60%] py-3 pr-3 lg:p-5">
-        <div
-          className="h-full w-full bg-no-repeat bg-cover bg-center rounded-2xl p-8 lg:p-10 2xl:p-20"
-          style={{ backgroundImage: "url('/img/h6-3.png')" }}
-        >
-          <div className="h-full w-full flex flex-col justify-between backdrop-blur-md bg-white/10 text-neutral6 rounded-xl p-5 2xl:p-10">
-            <div className="flex items-center gap-2 font-semibold">
-              <div className="w-5 h-0.5 bg-neutral6 rounded-full" />
-              <p>Bengkel Koding</p>
-              <div className="w-5 h-0.5 bg-neutral6 rounded-full" />
-            </div>
-            <h1 className="font-bold text-[32px] lg:text-[42px] 2xl:text-6xl 2xl:leading-normal">
-              Reset Password!
-            </h1>
-            <p>
-              Hubungi kami jika anda mengalami kesulitan{" "}
-              <strong>bengkelkodingudinus@gmail.com</strong>
-            </p>
-          </div>
-        </div>
-      </div>
       <ToastContainer />
     </div>
+  );
+};
+
+const ResetPasswordPage = () => {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <ResetPasswordForm />
+    </Suspense>
   );
 };
 
