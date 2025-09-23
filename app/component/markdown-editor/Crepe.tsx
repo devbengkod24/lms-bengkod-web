@@ -16,6 +16,19 @@ interface MilkdownProps {
   onChange: (markdown: string) => void;
 }
 
+/**
+ * safeGet: wrapper untuk ctx.get(...) yang aman jika ctx belum mengandung key.
+ * Banyak versi Milkdown v7.x akan throw jika ctx.get(key) dipanggil saat key belum diinject,
+ * sehingga kita tangani dengan try/catch dan return undefined saat belum tersedia.
+ */
+function safeGet<T = any>(ctx: any, key: any): T | undefined {
+  try {
+    return ctx.get(key) as T;
+  } catch {
+    return undefined;
+  }
+}
+
 const CrepeEditor: FC<MilkdownProps> = ({ onChange }) => {
   const crepeRef = useRef<Crepe | null>(null);
   const divRef = useRef<HTMLDivElement>(null);
@@ -27,18 +40,19 @@ const CrepeEditor: FC<MilkdownProps> = ({ onChange }) => {
     onShare: () => void;
   } | null>(null);
 
-  // Inisialisasi editor sekali
   useLayoutEffect(() => {
     if (!divRef.current || crepeRef.current) return;
 
     const crepe = new Crepe({
       root: divRef.current,
       defaultValue: content,
+      // pakai featureConfigs supaya sesuai dengan versi Crepe yang kamu gunakan
       featureConfigs: {
         [Crepe.Feature.CodeMirror]: { theme: eclipse },
       },
     });
 
+    // daftar plugin / listener sama seperti yang biasa dipakai
     crepe.editor.use(listener).config((ctx) => {
       ctx.get(listenerCtx).markdownUpdated(
         throttle((_, md) => {
@@ -47,6 +61,7 @@ const CrepeEditor: FC<MilkdownProps> = ({ onChange }) => {
       );
     });
 
+    // tunggu crepe.create() selesai sebelum kita akses contexts
     crepe.create().then(() => {
       (crepeRef as MutableRefObject<Crepe>).current = crepe;
 
@@ -56,9 +71,13 @@ const CrepeEditor: FC<MilkdownProps> = ({ onChange }) => {
           if (!editor) return;
           if (editor.getMarkdown() === markdown) return;
 
-          editor.editor.action((ctx) => {
-            const view = ctx.get(editorViewCtx);
-            const parser = ctx.get(parserCtx);
+          // jalankan action secara aman dan ambil context menggunakan safeGet
+          editor.editor.action((ctx: any) => {
+            const view = safeGet<any>(ctx, editorViewCtx);
+            const parser = safeGet<any>(ctx, parserCtx);
+
+            if (!view || !parser) return; // belum siap → skip
+
             const doc = parser(markdown);
             if (!doc) return;
 
@@ -80,6 +99,7 @@ const CrepeEditor: FC<MilkdownProps> = ({ onChange }) => {
           });
         },
         onShare: () => {
+          // dapatkan markdown via macro (sekali panggil)
           const md = crepe.editor.action(getMarkdown());
           const base64 = compressToBase64(md);
           const url = new URL(location.href);
@@ -94,7 +114,12 @@ const CrepeEditor: FC<MilkdownProps> = ({ onChange }) => {
     });
 
     return () => {
-      crepe.destroy();
+      // cleanup aman
+      try {
+        crepe.destroy();
+      } catch {
+        // ignore
+      }
       apiRef.current = null;
       setCrepeAPI({
         loaded: false,
@@ -102,9 +127,10 @@ const CrepeEditor: FC<MilkdownProps> = ({ onChange }) => {
         update: () => {},
       });
     };
+    // intentionally not including `content` in deps to avoid re-init: we sync externally via api.update
   }, [onChange, setCrepeAPI]);
 
-  // Sinkronisasi content dari luar → editor
+  // Sinkronisasi content dari luar → editor (jika api sudah siap)
   useLayoutEffect(() => {
     if (!apiRef.current) return;
     apiRef.current.update(content);
