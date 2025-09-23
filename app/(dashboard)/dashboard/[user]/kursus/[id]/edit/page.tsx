@@ -13,8 +13,11 @@ import { getSelectLecture } from "@/app/api/kelas";
 import InputBasic from "@/app/component/general/InputBasic";
 import ImageSelector from "@/app/component/general/ImageSelector";
 import { Step, Stepper } from "@/app/component/general/Stepper";
+import { getProfile } from "@/app/api/general";
+import Cookies from "js-cookie";
 
 const EditKursusPage = () => {
+  const role_user = Cookies.get("user_role");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -126,6 +129,19 @@ const EditKursusPage = () => {
     }
   };
 
+  const fetchProfile = async () => {
+    try {
+      const response = await getProfile();
+      setCourse((prev) => ({
+        ...prev,
+        lecture_id: response.data.id,
+        lecture_name: response.data.name,
+      }));
+    } catch (error) {
+      console.error("Gagal mengambil data profile:", error);
+    }
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -140,7 +156,11 @@ const EditKursusPage = () => {
       }
     };
     fetchData();
-    fetchSelectLecture();
+    if (role_user === "lecture") {
+      fetchProfile();
+    } else {
+      fetchSelectLecture();
+    }
   }, [courseId]);
 
   const handlePutKursus = async (e: React.FormEvent) => {
@@ -164,7 +184,12 @@ const EditKursusPage = () => {
       toast.success("Successfully changed the course 😁");
       window.location.href = "./";
     } catch (error: any) {
-      toast.error(`Failed to change the course 😔: ${error.message}`);
+      if (typeof error.data.error === "object" && error.data.error !== null) {
+        const requiredFields = Object.keys(error.data.error);
+        toast.error(`Field berikut wajib diisi: ${requiredFields.join(", ")}`);
+      } else if (typeof error.data.error === "string") {
+        toast.error(error.data.error);
+      }
     }
   };
 
@@ -200,38 +225,40 @@ const EditKursusPage = () => {
                 }
                 required
               />
-              <div className="block">
-                <InputBasic
-                  type="text"
-                  label="Cari Dosen"
-                  name="searchDosen"
-                  value={searchTerm}
-                  onChange={handleSearchChange}
-                  onFocus={() => setIsDropdownOpen(true)}
-                />
+              {role_user != "lecture" && (
+                <div className="block">
+                  <InputBasic
+                    type="text"
+                    label="Cari Dosen"
+                    name="searchDosen"
+                    value={searchTerm}
+                    onChange={handleSearchChange}
+                    onFocus={() => setIsDropdownOpen(true)}
+                  />
 
-                {isDropdownOpen && (
-                  <div className="absolute z-10 w-[90%] sm:w-[40%] mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
-                    {filteredDosenOptions.length > 0 ? (
-                      filteredDosenOptions.map((option) => (
-                        <div
-                          key={option.id}
-                          className="cursor-pointer p-2 hover:bg-gray-100"
-                          onClick={() =>
-                            handleSelectDosen(option.id, option.name)
-                          }
-                        >
-                          {option.name}
+                  {isDropdownOpen && (
+                    <div className="absolute z-10 w-[90%] sm:w-[40%] mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
+                      {filteredDosenOptions.length > 0 ? (
+                        filteredDosenOptions.map((option) => (
+                          <div
+                            key={option.id}
+                            className="cursor-pointer p-2 hover:bg-gray-100"
+                            onClick={() =>
+                              handleSelectDosen(option.id, option.name)
+                            }
+                          >
+                            {option.name}
+                          </div>
+                        ))
+                      ) : (
+                        <div className="p-2 text-gray-500">
+                          Tidak ada dosen yang cocok
                         </div>
-                      ))
-                    ) : (
-                      <div className="p-2 text-gray-500">
-                        Tidak ada dosen yang cocok
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
               <Input
                 name="url-trailer"
                 label="Trailer URL"

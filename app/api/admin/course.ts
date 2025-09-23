@@ -101,27 +101,25 @@ export const putAdminCourses = async (
 // Delete Course
 export const deleteAdminCourse = async (
   course_id: number
-): Promise<AxiosResponse> =>
-  deleteRequest(`/api/v1/admin/courses/${course_id}`);
+): Promise<AxiosResponse> => deleteRequest(`/api/v2/courses/${course_id}`);
 
 // Detail Courses
 export const getAdminCourse = async (
   course_id: string
-): Promise<AxiosResponse> =>
-  createRequest(`/api/v1/admin/courses/${course_id}`);
+): Promise<AxiosResponse> => createRequest(`/api/v2/courses/${course_id}`);
 
 // List Section Courses
 export const getAdminSectionCourse = async (
   course_id: string
 ): Promise<AxiosResponse> =>
-  createRequest(`/api/v1/admin/courses/${course_id}/sections`);
+  createRequest(`/api/v2/courses/${course_id}/sections`);
 
 // Create Section Course
 export const postAdminSectionCourses = async (
   course_id: string,
   name: string
 ): Promise<AxiosResponse> =>
-  createPostRequest(`/api/v1/admin/courses/${course_id}/sections`, {
+  createPostRequest(`/api/v2/courses/${course_id}/sections`, {
     name: name,
   });
 
@@ -131,19 +129,16 @@ export const putAdminSectionCourses = async (
   section_id: string,
   name: string
 ): Promise<AxiosResponse> =>
-  createPutRequest(
-    `/api/v1/admin/courses/${course_id}/sections/${section_id}`,
-    {
-      name: name,
-    }
-  );
+  createPutRequest(`/api/v2/courses/${course_id}/sections/${section_id}`, {
+    name: name,
+  });
 
 // Delete Section Course
 export const deleteAdminSectionCourses = async (
   course_id: string,
   section_id: string
 ): Promise<AxiosResponse> =>
-  deleteRequest(`/api/v1/admin/courses/${course_id}/sections/${section_id}`);
+  deleteRequest(`/api/v2/courses/${course_id}/sections/${section_id}`);
 
 // Update Sort Section Course
 interface SortSection {
@@ -154,7 +149,7 @@ export const putAdminSortSectionCourses = async (
   course_id: string,
   sections: SortSection[]
 ): Promise<AxiosResponse> =>
-  createPutRequest(`/api/v1/admin/courses/${course_id}/sections`, {
+  createPutRequest(`/api/v2/courses/${course_id}/sections`, {
     sections,
   });
 
@@ -163,9 +158,7 @@ export const getAdminArticleCourse = async (
   course_id: string,
   section_id: string
 ): Promise<AxiosResponse> =>
-  createRequest(
-    `/api/v1/admin/courses/${course_id}/sections/${section_id}/articles`
-  );
+  createRequest(`/api/v2/courses/${course_id}/sections/${section_id}/articles`);
 
 // Detail Article Courses
 export const getAdminDetailArticleCourse = async (

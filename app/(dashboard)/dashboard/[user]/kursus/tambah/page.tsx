@@ -12,8 +12,11 @@ import { SelectLecture } from "@/app/interface/SelectData";
 import { getSelectLecture } from "@/app/api/kelas";
 import ImageSelector from "@/app/component/general/ImageSelector";
 import { Step, Stepper } from "@/app/component/general/Stepper";
+import Cookies from "js-cookie";
+import { getProfile } from "@/app/api/general";
 
 const TambahKursusPage = () => {
+  const role_user = Cookies.get("user_role");
   const [formData, setFormData] = useState({
     title: "",
     image: "",
@@ -144,12 +147,34 @@ const TambahKursusPage = () => {
       toast.success("Berhasil tambah kursus");
       window.location.href = "./";
     } catch (error) {
-      toast.error(`Gagal tambah kursus: ${error.message}`);
+      if (typeof error.data.error === "object" && error.data.error !== null) {
+        const requiredFields = Object.keys(error.data.error);
+        toast.error(`Field berikut wajib diisi: ${requiredFields.join(", ")}`);
+      } else if (typeof error.data.error === "string") {
+        toast.error(error.data.error);
+      }
+    }
+  };
+
+  const fetchProfile = async () => {
+    try {
+      const response = await getProfile();
+      setFormData((prev) => ({
+        ...prev,
+        lecture_id: response.data.id,
+        lecture_name: response.data.name,
+      }));
+    } catch (error) {
+      console.error("Gagal mengambil data profile:", error);
     }
   };
 
   useEffect(() => {
-    fetchSelectLecture();
+    if (role_user === "lecture") {
+      fetchProfile();
+    } else {
+      fetchSelectLecture();
+    }
   }, []);
 
   return (
@@ -184,38 +209,41 @@ const TambahKursusPage = () => {
                 }
                 required
               />
-              <div className="block">
-                <InputBasic
-                  type="text"
-                  label="Cari Dosen"
-                  name="searchDosen"
-                  value={searchTerm}
-                  onChange={handleSearchChange}
-                  onFocus={() => setIsDropdownOpen(true)}
-                />
+              {role_user != "lecture" && (
+                <div className="block">
+                  <InputBasic
+                    type="text"
+                    label="Cari Dosen"
+                    name="searchDosen"
+                    value={searchTerm}
+                    onChange={handleSearchChange}
+                    onFocus={() => setIsDropdownOpen(true)}
+                  />
 
-                {isDropdownOpen && (
-                  <div className="absolute z-10 w-[90%] sm:w-[40%] mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
-                    {filteredDosenOptions.length > 0 ? (
-                      filteredDosenOptions.map((option) => (
-                        <div
-                          key={option.id}
-                          className="cursor-pointer p-2 hover:bg-gray-100"
-                          onClick={() =>
-                            handleSelectDosen(option.id, option.name)
-                          }
-                        >
-                          {option.name}
+                  {isDropdownOpen && (
+                    <div className="absolute z-10 w-[90%] sm:w-[40%] mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
+                      {filteredDosenOptions.length > 0 ? (
+                        filteredDosenOptions.map((option) => (
+                          <div
+                            key={option.id}
+                            className="cursor-pointer p-2 hover:bg-gray-100"
+                            onClick={() =>
+                              handleSelectDosen(option.id, option.name)
+                            }
+                          >
+                            {option.name}
+                          </div>
+                        ))
+                      ) : (
+                        <div className="p-2 text-gray-500">
+                          Tidak ada dosen yang cocok
                         </div>
-                      ))
-                    ) : (
-                      <div className="p-2 text-gray-500">
-                        Tidak ada dosen yang cocok
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
               <Input
                 name="url-trailer"
                 label="Trailer URL"
