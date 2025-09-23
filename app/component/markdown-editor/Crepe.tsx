@@ -8,11 +8,7 @@ import { eclipse } from "@uiw/codemirror-theme-eclipse";
 import { useAtomValue, useSetAtom } from "jotai";
 import throttle from "lodash.throttle";
 import { FC, MutableRefObject, useLayoutEffect, useRef } from "react";
-import { compressToBase64, decompressFromBase64 } from "lz-string";
-
-// import { useToast } from "@/components/toast";
-// import { useDarkMode } from "@/providers";
-// import { encode } from "@/utils/share";
+import { compressToBase64 } from "lz-string";
 
 import { crepeAPI, markdown } from "./atom";
 
@@ -21,98 +17,98 @@ interface MilkdownProps {
 }
 
 const CrepeEditor: FC<MilkdownProps> = ({ onChange }) => {
-  const crepeRef = useRef<Crepe>(null);
-  // const darkMode = useDarkMode();
+  const crepeRef = useRef<Crepe | null>(null);
   const divRef = useRef<HTMLDivElement>(null);
-  const loading = useRef(false);
-  // const toast = useToast();
   const content = useAtomValue(markdown);
   const setCrepeAPI = useSetAtom(crepeAPI);
 
-  useLayoutEffect(() => {
-    if (!divRef.current || loading.current) return;
+  const apiRef = useRef<{
+    update: (markdown: string) => void;
+    onShare: () => void;
+  } | null>(null);
 
-    loading.current = true;
+  // Inisialisasi editor sekali
+  useLayoutEffect(() => {
+    if (!divRef.current || crepeRef.current) return;
+
     const crepe = new Crepe({
       root: divRef.current,
       defaultValue: content,
       featureConfigs: {
-        [Crepe.Feature.CodeMirror]: {
-          theme: eclipse,
-        },
-        [Crepe.Feature.LinkTooltip]: {
-          onCopyLink: () => {
-            // toast("Link copied", "success");
-          },
-        },
+        [Crepe.Feature.CodeMirror]: { theme: eclipse },
       },
     });
 
-    crepe.editor
-      .config((ctx) => {
-        ctx.get(listenerCtx).markdownUpdated(
-          throttle((_, markdown) => {
-            onChange(markdown);
-          }, 200)
-        );
-      })
-      .use(listener);
+    crepe.editor.use(listener).config((ctx) => {
+      ctx.get(listenerCtx).markdownUpdated(
+        throttle((_, md) => {
+          onChange(md);
+        }, 200)
+      );
+    });
 
     crepe.create().then(() => {
       (crepeRef as MutableRefObject<Crepe>).current = crepe;
-      loading.current = false;
-    });
 
-    setCrepeAPI({
-      loaded: true,
-      onShare: () => {
-        const content = crepe.editor.action(getMarkdown());
-        // const base64 = encode(content);
-        const base64 = compressToBase64(content);
+      const api = {
+        update: (markdown: string) => {
+          const editor = crepeRef.current;
+          if (!editor) return;
+          if (editor.getMarkdown() === markdown) return;
 
-        const url = new URL(location.href);
-        url.searchParams.set("text", base64);
-        navigator.clipboard.writeText(url.toString()).then(() => {
-          // toast("Share link copied.", "success");
-        });
-        window.history.pushState({}, "", url.toString());
-      },
-      update: (markdown: string) => {
-        const crepe = crepeRef.current;
-        if (!crepe) return;
-        if (crepe.getMarkdown() === markdown) return;
-        crepe.editor.action((ctx) => {
-          const view = ctx.get(editorViewCtx);
-          const parser = ctx.get(parserCtx);
-          const doc = parser(markdown);
-          if (!doc) return;
-          const state = view.state;
-          const selection = state.selection;
-          const { from } = selection;
-          let tr = state.tr;
-          tr = tr.replace(
-            0,
-            state.doc.content.size,
-            new Slice(doc.content, 0, 0)
-          );
-          const docSize = doc.content.size;
-          const safeFrom = Math.min(from, docSize - 2);
-          tr = tr.setSelection(Selection.near(tr.doc.resolve(safeFrom)));
-          view.dispatch(tr);
-        });
-      },
+          editor.editor.action((ctx) => {
+            const view = ctx.get(editorViewCtx);
+            const parser = ctx.get(parserCtx);
+            const doc = parser(markdown);
+            if (!doc) return;
+
+            let tr = view.state.tr.replace(
+              0,
+              view.state.doc.content.size,
+              new Slice(doc.content, 0, 0)
+            );
+
+            tr = tr.setSelection(
+              Selection.near(
+                tr.doc.resolve(
+                  Math.min(view.state.selection.from, doc.content.size - 2)
+                )
+              )
+            );
+
+            view.dispatch(tr);
+          });
+        },
+        onShare: () => {
+          const md = crepe.editor.action(getMarkdown());
+          const base64 = compressToBase64(md);
+          const url = new URL(location.href);
+          url.searchParams.set("text", base64);
+          navigator.clipboard.writeText(url.toString());
+          window.history.pushState({}, "", url.toString());
+        },
+      };
+
+      apiRef.current = api;
+      setCrepeAPI({ loaded: true, ...api });
     });
 
     return () => {
-      if (loading.current) return;
       crepe.destroy();
+      apiRef.current = null;
       setCrepeAPI({
         loaded: false,
         onShare: () => {},
         update: () => {},
       });
     };
-  }, [content, onChange, setCrepeAPI]);
+  }, [onChange, setCrepeAPI]);
+
+  // Sinkronisasi content dari luar → editor
+  useLayoutEffect(() => {
+    if (!apiRef.current) return;
+    apiRef.current.update(content);
+  }, [content]);
 
   return <div className="crepe flex h-full flex-1 flex-col" ref={divRef} />;
 };
