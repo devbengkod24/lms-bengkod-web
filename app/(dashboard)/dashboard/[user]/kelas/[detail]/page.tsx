@@ -1382,21 +1382,24 @@ const DashboardDetailKelasPage = () => {
                           </svg>
                           <p>Download Rekap Nilai & Absensi</p>
                         </button>
-                        <button
-                          className="flex items-center gap-2 bg-[#1E3A8A] text-white px-4 py-2 rounded-[8px] font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
-                          onClick={() => setIsAddStudentModalOpen(true)}
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            height="20px"
-                            viewBox="0 0 24 24"
-                            width="20px"
-                            className="fill-white"
-                          >
-                            <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
-                          </svg>
-                          <span>Tambah Mahasiswa</span>
-                        </button>
+                        {role_user === "lecture" ||
+                          (role_user === "assistant" && (
+                            <button
+                              className="flex items-center gap-2 bg-[#1E3A8A] text-white px-4 py-2 rounded-[8px] font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
+                              onClick={() => setIsAddStudentModalOpen(true)}
+                            >
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                height="20px"
+                                viewBox="0 0 24 24"
+                                width="20px"
+                                className="fill-white"
+                              >
+                                <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
+                              </svg>
+                              <span>Tambah Mahasiswa</span>
+                            </button>
+                          ))}
                       </div>
 
                       <section className="flex flex-col gap-4">
@@ -1538,7 +1541,10 @@ const DashboardDetailKelasPage = () => {
                           </button>
                           <button
                             className={`flex items-center gap-2 bg-[#1E3A8A] text-white px-4 py-2 rounded-[8px] font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none ${
-                              role_user === "lecture" ? "hidden" : ""
+                              role_user === "lecture" ||
+                              role_user === "assistant"
+                                ? "hidden"
+                                : ""
                             }`}
                             onClick={() => setIsAddStudentModalOpen(true)}
                           >
