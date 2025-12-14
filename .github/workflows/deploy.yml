@@ -5,6 +5,12 @@ on:
     branches:
       - development
       - production
+  pull_request:
+    types:
+      - closed
+    branches:
+      - development
+      - production
 
 jobs:
   deploy:
