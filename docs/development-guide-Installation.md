@@ -1,6 +1,6 @@
-# 🚀 Panduan Instalasi - Bengkel Koding Web V2
+# Panduan Instalasi - Bengkel Koding Web V2
 
-## 📋 Daftar Isi
+## Daftar Isi
 
 1. [Prasyarat Sistem](#1-prasyarat-sistem)
 2. [Instalasi Development Environment](#2-instalasi-development-environment)
@@ -26,9 +26,9 @@
 
 #### Sistem Operasi
 
-- ✅ Windows 10/11
-- ✅ macOS 10.15+
-- ✅ Linux (Ubuntu 20.04+, Debian, Fedora)
+- Windows 10/11
+- macOS 10.15+
+- Linux (Ubuntu 20.04+, Debian, Fedora)
 
 #### Tools yang Diperlukan
 

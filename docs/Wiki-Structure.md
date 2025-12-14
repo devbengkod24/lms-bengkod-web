@@ -1,17 +1,17 @@
-# 📐 Struktur Wiki - Bengkel Koding Web V2
+# Struktur Wiki - Bengkel Koding Web V2
 
-## 🗂️ Organisasi Dokumentasi
+## Organisasi Dokumentasi
 
 Wiki ini diorganisir dalam beberapa kategori untuk memudahkan navigasi dan pencarian informasi:
 
-### 1️⃣ **Getting Started** (Memulai)
+### **Getting Started** (Memulai)
 
 Dokumentasi untuk developer baru yang ingin memahami proyek secara cepat.
 
 - `getting-started-Software-Vision.md` - Ringkasan visi dan tujuan software
 - `getting-started-Technical-Architectures.md` - Overview arsitektur teknis
 
-### 2️⃣ **Development Guide** (Panduan Pengembangan)
+### **Development Guide** (Panduan Pengembangan)
 
 Panduan teknis untuk developer yang akan berkontribusi dalam development.
 
@@ -22,14 +22,14 @@ Panduan teknis untuk developer yang akan berkontribusi dalam development.
 - `development-guide-Error-Handling.md` - Debugging dan error handling (Bahasa Indonesia)
 - `development-guide-Deployment.md` - Deployment dengan CI/CD dan PM2 (Bahasa Indonesia)
 
-### 3️⃣ **Project Planning** (Perencanaan Proyek)
+### **Project Planning** (Perencanaan Proyek)
 
 Dokumentasi perencanaan dan requirement gathering.
 
 - `project-planning-User-Story-Map.md` - User stories dari berbagai perspektif
 - `Requirement-Specification.md` - Functional dan non-functional requirements
 
-### 4️⃣ **Technical Documents** (Dokumen Teknis Lengkap)
+### **Technical Documents** (Dokumen Teknis Lengkap)
 
 Dokumentasi teknis detail untuk referensi mendalam.
 
@@ -40,32 +40,32 @@ Dokumentasi teknis detail untuk referensi mendalam.
 
 ---
 
-## 🧭 Cara Menggunakan Wiki
+## Cara Menggunakan Wiki
 
 ### Untuk Developer Baru:
 
-1. Mulai dengan [Home](Home) untuk overview proyek
-2. Baca [Software Vision](getting-started-Software-Vision) untuk memahami tujuan
-3. Pelajari [Technical Architectures](getting-started-Technical-Architectures)
-4. Setup environment mengikuti [Installation Guide](development-guide-Installation)
-5. Pelajari [Coding Standards](development-guide-Django-HTMX-Coding-Standards)
+1. Mulai dengan [Home](Home.md) untuk overview proyek
+2. Baca [Software Vision](getting-started-Software-Vision.md) untuk memahami tujuan
+3. Pelajari [Technical Architectures](getting-started-Technical-Architectures.md)
+4. Setup environment mengikuti [Installation Guide](development-guide-Installation.md)
+5. Pelajari [Coding Standards](development-guide-Coding-Standards.md)
 
 ### Untuk Developer yang Sudah Familiar:
 
 1. Gunakan sidebar untuk navigasi cepat ke bagian yang dibutuhkan
-2. Ikuti [Coding Standards](development-guide-Django-HTMX-Coding-Standards) untuk konsistensi kode
-3. Gunakan [Error Handling Guide](development-guide-Error-Handling) untuk debugging
-4. Referensi [Deployment Guide](development-guide-Deployment) untuk deploy process
+2. Ikuti [Coding Standards](development-guide-Coding-Standards.md) untuk konsistensi kode
+3. Gunakan [Error Handling Guide](development-guide-Error-Handling.md) untuk debugging
+4. Referensi [Deployment Guide](development-guide-Deployment.md) untuk deploy process
 
 ### Untuk Product Manager / Stakeholder:
 
-1. Review [User Story Map](project-planning-User-Story-Map) untuk melihat feature flow
-2. Cek [Requirement Specification](Requirement-Specification) untuk tracking requirements
-3. Lihat [SRS](srs) untuk dokumentasi lengkap
+1. Review [User Story Map](project-planning-User-Story-Map.md) untuk melihat feature flow
+2. Cek [Requirement Specification](Requirement-Specification.md) untuk tracking requirements
+3. Lihat [SRS](srs.md) untuk dokumentasi lengkap
 
 ---
 
-## 📝 Konvensi Penulisan
+## Konvensi Penulisan
 
 ### Format Markdown
 
@@ -94,7 +94,7 @@ graph TD
 
 ---
 
-## 🔄 Update dan Maintenance
+## Update dan Maintenance
 
 ### Version Control
 
@@ -110,7 +110,7 @@ graph TD
 
 ---
 
-## 📊 Struktur Folder Wiki
+## Struktur Folder Wiki
 
 ```
 wiki/
@@ -137,7 +137,7 @@ wiki/
 
 ---
 
-## 🎯 Best Practices
+## Best Practices
 
 ### Menulis Dokumentasi yang Baik
 

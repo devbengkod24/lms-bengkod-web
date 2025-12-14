@@ -1,6 +1,6 @@
-# 💻 Panduan Coding Standards Next.js TypeScript
+# Panduan Coding Standards Next.js TypeScript
 
-## 🎯 Overview
+## Overview
 
 Dokumen ini berisi panduan coding standards dan best practices untuk proyek Bengkel Koding Web V2 yang dibangun dengan Next.js 14, TypeScript, dan Tailwind CSS.
 
@@ -20,7 +20,7 @@ Dokumen ini berisi panduan coding standards dan best practices untuk proyek Beng
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ### Directory Organization
 
@@ -65,7 +65,7 @@ bengkelkoding-web-v2/
 
 ---
 
-## 📝 File Naming Conventions
+## File Naming Conventions
 
 ### General Rules
 
@@ -114,7 +114,7 @@ app / hooks / auth.ts; // Should be useAuth.ts
 
 ---
 
-## 🎨 Code Style Guide
+## Code Style Guide
 
 ### TypeScript
 
@@ -983,7 +983,7 @@ import clsx from 'clsx';
 
 ---
 
-## 🔐 Authentication & Authorization
+## Authentication & Authorization
 
 Authentication (siapa user) dan Authorization (apa yang boleh diakses) adalah critical untuk security.
 
@@ -1110,7 +1110,7 @@ export const config = {
 
 ---
 
-## 🧪 Testing Guidelines
+## Testing Guidelines
 
 Testing memastikan code works as expected dan prevent regressions. Write tests untuk critical functionality.
 
@@ -1282,7 +1282,7 @@ bun test Button.test.tsx
 
 ---
 
-## 📦 State Management dengan React Hooks
+## State Management dengan React Hooks
 
 **React hooks** (built-in Next.js/React) untuk manage component state. Sederhana, powerful, dan tidak perlu external library.
 
@@ -1664,7 +1664,7 @@ const useWindowSize = () => {
 
 ---
 
-## 🛠️ Environment Setup
+## Environment Setup
 
 ### Development Environment
 
@@ -1944,4 +1944,4 @@ Settings (`.vscode/settings.json`):
 
 ---
 
-[← Kembali: Database Schema](development-guide-Database-Schema) | [Selanjutnya: UI/UX Standards →](development-guide-UI-UX-Standards)
+[← Kembali: Database Schema](development-guide-Database-Schema.md) | [Selanjutnya: UI/UX Standards →](development-guide-UI-UX-Standards.md)

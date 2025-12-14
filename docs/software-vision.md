@@ -1,4 +1,4 @@
-# 📘 Software Vision Document - Bengkel Koding Web V2
+# Software Vision Document - Bengkel Koding Web V2
 
 ## Executive Summary
 
@@ -411,4 +411,4 @@ Platform ini bukan hanya LMS biasa, tapi **comprehensive programming education e
 
 ---
 
-[← Back to Requirements](Requirement-Specification) | [Next: Technical Architectures (Full) →](technical-architectures)
+[← Back to Requirements](Requirement-Specification.md) | [Next: Technical Architectures (Full) →](technical-architectures.md)

@@ -1,4 +1,4 @@
-# 🗄️ Database Schema (Full Documentation)
+# Database Schema (Full Documentation)
 
 ## Table of Contents
 
@@ -798,4 +798,4 @@ GROUP BY u.id;
 
 ---
 
-[← Back: Technical Architectures](technical-architectures) | [Next: SRS Document →](srs)
+[← Back: Technical Architectures](technical-architectures.md) | [Next: SRS Document →](srs.md)

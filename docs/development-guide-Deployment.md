@@ -1,6 +1,6 @@
-# 🚀 Panduan Deployment - Bengkel Koding Web V2
+# Panduan Deployment - Bengkel Koding Web V2
 
-## 📋 Daftar Isi
+## Daftar Isi
 
 1. [Deployment Strategy](#1-deployment-strategy)
 2. [CI/CD Pipeline](#2-cicd-pipeline)
@@ -21,9 +21,9 @@ Project ini memiliki 3 environment deployment:
 
 | Environment     | Purpose                | URL                                      | Branch        | Auto Deploy |
 | --------------- | ---------------------- | ---------------------------------------- | ------------- | ----------- |
-| **Development** | Testing & development  | http://dev.bengkelkoding.dinus.ac.id     | `development` | ✅ Yes      |
-| **Staging**     | Pre-production testing | http://staging.bengkelkoding.dinus.ac.id | `staging`     | ✅ Yes      |
-| **Production**  | Live application       | https://bengkelkoding.dinus.ac.id        | `main`        | ✅ Yes      |
+| **Development** | Testing & development  | http://dev.bengkelkoding.dinus.ac.id     | `development` | Yes         |
+| **Staging**     | Pre-production testing | http://staging.bengkelkoding.dinus.ac.id | `staging`     | Yes         |
+| **Production**  | Live application       | https://bengkelkoding.dinus.ac.id        | `main`        | Yes         |
 
 ### 1.2 Deployment Flow
 

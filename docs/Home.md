@@ -1,12 +1,12 @@
-# 🏠 Bengkel Koding Web V2 - Wiki Documentation
+# Bengkel Koding Web V2 - Wiki Documentation
 
 Selamat datang di dokumentasi resmi **Bengkel Koding Web V2**!
 
-## 📖 Tentang Proyek
+## Tentang Proyek
 
 **Bengkel Koding** adalah platform pembelajaran pemrograman berbasis web untuk Universitas Dian Nuswantoro Semarang. Sistem ini menyediakan manajemen kursus, learning path, kelas, penugasan, presensi, dan sertifikat digital untuk mendukung proses belajar mengajar yang efektif.
 
-### 🎯 Tujuan Proyek
+### Tujuan Proyek
 
 - Menyediakan platform pembelajaran pemrograman yang interaktif dan terstruktur
 - Memfasilitasi manajemen kursus, kelas, dan penugasan secara digital
@@ -14,7 +14,7 @@ Selamat datang di dokumentasi resmi **Bengkel Koding Web V2**!
 - Mengintegrasikan sistem presensi dan sertifikasi digital
 - Mendukung multiple roles: Student, Asisten, Dosen, Admin, dan Super Admin
 
-### 🚀 Tech Stack
+### Tech Stack
 
 - **Framework**: Next.js 14.2.3 (App Router)
 - **Language**: TypeScript
@@ -28,34 +28,34 @@ Selamat datang di dokumentasi resmi **Bengkel Koding Web V2**!
 
 ---
 
-## 📚 Daftar Dokumentasi
+## Daftar Dokumentasi
 
-### 🏁 Getting Started
+### Getting Started
 
-- [Software Vision](getting-started-Software-Vision) - Visi, misi, dan tujuan software
-- [Technical Architectures](getting-started-Technical-Architectures) - Arsitektur teknis sistem
+- [Software Vision](getting-started-Software-Vision.md) - Visi, misi, dan tujuan software
+- [Technical Architectures](getting-started-Technical-Architectures.md) - Arsitektur teknis sistem
 
-### 💻 Development Guide
+### Development Guide
 
-- [Installation Guide](development-guide-Installation) - 📦 Cara install dan setup project
-- [Next.js TypeScript Coding Standards](development-guide-Django-HTMX-Coding-Standards) - 📝 Panduan coding dan best practices
-- [UI/UX Standards](development-guide-UI-UX-Standards) - 🎨 Standar desain dan user experience
-- [Error Handling & Debugging](development-guide-Error-Handling) - 🐛 Panduan debugging Next.js
-- [Deployment Guide](development-guide-Deployment) - 🚀 CI/CD dan PM2 deployment
+- [Installation Guide](development-guide-Installation.md) - Cara install dan setup project
+- [Next.js TypeScript Coding Standards](development-guide-Coding-Standards.md) - Panduan coding dan best practices
+- [UI/UX Standards](development-guide-UI-UX-Standards.md) - Standar desain dan user experience
+- [Error Handling & Debugging](development-guide-Error-Handling.md) - Panduan debugging Next.js
+- [Deployment Guide](development-guide-Deployment.md) - CI/CD dan PM2 deployment
 
-### 📋 Project Planning
+### Project Planning
 
-- [User Story Map](project-planning-User-Story-Map) - User stories dan flow sistem
-- [Requirement Specification](Requirement-Specification) - Spesifikasi kebutuhan sistem
+- [User Story Map](project-planning-User-Story-Map.md) - User stories dan flow sistem
+- [Requirement Specification](Requirement-Specification.md) - Spesifikasi kebutuhan sistem
 <!--
 
-### 🗂️ Wiki Structure
+### Wiki Structure
 
-- [Wiki Structure](Wiki-Structure) - Struktur dan panduan navigasi wiki
+- [Wiki Structure](Wiki-Structure.md) - Struktur dan panduan navigasi wiki
 
 ---
 
-## 🔗 Quick Links
+## Quick Links
 
 - [Repository](https://github.com/bengkelkodingdev/bengkelkoding-web-v2)
 - [Production Branch](https://github.com/bengkelkodingdev/bengkelkoding-web-v2/tree/production)
@@ -63,7 +63,7 @@ Selamat datang di dokumentasi resmi **Bengkel Koding Web V2**!
 
 ---
 
-## 👥 Target Pengguna
+## Target Pengguna
 
 | Role            | Deskripsi                                         |
 | --------------- | ------------------------------------------------- |
@@ -75,7 +75,7 @@ Selamat datang di dokumentasi resmi **Bengkel Koding Web V2**!
 
 ---
 
-## 📞 Kontak & Support
+## Kontak & Support
 
 Untuk pertanyaan atau dukungan, silakan hubungi tim Bengkel Koding:
 

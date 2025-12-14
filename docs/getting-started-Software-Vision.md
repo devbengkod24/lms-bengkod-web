@@ -1,12 +1,12 @@
-# 🎯 Software Vision - Bengkel Koding Web V2
+# Software Vision - Bengkel Koding Web V2
 
-## 📖 Vision Statement
+## Vision Statement
 
 > "Menjadi platform pembelajaran pemrograman terdepan yang memberdayakan mahasiswa dengan kursus terstruktur, learning path yang jelas, dan sistem manajemen pembelajaran yang efisien untuk menciptakan programmer berkualitas."
 
 ---
 
-## 🌟 Misi
+## Misi
 
 1. **Aksesibilitas**: Menyediakan akses mudah ke materi pembelajaran pemrograman berkualitas
 2. **Struktur Jelas**: Menawarkan learning path yang terstruktur dan progresif
@@ -16,37 +16,37 @@
 
 ---
 
-## 👥 Target Pengguna
+## Target Pengguna
 
-### 1. **Mahasiswa (Student)** 🎓
+### 1. **Mahasiswa (Student)**
 
 - Mengikuti kursus dan learning path
 - Mengerjakan tugas dan ujian
 - Melakukan presensi
 - Mendapatkan sertifikat
 
-### 2. **Asisten Dosen** 👨‍🏫
+### 2. **Asisten Dosen**
 
 - Membantu pengelolaan kelas
 - Grading tugas mahasiswa
 - Monitoring kehadiran
 - Memberikan feedback
 
-### 3. **Dosen** 👨‍🎓
+### 3. **Dosen**
 
 - Membuat dan mengelola kursus
 - Mengelola kelas dan pertemuan
 - Membuat penugasan dan ujian
 - Evaluasi mahasiswa
 
-### 4. **Admin** ⚙️
+### 4. **Admin**
 
 - Mengelola konten platform
 - Manajemen learning path
 - Mengelola FAQ dan feedback
 - Monitoring sistem
 
-### 5. **Super Admin** 🔐
+### 5. **Super Admin**
 
 - Akses penuh ke semua fitur
 - Manajemen user dan role
@@ -55,32 +55,32 @@
 
 ---
 
-## 🎯 Tujuan Utama
+## Tujuan Utama
 
 ### Untuk Mahasiswa
 
-- ✅ Belajar dengan path yang terstruktur
-- ✅ Akses materi pembelajaran kapan saja
-- ✅ Tracking progress belajar
-- ✅ Mendapatkan sertifikat digital
+- Belajar dengan path yang terstruktur
+- Akses materi pembelajaran kapan saja
+- Tracking progress belajar
+- Mendapatkan sertifikat digital
 
 ### Untuk Pengajar (Dosen & Asisten)
 
-- ✅ Manajemen kursus yang efisien
-- ✅ Automated grading dan feedback
-- ✅ Monitoring mahasiswa real-time
-- ✅ Analytics pembelajaran
+- Manajemen kursus yang efisien
+- Automated grading dan feedback
+- Monitoring mahasiswa real-time
+- Analytics pembelajaran
 
 ### Untuk Institusi
 
-- ✅ Digitalisasi proses pembelajaran
-- ✅ Data analytics untuk decision making
-- ✅ Standardisasi kurikulum pemrograman
-- ✅ Quality assurance pembelajaran
+- Digitalisasi proses pembelajaran
+- Data analytics untuk decision making
+- Standardisasi kurikulum pemrograman
+- Quality assurance pembelajaran
 
 ---
 
-## 💡 Nilai Utama (Core Values)
+## Nilai Utama (Core Values)
 
 | Value            | Deskripsi                                          |
 | ---------------- | -------------------------------------------------- |
@@ -92,30 +92,30 @@
 
 ---
 
-## 🚀 Fitur Utama
+## Fitur Utama
 
-### 🎓 Learning Management
+### Learning Management
 
 - **Kursus**: Katalog kursus pemrograman lengkap
 - **Learning Path**: Jalur pembelajaran terstruktur
 - **Kelas**: Sistem kelas dengan jadwal pertemuan
 - **Materi**: Konten pembelajaran multimedia
 
-### 📝 Assignment & Assessment
+### Assignment & Assessment
 
 - **Penugasan**: Tugas dan project untuk praktek
 - **Ujian**: Quiz dan exam untuk evaluasi
 - **Submission**: Upload dan review hasil kerja
 - **Grading**: Sistem penilaian otomatis dan manual
 
-### 📊 Progress Tracking
+### Progress Tracking
 
 - **Dashboard**: Overview progress mahasiswa
 - **Analytics**: Statistik dan insights pembelajaran
 - **Activity Logs**: Tracking aktivitas user
 - **Leaderboard**: Gamifikasi untuk motivasi
 
-### 🎫 Attendance & Certification
+### Attendance & Certification
 
 - **Presensi**: Sistem absensi digital
 - **QR Code**: Check-in dengan QR code
@@ -124,7 +124,7 @@
 
 ---
 
-## 🎨 User Experience Goals
+## User Experience Goals
 
 1. **Simple & Intuitive**: Interface yang mudah dipahami
 2. **Fast & Responsive**: Loading cepat dan mobile-friendly
@@ -134,7 +134,7 @@
 
 ---
 
-## 📈 Success Metrics
+## Success Metrics
 
 | Metric                 | Target          |
 | ---------------------- | --------------- |
@@ -147,7 +147,7 @@
 
 ---
 
-## 🔮 Future Vision
+## Future Vision
 
 ### Phase 1 (Current) - MVP
 
@@ -171,4 +171,4 @@
 
 ---
 
-[← Back to Home](Home) | [Next: Technical Architectures →](getting-started-Technical-Architectures)
+[← Back to Home](Home.md) | [Next: Technical Architectures →](getting-started-Technical-Architectures.md)

@@ -1,4 +1,4 @@
-# 📋 Software Requirement Specification (SRS)
+# Software Requirement Specification (SRS)
 
 ## Bengkel Koding Web V2
 
@@ -976,4 +976,4 @@ Refer to Section 1.3 untuk definitions.
 
 ---
 
-[← Back: Database Schema](database-schema) | [Back to Home →](Home)
+[← Back: Database Schema](database-schema.md) | [Back to Home →](Home.md)

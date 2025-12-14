@@ -1,45 +1,45 @@
-# 📑 Navigasi Wiki
+# Navigasi Wiki
 
-### 🏠 Beranda
+### Beranda
 
-- [Home](Home)
-- [Wiki Structure](Wiki-Structure)
-
----
-
-### 🏁 Getting Started
-
-- [Software Vision](getting-started-Software-Vision)
-- [Technical Architectures](getting-started-Technical-Architectures)
+- [Home](Home.md)
+- [Wiki Structure](Wiki-Structure.md)
 
 ---
 
-### 💻 Development Guide
+### Getting Started
 
-- [Installation](development-guide-Installation)
-- [Coding Standards](development-guide-Django-HTMX-Coding-Standards)
-- [UI/UX Standards](development-guide-UI-UX-Standards)
-- [Error Handling](development-guide-Error-Handling)
-- [Deployment](development-guide-Deployment)
+- [Software Vision](getting-started-Software-Vision.md)
+- [Technical Architectures](getting-started-Technical-Architectures.md)
 
 ---
 
-### 📋 Project Planning
+### Development Guide
 
-- [User Story Map](project-planning-User-Story-Map)
-- [Requirement Specification](Requirement-Specification)
-
----
-
-### 📄 Technical Documents
-
-- [Software Vision (Full)](software-vision)
-- [Technical Architectures (Full)](technical-architectures)
-- [SRS Document](srs)
+- [Installation](development-guide-Installation.md)
+- [Coding Standards](development-guide-Coding-Standards.md)
+- [UI/UX Standards](development-guide-UI-UX-Standards.md)
+- [Error Handling](development-guide-Error-Handling.md)
+- [Deployment](development-guide-Deployment.md)
 
 ---
 
-### 🔗 External Links
+### Project Planning
+
+- [User Story Map](project-planning-User-Story-Map.md)
+- [Requirement Specification](Requirement-Specification.md)
+
+---
+
+### Technical Documents
+
+- [Software Vision (Full)](software-vision.md)
+- [Technical Architectures (Full)](technical-architectures.md)
+- [SRS Document](srs.md)
+
+---
+
+### External Links
 
 - [Repository](https://github.com/bengkelkodingdev/bengkelkoding-web-v2)
 - [Production](https://github.com/bengkelkodingdev/bengkelkoding-web-v2/tree/production)

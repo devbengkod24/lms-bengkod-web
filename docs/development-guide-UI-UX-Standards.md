@@ -1,6 +1,6 @@
-# 🎨 Panduan UI/UX Standards - Bengkel Koding Web V2
+# Panduan UI/UX Standards - Bengkel Koding Web V2
 
-## 🎯 Filosofi Desain
+## Filosofi Desain
 
 Bengkel Koding Web V2 mengadopsi **clean, modern, dan accessible design** dengan fokus pada user experience yang intuitif untuk platform pembelajaran.
 
@@ -13,7 +13,7 @@ Bengkel Koding Web V2 mengadopsi **clean, modern, dan accessible design** dengan
 
 ---
 
-## 🎨 Design System
+## Design System
 
 Design system adalah kumpulan komponen, pattern, dan panduan yang digunakan untuk membangun interface yang konsisten.
 
@@ -255,7 +255,7 @@ const poppins = Poppins({
 
 ---
 
-## 🧩 Component Library
+## Component Library
 
 Component library adalah kumpulan komponen UI yang reusable. Gunakan komponen ini untuk konsistensi dan efisiensi development.
 
@@ -692,7 +692,7 @@ Loading state penting untuk memberikan feedback bahwa aplikasi sedang memproses 
 
 ---
 
-## 📱 Responsive Design
+## Responsive Design
 
 Responsive design memastikan aplikasi tampil baik di semua ukuran screen (mobile, tablet, desktop).
 
@@ -771,7 +771,7 @@ const breakpoints = {
 
 ---
 
-## ♿ Accessibility Standards
+## Accessibility Standards
 
 Accessibility (a11y) memastikan aplikasi bisa digunakan oleh semua orang, termasuk yang memiliki disabilitas (visual, motor, cognitive).
 
@@ -869,7 +869,7 @@ Accessibility (a11y) memastikan aplikasi bisa digunakan oleh semua orang, termas
 
 ---
 
-## 🎭 Animations & Transitions
+## Animations & Transitions
 
 Animation dan transition membuat UI lebih hidup dan memberikan feedback visual. Tapi jangan berlebihan - subtle lebih baik.
 
@@ -938,7 +938,7 @@ Animation dan transition membuat UI lebih hidup dan memberikan feedback visual. 
 
 ---
 
-## 📐 Layout Patterns
+## Layout Patterns
 
 Layout patterns adalah struktur umum untuk mengorganize content. Gunakan pattern yang konsisten untuk familiar user experience.
 
@@ -1008,7 +1008,7 @@ Layout patterns adalah struktur umum untuk mengorganize content. Gunakan pattern
 
 ---
 
-## 🎯 UX Principles
+## UX Principles
 
 Prinsip UX untuk menciptakan experience yang baik bagi user.
 
@@ -1083,7 +1083,7 @@ Prinsip UX untuk menciptakan experience yang baik bagi user.
 
 ---
 
-## 📊 Performance Guidelines
+## Performance Guidelines
 
 Performance adalah bagian dari UX. Slow = bad experience.
 
@@ -1157,7 +1157,7 @@ import Image from "next/image";
 
 ---
 
-## ✅ Design Checklist
+## Design Checklist
 
 Gunakan checklist ini sebelum merge/deploy untuk ensure quality standards.
 
@@ -1220,7 +1220,7 @@ Gunakan checklist ini sebelum merge/deploy untuk ensure quality standards.
 
 ---
 
-## 📚 Resources & Tools
+## Resources & Tools
 
 ### Design Tools
 
@@ -1259,4 +1259,4 @@ Dokumentasi ini adalah living document. Update seiring project berkembang dan de
 
 ---
 
-[← Kembali: Coding Standards](development-guide-Django-HTMX-Coding-Standards) | [Selanjutnya: User Story Map →](project-planning-User-Story-Map)
+[← Kembali: Coding Standards](development-guide-Coding-Standards.md) | [Selanjutnya: User Story Map →](project-planning-User-Story-Map.md)

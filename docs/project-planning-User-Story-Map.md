@@ -1,6 +1,6 @@
-# � Use Case Diagram - Bengkel Koding Web V2
+# Use Case Diagram - Bengkel Koding Web V2
 
-## 🎯 Overview
+## Overview
 
 Use Case Diagram menggambarkan interaksi antara aktor (users) dengan sistem dan fungsionalitas yang tersedia. Dokumen ini berisi detail lengkap use cases untuk semua role dalam platform pembelajaran Bengkel Koding.
 
@@ -15,27 +15,27 @@ Setiap use case menjelaskan:
 
 ---
 
-## 📋 Dokumentasi Lengkap
+## Dokumentasi Lengkap
 
 Untuk melihat detail lengkap Use Case yang mencakup:
 
-- 🎓 **Student Use Cases** - Onboarding, course discovery, learning experience, attendance, dan certification
-- 👨‍🏫 **Asisten Use Cases** - Class management, grading & feedback, dan attendance management
-- 👨‍🎓 **Dosen Use Cases** - Course creation, class administration, assessment, dan student monitoring
-- ⚙️ **Admin Use Cases** - Content management, user management, dan analytics
-- 🔐 **Super Admin Use Cases** - System administration dan access control
-- 🔄 **Use Case Diagrams** - Visual diagrams untuk setiap modul
-- 📊 **Priority Matrix** - Implementation priorities dan MVP features
+- **Student Use Cases** - Onboarding, course discovery, learning experience, attendance, dan certification
+- **Asisten Use Cases** - Class management, grading & feedback, dan attendance management
+- **Dosen Use Cases** - Course creation, class administration, assessment, dan student monitoring
+- **Admin Use Cases** - Content management, user management, dan analytics
+- **Super Admin Use Cases** - System administration dan access control
+- **Use Case Diagrams** - Visual diagrams untuk setiap modul
+- **Priority Matrix** - Implementation priorities dan MVP features
 
 **Akses dokumentasi lengkap di:**
 
 📊 **[Use Case Documentation - Google Sheets](https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit)**
 
-> 💡 **Catatan:** Spreadsheet berisi detail flow, preconditions, postconditions, dan business rules untuk setiap use case.
+> **Catatan:** Spreadsheet berisi detail flow, preconditions, postconditions, dan business rules untuk setiap use case.
 
 ---
 
-## 🏗️ Struktur Use Case
+## Struktur Use Case
 
 ### Format Use Case
 
@@ -73,7 +73,7 @@ Postconditions:
 
 ---
 
-## 📑 Quick Reference
+## Quick Reference
 
 ### Priority Levels
 
@@ -99,7 +99,7 @@ Postconditions:
 
 ---
 
-## 🎭 Actors Overview
+## Actors Overview
 
 ### Primary Actors (Direct Users)
 
@@ -120,7 +120,7 @@ Postconditions:
 
 ---
 
-## 🔗 Related Documentation
+## Related Documentation
 
 - [← Back: UI/UX Standards](development-guide-UI-UX-Standards)
 - [Next: Requirement Specification →](Requirement-Specification)
@@ -129,7 +129,7 @@ Postconditions:
 
 ---
 
-## 📝 Contributing
+## Contributing
 
 Untuk menambah atau mengubah use cases:
 
@@ -145,4 +145,4 @@ Untuk menambah atau mengubah use cases:
 
 ---
 
-[← Back: UI/UX Standards](development-guide-UI-UX-Standards) | [Next: Requirement Specification →](Requirement-Specification)
+[← Back: UI/UX Standards](development-guide-UI-UX-Standards.md) | [Next: Requirement Specification →](Requirement-Specification.md)

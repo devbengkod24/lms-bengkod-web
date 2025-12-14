@@ -1,12 +1,12 @@
-# 🏗️ Technical Architectures - Bengkel Koding Web V2
+# Technical Architectures - Bengkel Koding Web V2
 
-## 🎯 Architecture Overview
+## Architecture Overview
 
 Bengkel Koding Web V2 dibangun dengan arsitektur **modern web application** menggunakan Next.js 14 dengan App Router, TypeScript, dan Tailwind CSS. Sistem menggunakan **client-server architecture** dengan RESTful API sebagai backend communication layer.
 
 ---
 
-## 📊 System Architecture Diagram
+## System Architecture Diagram
 
 ```mermaid
 graph TB
@@ -38,7 +38,7 @@ graph TB
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 ### Frontend
 
@@ -69,7 +69,7 @@ graph TB
 
 ---
 
-## 🔐 Authentication Flow
+## Authentication Flow
 
 ```mermaid
 sequenceDiagram
@@ -107,7 +107,7 @@ sequenceDiagram
 
 ---
 
-## 📁 Application Structure
+## Application Structure
 
 ### Route Structure (App Router)
 
@@ -167,7 +167,7 @@ graph TD
 
 ---
 
-## 🔄 Data Flow
+## Data Flow
 
 ```mermaid
 graph LR
@@ -190,7 +190,7 @@ graph LR
 
 ---
 
-## 🛡️ Security Architecture
+## Security Architecture
 
 ### Authentication & Authorization
 
@@ -230,7 +230,7 @@ const rolePaths = {
 
 ---
 
-## 🌐 API Integration Architecture
+## API Integration Architecture
 
 ### API Client Layer
 
@@ -275,7 +275,7 @@ graph TD
 
 ---
 
-## 💾 State Management
+## State Management
 
 ### Jotai Atoms
 
@@ -305,7 +305,7 @@ graph LR
 
 ---
 
-## 📱 Responsive Design
+## Responsive Design
 
 ### Breakpoints (Tailwind)
 
@@ -319,7 +319,7 @@ graph LR
 
 ---
 
-## 🚀 Performance Optimization
+## Performance Optimization
 
 ### Next.js Features Used
 
@@ -339,7 +339,7 @@ graph LR
 
 ---
 
-## 🔧 Development Environment
+## Development Environment
 
 ### Environment Variables
 
@@ -375,7 +375,7 @@ bun lint          # Run ESLint
 
 ---
 
-## 📦 Package Management
+## Package Management
 
 **Package Manager**: Bun (fast JavaScript runtime)
 
@@ -387,7 +387,7 @@ bun lint          # Run ESLint
 
 ---
 
-## 🔗 Integration Points
+## Integration Points
 
 ### External Services
 
@@ -398,7 +398,7 @@ bun lint          # Run ESLint
 
 ---
 
-## 📊 Monitoring & Logging
+## Monitoring & Logging
 
 ### Error Handling
 
@@ -423,4 +423,4 @@ try {
 
 ---
 
-[← Back: Software Vision](getting-started-Software-Vision) | [Next: Database Schema →](development-guide-Database-Schema)
+[← Back: Software Vision](getting-started-Software-Vision.md) | [Next: Database Schema →](development-guide-Database-Schema.md)

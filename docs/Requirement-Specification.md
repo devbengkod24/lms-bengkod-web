@@ -1,6 +1,6 @@
-# 📋 Requirement Specification - Bengkel Koding Web V2
+# Requirement Specification - Bengkel Koding Web V2
 
-## 🎯 Document Overview
+## Document Overview
 
 Dokumen ini menjelaskan spesifikasi kebutuhan fungsional dan non-fungsional untuk platform Bengkel Koding Web V2.
 
@@ -636,4 +636,4 @@ Dokumen ini menjelaskan spesifikasi kebutuhan fungsional dan non-fungsional untu
 
 ---
 
-[← Back: User Story Map](project-planning-User-Story-Map) | [Next: Software Vision (Full) →](software-vision)
+[← Back: User Story Map](project-planning-User-Story-Map.md) | [Next: Software Vision (Full) →](software-vision.md)

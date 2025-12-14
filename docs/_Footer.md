@@ -1,6 +1,6 @@
 ---
 
-## 📌 Bengkel Koding Web V2
+## Bengkel Koding Web V2
 
 **Version**: 0.1.0  
 **Last Updated**: November 2025  
@@ -8,7 +8,7 @@
 
 ---
 
-### 📞 Contact & Support
+### Contact & Support
 
 - **Website**: https://bengkelkoding.dinus.ac.id
 - **Email**: support@bengkelkoding.com
@@ -16,13 +16,13 @@
 
 ---
 
-### 👨‍💻 Development Team
+### Development Team
 
 **Bengkel Koding Development Team**  
 Universitas Dian Nuswantoro Semarang
 
 ---
 
-### 📜 License & Copyright
+### License & Copyright
 
 © 2025 Bengkel Koding UDINUS. All rights reserved.

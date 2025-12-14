@@ -1,6 +1,6 @@
-# 🐛 Panduan Error Handling & Debugging - Bengkel Koding Web V2
+# Panduan Error Handling & Debugging - Bengkel Koding Web V2
 
-## 📋 Daftar Isi
+## Daftar Isi
 
 1. [Error Handling Strategy](#1-error-handling-strategy)
 2. [Common Errors & Solutions](#2-common-errors--solutions)
@@ -83,7 +83,7 @@ graph TD
 
 **Build errors** terjadi saat TypeScript compile atau ESLint check code. Error ini **harus diperbaiki** sebelum app bisa running atau deployed.
 
-#### ❌ Error: TypeScript Type Errors
+#### Error: TypeScript Type Errors
 
 **Error Message**:
 
@@ -147,7 +147,7 @@ const user: User = {
 
 ---
 
-#### ❌ Error: Module Not Found
+#### Error: Module Not Found
 
 **Error Message**:
 
@@ -204,7 +204,7 @@ import { Card } from "@/app/component/general/Card";
 
 ---
 
-#### ❌ Error: ESLint Warnings
+#### Error: ESLint Warnings
 
 **Error Message**:
 
@@ -265,7 +265,7 @@ useEffect(() => {
 
 **Runtime errors** terjadi saat aplikasi running, biasanya karena data tidak sesuai ekspektasi atau logic error. Error ini bisa cause app crash jika tidak di-handle.
 
-#### ❌ Error: Cannot Read Property of Undefined
+#### Error: Cannot Read Property of Undefined
 
 **Error Message**:
 
@@ -357,7 +357,7 @@ return <div>{user.name}</div>;
 
 ---
 
-#### ❌ Error: Hydration Mismatch
+#### Error: Hydration Mismatch
 
 **Error Message**:
 
@@ -441,7 +441,7 @@ const Component = () => {
 
 ---
 
-#### ❌ Error: Maximum Update Depth Exceeded
+#### Error: Maximum Update Depth Exceeded
 
 **Error Message**:
 
@@ -550,7 +550,7 @@ const Component = ({ userId }) => {
 
 **API errors** adalah error yang terjadi saat komunikasi dengan backend. Ini bisa karena network issue, server error, atau authentication problem.
 
-#### ❌ Error: Network Request Failed
+#### Error: Network Request Failed
 
 **Error Message**:
 
@@ -657,7 +657,7 @@ try {
 
 ---
 
-#### ❌ Error: 401 Unauthorized
+#### Error: 401 Unauthorized
 
 **Error Message**:
 
@@ -780,7 +780,7 @@ axios.interceptors.response.use(
 
 ---
 
-#### ❌ Error: 500 Internal Server Error
+#### Error: 500 Internal Server Error
 
 **Error Message**:
 
