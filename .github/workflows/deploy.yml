@@ -4,26 +4,59 @@ on:
   push:
     branches:
       - development
+      - production
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source code
-        uses: actions/checkout@v2
+      - name: Checkout source code (runner only)
+        uses: actions/checkout@v4
 
-      - name: Deploy to server
+      - name: Deploy to VPS
         uses: appleboy/ssh-action@v0.1.4
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
+            set -e
+
+            echo "=== Load NVM & Node ==="
             export NVM_DIR="$HOME/.nvm"
-            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
             export PATH="$HOME/.nvm/versions/node/v18.20.3/bin:$PATH"
 
-            cd ~/Bengkel\ Koding/dev-bengkelkoding-web-v2
-            npm i
+            echo "=== Detect branch ==="
+            BRANCH="${GITHUB_REF_NAME}"
+
+            if [ "$BRANCH" = "production" ]; then
+              APP_DIR="$HOME/Bengkel\ Koding/bengkelkoding-web-v2-newdomain"
+              PM2_NAME="dev-bengkelkoding-web-prod"
+            elif [ "$BRANCH" = "development" ]; then
+              APP_DIR="$HOME/Bengkel\ Koding/dev-bengkelkoding-web-v2"
+              PM2_NAME="dev-bengkelkoding-web-dev"
+            else
+              echo "❌ Unknown branch: $BRANCH"
+              exit 1
+            fi
+
+            echo "=== Move to project directory ==="
+            cd "$APP_DIR"
+
+            echo "=== Pull latest source code ==="
+            git fetch origin
+            git checkout "$BRANCH"
+            git pull origin "$BRANCH"
+
+            echo "=== Install dependencies ==="
+            npm ci
+
+            echo "=== Build application ==="
             npm run build
-            pm2 restart dev-bengkelkoding-web
+
+            echo "=== Restart PM2 ==="
+            pm2 restart "$PM2_NAME"
+
+            echo "✅ Deployment finished for $BRANCH"
