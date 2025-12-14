@@ -15,9 +15,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Deploy to VPS
-        uses: appleboy/ssh-action@v0.1.4
-        env:
-          BRANCH_NAME: ${{ github.ref_name }}
+        uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
@@ -25,33 +23,35 @@ jobs:
           script: |
             set -e
 
+            echo "=== Detect branch ==="
+            echo "GitHub ref: ${{ github.ref }}"
+
+            if [ "${{ github.ref }}" = "refs/heads/production" ]; then
+              echo "Deploying PRODUCTION"
+              APP_DIR="$HOME/Bengkel Koding/bengkelkoding-web-v2-newdomain"
+              GIT_BRANCH="production"
+              PM2_NAME="dev-bengkelkoding-web-prod"
+            elif [ "${{ github.ref }}" = "refs/heads/development" ]; then
+              echo "Deploying DEVELOPMENT"
+              APP_DIR="$HOME/Bengkel Koding/dev-bengkelkoding-web-v2"
+              GIT_BRANCH="development"
+              PM2_NAME="dev-bengkelkoding-web-dev"
+            else
+              echo "❌ Branch not recognized"
+              exit 1
+            fi
+
             echo "=== Load NVM & Node ==="
             export NVM_DIR="$HOME/.nvm"
             [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-            export PATH="$HOME/.nvm/versions/node/v18.20.3/bin:$PATH"
-
-            echo "=== Detect branch ==="
-            BRANCH="$BRANCH_NAME"
-            echo "Branch: $BRANCH"
-
-            if [ "$BRANCH" = "production" ]; then
-              APP_DIR="$HOME/Bengkel Koding/bengkelkoding-web-v2-newdomain"
-              PM2_NAME="dev-bengkelkoding-web-prod"
-            elif [ "$BRANCH" = "development" ]; then
-              APP_DIR="$HOME/Bengkel Koding/dev-bengkelkoding-web-v2"
-              PM2_NAME="dev-bengkelkoding-web-dev"
-            else
-              echo "❌ Unknown branch: $BRANCH"
-              exit 1
-            fi
+            nvm use 18
 
             echo "=== Move to project directory ==="
             cd "$APP_DIR"
 
             echo "=== Pull latest source code ==="
             git fetch origin
-            git checkout "$BRANCH"
-            git pull origin "$BRANCH"
+            git reset --hard origin/$GIT_BRANCH
 
             echo "=== Install dependencies ==="
             npm ci
@@ -62,4 +62,4 @@ jobs:
             echo "=== Restart PM2 ==="
             pm2 restart "$PM2_NAME"
 
-            echo "✅ Deployment finished for $BRANCH"
+            echo "✅ Deployment finished for $GIT_BRANCH"
