@@ -30,12 +30,12 @@ jobs:
               echo "Deploying PRODUCTION"
               APP_DIR="$HOME/Bengkel Koding/bengkelkoding-web-v2-newdomain"
               GIT_BRANCH="production"
-              PM2_NAME="dev-bengkelkoding-web-prod"
+              PM2_NAME="bengkelkoding"
             elif [ "${{ github.ref }}" = "refs/heads/development" ]; then
               echo "Deploying DEVELOPMENT"
               APP_DIR="$HOME/Bengkel Koding/dev-bengkelkoding-web-v2"
               GIT_BRANCH="development"
-              PM2_NAME="dev-bengkelkoding-web-dev"
+              PM2_NAME="dev-bengkelkoding-web"
             else
               echo "❌ Branch not recognized"
               exit 1
