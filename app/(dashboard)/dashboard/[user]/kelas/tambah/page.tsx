@@ -753,44 +753,76 @@ const DashboardTambahKelasPage: React.FC = () => {
                 onClick={handleNextStep}
                 className={
                   currentStep === 1
-                    ? !formData.name ||
-                      !formData.lecture_id ||
-                      !formData.class_category_id ||
-                      !formData.path_id ||
-                      !formData.period_id ||
-                      !formData.description ||
-                      formData.name.trim() === "" ||
-                      formData.description.trim() === ""
+                    ? !(StatusForm === "edit"
+                        ? formDataEdit?.name &&
+                          formDataEdit?.lecture_id &&
+                          formDataEdit?.class_category_id &&
+                          formDataEdit?.path_id &&
+                          formDataEdit?.period_id &&
+                          formDataEdit?.description &&
+                          formDataEdit.name.trim() !== "" &&
+                          formDataEdit.description.trim() !== ""
+                        : formData.name &&
+                          formData.lecture_id &&
+                          formData.class_category_id &&
+                          formData.path_id &&
+                          formData.period_id &&
+                          formData.description &&
+                          formData.name.trim() !== "" &&
+                          formData.description.trim() !== "")
                       ? "!bg-neutral4"
                       : "!bg-primary1"
                     : currentStep === 2
-                    ? !formData.quota ||
-                      !formData.time_start ||
-                      (!formData.day && formData.day !== 0) ||
-                      !formData.time_end ||
-                      !formData.room ||
-                      formData.room.trim() === ""
+                    ? !(StatusForm === "edit"
+                        ? formDataEdit?.quota &&
+                          formDataEdit?.time_start &&
+                          (formDataEdit?.day || formDataEdit?.day === 0) &&
+                          formDataEdit?.time_end &&
+                          formDataEdit?.room &&
+                          formDataEdit.room.trim() !== ""
+                        : formData.quota &&
+                          formData.time_start &&
+                          (formData.day || formData.day === 0) &&
+                          formData.time_end &&
+                          formData.room &&
+                          formData.room.trim() !== "")
                       ? "!bg-neutral4"
                       : "!bg-primary1"
                     : "primary"
                 }
                 disabled={
                   (currentStep === 1 &&
-                    (!formData.name ||
-                      !formData.lecture_id ||
-                      !formData.class_category_id ||
-                      !formData.path_id ||
-                      !formData.period_id ||
-                      !formData.description ||
-                      formData.name.trim() === "" ||
-                      formData.description.trim() === "")) ||
+                    !(StatusForm === "edit"
+                      ? formDataEdit?.name &&
+                        formDataEdit?.lecture_id &&
+                        formDataEdit?.class_category_id &&
+                        formDataEdit?.path_id &&
+                        formDataEdit?.period_id &&
+                        formDataEdit?.description &&
+                        formDataEdit.name.trim() !== "" &&
+                        formDataEdit.description.trim() !== ""
+                      : formData.name &&
+                        formData.lecture_id &&
+                        formData.class_category_id &&
+                        formData.path_id &&
+                        formData.period_id &&
+                        formData.description &&
+                        formData.name.trim() !== "" &&
+                        formData.description.trim() !== "")) ||
                   (currentStep === 2 &&
-                    (!formData.quota ||
-                      !formData.time_start ||
-                      (!formData.day && formData.day !== 0) ||
-                      !formData.time_end ||
-                      !formData.room ||
-                      formData.room.trim() === ""))
+                    !(StatusForm === "edit"
+                      ? formDataEdit?.quota &&
+                        formDataEdit?.time_start &&
+                        (formDataEdit?.day || formDataEdit?.day === 0) &&
+                        formDataEdit?.time_end &&
+                        formDataEdit?.room &&
+                        formDataEdit.room.trim() !== ""
+                      : formData.quota &&
+                        formData.time_start &&
+                        (formData.day || formData.day === 0) &&
+                        formData.time_end &&
+                        formData.room &&
+                        formData.room.trim() !== ""))
                 }
               />
             </>
@@ -798,56 +830,56 @@ const DashboardTambahKelasPage: React.FC = () => {
           {currentStep == steps.length && (
             <div className="text-end">
               <Button
-              text={StatusForm == "edit" ? "Update Kelas" : "Tambah Kelas"}
-              type="submit"
-              className={
-                !(
-                (StatusForm === "edit"
-                  ? formDataEdit?.task_percent
-                  : formData.task_percent) &&
-                (StatusForm === "edit"
-                  ? formDataEdit?.uts_percent
-                  : formData.uts_percent) &&
-                (StatusForm === "edit"
-                  ? formDataEdit?.uas_percent
-                  : formData.uas_percent) &&
-                (StatusForm === "edit"
-                  ? formDataEdit?.max_absent
-                  : formData.max_absent) &&
-                (StatusForm === "edit"
-                  ? formDataEdit?.start_date
-                  : formData.start_date) &&
-                (StatusForm === "edit" ||
-                  (formData.total_class_session !== undefined &&
-                  formData.total_class_session !== null &&
-                  formData.total_class_session !== null))
-                )
-                ? "!bg-neutral4"
-                : "!bg-primary1"
-              }
-              disabled={
-                !(
-                (StatusForm === "edit"
-                  ? formDataEdit?.task_percent
-                  : formData.task_percent) &&
-                (StatusForm === "edit"
-                  ? formDataEdit?.uts_percent
-                  : formData.uts_percent) &&
-                (StatusForm === "edit"
-                  ? formDataEdit?.uas_percent
-                  : formData.uas_percent) &&
-                (StatusForm === "edit"
-                  ? formDataEdit?.max_absent
-                  : formData.max_absent) &&
-                (StatusForm === "edit"
-                  ? formDataEdit?.start_date
-                  : formData.start_date) &&
-                (StatusForm === "edit" ||
-                  (formData.total_class_session !== undefined &&
-                  formData.total_class_session !== null &&
-                  formData.total_class_session !== null))
-                )
-              }
+                text={StatusForm == "edit" ? "Update Kelas" : "Tambah Kelas"}
+                type="submit"
+                className={
+                  !(
+                    (StatusForm === "edit"
+                      ? formDataEdit?.task_percent
+                      : formData.task_percent) &&
+                    (StatusForm === "edit"
+                      ? formDataEdit?.uts_percent
+                      : formData.uts_percent) &&
+                    (StatusForm === "edit"
+                      ? formDataEdit?.uas_percent
+                      : formData.uas_percent) &&
+                    (StatusForm === "edit"
+                      ? formDataEdit?.max_absent
+                      : formData.max_absent) &&
+                    (StatusForm === "edit"
+                      ? formDataEdit?.start_date
+                      : formData.start_date) &&
+                    (StatusForm === "edit" ||
+                      (formData.total_class_session !== undefined &&
+                        formData.total_class_session !== null &&
+                        formData.total_class_session !== null))
+                  )
+                    ? "!bg-neutral4"
+                    : "!bg-primary1"
+                }
+                disabled={
+                  !(
+                    (StatusForm === "edit"
+                      ? formDataEdit?.task_percent
+                      : formData.task_percent) &&
+                    (StatusForm === "edit"
+                      ? formDataEdit?.uts_percent
+                      : formData.uts_percent) &&
+                    (StatusForm === "edit"
+                      ? formDataEdit?.uas_percent
+                      : formData.uas_percent) &&
+                    (StatusForm === "edit"
+                      ? formDataEdit?.max_absent
+                      : formData.max_absent) &&
+                    (StatusForm === "edit"
+                      ? formDataEdit?.start_date
+                      : formData.start_date) &&
+                    (StatusForm === "edit" ||
+                      (formData.total_class_session !== undefined &&
+                        formData.total_class_session !== null &&
+                        formData.total_class_session !== null))
+                  )
+                }
               />
             </div>
           )}
