@@ -24,7 +24,7 @@ const DashboardKursus = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
-  const itemsPerPage = 10;
+  const itemsPerPage = 9;
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -130,8 +130,6 @@ const DashboardKursus = () => {
   if (error) {
     return <p>{error}</p>;
   }
-
-  console.log(listCourses);
 
   return (
     <div>
