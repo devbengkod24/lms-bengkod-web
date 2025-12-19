@@ -175,54 +175,109 @@ const SelectClassEnrollPage = () => {
 
       <div className="p-4 lg:p-6 gap-x-4 gap-y-6 mt-2 border rounded-[8px] flex flex-col gap-2">
         <h2 className="text-2xl">Pilihan Kelas</h2>
-        <table className="table-fixed w-full rounded-t-[12px] overflow-hidden border">
-          <thead>
-            <tr className="bg-[#1E3A8A] text-white font-normal">
-              <th className="text-start p-2 px-6">Kelas</th>
-              <th className="text-start p-2 px-6">Hari</th>
-              <th className="text-start p-2 px-6">Jam</th>
-              <th className="text-start p-2 px-6">Ruang</th>
-              <th className="text-start p-2 px-6">Kuota</th>
-              {/* <th className="text-start p-2 px-6">Terisi</th> */}
-              <th className="text-start p-2 px-6"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {classrooms.map((classroom, index) => (
-              <tr key={index} className="border">
-                <td className="py-2 px-6">{classroom.name}</td>
-                <td className="py-2 px-6">{classroom.day ?? "-"}</td>
-                <td className="py-2 px-6">
-                  {classroom.time_start} - {classroom.time_end}
-                </td>
-                <td className="py-2 px-6">{classroom.room}</td>
-                <td className="py-2 px-6">
-                  {classroom.student_count}/{classroom.quota}
-                </td>
-                <td className="py-2 px-6">
-                  {classroom.student_count >= classroom.quota ? (
-                    <button className="bg-[#ED3E3E] py-2 px-4 text-white rounded-[12px]">
-                      Penuh
-                    </button>
-                  ) : (
-                    <button
-                      className="bg-[#1E3A8A] py-2 px-4 text-white rounded-[12px]
-                "
-                      onClick={() =>
-                        handleOpenModalAktivasiToken(
-                          classroom.id,
-                          classroom.name
-                        )
-                      }
-                    >
-                      Masuk
-                    </button>
-                  )}
-                </td>
+
+        {/* Mobile View - Card Layout */}
+        <div className="block md:hidden space-y-4">
+          {classrooms.map((classroom, index) => (
+            <div
+              key={index}
+              className="border rounded-lg p-4 shadow-sm bg-white"
+            >
+              <h3 className="font-semibold text-lg mb-3 text-[#1E3A8A]">
+                {classroom.name}
+              </h3>
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Hari:</span>
+                  <span className="font-medium">{classroom.day ?? "-"}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Jam:</span>
+                  <span className="font-medium">
+                    {classroom.time_start} - {classroom.time_end}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Ruang:</span>
+                  <span className="font-medium">{classroom.room}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Kuota:</span>
+                  <span className="font-medium">
+                    {classroom.student_count}/{classroom.quota}
+                  </span>
+                </div>
+              </div>
+              <div className="mt-4">
+                {classroom.student_count >= classroom.quota ? (
+                  <button className="w-full bg-[#ED3E3E] py-2 px-4 text-white rounded-lg font-medium">
+                    Penuh
+                  </button>
+                ) : (
+                  <button
+                    className="w-full bg-[#1E3A8A] py-2 px-4 text-white rounded-lg font-medium"
+                    onClick={() =>
+                      handleOpenModalAktivasiToken(classroom.id, classroom.name)
+                    }
+                  >
+                    Masuk
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop View - Table Layout */}
+        <div className="hidden md:block overflow-x-auto">
+          <table className="table-fixed w-full rounded-t-[12px] overflow-hidden border">
+            <thead>
+              <tr className="bg-[#1E3A8A] text-white font-normal">
+                <th className="text-start p-2 px-6">Kelas</th>
+                <th className="text-start p-2 px-6">Hari</th>
+                <th className="text-start p-2 px-6">Jam</th>
+                <th className="text-start p-2 px-6">Ruang</th>
+                <th className="text-start p-2 px-6">Kuota</th>
+                {/* <th className="text-start p-2 px-6">Terisi</th> */}
+                <th className="text-start p-2 px-6"></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {classrooms.map((classroom, index) => (
+                <tr key={index} className="border">
+                  <td className="py-2 px-6">{classroom.name}</td>
+                  <td className="py-2 px-6">{classroom.day ?? "-"}</td>
+                  <td className="py-2 px-6">
+                    {classroom.time_start} - {classroom.time_end}
+                  </td>
+                  <td className="py-2 px-6">{classroom.room}</td>
+                  <td className="py-2 px-6">
+                    {classroom.student_count}/{classroom.quota}
+                  </td>
+                  <td className="py-2 px-6">
+                    {classroom.student_count >= classroom.quota ? (
+                      <button className="bg-[#ED3E3E] py-2 px-4 text-white rounded-[12px]">
+                        Penuh
+                      </button>
+                    ) : (
+                      <button
+                        className="bg-[#1E3A8A] py-2 px-4 text-white rounded-[12px]"
+                        onClick={() =>
+                          handleOpenModalAktivasiToken(
+                            classroom.id,
+                            classroom.name
+                          )
+                        }
+                      >
+                        Masuk
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
       <ToastContainer />
     </>
