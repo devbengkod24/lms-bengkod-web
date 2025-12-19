@@ -154,97 +154,139 @@ const HomeDashboardPenggunaDosen = () => {
         </div>
 
         {/* Table */}
-        <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-          <thead className="text-sm text-neutral2 bg-gray-100">
-            <tr>
-              <th scope="col" className="w-4 p-4">
-                <div className="flex items-center">No</div>
-              </th>
-              <th scope="col" className="px-6 py-3">
-                Nama Dosen
-              </th>
-              <th scope="col" className="px-6 py-3">
-                NPP
-              </th>
-              <th scope="col" className="px-6 py-3">
-                Email
-              </th>
-              <th scope="col" className="px-6 py-3">
-                Status
-              </th>
-              <th scope="col" className="px-6 py-3"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {DataDosen && DataDosen.data ? (
-              DataDosen.data.map((listDosen, index) => (
-                <tr key={index} className="bg-white border-b hover:bg-gray-50">
-                  <td className="w-4 p-4">
-                    <div className="flex items-center">{index + 1}</div>
-                  </td>
-                  <td className="px-6 py-4 font-semibold">{listDosen.name}</td>
-                  <td className="px-6 py-4">{listDosen.npp}</td>
-                  <td className="px-6 py-4">{listDosen.email}</td>
-                  <td className="px-6 py-4">
-                    {listDosen.is_active ? (
-                      <p className="w-max px-4 rounded-sm text-green-600 bg-green-100">
-                        Aktif
-                      </p>
-                    ) : (
-                      <p className="w-max px-4 rounded-sm text-slate-600 bg-slate-100">
-                        Tidak Aktif
-                      </p>
-                    )}
-                  </td>
-                  <td className="px-6 py-4">
-                    <div className="flex gap-1">
-                      <Link
-                        href={{
-                          pathname: `dosen/tambah`,
-                          query: {
-                            idLecture: listDosen.id,
-                            status: "edit",
-                          },
-                        }}
-                        className="block bg-yellow2 p-1 rounded-md fill-white hover:bg-yellow1 transition-all ease-in-out duration-150"
-                      >
+        <div className="overflow-x-auto bg-white rounded-[12px] shadow-sm border border-gray-200">
+          <table className="min-w-full text-sm">
+            <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
+              <tr className="text-center">
+                <th className="px-6 py-4 text-left font-medium w-16">No</th>
+                <th className="px-6 py-4 text-left font-medium min-w-[200px]">
+                  Nama Dosen
+                </th>
+                <th className="px-6 py-4 text-left font-medium min-w-[120px]">
+                  NPP
+                </th>
+                <th className="px-6 py-4 text-left font-medium min-w-[200px]">
+                  Email
+                </th>
+                <th className="px-6 py-4 text-center font-medium w-24">
+                  Status
+                </th>
+                <th className="px-6 py-4 text-center font-medium min-w-[120px]">
+                  Aksi
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {DataDosen && DataDosen.data ? (
+                DataDosen.data.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-6 py-8 text-center text-[#888888]"
+                    >
+                      <div className="flex flex-col items-center gap-2">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
-                          height="18px"
-                          viewBox="0 0 24 24"
-                          width="18px"
+                          height="48"
+                          width="48"
+                          viewBox="0 -960 960 960"
+                          className="opacity-30 fill-current"
                         >
-                          <path d="M0 0h24v24H0V0z" fill="none" />
-                          <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                          <path d="M160-80q-33 0-56.5-23.5T80-160v-440q0-33 23.5-56.5T160-680h200v-120q0-33 23.5-56.5T440-880h80q33 0 56.5 23.5T600-800v120h200q33 0 56.5 23.5T880-600v440q0 33-23.5 56.5T800-80H160Zm280-600h80v-120h-80v120Z" />
                         </svg>
-                      </Link>
-                      <button
-                        onClick={() => openModal(listDosen.id, listDosen.name)}
-                        className="block bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          height="18px"
-                          viewBox="0 0 24 24"
-                          width="18px"
-                        >
-                          <path d="M0 0h24v24H0V0z" fill="none" />
-                          <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
-                        </svg>
-                      </button>
-                    </div>
+                        <p>Tidak ada dosen tersedia</p>
+                      </div>
+                    </td>
+                  </tr>
+                ) : (
+                  DataDosen.data.map((listDosen, index) => (
+                    <tr
+                      key={index}
+                      className="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200"
+                    >
+                      <td className="px-6 py-4 text-[#888888] w-16">
+                        {(currentPage - 1) * itemsPerPage + index + 1}
+                      </td>
+                      <td className="px-6 py-4 min-w-[200px]">
+                        <p className="font-semibold text-[#1E3A8A] whitespace-normal break-words">
+                          {listDosen.name}
+                        </p>
+                      </td>
+                      <td className="px-6 py-4 text-[#888888] min-w-[120px]">
+                        {listDosen.npp}
+                      </td>
+                      <td className="px-6 py-4 text-[#888888] min-w-[200px] whitespace-normal break-words">
+                        {listDosen.email}
+                      </td>
+                      <td className="px-6 py-4 text-center w-24">
+                        {listDosen.is_active ? (
+                          <span className="bg-green-100 text-green-700 px-3 py-1 rounded-[6px] text-xs font-medium whitespace-nowrap">
+                            Aktif
+                          </span>
+                        ) : (
+                          <span className="bg-red-100 text-red-700 px-3 py-1 rounded-[6px] text-xs font-medium whitespace-nowrap">
+                            Tidak Aktif
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 min-w-[120px]">
+                        <div className="flex gap-1 justify-center flex-wrap">
+                          <Link
+                            href={{
+                              pathname: `dosen/tambah`,
+                              query: {
+                                idLecture: listDosen.id,
+                                status: "edit",
+                              },
+                            }}
+                            className="bg-yellow-500 hover:bg-yellow-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              height="16px"
+                              viewBox="0 0 24 24"
+                              width="16px"
+                              className="fill-white"
+                            >
+                              <path d="M0 0h24v24H0V0z" fill="none" />
+                              <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                            </svg>
+                          </Link>
+                          <button
+                            onClick={() =>
+                              openModal(listDosen.id, listDosen.name)
+                            }
+                            className="bg-red-500 hover:bg-red-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              height="16px"
+                              viewBox="0 0 24 24"
+                              width="16px"
+                              className="fill-white"
+                            >
+                              <path d="M0 0h24v24H0V0z" fill="none" />
+                              <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
+                            </svg>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )
+              ) : (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-6 py-8 text-center text-[#888888]"
+                  >
+                    Loading data...
                   </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={6} className="text-center p-4">
-                  Loading data...
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              )}
+            </tbody>
+          </table>
+        </div>
         {/* pagination */}
         <Pagination
           totalPages={totalPages}
