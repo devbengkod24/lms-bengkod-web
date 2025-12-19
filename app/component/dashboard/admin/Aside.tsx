@@ -808,7 +808,7 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
                         <li key={i}>
                           <Link
                             href={nc.link}
-                            className={`flex items-center p-2 pl-11 text-neutral1 fill-neutral1 rounded-lg transition-all ease-in-out duration-200 ${
+                            className={`text-sm flex items-center p-2 pl-11 text-neutral1 fill-neutral1 rounded-lg transition-all ease-in-out duration-200 ${
                               nc.link == pathname
                                 ? "bg-primary1 text-white fill-white"
                                 : "hover:bg-primary5"
@@ -871,7 +871,7 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
                     stroke-linecap="round"
                   />
                 </svg>
-                <span className="ms-3 text-neutral1">Profile</span>
+                <span className="ms-3 text-neutral1 text-sm">Profile</span>
               </Link>
             </li>
             <li>
@@ -894,7 +894,7 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
                     stroke-linejoin="round"
                   />
                 </svg>
-                <span className="ms-3 text-neutral1">Keluar</span>
+                <span className="ms-3 text-neutral1 text-sm">Keluar</span>
               </button>
             </li>
           </ul>
