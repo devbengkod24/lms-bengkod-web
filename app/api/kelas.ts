@@ -12,17 +12,33 @@ import {
 
 const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 
-// Get List Kelas
-export const getAllClassroom = async (
-  search: string,
-  page: number,
-  limit: number,
-  user: string
-): Promise<AxiosResponse> =>
-  createRequest(
-    `/api/v1/${user}/classrooms?search=${search}&page=${page}&limit=${limit}`
-  );
+  // Get List Kelas
+  export const getAllClassroom = async (
+    search: string,
+    page: number,
+    limit: number,
+    user: string,
+    status: string,
+    sort: string,
+    period: string
+  ): Promise<AxiosResponse> => {
 
+    let url = `/api/v1/${user}/classrooms?search=${search}&page=${page}&limit=${limit}`;
+
+    if (status && status !== "all") {
+      url += `&status=${status}`;
+    }
+
+    if (period && period !== "all") {
+    url += `&period_id=${period}`;
+     }
+     
+    if (sort) {
+      url += `&sort=${sort}`;
+    }
+
+    return createRequest(url);
+  };
 // Create Kelas
 export const createClassroom = async (
   data: ClassFormData

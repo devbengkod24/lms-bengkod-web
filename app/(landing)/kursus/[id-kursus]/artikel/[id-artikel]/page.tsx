@@ -27,6 +27,25 @@ import {
 import Button from "@/app/component/general/Button";
 import { startExam } from "@/app/api/student/exam";
 
+const parseYoutube = (md: string) => {
+  return md.replace(
+    /(https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11}))/g,
+    (match, url, id) => {
+      return `
+<div style="position:relative;width:100%;padding-bottom:56.25%;margin-top:16px;margin-bottom:16px;">
+  <iframe
+    src="https://www.youtube.com/embed/${id}"
+    style="position:absolute;top:0;left:0;width:100%;height:100%;border-radius:8px;"
+    frameborder="0"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    allowfullscreen>
+  </iframe>
+</div>
+`;
+    }
+  );
+};
+
 const MarkdownReader = dynamic(
   () => import("@/app/component/general/MarkdownReader"),
   { ssr: false }
@@ -283,7 +302,7 @@ const ArticlesPage = () => {
   }, [user_role, idKursus, idArtikel]);
 
   // const text = marked(detailArticle.content);
-  const markdownToHtml = marked(detailArticle.content);
+  const markdownToHtml = marked(parseYoutube(detailArticle.content));
 
   const renderIcon = (isCompleted: boolean) => {
     if (isCompleted) {

@@ -23,6 +23,24 @@ import React, {
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
+    const parseYoutube = (md: string) => {
+    return md.replace(
+      /(https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11}))/g,
+      (match, url, id) => {
+        return `
+  <div style="position:relative;width:100%;padding-bottom:56.25%;margin-top:16px;margin-bottom:16px;">
+    <iframe
+      src="https://www.youtube.com/embed/${id}"
+      style="position:absolute;top:0;left:0;width:100%;height:100%;border-radius:8px;"
+      frameborder="0"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen>
+    </iframe>
+  </div>
+  `;
+      }
+    );
+  };
 const EditArticleKursusPage = () => {
   const url = usePathname();
   const segments = url.split("/");
@@ -50,6 +68,7 @@ const EditArticleKursusPage = () => {
     content: "",
     sort_order: 0,
   });
+
 
   // Refs for scroll position preservation
   const editorRef = useRef<HTMLDivElement>(null);
@@ -265,7 +284,7 @@ const EditArticleKursusPage = () => {
 
   // Memoized preview content
   const previewContent = useMemo(() => {
-    return marked(article.content).toString();
+  return marked(parseYoutube(article.content)).toString();
   }, [article.content]);
 
   const handleResizeStart = useCallback(

@@ -10,7 +10,7 @@ const AssignmentUploadForm = ({
 }) => {
   return (
     <div
-      className={`mt-4 p-6 uploadFormrounded-lg border border-gray-200 shadow-sm transition-all duration-500 ease-in-out transform ${
+      className={`mt-4 p-6 rounded-lg border border-gray-200 shadow-sm transition-all duration-500 ease-in-out transform ${
         uploadForm
           ? "opacity-100 translate-y-0"
           : "opacity-0 -translate-y-10 hidden"
@@ -25,7 +25,12 @@ const AssignmentUploadForm = ({
           >
             Upload File
           </label>
-          <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 transition-colors hover:border-[#1E3A8A] bg-gray-50">
+
+          {/* CARD SEKARANG JADI LABEL */}
+          <label
+            htmlFor="answerFile"
+            className="border-2 border-dashed border-gray-300 rounded-lg p-6 transition-colors hover:border-[#1E3A8A] bg-gray-50 cursor-pointer block"
+          >
             <div className="flex flex-col items-center justify-center space-y-2">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -36,26 +41,27 @@ const AssignmentUploadForm = ({
               >
                 <path d="M440-320v-326L336-542l-56-56 200-200 200 200-56 56-104-104v326h-80ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z" />
               </svg>
+
               <div className="text-sm text-center">
-                <label
-                  htmlFor="answerFile"
-                  className="relative cursor-pointer rounded-md font-medium text-[#1E3A8A] hover:text-[#152A66]"
-                >
-                  <span>Upload file</span>
-                  <input
-                    type="file"
-                    id="answerFile"
-                    accept=".pdf, .doc, .docx, .txt"
-                    className="sr-only"
-                    onChange={onChange}
-                    required
-                  />
-                </label>
+                <span className="relative font-medium text-[#1E3A8A]">
+                  Upload file
+                </span>
                 <p className="text-xs text-gray-500">
                   PDF, DOCX, TXT hingga 10MB
                 </p>
               </div>
             </div>
+
+            {/* INPUT TETAP SAMA, HANYA TIDAK DIBUNGKUS LABEL LAGI */}
+            <input
+              type="file"
+              id="answerFile"
+              accept=".pdf, .doc, .docx, .txt"
+              className="sr-only"
+              onChange={onChange}
+              required
+            />
+
             {formData.answerFile && (
               <div className="mt-4 flex items-center justify-between bg-white p-3 rounded border">
                 <div className="flex items-center">
@@ -73,11 +79,16 @@ const AssignmentUploadForm = ({
                     {formData.answerFile.name}
                   </span>
                 </div>
+
                 <button
                   type="button"
-                  onClick={() =>
-                    setFormData((prev) => ({ ...prev, answerFile: null }))
-                  }
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setFormData((prev) => ({
+                      ...prev,
+                      answerFile: null,
+                    }));
+                  }}
                   className="text-red-500 hover:text-red-700"
                 >
                   <svg
@@ -92,7 +103,7 @@ const AssignmentUploadForm = ({
                 </button>
               </div>
             )}
-          </div>
+          </label>
         </div>
 
         {/* Comment Section */}
@@ -132,4 +143,5 @@ const AssignmentUploadForm = ({
     </div>
   );
 };
+
 export default AssignmentUploadForm;

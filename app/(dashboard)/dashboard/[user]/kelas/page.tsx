@@ -8,7 +8,7 @@ import EditFormKelas from "@/app/component/general/EditFormKelas";
 
 import Cookies from "js-cookie";
 import SkletonListKelas from "@/app/component/skleton/SkletonListKelas";
-import { deleteClassroom, getAllClassroom } from "@/app/api/kelas";
+import { deleteClassroom, getAllClassroom ,getSelectPeriods } from "@/app/api/kelas";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getRole } from "@/app/api/general";
@@ -27,6 +27,12 @@ const HomeDashboardKelasPage = () => {
 
   // search feature
   const [searchTerm, setSearchTerm] = useState<string>("");
+
+    // filter and sorting
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [periodFilter, setPeriodFilter] = useState("all");
+  const [sortOrder, setSortOrder] = useState("latest");
+  const [periods, setPeriods] = useState<any[]>([]);
   // pagination
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
@@ -62,6 +68,18 @@ const HomeDashboardKelasPage = () => {
   }, []);
 
   // ---------- end
+  useEffect(() => {
+  const fetchPeriods = async () => {
+    try {
+      const response = await getSelectPeriods();
+      setPeriods(response.data);
+    } catch (error) {
+      console.error("Error fetching periods:", error);
+    }
+  };
+
+  fetchPeriods();
+}, []);
 
   const fetchData = useCallback(async () => {
     if (!user.role) return;
@@ -78,7 +96,10 @@ const HomeDashboardKelasPage = () => {
         searchTerm,
         currentPage,
         itemsPerPage,
-        user.role
+        user.role,
+        statusFilter,
+        sortOrder,
+        periodFilter
       );
 
       if (response) {
@@ -88,9 +109,9 @@ const HomeDashboardKelasPage = () => {
       }
     } catch (error) {
       console.error("Error fetching data:", error);
-      window.location.reload();
+      setError("Gagal mengambil data kelas");
     }
-  }, [user, searchTerm, access_token, currentPage, itemsPerPage]);
+  }, [user, searchTerm, access_token, currentPage, itemsPerPage,statusFilter, sortOrder , periodFilter]);
 
   const handleOpenDeleteModal = (deleteFunction: () => Promise<void>) => {
     setDeleteAction(() => deleteFunction); // Store the delete function
@@ -172,6 +193,56 @@ const HomeDashboardKelasPage = () => {
                 placeholder="Cari Kelas"
               />
             </div>
+            {(role_user === "admin" || role_user === "superadmin") && (
+            <div className="flex gap-2 items-center ml-2">
+            
+            {/* Filter Status */}
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="border border-neutral4 rounded-md p-2 text-sm 
+              hover:border-primary1 hover:bg-gray-50 
+              focus:outline-none focus:ring-2 focus:ring-primary5 
+              transition-all duration-200 cursor-pointer"
+            >
+              <option value="all">Semua Status</option>
+              <option value="active">Aktif</option>
+              <option value="inactive">Tidak Aktif</option>
+            </select>
+
+            {/* Sorting */}
+            <select
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value)}
+             className="border border-neutral4 rounded-md p-2 text-sm 
+              hover:border-primary1 hover:bg-gray-50 
+              focus:outline-none focus:ring-2 focus:ring-primary5 
+              transition-all duration-200 cursor-pointer"
+            >
+              <option value="latest">Terbaru</option>
+              <option value="oldest">Terlama</option>
+            </select>
+
+            <select
+              value={periodFilter}
+              onChange={(e) => setPeriodFilter(e.target.value)}
+              className="border border-neutral4 rounded-md p-2 text-sm 
+                hover:border-primary1 hover:bg-gray-50 
+                focus:outline-none focus:ring-2 focus:ring-primary5 
+                transition-all duration-200 cursor-pointer"
+            >
+              <option value="all">Semua Periode</option>
+
+              {periods.map((period) => (
+                <option key={period.id} value={period.id}>
+                  {period.period}
+                </option>
+              ))}
+
+            </select>
+
+          </div>
+          )}
           </div>
           {role_user == "superadmin" || role_user == "admin" ? (
             <Link
