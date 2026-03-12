@@ -47,7 +47,7 @@ const AssignmentUploadForm = ({
                   Upload file
                 </span>
                 <p className="text-xs text-gray-500">
-                  PDF, DOCX, TXT hingga 10MB
+                  PDF, DOCX, TXT, IPYNB, PY hingga 10MB
                 </p>
               </div>
             </div>
@@ -56,7 +56,7 @@ const AssignmentUploadForm = ({
             <input
               type="file"
               id="answerFile"
-              accept=".pdf, .doc, .docx, .txt"
+              accept=".pdf, .doc, .docx, .txt, .ipynb, .py"
               className="sr-only"
               onChange={onChange}
               required
