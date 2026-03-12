@@ -300,9 +300,17 @@ const ArticlesPage = () => {
   useEffect(() => {
     fetchData();
   }, [user_role, idKursus, idArtikel]);
+  
+ const [text, setText] = useState<string>("");
+ useEffect(() => {
+  const parseMarkdown = async () => {
+    const html = await marked(parseYoutube(detailArticle.content));
+    setText(html as string);
+  };
 
-  // const text = marked(detailArticle.content);
-  const markdownToHtml = marked(parseYoutube(detailArticle.content));
+  parseMarkdown();
+}, [detailArticle.content]);
+//const markdownToHtml = marked(parseYoutube(detailArticle.content));
 
   const renderIcon = (isCompleted: boolean) => {
     if (isCompleted) {
@@ -564,16 +572,16 @@ const ArticlesPage = () => {
           </nav>
         )}
         <article className="w-full py-4 overflow-auto">
-          {/* <div
+          { <div
             dangerouslySetInnerHTML={{ __html: text }}
             className="prose prose-slate mx-auto"
-          /> */}
+          /> }
           {/* <MarkdownEditor.Markdown source={detailArticle.content} className="prose prose-slate mx-auto" /> */}
           <div>
             <div className={`lg:w-[83%] p-4 prose-lg prose-slate mx-auto`}>
               {contentMode != "exam" ? (
                 <>
-                  <MarkdownReader content={markdownToHtml.toString()} />
+                  {/* <MarkdownReader content={markdownToHtml.toString()} /> */}
                 </>
               ) : (
                 <div className="mb-8">
