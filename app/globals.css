@@ -2,79 +2,206 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Text Style */
+/* =========================================================
+   TYPOGRAPHY
+========================================================= */
+
 h1 {
   font-size: 42px;
   font-weight: 600;
 }
+
 h2 {
   font-size: 32px;
   font-weight: 500;
 }
+
 h3 {
   font-size: 18px;
   font-weight: 500;
 }
+
 p {
   font-size: 16px;
 }
+
 label {
   font-size: 16px;
   font-weight: 500;
 }
+
 caption {
   font-size: 12px;
 }
-/* Media Query for Mobile Devices */
+
+/* Mobile */
 @media (max-width: 600px) {
   h1 {
-    font-size: 39px; /* Reduced from 42px */
+    font-size: 39px;
   }
+
   h2 {
-    font-size: 24px; /* Reduced from 32px */
+    font-size: 24px;
   }
+
   h3 {
-    font-size: 17px; /* Reduced from 18px */
+    font-size: 17px;
   }
+
   p,
   label {
-    font-size: 15px; /* Reduced from 16px */
+    font-size: 15px;
   }
+
   caption {
-    font-size: 11px; /* Reduced from 12px */
+    font-size: 11px;
   }
 }
 
-/* Elevation */
+/* =========================================================
+   ELEVATION (SHADOW)
+========================================================= */
+
 .elevation1 {
-  box-shadow: 0px 1px 0px rgba(0, 0, 0, 0.1);
-}
-.elevation2 {
-  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
-}
-.elevation3 {
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
-}
-.elevation4 {
-  box-shadow: 0px 8px 12px rgba(0, 0, 0, 0.1);
-}
-.elevation5 {
-  box-shadow: 0px 12px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
 }
 
+.elevation2 {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.elevation3 {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.elevation4 {
+  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.1);
+}
+
+.elevation5 {
+  box-shadow: 0 12px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* =========================================================
+   UTILITIES
+========================================================= */
+
+/* Hide scrollbar */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
-/* hidden error popup */
-/* nextjs-portal {
-  display: none;
-} */
+/* Reset body (Next.js fix) */
 body {
   padding: 0 !important;
   overflow: auto !important;
+}
+
+/* =========================================================
+   MARKDOWN - TERMINAL UI (SCOPED)
+========================================================= */
+
+.markdown-preview .terminal-block {
+  background: #0d1117;
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 16px 0;
+  border: 1px solid #1f2937;
+}
+
+.markdown-preview .terminal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 8px 12px;
+  background: #161b22;
+  border-bottom: 1px solid #1f2937;
+}
+
+.markdown-preview .terminal-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* dots */
+.markdown-preview .terminal-header .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.markdown-preview .dot.red {
+  background: #ff5f56;
+}
+
+.markdown-preview .dot.yellow {
+  background: #ffbd2e;
+}
+
+.markdown-preview .dot.green {
+  background: #27c93f;
+}
+
+/* title */
+.markdown-preview .terminal-header .title {
+  margin-left: 10px;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+/* code area */
+.markdown-preview .terminal-block pre {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+}
+
+/* =========================================================
+   CODE BLOCK (NON TERMINAL)
+========================================================= */
+
+.markdown-preview .code-block {
+  position: relative;
+}
+
+.markdown-preview .code-block .copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+/* =========================================================
+   COPY BUTTON
+========================================================= */
+
+.markdown-preview .copy-btn {
+  background: transparent;
+  border: none;
+  color: #9ca3af;
+
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+
+  transition: all 0.2s ease;
+}
+
+.markdown-preview .copy-btn:hover {
+  background: #1f2937;
+  color: #e5e7eb;
+}
+
+/* =========================================================
+   HIGHLIGHT.JS OVERRIDE
+========================================================= */
+
+.markdown-preview .hljs {
+  background: transparent !important;
 }
