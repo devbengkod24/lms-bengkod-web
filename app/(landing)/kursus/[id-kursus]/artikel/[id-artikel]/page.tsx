@@ -28,7 +28,7 @@ import Button from "@/app/component/general/Button";
 import { startExam } from "@/app/api/student/exam";
 import hljs from "highlight.js";
 import "highlight.js/styles/github-dark.css";
-
+import { useMemo } from "react";
 const copyIcon = `
 <svg xmlns="http://www.w3.org/2000/svg" 
   width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
@@ -417,16 +417,12 @@ const ArticlesPage = () => {
     fetchData();
   }, [user_role, idKursus, idArtikel]);
   
- const [text, setText] = useState<string>("");
-  
- useEffect(() => {
-  const html = marked.parse(parseYoutube(detailArticle.content), {
-    renderer, // 🔥 WAJIB INI
+const html = useMemo(() => {
+  return marked.parse(parseYoutube(detailArticle.content), {
+    renderer,
     breaks: true,
     gfm: true,
-  });
-
-  setText(html as string);
+  }) as string;
 }, [detailArticle.content]);
 //const markdownToHtml = marked(parseYoutube(detailArticle.content));
 
@@ -690,10 +686,9 @@ const ArticlesPage = () => {
           </nav>
         )}
         <article className="w-full py-4 overflow-auto">
-          { <div
-            dangerouslySetInnerHTML={{ __html: text }}
-            className="markdown-preview prose prose-slate max-w-4xl mx-auto"
-          /> }
+          <div className="markdown-preview prose prose-slate max-w-4xl mx-auto">
+            <MarkdownReader content={html} />
+          </div>
           {/* <MarkdownEditor.Markdown source={detailArticle.content} className="prose prose-slate mx-auto" /> */}
           <div>
             <div className={`lg:w-[83%] p-4 prose-lg prose-slate mx-auto`}>
