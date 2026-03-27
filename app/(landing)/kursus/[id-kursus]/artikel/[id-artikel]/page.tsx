@@ -548,14 +548,16 @@ const html = useMemo(() => {
               </div>
             )}
             {/* List Artikel */}
-            <div className="flex-1 overflow-y-auto px-4 py-2">
+            <div className="flex-1 overflow-y-auto px-2 py-2">
               {listArticles.sections.map((section) => (
                 <div key={section.id} className="mb-4">
                   <div
                     className="cursor-pointer font-semibold flex justify-between items-center gap-2"
                     onClick={() => toggleSection(section.id)}
                   >
-                    <p>{section.name}</p>
+                    <span className="text-[15px] font-semibold px-2 py-1 rounded-md w-full">
+                      {section.name}
+                    </span>
                     <span className="fill-neutral3">
                       {expandedSections.has(section.id) ? (
                         <svg
@@ -579,7 +581,7 @@ const html = useMemo(() => {
                     </span>
                   </div>
                   {expandedSections.has(section.id) && (
-                    <div className="ml-2 mt-2">
+                    <div className="ml-5 mt-2">
                       {section.articles.map((article) => (
                         <div
                           key={article.id}
@@ -589,7 +591,7 @@ const html = useMemo(() => {
                             href={`${
                               article.completed == false ? "#" : `${article.id}`
                             }`}
-                            className={`flex items-center hover:underline cursor-pointer gap-3 flex-1 ${
+                            className={`flex items-c hover:underline cursor-pointer gap-1 flex-1 ${
                               article.id == idArtikel
                                 ? "text-black font-semibold"
                                 : "text-neutral2"
@@ -618,7 +620,9 @@ const html = useMemo(() => {
                                 )}
                               </div>
                             )}
-                            <p className="flex-1">{article.title}</p>
+                            <span className="text-[13px] px-2 rounded-md w-full">
+                                {article.title}
+                            </span>
                           </Link>
 
                           {/* Add discussion button for each article */}
@@ -686,7 +690,7 @@ const html = useMemo(() => {
           </nav>
         )}
         <article className="w-full py-4 overflow-auto">
-          <div className="markdown-preview prose prose-slate max-w-4xl mx-auto">
+          <div className="markdown-preview prose prose-slate max-w-4xl mx-auto px-4 md:px-0">
             <MarkdownReader content={html} />
           </div>
           {/* <MarkdownEditor.Markdown source={detailArticle.content} className="prose prose-slate mx-auto" /> */}
