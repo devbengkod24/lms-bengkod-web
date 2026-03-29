@@ -20,6 +20,9 @@ const allowedFileTypes = [
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "text/plain",
+  "text/x-python",             // Untuk file .py
+  "application/x-ipynb+json",  // Untuk file .ipynb (standar)
+  "application/json",              // Beberapa server mungkin menganggap .ipynb sebagai JSON
 ];
 
 const POLLING_INTERVAL = 30000; // 30 seconds
@@ -130,14 +133,6 @@ const StudentClassroomTaskDetailPage = () => {
       return;
     }
 
-    if (!allowedFileTypes.includes(answerFile.type)) {
-      setStatus({
-        loading: false,
-        error: "File must be of type pdf, doc, docx, or txt",
-        success: null,
-      });
-      return;
-    }
 
     try {
       await postUploadTask(

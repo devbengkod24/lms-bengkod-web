@@ -2675,7 +2675,10 @@ const DashboardDetailKelasPage = () => {
                           e.target.value,
                           1,
                           4,
-                          role_user
+                          role_user,
+                          "all",
+                          "latest",
+                          "all"
                         );
                         const classrooms = Array.isArray(response.data)
                           ? response.data.filter(

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { QRCodeCanvas, QRCodeSVG } from "qrcode.react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Modal from "@/app/component/general/Modal";
 
 import Keterangan from "@/app/component/general/Keterangan";
@@ -42,11 +42,13 @@ const DetailKelasPageSesi = () => {
   const [qrText, setQrText] = useState<string>("");
   const [countdown, setCountdown] = useState<number>(60);
 
+  const generateIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const countdownIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
   const [detailClassRoom, setdetailClassRoom] = useState<detailSesi>();
   const [loading, setLoading] = useState(true); // State untuk indikator loading
   const [error, setError] = useState(null); // State untuk menangani kesalahan
 
-  const [shouldRefresh, setShouldRefresh] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
 
@@ -217,41 +219,54 @@ const DetailKelasPageSesi = () => {
   };
 
   useEffect(() => {
-    let qrTimeout;
-    let countdownInterval;
+  if (!qrText) return;
 
-    if (qrText) {
-      setCountdown(60);
+  // jangan buat interval baru jika masih ada
+  if (countdownIntervalRef.current || generateIntervalRef.current) return;
+  // reset countdown setiap generate baru
+  setCountdown(60);
 
-      countdownInterval = setInterval(() => {
-        setCountdown((prevCount) => {
-          if (prevCount <= 1) {
-            clearInterval(countdownInterval);
-            setShouldRefresh(true);
-            return 0;
-          }
-          return prevCount - 1;
-        });
-      }, 1000);
+  // countdown tiap 1 detik
+  countdownIntervalRef.current = setInterval(() => {
+    setCountdown((prev) => {
+      if (prev <= 1) {
+        return 60; // reset ke 60
+      }
+      return prev - 1;
+    });
+  }, 1000);
 
-      qrTimeout = setTimeout(() => {
-        setQrText("");
-        clearInterval(countdownInterval);
-        setShouldRefresh(true);
-      }, 60000);
+  // generate ulang tiap 60 detik
+  generateIntervalRef.current = setInterval(() => {
+    generateRandomText();
+  }, 60000);
+
+  return () => {
+    if (countdownIntervalRef.current) {
+      clearInterval(countdownIntervalRef.current);
+      countdownIntervalRef.current = null;
     }
-
-    return () => {
-      if (qrTimeout) clearTimeout(qrTimeout);
-      if (countdownInterval) clearInterval(countdownInterval);
-    };
-  }, [qrText]);
-
-  useEffect(() => {
-    if (shouldRefresh) {
-      window.location.reload();
+    if (generateIntervalRef.current) {
+      clearInterval(generateIntervalRef.current);
+      generateIntervalRef.current = null;
     }
-  }, [shouldRefresh]);
+  };
+}, [qrText]);
+
+const stopQr = () => {
+  if (countdownIntervalRef.current) {
+    clearInterval(countdownIntervalRef.current);
+    countdownIntervalRef.current = null;
+  }
+
+  if (generateIntervalRef.current) {
+    clearInterval(generateIntervalRef.current);
+    generateIntervalRef.current = null;
+  }
+
+  setQrText("");
+  setCountdown(60);
+};
 
   if (loading) {
     return <SkeletonSesiKelas />;
@@ -354,19 +369,31 @@ const DetailKelasPageSesi = () => {
               </dl>
             </div>
 
-            <button
-              onClick={isDateMatching ? generateRandomText : null}
-              className={`btn-generate w-1/2 lg:w-1/3 mt-5 p-3 font-semibold text-white border-2 border-slate-200 
-                ${
-                  isDateMatching
-                    ? "bg-gradient-to-r from-blue-700 to-blue-600 hover:bg-[#3263de]"
-                    : "bg-gray-400 cursor-not-allowed"
-                } 
-                rounded-lg`}
-              disabled={!isDateMatching}
-            >
-              {isDateMatching ? "Generate QR" : "Terkunci"}
-            </button>
+            <div className="flex gap-3 mt-5">
+              <button
+                onClick={isDateMatching ? generateRandomText : null}
+                className={`w-1/2 lg:w-1/3 p-3 font-semibold text-white border-2 border-slate-200 
+                  ${
+                    isDateMatching && qrText === ""
+                      ? "bg-gradient-to-r from-blue-700 to-blue-600 hover:bg-[#3263de]"
+                      : "bg-gray-400 cursor-not-allowed"
+                  } 
+                  rounded-lg`}
+                disabled={!isDateMatching || qrText !== ""}
+              >
+                {isDateMatching ? "Generate QR" : "Terkunci"}
+              </button>
+
+              {qrText && (
+                <button
+                  onClick={stopQr}
+                  className="w-1/2 lg:w-1/3 p-3 bg-red-600 text-white rounded-lg"
+                >
+                  Stop QR
+                </button>
+              )}
+            </div>
+          
           </div>
 
           {/* kanan */}
