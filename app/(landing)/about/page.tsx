@@ -69,7 +69,7 @@ const AboutPage = () => {
   const batch21 = [
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/20/TRn3eFLSNkDU91ughu6a.jpg",
+        "https://api-bengkelkoding.dinus.id/storage/image-asset/2024/12/20/TRn3eFLSNkDU91ughu6a.jpg",
       name: "Arif Saputra",
       nim: "A11.2021.13480",
       role: "Web Developer",
@@ -80,18 +80,18 @@ const AboutPage = () => {
     },
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/20/ypRvndFGa9M0Cg8TCieM.jpg",
+        "https://api-bengkelkoding.dinus.id/storage/image-asset/2024/12/20/ypRvndFGa9M0Cg8TCieM.jpg",
       name: "Samuel Andrey Aji Prasetya",
       nim: "A11.2021.13716",
       role: "System Developer",
       social: {
-        linkedin: "https://www.linkedin.com/in/samuel-andrey/",
+        linkedin: "https://www.linkedin.com/in/samuelandrey/",
         github: "https://github.com/SamuelAndrey",
       },
     },
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/20/vRptrc7XbSKULb7p3bmq.jpg",
+        "https://api-bengkelkoding.dinus.id/storage/image-asset/2024/12/20/vRptrc7XbSKULb7p3bmq.jpg",
       name: "Rayhan Ashlikh Rosyada",
       nim: "A11.2021.13398",
       role: "System Developer",
@@ -103,7 +103,7 @@ const AboutPage = () => {
     },
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/20/CofiPFJ5uZ7ssa6aA4YE.jpg",
+        "https://api-bengkelkoding.dinus.id/storage/image-asset/2024/12/20/CofiPFJ5uZ7ssa6aA4YE.jpg",
       name: "Muhamad Alif Anwar",
       nim: "A11.2021.13717",
       role: "Web Developer",
@@ -114,7 +114,7 @@ const AboutPage = () => {
     },
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/20/1697SbbBZom5SgHeXMta.jpg",
+        "https://api-bengkelkoding.dinus.id/storage/image-asset/2024/12/20/1697SbbBZom5SgHeXMta.jpg",
       name: "Muhamad Fannan Najma Falahi",
       nim: "A11.2021.13639",
       role: "Mobile Developer",
@@ -126,7 +126,7 @@ const AboutPage = () => {
     },
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2025/01/30/S4U77lw6hHSgTeAt7DUy.jpg",
+        "https://api-bengkelkoding.dinus.id/storage/image-asset/2025/01/30/S4U77lw6hHSgTeAt7DUy.jpg",
       name: "Shaka Arisya",
       nim: "A11.2021.13406",
       role: "Mobile Developer",
@@ -137,7 +137,7 @@ const AboutPage = () => {
     },
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/20/rZ2eSgPIOZ1K3FxVTm7S.jpg",
+        "https://api-bengkelkoding.dinus.id/storage/image-asset/2024/12/20/rZ2eSgPIOZ1K3FxVTm7S.jpg",
       name: "Itsna Maulana Hasan",
       nim: "A11.2021.13366",
       role: "Mobile Developer",
@@ -148,7 +148,7 @@ const AboutPage = () => {
     },
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2024/12/20/c2goWn5G7xfjTxeThtOR.jpg",
+        "https://api-bengkelkoding.dinus.id/storage/image-asset/2024/12/20/c2goWn5G7xfjTxeThtOR.jpg",
       name: "Ibrahim Mahardhika",
       nim: "A11.2021.13603",
       role: "Mobile Developer",
@@ -173,7 +173,7 @@ const AboutPage = () => {
   const batch22 = [
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2025/04/10/mI8gDnHao9PLUFAC3wF6.jpg",
+        "https://api-bengkelkoding.dinus.id/storage/image-asset/2025/04/10/mI8gDnHao9PLUFAC3wF6.jpg",
       name: "Gayuh Widyanata",
       nim: "A11.2022.14636",
       role: "Backend Developer",
@@ -184,7 +184,7 @@ const AboutPage = () => {
     },
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2025/04/10/en7lJKpv0k82mP18heXi.jpg",
+        "https://api-bengkelkoding.dinus.id/storage/image-asset/2025/04/10/en7lJKpv0k82mP18heXi.jpg",
       name: "Nurudin Wafiq Mustaqim",
       nim: "A11.2022.14797",
       role: "Fullstack Developer",
@@ -195,7 +195,7 @@ const AboutPage = () => {
     },
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2025/04/10/YjrlLok7qVoAHvKSH6b5.jpg",
+        "https://api-bengkelkoding.dinus.id/storage/image-asset/2025/04/10/YjrlLok7qVoAHvKSH6b5.jpg",
       name: "Restu Aditya Setyawan",
       nim: "A11.2022.14654",
       role: "Mobile Developer",
@@ -206,7 +206,7 @@ const AboutPage = () => {
     },
     {
       image:
-        "https://bengkod-api.rayhanashlikh.my.id/storage/image-asset/2025/04/10/eqquPWwZlmhUwwUnETBF.jpg",
+        "https://api-bengkelkoding.dinus.id/storage/image-asset/2025/04/10/eqquPWwZlmhUwwUnETBF.jpg",
       name: "Maulidya Ayu Ardiena",
       nim: "A11.2022.14310",
       role: "UI/UX",
