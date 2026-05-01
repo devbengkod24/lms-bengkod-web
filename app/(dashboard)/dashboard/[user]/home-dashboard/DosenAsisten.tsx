@@ -8,10 +8,98 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 
+/* ─── dummy data (semua selain pertemuan & penugasan) ─── */
+const DUMMY_KURSUS = [
+  {
+    grad: "from-orange-500 to-orange-700",
+    dotBg: "bg-orange-300",
+    tag: "WD03 · Pertemuan 5",
+    tagColor: "bg-orange-100 text-orange-700",
+    title: "Junior Web Developer",
+    desc: "Pelatihan Web Developer terbagi menjadi dua tahap — Junior & Intermediate.",
+    date: "27 Apr 2026",
+    progress: 5,
+    total: 16,
+    fillColor: "bg-orange-500",
+    badge: null,
+  },
+  {
+    grad: "from-blue-600 to-blue-900",
+    dotBg: "bg-blue-300",
+    tag: "WD03 · Pertemuan 2",
+    tagColor: "bg-blue-100 text-blue-700",
+    title: "Intermediate Web Developer",
+    desc: "Lanjutan dari Junior — fokus pada framework modern dan deployment.",
+    date: "20 Apr 2026",
+    progress: 2,
+    total: 16,
+    fillColor: "bg-blue-600",
+    badge: null,
+  },
+];
+
+const DUMMY_LAPORAN_TUGAS = [
+  { initials: "RD", name: "Raden Dimas Pratama", nim: "A11.2023.14872 · WD03", submitted: 0, total: 4 },
+  { initials: "SN", name: "Siti Nur Haliza", nim: "A11.2023.15233 · WD03", submitted: 0, total: 4 },
+  { initials: "MF", name: "Muhammad Farhan", nim: "A11.2023.14991 · WD03", submitted: 0, total: 4 },
+];
+
+const DUMMY_LAPORAN_ALPHA = [
+  { initials: "AK", name: "Arkan Kusuma", nim: "A11.2023.14705 · WD03", count: 3 },
+  { initials: "DL", name: "Devita Larasati", nim: "A11.2023.15044 · WD03", count: 3 },
+  { initials: "YP", name: "Yoga Prasetyo", nim: "A11.2023.15388 · WD03", count: 2 },
+  { initials: "NR", name: "Nurul Rahmadani", nim: "A11.2023.15117 · WD03", count: 2 },
+];
+
+const DUMMY_LAPORAN_IZIN = [
+  { initials: "RS", name: "Risa Sukmawati", nim: "A11.2023.14901 · WD03", reason: "Sakit" },
+  { initials: "TW", name: "Tia Wulandari", nim: "A11.2023.15211 · WD03", reason: "Izin keluarga" },
+];
+
+const DAYS_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+const MONTHS_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+function getGreeting(h: number) {
+  if (h >= 4 && h < 11) return "Selamat Pagi";
+  if (h >= 11 && h < 15) return "Selamat Siang";
+  if (h >= 15 && h < 18) return "Selamat Sore";
+  return "Selamat Malam";
+}
+
+function pad(n: number) {
+  return String(n).padStart(2, "0");
+}
+
+/* ── Icon SVG helpers ── */
+const EyeIcon = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
+
+const CourseIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2">
+    <circle cx="12" cy="12" r="10" />
+    <line x1="2" y1="12" x2="22" y2="12" />
+    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+  </svg>
+);
+
+/* ═══════════════════════════════════════════════════════
+   MAIN COMPONENT
+═══════════════════════════════════════════════════════ */
 const HomeDosenAsisten = () => {
-  // State untuk pagination
   const [currentPage, setCurrentPage] = useState(1);
   const [currentPageTask, setCurrentPageTask] = useState(1);
+  const [activeTab, setActiveTab] = useState<"izin" | "alpha">("izin");
+  const [clock, setClock] = useState({ time: "00:00", date: "—", greeting: "Selamat Datang" });
+
+  // Reset page when tab changes
+  useEffect(() => {
+    setCurrentPageAlpha(1);
+  }, [activeTab]);
+
   const [profile, setProfile] = useState({
     id: 0,
     identity_code: "",
@@ -20,399 +108,565 @@ const HomeDosenAsisten = () => {
     role: "",
     image: "",
   });
-  const [dashboardData, setDashboardData] = useState<DashboardData | null>(
-    null
-  );
+  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const itemsPerPage = 5;
   const itemsPerPageTask = 4;
+  const itemsPerPageLaporan = 3;
 
+  const [currentPageLaporan, setCurrentPageLaporan] = useState(1);
+  const [currentPageAlpha, setCurrentPageAlpha] = useState(1);
+
+  /* ── clock tick ── */
+  useEffect(() => {
+    function tick() {
+      const now = new Date();
+      const h = now.getHours();
+      setClock({
+        time: `${pad(h)}:${pad(now.getMinutes())}`,
+        date: `${DAYS_ID[now.getDay()]}, ${now.getDate()} ${MONTHS_ID[now.getMonth()]} ${now.getFullYear()}`,
+        greeting: getGreeting(h),
+      });
+    }
+    tick();
+    const id = setInterval(tick, 10_000);
+    return () => clearInterval(id);
+  }, []);
+
+  /* ── fetch ── */
   useEffect(() => {
     const fetchData = async () => {
       try {
         const responseProfile = await getProfile();
         setProfile(responseProfile.data);
-
         const responseData = await getDataDashboard(responseProfile.data.role);
-        setDashboardData(responseData.data); // Pastikan responseData.data sesuai
-      } catch (error) {
-        console.error("Error fetching data:", error);
+        setDashboardData(responseData.data);
+      } catch (err) {
+        console.error("Error fetching data:", err);
+      } finally {
+        setLoading(false);
       }
     };
-
     fetchData();
   }, []);
 
-  let dataPertemuan = dashboardData?.presence_this_week || [];
+  const dataPertemuan = dashboardData?.presence_this_week?.length > 0
+    ? dashboardData.presence_this_week
+    : [
+        { id: 1, classroom: "WD03 - Junior Web Developer", day: "Senin", time: "08:00 - 10:00", room: "H.7.1", meet: 5, classroom_id: 1 },
+      ];
+
+  const dataPenugasan = dashboardData?.upcoming_assignment?.length > 0
+    ? dashboardData.upcoming_assignment
+    : [
+        { id: 1, classroom: "WD03 - Junior Web Developer", title: "Tugas 5", deadline: new Date().toISOString(), classroom_id: 1, student: { total_submitted: 2, student_need_to_submit: 10 } },
+      ];
   const totalPages = Math.ceil(dataPertemuan.length / itemsPerPage);
-  let dataPenugasan = dashboardData?.upcoming_assignment || [];
   const totalPagesTask = Math.ceil(dataPenugasan.length / itemsPerPageTask);
 
-  // Data per halaman
   const currentData = dataPertemuan.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
-
   const currentDataTask = dataPenugasan.slice(
     (currentPageTask - 1) * itemsPerPageTask,
     currentPageTask * itemsPerPageTask
   );
 
+  const dataLaporanTugas = DUMMY_LAPORAN_TUGAS.slice(
+    (currentPageLaporan - 1) * itemsPerPageLaporan,
+    currentPageLaporan * itemsPerPageLaporan
+  );
+  const totalPagesLaporan = Math.ceil(DUMMY_LAPORAN_TUGAS.length / itemsPerPageLaporan);
+
+  const dataLaporanAlpha = DUMMY_LAPORAN_ALPHA.slice(
+    (currentPageAlpha - 1) * itemsPerPageLaporan,
+    currentPageAlpha * itemsPerPageLaporan
+  );
+  const totalPagesAlpha = Math.ceil(DUMMY_LAPORAN_ALPHA.length / itemsPerPageLaporan);
+
   const getRolePath = (role: string) => {
     switch (role) {
-      case "assistant":
-        return "asisten";
-      case "lecture":
-        return "dosen";
-      default:
-        return "user"; // Nilai default jika tidak cocok
+      case "assistant": return "asisten";
+      case "lecture": return "dosen";
+      default: return "user";
     }
   };
 
+  /* initials from name */
+  const initials = profile.name
+    ? profile.name.split(" ").slice(0, 2).map((w) => w[0]).join("").toUpperCase()
+    : "AA";
+
+  /* ── skeleton helper ── */
+  const Skeleton = ({ className }: { className?: string }) => (
+    <div className={`animate-pulse bg-gray-200 rounded ${className}`} />
+  );
+
   return (
-    <>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-3 2xl:gap-4 mt-2 lg:mt-3 2xl:mt-4  ">
-        <div className="grid grid-cols-1 md:grid-cols-4 w-full items-center justify-center gap-2 ">
-          {/* Foto */}
-          <div className="col-span-1 md:w-full mx-auto flex items-center justify-center ">
-            {profile.image !== null ? (
-              <Image
-                src={profile.image}
-                alt="Image Profile"
-                className="w-full rounded-md "
-                width={150}
-                height={150}
-              />
+    <div className="flex flex-col gap-6 pb-8" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+
+      {/* ══════════════════════ HERO CARD ══════════════════════ */}
+      <div
+        className="bg-white rounded-2xl border border-gray-200 flex overflow-hidden"
+        style={{ boxShadow: "0 1px 4px rgba(30,58,110,0.08), 0 2px 12px rgba(30,58,110,0.05)" }}
+      >
+        {/* blue accent bar */}
+        <div className="w-1.5 flex-shrink-0 bg-gradient-to-b from-blue-500 to-blue-900" />
+
+        <div className="flex-1 flex items-center gap-5 px-6 py-5">
+          {/* avatar */}
+          {loading ? (
+            <Skeleton className="w-32 h-40 rounded-md flex-shrink-0" />
+          ) : profile.image ? (
+            <Image
+              src={profile.image}
+              alt="Foto Profil"
+              width={128}
+              height={128}
+              className="w-32 h-40 rounded-md object-cover object-top flex-shrink-0"
+            />
+          ) : (
+            <div className="w-32 h-40 rounded-md bg-blue-100 flex items-center justify-center flex-shrink-0">
+              <span className="text-blue-700 font-bold text-lg">{initials}</span>
+            </div>
+          )}
+
+          {/* text info */}
+          <div className="flex-1 min-w-0">
+            <p className="text-[11px] font-medium text-blue-500 tracking-widest uppercase mb-0.5">
+              {clock.greeting}
+            </p>
+            {loading ? (
+              <>
+                <Skeleton className="h-5 w-48 mb-1" />
+                <Skeleton className="h-3 w-64" />
+              </>
             ) : (
-              <Image
-                src="/img/user.png"
-                alt="Image Profile"
-                className="w-full"
-                width={100}
-                height={100}
-              />
+              <>
+                <h2 className="text-xl font-semibold text-gray-900 tracking-tight leading-tight truncate">
+                  {profile.name || "Aulia Anjali Rizaldi"}
+                </h2>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="text-[11px] font-medium text-gray-400 tracking-wide">
+                    {profile.identity_code || "AST-A11.2023.15012"}
+                  </span>
+                </div>
+              </>
             )}
           </div>
 
-          {/* Background kuning dengan informasi */}
-          <div className="col-span-3 text-center md:text-start bg-neutral-100 rounded-md p-2  flex flex-col justify-between">
-            <div>
-              <h2 className="text-xl font-bold">{profile.name}</h2>
-              <p className="text-sm font-semibold">{profile.identity_code}</p>
-              <p className="mt-2 text-sm">
-                Selamat datang kembali ke manajemen kelas, {profile.name}. Mulai
-                hari dengan penuh semangat.
-              </p>
-            </div>
+          {/* divider */}
+          <div className="self-stretch w-px bg-gray-200 my-2 flex-shrink-0 hidden sm:block" />
 
-            {/* Info Card */}
-            <div className="mt-4 grid grid-cols-2 text-start gap-2">
-              <div className="box1 rounded-lg flex items-center  justify-center bg-blue-700 gap-3 w-full p-4 sm:p-3 min-w-0">
-                <div className="icon w-10 h-10 md:w-8 md:h-8 rounded-full flex-shrink-0 flex items-center justify-center bg-blue-400 opacity-85">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 -960 960 960"
-                    // height="24px"
-                    // width="24px"
-
-                    className=" w-6 h-6 md:w-4 md:h-4"
-                    fill="#ffffff"
-                  >
-                    <path d="M40-160v-112q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v112H40Zm720 0v-120q0-44-24.5-84.5T666-434q51 6 96 20.5t84 35.5q36 20 55 44.5t19 53.5v120H760ZM360-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47Zm400-160q0 66-47 113t-113 47q-11 0-28-2.5t-28-5.5q27-32 41.5-71t14.5-81q0-42-14.5-81T544-792q14-5 28-6.5t28-1.5q66 0 113 47t47 113Z" />
-                  </svg>
-                </div>
-                <div className="infoCardJmlMhs text-white font font-semibold flex-grow min-w-0">
-                  <p className="font-semibold text-2xl sm:text-3xl">
-                    {dashboardData?.statistics.students_count}
-                  </p>
-                  <p className="text-sm">Jumlah Mahasiswa</p>
-                </div>
-              </div>
-              <div className="box2 rounded-lg flex items-center  justify-center  bg-green-700 gap-3 w-full p-4 sm:p-3 min-w-0">
-                <div className="icon w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center bg-green-400 opacity-85">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    height="24px"
-                    viewBox="0 -960 960 960"
-                    width="24px"
-                    fill="#ffffff"
-                  >
-                    <path d="M840-288v-276L480-384 48-600l432-216 432 216v312h-72ZM480-144 216-276v-159l264 132 264-132v159L480-144Z" />
-                  </svg>
-                </div>
-                <div className="infoCardJmlMhs text-white font font-semibold flex-grow min-w-0">
-                  <p className="font-semibold text-2xl sm:text-3xl">
-                    {dashboardData?.statistics.classrooms_count}
-                  </p>
-                  <p className="text-sm">Kelas Aktif</p>
-                </div>
-              </div>
+          {/* clock */}
+          <div className="text-center flex-shrink-0 hidden sm:block px-1">
+            <div className="text-2xl font-semibold text-gray-800 tabular-nums tracking-tight">
+              {clock.time}
             </div>
+            <div className="text-[11px] text-gray-400 font-medium mt-0.5">{clock.date}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* ══════════════════════ TABLES ROW ══════════════════════ */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+        {/* Pertemuan Minggu Ini */}
+        <div
+          className="bg-white rounded-2xl border border-gray-200 p-5 flex flex-col gap-4"
+          style={{ boxShadow: "0 1px 4px rgba(30,58,110,0.08)" }}
+        >
+          <div>
+            <p className="text-[15px] font-semibold text-gray-900">Pertemuan Minggu Ini</p>
+            <p className="text-[12px] text-gray-400 mt-0.5">Lihat pertemuan minggu ini</p>
+          </div>
+
+          <div className="overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <table className="w-full text-sm text-left text-gray-500 rounded-md overflow-hidden">
+              <thead>
+                <tr className="bg-gray-50 text-xs text-gray-500 uppercase tracking-wide">
+                  <th className="px-3 py-3 text-start font-semibold">Kelas</th>
+                  <th className="px-3 py-3 text-center font-semibold">Ruang</th>
+                  <th className="px-3 py-3 text-center font-semibold">Pertemuan</th>
+                  <th className="px-3 py-3 text-center font-semibold">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {loading ? (
+                  Array.from({ length: 3 }).map((_, i) => (
+                    <tr key={i} className="border-b">
+                      <td className="px-3 py-3"><Skeleton className="h-4 w-32" /></td>
+                      <td className="px-3 py-3 text-center"><Skeleton className="h-4 w-12 mx-auto" /></td>
+                      <td className="px-3 py-3 text-center"><Skeleton className="h-4 w-16 mx-auto" /></td>
+                      <td className="px-3 py-3 text-center"><Skeleton className="h-7 w-7 mx-auto rounded-lg" /></td>
+                    </tr>
+                  ))
+                ) : currentData.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-10 text-center">
+                      <svg className="mx-auto mb-2 opacity-25" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+                      <p className="text-[12px] text-gray-400">Tidak ada pertemuan minggu ini</p>
+                    </td>
+                  </tr>
+                ) : (
+                  currentData.map((item, i) => (
+                    <tr key={i} className="border-b hover:bg-gray-50 text-center transition-colors">
+                      <th scope="row" className="px-3 py-4 text-start whitespace-nowrap">
+                        <p className="text-[13px] font-semibold text-gray-800">{item.classroom}</p>
+                        <p className="text-[11px] text-gray-400 mt-0.5">
+                          {item.day}, {formatTimeRange(item.time)}
+                        </p>
+                      </th>
+                      <td className="px-3 py-4">
+                        <span className="inline-block bg-blue-50 text-blue-700 text-[11px] font-semibold px-2 py-0.5 rounded-md">
+                          {item.room}
+                        </span>
+                      </td>
+                      <td className="px-3 py-4">
+                        <span className="inline-block bg-gray-100 text-gray-700 text-[11px] font-semibold px-2 py-0.5 rounded-md">
+                          Pertemuan {item.meet}
+                        </span>
+                      </td>
+                      <td className="px-3 py-4">
+                        <Link href={`./${getRolePath(profile.role)}/kelas/${item.classroom_id}/${item.id}`}>
+                          <button className="w-8 h-8 rounded-lg bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center mx-auto transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400">
+                            <EyeIcon />
+                          </button>
+                        </Link>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="flex items-center justify-end mt-auto pt-1">
+            <Pagination
+              totalPages={totalPages}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+            />
           </div>
         </div>
 
-        {/* Information card */}
-        <div className="informationCard bg-neutral-100 rounded-md p-2 flex gap-4">
-          <div className="information w-full h-full flex flex-col ">
-            <h3 className="font-semibold">Informasi kelas</h3>
-            <p>Lihat Informasi Kelas yang berada di Bengkel Koding</p>
+        {/* List Penugasan Terdekat */}
+        <div
+          className="bg-white rounded-2xl border border-gray-200 p-5 flex flex-col gap-4"
+          style={{ boxShadow: "0 1px 4px rgba(30,58,110,0.08)" }}
+        >
+          <div>
+            <p className="text-[15px] font-semibold text-gray-900">List Penugasan Terdekat</p>
+            <p className="text-[12px] text-gray-400 mt-0.5">Lihat penugasan terdekat</p>
+          </div>
 
-            <div className="infoCard mt-5 items-start flex flex-col gap-4 w-full ">
-              <div className="box1 py-2 rounded-lg flex items-center justify-between bg-white gap-3 w-full p-2 pr-6">
-                <div className="box-izin flex items-start justify-between gap-3 w-full">
-                  <div className="container flex gap-3 items-center">
-                    <div className="icon w-12 h-12 rounded-md  flex items-center justify-center bg-red-600 ">
-                      <div className="icon-detail  rounded-full w-8 h-8 flex items-center justify-center bg-white bg-opacity-20">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          height="20px"
-                          viewBox="0 -960 960 960"
-                          width="20px"
-                          fill="white"
+          <div className="overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <table className="w-full text-sm text-left text-gray-500 rounded-md overflow-hidden">
+              <thead>
+                <tr className="bg-gray-50 text-xs text-gray-500 uppercase tracking-wide">
+                  <th className="px-3 py-3 font-semibold">Kelas</th>
+                  <th className="px-3 py-3 font-semibold">Deadline</th>
+                  <th className="px-3 py-3 font-semibold text-center">Terkumpul</th>
+                  <th className="px-3 py-3 font-semibold text-center">Lihat</th>
+                </tr>
+              </thead>
+              <tbody>
+                {loading ? (
+                  Array.from({ length: 3 }).map((_, i) => (
+                    <tr key={i} className="border-b">
+                      <td className="px-3 py-3"><Skeleton className="h-4 w-32" /></td>
+                      <td className="px-3 py-3"><Skeleton className="h-4 w-24" /></td>
+                      <td className="px-3 py-3 text-center"><Skeleton className="h-5 w-12 mx-auto rounded-full" /></td>
+                      <td className="px-3 py-3 text-center"><Skeleton className="h-7 w-7 mx-auto rounded-lg" /></td>
+                    </tr>
+                  ))
+                ) : currentDataTask.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-10 text-center">
+                      <svg className="mx-auto mb-2 opacity-25" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
+                      <p className="text-[12px] text-gray-400">Tidak ada penugasan terdekat</p>
+                    </td>
+                  </tr>
+                ) : (
+                  currentDataTask.map((task, i) => (
+                    <tr key={i} className="border-b hover:bg-gray-50 transition-colors">
+                      <td className="px-3 py-4 whitespace-nowrap">
+                        <p className="text-[13px] font-semibold text-gray-800">{task.classroom}</p>
+                        <p className="text-[11px] text-gray-400 max-w-[140px] truncate mt-0.5">{task.title}</p>
+                      </td>
+                      <td className="px-3 py-4">
+                        <p className="text-[12px] text-gray-700 font-medium">{formatDateTime(task.deadline).split(" ")[0]}</p>
+                        <p className="text-[11px] text-gray-400">{formatDateTime(task.deadline).split(" ").slice(1).join(" ")}</p>
+                      </td>
+                      <td className="px-3 py-4 text-center">
+                        <span className="inline-block bg-emerald-50 text-emerald-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                          {task.student.total_submitted} / {task.student.student_need_to_submit}
+                        </span>
+                      </td>
+                      <td className="px-3 py-4 text-center">
+                        <Link
+                          href={{
+                            pathname: `/dashboard/${getRolePath(profile.role)}/kelas/${task.id}/penilaian`,
+                            query: {
+                              idClassroom: task.classroom_id,
+                              idAssignment: task.id,
+                              deadlineTask: task.deadline,
+                            },
+                          }}
                         >
-                          <path d="M840-120v-640H120v320H40v-320q0-33 23.5-56.5T120-840h720q33 0 56.5 23.5T920-760v560q0 33-23.5 56.5T840-120ZM360-400q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM40-80v-112q0-34 17.5-62.5T104-298q62-31 126-46.5T360-360q66 0 130 15.5T616-298q29 15 46.5 43.5T680-192v112H40Z" />
-                        </svg>
-                      </div>
-                    </div>
-                    <div className="infoCardJmlMhs w-full">
-                      <p className="text-sm font-semibold text-red-600">
-                        Menunggu Konfirmasi izin
-                      </p>
-                      <p className=" font-semibold">
-                        {
-                          dashboardData?.class_information
-                            ?.permission_waiting_count
-                        }{" "}
-                        Mahasiswa
-                      </p>
-                    </div>
+                          <button className="w-8 h-8 rounded-lg bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center mx-auto transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400">
+                            <EyeIcon />
+                          </button>
+                        </Link>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="flex items-center justify-end mt-auto pt-1">
+            <Pagination
+              totalPages={totalPagesTask}
+              currentPage={currentPageTask}
+              setCurrentPage={setCurrentPageTask}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* ══════════════════════ LAPORAN MAHASISWA ══════════════════════ */}
+      <div>
+        <div className="flex items-baseline justify-between mb-3">
+          <div>
+            <p className="text-[15px] font-semibold text-gray-900">Laporan Perhatian Mahasiswa</p>
+            <p className="text-[12px] text-gray-400 mt-0.5">Mahasiswa yang perlu tindak lanjut dari asisten</p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+          {/* Laporan 1: Tidak pernah ngumpulin tugas */}
+          <div
+            className="bg-white rounded-2xl border border-gray-200 overflow-hidden"
+            style={{ boxShadow: "0 1px 4px rgba(30,58,110,0.08)" }}
+          >
+            {/* header */}
+            <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
+              <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="12" y1="18" x2="12" y2="12" />
+                  <line x1="9" y1="15" x2="15" y2="15" />
+                </svg>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[13px] font-semibold text-gray-900">Tugas</p>
+              </div>
+              <span className="flex-shrink-0 text-[11px] font-bold text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full border border-red-100">
+                {DUMMY_LAPORAN_TUGAS.length} Mahasiswa
+              </span>
+            </div>
+
+            {/* list */}
+            <div className="divide-y divide-gray-50">
+              {dataLaporanTugas.map((m, i) => (
+                <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+                  <div className="w-9 h-9 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                    <span className="text-[12px] font-bold text-red-600">{m.initials}</span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[13px] font-semibold text-gray-800 truncate">{m.name}</p>
+                    <p className="text-[11px] text-gray-400">{m.nim}</p>
+                  </div>
+                  <div className="text-center flex-shrink-0">
+                    <p className="text-[14px] font-bold text-red-500">{m.submitted} / {m.total}</p>
+                    <p className="text-[10px] text-gray-400">Tugas</p>
                   </div>
                 </div>
-                <Link
-                  href={`./${getRolePath(profile.role)}/absensi`}
-                  className="px-5 py-1 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300 bg-primary1 text-white hover:bg-primary2 focus:ring-primary5"
+              ))}
+            </div>
+
+            {/* pagination */}
+            <div className="flex items-center justify-center py-3 border-t border-gray-100 bg-gray-50/60">
+              <Pagination
+                totalPages={totalPagesLaporan}
+                currentPage={currentPageLaporan}
+                setCurrentPage={setCurrentPageLaporan}
+              />
+            </div>
+          </div>
+
+          {/* Laporan 2: Kehadiran (tabs) */}
+          <div
+            className="bg-white rounded-2xl border border-gray-200 overflow-hidden flex flex-col"
+            style={{ boxShadow: "0 1px 4px rgba(30,58,110,0.08)" }}
+          >
+            {/* header */}
+            <div className="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-gray-100">
+              <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[13px] font-semibold text-gray-900">Kehadiran</p>
+              </div>
+
+              {/* tab toggle */}
+              <div className="flex gap-1 p-1 bg-gray-100 rounded-lg flex-shrink-0">
+                <button
+                  onClick={() => setActiveTab("izin")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold transition-all ${
+                    activeTab === "izin"
+                      ? "bg-white text-gray-800 shadow-sm"
+                      : "text-gray-400"
+                  }`}
                 >
-                  <p>Lihat</p>
+                  <span className={`w-1.5 h-1.5 rounded-full ${activeTab === "izin" ? "bg-blue-500" : "bg-gray-400"}`} />
+                  Menunggu Izin
+                  <span className="bg-blue-100 text-blue-600 text-[9px] font-bold px-1.5 py-0.5 rounded-full">{DUMMY_LAPORAN_IZIN.length}</span>
+                </button>
+                <button
+                  onClick={() => setActiveTab("alpha")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold transition-all ${
+                    activeTab === "alpha"
+                      ? "bg-white text-gray-800 shadow-sm"
+                      : "text-gray-400"
+                  }`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${activeTab === "alpha" ? "bg-orange-400" : "bg-gray-400"}`} />
+                  Alpha
+                  <span className="bg-orange-100 text-orange-600 text-[9px] font-bold px-1.5 py-0.5 rounded-full">
+                    {DUMMY_LAPORAN_ALPHA.length}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* tab content */}
+            {activeTab === "izin" ? (
+              <>
+              <div className="divide-y divide-gray-50 flex-grow">
+                {DUMMY_LAPORAN_IZIN.map((m, i) => (
+                  <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+                    <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                      <span className="text-[12px] font-bold text-blue-600">{m.initials}</span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] font-semibold text-gray-800 truncate">{m.name}</p>
+                      <p className="text-[11px] text-gray-400">{m.nim}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* footer */}
+              <div className="flex items-center justify-end py-3 px-5 border-t border-gray-100 bg-gray-50/60 flex-shrink-0">
+                <Link href={`./${getRolePath(profile.role)}/absensi`} className="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-1">
+                  Lihat Semua <span>›</span>
                 </Link>
               </div>
-
-              <div className="box1 py-2 rounded-lg flex items-center justify-between bg-white gap-3 w-full p-2 pr-6">
-                <div className="box-izin flex items-start justify-between gap-3 w-full ">
-                  <div className="container flex gap-3 items-center w-full ">
-                    <div className="icon w-12 h-12 rounded-md  flex items-center justify-center bg-[#F79132] ">
-                      <div className="icon-detail  rounded-full w-8 h-8 flex items-center justify-center bg-white bg-opacity-20">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          height="20px"
-                          viewBox="0 -960 960 960"
-                          width="20px"
-                          fill="white"
-                        >
-                          <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q14-36 44-58t68-22q38 0 68 22t44 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm280-670q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790Zm0 350q58 0 99-41t41-99q0-58-41-99t-99-41q-58 0-99 41t-41 99q0 58 41 99t99 41ZM200-200h560v-46q-54-53-125.5-83.5T480-360q-83 0-154.5 30.5T200-246v46Z" />
-                        </svg>
-                      </div>
+              </>
+            ) : (
+              <>
+              <div className="divide-y divide-gray-50 min-h-[180px] flex-grow">
+                {dataLaporanAlpha.map((m, i) => (
+                  <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+                    <div className="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0">
+                      <span className="text-[12px] font-bold text-orange-600">{m.initials}</span>
                     </div>
-                    <div className="infoCardJmlMhs  w-full">
-                      <p className="text-sm font-semibold text-red-600">
-                        Menunggu Penilaian
-                      </p>
-                      <p className=" font-semibold">
-                        {
-                          dashboardData?.class_information
-                            ?.assignment_waiting_count
-                        }{" "}
-                        tugas
-                      </p>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] font-semibold text-gray-800 truncate">{m.name}</p>
+                      <p className="text-[11px] text-gray-400">{m.nim}</p>
+                    </div>
+                    <div className="text-center flex-shrink-0">
+                      <p className="text-[14px] font-bold text-orange-500">{m.count}×</p>
+                      <p className="text-[10px] text-gray-400">Alpha</p>
                     </div>
                   </div>
+                ))}
+              </div>
+
+              <div className="flex items-center justify-center py-3 border-t border-gray-100 bg-gray-50/60 flex-shrink-0">
+                <Pagination
+                  totalPages={totalPagesAlpha}
+                  currentPage={currentPageAlpha}
+                  setCurrentPage={setCurrentPageAlpha}
+                />
+              </div>
+              </>
+            )}
+          </div>
+
+        </div>
+      </div>
+
+      {/* ══════════════════════ KURSUS GRID ══════════════════════ */}
+      <div>
+        <div className="flex items-baseline justify-between mb-3">
+          <div>
+            <p className="text-[15px] font-semibold text-gray-900">Kursus Terakhir Diakses</p>
+            <p className="text-[12px] text-gray-400 mt-0.5">Lanjutkan dari sesi terakhir pembelajaran</p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {DUMMY_KURSUS.map((k, i) => (
+            <div
+              key={i}
+              className="bg-white rounded-2xl border border-gray-200 overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md cursor-pointer"
+              style={{ boxShadow: "0 1px 4px rgba(30,58,110,0.08)" }}
+            >
+              {/* thumbnail */}
+              <div className={`h-24 bg-gradient-to-br ${k.grad} flex items-center justify-center relative overflow-hidden`}>
+                {/* dot texture */}
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.12) 1px, transparent 1px)",
+                    backgroundSize: "18px 18px",
+                  }}
+                />
+                {k.badge && (
+                  <span className="absolute top-2 right-2 z-10 text-[9px] font-bold text-white border border-white/30 bg-white/20 px-2 py-0.5 rounded-full uppercase tracking-wide">
+                    {k.badge}
+                  </span>
+                )}
+                <div className="relative z-10 w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                  <CourseIcon />
+                </div>
+              </div>
+              {/* body */}
+              <div className="p-4">
+                <p className="text-[13px] font-medium text-gray-900 leading-snug mb-1">{k.title}</p>
+                <p className="text-[11px] text-gray-400 leading-snug mb-3 line-clamp-2">{k.desc}</p>
+                <div className="flex items-center justify-between mb-2">
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${k.tagColor}`}>{k.tag}</span>
+                  {k.date && <span className="text-[10px] text-gray-400">{k.date}</span>}
+                </div>
+                <div className="flex justify-between text-[11px] text-gray-400 mb-1">
+                  <span>Progress pertemuan</span>
+                  <span className="font-semibold text-gray-600">{k.progress} / {k.total}</span>
+                </div>
+                <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full ${k.fillColor}`}
+                    style={{ width: `${(k.progress / k.total) * 100}%` }}
+                  />
                 </div>
               </div>
             </div>
-          </div>
+          ))}
         </div>
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-3 2xl:gap-4 mt-2 lg:mt-3 2xl:mt-4">
-        <div className="h-max border-2 border-gray-200 rounded-lg p-5 flex flex-col gap-4">
-          {/* Title + Description */}
-          <div>
-            <strong className="text-lg lg:text-xl">Pertemuan Minggu ini</strong>
-            <p className="text-neutral3">Lihat pertemuan minggu ini</p>
-          </div>
-          {/* Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-md overflow-hidden">
-              <thead className="text-sm text-neutral2 bg-gray-100">
-                <tr className="text-center">
-                  <th scope="col" className="px-3 py-3 text-start ">
-                    Kelas
-                  </th>
 
-                  <th scope="col" className="px-3 py-3">
-                    Ruang
-                  </th>
-                  <th scope="col" className="px-6 py-3">
-                    Pertemuan
-                  </th>
-                  <th scope="col" className="px-6 py-3">
-                    Aksi
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {/* pertemuan terdekat */}
-                {currentData.map((pertemuanItem, index) => (
-                  <tr
-                    key={index}
-                    className="bg-white border-b hover:bg-gray-50 text-center"
-                  >
-                    <th
-                      scope="row"
-                      className="px-3 py-4 whitespace-nowrap w-max"
-                    >
-                      <div className="text-xs text-start font-normal">
-                        <p className="font-normal">{pertemuanItem.classroom}</p>
-                        <p className="text-xs">
-                          {pertemuanItem.day},{" "}
-                          {formatTimeRange(pertemuanItem.time)}
-                        </p>
-                      </div>
-                    </th>
-
-                    <td className="px-2 py-4">{pertemuanItem.room}</td>
-                    <td className="px-6 py-4">{pertemuanItem.meet}</td>
-                    <td className="px-6 py-4">
-                      <Link
-                        href={`./${getRolePath(profile.role)}/kelas/${
-                          pertemuanItem.classroom_id
-                        }/${pertemuanItem.id}`}
-                      >
-                        <button className="px-5 py-1 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300 bg-primary1 text-white hover:bg-primary2 focus:ring-primary5">
-                          <svg
-                            className="focus:ring-4 focus:outline-none transition-all ease-in-out duration-300  hover:fill-[#B7B7B7] focus:ring-primary5"
-                            xmlns="http://www.w3.org/2000/svg"
-                            height="20px"
-                            viewBox="0 -960 960 960"
-                            width="20px"
-                            fill="#e8eaed"
-                          >
-                            <path d="M480-320q75 0 127.5-52.5T660-500q0-75-52.5-127.5T480-680q-75 0-127.5 52.5T300-500q0 75 52.5 127.5T480-320Zm0-72q-45 0-76.5-31.5T372-500q0-45 31.5-76.5T480-608q45 0 76.5 31.5T588-500q0 45-31.5 76.5T480-392Zm0 192q-146 0-266-81.5T40-500q54-137 174-218.5T480-800q146 0 266 81.5T920-500q-54 137-174 218.5T480-200Zm0-300Zm0 220q113 0 207.5-59.5T832-500q-50-101-144.5-160.5T480-720q-113 0-207.5 59.5T128-500q50 101 144.5 160.5T480-280Z" />
-                          </svg>
-                        </button>
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-
-                {/* control */}
-              </tbody>
-            </table>
-          </div>
-          {/* Pagination */}
-          <Pagination
-            totalPages={totalPages}
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
-          />
-        </div>
-        <div className="h-max border-2 border-gray-200 rounded-lg p-4 flex flex-col gap-4">
-          {/* Title + Description */}
-          <div>
-            <strong className="text-xl">List Penugasan Terdekat</strong>
-            <p className="text-neutral3">Lihat penugasan terdekat</p>
-          </div>
-          {/* Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-md overflow-hidden">
-              <thead className="text-sm text-neutral2 bg-gray-100">
-                <tr>
-                  <th scope="col" className="px-3 py-3">
-                    Kelas
-                  </th>
-
-                  <th scope="col" className="px-3 py-3">
-                    Deadline
-                  </th>
-                  <th scope="col" className="px-3 py-3">
-                    Terkumpul
-                  </th>
-
-                  <th scope="col" className="px-6 py-3">
-                    Lihat
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {currentDataTask.map((taskItem, index) => (
-                  <tr
-                    key={index}
-                    className="bg-white border-b hover:bg-gray-50"
-                  >
-                    <th scope="row" className="px-3 py-4 whitespace-nowrap">
-                      <p className="font-normal">{taskItem.classroom}</p>
-                      <p className="font-medium text-sm text-neutral2 max-w-40 truncate">
-                        {taskItem.title}
-                      </p>
-                    </th>
-                    <td className="px-3 py-4 max-w-40">
-                      {formatDateTime(taskItem.deadline)}
-                    </td>
-                    <td className="px-3 py-4 text-center">
-                      <div className=" flex items-center justify-center gap-0.5 ">
-                        <p className="text-center ">
-                          {taskItem.student.total_submitted} /{" "}
-                          {taskItem.student.student_need_to_submit}
-                        </p>
-                      </div>
-                    </td>
-                    <td className="px-3 py-4 max-w-40">
-                      <Link
-                        // href={`/dashboard/asisten/kelas/${taskItem.id}/penilaian?idClassroom=${taskItem.classroom_id}&idAssignment=${taskItem.id}`}
-                        // href={{
-                        //   pathname: `/dashboard/asisten/kelas/${taskItem.id}/penilaian?idClassroom=${taskItem.classroom_id}&idAssignment=${taskItem.id}`, // atau halaman yang sesuai jika berbeda
-                        //   query: {
-                        //     deadlineTask: taskItem.deadline,
-                        //   },
-                        // }}
-                        href={{
-                          pathname: `/dashboard/${getRolePath(
-                            profile.role
-                          )}/kelas/${taskItem.id}/penilaian`,
-                          query: {
-                            idClassroom: taskItem.classroom_id,
-                            idAssignment: taskItem.id,
-                            deadlineTask: taskItem.deadline, // tambahkan deadline jika diperlukan
-                          },
-                        }}
-                      >
-                        <button className="px-5 py-1 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300 bg-primary1 text-white hover:bg-primary2 focus:ring-primary5">
-                          <svg
-                            className="focus:ring-4 focus:outline-none transition-all ease-in-out duration-300  hover:fill-[#B7B7B7] focus:ring-primary5"
-                            xmlns="http://www.w3.org/2000/svg"
-                            height="20px"
-                            viewBox="0 -960 960 960"
-                            width="20px"
-                            fill="#e8eaed"
-                          >
-                            <path d="M480-320q75 0 127.5-52.5T660-500q0-75-52.5-127.5T480-680q-75 0-127.5 52.5T300-500q0 75 52.5 127.5T480-320Zm0-72q-45 0-76.5-31.5T372-500q0-45 31.5-76.5T480-608q45 0 76.5 31.5T588-500q0 45-31.5 76.5T480-392Zm0 192q-146 0-266-81.5T40-500q54-137 174-218.5T480-800q146 0 266 81.5T920-500q-54 137-174 218.5T480-200Zm0-300Zm0 220q113 0 207.5-59.5T832-500q-50-101-144.5-160.5T480-720q-113 0-207.5 59.5T128-500q50 101 144.5 160.5T480-280Z" />
-                          </svg>
-                        </button>
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <Pagination
-            totalPages={totalPagesTask}
-            currentPage={currentPageTask}
-            setCurrentPage={setCurrentPageTask}
-          />
-        </div>
-      </div>
-    </>
+    </div>
   );
 };
 
