@@ -95,7 +95,7 @@ const DashboardDetailKelasPage = () => {
     useState<ClassInformation | null>(null);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [selectedAssistant, setSelectedAssistant] = useState<Assistant | null>(
-    null
+    null,
   );
 
   const [modalMode, setModalMode] = useState<"edit" | "create" | null>(null);
@@ -151,11 +151,8 @@ const DashboardDetailKelasPage = () => {
   const sections = [
     { id: "pertemuan", label: "Pertemuan" },
     { id: "mahasiswa", label: "Mahasiswa" },
-    { id: "asisten", label: "Asisten" },
     { id: "tugas", label: "Tugas" },
-    { id: "kursus", label: "Kursus" },
     { id: "informasi", label: "Informasi" },
-    { id: "recap", label: "Rekap" },
   ];
 
   const chartOptions: ApexCharts.ApexOptions = {
@@ -165,8 +162,8 @@ const DashboardDetailKelasPage = () => {
         name: "Kehadiran",
         data: kelas.flatMap((kelasItem) =>
           kelasItem.presences.map((presence) =>
-            presence.attendance_count !== 0 ? presence.attendance_count : null
-          )
+            presence.attendance_count !== 0 ? presence.attendance_count : null,
+          ),
         ),
       },
     ],
@@ -195,7 +192,7 @@ const DashboardDetailKelasPage = () => {
     xaxis: {
       // ganti kelas
       categories: kelas.flatMap((kelasItem) =>
-        kelasItem.presences.map((presence) => `Pertemuan ${presence.week}`)
+        kelasItem.presences.map((presence) => `Pertemuan ${presence.week}`),
       ),
     },
   };
@@ -219,7 +216,7 @@ const DashboardDetailKelasPage = () => {
   const handleScoreConfirmation = async (
     classroomId: number,
     studentId: number,
-    savedScore: number | null
+    savedScore: number | null,
   ) => {
     try {
       if (savedScore) {
@@ -254,7 +251,7 @@ const DashboardDetailKelasPage = () => {
 
   const handleSaveAssist = async (
     postedUser: Assistant,
-    idClassroom: number
+    idClassroom: number,
   ) => {
     if (!postedUser.id) {
       console.error("Assistant ID tidak ditemukan");
@@ -265,7 +262,7 @@ const DashboardDetailKelasPage = () => {
     try {
       const response = await postAssistant(
         idClassroom,
-        postedUser.id.toString()
+        postedUser.id.toString(),
       );
       toast.success("Asisten berhasil ditambahkan");
       fetchClassrooms(); // Memuat ulang data kelas setelah menyimpan
@@ -277,7 +274,7 @@ const DashboardDetailKelasPage = () => {
 
   const handleDeleteAssist = async (
     classroomId: number,
-    assistantId: string
+    assistantId: string,
   ) => {
     if (!assistantId || !classroomId) {
       console.error("Assistant ID atau Classroom ID tidak ditemukan");
@@ -320,12 +317,12 @@ const DashboardDetailKelasPage = () => {
       const duplicatePresence = presences.find(
         (presence) =>
           presence.presence_date === updatedMeeting.presence_date &&
-          presence.id !== updatedMeeting.id
+          presence.id !== updatedMeeting.id,
       );
 
       if (duplicatePresence) {
         toast.error(
-          `Tanggal pertemuan telah digunakan pada pertemuan week ${duplicatePresence.week}`
+          `Tanggal pertemuan telah digunakan pada pertemuan week ${duplicatePresence.week}`,
         );
         return;
       }
@@ -333,7 +330,7 @@ const DashboardDetailKelasPage = () => {
       updatedData = await updatePresence(
         updatedMeeting.id,
         updatedMeeting.presence_date,
-        role_user
+        role_user,
       );
 
       handleCloseModal();
@@ -350,12 +347,12 @@ const DashboardDetailKelasPage = () => {
 
       // Cek apakah tanggal sudah digunakan
       const duplicatePresence = presences.find(
-        (presence) => presence.presence_date === date
+        (presence) => presence.presence_date === date,
       );
 
       if (duplicatePresence) {
         toast.error(
-          `Tanggal pertemuan telah digunakan pada pertemuan week ${duplicatePresence.week}`
+          `Tanggal pertemuan telah digunakan pada pertemuan week ${duplicatePresence.week}`,
         );
         return;
       }
@@ -387,7 +384,7 @@ const DashboardDetailKelasPage = () => {
   // Info handle
   const handleSaveInfo = async (
     savedInfo: ClassInformation,
-    idClassroom: number
+    idClassroom: number,
   ) => {
     try {
       let response;
@@ -395,7 +392,7 @@ const DashboardDetailKelasPage = () => {
         idClassroom,
         savedInfo.title,
         savedInfo.description,
-        role_user
+        role_user,
       );
 
       handleCloseModalInfo();
@@ -409,7 +406,7 @@ const DashboardDetailKelasPage = () => {
   const handleUpdateInfo = async (
     savedInfo: ClassInformation,
     idClassroom: number,
-    idInfo: number
+    idInfo: number,
   ) => {
     try {
       let response;
@@ -419,7 +416,7 @@ const DashboardDetailKelasPage = () => {
         savedInfo.title,
         savedInfo.description,
         access,
-        role_user
+        role_user,
       );
 
       handleCloseModalInfo();
@@ -471,7 +468,7 @@ const DashboardDetailKelasPage = () => {
         currentPage,
         itemsPerPage,
         parts[4],
-        role_user
+        role_user,
       );
 
       //     const [response] = await Promise.all([getClassroomDetails]);
@@ -512,7 +509,7 @@ const DashboardDetailKelasPage = () => {
       link.href = url;
       link.setAttribute(
         "download",
-        `${today}_${nameClassroom}_Nilai dan Kehadiran.xlsx`
+        `${today}_${nameClassroom}_Nilai dan Kehadiran.xlsx`,
       );
       document.body.appendChild(link);
       link.click();
@@ -552,7 +549,7 @@ const DashboardDetailKelasPage = () => {
     try {
       await deleteStudentClassroom(
         studentToDelete.classroomId,
-        studentToDelete.student.id
+        studentToDelete.student.id,
       );
 
       toast.success("Mahasiswa berhasil dihapus dari kelas");
@@ -573,12 +570,12 @@ const DashboardDetailKelasPage = () => {
     { id: number; name: string }[]
   >([]);
   const [selectedClassroomId, setSelectedClassroomId] = useState<number | null>(
-    null
+    null,
   );
 
   const handleOpenMoveStudentModal = async (
     student: any,
-    classroomId: number
+    classroomId: number,
   ) => {
     setStudentToMove({ student, classroomId });
     setIsMoveStudentModalOpen(true);
@@ -588,7 +585,7 @@ const DashboardDetailKelasPage = () => {
     try {
       const response = await getDetailClassroom(parts[4], role_user);
       const classrooms = response.data.filter(
-        (classroom) => classroom.id !== classroomId
+        (classroom) => classroom.id !== classroomId,
       );
       setClassroomList(classrooms);
     } catch (error) {
@@ -608,7 +605,7 @@ const DashboardDetailKelasPage = () => {
       await updateStudentClassroom(
         studentToMove.classroomId,
         studentToMove.student.id,
-        selectedClassroomId
+        selectedClassroomId,
       );
 
       toast.success("Mahasiswa berhasil dipindahkan ke kelas lain");
@@ -648,7 +645,7 @@ const DashboardDetailKelasPage = () => {
         // Ganti dengan API search mahasiswa yang benar
         const response = await getAllStudentData(e.target.value, 1, 5);
         setStudentSearchResults(
-          Array.isArray(response.data) ? response.data : []
+          Array.isArray(response.data) ? response.data : [],
         );
       } catch {
         setStudentSearchResults([]);
@@ -662,14 +659,14 @@ const DashboardDetailKelasPage = () => {
   let dataInfo = kelas[0]?.class_informations || [];
 
   const filteredDataInfo = dataInfo.filter((info) =>
-    info.title.toLowerCase().includes(searchTerm.toLowerCase())
+    info.title.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   const totalPagesInfo = Math.ceil(filteredDataInfo.length / itemsPerPage);
 
   const currentDataInfo = filteredDataInfo.slice(
     (currentPageInfo - 1) * itemsPerPage,
-    currentPageInfo * itemsPerPage
+    currentPageInfo * itemsPerPage,
   );
 
   useEffect(() => {
@@ -685,107 +682,310 @@ const DashboardDetailKelasPage = () => {
 
   if (error) return <p>Kelas Tidak ditemukan</p>;
 
+  // ─── Card Shell ────────────────────────────────────────────────────────────────
+  const Card = ({
+    title,
+    subtitle,
+    icon,
+    children,
+  }: {
+    title: string;
+    subtitle: string;
+    icon: React.ReactNode;
+    children: React.ReactNode;
+  }) => (
+    <div
+      className="bg-white rounded-2xl border border-gray-200 p-5 flex flex-col gap-4"
+      style={{ boxShadow: "0 1px 4px rgba(30,58,110,0.08)" }}
+    >
+      <div className="flex items-center gap-3">
+        <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0">
+          {icon}
+        </div>
+        <div>
+          <p className="text-[15px] font-semibold text-gray-900">{title}</p>
+          <p className="text-[12px] text-gray-400 mt-0.5">{subtitle}</p>
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+
   return (
     <>
       {kelas.map((kelasItem, index) => (
         <div key={index}>
-          <div className="p-4 lg:p-6 gap-x-4 gap-y-6 mt-2 border rounded-[8px] flex lg:flex-row flex-col gap-2">
-            <div className="w-full flex lg:flex-row flex-col gap-4">
-              <div className="bg-[#ECF2FF] p-6 rounded-[12px] flex items-center justify-center">
-                <svg
-                  width="80"
-                  height="60"
-                  viewBox="0 0 93 70"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
+          {/* Class Detail Combined */}
+          <div className="rounded-[12px] border border-gray-200 overflow-hidden mt-2 shadow-[0_2px_16px_rgba(0,0,0,0.10)]">
+            {/* TOP: Banner biru */}
+            <div
+              className="px-6 py-7 flex items-center justify-between gap-4"
+              style={{
+                background:
+                  "linear-gradient(135deg, #1e3a8a 0%, #2B4EBF 60%, #3B5FC0 100%)",
+                position: "relative",
+                overflow: "hidden",
+              }}
+            >
+              {/* Blob dekoratif */}
+              <div
+                style={{
+                  position: "absolute",
+                  right: "-40px",
+                  top: "-40px",
+                  width: "200px",
+                  height: "200px",
+                  borderRadius: "50%",
+                  background: "rgba(255,255,255,0.06)",
+                  pointerEvents: "none",
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  right: "80px",
+                  bottom: "-60px",
+                  width: "150px",
+                  height: "150px",
+                  borderRadius: "50%",
+                  background: "rgba(255,255,255,0.04)",
+                  pointerEvents: "none",
+                }}
+              />
+
+              <div
+                className="flex items-center gap-4"
+                style={{ position: "relative", zIndex: 1 }}
+              >
+                <div
+                  className="bg-white/10 p-3 rounded-xl shrink-0 flex items-center justify-center"
+                  style={{ backdropFilter: "blur(4px)" }}
                 >
-                  <path
-                    d="M90.1409 24.7994L85.7718 22.3963L46.4496 0.550721H45.969C45.7012 0.437468 45.4232 0.349698 45.1389 0.288574H44.3088H43.5223C43.2238 0.349739 42.9314 0.43747 42.6485 0.550721H42.1679L2.84578 22.3963C2.17338 22.7774 1.6141 23.33 1.22498 23.9978C0.835872 24.6656 0.630859 25.4246 0.630859 26.1975C0.630859 26.9704 0.835872 27.7294 1.22498 28.3972C1.6141 29.0649 2.17338 29.6176 2.84578 29.9986L13.7249 36.028V56.7377C13.7249 60.214 15.1059 63.5479 17.564 66.006C20.0221 68.4641 23.356 69.845 26.8323 69.845H61.7853C65.2616 69.845 68.5955 68.4641 71.0536 66.006C73.5117 63.5479 74.8926 60.214 74.8926 56.7377V36.028L83.6309 31.1346V43.6303C83.6309 44.7891 84.0912 45.9004 84.9106 46.7197C85.7299 47.5391 86.8413 47.9994 88 47.9994C89.1588 47.9994 90.2701 47.5391 91.0895 46.7197C91.9088 45.9004 92.3691 44.7891 92.3691 43.6303V28.6005C92.3678 27.8263 92.1608 27.0664 91.7693 26.3985C91.3777 25.7306 90.8158 25.1787 90.1409 24.7994ZM66.1544 56.7377C66.1544 57.8964 65.6941 59.0077 64.8747 59.8271C64.0553 60.6465 62.944 61.1068 61.7853 61.1068H26.8323C25.6735 61.1068 24.5622 60.6465 23.7428 59.8271C22.9235 59.0077 22.4632 57.8964 22.4632 56.7377V40.8777L42.1679 51.8006L42.8233 52.0627H43.2165C43.5792 52.1084 43.9461 52.1084 44.3088 52.0627C44.6714 52.1084 45.0384 52.1084 45.4011 52.0627H45.7943C46.0262 52.0138 46.248 51.9251 46.4496 51.8006L66.1544 40.8777V56.7377ZM44.3088 43.0186L13.987 26.1538L44.3088 9.28897L74.6305 26.1538L44.3088 43.0186Z"
-                    fill="#1E3A8A"
-                  />
-                </svg>
-              </div>
-              <div className="flex flex-col gap-2 flex-1">
-                <h2 className="text-xl font-semibold text-[#1E3A8A]">
-                  {kelasItem.classroom.name}
-                </h2>
-                <div className="flex items-center gap-2 text-gray-600">
                   <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
+                    className="w-7 h-7 text-white/90"
                     fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    viewBox="0 0 24 24"
                   >
                     <path
-                      d="M12 2C8.13 2 5 5.13 5 9C5 13.17 9.42 18.92 11.24 21.11C11.64 21.59 12.37 21.59 12.77 21.11C14.58 18.92 19 13.17 19 9C19 5.13 15.87 2 12 2ZM12 11.5C10.62 11.5 9.5 10.38 9.5 9C9.5 7.62 10.62 6.5 12 6.5C13.38 6.5 14.5 7.62 14.5 9C14.5 10.38 13.38 11.5 12 11.5Z"
-                      fill="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-7.007 11.55A5.981 5.981 0 006.75 15.75v-1.5"
                     />
                   </svg>
-                  <span>{kelasItem.classroom.room}</span>
-                  <span>•</span>
-                  <span>{kelasItem.classroom.day}</span>
-                  <span>•</span>
-                  <span>
-                    {new Date(
-                      kelasItem.classroom.start_date
-                    ).toLocaleDateString("id-ID", {
-                      day: "2-digit",
-                      month: "long",
-                      year: "numeric",
-                    })}
-                  </span>
                 </div>
-                <p className="text-sm text-gray-700 mt-1">
-                  {kelasItem.classroom.description}
-                </p>
-                <div className="mt-2 flex items-center">
-                  <span className="text-sm font-medium bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded">
-                    {kelasItem.classroom.period}
-                  </span>
+                <div>
+                  <h2 className="text-white text-[17px] font-bold leading-tight">
+                    {kelasItem.classroom.name}
+                  </h2>
+                  <div className="flex items-center flex-wrap gap-x-1.5 gap-y-1 text-blue-200/80 text-[13px] mt-1">
+                    <svg
+                      className="w-3.5 h-3.5 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>{kelasItem.classroom.room}</span>
+                    <span className="text-blue-300/50">•</span>
+                    <span>{kelasItem.classroom.day}</span>
+                    <span className="text-blue-300/50">•</span>
+                    <span>
+                      {new Date(
+                        kelasItem.classroom.start_date,
+                      ).toLocaleDateString("id-ID", {
+                        day: "2-digit",
+                        month: "long",
+                        year: "numeric",
+                      })}
+                    </span>
+                    <span className="text-blue-300/50">•</span>
+                    <span className="bg-white/10 border border-white/20 text-white/90 text-[11px] font-semibold px-3 py-0.5 rounded-full">
+                      {kelasItem.classroom.period}
+                    </span>
+                  </div>
                 </div>
               </div>
-              <div>
-                <table className="min-w-max text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-                  <thead className=" text-neutral2 bg-gray-100">
-                    <tr>
-                      <th scope="col" className="px-6 py-3 w-max">
-                        Kontrak Kuliah
-                      </th>
-                      <th scope="col" className="px-6 py-3"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="bg-white border-b hover:bg-gray-50">
-                      <td className="px-6 py-4 w-max">Presentase UTS</td>
-                      <td className="px-6 py-4">
-                        {kelasItem.classroom.uts_percent}
-                      </td>
-                    </tr>
-                    <tr className="bg-white border-b hover:bg-gray-50">
-                      <td className="px-6 py-4">Presentase UAS</td>
-                      <td className="px-6 py-4">
-                        {kelasItem.classroom.uas_percent}
-                      </td>
-                    </tr>
-                    <tr className="bg-white border-b hover:bg-gray-50">
-                      <td className="px-6 py-4">Presentase Tugas</td>
-                      <td className="px-6 py-4">
-                        {kelasItem.classroom.task_percent}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleDownloadRecap(
+                    today,
+                    kelasItem.classroom.id,
+                    kelasItem.classroom.name,
+                  );
+                }}
+                className="flex items-center gap-2 text-white/90 text-[13px] font-semibold font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-white/15 active:scale-95"
+                style={{
+                  background: "rgba(255,255,255,.12)",
+                  border: "1px solid rgba(255,255,255,.25)",
+                  backdropFilter: "blur(4px)",
+                  position: "relative",
+                  zIndex: 1,
+                }}
+              >
+                <svg
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                  className="w-3.5 h-3.5"
+                >
+                  <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Download Rekap
+              </button>
             </div>
-            {/* <div className="lg:w-1/2">
-              <StudentClassroomGrades classroomId={Number(classroomId)} />
-            </div> */}
+
+            {/* Deskripsi */}
+            <div className="px-6 py-5 bg-white border-b border-gray-200">
+              <p className="text-[13.5px] text-gray-600 leading-relaxed">
+                {kelasItem.classroom.description}
+              </p>
+            </div>
           </div>
 
-          <div className="p-4 lg:p-6 gap-x-4 gap-y-6 mt-2 border rounded-[8px] flex flex-col gap-2">
+          {/* Dua card berdampingan */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            {/* Card Asisten */}
+            <div
+              className="bg-white rounded-[12px] border border-gray-200 p-5 flex flex-col gap-4 overflow-hidden"
+              style={{ boxShadow: "0 2px 16px rgba(0,0,0,0.10)" }}
+            >
+              <div className="inline-flex items-center gap-2 bg-[#1E3A8A] px-4 py-2 rounded-[8px] self-start">
+                <svg
+                  width="14"
+                  height="14"
+                  fill="none"
+                  stroke="white"
+                  strokeWidth="2.5"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <span className="text-white text-sm font-semibold">
+                  Informasi Asisten
+                </span>
+              </div>
+              <div className="flex flex-col gap-3">
+                {kelas.flatMap((kelasItem) =>
+                  kelasItem.assistants.map((asisten, index) => {
+                    const avatarGradients = [
+                      "linear-gradient(135deg,#1E3A8A,#3B5FC0)",
+                      "linear-gradient(135deg,#7c3aed,#a855f7)",
+                      "linear-gradient(135deg,#0891b2,#0e7490)",
+                      "linear-gradient(135deg,#16a34a,#15803d)",
+                      "linear-gradient(135deg,#dc2626,#b91c1c)",
+                    ];
+                    const gradient =
+                      avatarGradients[index % avatarGradients.length];
+
+                    return (
+                      <div
+                        key={asisten.id}
+                        className="flex items-center gap-3 px-4 py-3 rounded-[8px] bg-gray-50 border border-gray-200 hover:bg-gray-100 transition-colors duration-150"
+                      >
+                        <div
+                          className="w-11 h-11 rounded-[10px] flex items-center justify-center text-white text-sm font-extrabold shrink-0"
+                          style={{ background: gradient }}
+                        >
+                          {asisten.name
+                            .split(" ")
+                            .map((n: string) => n[0])
+                            .slice(0, 2)
+                            .join("")}
+                        </div>
+                        <div>
+                          <p className="font-bold text-gray-800 text-[13.5px]">
+                            {asisten.name}
+                          </p>
+                          <p className="text-xs text-gray-400 mt-0.5">
+                            {asisten.nim}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  }),
+                )}
+              </div>
+            </div>
+
+            {/* Card Kursus */}
+            <div
+              className="bg-white rounded-[12px] border border-gray-200 p-5 flex flex-col gap-4 overflow-hidden"
+              style={{ boxShadow: "0 2px 16px rgba(0,0,0,0.10)" }}
+            >
+              <div className="inline-flex items-center gap-2 bg-[#1E3A8A] px-4 py-2 rounded-[8px] self-start">
+                <svg
+                  width="14"
+                  height="14"
+                  fill="none"
+                  stroke="white"
+                  strokeWidth="2.5"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <span className="text-white text-sm font-semibold">
+                  Kursus Tersedia
+                </span>
+              </div>
+              {kelasItem.courses.length > 0 ? (
+                <div className="flex gap-4 overflow-x-auto pb-3 scrollbar-hide">
+                  {kelasItem.courses.map((k, index) => (
+                    <Link
+                      href={`/kursus/${k.id}/artikel/${k.first_article_id}`}
+                      key={index}
+                      target="_blank"
+                      className="flex flex-col items-center gap-2.5 flex-shrink-0 w-[100px] group"
+                    >
+                      <div className="w-[100px] h-[100px] rounded-[14px] overflow-hidden shadow-[0_4px_14px_rgba(0,0,0,0.18)] group-hover:shadow-[0_6px_20px_rgba(0,0,0,0.25)] transition-all duration-300 group-hover:-translate-y-1">
+                        <Image
+                          src={k.image}
+                          alt={k.title}
+                          width={200}
+                          height={200}
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                      <p className="text-xs text-center font-semibold leading-tight text-[#1E3A8A] w-full">
+                        {k.title}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-8">
+                  <div className="bg-[#F0F5FE] p-5 rounded-full mb-3 shadow-inner">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"
+                        fill="#1E3A8A"
+                      />
+                    </svg>
+                  </div>
+                  <p className="font-semibold text-[#1E3A8A] text-sm mb-1">
+                    Belum ada kursus
+                  </p>
+                  <p className="text-xs text-[#888888] text-center">
+                    Kursus untuk kelas ini belum tersedia
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div
+            className="mt-2 border border-gray-200 rounded-[12px] bg-white overflow-hidden flex flex-col"
+            style={{ boxShadow: "0 2px 16px rgba(0,0,0,0.10)" }}
+          >
             {/* Tab */}
-            <div className="flex gap-2 border-b overflow-x-auto scrollbar-hide">
+            <div className="flex border-b border-gray-200 overflow-x-auto scrollbar-hide px-2">
               <div className="flex flex-nowrap">
                 {sections.map((section) => (
                   <button
@@ -794,7 +994,7 @@ const DashboardDetailKelasPage = () => {
                     onClick={() => {
                       setActiveSection(section.id);
                       const button = document.getElementById(
-                        `section-${section.id}`
+                        `section-${section.id}`,
                       );
                       if (button) {
                         button.scrollIntoView({
@@ -804,13 +1004,11 @@ const DashboardDetailKelasPage = () => {
                         });
                       }
                     }}
-                    className={`px-4 py-2 whitespace-nowrap 
-          ${
-            activeSection == section.id
-              ? "border-b-2 border-b-[#1E3A8A] text-[#1E3A8A] font-semibold"
-              : "text-gray-500 hover:text-[#1E3A8A]"
-          }
-          `}
+                    className={`px-4 py-3.5 whitespace-nowrap text-[14px] font-semibold transition-all border-b-[3px] ${
+                      activeSection === section.id
+                        ? "border-b-[#1E3A8A] text-[#1E3A8A] font-bold"
+                        : "border-b-transparent text-gray-400 hover:text-gray-700"
+                    }`}
                   >
                     {section.label}
                   </button>
@@ -818,88 +1016,21 @@ const DashboardDetailKelasPage = () => {
               </div>
             </div>
 
-            {/* Tugas */}
-            {activeSection == "Tugas" && (
-              <ClassroomAssignment
-                classroomId={kelasItem.classroom.id}
-                classroomData={kelasItem.classroom}
-              />
+            {/* Content */}
+            {activeSection === "Tugas" && (
+              <div className="p-4 lg:p-6">
+                <ClassroomAssignment
+                  classroomId={kelasItem.classroom.id}
+                  classroomData={kelasItem.classroom}
+                />
+              </div>
             )}
           </div>
 
-          {/* <h1 className="text-3xl mb-2 sm:mb-4 sm:text-5xl">
-            {kelasItem.classroom.name}
-          </h1>
-
-          <div className="flex flex-col lg:flex-row gap-6 2xl:gap-10">
-            <div className="w-full">
-              <div className="grid grid-cols-2 lg:flex items-center gap-x-2 md:gap-5 text-xs text-neutral2">
-                <p>
-                  Hari:{" "}
-                  <strong className="font-semibold text-primary1">
-                    {kelasItem.classroom.day}
-                  </strong>
-                </p>
-                <p>
-                  Jam:{" "}
-                  <strong className="font-semibold text-primary1">
-                    {kelasItem.classroom.time_start} -{" "}
-                    {kelasItem.classroom.time_end} WIB
-                  </strong>
-                </p>
-                <p>
-                  Dosen:{" "}
-                  <strong className="font-semibold text-primary1">
-                    {kelasItem.classroom.lecture}
-                  </strong>
-                </p>
-                <p>
-                  Kuota:{" "}
-                  <strong className="font-semibold text-primary1">
-                    {kelasItem.classroom.quota}
-                  </strong>
-                </p>
-              </div>
-              <p className="mt-4 text-neutral2">
-                {kelasItem.classroom.description}
-              </p>
-            </div>
-            <table className="min-w-max text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-              <thead className=" text-neutral2 bg-gray-100">
-                <tr>
-                  <th scope="col" className="px-6 py-3 w-max">
-                    Kontrak Kuliah
-                  </th>
-                  <th scope="col" className="px-6 py-3"></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="bg-white border-b hover:bg-gray-50">
-                  <td className="px-6 py-4 w-max">Presentase UTS</td>
-                  <td className="px-6 py-4">
-                    {kelasItem.classroom.uts_percent}
-                  </td>
-                </tr>
-                <tr className="bg-white border-b hover:bg-gray-50">
-                  <td className="px-6 py-4">Presentase UAS</td>
-                  <td className="px-6 py-4">
-                    {kelasItem.classroom.uas_percent}
-                  </td>
-                </tr>
-                <tr className="bg-white border-b hover:bg-gray-50">
-                  <td className="px-6 py-4">Presentase Tugas</td>
-                  <td className="px-6 py-4">
-                    {kelasItem.classroom.task_percent}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div> */}
-
-          <article className="mt-4 mx-auto">
+          <article className="mt-4 mx-auto ">
             <section
               id="group-content"
-              className="px-2 lg:px-4 py-4 w-full bg-slate-50 rounded-b-lg rounded-tr-lg"
+              className="px-2 lg:px-4 py-4 w-full bg-white rounded-[12px] shadow-[0_2px_16px_rgba(0,0,0,0.10)]"
             >
               {/* Pertemuan */}
               {activeSection === "pertemuan" && (
@@ -1126,8 +1257,8 @@ const DashboardDetailKelasPage = () => {
                                           onClick={() =>
                                             handleOpenDeleteModal(() =>
                                               handleDeletePresence(
-                                                String(presence.id)
-                                              )
+                                                String(presence.id),
+                                              ),
                                             )
                                           }
                                           className="p-2 bg-red-100 rounded-lg text-red-600 hover:bg-red-200 transition-all duration-300 hover:scale-105"
@@ -1289,8 +1420,8 @@ const DashboardDetailKelasPage = () => {
                                             onClick={() =>
                                               handleOpenDeleteModal(() =>
                                                 handleDeletePresence(
-                                                  String(presence.id)
-                                                )
+                                                  String(presence.id),
+                                                ),
                                               )
                                             }
                                             className="p-2 bg-red-100 rounded-lg text-red-600 hover:bg-red-200 transition-all duration-300 hover:scale-105"
@@ -1365,34 +1496,33 @@ const DashboardDetailKelasPage = () => {
                             handleDownloadRecap(
                               today,
                               kelasItem.classroom.id,
-                              kelasItem.classroom.name
+                              kelasItem.classroom.name,
                             );
                           }}
-                          className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+                          className="flex items-center gap-2 text-white text-[13px] font-semibold font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
                         >
                           <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            height="20px"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
                             viewBox="0 0 24 24"
-                            width="20px"
-                            fill="currentColor"
+                            className="w-3.5 h-3.5"
                           >
-                            <path d="M0 0h24v24H0z" fill="none" />
-                            <path d="M5 20h14v-2H5v2zm7-18c-1.1 0-2 .9-2 2v8H8l4 4 4-4h-2V4c0-1.1-.9-2-2-2z" />
+                            <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                           </svg>
-                          <p>Download Rekap Nilai & Absensi</p>
+                          <span>Download Rekap Nilai & Absensi</span>
                         </button>
                         {role_user === "lecture" ||
                           (role_user === "assistant" && (
                             <button
-                              className="flex items-center gap-2 bg-[#1E3A8A] text-white px-4 py-2 rounded-[8px] font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
+                              className="flex items-center gap-1.5 bg-[#1E3A8A] font-semibold text-white px-2 py-1 text-xs rounded-md font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
                               onClick={() => setIsAddStudentModalOpen(true)}
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                height="20px"
+                                height="14px"
                                 viewBox="0 0 24 24"
-                                width="20px"
+                                width="14px"
                                 className="fill-white"
                               >
                                 <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
@@ -1484,7 +1614,7 @@ const DashboardDetailKelasPage = () => {
                                       handleScoreConfirmation(
                                         kelasItem.classroom.id,
                                         student.id,
-                                        student.saved_score
+                                        student.saved_score,
                                       )
                                     }
                                     className={`w-full py-2 px-4 rounded-[8px] font-medium transition-all duration-300 transform hover:scale-105 active:scale-95 focus:ring-2 focus:outline-none ${
@@ -1500,7 +1630,7 @@ const DashboardDetailKelasPage = () => {
                                 )}
                               </div>
                             </div>
-                          ))
+                          )),
                         )}
                       </section>
                     </div>
@@ -1522,25 +1652,24 @@ const DashboardDetailKelasPage = () => {
                               handleDownloadRecap(
                                 today,
                                 kelasItem.classroom.id,
-                                kelasItem.classroom.name
+                                kelasItem.classroom.name,
                               );
                             }}
-                            className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+                            className="flex items-center gap-2 text-white text-[13px] font-semibold font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
                           >
                             <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              height="20px"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
                               viewBox="0 0 24 24"
-                              width="20px"
-                              fill="currentColor"
+                              className="w-3.5 h-3.5"
                             >
-                              <path d="M0 0h24v24H0z" fill="none" />
-                              <path d="M5 20h14v-2H5v2zm7-18c-1.1 0-2 .9-2 2v8H8l4 4 4-4h-2V4c0-1.1-.9-2-2-2z" />
+                              <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                             </svg>
-                            <p>Download Rekap Nilai & Absensi</p>
+                            <span>Download Rekap Nilai & Absensi</span>
                           </button>
                           <button
-                            className={`flex items-center gap-2 bg-[#1E3A8A] text-white px-4 py-2 rounded-[8px] font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none ${
+                            className={`flex items-center gap-2 text-white text-[13px] font-semibold font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none ${
                               role_user === "lecture" ||
                               role_user === "assistant"
                                 ? "hidden"
@@ -1550,9 +1679,9 @@ const DashboardDetailKelasPage = () => {
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              height="20px"
+                              height="14px"
                               viewBox="0 0 24 24"
-                              width="20px"
+                              width="14px"
                               className="fill-white"
                             >
                               <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
@@ -1652,7 +1781,7 @@ const DashboardDetailKelasPage = () => {
                                           handleScoreConfirmation(
                                             kelasItem.classroom.id,
                                             student.id,
-                                            student.saved_score
+                                            student.saved_score,
                                           )
                                         }
                                         className={`px-3 py-1.5 rounded-[6px] text-xs font-medium transition-all duration-300 hover:scale-105 focus:ring-2 focus:outline-none ${
@@ -1671,7 +1800,7 @@ const DashboardDetailKelasPage = () => {
                                             onClick={() =>
                                               handleOpenDeleteStudentModal(
                                                 student,
-                                                kelasItem.classroom.id
+                                                kelasItem.classroom.id,
                                               )
                                             }
                                             className="flex-1 bg-red-600 hover:bg-red-700 text-white py-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-600/50 focus:outline-none flex items-center justify-center"
@@ -1691,7 +1820,7 @@ const DashboardDetailKelasPage = () => {
                                             onClick={() =>
                                               handleOpenMoveStudentModal(
                                                 student,
-                                                kelasItem.classroom.id
+                                                kelasItem.classroom.id,
                                               )
                                             }
                                             className="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white py-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-600/50 focus:outline-none flex items-center justify-center"
@@ -1712,7 +1841,7 @@ const DashboardDetailKelasPage = () => {
                                     </div>
                                   </td>
                                 </tr>
-                              ))
+                              )),
                             )}
                           </tbody>
                         </table>
@@ -1722,208 +1851,9 @@ const DashboardDetailKelasPage = () => {
                 </div>
               )}
 
-              {/* Asisten */}
-              {activeSection === "asisten" && (
-                <div id="asisten" className="mx-auto w-full">
-                  <div className="flex flex-col md:flex-row items-center justify-between mb-6 gap-4">
-                    <div className="text-center md:text-left">
-                      <h3 className="text-lg font-semibold text-[#1E3A8A]">
-                        Informasi Asisten
-                      </h3>
-                      <p className="text-sm text-[#888888]">
-                        Berikut list asisten pada kelas
-                      </p>
-                    </div>
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleOpenModalAssist();
-                      }}
-                      className={`${
-                        role_user === "lecture" || role_user === "assistant"
-                          ? "hidden"
-                          : ""
-                      } flex items-center gap-2 bg-[#1E3A8A] text-white px-4 py-2 rounded-[8px] font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none`}
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        height="20px"
-                        viewBox="0 0 24 24"
-                        width="20px"
-                        className="fill-white"
-                      >
-                        <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
-                      </svg>
-                      <span>Tambah Asisten</span>
-                    </button>
-                  </div>
-
-                  {isMobile ? (
-                    <section className="flex flex-col gap-4">
-                      {kelas.flatMap((kelasItem) =>
-                        kelasItem.assistants.map((asisten, index) => (
-                          <div
-                            key={asisten.id}
-                            className="w-full flex flex-col gap-4 border p-4 rounded-[12px] bg-white transition-all duration-300 hover:shadow-md hover:border-[#1E3A8A]/30 transform hover:-translate-y-1 animate-fadeIn"
-                            style={{ animationDelay: `${index * 150}ms` }}
-                          >
-                            <div className="flex flex-row gap-3 items-center">
-                              <div className="bg-[#F0F5FE] p-4 aspect-square flex justify-center items-center rounded-[8px] min-w-[60px]">
-                                <svg
-                                  width="24"
-                                  height="24"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  xmlns="http://www.w3.org/2000/svg"
-                                >
-                                  <path
-                                    d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
-                                    fill="#1E3A8A"
-                                  />
-                                </svg>
-                              </div>
-                              <div className="flex flex-col gap-1 flex-1">
-                                <p className="font-medium text-[#1E3A8A]">
-                                  {asisten.name}
-                                </p>
-                                <p className="text-sm text-[#888888]">
-                                  {asisten.nim}
-                                </p>
-                              </div>
-                              {role_user !== "lecture" &&
-                                role_user !== "assistant" && (
-                                  <button
-                                    onClick={() =>
-                                      handleOpenDeleteModal(() =>
-                                        handleDeleteAssist(
-                                          kelasItem.classroom.id,
-                                          asisten.id
-                                        )
-                                      )
-                                    }
-                                    className="bg-red-500 hover:bg-red-600 p-2 rounded-[8px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"
-                                  >
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      height="18px"
-                                      viewBox="0 0 24 24"
-                                      width="18px"
-                                      className="fill-white"
-                                    >
-                                      <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
-                                    </svg>
-                                  </button>
-                                )}
-                            </div>
-                          </div>
-                        ))
-                      )}
-                    </section>
-                  ) : (
-                    <div className="bg-white rounded-[12px] shadow-sm border border-gray-200 overflow-hidden">
-                      <table className="w-full text-sm">
-                        <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
-                          <tr>
-                            <th className="px-6 py-4 text-left font-medium">
-                              No
-                            </th>
-                            <th className="px-6 py-4 text-left font-medium">
-                              Nama
-                            </th>
-                            <th className="px-6 py-4 text-left font-medium">
-                              NIM
-                            </th>
-                            <th
-                              className={`px-6 py-4 text-center font-medium ${
-                                role_user === "lecture" ||
-                                role_user === "assistant"
-                                  ? "hidden"
-                                  : ""
-                              }`}
-                            >
-                              Aksi
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {kelas.flatMap((kelasItem) =>
-                            kelasItem.assistants.map((asisten, index) => (
-                              <tr
-                                key={asisten.id}
-                                className="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200"
-                              >
-                                <td className="px-6 py-4 text-[#888888]">
-                                  {index + 1}
-                                </td>
-                                <td className="px-6 py-4">
-                                  <p className="font-medium text-[#1E3A8A]">
-                                    {asisten.name}
-                                  </p>
-                                </td>
-                                <td className="px-6 py-4 text-[#888888]">
-                                  {asisten.nim}
-                                </td>
-                                <td
-                                  className={`px-6 py-4 text-center ${
-                                    role_user === "lecture" ||
-                                    role_user === "assistant"
-                                      ? "hidden"
-                                      : ""
-                                  }`}
-                                >
-                                  <button
-                                    onClick={() =>
-                                      handleOpenDeleteModal(() =>
-                                        handleDeleteAssist(
-                                          kelasItem.classroom.id,
-                                          asisten.id
-                                        )
-                                      )
-                                    }
-                                    className="bg-red-500 hover:bg-red-600 p-2 rounded-[8px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"
-                                  >
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      height="18px"
-                                      viewBox="0 0 24 24"
-                                      width="18px"
-                                      className="fill-white"
-                                    >
-                                      <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
-                                    </svg>
-                                  </button>
-                                </td>
-                              </tr>
-                            ))
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-
-                  <Modal
-                    title={
-                      selectedAssistant?.id
-                        ? "Update Asisten"
-                        : "Tambah Asisten"
-                    }
-                    isOpen={isModalOpen}
-                    onClose={handleCloseModalInfo}
-                  >
-                    <PostFormAsisten
-                      idClassroom={kelasItem.classroom.id}
-                      user={selectedAssistant}
-                      onSave={(postedUser) =>
-                        handleSaveAssist(postedUser, kelasItem.classroom.id)
-                      }
-                    />
-                  </Modal>
-                </div>
-              )}
-
               {/* Tugas */}
               {activeSection === "tugas" && (
-                <div id="tugas" className="mx-auto mt-4 w-full">
+                <div id="tugas" className="mx-auto">
                   <div className="flex flex-col sm:flex-row gap-4 items-center justify-between mb-6">
                     <div>
                       <h3 className="text-lg font-semibold text-[#1E3A8A]">
@@ -1945,7 +1875,7 @@ const DashboardDetailKelasPage = () => {
                           pathname: `${kelasItem.classroom.id}/tambah-tugas`,
                           query: { idClassroom: `${kelasItem.classroom.id}` },
                         }}
-                        className="flex items-center gap-2 bg-[#1E3A8A] text-white px-4 py-2 rounded-[8px] font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none justify-center"
+                        className="flex items-center gap-2 text-white text-[13px] font-semibold font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
                       >
                         + Tambah Tugas
                       </Link>
@@ -2088,8 +2018,8 @@ const DashboardDetailKelasPage = () => {
                                   handleOpenDeleteModal(() =>
                                     handleDeleteAssigment(
                                       kelasItem.classroom.id,
-                                      tugasItem.id
-                                    )
+                                      tugasItem.id,
+                                    ),
                                   )
                                 }
                                 className="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 px-3 rounded-[6px] text-xs font-medium transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"
@@ -2279,8 +2209,8 @@ const DashboardDetailKelasPage = () => {
                                           handleOpenDeleteModal(() =>
                                             handleDeleteAssigment(
                                               kelasItem.classroom.id,
-                                              tugasItem.id
-                                            )
+                                              tugasItem.id,
+                                            ),
                                           )
                                         }
                                         className="bg-red-500 hover:bg-red-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"
@@ -2334,75 +2264,6 @@ const DashboardDetailKelasPage = () => {
                 </div>
               )}
 
-              {/* Kursus */}
-              {activeSection === "kursus" && (
-                <div id="kursus" className="mx-auto">
-                  <div className="mb-6">
-                    <h3 className="text-lg font-semibold text-[#1E3A8A]">
-                      Kursus Tersedia
-                    </h3>
-                    <p className="text-sm text-[#888888]">
-                      Daftar kursus yang tersedia untuk kelas ini
-                    </p>
-                  </div>
-
-                  <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {kelasItem.courses.length > 0 ? (
-                      kelasItem.courses.map((k, index) => (
-                        <Link
-                          href={`/kursus/${k.id}/artikel/${k.first_article_id}`}
-                          key={index}
-                          target="_blank"
-                          className="group block bg-white rounded-[12px] border border-gray-200 overflow-hidden transition-all duration-300 hover:shadow-md hover:border-[#1E3A8A]/30 transform hover:-translate-y-1 animate-fadeIn"
-                          style={{ animationDelay: `${index * 150}ms` }}
-                        >
-                          <div className="aspect-video overflow-hidden">
-                            <Image
-                              src={k.image}
-                              alt={k.title}
-                              width={800}
-                              height={500}
-                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                            />
-                          </div>
-                          <div className="p-4">
-                            <h4 className="font-semibold text-[#1E3A8A] mb-2 group-hover:text-[#152A66] transition-colors duration-300">
-                              {k.title}
-                            </h4>
-                            <p className="text-sm text-[#888888] line-clamp-2">
-                              {k.description}
-                            </p>
-                          </div>
-                        </Link>
-                      ))
-                    ) : (
-                      <div className="col-span-full flex flex-col items-center justify-center py-12">
-                        <div className="bg-[#F0F5FE] p-6 rounded-full mb-4">
-                          <svg
-                            width="48"
-                            height="48"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            <path
-                              d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"
-                              fill="#1E3A8A"
-                            />
-                          </svg>
-                        </div>
-                        <h3 className="font-semibold text-lg text-[#1E3A8A] mb-2">
-                          Belum ada kursus
-                        </h3>
-                        <p className="text-sm text-[#888888] text-center">
-                          Kursus untuk kelas ini belum tersedia
-                        </p>
-                      </div>
-                    )}
-                  </section>
-                </div>
-              )}
-
               {/* Informasi Kelas */}
               {activeSection === "informasi" && (
                 <div id="informasi" className="mx-auto">
@@ -2427,7 +2288,7 @@ const DashboardDetailKelasPage = () => {
                           e.preventDefault();
                           handleOpenModalInfo();
                         }}
-                        className="flex items-center gap-2 bg-[#1E3A8A] text-white px-4 py-2 rounded-[8px] font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none justify-center"
+                        className="flex items-center gap-2 text-white text-[13px] font-semibold font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -2496,8 +2357,8 @@ const DashboardDetailKelasPage = () => {
                               handleOpenDeleteModal(() =>
                                 handleDeleteInfo(
                                   kelasItem.classroom.id,
-                                  informasi.id
-                                )
+                                  informasi.id,
+                                ),
                               )
                             }
                             className="bg-red-500 hover:bg-red-600 p-2 rounded-[8px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"
@@ -2531,7 +2392,7 @@ const DashboardDetailKelasPage = () => {
                           handleUpdateInfo(
                             updatedInfo,
                             kelasItem.classroom.id,
-                            selectedInformation.id
+                            selectedInformation.id,
                           )
                         }
                       />
@@ -2552,41 +2413,9 @@ const DashboardDetailKelasPage = () => {
                   />
                 </div>
               )}
-
-              {/* Recap */}
-              {activeSection === "recap" && (
-                <div id="recap" className="mx-auto">
-                  <h3 className="font-semibold mb-3">Rekap Kelas</h3>
-                  {/* Button Download Recap Absensi dan Nilai */}
-                  <div className="flex gap-2 flex-column sm:flex-row flex-wrap items-center justify-end pb-4">
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleDownloadRecap(
-                          today,
-                          kelasItem.classroom.id,
-                          kelasItem.classroom.name
-                        );
-                      }}
-                      className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        height="20px"
-                        viewBox="0 0 24 24"
-                        width="20px"
-                        fill="currentColor"
-                      >
-                        <path d="M0 0h24v24H0z" fill="none" />
-                        <path d="M5 20h14v-2H5v2zm7-18c-1.1 0-2 .9-2 2v8H8l4 4 4-4h-2V4c0-1.1-.9-2-2-2z" />
-                      </svg>
-                      <p>Download Rekap Nilai & Absensi</p>
-                    </button>
-                  </div>
-                </div>
-              )}
             </section>
           </article>
+
           {/* Konfirmasi delete modal */}
           <Modal
             isOpen={isDeleteModalOpen}
@@ -2663,7 +2492,7 @@ const DashboardDetailKelasPage = () => {
                     value={
                       selectedClassroomId
                         ? classroomList.find(
-                            (c) => c.id === selectedClassroomId
+                            (c) => c.id === selectedClassroomId,
                           )?.name || searchTerm
                         : searchTerm
                     }
@@ -2678,12 +2507,12 @@ const DashboardDetailKelasPage = () => {
                           role_user,
                           "all",
                           "latest",
-                          "all"
+                          "all",
                         );
                         const classrooms = Array.isArray(response.data)
                           ? response.data.filter(
                               (classroom) =>
-                                classroom.id !== studentToMove?.classroomId
+                                classroom.id !== studentToMove?.classroomId,
                             )
                           : [];
                         setClassroomList(classrooms);
