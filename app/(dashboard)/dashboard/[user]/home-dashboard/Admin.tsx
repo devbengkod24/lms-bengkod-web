@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   BarChart,
   Bar,
@@ -10,6 +10,10 @@ import {
   ResponsiveContainer,
   Cell,
 } from "recharts";
+
+const Skeleton = ({ className }: { className: string }) => (
+  <div className={`animate-pulse bg-gray-200 rounded ${className}`} />
+);
 
 const DUMMY_COURSES = [
   { id: 1, name: "Junior Web Developer",       category: "Web Developer", updatedAt: "2 hari lalu" },
@@ -231,6 +235,29 @@ const Card = ({
 // ─── Main Component ────────────────────────────────────────────────────────────
 const HomeDashboardAdmin = () => {
   const [activeTab, setActiveTab] = useState<"kursus" | "path">("kursus");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 1500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="w-full h-[136px]" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-[100px]" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <Skeleton className="h-[320px]" />
+          <Skeleton className="h-[320px]" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
