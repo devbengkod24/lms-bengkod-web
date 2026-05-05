@@ -474,7 +474,18 @@ const HomeDosenAsisten = () => {
 
             {/* list */}
             <div className="divide-y divide-gray-50">
-              {dataLaporanTugas.map((m, i) => (
+              {loading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+                    <Skeleton className="w-9 h-9 rounded-full flex-shrink-0" />
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <Skeleton className="h-4 w-32" />
+                      <Skeleton className="h-3 w-40" />
+                    </div>
+                    <Skeleton className="w-10 h-8 flex-shrink-0" />
+                  </div>
+                ))
+              ) : dataLaporanTugas.map((m, i) => (
                 <div key={i} className="flex items-center gap-3 px-5 py-3.5">
                   <div className="w-9 h-9 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
                     <span className="text-[12px] font-bold text-red-600">{m.initials}</span>
@@ -553,7 +564,17 @@ const HomeDosenAsisten = () => {
             {activeTab === "izin" ? (
               <>
               <div className="divide-y divide-gray-50 flex-grow">
-                {DUMMY_LAPORAN_IZIN.map((m, i) => (
+                {loading ? (
+                  Array.from({ length: 2 }).map((_, i) => (
+                    <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+                      <Skeleton className="w-9 h-9 rounded-full flex-shrink-0" />
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-3 w-40" />
+                      </div>
+                    </div>
+                  ))
+                ) : DUMMY_LAPORAN_IZIN.map((m, i) => (
                   <div key={i} className="flex items-center gap-3 px-5 py-3.5">
                     <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
                       <span className="text-[12px] font-bold text-blue-600">{m.initials}</span>
@@ -576,7 +597,18 @@ const HomeDosenAsisten = () => {
             ) : (
               <>
               <div className="divide-y divide-gray-50 min-h-[180px] flex-grow">
-                {dataLaporanAlpha.map((m, i) => (
+                {loading ? (
+                  Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+                      <Skeleton className="w-9 h-9 rounded-full flex-shrink-0" />
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-3 w-40" />
+                      </div>
+                      <Skeleton className="w-10 h-8 flex-shrink-0" />
+                    </div>
+                  ))
+                ) : dataLaporanAlpha.map((m, i) => (
                   <div key={i} className="flex items-center gap-3 px-5 py-3.5">
                     <div className="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0">
                       <span className="text-[12px] font-bold text-orange-600">{m.initials}</span>
@@ -617,52 +649,66 @@ const HomeDosenAsisten = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {DUMMY_KURSUS.map((k, i) => (
-            <div
-              key={i}
-              className="bg-white rounded-2xl border border-gray-200 overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md cursor-pointer"
-              style={{ boxShadow: "0 1px 4px rgba(30,58,110,0.08)" }}
-            >
-              {/* thumbnail */}
-              <div className={`h-24 bg-gradient-to-br ${k.grad} flex items-center justify-center relative overflow-hidden`}>
-                {/* dot texture */}
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.12) 1px, transparent 1px)",
-                    backgroundSize: "18px 18px",
-                  }}
-                />
-                {k.badge && (
-                  <span className="absolute top-2 right-2 z-10 text-[9px] font-bold text-white border border-white/30 bg-white/20 px-2 py-0.5 rounded-full uppercase tracking-wide">
-                    {k.badge}
-                  </span>
-                )}
-                <div className="relative z-10 w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
-                  <CourseIcon />
+          {loading ? (
+            <>
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="bg-white rounded-2xl border border-gray-200 overflow-hidden animate-pulse">
+                  <Skeleton className="h-24" />
+                  <div className="p-4 space-y-2">
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-3 w-full" />
+                    <Skeleton className="h-3 w-2/4" />
+                    <Skeleton className="h-4 w-1/3 mt-3" />
+                    <Skeleton className="h-1.5 w-full mt-2" />
+                  </div>
                 </div>
-              </div>
-              {/* body */}
-              <div className="p-4">
-                <p className="text-[13px] font-medium text-gray-900 leading-snug mb-1">{k.title}</p>
-                <p className="text-[11px] text-gray-400 leading-snug mb-3 line-clamp-2">{k.desc}</p>
-                <div className="flex items-center justify-between mb-2">
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${k.tagColor}`}>{k.tag}</span>
-                  {k.date && <span className="text-[10px] text-gray-400">{k.date}</span>}
-                </div>
-                <div className="flex justify-between text-[11px] text-gray-400 mb-1">
-                  <span>Progress pertemuan</span>
-                  <span className="font-semibold text-gray-600">{k.progress} / {k.total}</span>
-                </div>
-                <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+              ))}
+            </>
+          ) : (
+            DUMMY_KURSUS.map((k, i) => (
+              <div
+                key={i}
+                className="bg-white rounded-2xl border border-gray-200 overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md cursor-pointer"
+                style={{ boxShadow: "0 1px 4px rgba(30,58,110,0.08)" }}
+              >
+                <div className={`h-24 bg-gradient-to-br ${k.grad} flex items-center justify-center relative overflow-hidden`}>
                   <div
-                    className={`h-full rounded-full ${k.fillColor}`}
-                    style={{ width: `${(k.progress / k.total) * 100}%` }}
+                    className="absolute inset-0"
+                    style={{
+                      backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.12) 1px, transparent 1px)",
+                      backgroundSize: "18px 18px",
+                    }}
                   />
+                  {k.badge && (
+                    <span className="absolute top-2 right-2 z-10 text-[9px] font-bold text-white border border-white/30 bg-white/20 px-2 py-0.5 rounded-full uppercase tracking-wide">
+                      {k.badge}
+                    </span>
+                  )}
+                  <div className="relative z-10 w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                    <CourseIcon />
+                  </div>
+                </div>
+                <div className="p-4">
+                  <p className="text-[13px] font-medium text-gray-900 leading-snug mb-1">{k.title}</p>
+                  <p className="text-[11px] text-gray-400 leading-snug mb-3 line-clamp-2">{k.desc}</p>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${k.tagColor}`}>{k.tag}</span>
+                    {k.date && <span className="text-[10px] text-gray-400">{k.date}</span>}
+                  </div>
+                  <div className="flex justify-between text-[11px] text-gray-400 mb-1">
+                    <span>Progress pertemuan</span>
+                    <span className="font-semibold text-gray-600">{k.progress} / {k.total}</span>
+                  </div>
+                  <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${k.fillColor}`}
+                      style={{ width: `${(k.progress / k.total) * 100}%` }}
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
 
