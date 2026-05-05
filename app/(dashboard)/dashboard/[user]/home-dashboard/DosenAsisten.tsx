@@ -468,7 +468,7 @@ const HomeDosenAsisten = () => {
                 <p className="text-[13px] font-semibold text-gray-900">Tugas</p>
               </div>
               <span className="flex-shrink-0 text-[11px] font-bold text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full border border-red-100">
-                {DUMMY_LAPORAN_TUGAS.length} Mahasiswa
+                {loading ? <Skeleton className="h-4 w-16" /> : `${DUMMY_LAPORAN_TUGAS.length} Mahasiswa`}
               </span>
             </div>
 
@@ -541,7 +541,9 @@ const HomeDosenAsisten = () => {
                 >
                   <span className={`w-1.5 h-1.5 rounded-full ${activeTab === "izin" ? "bg-blue-500" : "bg-gray-400"}`} />
                   Menunggu Izin
-                  <span className="bg-blue-100 text-blue-600 text-[9px] font-bold px-1.5 py-0.5 rounded-full">{DUMMY_LAPORAN_IZIN.length}</span>
+                  <span className="bg-blue-100 text-blue-600 text-[9px] font-bold px-1.5 py-0.5 rounded-full">
+                    {loading ? <Skeleton className="h-3 w-4" /> : DUMMY_LAPORAN_IZIN.length}
+                  </span>
                 </button>
                 <button
                   onClick={() => setActiveTab("alpha")}
@@ -554,7 +556,7 @@ const HomeDosenAsisten = () => {
                   <span className={`w-1.5 h-1.5 rounded-full ${activeTab === "alpha" ? "bg-orange-400" : "bg-gray-400"}`} />
                   Alpha
                   <span className="bg-orange-100 text-orange-600 text-[9px] font-bold px-1.5 py-0.5 rounded-full">
-                    {DUMMY_LAPORAN_ALPHA.length}
+                    {loading ? <Skeleton className="h-3 w-4" /> : DUMMY_LAPORAN_ALPHA.length}
                   </span>
                 </button>
               </div>
