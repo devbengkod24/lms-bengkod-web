@@ -184,15 +184,15 @@ const HomePage = () => {
   };
 
   return (
-    <div className="bg-[#f7f9fa] z-50">
+    <div className="bg-white z-50">
       <Header />
 
       <main className="w-full px-5 md:px-4 py-4 min-h-screen">
-        <article className="max-w-5xl mx-auto my-2 lg:my-10 2xl:my-12 flex flex-col-reverse md:flex-row justify-between items-center gap-10">
-          <div className="flex flex-col gap-4 md:gap-6">
+        <article className="max-w-5xl mx-auto my-2 lg:my-10 2xl:my-12 flex flex-col-reverse md:flex-row justify-between items-center gap-6 md:gap-10 text-center md:text-left">
+          <div className="flex flex-col gap-4 md:gap-6 items-center md:items-start">
             <div>
               <p className="font-medium text-primary1">Mari Belajar</p>
-              <h1 className="font-bold text-3xl md:text-4xl lg:text-5xl">
+              <h1 className="font-bold text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
                 Mengubah{" "}
                 <strong className="font-bold bg-gradient-to-r from-blue-700 to-cyan-600 bg-clip-text text-transparent">
                   Ide
@@ -203,14 +203,14 @@ const HomePage = () => {
                 </strong>
               </h1>
             </div>
-            <p className="text-neutral1">
+            <p className="text-neutral1 text-sm md:text-base">
               Ayo mulai petualangan belajarmu bersama kami!
             </p>
             <Link
-              href={"/gabung-discord"}
+              href={"/masuk"}
               className="w-max mt-4 bg-primary1 text-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
             >
-              Gabung Discord
+              Mulai Belajar
             </Link>
           </div>
 
@@ -286,7 +286,7 @@ const HomePage = () => {
           </div>
         </article>
 
-        <article className="bg-white rounded-xl w-full py-10 2xl:py-20 mx-auto my-10 flex justify-between items-center gap-10">
+        <article className="bg-[#EFF6FF] rounded-xl w-full py-10 2xl:py-20 mx-auto my-10 flex justify-between items-center gap-10">
           <div className="max-w-5xl mx-auto">
             {/* Judul dan Deskripsi Singkat */}
             <div className="md:max-w-[60%]">
@@ -386,254 +386,275 @@ const HomePage = () => {
           </div>
         </article>
 
-        {/* Overview Kursus di Bengkel Koding */}
-        <article className="max-w-5xl py-10 mx-auto">
-          {/* Next Prev Navigation Path */}
-          <div
-            className={`hidden lg:block ${
-              listPaths.length < 4 && "hidden lg:hidden"
-            }`}
-          >
-            <button
-              className="fill-neutral3 hover:fill-neutral1"
-              onClick={pathNavScrollLeft}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                height="32px"
-                viewBox="0 -960 960 960"
-                width="32px"
-              >
-                <path d="M472-440h128q17 0 28.5-11.5T640-480q0-17-11.5-28.5T600-520H472l36-36q11-11 11-28t-11-28q-11-11-28-11t-28 11L348-508q-12 12-12 28t12 28l104 104q11 11 28 11t28-11q11-11 11-28t-11-28l-36-36Zm8 360q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z" />
-              </svg>
-            </button>
-            <button
-              className="fill-neutral3 hover:fill-neutral1"
-              onClick={pathNavScrollRight}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                height="32px"
-                viewBox="0 -960 960 960"
-                width="32px"
-              >
-                <path d="m488-440-36 36q-11 11-11 28t11 28q11 11 28 11t28-11l104-104q12-12 12-28t-12-28L508-612q-11-11-28-11t-28 11q-11 11-11 28t11 28l36 36H360q-17 0-28.5 11.5T320-480q0 17 11.5 28.5T360-440h128Zm-8 360q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z" />
-              </svg>
-            </button>
-          </div>
-          {/* Navigation Path */}
-          <nav
-            ref={pathNavRef}
-            className="flex gap-1 md:gap-2 mb-2 md:mb-4 overflow-x-scroll no-scrollbar"
-          >
-            {listPaths.map((path) => (
-              <div
-                key={path.id}
-                className={`min-w-40 md:min-w-52 lg:min-w-56 flex items-center justify-center hover:min-w-44 md:hover:min-w-56 lg:hover:min-w-60 opacity-80 hover:opacity-100 p-4 md:p-6 border rounded-md cursor-pointer text-white text-center text-sm md:text-base font-semibold transition-all ease-in-out duration-200 ${
-                  path.id == pathDetail.id &&
-                  "min-w-44 md:min-w-56 lg:min-w-60 opacity-[1]"
-                }`}
-                style={{
-                  backgroundImage: `url(${path.image})`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                }}
-                onClick={() => handleActivePath(path.id)}
-              >
-                {path.name}
-              </div>
-            ))}
-            <Link
-              href={"/learning-path"}
-              className={`min-w-44 flex items-center justify-center hover:min-w-60 p-6 border rounded-md cursor-pointer text-white text-center font-semibold transition-all ease-in-out duration-200 ${
-                listPaths.length < 4 && "hidden"
-              }`}
-              style={{
-                backgroundImage: "url(/img/landing-nav-learningpath.png)",
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }}
-            >
-              Lihat lainnya
-            </Link>
-          </nav>
+{/* Overview Kursus di Bengkel Koding */}
+{/* Overview Kursus di Bengkel Koding */}
+<article className="max-w-5xl py-10 mx-auto">
+  <div className="mb-6">
+    <p className="font-medium text-primary1">Mulai belajar</p>
+    <h3 className="font-semibold text-xl md:text-2xl lg:text-3xl">Eksplor Kursus Kami</h3>
+  </div>
 
-          <div className="bg-white rounded-xl p-4 md:px-6 md:py-5 flex flex-col md:flex-row gap-2 md:gap-4">
-            {/* Deskripsi Singkat */}
-            <div className="md:w-[30%] py-2 md:py-4 flex flex-col justify-between">
-              <div>
-                <h4 className="text-lg md:text-xl font-semibold">
-                  {pathDetail.name}
-                </h4>
-                <div className="flex flex-col gap-2 mt-3 md:mt-4">
-                  <div className="flex items-center gap-2">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      height="18px"
-                      viewBox="0 -960 960 960"
-                      width="18px"
-                      className="fill-neutral1"
-                    >
-                      <path d="M440-400h80q17 0 28.5-11.5T560-440q0-17-11.5-28.5T520-480h-80q-17 0-28.5 11.5T400-440q0 17 11.5 28.5T440-400Zm0-120h240q17 0 28.5-11.5T720-560q0-17-11.5-28.5T680-600H440q-17 0-28.5 11.5T400-560q0 17 11.5 28.5T440-520Zm0-120h240q17 0 28.5-11.5T720-680q0-17-11.5-28.5T680-720H440q-17 0-28.5 11.5T400-680q0 17 11.5 28.5T440-640ZM320-240q-33 0-56.5-23.5T240-320v-480q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H320Zm0-80h480v-480H320v480ZM160-80q-33 0-56.5-23.5T80-160v-520q0-17 11.5-28.5T120-720q17 0 28.5 11.5T160-680v520h520q17 0 28.5 11.5T720-120q0 17-11.5 28.5T680-80H160Zm160-720v480-480Z" />
+  {/* ===== MOBILE: Tabs horizontal ===== */}
+  <div className="flex flex-col border border-gray-200 rounded-xl overflow-hidden bg-white md:hidden">
+    {/* Tabs scroll */}
+    <div className="flex gap-2 overflow-x-auto no-scrollbar px-3 py-3 border-b border-gray-100">
+      {listPaths.map((path) => (
+        <button
+          key={path.id}
+          onClick={() => handleActivePath(path.id)}
+          className={`flex-shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold border transition-all duration-150 whitespace-nowrap ${
+            path.id === pathDetail.id
+              ? "bg-primary1 text-white border-primary1"
+              : "bg-white text-neutral2 border-gray-200"
+          }`}
+        >
+          {path.name}
+        </button>
+      ))}
+    </div>
+
+    {/* Konten mobile */}
+    {pathDetail.id === 0 ? (
+      <div className="p-4 animate-pulse">
+        <div className="h-5 w-40 bg-gray-200 rounded mb-3" />
+        <div className="h-3 w-full bg-gray-100 rounded mb-2" />
+        <div className="flex gap-3">
+          {[...Array(2)].map((_, i) => (
+            <div key={i} className="flex-shrink-0 w-44 border border-gray-100 rounded-xl overflow-hidden">
+              <div className="h-24 bg-gray-100" />
+              <div className="p-3">
+                <div className="h-4 w-3/4 bg-gray-100 rounded mb-2" />
+                <div className="h-3 w-1/2 bg-gray-100 rounded" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    ) : (
+      <div className="p-4">
+        {/* Header path */}
+        <h4 className="text-base font-semibold text-neutral1 mb-2">{pathDetail.name}</h4>
+        <div className="flex flex-wrap gap-3 mb-3">
+          <span className="flex items-center gap-1 text-xs text-neutral2 font-medium">
+            <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 -960 960 960" width="14px" className="fill-neutral2">
+              <path d="M440-400h80q17 0 28.5-11.5T560-440q0-17-11.5-28.5T520-480h-80q-17 0-28.5 11.5T400-440q0 17 11.5 28.5T440-400Zm0-120h240q17 0 28.5-11.5T720-560q0-17-11.5-28.5T680-600H440q-17 0-28.5 11.5T400-560q0 17 11.5 28.5T440-520Zm0-120h240q17 0 28.5-11.5T720-680q0-17-11.5-28.5T680-720H440q-17 0-28.5 11.5T400-680q0 17 11.5 28.5T440-640ZM320-240q-33 0-56.5-23.5T240-320v-480q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H320Z" />
+            </svg>
+            {pathDetail.course_count} Kursus
+          </span>
+          <span className="flex items-center gap-1 text-xs text-neutral2 font-medium">
+            <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 -960 960 960" width="14px" className="fill-neutral2">
+  <path d="M240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h480q33 0 56.5 23.5T800-800v640q0 33-23.5 56.5T720-80H240Zm0-80h480v-640h-80v245q0 12-10 17.5t-20-.5l-49-30q-10-6-20.5-6t-20.5 6l-49 30q-10 6-20.5.5T440-555v-245H240v640Zm0 0v-640 640Zm200-395q0 12 10.5 17.5t20.5-.5l49-30q10-6 20.5-6t20.5 6l49 30q10 6 20 .5t10-17.5q0 12-10 17.5t-20-.5l-49-30q-10-6-20.5-6t-20.5 6l-49 30q-10 6-20.5.5T440-555Z" />
+</svg>
+            {pathDetail.classroom_count} Kelas
+          </span>
+          <span className="flex items-center gap-1 text-xs text-neutral2 font-medium">
+            <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" className="fill-neutral2">
+              <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V18c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.14.83 1.93 1.94 1.93 3.41V18c0 .35-.07.69-.18 1H22c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5z" />
+            </svg>
+            {pathDetail.student_count} Mahasiswa
+          </span>
+        </div>
+        <p className="text-xs text-neutral2 leading-relaxed mb-4 pb-3 border-b border-gray-100">
+          {pathDetail.description}
+        </p>
+
+        {/* Horizontal scroll cards */}
+        <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+          {pathDetail.courses.map((course) => (
+            <Link
+              key={course.id}
+              href={`/kursus/${course.id}`}
+              className="flex-shrink-0 w-44 border border-gray-200 rounded-xl overflow-hidden bg-white"
+            >
+              <div className="relative">
+                <Image
+                  src={course.image}
+                  alt={course.title}
+                  width={176}
+                  height={88}
+                  className="w-full h-24 object-cover"
+                />
+                <span
+                  className={`absolute top-2 right-2 text-[10px] font-medium px-2 py-0.5 rounded-full ${
+                    course.level === "Pemula"
+                      ? "bg-green-100 text-green-800"
+                      : course.level === "Menengah"
+                      ? "bg-yellow-100 text-yellow-800"
+                      : "bg-red-100 text-red-800"
+                  }`}
+                >
+                  {course.level}
+                </span>
+              </div>
+              <div className="p-3">
+                <p className="text-xs font-semibold text-neutral1 leading-snug mb-2 line-clamp-2">
+                  {course.title}
+                </p>
+                <div className="flex items-center gap-3 mb-1">
+                  <span className="flex items-center gap-1 text-[11px] text-neutral2">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="12px" viewBox="0 0 24 24" width="12px" className="fill-blue-500">
+                      <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V18c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.14.83 1.93 1.94 1.93 3.41V18c0 .35-.07.69-.18 1H22c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5z" />
                     </svg>
-                    <p className="text-neutral1 font-medium text-xs md:text-sm">
-                      {pathDetail.course_count} Kursus
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      height="18px"
-                      viewBox="0 -960 960 960"
-                      width="18px"
-                      className="fill-neutral1"
-                    >
-                      <path d="M240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h480q33 0 56.5 23.5T800-800v640q0 33-23.5 56.5T720-80H240Zm0-80h480v-640h-80v245q0 12-10 17.5t-20-.5l-49-30q-10-6-20.5-6t-20.5 6l-49 30q-10 6-20.5.5T440-555v-245H240v640Zm0 0v-640 640Zm200-395q0 12 10.5 17.5t20.5-.5l49-30q10-6 20.5-6t20.5 6l49 30q10 6 20 .5t10-17.5q0 12-10 17.5t-20-.5l-49-30q-10-6-20.5-6t-20.5 6l-49 30q-10 6-20.5.5T440-555Z" />
+                    {course.student_count}
+                  </span>
+                  <span className="flex items-center gap-1 text-[11px] text-neutral2">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="12px" viewBox="0 0 24 24" width="12px" className="fill-yellow-500">
+                      <path d="m12 17.27 4.15 2.51c.76.46 1.69-.22 1.49-1.08l-1.1-4.72 3.67-3.18c.67-.58.31-1.68-.57-1.75l-4.83-.41-1.89-4.46c-.34-.81-1.5-.81-1.84 0L9.19 8.63l-4.83.41c-.88.07-1.24 1.17-.57 1.75l3.67 3.18-1.1 4.72c-.2.86.73 1.54 1.49 1.08l4.15-2.5z" />
                     </svg>
-                    <p className="text-neutral1 font-medium text-xs md:text-sm ">
-                      {pathDetail.classroom_count} Kelas
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      height="18px"
-                      viewBox="0 0 24 24"
-                      width="18px"
-                      className="fill-neutral1"
-                    >
-                      <path d="M0 0h24v24H0V0z" fill="none" />
-                      <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V18c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05.02.01.03.03.04.04 1.14.83 1.93 1.94 1.93 3.41V18c0 .35-.07.69-.18 1H22c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5z" />
-                    </svg>
-                    <p className="text-neutral1 font-medium text-xs md:text-sm ">
-                      {pathDetail.student_count} Mahasiswa
-                    </p>
-                  </div>
+                    {course.rating}
+                  </span>
                 </div>
-                <p className="text-neutral1 mt-3 md:mt-4 text-xs md:text-sm">
-                  {pathDetail.description}
+                <p className="text-[11px] text-neutral3 leading-relaxed line-clamp-2">
+                  {course.brief_description}
                 </p>
               </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
 
-              {/* Navigation to Right/Left */}
-              <div
-                className={`hidden lg:flex ${
-                  pathDetail.course_count < 3 && "hidden lg:hidden"
-                }`}
-              >
-                <button
-                  className="fill-neutral3 hover:fill-neutral1"
-                  onClick={courseScrollLeft}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    height="32px"
-                    viewBox="0 -960 960 960"
-                    width="32px"
-                  >
-                    <path d="M472-440h128q17 0 28.5-11.5T640-480q0-17-11.5-28.5T600-520H472l36-36q11-11 11-28t-11-28q-11-11-28-11t-28 11L348-508q-12 12-12 28t12 28l104 104q11 11 28 11t28-11q11-11 11-28t-11-28l-36-36Zm8 360q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z" />
-                  </svg>
-                </button>
-                <button
-                  className="fill-neutral3 hover:fill-neutral1"
-                  onClick={courseScrollRight}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    height="32px"
-                    viewBox="0 -960 960 960"
-                    width="32px"
-                  >
-                    <path d="m488-440-36 36q-11 11-11 28t11 28q11 11 28 11t28-11l104-104q12-12 12-28t-12-28L508-612q-11-11-28-11t-28 11q-11 11-11 28t11 28l36 36H360q-17 0-28.5 11.5T320-480q0 17 11.5 28.5T360-440h128Zm-8 360q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            {/* Get List Course */}
+  {/* ===== DESKTOP: Sidebar + Grid (hidden di mobile) ===== */}
+  <div className="hidden md:flex border border-gray-200 rounded-xl overflow-hidden bg-white">
+    {/* Sidebar navigasi path */}
+    <aside className="w-52 shrink-0 border-r border-gray-200 p-2 flex flex-col max-h-[480px]">
+      <p className="text-[11px] text-neutral3 font-medium tracking-wider px-3 py-2 shrink-0">
+        LEARNING PATH
+      </p>
+      <nav className="flex flex-col gap-0.5 overflow-y-auto no-scrollbar">
+        {listPaths.map((path) => (
+          <button
+            key={path.id}
+            onClick={() => handleActivePath(path.id)}
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all duration-150 w-full ${
+              path.id === pathDetail.id
+                ? "bg-blue-50 text-primary1"
+                : "text-neutral1 hover:bg-gray-50"
+            }`}
+          >
             <div
-              ref={courseRef}
-              className="md:w-[70%] flex overflow-scroll no-scrollbar py-1 md:py-4"
+              className="w-8 h-8 rounded-md shrink-0 bg-no-repeat bg-cover bg-center"
+              style={{ backgroundImage: `url(${path.image})` }}
+            />
+            <p
+              className={`text-sm font-medium leading-tight truncate ${
+                path.id === pathDetail.id ? "text-primary1" : "text-neutral1"
+              }`}
             >
-              <div className="flex gap-2 md:gap-3">
-                {pathDetail.courses.map((course) => (
-                  <Link
-                    key={course.id}
-                    href={`/kursus/${course.id}`}
-                    className="w-[250px] border overflow-hidden rounded-xl transition-all duration-200 ease-in-out transform hover:shadow-[rgba(7,_65,_210,_0.1)_0px_9px_30px]"
-                  >
-                    <Image
-                      src={course.image}
-                      alt="kursus"
-                      width={250}
-                      height={250}
-                    />
-                    <div className="p-4">
-                      <strong className="block font-semibold text-sm md:text-base mb-1">
-                        {course.title}
-                      </strong>
-                      <div className="flex gap-3 md:gap-4">
-                        <div className="text-xs md:text-sm flex items-center gap-1">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            height="18px"
-                            viewBox="0 0 24 24"
-                            width="18px"
-                            className="fill-blue-500"
-                          >
-                            <path d="M0 0h24v24H0V0z" fill="none" />
-                            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V18c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05.02.01.03.03.04.04 1.14.83 1.93 1.94 1.93 3.41V18c0 .35-.07.69-.18 1H22c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5z" />
-                          </svg>
-                          <p className="text-neutral1 text-xs md:text-sm font-semibold">
-                            {course.student_count}
-                          </p>
-                        </div>
-                        <div className="text-xs md:text-sm flex items-center gap-1">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            enable-background="new 0 0 24 24"
-                            height="18px"
-                            viewBox="0 0 24 24"
-                            width="18px"
-                            className="fill-yellow-500"
-                          >
-                            <g>
-                              <path d="M0 0h24v24H0V0z" fill="none" />
-                              <path d="M0 0h24v24H0V0z" fill="none" />
-                            </g>
-                            <g>
-                              <path d="m12 17.27 4.15 2.51c.76.46 1.69-.22 1.49-1.08l-1.1-4.72 3.67-3.18c.67-.58.31-1.68-.57-1.75l-4.83-.41-1.89-4.46c-.34-.81-1.5-.81-1.84 0L9.19 8.63l-4.83.41c-.88.07-1.24 1.17-.57 1.75l3.67 3.18-1.1 4.72c-.2.86.73 1.54 1.49 1.08l4.15-2.5z" />
-                            </g>
-                          </svg>
-                          <p className="text-neutral1 text-xs md:text-sm font-semibold">
-                            {course.rating}
-                          </p>
-                        </div>
-                        <div className="text-xs md:text-sm flex items-center gap-1">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            height="18px"
-                            viewBox="0 -960 960 960"
-                            width="18px"
-                            className="fill-green-500"
-                          >
-                            <path d="M120-200q-17 0-28.5-11.5T80-240q0-17 11.5-28.5T120-280h200v-200q0-17 11.5-28.5T360-520h200v-200q0-17 11.5-28.5T600-760h240q17 0 28.5 11.5T880-720q0 17-11.5 28.5T840-680H640v200q0 17-11.5 28.5T600-440H400v200q0 17-11.5 28.5T360-200H120Z" />
-                          </svg>
-                          <p className="text-neutral1 text-xs md:text-sm font-semibold">
-                            {course.level}
-                          </p>
-                        </div>
-                      </div>
-                      <p className="text-xs md:text-sm text-neutral1 mt-2">
-                        {course.brief_description}
-                      </p>
-                    </div>
-                  </Link>
-                ))}
+              {path.name}
+            </p>
+          </button>
+        ))}
+      </nav>
+    </aside>
+
+    {/* Konten utama */}
+    <div className="flex-1 p-5 min-w-0">
+      {pathDetail.id === 0 ? (
+        <div className="animate-pulse">
+          <div className="h-5 w-32 bg-gray-200 rounded mb-3" />
+          <div className="flex gap-4 mb-4">
+            <div className="h-4 w-20 bg-gray-100 rounded" />
+            <div className="h-4 w-20 bg-gray-100 rounded" />
+            <div className="h-4 w-24 bg-gray-100 rounded" />
+          </div>
+          <div className="h-3 w-full bg-gray-100 rounded mb-2" />
+          <div className="h-3 w-4/5 bg-gray-100 rounded mb-4" />
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="border border-gray-100 rounded-xl overflow-hidden">
+                <div className="h-24 bg-gray-100" />
+                <div className="p-3">
+                  <div className="h-4 w-3/4 bg-gray-100 rounded mb-2" />
+                  <div className="h-3 w-1/2 bg-gray-100 rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="mb-4">
+            <h4 className="text-lg font-semibold text-neutral1 mb-2">{pathDetail.name}</h4>
+            <div className="flex flex-wrap gap-4">
+              <div className="flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px" className="fill-neutral1">
+                  <path d="M440-400h80q17 0 28.5-11.5T560-440q0-17-11.5-28.5T520-480h-80q-17 0-28.5 11.5T400-440q0 17 11.5 28.5T440-400Zm0-120h240q17 0 28.5-11.5T720-560q0-17-11.5-28.5T680-600H440q-17 0-28.5 11.5T400-560q0 17 11.5 28.5T440-520Zm0-120h240q17 0 28.5-11.5T720-680q0-17-11.5-28.5T680-720H440q-17 0-28.5 11.5T400-680q0 17 11.5 28.5T440-640ZM320-240q-33 0-56.5-23.5T240-320v-480q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H320Zm0-80h480v-480H320v480ZM160-80q-33 0-56.5-23.5T80-160v-520q0-17 11.5-28.5T120-720q17 0 28.5 11.5T160-680v520h520q17 0 28.5 11.5T720-120q0 17-11.5 28.5T680-80H160Zm160-720v480-480Z" />
+                </svg>
+                <p className="text-neutral1 font-medium text-xs md:text-sm">{pathDetail.course_count} Kursus</p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px" className="fill-neutral1">
+  <path d="M240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h480q33 0 56.5 23.5T800-800v640q0 33-23.5 56.5T720-80H240Zm0-80h480v-640h-80v245q0 12-10 17.5t-20-.5l-49-30q-10-6-20.5-6t-20.5 6l-49 30q-10 6-20.5.5T440-555v-245H240v640Zm0 0v-640 640Zm200-395q0 12 10.5 17.5t20.5-.5l49-30q10-6 20.5-6t20.5 6l49 30q10 6 20 .5t10-17.5q0 12-10 17.5t-20-.5l-49-30q-10-6-20.5-6t-20.5 6l-49 30q-10 6-20.5.5T440-555Z" />
+</svg>
+                <p className="text-neutral1 font-medium text-xs md:text-sm">{pathDetail.classroom_count} Kelas</p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" className="fill-neutral1">
+                  <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V18c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.14.83 1.93 1.94 1.93 3.41V18c0 .35-.07.69-.18 1H22c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5z" />
+                </svg>
+                <p className="text-neutral1 font-medium text-xs md:text-sm">{pathDetail.student_count} Mahasiswa</p>
               </div>
             </div>
+            <p className="text-xs md:text-sm text-neutral2 mt-3 pt-3 border-t border-gray-100 leading-relaxed">
+              {pathDetail.description}
+            </p>
           </div>
-        </article>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            {pathDetail.courses.map((course) => (
+              <Link
+                key={course.id}
+                href={`/kursus/${course.id}`}
+                className="border border-gray-200 rounded-xl overflow-hidden hover:border-gray-300 transition-all duration-150 bg-white"
+              >
+                <div className="relative">
+                  <Image
+                    src={course.image}
+                    alt={course.title}
+                    width={240}
+                    height={120}
+                    className="w-full h-24 object-cover"
+                  />
+                  <span
+                    className={`absolute top-2 right-2 text-[10px] font-medium px-2 py-0.5 rounded-full ${
+                      course.level === "Pemula"
+                        ? "bg-green-100 text-green-800"
+                        : course.level === "Menengah"
+                        ? "bg-yellow-100 text-yellow-800"
+                        : "bg-red-100 text-red-800"
+                    }`}
+                  >
+                    {course.level}
+                  </span>
+                </div>
+                <div className="p-3">
+                  <p className="text-sm font-semibold text-neutral1 leading-snug mb-2">{course.title}</p>
+                  <div className="flex items-center gap-3 mb-1.5">
+                    <span className="flex items-center gap-1 text-[11px] text-neutral2">
+                      <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" className="fill-blue-500">
+                        <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V18c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.14.83 1.93 1.94 1.93 3.41V18c0 .35-.07.69-.18 1H22c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5z" />
+                      </svg>
+                      {course.student_count}
+                    </span>
+                    <span className="flex items-center gap-1 text-[11px] text-neutral2">
+                      <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" className="fill-yellow-500">
+                        <path d="m12 17.27 4.15 2.51c.76.46 1.69-.22 1.49-1.08l-1.1-4.72 3.67-3.18c.67-.58.31-1.68-.57-1.75l-4.83-.41-1.89-4.46c-.34-.81-1.5-.81-1.84 0L9.19 8.63l-4.83.41c-.88.07-1.24 1.17-.57 1.75l3.67 3.18-1.1 4.72c-.2.86.73 1.54 1.49 1.08l4.15-2.5z" />
+                      </svg>
+                      {course.rating}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-neutral3 leading-relaxed line-clamp-2">{course.brief_description}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  </div>
+</article>
 
         {/* Tentang Bengkel Koding */}
         <article
@@ -694,7 +715,7 @@ const HomePage = () => {
                     <strong className="flex gap-1 items-center">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        enable-background="new 0 0 24 24"
+                        enableBackground="new 0 0 24 24"
                         height="18px"
                         viewBox="0 0 24 24"
                         width="18px"
