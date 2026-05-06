@@ -87,9 +87,9 @@ const navigations = {
           <path
             d="M8.55742 20.5574H3.75741C2.43193 20.5574 1.35741 19.4828 1.35742 18.1574L1.35751 3.75741C1.35752 2.43193 2.43204 1.35742 3.75751 1.35742H14.5578C15.8833 1.35742 16.9578 2.43194 16.9578 3.75742V8.55742M5.5578 6.15742H12.7578M5.5578 9.75742H12.7578M5.5578 13.3574H9.1578M12.1576 17.2484L17.2488 12.1573L20.6429 15.5514L15.5517 20.6426H12.1576V17.2484Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -109,9 +109,9 @@ const navigations = {
           <path
             d="M15.0258 18.5708L15.0261 15.3571C15.0263 13.5819 13.5872 12.1427 11.812 12.1427H4.61481C2.83987 12.1427 1.40095 13.5815 1.40075 15.3564L1.40039 18.5708M20.6001 18.571L20.6004 15.3572C20.6005 13.5821 19.1615 12.1429 17.3863 12.1429M14.4067 2.06061C15.196 2.64624 15.7075 3.5851 15.7075 4.64343C15.7075 5.70176 15.196 6.64061 14.4067 7.22625M11.4942 4.64325C11.4942 6.41833 10.0552 7.85731 8.28013 7.85731C6.50506 7.85731 5.06608 6.41833 5.06608 4.64325C5.06608 2.86818 6.50506 1.4292 8.28013 1.4292C10.0552 1.4292 11.4942 2.86818 11.4942 4.64325Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -149,9 +149,9 @@ const navigations = {
           <path
             d="M15.518 8.50002H19.5337C20.1228 8.50002 20.6004 8.97759 20.6004 9.56669V15.7981V16.1C20.6004 17.2046 19.705 18.1 18.6004 18.1H3.80039M1.40039 2.96669V16C1.40039 17.1598 2.34059 18.1 3.50039 18.1V18.1C4.66019 18.1 5.60039 17.1598 5.60039 16V9.56669C5.60039 8.97759 6.07795 8.50002 6.66706 8.50002H18.4671V5.97846C18.4671 5.38935 17.9895 4.91179 17.4004 4.91179H10.3729L8.74299 2.388C8.54651 2.08378 8.2091 1.90002 7.84695 1.90002H2.46706C1.87795 1.90002 1.40039 2.37759 1.40039 2.96669Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -170,9 +170,9 @@ const navigations = {
           <path
             d="M18.4924 14.6922H4.46166C2.83029 14.6922 1.50781 16.0147 1.50781 17.6461M18.4924 14.6922V19.123C18.4924 19.9387 17.8312 20.5999 17.0155 20.5999H4.46166C2.83029 20.5999 1.50781 19.2774 1.50781 17.6461M18.4924 14.6922V2.87683C18.4924 2.06114 17.8312 1.3999 17.0155 1.3999H6.30781H4.46166C2.83029 1.3999 1.50781 2.72238 1.50781 4.35375V17.6461"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -191,9 +191,9 @@ const navigations = {
           <path
             d="M17 7.5V3C17 1.89543 16.1046 1 15 1H3C1.89543 1 1 1.89543 1 3V10.8261C1 11.9307 1.89543 12.8261 3 12.8261H4.56522V17L8.73913 12.8261H9M14.163 15.3913L16.7717 18V15.3913H17C18.1046 15.3913 19 14.4959 19 13.3913V10C19 8.89543 18.1046 8 17 8H11C9.89543 8 9 8.89543 9 10V13.3913C9 14.4959 9.89543 15.3913 11 15.3913H14.163Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -212,9 +212,9 @@ const navigations = {
           <path
             d="M6.20039 8.69014V8.5999M11.0004 8.69014V8.5999M15.8004 8.69014V8.5999M10.6873 15.5912L5.67865 20.5999V15.5912H3.80039C2.47491 15.5912 1.40039 14.5167 1.40039 13.1912V3.7999C1.40039 2.47442 2.47491 1.3999 3.80039 1.3999H18.2004C19.5259 1.3999 20.6004 2.47442 20.6004 3.7999V13.1912C20.6004 14.5167 19.5259 15.5912 18.2004 15.5912H10.6873Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -233,9 +233,9 @@ const navigations = {
           <path
             d="M10.0004 20.5999L18.3142 15.7999V6.1999L10.0004 1.3999L1.68652 6.1999V15.7999L10.0004 20.5999ZM10.0004 20.5999V11.5999M10.0004 11.5999L2.20037 6.7999M10.0004 11.5999L17.8004 6.7999"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -307,30 +307,30 @@ const navigations = {
           <path
             d="M17 1C18.1046 1 19 1.88316 19 2.9726L19 6.33992C19 7.42936 18.1046 8.31252 17 8.31252H14C12.8954 8.31252 12 7.42936 12 6.33992L12 2.9726C12 1.88316 12.8954 1 14 1L17 1Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
           <path
             d="M3 1C1.89543 1 0.999999 1.88316 0.999999 2.9726L1.00001 6.33992C1.00001 7.42936 1.89544 8.31252 3.00001 8.31252H6.00001C7.10458 8.31252 8.00001 7.42936 8.00001 6.33992L8 2.9726C8 1.88316 7.10457 1 6 1L3 1Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
           <path
             d="M17 11.6875C18.1046 11.6875 19 12.5707 19 13.6601V17.0274C19 18.1168 18.1046 19 17 19H14C12.8954 19 12 18.1168 12 17.0274L12 13.6601C12 12.5707 12.8954 11.6875 14 11.6875H17Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
           <path
             d="M3.00001 11.6875C1.89544 11.6875 1.00001 12.5707 1.00001 13.6601L1.00001 17.0274C1.00001 18.1168 1.89544 19 3.00001 19H6.00001C7.10458 19 8.00001 18.1168 8.00001 17.0274L8.00001 13.6601C8.00001 12.5707 7.10458 11.6875 6.00001 11.6875H3.00001Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -369,9 +369,9 @@ const navigations = {
           <path
             d="M15.518 8.50002H19.5337C20.1228 8.50002 20.6004 8.97759 20.6004 9.56669V15.7981V16.1C20.6004 17.2046 19.705 18.1 18.6004 18.1H3.80039M1.40039 2.96669V16C1.40039 17.1598 2.34059 18.1 3.50039 18.1V18.1C4.66019 18.1 5.60039 17.1598 5.60039 16V9.56669C5.60039 8.97759 6.07795 8.50002 6.66706 8.50002H18.4671V5.97846C18.4671 5.38935 17.9895 4.91179 17.4004 4.91179H10.3729L8.74299 2.388C8.54651 2.08378 8.2091 1.90002 7.84695 1.90002H2.46706C1.87795 1.90002 1.40039 2.37759 1.40039 2.96669Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -391,9 +391,9 @@ const navigations = {
           <path
             d="M8.55742 20.5574H3.75741C2.43193 20.5574 1.35741 19.4828 1.35742 18.1574L1.35751 3.75741C1.35752 2.43193 2.43204 1.35742 3.75751 1.35742H14.5578C15.8833 1.35742 16.9578 2.43194 16.9578 3.75742V8.55742M5.5578 6.15742H12.7578M5.5578 9.75742H12.7578M5.5578 13.3574H9.1578M12.1576 17.2484L17.2488 12.1573L20.6429 15.5514L15.5517 20.6426H12.1576V17.2484Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -413,9 +413,9 @@ const navigations = {
           <path
             d="M15.0258 18.5708L15.0261 15.3571C15.0263 13.5819 13.5872 12.1427 11.812 12.1427H4.61481C2.83987 12.1427 1.40095 13.5815 1.40075 15.3564L1.40039 18.5708M20.6001 18.571L20.6004 15.3572C20.6005 13.5821 19.1615 12.1429 17.3863 12.1429M14.4067 2.06061C15.196 2.64624 15.7075 3.5851 15.7075 4.64343C15.7075 5.70176 15.196 6.64061 14.4067 7.22625M11.4942 4.64325C11.4942 6.41833 10.0552 7.85731 8.28013 7.85731C6.50506 7.85731 5.06608 6.41833 5.06608 4.64325C5.06608 2.86818 6.50506 1.4292 8.28013 1.4292C10.0552 1.4292 11.4942 2.86818 11.4942 4.64325Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -449,23 +449,23 @@ const navigations = {
           <path
             d="M8.30065 10.0001C8.17174 10.0071 8.04339 9.97833 7.9298 9.91697C7.81622 9.85561 7.72181 9.76404 7.65702 9.65237C7.59224 9.5407 7.55959 9.41329 7.5627 9.28422C7.56581 9.15516 7.60456 9.02947 7.67465 8.92105L11.4006 3.00005C11.4592 2.89462 11.544 2.8061 11.6468 2.74308C11.7496 2.68006 11.867 2.64467 11.9875 2.64034C12.108 2.63602 12.2276 2.6629 12.3347 2.71839C12.4418 2.77388 12.5327 2.85609 12.5986 2.95705L16.3006 8.90005C16.3736 9.00484 16.4165 9.1276 16.4247 9.25503C16.433 9.38246 16.4062 9.50971 16.3472 9.623C16.2883 9.73629 16.1996 9.83131 16.0905 9.89777C15.9815 9.96423 15.8563 9.9996 15.7286 10.0001H8.30065Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
           <path
             d="M9 14H4C3.44772 14 3 14.4477 3 15V20C3 20.5523 3.44772 21 4 21H9C9.55228 21 10 20.5523 10 20V15C10 14.4477 9.55228 14 9 14Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
           <path
             d="M17.5 21C19.433 21 21 19.433 21 17.5C21 15.567 19.433 14 17.5 14C15.567 14 14 15.567 14 17.5C14 19.433 15.567 21 17.5 21Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -484,9 +484,9 @@ const navigations = {
           <path
             d="M18.4924 14.6922H4.46166C2.83029 14.6922 1.50781 16.0147 1.50781 17.6461M18.4924 14.6922V19.123C18.4924 19.9387 17.8312 20.5999 17.0155 20.5999H4.46166C2.83029 20.5999 1.50781 19.2774 1.50781 17.6461M18.4924 14.6922V2.87683C18.4924 2.06114 17.8312 1.3999 17.0155 1.3999H6.30781H4.46166C2.83029 1.3999 1.50781 2.72238 1.50781 4.35375V17.6461"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -505,9 +505,9 @@ const navigations = {
           <path
             d="M17 7.5V3C17 1.89543 16.1046 1 15 1H3C1.89543 1 1 1.89543 1 3V10.8261C1 11.9307 1.89543 12.8261 3 12.8261H4.56522V17L8.73913 12.8261H9M14.163 15.3913L16.7717 18V15.3913H17C18.1046 15.3913 19 14.4959 19 13.3913V10C19 8.89543 18.1046 8 17 8H11C9.89543 8 9 8.89543 9 10V13.3913C9 14.4959 9.89543 15.3913 11 15.3913H14.163Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -526,9 +526,9 @@ const navigations = {
           <path
             d="M6.20039 8.69014V8.5999M11.0004 8.69014V8.5999M15.8004 8.69014V8.5999M10.6873 15.5912L5.67865 20.5999V15.5912H3.80039C2.47491 15.5912 1.40039 14.5167 1.40039 13.1912V3.7999C1.40039 2.47442 2.47491 1.3999 3.80039 1.3999H18.2004C19.5259 1.3999 20.6004 2.47442 20.6004 3.7999V13.1912C20.6004 14.5167 19.5259 15.5912 18.2004 15.5912H10.6873Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -546,9 +546,9 @@ const navigations = {
           <path
             d="M10.0004 20.5999L18.3142 15.7999V6.1999L10.0004 1.3999L1.68652 6.1999V15.7999L10.0004 20.5999ZM10.0004 20.5999V11.5999M10.0004 11.5999L2.20037 6.7999M10.0004 11.5999L17.8004 6.7999"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -583,9 +583,9 @@ const navigations = {
           <path
             d="M5.14286 6.90176H14.7812M4.48512 1.4375V3.07698M15.3125 1.4375V3.07678M18.5 6.07678L18.5 17.5625C18.5 19.2194 17.1569 20.5625 15.5 20.5625H4.5C2.84315 20.5625 1.5 19.2194 1.5 17.5625V6.07678C1.5 4.41992 2.84315 3.07678 4.5 3.07678H15.5C17.1569 3.07678 18.5 4.41992 18.5 6.07678Z"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -656,9 +656,9 @@ const navigations = {
           <path
             d="M18.4924 14.6922H4.46166C2.83029 14.6922 1.50781 16.0147 1.50781 17.6461M18.4924 14.6922V19.123C18.4924 19.9387 17.8312 20.5999 17.0155 20.5999H4.46166C2.83029 20.5999 1.50781 19.2774 1.50781 17.6461M18.4924 14.6922V2.87683C18.4924 2.06114 17.8312 1.3999 17.0155 1.3999H6.30781H4.46166C2.83029 1.3999 1.50781 2.72238 1.50781 4.35375V17.6461"
             stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       ),
@@ -867,8 +867,8 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
                   <path
                     d="M1.2373 16.5C2.56272 14.2892 5.46759 12.7762 9.99958 12.7762C14.5316 12.7762 17.4364 14.2892 18.7619 16.5M13.5996 5.1C13.5996 7.08823 11.9878 8.7 9.99958 8.7C8.01136 8.7 6.39958 7.08823 6.39958 5.1C6.39958 3.11177 8.01136 1.5 9.99958 1.5C11.9878 1.5 13.5996 3.11177 13.5996 5.1Z"
                     stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
+                    strokeWidth="2"
+                    strokeLinecap="round"
                   />
                 </svg>
                 <span className="ms-3 text-neutral1 text-sm">Profile</span>
@@ -889,9 +889,9 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
                   <path
                     d="M12.0337 16.9999L6.20039 10.9999M6.20039 10.9999L12.0337 4.9999M6.20039 10.9999H20.6004M1.40039 1.3999V20.5999"
                     stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   />
                 </svg>
                 <span className="ms-3 text-neutral1 text-sm">Keluar</span>
