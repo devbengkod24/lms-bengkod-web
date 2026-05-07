@@ -80,7 +80,7 @@ function makeId(prefix: string) {
 }
 
 function makeTemplateId() {
-  return `${++templateCounter}`;
+  return `tpl_${Date.now()}_${++templateCounter}`;
 }
 
 function getComp(sections: Section[], id: string): Component | undefined {
@@ -115,14 +115,14 @@ function CompPreview({ comp }: { comp: Component }) {
   if (comp.type === "short_text" || comp.type === "number") {
     return (
       <div className="border border-[#e2e8f0] rounded-md h-7 px-3 flex items-center text-xs text-[#888888] mt-2">
-        {comp.type === "number" ? "0" : "Jawaban singkat..."}
+        {comp.hint || (comp.type === "number" ? "0" : "Jawaban singkat...")}
       </div>
     );
   }
   if (comp.type === "long_text") {
     return (
       <div className="border border-[#e2e8f0] rounded-md h-12 px-3 py-2 text-xs text-[#888888] mt-2">
-        Jawaban panjang...
+        {comp.hint || "Jawaban panjang..."}
       </div>
     );
   }
@@ -187,7 +187,10 @@ export default function BuilderPage() {
 
   const tools = TOOL_ITEMS[category] || TOOL_ITEMS.quiz;
   const activeComp = activeCompId ? getComp(sections, activeCompId) : null;
-  const isChoiceType = activeComp?.type === "single_choice" || activeComp?.type === "multiple_choice";
+  const isCompChoiceType = (comp: Component) =>
+    comp.type === "single_choice" || comp.type === "multiple_choice";
+
+  const isChoiceType = activeComp ? isCompChoiceType(activeComp) : false;
 
   // ── Drag from toolbox ──────────────────────────────────────
   const handleToolDragStart = (type: string) => setDraggingType(type);
@@ -313,9 +316,11 @@ export default function BuilderPage() {
     sections.forEach((sec) => {
       sec.comps.forEach((comp) => {
         if (comp.options && comp.options.length > 0) {
-          componentTypes.push(`${typeLabel(comp.type)} x${comp.options.length}`);
+          const hintPart = comp.hint ? `|${comp.hint}` : "";
+          componentTypes.push(`${typeLabel(comp.type)} x${comp.options.length}${hintPart}`);
         } else {
-          componentTypes.push(typeLabel(comp.type));
+          const hintPart = comp.hint ? `|${comp.hint}` : "";
+          componentTypes.push(`${typeLabel(comp.type)}${hintPart}`);
         }
       });
     });
@@ -437,7 +442,7 @@ export default function BuilderPage() {
                             <div className="flex items-start justify-between gap-2">
                               <div>
                                 <p className="font-medium text-[#1E3A8A] text-sm">{comp.label}</p>
-                                <p className="text-[10px] text-[#6b7280] uppercase tracking-wide mt-0.5">{typeLabel(comp.type)}</p>
+                                {isCompChoiceType(comp) && comp.hint && <p className="text-[10px] text-[#6b7280] mt-0.5">{comp.hint}</p>}
                               </div>
                               <button
                                 onClick={(e) => { e.stopPropagation(); handleRemoveComp(comp.id); }}
@@ -490,15 +495,6 @@ export default function BuilderPage() {
             ) : isChoiceType ? (
               <div>
                 <div className="mb-4">
-                  <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Label Pertanyaan</label>
-                  <input
-                    type="text"
-                    value={activeComp.label}
-                    onChange={(e) => handleUpdateLabel(activeComp.id, e.target.value)}
-                    className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-[#1E3A8A] outline-none focus:border-[#1E3A8A] transition-colors"
-                  />
-                </div>
-                <div className="mb-4">
                   <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Deskripsi / Petunjuk</label>
                   <textarea
                     value={activeComp.hint}
@@ -550,15 +546,6 @@ export default function BuilderPage() {
               </div>
             ) : (
               <div>
-                <div className="mb-4">
-                  <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Label Pertanyaan</label>
-                  <input
-                    type="text"
-                    value={activeComp.label}
-                    onChange={(e) => handleUpdateLabel(activeComp.id, e.target.value)}
-                    className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-[#1E3A8A] outline-none focus:border-[#1E3A8A] transition-colors"
-                  />
-                </div>
                 <div>
                   <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Deskripsi / Petunjuk</label>
                   <textarea

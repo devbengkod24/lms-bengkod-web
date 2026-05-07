@@ -86,20 +86,26 @@ function typeLabel(type: string) {
 
 // Parse "Multiple Choice x4 opsi" → { type: "multiple_choice", count: 4 }
 // Parse "Long Text" → { type: "long_text", count: 1 }
-// Handles strings like "Multiple Choice x4 opsi" or "Long Text"
-function parseComponentString(compStr: string): { type: string; count: number } {
+// Parse "Long Text|Petunjuk baru" → { type: "long_text", count: 1, hint: "Petunjuk baru" }
+// Handles strings like "Multiple Choice x4 opsi" or "Long Text" or "Long Text|Petunjuk"
+function parseComponentString(compStr: string): { type: string; count: number; hint?: string } {
+  // Split by | to get hint
+  const parts = compStr.split("|");
+  const mainStr = parts[0];
+  const hint = parts[1] || undefined;
+
   // Try to match "Type xN" pattern (where N is the option count)
-  const match = compStr.match(/^(.+?)\s*x(\d+)/);
+  const match = mainStr.match(/^(.+?)\s*x(\d+)/);
   if (match) {
     const rawType = match[1].trim(); // e.g., "Multiple Choice"
     const count = parseInt(match[2]);
     // Convert "Multiple Choice" → "multiple_choice"
     const type = rawType.toLowerCase().replace(/\s+/g, "_").replace(/_+/g, "_");
-    return { type, count };
+    return { type, count, hint };
   }
   // No "xN" pattern, treat entire string as type
-  const type = compStr.toLowerCase().replace(/\s+/g, "_").replace(/_+/g, "_");
-  return { type, count: 1 };
+  const type = mainStr.toLowerCase().replace(/\s+/g, "_").replace(/_+/g, "_");
+  return { type, count: 1, hint };
 }
 
 function getTemplateById(id: string): TemplateData | null {
@@ -130,14 +136,14 @@ function CompPreview({ comp }: { comp: Component }) {
   if (comp.type === "short_text" || comp.type === "number") {
     return (
       <div className="border border-[#e2e8f0] rounded-md h-7 px-3 flex items-center text-xs text-[#888888] mt-2">
-        {comp.type === "number" ? "0" : "Jawaban singkat..."}
+        {comp.hint || (comp.type === "number" ? "0" : "Jawaban singkat...")}
       </div>
     );
   }
   if (comp.type === "long_text") {
     return (
       <div className="border border-[#e2e8f0] rounded-md h-12 px-3 py-2 text-xs text-[#888888] mt-2">
-        Jawaban panjang...
+        {comp.hint || "Jawaban panjang..."}
       </div>
     );
   }
@@ -177,13 +183,13 @@ export default function EditBuilderPage() {
       id: makeId("sec"),
       label: template.name,
       comps: template.components.map((compStr) => {
-        const { type, count } = parseComponentString(compStr);
+        const { type, count, hint } = parseComponentString(compStr);
         const defaults = COMP_DEFAULTS[type] || {};
         return {
           id: makeId("comp"),
           type,
           label: defaults.label || "Komponen",
-          hint: "",
+          hint: hint || "",
           required: false,
           options: count > 1
             ? Array.from({ length: count }, (_, i) => `Opsi ${String.fromCharCode(65 + i)}`)
@@ -204,7 +210,8 @@ export default function EditBuilderPage() {
 
   const tools = TOOL_ITEMS[category] || TOOL_ITEMS.quiz;
   const activeComp = activeCompId ? getComp(sections, activeCompId) : null;
-  const isChoiceType = activeComp?.type === "single_choice" || activeComp?.type === "multiple_choice";
+  const isCompChoiceType = (comp: Component) =>
+    comp.type === "single_choice" || comp.type === "multiple_choice";
 
   // ── Drag from toolbox ──────────────────────────────────────
   const handleToolDragStart = (type: string) => setDraggingType(type);
@@ -284,10 +291,13 @@ export default function EditBuilderPage() {
     const componentTypes: string[] = [];
     sections.forEach((sec) => {
       sec.comps.forEach((comp) => {
+        const baseType = typeLabel(comp.type);
         if (comp.options && comp.options.length > 0) {
-          componentTypes.push(`${typeLabel(comp.type)} x${comp.options.length}`);
+          const hintPart = comp.hint ? `|${comp.hint}` : "";
+          componentTypes.push(`${baseType} x${comp.options.length}${hintPart}`);
         } else {
-          componentTypes.push(typeLabel(comp.type));
+          const hintPart = comp.hint ? `|${comp.hint}` : "";
+          componentTypes.push(`${baseType}${hintPart}`);
         }
       });
     });
@@ -431,7 +441,7 @@ export default function EditBuilderPage() {
                             <div className="flex items-start justify-between gap-2">
                               <div>
                                 <p className="font-medium text-[#1E3A8A] text-sm">{comp.label}</p>
-                                <p className="text-[10px] text-[#6b7280] uppercase tracking-wide mt-0.5">{typeLabel(comp.type)}</p>
+                                {isCompChoiceType(comp) && comp.hint && <p className="text-[10px] text-[#6b7280] mt-0.5">{comp.hint}</p>}
                               </div>
                               <button
                                 onClick={(e) => { e.stopPropagation(); handleRemoveComp(comp.id); }}
@@ -481,17 +491,8 @@ export default function EditBuilderPage() {
                 <svg className="w-10 h-10 text-[#e2e8f0] mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /></svg>
                 <p className="text-xs text-[#888888] leading-relaxed">Klik komponen di canvas untuk mengedit propertinya</p>
               </div>
-            ) : isChoiceType ? (
+            ) : isCompChoiceType(activeComp) ? (
               <div>
-                <div className="mb-4">
-                  <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Label Pertanyaan</label>
-                  <input
-                    type="text"
-                    value={activeComp.label}
-                    onChange={(e) => handleUpdateLabel(activeComp.id, e.target.value)}
-                    className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-[#1E3A8A] outline-none focus:border-[#1E3A8A] transition-colors"
-                  />
-                </div>
                 <div className="mb-4">
                   <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Deskripsi / Petunjuk</label>
                   <textarea
@@ -544,15 +545,6 @@ export default function EditBuilderPage() {
               </div>
             ) : (
               <div>
-                <div className="mb-4">
-                  <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Label Pertanyaan</label>
-                  <input
-                    type="text"
-                    value={activeComp.label}
-                    onChange={(e) => handleUpdateLabel(activeComp.id, e.target.value)}
-                    className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-[#1E3A8A] outline-none focus:border-[#1E3A8A] transition-colors"
-                  />
-                </div>
                 <div>
                   <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Deskripsi / Petunjuk</label>
                   <textarea
