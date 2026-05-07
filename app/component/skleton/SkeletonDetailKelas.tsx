@@ -1,335 +1,119 @@
 import React from "react";
 
+const Skeleton = ({ className }: { className: string }) => (
+  <div className={`animate-pulse bg-gray-200 rounded ${className}`} />
+);
+
 export default function SkeletonDetailKelas() {
   return (
-    <div>
-      <h1 className="h-8 w-3/4 bg-gray-200 animate-pulse mb-4"></h1>
-
-      <div className="flex flex-col lg:flex-row gap-6 2xl:gap-10">
-        <div className="w-full">
-          <div className="grid grid-cols-2 lg:flex items-center gap-x-2 md:gap-5 text-xs text-neutral2">
-            <p className="h-4 w-1/4 bg-gray-200 animate-pulse"></p>
-            <p className="h-4 w-1/4 bg-gray-200 animate-pulse"></p>
-            <p className="h-4 w-1/4 bg-gray-200 animate-pulse"></p>
-            <p className="h-4 w-1/4 bg-gray-200 animate-pulse"></p>
+    <div className="space-y-4">
+      {/* Banner Header */}
+      <div className="rounded-[12px] border border-gray-200 overflow-hidden mt-2 shadow-[0_2px_16px_rgba(0,0,0,0.10)]">
+        <div className="px-6 py-7 flex items-center justify-between gap-4 bg-gray-100">
+          <div className="flex items-center gap-4">
+            <Skeleton className="w-14 h-14 rounded-xl" />
+            <div className="space-y-2">
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-4 w-64" />
+            </div>
           </div>
-          <p className="mt-4 h-4 w-full bg-gray-200 animate-pulse"></p>
         </div>
-        <table className="min-w-max text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-          <thead className=" text-neutral2 bg-gray-100">
-            <tr>
-              <th scope="col" className="px-6 py-3 w-max">
-                <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-              </th>
-              <th scope="col" className="px-6 py-3"></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr className="bg-white border-b hover:bg-gray-50">
-              <td className="px-6 py-4 w-max">
-                <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-              </td>
-              <td className="px-6 py-4">
-                <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-              </td>
-            </tr>
-            <tr className="bg-white border-b hover:bg-gray-50">
-              <td className="px-6 py-4">
-                <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-              </td>
-              <td className="px-6 py-4">
-                <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-              </td>
-            </tr>
-            <tr className="bg-white border-b hover:bg-gray-50">
-              <td className="px-6 py-4">
-                <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-              </td>
-              <td className="px-6 py-4">
-                <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        {/* Deskripsi */}
+        <div className="px-6 py-5 bg-white border-b border-gray-200">
+          <Skeleton className="h-4 w-full" />
+        </div>
       </div>
 
-      <article className=" mx-auto">
-        {/* Navigasi untuk management active section */}
-        <nav className="flex">
-          {Array.from({ length: 3 }).map((_, index) => (
-            <button
-              key={index}
-              className="w-max px-4 py-2 font-medium rounded-t-md transition-all ease-in-out duration-200 bg-gray-200 animate-pulse"
-            >
-              &nbsp;
-            </button>
-          ))}
-        </nav>
-
-        <section
-          id="group-content"
-          className="px-2 lg:px-4 py-4 w-full bg-slate-50 rounded-b-lg rounded-tr-lg"
-        >
-          {/* Pertemuan */}
-          <div id="pertemuan" className="mx-auto">
-            {/*Pertemuan */}
-            <div className="flex flex-col gap-3 Box-Pertemuan">
-              <div className="flex gap-5 flex-col-reverse md:flex-col-reverse lg:flex-row ">
-                {/* list */}
-                <div className="lg:w-[70%] shadow-md px-2 rounded-md">
-                  <div id="chart">
-                    <p className="p-2 h-4 w-1/4 bg-gray-200 animate-pulse"></p>
-                    <div className="h-36 bg-gray-200 animate-pulse"></div>
-                  </div>
-                </div>
-                {/* kontrak pertemuan */}
-                <div className="lg:w-[30%]">
-                  <table className="w-full shadow-sm text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-                    <thead className="text-sm text-neutral2 bg-gray-100">
-                      <tr>
-                        <th scope="col" className="px-6 py-3 w-max">
-                          <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                        </th>
-                        <th scope="col" className="px-6 py-3"></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr className="bg-white border-b hover:bg-gray-50">
-                        <td className="px-6 py-4 w-max">
-                          <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                        </td>
-                      </tr>
-                      <tr className="bg-white border-b hover:bg-gray-50">
-                        <td className="px-6 py-4">
-                          <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                        </td>
-                      </tr>
-                      <tr className="bg-white border-b hover:bg-gray-50">
-                        <td className="px-6 py-4">
-                          <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
+      {/* Dua Card berdampingan - Asisten & Kursus */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Card Asisten */}
+        <div className="bg-white rounded-[12px] border border-gray-200 p-5 flex flex-col gap-4 overflow-hidden"
+          style={{ boxShadow: "0 2px 16px rgba(0,0,0,0.10)" }}>
+          <Skeleton className="h-8 w-40" />
+          <div className="flex flex-col gap-3">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="flex items-center gap-3 px-4 py-3 rounded-[8px] bg-gray-50 border border-gray-200">
+                <Skeleton className="w-11 h-11 rounded-[10px]" />
+                <div className="space-y-1">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-3 w-20" />
                 </div>
               </div>
-              <div className="shadow-md">
-                <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-                  <thead className="text-neutral2 bg-gray-100">
-                    <tr>
-                      <th scope="col" className="p-4">
-                        <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                      </th>
-                      <th scope="col" className="px-6 py-3">
-                        <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                      </th>
-                      <th scope="col" className="px-6 py-3">
-                        <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                      </th>
-                      <th scope="col" className="px-6 py-3">
-                        <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                      </th>
-                      <th scope="col" className="px-6 py-3">
-                        <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                      </th>
-                      <th scope="col" className="px-6 py-3">
-                        <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {Array.from({ length: 3 }).map((_, index) => (
-                      <tr
-                        key={index}
-                        className="bg-white border-b hover:bg-gray-50"
-                      >
-                        <td className="w-4 p-4">
-                          <div className="h-4 w-4 bg-gray-200 animate-pulse"></div>
-                        </td>
+            ))}
+          </div>
+        </div>
 
-                        <td className="px-6 py-3">
-                          <div className="h-4 w-3/4 bg-gray-200 animate-pulse"></div>
-                        </td>
-                        <td className="px-6 py-3">
-                          <div className="h-4 w-3/4 bg-gray-200 animate-pulse"></div>
-                        </td>
-                        <td className="px-6 py-3">
-                          <div className="h-4 w-3/4 bg-gray-200 animate-pulse"></div>
-                        </td>
-                        <td className="px-6 py-3 w-36">
-                          <div className="h-4 w-3/4 bg-gray-200 animate-pulse"></div>
-                        </td>
-                        <td className="px-6 py-3">
-                          <div className="h-4 w-3/4 bg-gray-200 animate-pulse"></div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+        {/* Card Kursus */}
+        <div className="bg-white rounded-[12px] border border-gray-200 p-5 flex flex-col gap-4 overflow-hidden"
+          style={{ boxShadow: "0 2px 16px rgba(0,0,0,0.10)" }}>
+          <Skeleton className="h-8 w-40" />
+          <div className="flex gap-4 overflow-x-auto pb-3">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="flex flex-col items-center gap-2.5 flex-shrink-0 w-[100px]">
+                <Skeleton className="w-[100px] h-[100px] rounded-[14px]" />
+                <Skeleton className="h-3 w-full" />
               </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Tab Navigation */}
+      <div className="border border-gray-200 rounded-[12px] bg-white overflow-hidden flex flex-col"
+        style={{ boxShadow: "0 2px 16px rgba(0,0,0,0.10)" }}>
+        <div className="flex border-b border-gray-200 overflow-x-auto px-2">
+          <div className="flex flex-nowrap">
+            {["pertemuan", "mahasiswa", "tugas", "informasi"].map((tab) => (
+              <Skeleton key={tab} className="px-4 py-3.5 h-10 w-24" />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Tab Content - Pertemuan */}
+      <div className="bg-white rounded-[12px] shadow-[0_2px_16px_rgba(0,0,0,0.10)] p-6">
+        {/* Chart & Kontrak */}
+        <div className="flex gap-6 flex-col-reverse md:flex-col-reverse lg:flex-row mb-6">
+          <div className="lg:w-[70%] w-full bg-white shadow-lg rounded-xl border border-gray-200 overflow-hidden">
+            <div className="p-6 border-b border-gray-200">
+              <Skeleton className="h-5 w-40" />
+            </div>
+            <div className="p-4">
+              <Skeleton className="h-[180px] w-full" />
             </div>
           </div>
-
-          {/* Mahasiswa */}
-          <div id="mahasiswa" className="mx-auto">
-            <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-              <thead className="text-sm text-neutral2 bg-gray-100">
-                <tr>
-                  <th scope="col" className="p-4">
-                    <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                  </th>
-                  <th scope="col" className="px-6 py-3">
-                    <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                  </th>
-                  <th scope="col" className="px-6 py-3">
-                    <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                  </th>
-                  <th scope="col" className="px-6 py-3">
-                    <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {Array.from({ length: 3 }).map((_, index) => (
-                  <tr
-                    key={index}
-                    className="bg-white border-b hover:bg-gray-50"
-                  >
-                    <td className="w-4 p-4">
-                      <div className="h-4 w-4 bg-gray-200 animate-pulse"></div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="h-4 w-3/4 bg-gray-200 animate-pulse"></div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="h-4 w-3/4 bg-gray-200 animate-pulse"></div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="h-4 w-3/4 bg-gray-200 animate-pulse"></div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Tugas */}
-          <div id="tugas" className="mx-auto mt-4">
-            <h3 className="font-semibold mb-3 h-4 w-1/4 bg-gray-200 animate-pulse"></h3>
-            <div className="flex w-full justify-between items-center">
-              <div className="relative ml-2">
-                <div className="absolute inset-y-0 left-0 rtl:inset-r-0 rtl:right-0 flex items-center ps-3 pointer-events-none">
-                  <div className="h-4 w-4 bg-gray-200 animate-pulse"></div>
-                </div>
-                <input
-                  type="text"
-                  id="table-search"
-                  className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-                  placeholder="Cari Tugas"
-                />
+          <div className="lg:w-[30%] gap-6 mb-6 flex flex-col justify-center">
+            <div className="bg-white shadow-lg rounded-xl border border-gray-200 overflow-hidden">
+              <div className="p-4 border-b border-gray-200">
+                <Skeleton className="h-5 w-36" />
               </div>
-              <div className="w-max bg-gray-200 animate-pulse text-white hover:bg-primary2 focus:ring-primary5 px-3 py-2 lg:px-3 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300">
-                &nbsp;
-              </div>
-            </div>
-            <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden mt-5 ">
-              <thead className="text-sm text-neutral2 bg-gray-100">
-                <tr>
-                  <th scope="col" className="p-4">
-                    <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                  </th>
-                  <th scope="col" className="px-6 py-3">
-                    <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                  </th>
-                  <th scope="col" className="px-6 py-3">
-                    <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                  </th>
-                  <th scope="col" className="px-6 py-3">
-                    <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                  </th>
-                  <th scope="col" className="px-6 py-3">
-                    <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-center">
-                    <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-center">
-                    <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                  </th>
-                  <th scope="col" className="px-6 py-3">
-                    <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {Array.from({ length: 3 }).map((_, index) => (
-                  <tr
-                    key={index}
-                    className="bg-white border-b hover:bg-gray-50"
-                  >
-                    <td className="w-4 p-4">
-                      <div className="h-4 w-4 bg-gray-200 animate-pulse"></div>
-                    </td>
-                    <td className="px-6 py-4 font-semibold">
-                      <div className="h-4 w-3/4 bg-gray-200 animate-pulse"></div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="h-4 w-3/4 bg-gray-200 animate-pulse"></div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="h-4 w-3/4 bg-gray-200 animate-pulse"></div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="h-4 w-3/4 bg-gray-200 animate-pulse"></div>
-                    </td>
-                    <td className="px-6 py-4 flex items-center justify-center">
-                      <div className="h-4 w-3/4 bg-gray-200 animate-pulse"></div>
-                    </td>
-                    <td className="px-6 py-4 text-center font-semibold">
-                      <div className="h-4 w-3/4 bg-gray-200 animate-pulse"></div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="h-4 w-3/4 bg-gray-200 animate-pulse"></div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Kursus */}
-          <div id="kursus" className="mx-auto">
-            {/* list kursus */}
-            <div className="col-span-2">
-              <div className="flex flex-col gap-2">
-                {/* list kursus */}
-                {Array.from({ length: 3 }).map((_, index) => (
-                  <div
-                    key={index}
-                    className="flex flex-col md:flex-row rounded-md overflow-hidden border border-gray-200 hover:shadow-[rgba(7,_65,_210,_0.1)_0px_6px_10px] transition-all ease-out duration-200 cursor-pointer"
-                  >
-                    <div className="h-36 w-48 bg-gray-200 animate-pulse"></div>
-                    <div className="py-3 px-4 w-full">
-                      <div className="h-4 w-1/4 bg-gray-200 animate-pulse"></div>
-                      <div className="h-4 w-1/2 bg-gray-200 animate-pulse mt-2"></div>
-                      <div className="h-4 w-3/4 bg-gray-200 animate-pulse mt-2"></div>
-                    </div>
+              <div className="p-0">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="px-6 py-4 flex justify-between items-center">
+                    <Skeleton className="h-4 w-28" />
+                    <Skeleton className="h-4 w-16" />
                   </div>
                 ))}
               </div>
             </div>
+            <Skeleton className="h-12 w-full rounded-xl" />
           </div>
-        </section>
-      </article>
+        </div>
+
+        {/* Table */}
+        <div className="bg-white shadow-lg rounded-xl border border-gray-200 overflow-hidden">
+          <div className="px-6 py-4 border-b border-gray-200">
+            <Skeleton className="h-5 w-40" />
+          </div>
+          <div className="p-4">
+            <div className="space-y-3">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <Skeleton key={i} className="h-12 w-full rounded-lg" />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
