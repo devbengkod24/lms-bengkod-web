@@ -23,24 +23,31 @@ function normalizeType(type: string): string {
     .replace(/^_+|_+$/g, "");
 }
 
-function parseComponentString(compStr: string): { type: string; count?: number } {
-  const match = compStr.match(/^(.+?)(?:\sx(\d+))?$/);
-  const raw = match ? match[1].trim() : compStr;
+function parseComponentString(compStr: string): { type: string; count?: number; hint?: string } {
+  // Split by | to get hint
+  const parts = compStr.split("|");
+  const mainStr = parts[0];
+  const hint = parts[1] || undefined;
+
+  const match = mainStr.match(/^(.+?)(?:\sx(\d+))?$/);
+  const raw = match ? match[1].trim() : mainStr;
   return {
     type: normalizeType(raw),
     count: match && match[2] ? parseInt(match[2]) : undefined,
+    hint,
   };
 }
 
 // ============================================================
 // QUIZ COMPONENTS
 // ============================================================
-function SingleChoicePreview({ label, count }: { label: string; count?: number }) {
+function SingleChoicePreview({ label, count, hint }: { label: string; count?: number; hint?: string }) {
   const optionCount = count || 4;
   const options = Array.from({ length: optionCount }, (_, i) => String.fromCharCode(65 + i));
   return (
     <div className="space-y-4">
       <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan Pilihan Tunggal"}</p>
+      {hint && <p className="text-xs text-neutral3">{hint}</p>}
       <div className="space-y-3 pl-0">
         {options.map((opt, i) => (
           <label key={i} className="flex items-center gap-3 cursor-pointer group">
@@ -53,12 +60,13 @@ function SingleChoicePreview({ label, count }: { label: string; count?: number }
   );
 }
 
-function MultipleChoicePreview({ label, count }: { label: string; count?: number }) {
+function MultipleChoicePreview({ label, count, hint }: { label: string; count?: number; hint?: string }) {
   const optionCount = count || 4;
   const options = Array.from({ length: optionCount }, (_, i) => String.fromCharCode(65 + i));
   return (
     <div className="space-y-4">
       <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan Pilihan Ganda"}</p>
+      {hint && <p className="text-xs text-neutral3">{hint}</p>}
       <div className="space-y-3 pl-0">
         {options.map((opt, i) => (
           <label key={i} className="flex items-center gap-3 cursor-pointer group">
@@ -71,13 +79,13 @@ function MultipleChoicePreview({ label, count }: { label: string; count?: number
   );
 }
 
-function ShortTextPreview({ label }: { label: string }) {
+function ShortTextPreview({ label, placeholder }: { label: string; placeholder?: string }) {
   return (
     <div className="space-y-2">
       <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan Jawaban Singkat"}</p>
       <input
         type="text"
-        placeholder="Jawaban singkat..."
+        placeholder={placeholder || "Jawaban singkat..."}
         className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-neutral1 bg-white placeholder-neutral3/50 outline-none focus:border-primary1 transition-colors"
         disabled
       />
@@ -85,12 +93,12 @@ function ShortTextPreview({ label }: { label: string }) {
   );
 }
 
-function LongTextPreview({ label }: { label: string }) {
+function LongTextPreview({ label, placeholder }: { label: string; placeholder?: string }) {
   return (
     <div className="space-y-2">
       <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan Jawaban Panjang"}</p>
       <textarea
-        placeholder="Jawaban panjang..."
+        placeholder={placeholder || "Jawaban panjang..."}
         rows={4}
         className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-neutral1 bg-white placeholder-neutral3/50 outline-none focus:border-primary1 transition-colors resize-none"
         disabled
@@ -99,13 +107,13 @@ function LongTextPreview({ label }: { label: string }) {
   );
 }
 
-function NumberPreview({ label }: { label: string }) {
+function NumberPreview({ label, placeholder }: { label: string; placeholder?: string }) {
   return (
     <div className="space-y-2">
       <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan Angka"}</p>
       <input
         type="number"
-        placeholder="0"
+        placeholder={placeholder || "0"}
         className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-neutral1 bg-white placeholder-neutral3/50 outline-none focus:border-primary1 transition-colors"
         disabled
       />
@@ -198,8 +206,8 @@ function FileUploadPreview({ label }: { label: string }) {
 }
 
 function renderComponent(compStr: string, sectionIndex: number, compIndex: number) {
-  const { type, count } = parseComponentString(compStr);
-  console.log(`[DEBUG] compStr: "${compStr}" => type: "${type}", count: ${count}`);
+  const { type, count, hint } = parseComponentString(compStr);
+  console.log(`[DEBUG] compStr: "${compStr}" => type: "${type}", count: ${count}, hint: "${hint}"`);
 
   const labels: Record<string, string> = {
     single_choice: "Pertanyaan Pilihan Tunggal",
@@ -223,19 +231,19 @@ function renderComponent(compStr: string, sectionIndex: number, compIndex: numbe
   switch (type) {
     case "single_choice":
     case "radio":
-      return <SingleChoicePreview key={`${sectionIndex}-${compIndex}`} label={label} count={count} />;
+      return <SingleChoicePreview key={`${sectionIndex}-${compIndex}`} label={label} count={count} hint={hint} />;
     case "multiple_choice":
     case "checkbox":
-      return <MultipleChoicePreview key={`${sectionIndex}-${compIndex}`} label={label} count={count} />;
+      return <MultipleChoicePreview key={`${sectionIndex}-${compIndex}`} label={label} count={count} hint={hint} />;
     case "short_text":
     case "text":
     case "input":
-      return <ShortTextPreview key={`${sectionIndex}-${compIndex}`} label={label} />;
+      return <ShortTextPreview key={`${sectionIndex}-${compIndex}`} label={label} placeholder={hint} />;
     case "long_text":
     case "textarea":
-      return <LongTextPreview key={`${sectionIndex}-${compIndex}`} label={label} />;
+      return <LongTextPreview key={`${sectionIndex}-${compIndex}`} label={label} placeholder={hint} />;
     case "number":
-      return <NumberPreview key={`${sectionIndex}-${compIndex}`} label={label} />;
+      return <NumberPreview key={`${sectionIndex}-${compIndex}`} label={label} placeholder={hint} />;
     case "date":
       return (
         <div className="space-y-2">
@@ -351,17 +359,27 @@ export default function PreviewTemplatePage() {
 
       {/* Preview Components */}
       <div>
-        <div className="space-y-4">
-          {template.components.map((compStr, index) => (
-            <div key={index} className="border border-gray-100 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-4">
-                <span className="text-xs text-neutral3 font-medium">Soal {index + 1}</span>
-                <span className="h-px flex-1 bg-gray-100" />
+        {template.category === "artikel" ? (
+          <div className="space-y-6">
+            {template.components.map((compStr, index) => (
+              <div key={index}>
+                {renderComponent(compStr, 0, index)}
               </div>
-              {renderComponent(compStr, 0, index)}
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-5">
+            {template.components.map((compStr, index) => {
+              const rendered = renderComponent(compStr, 0, index);
+              return (
+                <div key={index} className="flex items-start gap-3">
+                  <span className="text-sm font-medium text-neutral2 mt-0.5 flex-shrink-0">{index + 1}.</span>
+                  <div className="flex-1">{rendered}</div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
