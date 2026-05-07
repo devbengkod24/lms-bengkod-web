@@ -57,7 +57,7 @@ const Assignments = ({ onLoadStart, onLoadEnd }) => {
           <path
             d="M6.96484 16.9641H2.96484C1.86026 16.9641 0.964837 16.0686 0.964844 14.9641L0.964921 2.9641C0.964928 1.85954 1.86036 0.964111 2.96492 0.964111H11.9651C13.0697 0.964111 13.9651 1.85954 13.9651 2.96411V6.96411M4.46516 4.96411H10.4652M4.46516 7.96411H10.4652M4.46516 10.9641H7.46516M9.96501 14.2066L14.2076 9.96399L17.0361 12.7924L12.7934 17.0351H9.96501V14.2066Z"
             stroke="white"
-            stroke-width="1.66667"
+            strokeWidth="1.66667"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
@@ -103,7 +103,7 @@ const Assignments = ({ onLoadStart, onLoadEnd }) => {
                           day: "2-digit",
                           month: "long",
                           year: "numeric",
-                        }
+                        },
                       )}
                     </span>
                   </div>
@@ -135,7 +135,7 @@ const Assignments = ({ onLoadStart, onLoadEnd }) => {
                           day: "2-digit",
                           month: "long",
                           year: "numeric",
-                        }
+                        },
                       )}{" "}
                       -{" "}
                       {new Date(assignment.deadline).toLocaleTimeString(
@@ -143,7 +143,7 @@ const Assignments = ({ onLoadStart, onLoadEnd }) => {
                         {
                           hour: "2-digit",
                           minute: "2-digit",
-                        }
+                        },
                       )}
                     </span>
                   </div>

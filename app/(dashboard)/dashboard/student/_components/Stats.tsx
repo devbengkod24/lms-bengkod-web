@@ -149,7 +149,7 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
               <path
                 d="M0.515405 0.59494L2.69336 2.77289L0.515405 4.95085"
                 stroke="white"
-                stroke-width="0.871182"
+                strokeWidth="0.871182"
                 stroke-linecap="round"
                 stroke-linejoin="round"
               />
