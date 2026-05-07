@@ -22,6 +22,7 @@
     "@uiw/codemirror-theme-eclipse": "^4.24.1",
     "@uiw/codemirror-theme-nord": "^4.24.1",
     "@uiw/react-markdown-editor": "^6.1.4",
+    "@uiw/react-md-editor": "^4.1.0",
     "apexcharts": "^4.7.0",
     "axios": "^1.10.0",
     "emoji-picker-react": "^4.13.2",
