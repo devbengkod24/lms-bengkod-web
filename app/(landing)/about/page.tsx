@@ -77,9 +77,9 @@ const AboutPage = () => {
     fetchData();
   }, []);
 
-  const [selectedBatch, setSelectedBatch] = useState<"21" | "22">("21");
+  const [selectedBatch, setSelectedBatch] = useState<"21" | "22" | "23">("23");
 
-  const timDevs = selectedBatch === "21" ? batch21 : batch22;
+  const timDevs = selectedBatch === "21" ? batch21 : selectedBatch === "22" ? batch22 : batch21;
 
   const groupedByRole = timDevs.reduce((acc, member) => {
     if (!acc[member.role]) acc[member.role] = [];
@@ -99,36 +99,43 @@ const AboutPage = () => {
       <Header />
 
       {/* HERO SECTION */}
-      <section className="bg-[#0f172a]">
-        <div className="max-w-7xl mx-auto px-6 py-20 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <h1 className="text-4xl lg:text-5xl font-bold text-white leading-tight">
-              Meet the Visionaries, Builders, and Mentors.
+      <section className="relative h-[500px] lg:h-[60vh] flex items-center">
+        {/* Background Image with Gradient Overlay */}
+        <div className="absolute inset-0 z-0">
+          <Image
+            src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1600"
+            alt="Tim Bengkel Koding"
+            fill
+            className="object-cover object-center"
+            priority
+          />
+          {/* Gradient overlay - left dark to right transparent, bottom dark to top transparent */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0f172a]/90 via-[#0f172a]/60 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+        </div>
+
+        {/* Hero Content */}
+        <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
+          <div className="max-w-2xl mx-auto text-center">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white leading-tight mb-4">
+              Tim di Balik Bengkel Koding
             </h1>
-            <p className="mt-4 text-neutral3 text-base max-w-md">
+            <p className="text-base md:text-lg text-white/80 max-w-lg mx-auto">
               Bengkel Koding adalah program pembelajaran praktis dari Teknik Informatika Universitas Dian Nuswantoro yang membimbing mahasiswa menguasai teknologi.
             </p>
-          </div>
-          <div className="relative h-72 lg:h-96 rounded-xl overflow-hidden">
-            <Image
-              src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800"
-              alt="Tim Bengkel Koding"
-              fill
-              className="object-cover"
-            />
           </div>
         </div>
       </section>
 
-      {/* STATS BAR */}
-      <section className="bg-[#f7f9fa] border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 py-10">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+      {/* STAT BAR - overlapping hero bottom */}
+      <section className="relative z-20 -mt-10 mx-4 lg:mx-auto lg:max-w-5xl">
+        <div className="bg-white rounded-xl shadow-md px-4 py-5">
+          <div className="grid grid-cols-4 gap-4">
             {stats.map((stat, i) => (
-              <div key={i} className="flex flex-col items-center text-center gap-3">
-                <div className="w-10 h-10 text-[#1E3A8A]">{stat.icon}</div>
-                <p className="text-3xl font-bold text-[#0f172a]">{stat.value}</p>
-                <p className="text-sm text-neutral3 font-medium">{stat.label}</p>
+              <div key={i} className="flex flex-col items-center text-center gap-1">
+                <div className="w-6 h-6 text-[#1E3A8A]">{stat.icon}</div>
+                <p className="text-lg md:text-xl font-bold text-[#0f172a]">{stat.value}</p>
+                <p className="text-[10px] md:text-xs text-neutral3 font-medium">{stat.label}</p>
               </div>
             ))}
           </div>
@@ -138,16 +145,16 @@ const AboutPage = () => {
       {/* BATCH SELECTOR + GROUP PHOTO + MEMBER LIST */}
       <main className="max-w-7xl mx-auto px-6 py-16">
         {/* Batch Selector Tabs */}
-        <div className="flex justify-center mb-10">
-          <div className="flex bg-[#1e2a4a] p-1 rounded-lg w-full">
-            {["21", "22", "23"].map((batch) => (
+        <div className="flex justify-center mb-10 overflow-x-auto scrollbar-hide">
+          <div className="flex gap-2">
+            {["23", "22", "21"].map((batch) => (
               <button
                 key={batch}
-                onClick={() => setSelectedBatch(batch as "21" | "22")}
-                className={`flex-1 px-6 py-2 rounded-md text-sm font-medium transition-all ${
+                onClick={() => setSelectedBatch(batch as "21" | "22" | "23")}
+                className={`px-5 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
                   selectedBatch === batch
-                    ? "bg-white text-[#1e2a4a] shadow-sm font-bold"
-                    : "text-white hover:bg-white/20"
+                    ? "bg-[#1e2d6b] text-white shadow-sm"
+                    : "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200"
                 }`}
               >
                 Batch 20{batch}
@@ -159,8 +166,14 @@ const AboutPage = () => {
         {/* Group Photo */}
         <div className="relative w-full h-64 md:h-80 rounded-xl overflow-hidden mb-12">
           <Image
-            src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1200"
-            alt="Group Photo"
+            src={
+              selectedBatch === "21"
+                ? "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1200"
+                : selectedBatch === "22"
+                ? "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200"
+                : "https://images.unsplash.com/photo-1556761175-4b46a572b786?w=1200"
+            }
+            alt={`Batch ${selectedBatch} Photo`}
             fill
             className="object-cover"
           />
