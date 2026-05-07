@@ -5,6 +5,7 @@ import { TEMPLATE_DUMMY, TemplateData } from "@/app/interface/Template";
 import Modal from "@/app/component/general/Modal";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
 
 // ============================================================
 // TYPES
@@ -219,6 +220,22 @@ export default function BuilderPage() {
     setDraggingType(null);
   };
 
+  // ── Reorder components via drag & drop ───────────────────
+  const handleDragEnd = (result: DropResult) => {
+    if (!result.destination) return;
+    const srcIdx = result.source.index;
+    const dstIdx = result.destination.index;
+    if (srcIdx === dstIdx) return;
+
+    setSections((prev) => prev.map((s) => {
+      if (s.id !== sections[0]?.id) return s;
+      const comps = [...s.comps];
+      const [moved] = comps.splice(srcIdx, 1);
+      comps.splice(dstIdx, 0, moved);
+      return { ...s, comps };
+    }));
+  };
+
   // ── Select component ─────────────────────────────────────
   const handleSelectComp = (id: string) => {
     setActiveCompId(id);
@@ -389,37 +406,57 @@ export default function BuilderPage() {
             />
           </div>
 
-          {/* Components */}
-          {sections[0]?.comps.map((comp) => (
-            <div
-              key={comp.id}
-              onClick={() => handleSelectComp(comp.id)}
-              className={`border rounded-[10px] p-3.5 mb-3 bg-white cursor-pointer transition-all flex items-start gap-3 ${
-                activeCompId === comp.id
-                  ? "border-[#1E3A8A] shadow-md"
-                  : "border-[#e2e8f0] hover:border-[#1E3A8A]/50"
-              }`}
-            >
-              <div className="text-[#888888] cursor-grab flex-shrink-0 mt-0.5">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1.5" /><circle cx="15" cy="5" r="1.5" /><circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" /><circle cx="9" cy="19" r="1.5" /><circle cx="15" cy="19" r="1.5" /></svg>
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-medium text-[#1E3A8A] text-sm">{comp.label}</p>
-                    <p className="text-[10px] text-[#6b7280] uppercase tracking-wide mt-0.5">{typeLabel(comp.type)}</p>
-                  </div>
-                  <button
-                    onClick={(e) => { e.stopPropagation(); handleRemoveComp(comp.id); }}
-                    className="w-7 h-7 rounded-[8px] border border-red-300 bg-white flex items-center justify-center hover:bg-red-50 transition-all"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" fill="none" stroke="#ef4444" strokeWidth="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M9 6V4h6v2" /></svg>
-                  </button>
+          {/* Components with drag-and-drop reorder */}
+          <DragDropContext onDragEnd={handleDragEnd}>
+            <Droppable droppableId="canvas">
+              {(provided) => (
+                <div
+                  ref={provided.innerRef}
+                  {...provided.droppableProps}
+                >
+                  {sections[0]?.comps.map((comp, index) => (
+                    <Draggable key={comp.id} draggableId={comp.id} index={index}>
+                      {(provided, snapshot) => (
+                        <div
+                          ref={provided.innerRef}
+                          {...provided.draggableProps}
+                          onClick={() => handleSelectComp(comp.id)}
+                          className={`border rounded-[10px] p-3.5 mb-3 bg-white transition-all flex items-start gap-3 ${
+                            activeCompId === comp.id
+                              ? "border-[#1E3A8A] shadow-md"
+                              : "border-[#e2e8f0] hover:border-[#1E3A8A]/50"
+                          } ${snapshot.isDragging ? "shadow-lg opacity-90" : "cursor-pointer"}`}
+                        >
+                          <div
+                            {...provided.dragHandleProps}
+                            className="text-[#888888] cursor-grab flex-shrink-0 mt-0.5"
+                          >
+                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1.5" /><circle cx="15" cy="5" r="1.5" /><circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" /><circle cx="9" cy="19" r="1.5" /><circle cx="15" cy="19" r="1.5" /></svg>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <p className="font-medium text-[#1E3A8A] text-sm">{comp.label}</p>
+                                <p className="text-[10px] text-[#6b7280] uppercase tracking-wide mt-0.5">{typeLabel(comp.type)}</p>
+                              </div>
+                              <button
+                                onClick={(e) => { e.stopPropagation(); handleRemoveComp(comp.id); }}
+                                className="w-7 h-7 rounded-[8px] border border-red-300 bg-white flex items-center justify-center hover:bg-red-50 transition-all"
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" fill="none" stroke="#ef4444" strokeWidth="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M9 6V4h6v2" /></svg>
+                              </button>
+                            </div>
+                            <CompPreview comp={comp} />
+                          </div>
+                        </div>
+                      )}
+                    </Draggable>
+                  ))}
+                  {provided.placeholder}
                 </div>
-                <CompPreview comp={comp} />
-              </div>
-            </div>
-          ))}
+              )}
+            </Droppable>
+          </DragDropContext>
 
           {/* Drop zone */}
           <div
