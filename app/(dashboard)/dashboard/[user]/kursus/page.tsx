@@ -133,49 +133,71 @@ const DashboardKursus = () => {
 
   return (
     <div>
-      <section className="flex lg:max-w-screen-xl flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center justify-between pb-4">
-        {/* Search */}
-        <label className="sr-only">Search</label>
-        <div className="relative ml-2">
-          <div className="absolute inset-y-0 left-0 rtl:inset-r-0 rtl:right-0 flex items-center ps-3 pointer-events-none">
-            <svg
-              className="w-5 h-5 text-neutral3"
-              aria-hidden="true"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                fill-rule="evenodd"
-                d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                clip-rule="evenodd"
-              ></path>
-            </svg>
-          </div>
-          <input
-            type="text"
-            id="table-search"
-            onChange={handleSearchChange}
-            className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-            placeholder="Cari kursus"
-          />
-        </div>
-        <Link
-          href={"kursus/tambah"}
-          className="cursor-pointer flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            height="20px"
-            viewBox="0 0 24 24"
-            width="20px"
-          >
-            <path d="M0 0h24v24H0V0z" fill="none" />
-            <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
-          </svg>
-          <p>Kursus</p>
-        </Link>
-      </section>
+      <section className="flex lg:max-w-screen-xl flex-col sm:flex-row flex-wrap items-center justify-between gap-4 pb-4">
+  
+  {/* Search */}
+  <div className="relative ml-2">
+    <div className="absolute inset-y-0 left-0 flex items-center ps-3 pointer-events-none">
+      <svg
+        className="w-5 h-5 text-neutral3"
+        fill="currentColor"
+        viewBox="0 0 20 20"
+      >
+        <path
+          fillRule="evenodd"
+          d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+          clipRule="evenodd"
+        />
+      </svg>
+    </div>
+
+    <input
+      type="text"
+      id="table-search"
+      onChange={handleSearchChange}
+      className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+      placeholder="Cari kursus"
+    />
+  </div>
+
+  {/* Tombol */}
+  <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+    
+    <Link
+      href={"/dashboard/admin/template"}
+      className="flex items-center gap-2 bg-secondary1 text-white fill-white hover:bg-secondary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all duration-300"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        height="20px"
+        viewBox="0 0 24 24"
+        width="20px"
+      >
+        <path d="M0 0h24v24H0V0z" fill="none" />
+        <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
+      </svg>
+      <p>Template</p>
+    </Link>
+
+    <Link
+      href={"kursus/tambah"}
+      className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all duration-300"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        height="20px"
+        viewBox="0 0 24 24"
+        width="20px"
+      >
+        <path d="M0 0h24v24H0V0z" fill="none" />
+        <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
+      </svg>
+      <p>Kursus</p>
+    </Link>
+
+  </div>
+
+</section>
       <section
         id="kursus"
         aria-label="Kursus Bengkel Koding"
