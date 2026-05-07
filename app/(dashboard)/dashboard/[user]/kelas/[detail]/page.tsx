@@ -111,9 +111,17 @@ export default function DashboardDetailKelasPage() {
     <>
       {kelas.map((kelasItem, index) => (
         <div key={index}>
-          <ClassHeader kelasItem={kelasItem} today={""} onDownloadRecap={function (today: string, id: number, name: string): Promise<void> {
-            throw new Error("Function not implemented.");
-          } } />
+          <ClassHeader
+            kelasItem={kelasItem}
+            today={""}
+            onDownloadRecap={function (
+              today: string,
+              id: number,
+              name: string,
+            ): Promise<void> {
+              throw new Error("Function not implemented.");
+            }}
+          />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
             <AssistantCard
@@ -166,10 +174,16 @@ export default function DashboardDetailKelasPage() {
                     onDownloadRecap={handleDownloadRecap}
                     onScoreConfirmation={handleScoreConfirmation}
                     onOpenDeleteStudentModal={(student) =>
-                      setStudentToDelete({ student, classroomId: kelasItem.classroom.id })
+                      setStudentToDelete({
+                        student,
+                        classroomId: kelasItem.classroom.id,
+                      })
                     }
                     onOpenMoveStudentModal={(student) => {
-                      setStudentToMove({ student, classroomId: kelasItem.classroom.id });
+                      setStudentToMove({
+                        student,
+                        classroomId: kelasItem.classroom.id,
+                      });
                       setIsMoveStudentModalOpen(true);
                     }}
                     onOpenAddStudentModal={() => setIsAddStudentModalOpen(true)}
@@ -188,9 +202,15 @@ export default function DashboardDetailKelasPage() {
                     totalPages={totalPages}
                     onOpenDeleteModal={handleOpenDeleteModal}
                     fetchClassrooms={fetchClassrooms}
-                    role_user={role_user} deleteAssignment={function (classroomId: number, assignmentId: number, role_user: string | undefined): Promise<void> {
+                    role_user={role_user}
+                    deleteAssignment={function (
+                      classroomId: number,
+                      assignmentId: string,
+                      role_user: string,
+                    ): Promise<void> {
                       throw new Error("Function not implemented.");
-                    } }                  />
+                    }}
+                  />
                 )}
 
                 {activeSection === "informasi" && (
