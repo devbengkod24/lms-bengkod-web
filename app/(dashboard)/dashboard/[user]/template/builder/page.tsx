@@ -445,6 +445,7 @@ export default function BuilderPage() {
                                 {isCompChoiceType(comp) && comp.hint && <p className="text-[10px] text-[#6b7280] mt-0.5">{comp.hint}</p>}
                               </div>
                               <button
+                                type="button"
                                 onClick={(e) => { e.stopPropagation(); handleRemoveComp(comp.id); }}
                                 className="w-7 h-7 rounded-[8px] border border-red-300 bg-white flex items-center justify-center hover:bg-red-50 transition-all"
                               >
@@ -483,34 +484,133 @@ export default function BuilderPage() {
         <div className="w-56 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-180px)] flex flex-col overflow-hidden">
           <div className="px-4 pt-4 pb-3 border-b border-[#e2e8f0]">
             <p className="text-xs font-bold text-[#888888] uppercase tracking-wider">Komponen</p>
-            <p className="text-sm font-medium text-[#1E3A8A] mt-0.5">{activeComp ? typeLabel(activeComp.type) : "Belum dipilih"}</p>
+            <p className="text-sm font-medium text-[#1E3A8A] mt-0.5 capitalize">
+              {activeComp ? typeLabel(activeComp.type) : "Belum dipilih"}
+            </p>
           </div>
 
           <div className="flex-1 overflow-y-auto p-4">
             {!activeComp ? (
               <div className="flex flex-col items-center text-center pt-6">
-                <svg className="w-10 h-10 text-[#e2e8f0] mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /></svg>
-                <p className="text-xs text-[#888888] leading-relaxed">Klik komponen di canvas untuk mengedit propertinya</p>
+                <svg className="w-10 h-10 text-gray-200 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /></svg>
+                <p className="text-xs text-gray-400 leading-relaxed">Klik komponen di canvas untuk mengedit propertinya</p>
               </div>
-            ) : isChoiceType ? (
-              <div>
-                <div className="mb-4">
-                  <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Deskripsi / Petunjuk</label>
+            ) : activeComp.type === "rich_text" ? (
+              <div className="space-y-4">
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Label</label>
+                  <input
+                    type="text"
+                    value={activeComp.label}
+                    onChange={(e) => handleUpdateLabel(activeComp.id, e.target.value)}
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Petunjuk</label>
                   <textarea
                     value={activeComp.hint}
                     onChange={(e) => handleUpdateHint(activeComp.id, e.target.value)}
                     placeholder="Petunjuk pengisian..."
-                    className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-[#1E3A8A] outline-none focus:border-[#1E3A8A] transition-colors resize-none"
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors resize-none"
+                    rows={3}
+                  />
+                </div>
+              </div>
+            ) : activeComp.type === "image" ? (
+              <div className="space-y-4">
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Label</label>
+                  <input
+                    type="text"
+                    value={activeComp.label}
+                    onChange={(e) => handleUpdateLabel(activeComp.id, e.target.value)}
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">URL Gambar</label>
+                  <input
+                    type="text"
+                    value={activeComp.imageUrl || ""}
+                    onChange={(e) => setSections((prev) => prev.map((s) => ({ ...s, comps: s.comps.map((c) => (c.id === activeComp.id ? { ...c, imageUrl: e.target.value } : c)) })))}
+                    placeholder="https://..."
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Teks Alt</label>
+                  <input
+                    type="text"
+                    value={activeComp.imageAlt || ""}
+                    onChange={(e) => setSections((prev) => prev.map((s) => ({ ...s, comps: s.comps.map((c) => (c.id === activeComp.id ? { ...c, imageAlt: e.target.value } : c)) })))}
+                    placeholder="Deskripsi gambar untuk aksesibilitas"
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  />
+                </div>
+              </div>
+            ) : activeComp.type === "video_embed" ? (
+              <div className="space-y-4">
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Label</label>
+                  <input
+                    type="text"
+                    value={activeComp.label}
+                    onChange={(e) => handleUpdateLabel(activeComp.id, e.target.value)}
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Petunjuk</label>
+                  <textarea
+                    value={activeComp.hint}
+                    onChange={(e) => handleUpdateHint(activeComp.id, e.target.value)}
+                    placeholder="Masukkan URL video YouTube..."
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors resize-none"
+                    rows={2}
+                  />
+                </div>
+              </div>
+            ) : activeComp.type === "file_upload" ? (
+              <div className="space-y-4">
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Label</label>
+                  <input
+                    type="text"
+                    value={activeComp.label}
+                    onChange={(e) => handleUpdateLabel(activeComp.id, e.target.value)}
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Instruksi Upload</label>
+                  <textarea
+                    value={activeComp.hint}
+                    onChange={(e) => handleUpdateHint(activeComp.id, e.target.value)}
+                    placeholder="Petunjuk untuk upload file..."
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors resize-none"
+                    rows={3}
+                  />
+                </div>
+              </div>
+            ) : isChoiceType ? (
+              <div className="space-y-4">
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Deskripsi / Petunjuk</label>
+                  <textarea
+                    value={activeComp.hint}
+                    onChange={(e) => handleUpdateHint(activeComp.id, e.target.value)}
+                    placeholder="Petunjuk pengisian..."
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors resize-none"
                     rows={2}
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-2">Jumlah Opsi</label>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-2">Jumlah Opsi</label>
                   <div className="flex items-center gap-3">
                     <button
+                      type="button"
                       onClick={() => {
-                        const opts = activeComp.options || [];
-                        if (opts.length <= 2) return;
                         setSections((prev) => prev.map((s) => ({
                           ...s,
                           comps: s.comps.map((c) => {
@@ -520,12 +620,13 @@ export default function BuilderPage() {
                         })));
                       }}
                       disabled={(activeComp.options || []).length <= 2}
-                      className="w-9 h-9 rounded-[8px] border border-[#e2e8f0] bg-white flex items-center justify-center hover:bg-[#f0f5fe] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                      className="w-9 h-9 rounded-[8px] border border-gray-200 bg-white flex items-center justify-center hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                     >
-                      <svg className="w-4 h-4 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                      <svg className="w-4 h-4 text-primary1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><line x1="5" y1="12" x2="19" y2="12" /></svg>
                     </button>
-                    <span className="text-lg font-bold text-[#1E3A8A] w-8 text-center">{activeComp.options?.length || 0}</span>
+                    <span className="text-lg font-bold text-primary1 w-8 text-center">{activeComp.options?.length || 0}</span>
                     <button
+                      type="button"
                       onClick={() => {
                         setSections((prev) => prev.map((s) => ({
                           ...s,
@@ -537,22 +638,40 @@ export default function BuilderPage() {
                           }),
                         })));
                       }}
-                      className="w-9 h-9 rounded-[8px] border border-[#e2e8f0] bg-white flex items-center justify-center hover:bg-[#f0f5fe] transition-colors"
+                      className="w-9 h-9 rounded-[8px] border border-gray-200 bg-white flex items-center justify-center hover:bg-gray-50 transition-colors"
                     >
-                      <svg className="w-4 h-4 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                      <svg className="w-4 h-4 text-primary1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
                     </button>
                   </div>
                 </div>
+                {(activeComp.options || []).map((opt, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={opt}
+                      onChange={(e) => handleUpdateOption(activeComp.id, idx, e.target.value)}
+                      className="flex-1 border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveOption(activeComp.id, idx)}
+                      disabled={(activeComp.options || []).length <= 2}
+                      className="w-8 h-8 rounded-[8px] border border-red-200 bg-white flex items-center justify-center hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    >
+                      <svg className="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                    </button>
+                  </div>
+                ))}
               </div>
             ) : (
-              <div>
+              <div className="space-y-4">
                 <div>
-                  <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Deskripsi / Petunjuk</label>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Deskripsi / Petunjuk</label>
                   <textarea
                     value={activeComp.hint}
                     onChange={(e) => handleUpdateHint(activeComp.id, e.target.value)}
                     placeholder="Petunjuk pengisian..."
-                    className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-[#1E3A8A] outline-none focus:border-[#1E3A8A] transition-colors resize-none"
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors resize-none"
                     rows={3}
                   />
                 </div>
