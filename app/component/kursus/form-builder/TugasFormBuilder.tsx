@@ -1,0 +1,557 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
+import { toast } from "react-toastify";
+import ToolboxSidebar, { type BlockType, type Template } from "./ToolboxSidebar";
+
+export interface Block {
+  id: string;
+  type: BlockType;
+  content: string;
+  order: number;
+}
+
+export interface FileUploadConfig {
+  allowedTypes: string;
+  maxSize: string;
+  label: string;
+}
+
+interface TugasFormBuilderProps {
+  initialTitle?: string;
+  initialSoal?: string;
+  initialDeskripsi?: string;
+  initialBlocks?: Block[];
+  courseId?: string;
+  itemId?: string;
+  category?: "quiz" | "article" | "tugas";
+  onSave: (data: { title: string; soal: string; deskripsi: string; blocks: Block[]; config: FileUploadConfig }) => void;
+  onCancel?: () => void;
+  showHeaderButtons?: boolean;
+}
+
+// ==================== TOOLBOX ICONS ====================
+const FileUploadIcon = () => (
+  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
+  </svg>
+);
+
+const LongTextIcon = () => (
+  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+    <line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="14" y2="18" />
+  </svg>
+);
+
+// ==================== BLOCK PREVIEW ====================
+function BlockPreview({ block }: { block: Block }) {
+  if (block.type === "file_upload") {
+    const config = block.content ? JSON.parse(block.content) : { allowedTypes: "", maxSize: "", label: "" };
+    return (
+      <div className="min-h-[72px] border border-dashed border-gray-200 rounded-lg px-4 py-3 text-sm text-gray-400 text-center mt-2 flex flex-col items-center justify-center">
+        <FileUploadIcon />
+        <span className="mt-1">Klik atau drop file di sini</span>
+        {config.label && <p className="mt-1 text-xs text-blue-600">{config.label}</p>}
+      </div>
+    );
+  }
+  if (block.type === "long_text") {
+    return (
+      <div className="min-h-[72px] border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-400 italic flex items-center mt-2">
+        {block.content || "Ketik instruksi/tugas untuk mahasiswa..."}
+      </div>
+    );
+  }
+  return null;
+}
+
+// ==================== MAIN FORM BUILDER ====================
+const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
+  initialTitle = "",
+  initialSoal = "",
+  initialDeskripsi = "",
+  initialBlocks = [],
+  courseId,
+  itemId,
+  category = "tugas",
+  onSave,
+  onCancel,
+  showHeaderButtons = true,
+}) => {
+  const [title, setTitle] = useState(initialTitle);
+  const [soal, setSoal] = useState(initialSoal);
+  const [deskripsi, setDeskripsi] = useState(initialDeskripsi);
+  const [blocks, setBlocks] = useState<Block[]>(initialBlocks);
+  const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [draggingType, setDraggingType] = useState<BlockType | null>(null);
+  const [isDragOver, setIsDragOver] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  const storageKey = itemId || courseId || "";
+
+  // Load from localStorage after mount (avoid hydration mismatch)
+  useEffect(() => {
+    if (typeof window !== "undefined" && storageKey) {
+      const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          setBlocks(parsed.blocks || []);
+          setTitle(parsed.title || initialTitle);
+          setSoal(parsed.soal || initialSoal);
+          setDeskripsi(parsed.deskripsi || initialDeskripsi);
+        } catch {
+          // keep initial blocks
+        }
+      }
+    }
+    setIsHydrated(true);
+  }, [storageKey, initialTitle, initialSoal, initialDeskripsi]);
+
+  // Save to localStorage when blocks change
+  useEffect(() => {
+    if (typeof window !== "undefined" && storageKey && isHydrated) {
+      localStorage.setItem(`tugas_builder_${storageKey}`, JSON.stringify({ blocks, title, soal, deskripsi }));
+    }
+  }, [blocks, title, soal, deskripsi, storageKey, isHydrated]);
+
+  const tools: { type: BlockType; label: string; svg: React.ReactNode }[] = [
+    { type: "file_upload", label: "File Upload", svg: <FileUploadIcon /> },
+    { type: "long_text", label: "Long Text", svg: <LongTextIcon /> },
+  ];
+
+  const activeBlock = blocks.find((b) => b.id === activeBlockId);
+
+  const handleToolDragStart = (type: BlockType) => {
+    setDraggingType(type);
+  };
+
+  const handleCanvasDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(true);
+  };
+
+  const handleCanvasDragLeave = () => {
+    setIsDragOver(false);
+  };
+
+  const handleCanvasDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    if (!draggingType) return;
+
+    const newBlock: Block = {
+      id: `block_${Date.now()}`,
+      type: draggingType,
+      content: draggingType === "file_upload" ? JSON.stringify({ allowedTypes: "", maxSize: "", label: "" }) : "",
+      order: blocks.length,
+    };
+    setBlocks([...blocks, newBlock]);
+    setActiveBlockId(newBlock.id);
+    setDraggingType(null);
+    toast.success(`Block ditambahkan`);
+  };
+
+  const handleDragEnd = (result: DropResult) => {
+    if (!result.destination) return;
+    const srcIdx = result.source.index;
+    const dstIdx = result.destination.index;
+    if (srcIdx === dstIdx) return;
+
+    const newBlocks = [...blocks];
+    const [moved] = newBlocks.splice(srcIdx, 1);
+    newBlocks.splice(dstIdx, 0, moved);
+    setBlocks(newBlocks.map((b, i) => ({ ...b, order: i })));
+  };
+
+  const handleAddBlock = (type: BlockType) => {
+    const newBlock: Block = {
+      id: `block_${Date.now()}`,
+      type,
+      content: type === "file_upload" ? JSON.stringify({ allowedTypes: "", maxSize: "", label: "" }) : "",
+      order: blocks.length,
+    };
+    setBlocks([...blocks, newBlock]);
+    setActiveBlockId(newBlock.id);
+    toast.success(`Block ditambahkan`);
+  };
+
+  const handleUpdateBlock = (updated: Block) => {
+    setBlocks(blocks.map((b) => (b.id === updated.id ? updated : b)));
+  };
+
+  const handleDeleteBlock = (id: string) => {
+    setBlocks(blocks.filter((b) => b.id !== id));
+    if (activeBlockId === id) setActiveBlockId(null);
+    toast.success("Block dihapus");
+  };
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      const fileUploadBlock = blocks.find((b) => b.type === "file_upload");
+      const config: FileUploadConfig = fileUploadBlock ? JSON.parse(fileUploadBlock.content) : { allowedTypes: "", maxSize: "", label: "" };
+      await onSave({ title, soal, deskripsi, blocks, config });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <>
+      {/* Builder Header with Buttons */}
+      {showHeaderButtons && (
+      <div className="flex items-center justify-end mb-4 gap-2">
+        <button
+          type="button"
+          onClick={() => setShowPreview(true)}
+          className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          Preview
+        </button>
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
+          >
+            Batal
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={isSaving}
+          className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm disabled:opacity-50"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>
+          {isSaving ? "Menyimpan..." : "Simpan"}
+        </button>
+      </div>
+      )}
+
+      {/* Builder Body */}
+      <div className="flex gap-4" style={{ height: "calc(100vh - 200px)" }}>
+        {/* LEFT: TOOLBOX SIDEBAR */}
+        <ToolboxSidebar
+          category={category}
+          courseId={courseId}
+          onDragStart={(type) => handleToolDragStart(type as BlockType)}
+          onAddComponent={(type) => handleAddBlock(type as BlockType)}
+          onApplyTemplate={(template) => {
+            if (template.blocks && template.blocks.length > 0) {
+              setBlocks(template.blocks);
+              setActiveBlockId(template.blocks[0].id);
+              toast.success("Template diterapkan ke canvas");
+            }
+          }}
+        />
+
+        {/* CENTER: CANVAS - scrollable */}
+        <div className="flex-1 min-w-0 overflow-y-auto">
+          {/* Header Card */}
+          <div className="bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h3 className="font-bold text-primary1 text-lg">Canvas Tugas</h3>
+                <p className="text-xs text-neutral3 mt-0.5">Drag untuk mengubah urutan</p>
+              </div>
+            </div>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Ketik judul tugas di sini..."
+              className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+            />
+          </div>
+
+          {/* Static Fields Card */}
+          <div className="bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
+            <div className="mb-3">
+              <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Soal</label>
+              <textarea
+                value={soal}
+                onChange={(e) => setSoal(e.target.value)}
+                placeholder="Ketik soal di sini..."
+                className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors resize-none"
+                rows={3}
+              />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Deskripsi</label>
+              <textarea
+                value={deskripsi}
+                onChange={(e) => setDeskripsi(e.target.value)}
+                placeholder="Ketik deskripsi di sini..."
+                className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors resize-none"
+                rows={2}
+              />
+            </div>
+          </div>
+
+          {/* Schedule Settings Card */}
+          <div className="bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
+            <div className="flex items-center gap-2 mb-3">
+              <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <h4 className="text-sm font-semibold text-gray-700">Jadwal Pengerjaan</h4>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Mulai</label>
+                <input
+                  type="datetime-local"
+                  className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Selesai</label>
+                <input
+                  type="datetime-local"
+                  className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                />
+              </div>
+            </div>
+            <div className="mt-3 pt-3 border-t border-gray-100">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                />
+                <span className="text-sm text-gray-600">Aktifkan batas waktu pengerjaan</span>
+              </label>
+            </div>
+          </div>
+
+          {/* Drop Zone when no blocks */}
+          {blocks.length === 0 && (
+            <div
+              onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
+              onDragLeave={() => setIsDragOver(false)}
+              onDrop={handleCanvasDrop}
+              className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
+                isDragOver && draggingType
+                  ? "border-[#1E3A8A] bg-[#f0f5fe] text-[#1E3A8A]"
+                  : "border-[#e2e8f0] text-[#888888] hover:border-[#1E3A8A]/50"
+              }`}
+            >
+              <svg className="w-5 h-5 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+              {isDragOver ? "Lepaskan di sini" : "Drag komponen ke sini"}
+            </div>
+          )}
+
+          {/* Blocks */}
+          <DragDropContext onDragEnd={handleDragEnd}>
+            <Droppable droppableId="canvas-blocks">
+              {(provided) => (
+                <div
+                  ref={provided.innerRef}
+                  {...provided.droppableProps}
+                  onDragOver={handleCanvasDragOver}
+                  onDragLeave={handleCanvasDragLeave}
+                  onDrop={handleCanvasDrop}
+                  className={`rounded-[12px] transition-all ${
+                    isDragOver && draggingType
+                      ? "bg-blue-50 border-2 border-blue-500"
+                      : ""
+                  }`}
+                >
+                  {blocks.map((block, index) => (
+                    <Draggable key={block.id} draggableId={block.id} index={index}>
+                      {(provided, snapshot) => (
+                        <div
+                          ref={provided.innerRef}
+                          {...provided.draggableProps}
+                          onClick={() => setActiveBlockId(block.id)}
+                          className={`w-full bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3 transition-all flex items-start gap-3 ${
+                            activeBlockId === block.id
+                              ? "border-blue-500 shadow-md"
+                              : "hover:border-blue-500/50"
+                          } ${snapshot.isDragging ? "shadow-lg opacity-90" : "cursor-pointer"}`}
+                        >
+                          <div
+                            {...provided.dragHandleProps}
+                            className="text-gray-400 cursor-grab flex-shrink-0 mt-0.5"
+                          >
+                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1.5" /><circle cx="15" cy="5" r="1.5" /><circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" /><circle cx="9" cy="19" r="1.5" /><circle cx="15" cy="19" r="1.5" /></svg>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">#{index + 1}</span>
+                              <p className="font-semibold text-gray-700 text-sm capitalize">{block.type.replace("_", " ")}</p>
+                              <button
+                                onClick={(e) => { e.stopPropagation(); handleDeleteBlock(block.id); }}
+                                className="p-1.5 rounded-md bg-red-50 text-red-500 hover:bg-red-100 transition-all"
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" fill="none" stroke="#ef4444" strokeWidth="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M9 6V4h6v2" /></svg>
+                              </button>
+                            </div>
+                            <BlockPreview block={block} />
+                          </div>
+                        </div>
+                      )}
+                    </Draggable>
+                  ))}
+                  {provided.placeholder}
+                </div>
+              )}
+            </Droppable>
+          </DragDropContext>
+
+          {/* Drop Zone Indicator when has blocks */}
+          {blocks.length > 0 && (
+            <div
+              onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
+              onDragLeave={() => setIsDragOver(false)}
+              onDrop={handleCanvasDrop}
+              className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
+                isDragOver && draggingType
+                  ? "border-blue-500 bg-blue-50 text-blue-600"
+                  : "border-[#e2e8f0] text-[#888888] hover:border-blue-500/50"
+              }`}
+            >
+              <svg className="w-5 h-5 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+              {isDragOver ? "Lepaskan di sini" : "Drag blok ke sini"}
+            </div>
+          )}
+        </div>
+
+        {/* RIGHT: PROPERTIES - sticky */}
+        <div className="w-72 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-140px)] flex flex-col overflow-hidden">
+          <div className="px-4 pt-4 pb-3 border-b border-[#e2e8f0]">
+            <p className="text-xs font-bold text-[#888888] uppercase tracking-wider">Komponen</p>
+            <p className="text-sm font-medium text-primary1 mt-0.5 capitalize">{activeBlock ? activeBlock.type.replace("_", " ") : "Belum dipilih"}</p>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4">
+            {!activeBlock ? (
+              <div className="flex flex-col items-center text-center pt-6">
+                <svg className="w-10 h-10 text-[#e2e8f0] mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /></svg>
+                <p className="text-xs text-[#888888] leading-relaxed">Klik komponen di canvas untuk mengedit propertinya</p>
+              </div>
+            ) : (
+              <div>
+                {activeBlock.type === "file_upload" && (
+                  <>
+                    <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Label / Instruksi</label>
+                    <input
+                      type="text"
+                      value={(JSON.parse(activeBlock.content || "{}")).label || ""}
+                      onChange={(e) => {
+                        const config = JSON.parse(activeBlock.content || "{}");
+                        config.label = e.target.value;
+                        handleUpdateBlock({ ...activeBlock, content: JSON.stringify(config) });
+                      }}
+                      placeholder="Contoh: Upload laporan praktikum"
+                      className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors mb-3"
+                    />
+
+                    <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">File Types</label>
+                    <input
+                      type="text"
+                      value={(JSON.parse(activeBlock.content || "{}")).allowedTypes || ""}
+                      onChange={(e) => {
+                        const config = JSON.parse(activeBlock.content || "{}");
+                        config.allowedTypes = e.target.value;
+                        handleUpdateBlock({ ...activeBlock, content: JSON.stringify(config) });
+                      }}
+                      placeholder="Contoh: .pdf, .doc, .docx"
+                      className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors mb-3"
+                    />
+
+                    <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Max Size</label>
+                    <input
+                      type="text"
+                      value={(JSON.parse(activeBlock.content || "{}")).maxSize || ""}
+                      onChange={(e) => {
+                        const config = JSON.parse(activeBlock.content || "{}");
+                        config.maxSize = e.target.value;
+                        handleUpdateBlock({ ...activeBlock, content: JSON.stringify(config) });
+                      }}
+                      placeholder="Contoh: 5MB"
+                      className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                    />
+                  </>
+                )}
+
+                {activeBlock.type === "long_text" && (
+                  <>
+                    <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Instruksi / Tugas</label>
+                    <textarea
+                      value={activeBlock.content}
+                      onChange={(e) => handleUpdateBlock({ ...activeBlock, content: e.target.value })}
+                      placeholder="Ketik instruksi/tugas untuk mahasiswa..."
+                      className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors resize-none"
+                      rows={4}
+                    />
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Preview Modal */}
+      {showPreview && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-[12px] w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between p-4 border-b border-[#e2e8f0]">
+              <h3 className="text-lg font-bold text-primary1">Preview Tugas</h3>
+              <button
+                type="button"
+                onClick={() => setShowPreview(false)}
+                className="p-2 hover:bg-gray-100 rounded-[8px] transition-colors text-gray-500 hover:text-gray-700"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6">
+              <h1 className="text-2xl font-bold text-primary1 mb-2">{title || "Tanpa Judul"}</h1>
+              {soal && <p className="text-gray-600 mb-4">{soal}</p>}
+              {deskripsi && <p className="text-sm text-gray-500 mb-4">{deskripsi}</p>}
+              <div className="space-y-4">
+                {blocks.length === 0 ? (
+                  <p className="text-gray-400 italic">Belum ada komponen</p>
+                ) : (
+                  blocks.map((block) => (
+                    <div key={block.id} className="bg-gray-50 rounded-lg p-4">
+                      <p className="text-xs text-gray-500 mb-1 capitalize">{block.type.replace("_", " ")}</p>
+                      {block.type === "file_upload" && (
+                        <div className="flex items-center gap-2 text-gray-600">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
+                          </svg>
+                          <span>{JSON.parse(block.content || "{}").label || "Upload file"}</span>
+                        </div>
+                      )}
+                      {block.type === "long_text" && (
+                        <p className="text-gray-700">{block.content || "Tidak ada instruksi"}</p>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  )
+};
+
+export default TugasFormBuilder;

@@ -1,0 +1,956 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
+import {
+  DragDropContext,
+  Droppable,
+  Draggable,
+  DropResult,
+} from "@hello-pangea/dnd";
+import { toast } from "react-toastify";
+import ToolboxSidebar, { BlockType, type Template } from "./ToolboxSidebar";
+
+// ==================== MARKDOWN EDITOR ====================
+const MilkdownEditor = dynamic(() => import("@/app/component/markdown-editor/MilkdownEditor"), {
+  ssr: false,
+  loading: () => <div className="min-h-[72px] bg-gray-50 rounded-lg animate-pulse" />
+});
+
+// ==================== TYPES ====================
+export type ArticleBlockType = "rich_text" | "image" | "video" | "file_upload";
+
+interface Block {
+  id: string;
+  type: ArticleBlockType;
+  content: string;
+  order: number;
+  // Image-specific
+  altText?: string;
+  caption?: string;
+  alignment?: "left" | "center" | "right";
+  width?: "auto" | "custom";
+  widthValue?: string;
+  // Video-specific
+  displayName?: string;
+  // File upload-specific
+  uploadInstruction?: string;
+  allowedFileTypes?: string[];
+  maxFileSize?: string;
+}
+
+interface ArticleFormBuilderProps {
+  initialTitle?: string;
+  initialBlocks?: Block[];
+  courseId?: string;
+  itemId?: string;
+  category?: "quiz" | "article" | "tugas";
+  onSave: (data: { title: string; blocks: Block[] }) => void;
+  onCancel?: () => void;
+  showHeaderButtons?: boolean;
+}
+
+// ==================== TOOLBOX ICONS ====================
+const RichTextIcon = () => (
+  <svg
+    className="w-4 h-4"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+    strokeWidth={2}
+  >
+    <path d="M4 6h16M4 12h16M4 18h8" />
+  </svg>
+);
+
+const ImageIcon = () => (
+  <svg
+    className="w-4 h-4"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+    strokeWidth={2}
+  >
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <circle cx="8.5" cy="8.5" r="1.5" />
+    <polyline points="21 15 16 10 5 21" />
+  </svg>
+);
+
+const VideoIcon = () => (
+  <svg
+    className="w-4 h-4"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+    strokeWidth={2}
+  >
+    <polygon points="5 3 19 12 5 21 5 3" />
+  </svg>
+);
+
+// ==================== DRAG HANDLE ====================
+const DragHandle = () => (
+  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+    <circle cx="9" cy="5" r="1.5" />
+    <circle cx="15" cy="5" r="1.5" />
+    <circle cx="9" cy="12" r="1.5" />
+    <circle cx="15" cy="12" r="1.5" />
+    <circle cx="9" cy="19" r="1.5" />
+    <circle cx="15" cy="19" r="1.5" />
+  </svg>
+);
+
+// ==================== FILE UPLOAD ICON ====================
+const FileUploadIcon = () => (
+  <svg
+    className="w-6 h-6"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+    strokeWidth={2}
+  >
+    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+    <polyline points="17 8 12 3 7 8" />
+    <line x1="12" y1="3" x2="12" y2="15" />
+  </svg>
+);
+
+// ==================== BLOCK PREVIEW ====================
+function BlockPreview({ block, onUpdate }: { block: Block; onUpdate?: (content: string) => void }) {
+  const bodyMinHeight = "min-h-[72px]";
+
+  if (block.type === "rich_text") {
+    return (
+      <div className="mt-2 rounded-lg overflow-hidden border border-gray-200 bg-white" style={{ height: "140px" }}>
+        <MilkdownEditor
+          content={block.content || ""}
+          onChange={(md) => onUpdate?.(md)}
+        />
+      </div>
+    );
+  }
+  if (block.type === "image") {
+    return (
+      <div className={`w-full ${bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}>
+        {block.content ? (
+          <div className="relative w-full h-full">
+            <img
+              src={block.content}
+              alt="Preview"
+              className="h-full object-contain rounded"
+            />
+            <label className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 hover:opacity-100 transition-opacity cursor-pointer">
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                      onUpdate?.(ev.target?.result as string);
+                    };
+                    reader.readAsDataURL(file);
+                  }
+                }}
+              />
+              <span className="text-white text-xs bg-black/50 px-2 py-1 rounded">Ganti</span>
+            </label>
+          </div>
+        ) : (
+          <label className="cursor-pointer flex flex-col items-center justify-center">
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  const reader = new FileReader();
+                  reader.onload = (ev) => {
+                    onUpdate?.(ev.target?.result as string);
+                  };
+                  reader.readAsDataURL(file);
+                }
+              }}
+            />
+            <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+            <span className="text-gray-400 text-sm mt-1">Klik atau drop gambar di sini</span>
+          </label>
+        )}
+      </div>
+    );
+  }
+  if (block.type === "video") {
+    const isYouTube =
+      block.content.includes("youtube.com") ||
+      block.content.includes("youtu.be");
+    return (
+      <div className={`w-full ${bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}>
+        {block.content ? (
+          isYouTube ? (
+            <iframe
+              src={block.content
+                .replace("watch?v=", "embed/")
+                .replace("youtu.be/", "www.youtube.com/embed/")}
+              className="w-full h-full rounded-md"
+              allowFullScreen
+            />
+          ) : (
+            <span className="flex items-center gap-2">
+              <VideoIcon />
+              Video Preview
+            </span>
+          )
+        ) : (
+          <div className="flex flex-col items-center justify-center cursor-pointer" onClick={() => {
+            const url = window.prompt("Masukkan URL YouTube:");
+            if (url && (url.includes("youtube.com") || url.includes("youtu.be"))) {
+              onUpdate?.(url);
+            }
+          }}>
+            <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            <span className="text-gray-400 text-sm mt-1">Klik atau paste URL video</span>
+          </div>
+        )}
+      </div>
+    );
+  }
+  if (block.type === "file_upload") {
+    return (
+      <div className={`w-full ${bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}>
+        <FileUploadIcon />
+        <span className="text-gray-400 text-sm mt-1">Klik atau drop file di sini</span>
+        {block.uploadInstruction && (
+          <span className="text-xs text-gray-500 mt-1 truncate max-w-full px-2">{block.uploadInstruction}</span>
+        )}
+      </div>
+    );
+  }
+  return null;
+}
+
+// ==================== MAIN FORM BUILDER ====================
+const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
+  initialTitle = "",
+  initialBlocks = [],
+  courseId,
+  itemId,
+  category = "article",
+  onSave,
+  onCancel,
+  showHeaderButtons = true,
+}) => {
+  const [title, setTitle] = useState(initialTitle);
+  const [blocks, setBlocks] = useState<Block[]>(initialBlocks);
+  const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [draggingType, setDraggingType] = useState<ArticleBlockType | null>(
+    null,
+  );
+  const [isDragOver, setIsDragOver] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+
+  // Use itemId for localStorage if available, otherwise fall back to courseId
+  const storageKey = itemId || courseId || "";
+
+  // Load from localStorage after mount (avoid hydration mismatch)
+  useEffect(() => {
+    if (typeof window !== "undefined" && storageKey) {
+      const saved = localStorage.getItem(`article_builder_${storageKey}`);
+      if (saved) {
+        try {
+          setBlocks(JSON.parse(saved));
+        } catch {
+          // keep initial blocks
+        }
+      }
+    }
+    setIsHydrated(true);
+  }, [storageKey]);
+
+  // Save to localStorage when blocks change
+  useEffect(() => {
+    if (typeof window !== "undefined" && storageKey && isHydrated) {
+      localStorage.setItem(`article_builder_${storageKey}`, JSON.stringify(blocks));
+      localStorage.setItem(`title_${storageKey}`, title);
+    }
+  }, [blocks, title, storageKey, isHydrated]);
+
+  const tools: { type: BlockType; label: string; svg: React.ReactNode }[] = [
+    { type: "rich_text", label: "Rich Text", svg: <RichTextIcon /> },
+    { type: "image", label: "Image", svg: <ImageIcon /> },
+    { type: "video", label: "Video", svg: <VideoIcon /> },
+  ];
+
+  const activeBlock = blocks.find((b) => b.id === activeBlockId);
+
+  const handleToolDragStart = (type: ArticleBlockType) => {
+    setDraggingType(type);
+  };
+
+  const handleCanvasDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(true);
+  };
+
+  const handleCanvasDragLeave = () => {
+    setIsDragOver(false);
+  };
+
+  const handleCanvasDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    if (!draggingType) return;
+
+    const newBlock: Block = {
+      id: `block_${Date.now()}`,
+      type: draggingType,
+      content: "",
+      order: blocks.length,
+    };
+    setBlocks([...blocks, newBlock]);
+    setActiveBlockId(newBlock.id);
+    setDraggingType(null);
+    toast.success(`Block ${draggingType} ditambahkan`);
+  };
+
+  const handleDragEnd = (result: DropResult) => {
+    if (!result.destination) return;
+    const srcIdx = result.source.index;
+    const dstIdx = result.destination.index;
+    if (srcIdx === dstIdx) return;
+
+    const newBlocks = [...blocks];
+    const [moved] = newBlocks.splice(srcIdx, 1);
+    newBlocks.splice(dstIdx, 0, moved);
+    setBlocks(newBlocks.map((b, i) => ({ ...b, order: i })));
+  };
+
+  const handleAddBlock = (type: ArticleBlockType) => {
+    const newBlock: Block = {
+      id: `block_${Date.now()}`,
+      type,
+      content: "",
+      order: blocks.length,
+    };
+    setBlocks([...blocks, newBlock]);
+    setActiveBlockId(newBlock.id);
+    toast.success(`Block ${type} ditambahkan`);
+  };
+
+  const handleUpdateBlock = (updated: Block) => {
+    setBlocks(blocks.map((b) => (b.id === updated.id ? updated : b)));
+  };
+
+  const handleDeleteBlock = (id: string) => {
+    setBlocks(blocks.filter((b) => b.id !== id));
+    if (activeBlockId === id) setActiveBlockId(null);
+    toast.success("Block dihapus");
+  };
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await onSave({ title, blocks });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <>
+      {/* Builder Header with Buttons */}
+      {showHeaderButtons && (
+      <div className="flex items-center justify-end mb-4 gap-2">
+        <button
+          type="button"
+          onClick={() => setShowPreview(true)}
+          className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          Preview
+        </button>
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
+          >
+            Batal
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={isSaving}
+          className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm disabled:opacity-50"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
+            <polyline points="17 21 17 13 7 13 7 21" />
+            <polyline points="7 3 7 8 15 8" />
+          </svg>
+          {isSaving ? "Menyimpan..." : "Simpan"}
+        </button>
+      </div>
+      )}
+
+      {/* Builder Body */}
+      <div className="flex gap-4" style={{ height: "calc(100vh - 200px)" }}>
+        {/* LEFT: TOOLBOX SIDEBAR */}
+        <ToolboxSidebar
+          category={category}
+          courseId={courseId}
+          onDragStart={(type) => setDraggingType(type as ArticleBlockType)}
+          onAddComponent={(type) => handleAddBlock(type as ArticleBlockType)}
+          onApplyTemplate={(template) => {
+            if (template.blocks && template.blocks.length > 0) {
+              setBlocks(template.blocks);
+              setActiveBlockId(template.blocks[0].id);
+              toast.success("Template diterapkan ke canvas");
+            }
+          }}
+        />
+
+        {/* CENTER: CANVAS - scrollable */}
+        <div className="flex-1 min-w-0 overflow-y-auto">
+          {/* Header */}
+          <div className="bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h3 className="font-bold text-primary1 text-lg">Canvas Artikel</h3>
+                <p className="text-xs text-neutral3 mt-0.5">Drag untuk mengubah urutan</p>
+              </div>
+            </div>
+            <div>
+              <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                Judul Artikel
+              </label>
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Ketik judul artikel di sini..."
+                className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+              />
+            </div>
+          </div>
+
+          {/* Drop Zone */}
+          {blocks.length === 0 && (
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragOver(true);
+              }}
+              onDragLeave={() => setIsDragOver(false)}
+              onDrop={handleCanvasDrop}
+              className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
+                isDragOver && draggingType
+                  ? "border-[#1E3A8A] bg-[#f0f5fe] text-[#1E3A8A]"
+                  : "border-[#e2e8f0] text-[#888888] hover:border-[#1E3A8A]/50"
+              }`}
+            >
+              <svg
+                className="w-5 h-5 mx-auto mb-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              {isDragOver ? "Lepaskan di sini" : "Drag komponen ke sini"}
+            </div>
+          )}
+
+          {/* Blocks */}
+          {!isHydrated ? (
+            <div className="space-y-3">
+              {[1, 2].map((i) => (
+                <div key={i} className="h-24 bg-gray-100 rounded-[12px] animate-pulse" />
+              ))}
+            </div>
+          ) : (
+          <DragDropContext onDragEnd={handleDragEnd}>
+            <Droppable droppableId="canvas-blocks">
+              {(provided) => (
+                <div
+                  ref={provided.innerRef}
+                  {...provided.droppableProps}
+                  onDragOver={handleCanvasDragOver}
+                  onDragLeave={handleCanvasDragLeave}
+                  onDrop={handleCanvasDrop}
+                  className={`rounded-[12px] transition-all ${
+                    isDragOver && draggingType
+                      ? "bg-blue-50 border-2 border-blue-500"
+                      : ""
+                  }`}
+                >
+                  {blocks.map((block, index) => (
+                    <Draggable
+                      key={block.id}
+                      draggableId={block.id}
+                      index={index}
+                    >
+                      {(provided, snapshot) => (
+                        <div
+                          ref={provided.innerRef}
+                          {...provided.draggableProps}
+                          onClick={() => setActiveBlockId(block.id)}
+                          className={`w-full bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3 transition-all flex items-start gap-3 ${
+                            activeBlockId === block.id
+                              ? "border-blue-500 shadow-md"
+                              : "hover:border-blue-500/50"
+                          } ${snapshot.isDragging ? "shadow-lg opacity-90" : "cursor-pointer"}`}
+                        >
+                          {/* Drag Handle */}
+                          <div
+                            {...provided.dragHandleProps}
+                            className={`cursor-grab active:cursor-grabbing flex-shrink-0 mt-0.5 p-1 rounded hover:bg-gray-100 ${snapshot.isDragging ? "text-blue-500" : "text-gray-400"}`}
+                          >
+                            <DragHandle />
+                          </div>
+
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">
+                                  #{index + 1}
+                                </span>
+                                <p className="font-semibold text-gray-700 text-sm capitalize">
+                                  {block.type.replace("_", " ")}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDeleteBlock(block.id);
+                                }}
+                                className="p-1.5 rounded-md bg-red-50 text-red-500 hover:bg-red-100 transition-all flex items-center justify-center"
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  height="14px"
+                                  viewBox="0 0 24 24"
+                                  width="14px"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                >
+                                  <polyline points="3 6 5 6 21 6" />
+                                  <path d="M19 6l-1 14H6L5 6" />
+                                  <path d="M9 6V4h6v2" />
+                                </svg>
+                              </button>
+                            </div>
+                            <BlockPreview block={block} onUpdate={(content) => handleUpdateBlock({ ...block, content })} />
+                          </div>
+                        </div>
+                      )}
+                    </Draggable>
+                  ))}
+                  {provided.placeholder}
+                </div>
+              )}
+            </Droppable>
+          </DragDropContext>
+          )}
+
+          {/* Drop Zone Indicator */}
+          {blocks.length > 0 && (
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragOver(true);
+              }}
+              onDragLeave={() => setIsDragOver(false)}
+              onDrop={handleCanvasDrop}
+              className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
+                isDragOver && draggingType
+                  ? "border-blue-500 bg-blue-50 text-blue-600"
+                  : "border-[#e2e8f0] text-[#888888] hover:border-blue-500/50"
+              }`}
+            >
+              <svg
+                className="w-5 h-5 mx-auto mb-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              {isDragOver ? "Lepaskan di sini" : "Drag blok ke sini"}
+            </div>
+          )}
+        </div>
+
+        {/* RIGHT: PROPERTIES - sticky */}
+        <div className="w-72 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-140px)] flex flex-col overflow-hidden">
+          <div className="px-4 pt-4 pb-3 border-b border-gray-100">
+            <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+              KOMPONEN
+            </p>
+            <p className="text-sm font-semibold text-primary1 mt-0.5 capitalize">
+              {activeBlock
+                ? activeBlock.type.replace("_", " ")
+                : "Belum dipilih"}
+            </p>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4">
+            {!activeBlock ? (
+              <div className="flex flex-col items-center text-center pt-6">
+                <svg
+                  className="w-10 h-10 text-gray-200 mb-3"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
+                </svg>
+                <p className="text-xs text-gray-400 leading-relaxed">
+                  Klik komponen di canvas untuk mengedit propertinya
+                </p>
+              </div>
+            ) : activeBlock.type === "rich_text" ? (
+              <div className="space-y-4">
+                <div className="bg-blue-50 rounded-lg p-3 text-center">
+                  <svg className="w-6 h-6 text-blue-400 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+                    <path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  <p className="text-xs text-blue-600 font-medium">Edit konten langsung di canvas</p>
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Petunjuk</label>
+                  <textarea
+                    value={activeBlock.uploadInstruction || ""}
+                    onChange={(e) => handleUpdateBlock({ ...activeBlock, uploadInstruction: e.target.value })}
+                    placeholder="Petunjuk tambahan..."
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors resize-none"
+                    rows={3}
+                  />
+                </div>
+              </div>
+            ) : activeBlock.type === "image" ? (
+              <div className="space-y-4">
+                <label className="flex items-center gap-2 px-4 py-3 bg-blue-50 hover:bg-blue-100 rounded-[8px] cursor-pointer transition-colors border border-blue-200">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                          handleUpdateBlock({ ...activeBlock, content: ev.target?.result as string });
+                        };
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                  />
+                  <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                  <span className="text-sm text-blue-600 font-medium">Upload dari Device</span>
+                </label>
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">URL Gambar</label>
+                  <input
+                    type="text"
+                    value={activeBlock.content}
+                    onChange={(e) => handleUpdateBlock({ ...activeBlock, content: e.target.value })}
+                    placeholder="https://..."
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  />
+                  {activeBlock.content && (
+                    <div className="mt-2 relative">
+                      <img src={activeBlock.content} alt="Preview" className="w-full h-40 object-contain rounded-md border border-gray-200" />
+                      <button
+                        type="button"
+                        onClick={() => window.open(activeBlock.content, "_blank")}
+                        className="absolute top-2 right-2 p-1.5 bg-white rounded-md shadow-sm hover:bg-gray-50 transition-all"
+                      >
+                        <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                          <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                          <polyline points="15 3 21 3 21 9" />
+                          <line x1="10" y1="14" x2="21" y2="3" />
+                        </svg>
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Teks Alt</label>
+                  <input
+                    type="text"
+                    value={activeBlock.altText || ""}
+                    onChange={(e) => handleUpdateBlock({ ...activeBlock, altText: e.target.value })}
+                    placeholder="Deskripsi gambar"
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Keterangan Gambar</label>
+                  <input
+                    type="text"
+                    value={activeBlock.caption || ""}
+                    onChange={(e) => handleUpdateBlock({ ...activeBlock, caption: e.target.value })}
+                    placeholder="Caption gambar"
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Alignment</label>
+                  <select
+                    value={activeBlock.alignment || "left"}
+                    onChange={(e) => handleUpdateBlock({ ...activeBlock, alignment: e.target.value as "left" | "center" | "right" })}
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  >
+                    <option value="left">Kiri</option>
+                    <option value="center">Tengah</option>
+                    <option value="right">Kanan</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Width</label>
+                  <select
+                    value={activeBlock.width || "auto"}
+                    onChange={(e) => handleUpdateBlock({ ...activeBlock, width: e.target.value as "auto" | "custom" })}
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors mb-2"
+                  >
+                    <option value="auto">Auto</option>
+                    <option value="custom">Custom</option>
+                  </select>
+                  {activeBlock.width === "custom" && (
+                    <input
+                      type="text"
+                      value={activeBlock.widthValue || ""}
+                      onChange={(e) => handleUpdateBlock({ ...activeBlock, widthValue: e.target.value })}
+                      placeholder="e.g. 300px atau 50%"
+                      className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                    />
+                  )}
+                </div>
+              </div>
+            ) : activeBlock.type === "video" ? (
+              <div className="space-y-4">
+                <label className="flex items-center gap-2 px-4 py-3 bg-blue-50 hover:bg-blue-100 rounded-[8px] cursor-pointer transition-colors border border-blue-200">
+                  <input
+                    type="file"
+                    accept="video/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                          handleUpdateBlock({ ...activeBlock, content: ev.target?.result as string });
+                        };
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                  />
+                  <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                  <span className="text-sm text-blue-600 font-medium">Upload dari Device</span>
+                </label>
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">URL Video</label>
+                  <input
+                    type="text"
+                    value={activeBlock.content}
+                    onChange={(e) => handleUpdateBlock({ ...activeBlock, content: e.target.value })}
+                    placeholder="https://youtube.com/..."
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  />
+                  {activeBlock.content && (
+                    <div className="mt-2 relative">
+                      {activeBlock.content.startsWith("data:") || !activeBlock.content.includes("youtube") && !activeBlock.content.includes("youtu.be") ? (
+                        <video src={activeBlock.content} controls className="w-full h-40 object-contain rounded-md border border-gray-200" />
+                      ) : (
+                        <iframe
+                          title="Video preview"
+                          src={activeBlock.content.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")}
+                          className="w-full h-40 rounded-md border border-gray-200"
+                          allowFullScreen
+                        />
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => window.open(activeBlock.content, "_blank")}
+                        className="absolute top-2 right-2 p-1.5 bg-white rounded-md shadow-sm hover:bg-gray-50 transition-all"
+                      >
+                        <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                          <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                          <polyline points="15 3 21 3 21 9" />
+                          <line x1="10" y1="14" x2="21" y2="3" />
+                        </svg>
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Nama Tampilan</label>
+                  <input
+                    type="text"
+                    value={activeBlock.displayName || ""}
+                    onChange={(e) => handleUpdateBlock({ ...activeBlock, displayName: e.target.value })}
+                    placeholder="Nama video"
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Width</label>
+                  <select
+                    value={activeBlock.width || "auto"}
+                    onChange={(e) => handleUpdateBlock({ ...activeBlock, width: e.target.value as "auto" | "custom" })}
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  >
+                    <option value="auto">Auto</option>
+                    <option value="custom">Full Width</option>
+                  </select>
+                </div>
+              </div>
+            ) : activeBlock.type === "file_upload" ? (
+              <div className="space-y-4">
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Instruksi Upload</label>
+                  <textarea
+                    value={activeBlock.uploadInstruction || ""}
+                    onChange={(e) => handleUpdateBlock({ ...activeBlock, uploadInstruction: e.target.value })}
+                    placeholder="Petunjuk upload file..."
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors resize-none"
+                    rows={3}
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-2">Tipe File</label>
+                  <div className="space-y-2">
+                    {["PDF", "DOC/DOCX", "JPG/PNG", "ZIP"].map((type) => (
+                      <label key={type} className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={activeBlock.allowedFileTypes?.includes(type) || false}
+                          onChange={(e) => {
+                            const types = activeBlock.allowedFileTypes || [];
+                            const newTypes = e.target.checked
+                              ? [...types, type]
+                              : types.filter((t) => t !== type);
+                            handleUpdateBlock({ ...activeBlock, allowedFileTypes: newTypes });
+                          }}
+                          className="w-4 h-4 rounded border-gray-300 text-primary1 focus:ring-primary1"
+                        />
+                        <span className="text-sm text-gray-700">{type}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Max Ukuran File</label>
+                  <select
+                    value={activeBlock.maxFileSize || "10MB"}
+                    onChange={(e) => handleUpdateBlock({ ...activeBlock, maxFileSize: e.target.value })}
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  >
+                    <option value="1MB">1MB</option>
+                    <option value="5MB">5MB</option>
+                    <option value="10MB">10MB</option>
+                    <option value="25MB">25MB</option>
+                    <option value="50MB">50MB</option>
+                  </select>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      {/* Preview Modal */}
+      {showPreview && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-[12px] w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between p-4 border-b border-[#e2e8f0]">
+              <h3 className="text-lg font-bold text-primary1">Preview Artikel</h3>
+              <button
+                type="button"
+                onClick={() => setShowPreview(false)}
+                className="p-2 hover:bg-gray-100 rounded-[8px] transition-colors text-gray-500 hover:text-gray-700"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6">
+              <h1 className="text-2xl font-bold text-primary1 mb-4">{title || "Tanpa Judul"}</h1>
+              <div className="space-y-4">
+                {blocks.length === 0 ? (
+                  <p className="text-gray-400 italic">Belum ada konten</p>
+                ) : (
+                  blocks.map((block) => (
+                    <div key={block.id}>
+                      {block.type === "rich_text" && (
+                        <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: block.content || "<p className='text-gray-400 italic'>Kosong</p>" }} />
+                      )}
+                      {block.type === "image" && block.content && (
+                        <img src={block.content} alt={block.altText || ""} className="max-w-full rounded-lg" />
+                      )}
+                      {block.type === "video" && block.content && (
+                        block.content.includes("youtube") || block.content.includes("youtu.be") ? (
+                          <iframe
+                            src={block.content.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")}
+                            className="w-full aspect-video rounded-lg"
+                            allowFullScreen
+                          />
+                        ) : (
+                          <video src={block.content} controls className="w-full rounded-lg" />
+                        )
+                      )}
+                      {block.type === "file_upload" && (
+                        <div className="bg-gray-50 rounded-lg p-4 text-center text-gray-500">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
+                          </svg>
+                          <p className="text-sm">{block.uploadInstruction || "Upload file"}</p>
+                        </div>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+export default ArticleFormBuilder;
+export type { Block, ArticleBlockType as BlockType };

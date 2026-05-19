@@ -126,3 +126,5 @@ export const MilkdownEditor: FC<MilkdownEditorProps> = ({
     />
   );
 };
+
+export default MilkdownEditor;
