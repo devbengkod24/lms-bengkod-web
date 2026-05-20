@@ -3,8 +3,18 @@
 import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 
-export type QuestionType = "multiple_choice" | "single_choice" | "long_text" | "short_text" | "number";
-export type BlockType = "file_upload" | "long_text" | "rich_text" | "image" | "video";
+export type QuestionType =
+  | "multiple_choice"
+  | "single_choice"
+  | "long_text"
+  | "short_text"
+  | "number";
+export type BlockType =
+  | "file_upload"
+  | "long_text"
+  | "rich_text"
+  | "image"
+  | "video";
 export type CategoryType = "quiz" | "article" | "tugas";
 
 interface Template {
@@ -19,21 +29,39 @@ interface Template {
 
 // ==================== ICONS ====================
 const SingleChoiceIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <circle cx="12" cy="12" r="10" />
     <circle cx="12" cy="12" r="4" fill="currentColor" />
   </svg>
 );
 
 const MultipleChoiceIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <rect x="3" y="3" width="7" height="7" rx="1" />
     <rect x="3" y="14" width="7" height="7" rx="1" />
   </svg>
 );
 
 const EssayIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <line x1="4" y1="6" x2="20" y2="6" />
     <line x1="4" y1="12" x2="20" y2="12" />
     <line x1="4" y1="18" x2="14" y2="18" />
@@ -41,21 +69,39 @@ const EssayIcon = () => (
 );
 
 const ShortAnswerIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <line x1="4" y1="9" x2="20" y2="9" />
     <line x1="4" y1="15" x2="14" y2="15" />
   </svg>
 );
 
 const NumberIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <path d="M9 7v10M12 7v10M15 7v10" />
     <rect x="5" y="5" width="14" height="14" rx="2" />
   </svg>
 );
 
 const CalendarIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <rect x="3" y="4" width="18" height="18" rx="2" />
     <line x1="16" y1="2" x2="16" y2="6" />
     <line x1="8" y1="2" x2="8" y2="6" />
@@ -64,7 +110,13 @@ const CalendarIcon = () => (
 );
 
 const FileUploadIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
     <polyline points="17 8 12 3 7 8" />
     <line x1="12" y1="3" x2="12" y2="15" />
@@ -72,7 +124,13 @@ const FileUploadIcon = () => (
 );
 
 const ImageIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <rect x="3" y="3" width="18" height="18" rx="2" />
     <circle cx="8.5" cy="8.5" r="1.5" />
     <polyline points="21 15 16 10 5 21" />
@@ -80,13 +138,25 @@ const ImageIcon = () => (
 );
 
 const RichTextIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <path d="M4 6h16M4 12h16M4 18h8" />
   </svg>
 );
 
 const VideoIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <polygon points="5 3 19 12 5 21 5 3" />
   </svg>
 );
@@ -99,36 +169,38 @@ interface ComponentItem {
 }
 
 interface ComponentGroup {
-  label: string;
   items: ComponentItem[];
 }
 
 const QUIZ_COMPONENTS: ComponentGroup[] = [
   {
-    label: "SOAL",
     items: [
-      { type: "single_choice", label: "Single Choice", icon: <SingleChoiceIcon /> },
-      { type: "multiple_choice", label: "Multiple Choice", icon: <MultipleChoiceIcon /> },
+      {
+        type: "single_choice",
+        label: "Single Choice",
+        icon: <SingleChoiceIcon />,
+      },
+      {
+        type: "multiple_choice",
+        label: "Multiple Choice",
+        icon: <MultipleChoiceIcon />,
+      },
       { type: "long_text", label: "Essay", icon: <EssayIcon /> },
-      { type: "short_text", label: "Jawaban Singkat", icon: <ShortAnswerIcon /> },
-    ],
-  },
-  {
-    label: "INPUT",
-    items: [
+      {
+        type: "short_text",
+        label: "Jawaban Singkat",
+        icon: <ShortAnswerIcon />,
+      },
       { type: "number", label: "Number", icon: <NumberIcon /> },
-      { type: "date", label: "Date", icon: <CalendarIcon /> },
     ],
   },
 ];
 
 const ARTICLE_COMPONENTS: ComponentGroup[] = [
   {
-    label: "MEDIA",
     items: [
-      { type: "image", label: "Image", icon: <ImageIcon /> },
-      { type: "file_upload", label: "File Upload", icon: <FileUploadIcon /> },
       { type: "rich_text", label: "Rich Text", icon: <RichTextIcon /> },
+      { type: "image", label: "Image", icon: <ImageIcon /> },
       { type: "video", label: "Video Embed", icon: <VideoIcon /> },
     ],
   },
@@ -136,21 +208,9 @@ const ARTICLE_COMPONENTS: ComponentGroup[] = [
 
 const TUGAS_COMPONENTS: ComponentGroup[] = [
   {
-    label: "SOAL",
-    items: [
-      { type: "long_text", label: "Essay", icon: <EssayIcon /> },
-    ],
-  },
-  {
-    label: "INPUT",
-    items: [
-      { type: "number", label: "Number", icon: <NumberIcon /> },
-    ],
-  },
-  {
-    label: "MEDIA",
     items: [
       { type: "file_upload", label: "File Upload", icon: <FileUploadIcon /> },
+      { type: "long_text", label: "Essay", icon: <EssayIcon /> },
     ],
   },
 ];
@@ -172,7 +232,9 @@ export default function ToolboxSidebar({
   onAddComponent,
   onApplyTemplate,
 }: ToolboxSidebarProps) {
-  const [activeTab, setActiveTab] = useState<"template" | "komponen">("komponen");
+  const [activeTab, setActiveTab] = useState<"template" | "komponen">(
+    "komponen",
+  );
   const [templates, setTemplates] = useState<Template[]>([]);
   const [loading, setLoading] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -273,9 +335,7 @@ export default function ToolboxSidebar({
             <div className="py-2">
               {components.map((group, gIdx) => (
                 <div key={gIdx}>
-                  <p className="px-4 py-2 text-[10px] font-bold text-[#888888] uppercase tracking-wider">
-                    {group.label}
-                  </p>
+                  <p className="px-4 py-2 text-[10px] font-bold text-[#888888] uppercase tracking-wider"></p>
                   {group.items.map((item, iIdx) => (
                     <div
                       key={iIdx}
@@ -287,7 +347,9 @@ export default function ToolboxSidebar({
                       <div className="w-7 h-7 rounded-[6px] bg-[#f0f5fe] flex items-center justify-center flex-shrink-0 text-primary1">
                         {item.icon}
                       </div>
-                      <span className="text-xs font-medium text-primary1">{item.label}</span>
+                      <span className="text-xs font-medium text-primary1">
+                        {item.label}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -303,11 +365,19 @@ export default function ToolboxSidebar({
                 </div>
               ) : templates.length === 0 ? (
                 <div className="text-center py-8">
-                  <svg className="w-10 h-10 text-[#e2e8f0] mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+                  <svg
+                    className="w-10 h-10 text-[#e2e8f0] mx-auto mb-2"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.5}
+                  >
                     <rect x="3" y="3" width="18" height="18" rx="2" />
                     <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
                   </svg>
-                  <p className="text-xs text-[#888888]">Belum ada template untuk kursus ini</p>
+                  <p className="text-xs text-[#888888]">
+                    Belum ada template untuk kursus ini
+                  </p>
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -318,12 +388,18 @@ export default function ToolboxSidebar({
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-medium text-primary1 truncate">{template.name}</p>
-                          <span className={`inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${
-                            template.category === "quiz" ? "bg-purple-100 text-purple-700" :
-                            template.category === "article" ? "bg-blue-100 text-blue-700" :
-                            "bg-green-100 text-green-700"
-                          }`}>
+                          <p className="text-xs font-medium text-primary1 truncate">
+                            {template.name}
+                          </p>
+                          <span
+                            className={`inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                              template.category === "quiz"
+                                ? "bg-purple-100 text-purple-700"
+                                : template.category === "article"
+                                  ? "bg-blue-100 text-blue-700"
+                                  : "bg-green-100 text-green-700"
+                            }`}
+                          >
                             {template.category.toUpperCase()}
                           </span>
                         </div>
@@ -347,7 +423,9 @@ export default function ToolboxSidebar({
       {showConfirmModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-[12px] p-5 w-80 shadow-xl">
-            <h3 className="text-sm font-semibold text-primary1 mb-2">Gunakan Template</h3>
+            <h3 className="text-sm font-semibold text-primary1 mb-2">
+              Gunakan Template
+            </h3>
             <p className="text-xs text-[#888888] mb-4">
               Apakah kamu ingin mengganti konten canvas dengan template ini?
             </p>
