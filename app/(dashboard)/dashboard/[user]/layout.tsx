@@ -4,7 +4,7 @@ import Footer from "@/app/component/dashboard/admin/Footer";
 import Nav from "@/app/component/dashboard/admin/Nav";
 import PageNotFound from "@/app/component/general/PageNotFound";
 import { usePathname } from "next/navigation";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -24,6 +24,17 @@ const Layout = ({ children }: LayoutProps) => {
   const accessed = validRoles.includes(userRole);
 
   const [sidebarIsOpen, setSidebarIsOpen] = useState(true);
+
+  useEffect(() => {
+    const stored = localStorage.getItem("sidebar_open");
+    if (stored !== null) {
+      setSidebarIsOpen(stored === "true");
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("sidebar_open", String(sidebarIsOpen));
+  }, [sidebarIsOpen]);
 
   const toggleSidebar = () => {
     setSidebarIsOpen(!sidebarIsOpen);
@@ -79,9 +90,9 @@ const Layout = ({ children }: LayoutProps) => {
       <div className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300 ease-in-out ${sidebarIsOpen ? "pl-64" : "pl-0"}`}>
         <Nav open={sidebarIsOpen} setOpen={toggleSidebar} breadcrumbItems={modifiedData} />
 
-        <div className="flex-1 px-2 py-4 lg:p-4 pt-[56px]">
+        <div className="flex-1 px-2 py-4 lg:p-4 pt-[3px]">
           <div className="px-2 py-4 lg:p-4">
-            <main className="mt-4 lg:mt-4">{children}</main>
+            <main className="mt-2 lg:mt-2">{children}</main>
           </div>
         </div>
 
