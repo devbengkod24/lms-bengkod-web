@@ -117,7 +117,7 @@ const HomeDashboardClasroomCategoryPage = () => {
               id="table-search"
               onChange={handleSearchChange}
               className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-              placeholder="Cari Gambar"
+              placeholder="Cari Kategori Kelas"
             />
           </div>
           <Link

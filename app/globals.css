@@ -111,6 +111,16 @@ body {
   overflow: auto !important;
 }
 
+/* Hide scrollbar globally */
+html {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;  /* IE/Edge */
+}
+
+html::-webkit-scrollbar {
+  display: none; /* Chrome/Safari/Opera */
+}
+
 /* =========================================================
    MARKDOWN - TERMINAL UI (SCOPED)
 ========================================================= */

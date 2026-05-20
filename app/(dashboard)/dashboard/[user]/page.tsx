@@ -25,7 +25,7 @@ const HomeDashboardPage = () => {
     fetchData();
   }, []);
 
-  if (isLoading) return <div>Loading...</div>;
+  if (isLoading) return <HomeDashboardAdmin />;
   if (error) return <div>{error}</div>;
 
   if (userRole.role === "admin" || userRole.role === "superadmin") {
