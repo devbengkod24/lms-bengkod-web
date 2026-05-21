@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import ArticleFormBuilder from "@/app/component/kursus/form-builder/ArticleFormBuilder";
 import QuizFormBuilder from "@/app/component/kursus/form-builder/QuizFormBuilder";
 import TugasFormBuilder from "@/app/component/kursus/form-builder/TugasFormBuilder";
@@ -34,6 +35,10 @@ export default function SubSectionFormBuilderPage() {
   const itemId = searchParams.get("itemId") || "";
   const itemName = searchParams.get("name") || "Untitled";
   const subSectionId = searchParams.get("subSectionId") || "";
+  const isFromSection = searchParams.get("fromSection") === "true"; // Check if coming from section-level edit
+
+  const [title, setTitle] = useState(itemName);
+  const [isEditingTitle, setIsEditingTitle] = useState(isFromSection); // Auto-focus edit if from section
 
   const getBackUrl = () => {
     const category = searchParams.get("category") || "article";
@@ -43,6 +48,30 @@ export default function SubSectionFormBuilderPage() {
   };
 
   const handleCancel = () => router.push(getBackUrl());
+
+  // Update section name in localStorage (used when editing section name from canvas)
+  const updateSectionNameInStorage = (newName: string) => {
+    const courseId = searchParams.get("courseId");
+    const itemId = searchParams.get("itemId");
+    if (!courseId || !itemId) return;
+
+    const storageKey = `section_list_${courseId}`;
+    try {
+      const stored = localStorage.getItem(storageKey);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed.sections && Array.isArray(parsed.sections)) {
+          const sectionIndex = parsed.sections.findIndex((s: any) => s.id === Number(itemId));
+          if (sectionIndex !== -1) {
+            parsed.sections[sectionIndex].name = newName;
+            localStorage.setItem(storageKey, JSON.stringify(parsed));
+          }
+        }
+      }
+    } catch (e) {
+      console.error("Failed to update section name in storage:", e);
+    }
+  };
 
   const handleArticleSave = async (data: { title: string; blocks: any[] }) => {
     localStorage.setItem(`saved_article_${itemId}`, JSON.stringify({ title: data.title, blocks: data.blocks }));
@@ -55,6 +84,10 @@ export default function SubSectionFormBuilderPage() {
   const handleQuizSave = async (data: { title: string; questions: any[] }) => {
     localStorage.setItem(`saved_quiz_${itemId}`, JSON.stringify({ title: data.title, questions: data.questions }));
     localStorage.setItem(`saved_title_${itemId}`, data.title);
+    // Update section name in storage if changed
+    if (isFromSection && (category === "tugas" || category === "quiz")) {
+      updateSectionNameInStorage(data.title);
+    }
     console.log("Saving quiz:", data, { subSectionId, itemId });
     toast.success("Berhasil menyimpan quiz");
     router.push(getBackUrl());
@@ -63,41 +96,85 @@ export default function SubSectionFormBuilderPage() {
   const handleTugasSave = async (data: { title: string; soal: string; deskripsi: string; blocks: any[]; config: any }) => {
     localStorage.setItem(`saved_tugas_${itemId}`, JSON.stringify({ title: data.title, soal: data.soal, deskripsi: data.deskripsi, blocks: data.blocks, config: data.config }));
     localStorage.setItem(`saved_title_${itemId}`, data.title);
+    // Update section name in storage if changed
+    if (isFromSection && (category === "tugas" || category === "quiz")) {
+      updateSectionNameInStorage(data.title);
+    }
     console.log("Saving tugas:", data, { subSectionId, itemId });
     toast.success("Berhasil menyimpan tugas");
     router.push(getBackUrl());
   };
 
   const handlePreview = () => {
-    const previewData = {
+    // Populate saved_* localStorage from draft data before navigating to preview
+    const courseId = searchParams.get("courseId") || "";
+
+    if (category === "article") {
+      // Try itemId first, then courseId (same logic as ArticleFormBuilder)
+      const blocksDataByItem = localStorage.getItem(`article_builder_${itemId}`);
+      const blocksDataByCourse = localStorage.getItem(`article_builder_${courseId}`);
+      const blocksData = blocksDataByItem || blocksDataByCourse;
+      if (blocksData) {
+        const blocks = JSON.parse(blocksData);
+        localStorage.setItem(`saved_article_${itemId}`, JSON.stringify({ title: itemName, blocks }));
+        localStorage.setItem(`saved_title_${itemId}`, itemName);
+      }
+    } else if (category === "quiz") {
+      const quizDataByItem = localStorage.getItem(`quiz_builder_${itemId}`);
+      const quizDataByCourse = localStorage.getItem(`quiz_builder_${courseId}`);
+      const quizData = quizDataByItem || quizDataByCourse;
+      if (quizData) {
+        const questions = JSON.parse(quizData);
+        localStorage.setItem(`saved_quiz_${itemId}`, JSON.stringify({ title: itemName, questions }));
+        localStorage.setItem(`saved_title_${itemId}`, itemName);
+      }
+    } else if (category === "tugas") {
+      const tugasDataByItem = localStorage.getItem(`tugas_builder_${itemId}`);
+      const tugasDataByCourse = localStorage.getItem(`tugas_builder_${courseId}`);
+      const tugasData = tugasDataByItem || tugasDataByCourse;
+      if (tugasData) {
+        const parsed = JSON.parse(tugasData);
+        localStorage.setItem(`saved_tugas_${itemId}`, JSON.stringify({ title: itemName, blocks: parsed.blocks || [], soal: parsed.soal || "", deskripsi: parsed.deskripsi || "", config: parsed.config || {} }));
+        localStorage.setItem(`saved_title_${itemId}`, itemName);
+      }
+    }
+
+    localStorage.setItem(`preview_${itemId}`, JSON.stringify({
       category,
       itemName,
       itemId,
       subSectionId,
       timestamp: Date.now()
-    };
-    localStorage.setItem(`preview_${itemId}`, JSON.stringify(previewData));
-    router.push(`/dashboard/${searchParams.get("userRole") || "admin"}/kursus/${searchParams.get("courseId") || ""}/section/${searchParams.get("sectionId") || ""}/sub/preview?itemId=${itemId}&category=${category}`);
+    }));
+    router.push(`/dashboard/${searchParams.get("userRole") || "admin"}/kursus/${courseId}/section/${searchParams.get("sectionId") || ""}/sub/preview?itemId=${itemId}&category=${category}&courseId=${courseId}&subSectionId=${subSectionId}&userRole=${searchParams.get("userRole") || "admin"}`);
   };
 
   const handleSaveClick = () => {
-    // Trigger save based on category
+    // Trigger save based on category (use same itemId-first logic as handlePreview)
+    // Use local title state if being edited, otherwise use itemName
+    const finalTitle = (isFromSection && (category === "tugas" || category === "quiz")) ? title : itemName;
+
     if (category === "article") {
-      // Get blocks from ArticleFormBuilder and save
-      const blocksData = localStorage.getItem(`article_builder_${searchParams.get("courseId")}`);
+      const blocksDataByItem = localStorage.getItem(`article_builder_${itemId}`);
+      const blocksDataByCourse = localStorage.getItem(`article_builder_${searchParams.get("courseId")}`);
+      const blocksData = blocksDataByItem || blocksDataByCourse;
       if (blocksData) {
-        handleArticleSave({ title: itemName, blocks: JSON.parse(blocksData) });
+        handleArticleSave({ title: finalTitle, blocks: JSON.parse(blocksData) });
       }
     } else if (category === "quiz") {
-      const quizData = localStorage.getItem(`quiz_builder_${searchParams.get("courseId")}`);
+      const quizDataByItem = localStorage.getItem(`quiz_builder_${itemId}`);
+      const quizDataByCourse = localStorage.getItem(`quiz_builder_${searchParams.get("courseId")}`);
+      const quizData = quizDataByItem || quizDataByCourse;
       if (quizData) {
-        handleQuizSave({ title: itemName, questions: JSON.parse(quizData) });
+        handleQuizSave({ title: finalTitle, questions: JSON.parse(quizData) });
       }
     } else if (category === "tugas") {
-      const tugasData = localStorage.getItem(`tugas_builder_${searchParams.get("courseId")}`);
+      const tugasDataByItem = localStorage.getItem(`tugas_builder_${itemId}`);
+      const tugasDataByCourse = localStorage.getItem(`tugas_builder_${searchParams.get("courseId")}`);
+      const tugasData = tugasDataByItem || tugasDataByCourse;
       if (tugasData) {
         const parsed = JSON.parse(tugasData);
-        handleTugasSave({ title: itemName, soal: parsed.soal || "", deskripsi: parsed.deskripsi || "", blocks: parsed.blocks || [], config: parsed.config || {} });
+        handleTugasSave({ title: finalTitle, soal: parsed.soal || "", deskripsi: parsed.deskripsi || "", blocks: parsed.blocks || [], config: parsed.config || {} });
       }
     }
   };
@@ -108,7 +185,30 @@ export default function SubSectionFormBuilderPage() {
       <div className="lg:max-w-screen-xl mx-auto px-2 lg:px-4 pt-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-semibold text-primary1">{itemName}</h1>
+            {isFromSection && (category === "tugas" || category === "quiz") ? (
+              // Editable title for section-level tugas/quiz
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className="text-xl font-semibold text-primary1 border-b-2 border-primary1 bg-transparent outline-none px-1 py-0.5"
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  onClick={() => setIsEditingTitle(false)}
+                  className="p-1 hover:bg-gray-100 rounded"
+                  title="Done"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" height="16" width="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </button>
+              </div>
+            ) : (
+              <h1 className="text-xl font-semibold text-primary1">{itemName}</h1>
+            )}
             <CategoryBadge type={category} />
           </div>
           <div className="flex items-center gap-2">
