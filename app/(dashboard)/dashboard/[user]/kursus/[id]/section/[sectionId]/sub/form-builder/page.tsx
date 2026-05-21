@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import ArticleFormBuilder from "@/app/component/kursus/form-builder/ArticleFormBuilder";
@@ -29,12 +29,14 @@ const CategoryBadge = ({ type }: { type: CategoryType }) => {
 
 export default function SubSectionFormBuilderPage() {
   const searchParams = useSearchParams();
+  const params = useParams();
   const router = useRouter();
 
   const category = (searchParams.get("category") as CategoryType) || "article";
   const itemId = searchParams.get("itemId") || "";
   const itemName = searchParams.get("name") || "Untitled";
   const subSectionId = searchParams.get("subSectionId") || "";
+  const sectionId = params.sectionId as string || "";
   const isFromSection = searchParams.get("fromSection") === "true"; // Check if coming from section-level edit
 
   const [title, setTitle] = useState(itemName);
@@ -124,7 +126,9 @@ export default function SubSectionFormBuilderPage() {
       const quizDataByCourse = localStorage.getItem(`quiz_builder_${courseId}`);
       const quizData = quizDataByItem || quizDataByCourse;
       if (quizData) {
-        const questions = JSON.parse(quizData);
+        const parsed = JSON.parse(quizData);
+        // QuizFormBuilder saves as array directly, not object with questions property
+        const questions = Array.isArray(parsed) ? parsed : (parsed.questions || []);
         localStorage.setItem(`saved_quiz_${itemId}`, JSON.stringify({ title: itemName, questions }));
         localStorage.setItem(`saved_title_${itemId}`, itemName);
       }
@@ -134,7 +138,9 @@ export default function SubSectionFormBuilderPage() {
       const tugasData = tugasDataByItem || tugasDataByCourse;
       if (tugasData) {
         const parsed = JSON.parse(tugasData);
-        localStorage.setItem(`saved_tugas_${itemId}`, JSON.stringify({ title: itemName, blocks: parsed.blocks || [], soal: parsed.soal || "", deskripsi: parsed.deskripsi || "", config: parsed.config || {} }));
+        // Handle both array format and object format
+        const blocks = Array.isArray(parsed) ? parsed : (parsed.blocks || []);
+        localStorage.setItem(`saved_tugas_${itemId}`, JSON.stringify({ title: itemName, blocks, soal: parsed.soal || "", deskripsi: parsed.deskripsi || "", config: parsed.config || {} }));
         localStorage.setItem(`saved_title_${itemId}`, itemName);
       }
     }
@@ -146,7 +152,7 @@ export default function SubSectionFormBuilderPage() {
       subSectionId,
       timestamp: Date.now()
     }));
-    router.push(`/dashboard/${searchParams.get("userRole") || "admin"}/kursus/${courseId}/section/${searchParams.get("sectionId") || ""}/sub/preview?itemId=${itemId}&category=${category}&courseId=${courseId}&subSectionId=${subSectionId}&userRole=${searchParams.get("userRole") || "admin"}`);
+    router.push(`/dashboard/${searchParams.get("userRole") || "admin"}/kursus/${courseId}/section/${sectionId}/sub/preview?itemId=${itemId}&category=${category}&courseId=${courseId}&subSectionId=${subSectionId}&userRole=${searchParams.get("userRole") || "admin"}`);
   };
 
   const handleSaveClick = () => {
