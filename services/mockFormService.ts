@@ -12,8 +12,6 @@
  *   import { getMockFormData, saveMockFormData, initMockData } from '@/services/mockFormService';
  */
 
-import { CategoryType } from "@/app/(dashboard)/dashboard/[user]/kursus/[id]/section/page";
-
 // ==================== TYPES ====================
 
 export interface QuestionOption {
@@ -126,7 +124,7 @@ const DUMMY_TUGAS: TugasFormData = {
   blocks: [
     {
       id: "block1",
-      type: "long_text",
+      type: "rich_text",
       content: "Deskripsikan dataset yang Anda gunakan termasuk jumlah record, fitur, dan tipe data yang ada.",
     },
     {
