@@ -2,10 +2,9 @@
 import Aside from "@/app/component/dashboard/admin/Aside";
 import Footer from "@/app/component/dashboard/admin/Footer";
 import Nav from "@/app/component/dashboard/admin/Nav";
-import Breadcrumb from "@/app/component/general/Breadcrumb";
 import PageNotFound from "@/app/component/general/PageNotFound";
 import { usePathname } from "next/navigation";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -24,22 +23,30 @@ const Layout = ({ children }: LayoutProps) => {
   const validRoles = ["superadmin", "admin", "dosen", "asisten"];
   const accessed = validRoles.includes(userRole);
 
-  const [sidebarIsOpen, setSidebarIsOpen] = useState(false);
+  const [sidebarIsOpen, setSidebarIsOpen] = useState(true);
+
+  useEffect(() => {
+    const stored = localStorage.getItem("sidebar_open");
+    if (stored !== null) {
+      setSidebarIsOpen(stored === "true");
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("sidebar_open", String(sidebarIsOpen));
+  }, [sidebarIsOpen]);
 
   const toggleSidebar = () => {
     setSidebarIsOpen(!sidebarIsOpen);
   };
 
-  // Split the URL path and remove the first empty string element
   const pathParts = url.split("/").filter(Boolean);
 
-  // Generate breadcrumb items based on the path parts
   const items: BreadcrumbItem[] = pathParts.map((part, index) => {
     const href = `/${pathParts.slice(0, index + 1).join("/")}`;
     return { text: part.charAt(0).toUpperCase() + part.slice(1), href };
   });
 
-  // Convert text slug minus to upercase with space
   function convertToTitleCase(input: string): string {
     return input
       .split("-")
@@ -51,7 +58,6 @@ const Layout = ({ children }: LayoutProps) => {
     const modifiedData: BreadcrumbItem[] = [];
 
     for (let i = 0; i < data.length; i++) {
-      // Ambil data pertama dari array awal
       if (i === 0) {
         const firstData = data[0];
         modifiedData.push({ text: convertToTitleCase(firstData.text) });
@@ -59,7 +65,6 @@ const Layout = ({ children }: LayoutProps) => {
         if (data[i].text == "Pengguna") {
           modifiedData.push({ text: convertToTitleCase(data[i].text) });
         } else {
-          // Tambahkan data terakhir dari array awal tanpa href
           if (data.length - 1 === i) {
             const lastItem = data[data.length - 1];
             modifiedData.push({ text: convertToTitleCase(lastItem.text) });
@@ -79,19 +84,20 @@ const Layout = ({ children }: LayoutProps) => {
   const modifiedData = modifyBreadcrumb(items);
 
   return accessed ? (
-    <div>
-      <Nav open={sidebarIsOpen} setOpen={toggleSidebar} />
-
+    <div className="flex min-h-screen [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]">
       <Aside user={userRole} open={sidebarIsOpen} setOpen={toggleSidebar} />
 
-      <div className="min-h-screen px-2 py-4 lg:p-4 sm:ml-64">
-        <div className="px-2 py-4 lg:p-4 mt-14">
-          <Breadcrumb items={modifiedData} />
-          <main className="mt-4 lg:mt-4">{children}</main>
-        </div>
-      </div>
+      <div className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300 ease-in-out ${sidebarIsOpen ? "pl-64" : "pl-0"}`}>
+        <Nav open={sidebarIsOpen} setOpen={toggleSidebar} breadcrumbItems={modifiedData} />
 
-      <Footer />
+        <div className="flex-1 px-2 py-4 lg:p-4 pt-[3px]">
+          <div className="px-2 py-4 lg:p-4">
+            <main className="mt-2 lg:mt-2">{children}</main>
+          </div>
+        </div>
+
+        <Footer />
+      </div>
     </div>
   ) : (
     <PageNotFound />

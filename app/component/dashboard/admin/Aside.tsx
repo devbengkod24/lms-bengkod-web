@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { redirect, usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -179,47 +180,43 @@ const navigations = {
       title: "Kursus",
       link: "/dashboard/superadmin/kursus",
     },
-    // pertanyaan
+    // Manajemen Konten
     {
       icon: (
         <svg
           xmlns="http://www.w3.org/2000/svg"
           height="24px"
-          viewBox="0 0 20 19"
+          viewBox="0 0 24 24"
           fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          <path
-            d="M17 7.5V3C17 1.89543 16.1046 1 15 1H3C1.89543 1 1 1.89543 1 3V10.8261C1 11.9307 1.89543 12.8261 3 12.8261H4.56522V17L8.73913 12.8261H9M14.163 15.3913L16.7717 18V15.3913H17C18.1046 15.3913 19 14.4959 19 13.3913V10C19 8.89543 18.1046 8 17 8H11C9.89543 8 9 8.89543 9 10V13.3913C9 14.4959 9.89543 15.3913 11 15.3913H14.163Z"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14,2 14,8 20,8"/>
+          <line x1="8" y1="13" x2="16" y2="13"/>
+          <line x1="8" y1="17" x2="16" y2="17"/>
+          <line x1="8" y1="9" x2="10" y2="9"/>
         </svg>
       ),
-      title: "Pertanyaan",
+      title: "Manajemen Konten",
       link: "/dashboard/superadmin/pertanyaan",
-    },
-    // feedback
-    {
-      icon: (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          height="25px"
-          viewBox="0 0 22 22"
-          fill="none"
-        >
-          <path
-            d="M6.20039 8.69014V8.5999M11.0004 8.69014V8.5999M15.8004 8.69014V8.5999M10.6873 15.5912L5.67865 20.5999V15.5912H3.80039C2.47491 15.5912 1.40039 14.5167 1.40039 13.1912V3.7999C1.40039 2.47442 2.47491 1.3999 3.80039 1.3999H18.2004C19.5259 1.3999 20.6004 2.47442 20.6004 3.7999V13.1912C20.6004 14.5167 19.5259 15.5912 18.2004 15.5912H10.6873Z"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ),
-      title: "Feedback",
-      link: "/dashboard/superadmin/feedback",
+      child: true,
+      children: [
+        {
+          title: "Pertanyaan",
+          link: "/dashboard/superadmin/pertanyaan",
+        },
+        {
+          title: "Feedback",
+          link: "/dashboard/superadmin/feedback",
+        },
+        {
+          title: "Event",
+          link: "/dashboard/superadmin/event",
+        },
+      ],
     },
     // token
     {
@@ -338,6 +335,42 @@ const navigations = {
       link: "/dashboard/admin",
       child: false,
     },
+    // pengguna
+    {
+      icon: (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          height="24px"
+          viewBox="0 0 22 20"
+          fill="none"
+        >
+          <path
+            d="M15.0258 18.5708L15.0261 15.3571C15.0263 13.5819 13.5872 12.1427 11.812 12.1427H4.61481C2.83987 12.1427 1.40095 13.5815 1.40075 15.3564L1.40039 18.5708M20.6001 18.571L20.6004 15.3572C20.6005 13.5821 19.1615 12.1429 17.3863 12.1429M14.4067 2.06061C15.196 2.64624 15.7075 3.5851 15.7075 4.64343C15.7075 5.70176 15.196 6.64061 14.4067 7.22625M11.4942 4.64325C11.4942 6.41833 10.0552 7.85731 8.28013 7.85731C6.50506 7.85731 5.06608 6.41833 5.06608 4.64325C5.06608 2.86818 6.50506 1.4292 8.28013 1.4292C10.0552 1.4292 11.4942 2.86818 11.4942 4.64325Z"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ),
+      title: "Pengguna",
+      link: "/dashboard/admin/pengguna",
+      child: true,
+      children: [
+        {
+          title: "Dosen",
+          link: "/dashboard/admin/pengguna/dosen",
+        },
+        {
+          title: "Asisten",
+          link: "/dashboard/admin/pengguna/asisten",
+        },
+        {
+          title: "Mahasiswa",
+          link: "/dashboard/admin/pengguna/mahasiswa",
+        },
+      ],
+    },
     // kelas
     {
       icon: (
@@ -401,42 +434,7 @@ const navigations = {
       link: "/dashboard/admin/absensi",
       child: false,
     },
-    // pengguna
-    {
-      icon: (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          height="24px"
-          viewBox="0 0 22 20"
-          fill="none"
-        >
-          <path
-            d="M15.0258 18.5708L15.0261 15.3571C15.0263 13.5819 13.5872 12.1427 11.812 12.1427H4.61481C2.83987 12.1427 1.40095 13.5815 1.40075 15.3564L1.40039 18.5708M20.6001 18.571L20.6004 15.3572C20.6005 13.5821 19.1615 12.1429 17.3863 12.1429M14.4067 2.06061C15.196 2.64624 15.7075 3.5851 15.7075 4.64343C15.7075 5.70176 15.196 6.64061 14.4067 7.22625M11.4942 4.64325C11.4942 6.41833 10.0552 7.85731 8.28013 7.85731C6.50506 7.85731 5.06608 6.41833 5.06608 4.64325C5.06608 2.86818 6.50506 1.4292 8.28013 1.4292C10.0552 1.4292 11.4942 2.86818 11.4942 4.64325Z"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ),
-      title: "Pengguna",
-      link: "/dashboard/admin/pengguna",
-      child: true,
-      children: [
-        {
-          title: "Dosen",
-          link: "/dashboard/admin/pengguna/dosen",
-        },
-        {
-          title: "Asisten",
-          link: "/dashboard/admin/pengguna/asisten",
-        },
-        {
-          title: "Mahasiswa",
-          link: "/dashboard/admin/pengguna/mahasiswa",
-        },
-      ],
-    },
+  
     // Learning Path
     {
       icon: (
@@ -493,104 +491,44 @@ const navigations = {
       title: "Kursus",
       link: "/dashboard/admin/kursus",
     },
-    // Pertanyaan
+    
+    // Manajemen Konten
     {
       icon: (
         <svg
           xmlns="http://www.w3.org/2000/svg"
           height="24px"
-          viewBox="0 0 20 19"
+          viewBox="0 0 24 24"
           fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          <path
-            d="M17 7.5V3C17 1.89543 16.1046 1 15 1H3C1.89543 1 1 1.89543 1 3V10.8261C1 11.9307 1.89543 12.8261 3 12.8261H4.56522V17L8.73913 12.8261H9M14.163 15.3913L16.7717 18V15.3913H17C18.1046 15.3913 19 14.4959 19 13.3913V10C19 8.89543 18.1046 8 17 8H11C9.89543 8 9 8.89543 9 10V13.3913C9 14.4959 9.89543 15.3913 11 15.3913H14.163Z"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14,2 14,8 20,8"/>
+          <line x1="8" y1="13" x2="16" y2="13"/>
+          <line x1="8" y1="17" x2="16" y2="17"/>
+          <line x1="8" y1="9" x2="10" y2="9"/>
         </svg>
       ),
-      title: "Pertanyaan",
+      title: "Manajemen Konten",
       link: "/dashboard/admin/pertanyaan",
-    },
-    // Feedback
-    {
-      icon: (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          height="25px"
-          viewBox="0 0 22 22"
-          fill="none"
-        >
-          <path
-            d="M6.20039 8.69014V8.5999M11.0004 8.69014V8.5999M15.8004 8.69014V8.5999M10.6873 15.5912L5.67865 20.5999V15.5912H3.80039C2.47491 15.5912 1.40039 14.5167 1.40039 13.1912V3.7999C1.40039 2.47442 2.47491 1.3999 3.80039 1.3999H18.2004C19.5259 1.3999 20.6004 2.47442 20.6004 3.7999V13.1912C20.6004 14.5167 19.5259 15.5912 18.2004 15.5912H10.6873Z"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ),
-      title: "Feedback",
-      link: "/dashboard/admin/feedback",
-    },
-    {
-      icon: (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="24px"
-          viewBox="0 0 20 22"
-          fill="none"
-        >
-          <path
-            d="M10.0004 20.5999L18.3142 15.7999V6.1999L10.0004 1.3999L1.68652 6.1999V15.7999L10.0004 20.5999ZM10.0004 20.5999V11.5999M10.0004 11.5999L2.20037 6.7999M10.0004 11.5999L17.8004 6.7999"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ),
-      title: "Token",
-      link: "/dashboard/admin/token",
-    },
-    {
-      icon: (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          height="23px"
-          viewBox="0 0 20 20"
-          fill="none"
-        >
-          <path
-            d="M1.41789 16.6054C1.02737 16.9959 1.02737 17.6291 1.41789 18.0196C1.80842 18.4101 2.44158 18.4101 2.83211 18.0196L1.41789 16.6054ZM6.625 12.8125L7.33211 12.1054C6.94158 11.7149 6.30842 11.7149 5.91789 12.1054L6.625 12.8125ZM8.875 15.0625L8.16789 15.7696C8.55842 16.1601 9.19158 16.1601 9.58211 15.7696L8.875 15.0625ZM13.9375 10L14.6446 9.29289C14.2541 8.90237 13.6209 8.90237 13.2304 9.29289L13.9375 10ZM17.7304 15.2071C18.1209 15.5976 18.7541 15.5976 19.1446 15.2071C19.5351 14.8166 19.5351 14.1834 19.1446 13.7929L17.7304 15.2071ZM2.83211 18.0196L7.33211 13.5196L5.91789 12.1054L1.41789 16.6054L2.83211 18.0196ZM5.91789 13.5196L8.16789 15.7696L9.58211 14.3554L7.33211 12.1054L5.91789 13.5196ZM9.58211 15.7696L14.6446 10.7071L13.2304 9.29289L8.16789 14.3554L9.58211 15.7696ZM13.2304 10.7071L17.7304 15.2071L19.1446 13.7929L14.6446 9.29289L13.2304 10.7071ZM4.375 2H15.625V0H4.375V2ZM18 4.375V15.625H20V4.375H18ZM15.625 18H4.375V20H15.625V18ZM2 15.625V4.375H0V15.625H2ZM4.375 18C3.06332 18 2 16.9367 2 15.625H0C0 18.0412 1.95875 20 4.375 20V18ZM18 15.625C18 16.9367 16.9367 18 15.625 18V20C18.0412 20 20 18.0412 20 15.625H18ZM15.625 2C16.9367 2 18 3.06332 18 4.375H20C20 1.95875 18.0412 0 15.625 0V2ZM4.375 0C1.95875 0 0 1.95875 0 4.375H2C2 3.06332 3.06332 2 4.375 2V0ZM6.75 6.0625C6.75 6.4422 6.4422 6.75 6.0625 6.75V8.75C7.54677 8.75 8.75 7.54677 8.75 6.0625H6.75ZM6.0625 6.75C5.6828 6.75 5.375 6.4422 5.375 6.0625H3.375C3.375 7.54677 4.57823 8.75 6.0625 8.75V6.75ZM5.375 6.0625C5.375 5.6828 5.6828 5.375 6.0625 5.375V3.375C4.57823 3.375 3.375 4.57823 3.375 6.0625H5.375ZM6.0625 5.375C6.4422 5.375 6.75 5.6828 6.75 6.0625H8.75C8.75 4.57823 7.54677 3.375 6.0625 3.375V5.375Z"
-            fill="currentColor"
-          />
-        </svg>
-      ),
-      title: "Aset Gambar",
-      link: "/dashboard/admin/aset-gambar",
-    },
-    {
-      icon: (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          height="26px"
-          viewBox="0 0 20 22"
-          fill="none"
-        >
-          <path
-            d="M5.14286 6.90176H14.7812M4.48512 1.4375V3.07698M15.3125 1.4375V3.07678M18.5 6.07678L18.5 17.5625C18.5 19.2194 17.1569 20.5625 15.5 20.5625H4.5C2.84315 20.5625 1.5 19.2194 1.5 17.5625V6.07678C1.5 4.41992 2.84315 3.07678 4.5 3.07678H15.5C17.1569 3.07678 18.5 4.41992 18.5 6.07678Z"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ),
-      title: "Event",
-      link: "/dashboard/admin/event",
+      child: true,
+      children: [
+        {
+          title: "Pertanyaan",
+          link: "/dashboard/admin/pertanyaan",
+        },
+        {
+          title: "Feedback",
+          link: "/dashboard/admin/feedback",
+        },
+        {
+          title: "Event",
+          link: "/dashboard/admin/event",
+        },
+      ],
     },
   ],
   dosen: [
@@ -755,28 +693,47 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
       break;
   }
 
-  const [childrenIsOpen, setChildrenIsOpen] = useState(false);
+  const [openDropdowns, setOpenDropdowns] = useState<Record<number, boolean>>({});
 
-  const toggleChildren = () => {
-    setChildrenIsOpen(!childrenIsOpen);
+  const toggleChildren = (index: number) => {
+    setOpenDropdowns((prev) => ({ ...prev, [index]: !prev[index] }));
   };
 
   const setOpenFalse = () => {
     setOpen(false);
   };
 
+  if (!open) {
+    return (
+      <div className="fixed h-screen z-10">
+        <aside
+          id="logo-sidebar"
+          className="fixed top-0 left-0 z-40 w-0 h-screen bg-white border-r border-neutral4 transition-all duration-300 ease-in-out overflow-hidden"
+          aria-label="Sidebar"
+        >
+        </aside>
+      </div>
+    );
+  }
+
   return (
     <div className="fixed h-screen z-10">
       <aside
         id="logo-sidebar"
-        className={`fixed top-0 left-0 z-40 w-64 h-screen pt-20 bg-white border-r border-neutral4 transition-transform transform ${
-          open
-            ? "block translate-x-0  transition ease-in duration-300"
-            : "sm:block sm:translate-x-0 -translate-x-full transition ease-out duration-300"
-        }`}
+        className="fixed top-0 left-0 z-40 h-screen bg-white border-r border-neutral4 transition-all duration-300 ease-in-out overflow-hidden w-64"
         aria-label="Sidebar"
       >
-        <div className="h-full px-3 pb-4 overflow-y-auto bg-white">
+        <div className="h-full px-3 pb-4 overflow-y-auto bg-white [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]">
+          <div className="flex items-center justify-center py-6 pr-3">
+            <Link href="/">
+              <Image
+                src={"/logo/bengkelkoding-text.png"}
+                alt="Bengkel Koding"
+                width={120}
+                height={120}
+              />
+            </Link>
+          </div>
           <ul className="space-y-2 font-medium">
             {userNavigations?.map((nav, index) =>
               nav.child ? (
@@ -786,7 +743,7 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
                     className="flex items-center w-full p-2 text-primary1 fill-primary1 rounded-lg hover:bg-primary5 transition-all ease-in-out duration-200"
                     aria-controls="dropdown-example"
                     data-collapse-toggle="dropdown-example"
-                    onClick={toggleChildren}
+                    onClick={() => toggleChildren(index)}
                   >
                     {nav.icon}
                     <span className="flex-1 ms-3 text-left whitespace-nowrap text-neutral1 text-sm">
@@ -797,12 +754,12 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
                       height="24px"
                       viewBox="0 0 24 24"
                       width="24px"
-                      className={`${childrenIsOpen && "rotate-180"}`}
+                      className={`${openDropdowns[index] && "rotate-180"}`}
                     >
                       <path d="M8.71 11.71l2.59 2.59c.39.39 1.02.39 1.41 0l2.59-2.59c.63-.63.18-1.71-.71-1.71H9.41c-.89 0-1.33 1.08-.7 1.71z" />
                     </svg>
                   </button>
-                  {childrenIsOpen && (
+                  {openDropdowns[index] && (
                     <ul id="dropdown-example" className="py-2 space-y-2">
                       {nav.children?.map((nc, i) => (
                         <li key={i}>
@@ -850,34 +807,9 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
           <div className="w-full h-0.5 my-4 bg-neutral4" />
           <ul className="space-y-2 font-medium">
             <li>
-              <Link
-                href={`/dashboard/${user}/profile`}
-                className={`flex items-center p-2 text-primary1 fill-primary1 rounded-lg transition-all ease-in-out duration-200 ${
-                  `/dashboard/${user}/profile` == pathname
-                    ? "bg-primary1 text-white fill-white"
-                    : "hover:bg-primary5"
-                }`}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  height="22px"
-                  viewBox="0 0 20 18"
-                  fill="none"
-                >
-                  <path
-                    d="M1.2373 16.5C2.56272 14.2892 5.46759 12.7762 9.99958 12.7762C14.5316 12.7762 17.4364 14.2892 18.7619 16.5M13.5996 5.1C13.5996 7.08823 11.9878 8.7 9.99958 8.7C8.01136 8.7 6.39958 7.08823 6.39958 5.1C6.39958 3.11177 8.01136 1.5 9.99958 1.5C11.9878 1.5 13.5996 3.11177 13.5996 5.1Z"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                </svg>
-                <span className="ms-3 text-neutral1 text-sm">Profile</span>
-              </Link>
-            </li>
-            <li>
               <button
                 onClick={handleLogout}
-                className="flex items-center w-full p-2 text-primary1 fill-primary1 rounded-lg hover:bg-red3 hover:text-red1 hover:fill-red1 focus:bg-red1 focus:text-white focus:fill-white focus:ring-4 focus:ring-red3 transition-all ease-in-out duration-200"
+                className="flex items-center w-full p-2 text-neutral2 fill-neutral2 rounded-lg hover:bg-red-100 hover:text-red1 hover:fill-red1 transition-all ease-in-out duration-200"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -900,12 +832,6 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
           </ul>
         </div>
       </aside>
-      <div
-        className={`fixed w-full h-screen backdrop-blur-md bg-white/10 ${
-          open ? "block" : "hidden sm:hidden"
-        }`}
-        onClick={setOpenFalse}
-      />
     </div>
   );
 };

@@ -347,15 +347,8 @@ export default function EditBuilderPage() {
       {/* Hapus Template - outside header */}
       <div className="flex justify-end mb-4 gap-3">
         <button
-          onClick={() => setIsDeleteModalOpen(true)}
-          className="flex items-center gap-2 bg-white text-red-600 border border-red-300 hover:bg-red-50 px-4 py-2 rounded-[8px] text-xs font-semibold transition-all"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M9 6V4h6v2" /></svg>
-          Hapus Template
-        </button>
-        <button
           onClick={handleSaveTemplate}
-          className="flex items-center gap-2 bg-[#1E3A8A] text-white px-4 py-2 rounded-[8px] text-xs font-semibold hover:bg-[#152A66] transition-all"
+          className="flex items-center gap-2 bg-[#1E3A8A] text-white fill-white hover:bg-[#152A66] focus:ring-[#1E3A8A]/50 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
         >
           <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>
           Simpan Template

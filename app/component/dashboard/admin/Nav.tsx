@@ -8,9 +8,10 @@ import Cookies from "js-cookie";
 interface NavProps {
   open: boolean;
   setOpen: (isOpen: boolean) => void;
+  breadcrumbItems?: { text: string; href?: string }[];
 }
 
-const Nav = ({ open, setOpen }: NavProps) => {
+const Nav = ({ open, setOpen, breadcrumbItems = [] }: NavProps) => {
   let user_role = Cookies.get("user_role");
   if (user_role === "lecture") {
     user_role = "dosen";
@@ -85,55 +86,43 @@ const Nav = ({ open, setOpen }: NavProps) => {
   );
 
   return (
-    <nav className="fixed top-0 z-50 w-full bg-white border-b border-neutral4">
+    <nav className={`sticky top-0 z-[60] bg-white border-b border-neutral4 shadow-sm ${open ? "left-64" : "left-0"}`}>
       <div className="max-w-7xl mx-auto px-3 py-3 lg:px-5 lg:pl-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center justify-start gap-2">
+          <div className="flex items-center justify-start gap-3">
             <button
               data-drawer-target="logo-sidebar"
               data-drawer-toggle="logo-sidebar"
               aria-controls="logo-sidebar"
               type="button"
-              className="inline-flex items-center p-2 text-sm fill-neutral2 rounded-lg sm:hidden hover:bg-neutral5 focus:outline-none focus:ring-2 focus:ring-neutral4"
+              className="inline-flex items-center p-2 ml-1 text-sm fill-neutral2 rounded-lg hover:bg-neutral5 focus:outline-none"
               onClick={() => setOpen(!open)}
             >
-              <span className="sr-only">Open sidebar</span>
-              {open ? (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  height="24px"
-                  viewBox="0 0 24 24"
-                  width="24px"
-                >
-                  <path d="M0 0h24v24H0V0z" fill="none" />
-                  <path d="M18.3 5.71c-.39-.39-1.02-.39-1.41 0L12 10.59 7.11 5.7c-.39-.39-1.02-.39-1.41 0-.39.39-.39 1.02 0 1.41L10.59 12 5.7 16.89c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0L12 13.41l4.89 4.89c.39.39 1.02.39 1.41 0 .39-.39.39-1.02 0-1.41L13.41 12l4.89-4.89c.38-.38.38-1.02 0-1.4z" />
-                </svg>
-              ) : (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  height="24px"
-                  viewBox="0 0 24 24"
-                  width="24px"
-                >
-                  <path d="M0 0h24v24H0V0z" fill="none" />
-                  <path d="M20 11H4c-.55 0-1 .45-1 1s.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1zM4 18h10c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1s.45 1 1 1zM20 6H4c-.55 0-1 .45-1 1v.01c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V7c0-.55-.45-1-1-1z" />
-                </svg>
-              )}
+              <span className="sr-only">Toggle sidebar</span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                height="24px"
+                viewBox="0 0 24 24"
+                width="24px"
+              >
+                <path d="M0 0h24v24H0V0z" fill="none" />
+                <path d="M20 11H4c-.55 0-1 .45-1 1s.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1zM4 18h10c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1s.45 1 1 1zM20 6H4c-.55 0-1 .45-1 1v.01c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V7c0-.55-.45-1-1-1z" />
+              </svg>
             </button>
-            {isLoading ? (
-              <div className="animate-pulse flex items-center gap-2">
-                <div className="w-[110px] h-8 bg-gray-200 rounded" />
-              </div>
-            ) : (
-              <Link href="/" className="flex items-center gap-2">
-                <Image
-                  src={"/logo/bengkelkoding-text.png"}
-                  alt="Bengkel Koding"
-                  width={110}
-                  height={110}
-                />
-              </Link>
-            )}
+            <div className="flex items-center text-sm text-neutral1">
+              {breadcrumbItems.map((item, index) => (
+                <React.Fragment key={index}>
+                  {index > 0 && <span className="mx-2">›</span>}
+                  {item.href ? (
+                    <a href={item.href} className="hover:text-primary1">
+                      {item.text}
+                    </a>
+                  ) : (
+                    <span className="font-medium">{item.text}</span>
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
           </div>
           <div className="flex items-center gap-3">
             <div className="relative flex items-center" ref={dropdownRef}>
