@@ -21,7 +21,7 @@ import "react-toastify/dist/ReactToastify.css";
 
 // ==================== TYPES ====================
 
-type CategoryType = "article" | "tugas" | "quiz";
+export type CategoryType = "article" | "tugas" | "quiz";
 
 interface ContentItem {
   id: number;
@@ -220,7 +220,6 @@ const SectionKursusPage = () => {
   const [titleSection, setTitleSection] = useState("");
   const [sectionId, setSectionId] = useState("");
   const [sectionType, setSectionType] = useState<CategoryType>("article");
-  const [addModalStep, setAddModalStep] = useState<1 | 2>(1); // 1 = pilih tipe, 2 = isi judul
 
   const [titleArticle, setTitleArticle] = useState("");
   const [articleId, setArticleId] = useState("");
@@ -361,7 +360,6 @@ const SectionKursusPage = () => {
 
   // ==================== ACTIONS ====================
   const handleOpenModal = () => {
-    setAddModalStep(1);
     setSectionType("article");
     setTitleSection("");
     setIsModalOpen(true);
@@ -370,7 +368,6 @@ const SectionKursusPage = () => {
     setIsModalOpen(false);
     setTitleSection("");
     setSectionType("article");
-    setAddModalStep(1);
   };
 
   const handleOpenUpdateModal = (id: number, currentName: string) => {
@@ -1309,120 +1306,81 @@ const SectionKursusPage = () => {
         isOpen={isModalOpen}
         onClose={handleCloseModal}
       >
-        <div className="mt-4">
-          {addModalStep === 1 ? (
-            // Step 1: Pilih tipe konten
-            <div className="space-y-4">
-              <p className="text-sm text-neutral2">Pilih tipe konten untuk section ini:</p>
-              <div className="grid grid-cols-3 gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSectionType("article");
-                    setAddModalStep(2);
-                  }}
-                  className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
-                    sectionType === "article" ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-blue-300"
-                  }`}
-                >
-                  <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600">
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                      <polyline points="14 2 14 8 20 8" />
-                      <line x1="16" y1="13" x2="8" y2="13" />
-                      <line x1="16" y1="17" x2="8" y2="17" />
-                    </svg>
-                  </div>
-                  <span className="text-sm font-medium text-blue-700">Artikel</span>
-                </button>
+        <div className="mt-4 space-y-4">
+          <Input
+            label="Nama Section"
+            type="text"
+            name="title"
+            placeholder="Masukkan Nama Section"
+            value={titleSection}
+            required
+            onChange={(e) => setTitleSection(e.target.value)}
+          />
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSectionType("tugas");
-                    setAddModalStep(2);
-                  }}
-                  className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
-                    sectionType === "tugas" ? "border-green-500 bg-green-50" : "border-gray-200 hover:border-green-300"
-                  }`}
-                >
-                  <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                      <polyline points="14 2 14 8 20 8" />
-                      <path d="M9 15l2 2 4-4" />
-                    </svg>
-                  </div>
-                  <span className="text-sm font-medium text-green-700">Tugas</span>
-                </button>
+          <div>
+            <label className="block text-sm font-medium text-neutral2 mb-2">
+              Kategori
+            </label>
+            <div className="grid grid-cols-3 gap-3">
+              <button
+                type="button"
+                onClick={() => setSectionType("article")}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
+                  sectionType === "article" ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-blue-300"
+                }`}
+              >
+                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-blue-700">Artikel</span>
+              </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSectionType("quiz");
-                    setAddModalStep(2);
-                  }}
-                  className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
-                    sectionType === "quiz" ? "border-purple-500 bg-purple-50" : "border-gray-200 hover:border-purple-300"
-                  }`}
-                >
-                  <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-purple-600">
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-                      <line x1="12" y1="17" x2="12.01" y2="17" />
-                    </svg>
-                  </div>
-                  <span className="text-sm font-medium text-purple-700">Kuis</span>
-                </button>
-              </div>
-              <div className="flex justify-end mt-4">
-                <button
-                  type="button"
-                  onClick={handleCloseModal}
-                  className="px-4 py-2 text-sm text-neutral2 hover:text-neutral1"
-                >
-                  Batal
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setSectionType("tugas")}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
+                  sectionType === "tugas" ? "border-green-500 bg-green-50" : "border-gray-200 hover:border-green-300"
+                }`}
+              >
+                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <path d="M9 15l2 2 4-4" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-green-700">Tugas</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSectionType("quiz")}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
+                  sectionType === "quiz" ? "border-purple-500 bg-purple-50" : "border-gray-200 hover:border-purple-300"
+                }`}
+              >
+                <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-purple-600">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-purple-700">Kuis</span>
+              </button>
             </div>
-          ) : (
-            // Step 2: Isi judul
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <span className={`px-2 py-0.5 rounded text-xs font-medium ${
-                  sectionType === "article" ? "bg-blue-100 text-blue-700" :
-                  sectionType === "tugas" ? "bg-green-100 text-green-700" :
-                  "bg-purple-100 text-purple-700"
-                }`}>
-                  {sectionType.toUpperCase()}
-                </span>
-              </div>
-              <Input
-                label="Judul"
-                type="text"
-                name="title"
-                placeholder="Masukkan Judul Section"
-                value={titleSection}
-                required
-                onChange={(e) => setTitleSection(e.target.value)}
-              />
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setAddModalStep(1)}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-neutral2 hover:bg-gray-50 transition-all"
-                >
-                  Kembali
-                </button>
-                <Button
-                  text="Simpan"
-                  className="flex-1"
-                  onClick={handlePostSection}
-                />
-              </div>
-            </div>
-          )}
+          </div>
+
+          <Button
+            text="Tambah Section"
+            className="w-full"
+            onClick={handlePostSection}
+          />
         </div>
       </Modal>
 
@@ -1480,23 +1438,58 @@ const SectionKursusPage = () => {
             <label className="block text-sm font-medium text-neutral2 mb-2">
               Kategori
             </label>
-            <div className="flex gap-3">
-              {(["article", "tugas", "quiz"] as CategoryType[]).map((cat) => (
-                <label
-                  key={cat}
-                  className="flex items-center gap-2 cursor-pointer"
-                >
-                  <input
-                    type="radio"
-                    name="category"
-                    value={cat}
-                    checked={subSectionCategory === cat}
-                    onChange={() => setSubSectionCategory(cat)}
-                    className="w-4 h-4"
-                  />
-                  <span className="text-sm capitalize">{cat}</span>
-                </label>
-              ))}
+            <div className="grid grid-cols-3 gap-3">
+              <button
+                type="button"
+                onClick={() => setSubSectionCategory("article")}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
+                  subSectionCategory === "article" ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-blue-300"
+                }`}
+              >
+                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-blue-700">Artikel</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSubSectionCategory("tugas")}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
+                  subSectionCategory === "tugas" ? "border-green-500 bg-green-50" : "border-gray-200 hover:border-green-300"
+                }`}
+              >
+                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <path d="M9 15l2 2 4-4" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-green-700">Tugas</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSubSectionCategory("quiz")}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
+                  subSectionCategory === "quiz" ? "border-purple-500 bg-purple-50" : "border-gray-200 hover:border-purple-300"
+                }`}
+              >
+                <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-purple-600">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-purple-700">Kuis</span>
+              </button>
             </div>
           </div>
 
@@ -1528,23 +1521,58 @@ const SectionKursusPage = () => {
             <label className="block text-sm font-medium text-neutral2 mb-2">
               Kategori
             </label>
-            <div className="flex gap-3">
-              {(["article", "tugas", "quiz"] as CategoryType[]).map((cat) => (
-                <label
-                  key={cat}
-                  className="flex items-center gap-2 cursor-pointer"
-                >
-                  <input
-                    type="radio"
-                    name="subSubCategory"
-                    value={cat}
-                    checked={subSubSectionCategory === cat}
-                    onChange={() => setSubSubSectionCategory(cat)}
-                    className="w-4 h-4"
-                  />
-                  <span className="text-sm capitalize">{cat}</span>
-                </label>
-              ))}
+            <div className="grid grid-cols-3 gap-3">
+              <button
+                type="button"
+                onClick={() => setSubSubSectionCategory("article")}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
+                  subSubSectionCategory === "article" ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-blue-300"
+                }`}
+              >
+                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-blue-700">Artikel</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSubSubSectionCategory("tugas")}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
+                  subSubSectionCategory === "tugas" ? "border-green-500 bg-green-50" : "border-gray-200 hover:border-green-300"
+                }`}
+              >
+                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <path d="M9 15l2 2 4-4" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-green-700">Tugas</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSubSubSectionCategory("quiz")}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
+                  subSubSectionCategory === "quiz" ? "border-purple-500 bg-purple-50" : "border-gray-200 hover:border-purple-300"
+                }`}
+              >
+                <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-purple-600">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-purple-700">Kuis</span>
+              </button>
             </div>
           </div>
 
