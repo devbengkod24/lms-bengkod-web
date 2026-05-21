@@ -10,14 +10,12 @@ import {
   QuizFormData,
   ArticleFormData,
   TugasFormData,
-  QuestionOption,
   QuizQuestion,
   ArticleBlock,
 } from "@/services/mockFormService";
 
 type CategoryType = "article" | "tugas" | "quiz";
 
-// ==================== CATEGORY BADGE ====================
 const CategoryBadge = ({ type }: { type: CategoryType }) => {
   const config: Record<CategoryType, { label: string; bg: string; text: string }> = {
     article: { label: "ARTIKEL", bg: "bg-blue-100", text: "text-blue-700" },
@@ -32,188 +30,195 @@ const CategoryBadge = ({ type }: { type: CategoryType }) => {
   );
 };
 
-// ==================== QUIZ PREVIEW COMPONENTS ====================
-function SingleChoicePreview({ label, options }: { label: string; options?: QuestionOption[] }) {
-  const optionList = options?.length ? options : [
-    { id: "1", text: "Opsi A" },
-    { id: "2", text: "Opsi B" },
-    { id: "3", text: "Opsi C" },
-    { id: "4", text: "Opsi D" },
-  ];
-  return (
-    <div className="space-y-3">
-      <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan"}</p>
-      <div className="space-y-2 pl-0">
-        {optionList.map((opt, i) => (
-          <label key={opt.id || i} className="flex items-center gap-3 cursor-pointer group">
-            <div className="w-5 h-5 rounded-full border-2 border-gray-200 group-hover:border-primary1 transition-colors flex-shrink-0" />
-            <span className="text-sm text-neutral1">{opt.text || `Opsi ${String.fromCharCode(64 + i + 1)}`}</span>
-          </label>
-        ))}
+// ==================== ARTICLE COMPONENTS ====================
+function ArticleImage({ src }: { src?: string }) {
+  if (!src) {
+    return (
+      <div className="w-full border-2 border-dashed border-gray-200 rounded-xl min-h-[150px] flex flex-col items-center justify-center bg-gray-50">
+        <svg className="w-10 h-10 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <polyline points="21 15 16 10 5 21" />
+        </svg>
+        <span className="text-sm text-gray-400">Gambar</span>
       </div>
-    </div>
-  );
+    );
+  }
+  return <img src={src} alt="" className="w-full rounded-xl border border-gray-200" />;
 }
 
-function MultipleChoicePreview({ label, options }: { label: string; options?: QuestionOption[] }) {
-  const optionList = options?.length ? options : [
-    { id: "1", text: "Opsi A" },
-    { id: "2", text: "Opsi B" },
-    { id: "3", text: "Opsi C" },
-    { id: "4", text: "Opsi D" },
-  ];
-  return (
-    <div className="space-y-3">
-      <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan"}</p>
-      <div className="space-y-2 pl-0">
-        {optionList.map((opt, i) => (
-          <label key={opt.id || i} className="flex items-center gap-3 cursor-pointer group">
-            <div className="w-5 h-5 rounded border-2 border-gray-200 group-hover:border-primary1 transition-colors flex-shrink-0" />
-            <span className="text-sm text-neutral1">{opt.text || `Opsi ${String.fromCharCode(64 + i + 1)}`}</span>
-          </label>
-        ))}
+function ArticleVideo({ src }: { src?: string }) {
+  if (!src) {
+    return (
+      <div className="w-full border-2 border-dashed border-gray-200 rounded-xl min-h-[150px] flex items-center justify-center bg-gray-50">
+        <svg className="w-10 h-10 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+          <polygon points="5 3 19 12 5 21 5 3" />
+        </svg>
       </div>
-    </div>
-  );
-}
-
-function ShortTextPreview({ label }: { label: string }) {
+    );
+  }
+  const isYoutube = src.includes("youtube.com") || src.includes("youtu.be");
   return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan"}</p>
-      <input
-        type="text"
-        placeholder="Jawaban singkat..."
-        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-neutral1 bg-white placeholder-neutral3/50 outline-none focus:border-primary1 transition-colors"
-        disabled
-      />
-    </div>
-  );
-}
-
-function LongTextPreview({ label }: { label: string }) {
-  return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan"}</p>
-      <textarea
-        placeholder="Jawaban panjang..."
-        rows={4}
-        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-neutral1 bg-white placeholder-neutral3/50 outline-none focus:border-primary1 transition-colors resize-none"
-        disabled
-      />
-    </div>
-  );
-}
-
-function NumberPreview({ label }: { label: string }) {
-  return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan"}</p>
-      <input
-        type="number"
-        placeholder="0"
-        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-neutral1 bg-white placeholder-neutral3/50 outline-none focus:border-primary1 transition-colors"
-        disabled
-      />
-    </div>
-  );
-}
-
-// ==================== ARTIKEL PREVIEW COMPONENTS ====================
-function ImagePreview({ label, content }: { label: string; content?: string }) {
-  return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium text-neutral1">{label}</p>
-      {content ? (
-        <img src={content} alt={label} className="max-w-full rounded-lg border border-gray-200" />
+    <div className="w-full rounded-xl overflow-hidden border border-gray-200">
+      {isYoutube ? (
+        <iframe src={src.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")} className="w-full h-48" allowFullScreen />
       ) : (
-        <div className="border-2 border-dashed border-gray-200 rounded-lg min-h-[120px] flex flex-col items-center justify-center bg-neutral5">
-          <svg className="w-10 h-10 text-neutral3 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <circle cx="8.5" cy="8.5" r="1.5" />
-            <polyline points="21 15 16 10 5 21" />
-          </svg>
-          <span className="text-sm text-neutral3">Gambar</span>
-        </div>
+        <video src={src} controls className="w-full" />
       )}
     </div>
   );
 }
 
-function VideoPreview({ label, content }: { label: string; content?: string }) {
-  const isYoutube = content?.includes("youtube.com") || content?.includes("youtu.be");
+function ArticleRichText({ content }: { content?: string }) {
+  if (!content) return null;
+  return (
+    <div className="prose prose-base max-w-none">
+      <div dangerouslySetInnerHTML={{ __html: content }} />
+    </div>
+  );
+}
+
+function ArticleFileUpload() {
+  return (
+    <div className="border-2 border-dashed border-gray-200 rounded-xl min-h-[80px] flex flex-col items-center justify-center bg-gray-50">
+      <svg className="w-8 h-8 text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </svg>
+      <p className="text-xs text-gray-500">Upload file</p>
+    </div>
+  );
+}
+
+// ==================== QUIZ COMPONENTS ====================
+function QuizOptionCard({ letter, text, selected }: { letter: string; text: string; selected: boolean }) {
+  return (
+    <div className={`flex items-center gap-3 p-3 border-2 rounded-xl transition-all ${selected ? "border-blue-500 bg-blue-50 font-medium" : "border-gray-200 bg-gray-50"}`}>
+      <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${selected ? "bg-blue-500 text-white" : "bg-gray-200 text-gray-600"}`}>
+        {letter}
+      </div>
+      <span className="text-sm text-gray-700">{text}</span>
+    </div>
+  );
+}
+
+function SingleChoiceDisplay({ options }: { options?: { id: string; text: string }[] }) {
+  const optionList = options?.length ? options : [
+    { id: "1", text: "Opsi A" },
+    { id: "2", text: "Opsi B" },
+    { id: "3", text: "Opsi C" },
+    { id: "4", text: "Opsi D" },
+  ];
+  const letters = ["A", "B", "C", "D", "E", "F"];
   return (
     <div className="space-y-2">
-      <p className="text-sm font-medium text-neutral1">{label}</p>
-      <div className="border border-gray-200 rounded-lg overflow-hidden">
-        {content ? (
-          isYoutube ? (
-            <iframe
-              title={label}
-              src={content.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")}
-              className="w-full h-48"
-              allowFullScreen
-            />
-          ) : (
-            <video src={content} controls className="w-full" />
-          )
-        ) : (
-          <div className="h-40 flex items-center justify-center bg-neutral5">
-            <svg className="w-12 h-12 text-neutral3" fill="currentColor" viewBox="0 0 24 24">
-              <polygon points="5 3 19 12 5 21 5 3" />
-            </svg>
+      {optionList.map((opt, i) => (
+        <QuizOptionCard key={opt.id || i} letter={letters[i]} text={opt.text || `Opsi ${letters[i]}`} selected={false} />
+      ))}
+    </div>
+  );
+}
+
+function MultipleChoiceDisplay({ options }: { options?: { id: string; text: string }[] }) {
+  const optionList = options?.length ? options : [
+    { id: "1", text: "Opsi A" },
+    { id: "2", text: "Opsi B" },
+    { id: "3", text: "Opsi C" },
+    { id: "4", text: "Opsi D" },
+  ];
+  const letters = ["A", "B", "C", "D", "E", "F"];
+  return (
+    <div className="space-y-2">
+      {optionList.map((opt, i) => (
+        <QuizOptionCard key={opt.id || i} letter={letters[i]} text={opt.text || `Opsi ${letters[i]}`} selected={false} />
+      ))}
+    </div>
+  );
+}
+
+function ShortTextDisplay() {
+  return <input type="text" placeholder="Jawaban singkat..." className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50" disabled />;
+}
+
+function LongTextDisplay() {
+  return <textarea rows={3} placeholder="Jawaban panjang..." className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 resize-none" disabled />;
+}
+
+function NumberDisplay() {
+  return <input type="number" placeholder="0" className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50" disabled />;
+}
+
+function QuizQuestionDisplay({ question, index }: { question: QuizQuestion; index: number }) {
+  const typeLabels: Record<string, string> = {
+    single_choice: "Pilihan Ganda",
+    multiple_choice: "Checkbox",
+    short_text: "Jawaban Singkat",
+    long_text: "Essay",
+    number: "Angka",
+  };
+
+  let AnswerComponent: React.ReactNode = null;
+  switch (question.type) {
+    case "single_choice":
+      AnswerComponent = <SingleChoiceDisplay options={question.options} />;
+      break;
+    case "multiple_choice":
+      AnswerComponent = <MultipleChoiceDisplay options={question.options} />;
+      break;
+    case "short_text":
+      AnswerComponent = <ShortTextDisplay />;
+      break;
+    case "long_text":
+      AnswerComponent = <LongTextDisplay />;
+      break;
+    case "number":
+      AnswerComponent = <NumberDisplay />;
+      break;
+    default:
+      AnswerComponent = <div className="text-sm text-gray-400">Unknown type</div>;
+  }
+
+  return (
+    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      {/* Card Header */}
+      <div className="bg-gradient-to-r from-[#1e3a5f] to-[#2d4a6f] px-6 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-sm">
+            {index + 1}
           </div>
-        )}
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="px-2 py-0.5 bg-white/20 rounded-full text-white text-xs font-medium">
+            {typeLabels[question.type] || question.type}
+          </span>
+          <span className="flex items-center gap-1 text-white/80 text-xs">
+            <span className="text-yellow-300">⭐</span>
+            {question.points} poin
+          </span>
+        </div>
+      </div>
+
+      {/* Question Content */}
+      <div className="p-6">
+        <p className="text-base font-medium text-gray-800 mb-4">{question.question || "Pertanyaan"}</p>
+        {AnswerComponent}
       </div>
     </div>
   );
 }
 
-function RichTextPreview({ label, content }: { label: string; content?: string }) {
+// ==================== TUGAS COMPONENTS ====================
+function TugasFileUpload() {
   return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium text-neutral1">{label}</p>
-      <div className="border border-gray-200 rounded-lg p-4 bg-white min-h-[100px] prose prose-sm max-w-none">
-        {content ? (
-          <div dangerouslySetInnerHTML={{ __html: content }} />
-        ) : (
-          <p className="text-sm text-neutral3 italic">Konten rich text...</p>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function FileUploadPreview({ label }: { label: string }) {
-  return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium text-neutral1">{label}</p>
-      <div className="border-2 border-dashed border-gray-200 rounded-lg min-h-[120px] flex flex-col items-center justify-center bg-neutral5">
-        <svg className="w-10 h-10 text-neutral3 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-          <polyline points="17 8 12 3 7 8" />
-          <line x1="12" y1="3" x2="12" y2="15" />
-        </svg>
-        <p className="text-sm text-neutral3">Upload file</p>
-      </div>
-    </div>
-  );
-}
-
-// ==================== TUGAS PREVIEW COMPONENTS ====================
-function TugasFileUpload({ label }: { label: string }) {
-  return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium text-neutral1">{label || "Upload File"}</p>
-      <div className="border-2 border-dashed border-gray-200 rounded-lg min-h-[120px] flex flex-col items-center justify-center bg-neutral5">
-        <svg className="w-10 h-10 text-neutral3 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-          <polyline points="17 8 12 3 7 8" />
-          <line x1="12" y1="3" x2="12" y2="15" />
-        </svg>
-        <p className="text-sm font-medium text-neutral1 mb-1">Drag & drop file di sini</p>
-        <p className="text-xs text-neutral3">atau klik untuk memilih file</p>
-      </div>
+    <div className="border-2 border-dashed border-gray-200 rounded-xl min-h-[100px] flex flex-col items-center justify-center bg-gray-50">
+      <svg className="w-10 h-10 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </svg>
+      <p className="text-sm font-medium text-gray-600 mb-1">Drag & drop file di sini</p>
+      <p className="text-xs text-gray-400">atau klik untuk memilih file</p>
     </div>
   );
 }
@@ -254,7 +259,6 @@ export default function SectionPreviewPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Initialize mock data on first load
     initMockData();
 
     if (!sectionId || !courseId) {
@@ -262,7 +266,6 @@ export default function SectionPreviewPage() {
       return;
     }
 
-    // Load section list from localStorage
     const stored = localStorage.getItem(`section_list_${courseId}`);
     if (stored) {
       try {
@@ -285,34 +288,7 @@ export default function SectionPreviewPage() {
 
   // ==================== RENDER QUESTION ====================
   const renderQuestion = (q: QuizQuestion, index: number) => {
-    let Component: React.ReactNode = null;
-    switch (q.type) {
-      case "single_choice":
-        Component = <SingleChoicePreview label={q.question} options={q.options} />;
-        break;
-      case "multiple_choice":
-        Component = <MultipleChoicePreview label={q.question} options={q.options} />;
-        break;
-      case "short_text":
-        Component = <ShortTextPreview label={q.question} />;
-        break;
-      case "long_text":
-        Component = <LongTextPreview label={q.question} />;
-        break;
-      case "number":
-        Component = <NumberPreview label={q.question} />;
-        break;
-      default:
-        Component = <div className="text-sm text-neutral3">Unknown type: {q.type}</div>;
-    }
-    return (
-      <div key={q.id || index} className="flex items-start gap-3">
-        <span className="text-sm font-medium text-neutral2 mt-0.5 flex-shrink-0">{index + 1}.</span>
-        <div className="flex-1 bg-white border border-gray-100 rounded-lg p-4 shadow-sm">
-          {Component}
-        </div>
-      </div>
-    );
+    return <QuizQuestionDisplay key={q.id || index} question={q} index={index} />;
   };
 
   // ==================== RENDER BLOCK ====================
@@ -320,26 +296,26 @@ export default function SectionPreviewPage() {
     let Component: React.ReactNode = null;
     switch (block.type) {
       case "rich_text":
-        Component = <RichTextPreview label="Teks" content={block.content} />;
+        Component = <ArticleRichText content={block.content} />;
         break;
       case "image":
-        Component = <ImagePreview label="Gambar" content={block.content} />;
+        Component = <ArticleImage src={block.content} />;
         break;
       case "video":
-        Component = <VideoPreview label="Video" content={block.content} />;
+        Component = <ArticleVideo src={block.content} />;
         break;
       case "file_upload":
         if (category === "tugas") {
-          Component = <TugasFileUpload label={block.uploadInstruction || "Upload File"} />;
+          Component = <TugasFileUpload />;
         } else {
-          Component = <FileUploadPreview label={block.uploadInstruction || "Upload File"} />;
+          Component = <ArticleFileUpload />;
         }
         break;
       default:
-        Component = <div className="text-sm text-neutral3">Unknown: {block.type}</div>;
+        Component = <div className="text-sm text-gray-400">Unknown: {block.type}</div>;
     }
     return (
-      <div key={block.id || index} className="bg-white border border-gray-100 rounded-lg p-4 shadow-sm">
+      <div key={block.id || index} className="bg-white rounded-xl border border-gray-200 p-6">
         {Component}
       </div>
     );
@@ -347,14 +323,12 @@ export default function SectionPreviewPage() {
 
   // ==================== RENDER CONTENT ITEM ====================
   const renderContentItem = (item: ContentItem) => {
-    // Try to get data from localStorage first (form builder data)
     let quizData: QuizFormData | null = null;
     let articleData: ArticleFormData | null = null;
     let tugasData: TugasFormData | null = null;
 
     if (item.type === "quiz") {
       quizData = getMockQuizData(String(item.id));
-      // Also check localStorage directly
       const localQuiz = localStorage.getItem(`quiz_builder_${item.id}`);
       if (localQuiz) {
         try {
@@ -387,12 +361,12 @@ export default function SectionPreviewPage() {
       return (
         <div key={item.id} className="mb-8">
           <div className="flex items-center gap-3 mb-4">
-            <h3 className="text-lg font-semibold text-neutral1">{item.title}</h3>
+            <h3 className="text-lg font-semibold text-gray-800">{item.title}</h3>
             <CategoryBadge type="quiz" />
           </div>
-          <div className="space-y-5">
+          <div className="space-y-4">
             {questions.length === 0 ? (
-              <p className="text-neutral3 italic">Belum ada soal</p>
+              <div className="bg-white rounded-xl border border-gray-200 p-6 text-center text-gray-400">Belum ada soal</div>
             ) : (
               questions.map((q, i) => renderQuestion(q, i))
             )}
@@ -406,12 +380,12 @@ export default function SectionPreviewPage() {
       return (
         <div key={item.id} className="mb-8">
           <div className="flex items-center gap-3 mb-4">
-            <h3 className="text-lg font-semibold text-neutral1">{item.title}</h3>
+            <h3 className="text-lg font-semibold text-gray-800">{item.title}</h3>
             <CategoryBadge type="tugas" />
           </div>
           <div className="space-y-4">
             {blocks.length === 0 ? (
-              <p className="text-neutral3 italic">Belum ada komponen</p>
+              <div className="bg-white rounded-xl border border-gray-200 p-6 text-center text-gray-400">Belum ada komponen</div>
             ) : (
               blocks.map((block, i) => renderBlock(block, i, "tugas"))
             )}
@@ -425,12 +399,12 @@ export default function SectionPreviewPage() {
     return (
       <div key={item.id} className="mb-8">
         <div className="flex items-center gap-3 mb-4">
-          <h3 className="text-lg font-semibold text-neutral1">{item.title}</h3>
+          <h3 className="text-lg font-semibold text-gray-800">{item.title}</h3>
           <CategoryBadge type="article" />
         </div>
         <div className="space-y-4">
           {blocks.length === 0 ? (
-            <p className="text-neutral3 italic">Belum ada konten</p>
+            <div className="bg-white rounded-xl border border-gray-200 p-6 text-center text-gray-400">Belum ada konten</div>
           ) : (
             blocks.map((block, i) => renderBlock(block, i, "article"))
           )}
@@ -445,9 +419,9 @@ export default function SectionPreviewPage() {
       return null;
     }
     return (
-      <div key={subSection.id} className="mb-8">
-        <div className="flex items-center gap-3 mb-4">
-          <h2 className="text-xl font-semibold text-neutral1">{subSection.name}</h2>
+      <div key={subSection.id} className="mb-10">
+        <div className="flex items-center gap-3 mb-5">
+          <h2 className="text-xl font-bold text-gray-800">{subSection.name}</h2>
           {subSection.category && <CategoryBadge type={subSection.category} />}
         </div>
         <div className="space-y-6">
@@ -459,47 +433,40 @@ export default function SectionPreviewPage() {
 
   if (loading) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-6">
-        <div className="h-8 bg-gray-100 rounded animate-pulse mb-4 w-1/3" />
-        <div className="space-y-4">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-24 bg-gray-100 rounded-lg animate-pulse" />
-          ))}
-        </div>
+      <div className="min-h-screen bg-[#f1f5f9] flex items-center justify-center">
+        <div className="w-16 h-16 border-4 border-[#1e3a5f] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   if (!section) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-6">
-        <div className="flex items-center gap-3 mb-6">
-          <button
-            onClick={handleBack}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="19" y1="12" x2="5" y2="12" />
-              <polyline points="12 19 5 12 12 5" />
-            </svg>
-          </button>
-          <h1 className="text-xl font-semibold text-neutral1">Section Preview</h1>
+      <div className="min-h-screen bg-[#f1f5f9]">
+        <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+          <div className="max-w-4xl mx-auto px-6 py-4 flex items-center gap-4">
+            <button onClick={handleBack} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+            </button>
+            <h1 className="text-xl font-semibold text-gray-800">Section Preview</h1>
+          </div>
         </div>
-        <p className="text-neutral3 italic">Section tidak ditemukan</p>
+        <div className="max-w-4xl mx-auto px-6 py-10">
+          <div className="bg-white rounded-xl border border-gray-200 p-12 text-center text-gray-400">Section tidak ditemukan</div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#f1f5f9]">
       {/* Header */}
-      <div className="bg-white border-b border-gray-100 sticky top-0 z-10">
-        <div className="max-w-3xl mx-auto px-4 py-4">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={handleBack}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
+      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+        <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <button onClick={handleBack} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12" />
                 <polyline points="12 19 5 12 12 5" />
@@ -507,51 +474,32 @@ export default function SectionPreviewPage() {
             </button>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-semibold text-neutral1">{section.name}</h1>
+                <h1 className="text-xl font-bold text-gray-800">{section.name}</h1>
               </div>
-              {/* Breadcrumb */}
-              <div className="flex items-center gap-2 text-sm text-neutral3 mt-0.5">
+              <div className="flex items-center gap-2 text-sm text-gray-500 mt-0.5">
                 <span>Dashboard</span>
                 <span>/</span>
                 <span>Kursus</span>
                 <span>/</span>
                 <span>Section</span>
                 <span>/</span>
-                <span className="text-neutral2">{section.name}</span>
+                <span className="text-gray-700">{section.name}</span>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Preview Mode Banner */}
-      <div className="bg-blue-50 border-b border-blue-100">
-        <div className="max-w-3xl mx-auto px-4 py-2 flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" height="16" width="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-blue-600">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-          <span className="text-sm font-medium text-blue-700">Preview Mode - Tampilan siswa</span>
+          <button onClick={handleBack} className="px-5 py-2.5 bg-[#1e3a5f] hover:bg-[#2d4a6f] text-white rounded-xl text-sm font-medium transition-colors">
+            Kembali
+          </button>
         </div>
       </div>
 
       {/* Content */}
-      <div className="max-w-3xl mx-auto px-4 py-6">
+      <div className="max-w-4xl mx-auto px-6 py-10">
         {(!section.subSections || section.subSections.length === 0) ? (
-          <p className="text-neutral3 italic">Belum ada sub section</p>
+          <div className="bg-white rounded-xl border border-gray-200 p-12 text-center text-gray-400">Belum ada sub section</div>
         ) : (
           section.subSections.map((sub) => renderSubSection(sub))
         )}
-
-        {/* Submit Button */}
-        <div className="mt-8 pt-6 border-t border-gray-100">
-          <button
-            disabled
-            className="w-full py-3 bg-primary1 text-white rounded-lg font-medium opacity-50 cursor-not-allowed"
-          >
-            Submit
-          </button>
-        </div>
       </div>
     </div>
   );
