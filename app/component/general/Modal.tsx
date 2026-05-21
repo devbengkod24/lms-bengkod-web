@@ -32,14 +32,14 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, children, title }) => {
     <Fragment>
       {isOpen ? (
         <div
-          className="fixed z-50 inset-0 overflow-y-auto bg-black bg-opacity-10 backdrop-blur-sm"
+          className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm"
           onClick={onClose}
         >
           <div
-            className="flex h-full items-center justify-center p-2"
+            className="flex items-center justify-center min-h-screen p-4"
             onClick={handleModalClick}
           >
-            <div className="bg-white w-96 rounded-lg shadow-lg p-6 z-[60]">
+            <div className="bg-white w-full max-w-lg rounded-lg shadow-xl p-6 z-[80] relative">
               <div className="flex items-center justify-between pb-2 md:p-5 border-b rounded-t ">
                 {/* judul */}
                 <h3 className="text-xl font-semibold text-gray-900">{title}</h3>

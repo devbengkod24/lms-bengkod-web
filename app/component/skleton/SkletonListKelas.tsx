@@ -3,7 +3,7 @@ import React from "react";
 export default function SkletonListKelas() {
   return (
     <>
-      <div className="relative overflow-x-auto">
+      <div className="relative">
         {/* Searching + Button */}
         <div className="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center justify-between pb-4">
           {/* Search */}
