@@ -42,6 +42,7 @@ interface SubSection {
 interface Section {
   id: number;
   name: string;
+  type: CategoryType;
   sort_order: number;
   subSections: SubSection[];
 }
@@ -83,6 +84,7 @@ const dummySections: Section[] = [
   {
     id: 1,
     name: "Pengenalan Data Science",
+    type: "article",
     sort_order: 1,
     subSections: dummySubSections[1] ?? [],
   },
@@ -132,6 +134,7 @@ const DragHandle = () => (
 
 // ==================== LOCAL STORAGE HELPERS ====================
 const STORAGE_KEY = (courseId: string) => `section_list_${courseId}`;
+const SECTION_TYPE_KEY = (sectionId: number) => `section_type_${sectionId}`;
 
 const saveSectionsToStorage = (courseId: string, sections: Section[]) => {
   const data = {
@@ -140,6 +143,22 @@ const saveSectionsToStorage = (courseId: string, sections: Section[]) => {
     sections,
   };
   localStorage.setItem(STORAGE_KEY(courseId), JSON.stringify(data));
+};
+
+const getSectionTypeFromStorage = (sectionId: number): CategoryType | null => {
+  try {
+    const stored = localStorage.getItem(SECTION_TYPE_KEY(sectionId));
+    if (stored && ["article", "tugas", "quiz"].includes(stored)) {
+      return stored as CategoryType;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+};
+
+const saveSectionTypeToStorage = (sectionId: number, type: CategoryType) => {
+  localStorage.setItem(SECTION_TYPE_KEY(sectionId), type);
 };
 
 const loadSectionsFromStorage = (courseId: string): Section[] | null => {
@@ -181,7 +200,7 @@ const SectionKursusPage = () => {
   const [listSections, setListSections] = useState<Section[]>(
     cachedSections && cachedSections.length > 0 && cachedSections[0].id !== 0
       ? cachedSections
-      : [{ id: 0, name: "", sort_order: 0, subSections: [] }]
+      : [{ id: 0, name: "", type: "article" as CategoryType, sort_order: 0, subSections: [] }]
   );
 
   const [expandedSections, setExpandedSections] = useState<
@@ -200,6 +219,8 @@ const SectionKursusPage = () => {
   // Forms / modals
   const [titleSection, setTitleSection] = useState("");
   const [sectionId, setSectionId] = useState("");
+  const [sectionType, setSectionType] = useState<CategoryType>("article");
+  const [addModalStep, setAddModalStep] = useState<1 | 2>(1); // 1 = pilih tipe, 2 = isi judul
 
   const [titleArticle, setTitleArticle] = useState("");
   const [articleId, setArticleId] = useState("");
@@ -339,10 +360,17 @@ const SectionKursusPage = () => {
   }, []);
 
   // ==================== ACTIONS ====================
-  const handleOpenModal = () => setIsModalOpen(true);
+  const handleOpenModal = () => {
+    setAddModalStep(1);
+    setSectionType("article");
+    setTitleSection("");
+    setIsModalOpen(true);
+  };
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setTitleSection("");
+    setSectionType("article");
+    setAddModalStep(1);
   };
 
   const handleOpenUpdateModal = (id: number, currentName: string) => {
@@ -394,11 +422,29 @@ const SectionKursusPage = () => {
       return;
     }
 
+    const url = window.location.pathname;
+    const segments = url.split("/");
+    const userRole = segments[2];
+    const selectedType = sectionType; // Store type before async operation
+
     try {
-      await postAdminSectionCourses(courseId, titleSection);
+      const response = await postAdminSectionCourses(courseId, titleSection);
       toast.success("Successfully add section");
       handleCloseModal();
-      await fetchData();
+
+      // Get the newly created section ID from API response
+      const newSectionId = response?.data?.id || Date.now();
+
+      // Save section type to localStorage for later use
+      saveSectionTypeToStorage(newSectionId, selectedType);
+
+      // Redirect based on type (only for tugas/quiz after API call succeeds)
+      if (selectedType === "tugas" || selectedType === "quiz") {
+        window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${newSectionId}/sub/form-builder?category=${selectedType}&itemId=${newSectionId}&name=${encodeURIComponent(titleSection)}&subSectionId=${newSectionId}&courseId=${courseId}&userRole=${userRole}`;
+      } else {
+        // For article, just refresh the data
+        await fetchData();
+      }
     } catch (error: any) {
       toast.error(`Failed to add section: ${error.message ?? "Unknown error"}`);
     }
@@ -797,6 +843,7 @@ const SectionKursusPage = () => {
                 height="20px"
                 viewBox="0 0 24 24"
                 width="20px"
+                fill="white"
               >
                 <path d="M0 0h24v24H0V0z" fill="none" />
                 <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
@@ -855,15 +902,15 @@ const SectionKursusPage = () => {
                               <span className={`font-medium ${hiddenSections[section.id] ? "line-through opacity-45" : ""}`}>
                                 {section.name}
                               </span>
+                              {section.type && <CategoryBadge type={section.type} />}
                               <button
                                 onClick={() => handleToggleVisibility(section.id)}
-                                className="p-1 hover:bg-gray-100 rounded transition-all"
-                                title={hiddenSections[section.id] ? "Tampilkan" : "Sembunyikan"}
+                                className={`p-1 hover:bg-gray-100 rounded transition-all ${hiddenSections[section.id] ? "text-red-500" : "text-gray-500"}`}
+                                title={hiddenSections[section.id] ? "Show Section" : "Hide Section"}
                               >
                                 {hiddenSections[section.id] ? (
                                   <svg xmlns="http://www.w3.org/2000/svg" height="14" width="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-                                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                                    <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24" />
                                     <line x1="1" y1="1" x2="23" y2="23" />
                                   </svg>
                                 ) : (
@@ -898,12 +945,22 @@ const SectionKursusPage = () => {
                               </button>
 
                               <button
-                                onClick={() =>
-                                  handleOpenUpdateModal(
-                                    section.id,
-                                    section.name,
-                                  )
-                                }
+                                onClick={() => {
+                                  const url = window.location.pathname;
+                                  const segments = url.split("/");
+                                  const courseId = segments[segments.indexOf("kursus") + 1];
+                                  const userRole = segments[2];
+
+                                  // Check section type from localStorage first, fallback to section.type
+                                  const sectionType = getSectionTypeFromStorage(section.id) || section.type;
+
+                                  if (sectionType === "tugas" || sectionType === "quiz") {
+                                    window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${sectionType}&itemId=${section.id}&name=${encodeURIComponent(section.name)}&subSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}&fromSection=true`;
+                                  } else {
+                                    // For article, open edit modal
+                                    handleOpenUpdateModal(section.id, section.name);
+                                  }
+                                }}
                                 className="block bg-yellow2 p-1 fill-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
                                 title="Edit Section"
                               >
@@ -1253,20 +1310,119 @@ const SectionKursusPage = () => {
         onClose={handleCloseModal}
       >
         <div className="mt-4">
-          <Input
-            label="Judul"
-            type="text"
-            name="title"
-            placeholder="Masukkan Judul Section"
-            value={titleSection}
-            required
-            onChange={(e) => setTitleSection(e.target.value)}
-          />
-          <Button
-            text="Tambah Section"
-            className="w-full mt-4"
-            onClick={handlePostSection}
-          />
+          {addModalStep === 1 ? (
+            // Step 1: Pilih tipe konten
+            <div className="space-y-4">
+              <p className="text-sm text-neutral2">Pilih tipe konten untuk section ini:</p>
+              <div className="grid grid-cols-3 gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSectionType("article");
+                    setAddModalStep(2);
+                  }}
+                  className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
+                    sectionType === "article" ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-blue-300"
+                  }`}
+                >
+                  <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="16" y1="13" x2="8" y2="13" />
+                      <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
+                  </div>
+                  <span className="text-sm font-medium text-blue-700">Artikel</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSectionType("tugas");
+                    setAddModalStep(2);
+                  }}
+                  className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
+                    sectionType === "tugas" ? "border-green-500 bg-green-50" : "border-gray-200 hover:border-green-300"
+                  }`}
+                >
+                  <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-green-600">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <path d="M9 15l2 2 4-4" />
+                    </svg>
+                  </div>
+                  <span className="text-sm font-medium text-green-700">Tugas</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSectionType("quiz");
+                    setAddModalStep(2);
+                  }}
+                  className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
+                    sectionType === "quiz" ? "border-purple-500 bg-purple-50" : "border-gray-200 hover:border-purple-300"
+                  }`}
+                >
+                  <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-purple-600">
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                      <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                  </div>
+                  <span className="text-sm font-medium text-purple-700">Kuis</span>
+                </button>
+              </div>
+              <div className="flex justify-end mt-4">
+                <button
+                  type="button"
+                  onClick={handleCloseModal}
+                  className="px-4 py-2 text-sm text-neutral2 hover:text-neutral1"
+                >
+                  Batal
+                </button>
+              </div>
+            </div>
+          ) : (
+            // Step 2: Isi judul
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <span className={`px-2 py-0.5 rounded text-xs font-medium ${
+                  sectionType === "article" ? "bg-blue-100 text-blue-700" :
+                  sectionType === "tugas" ? "bg-green-100 text-green-700" :
+                  "bg-purple-100 text-purple-700"
+                }`}>
+                  {sectionType.toUpperCase()}
+                </span>
+              </div>
+              <Input
+                label="Judul"
+                type="text"
+                name="title"
+                placeholder="Masukkan Judul Section"
+                value={titleSection}
+                required
+                onChange={(e) => setTitleSection(e.target.value)}
+              />
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAddModalStep(1)}
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-neutral2 hover:bg-gray-50 transition-all"
+                >
+                  Kembali
+                </button>
+                <Button
+                  text="Simpan"
+                  className="flex-1"
+                  onClick={handlePostSection}
+                />
+              </div>
+            </div>
+          )}
         </div>
       </Modal>
 
