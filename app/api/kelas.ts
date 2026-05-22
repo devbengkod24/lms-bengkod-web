@@ -32,13 +32,18 @@ const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
     if (period && period !== "all") {
     url += `&period_id=${period}`;
      }
-     
+
     if (sort) {
       url += `&sort=${sort}`;
     }
 
     return createRequest(url);
   };
+
+// Get Active Classes for Asisten (for sidebar menu)
+export const getAsistenActiveClasses = async (): Promise<AxiosResponse> => {
+  return createRequest(`/api/v1/assistant/classrooms?status=active&limit=100`);
+};
 // Create Kelas
 export const createClassroom = async (
   data: ClassFormData
