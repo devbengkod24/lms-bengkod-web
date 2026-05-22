@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { redirect, usePathname } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import Cookies from "js-cookie";
 
 import { logout as apiLogout } from "@/app/api/auth";
+import { getAsistenActiveClasses } from "@/app/api/kelas";
 
 interface asideProps {
   user: string;
@@ -635,9 +636,9 @@ const navigations = {
         </svg>
       ),
       title: "Kelas",
-      link: "/dashboard/asisten/kelas",
-      child: false,
-      children: null,
+      link: "",
+      child: true,
+      children: [],
     },
     // Absensi
     {
@@ -663,6 +664,9 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
   const access_token = Cookies.get("access_token");
   let userNavigations;
 
+  const [kelasChildren, setKelasChildren] = useState<{ title: string; link: string }[]>([]);
+  const [isLoadingKelas, setIsLoadingKelas] = useState(false);
+
   const handleLogout = async () => {
     const token = access_token;
     if (token) {
@@ -676,22 +680,40 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
     }
   };
 
-  switch (user) {
-    case "superadmin":
-      userNavigations = navigations.superadmin;
-      break;
-    case "admin":
-      userNavigations = navigations.admin;
-      break;
-    case "dosen":
-      userNavigations = navigations.dosen;
-      break;
-    case "asisten":
-      userNavigations = navigations.asisten;
-      break;
-    default:
-      break;
-  }
+  useEffect(() => {
+    if (user === "asisten") {
+      setIsLoadingKelas(true);
+      getAsistenActiveClasses()
+        .then((response: any) => {
+          const classData = Array.isArray(response.data) ? response.data : (response.data?.data || []);
+          const children = classData.map((kelas: any) => ({
+            title: kelas.name,
+            link: `/dashboard/asisten/kelas/${kelas.id}`,
+          }));
+          setKelasChildren(children);
+          setIsLoadingKelas(false);
+        })
+        .catch((error: any) => {
+          console.error("Error fetching active classes:", error);
+          setIsLoadingKelas(false);
+        });
+    }
+  }, [user]);
+
+  userNavigations = useMemo(() => {
+    const baseNavs = navigations[user as keyof typeof navigations] || [];
+
+    if (user === "asisten") {
+      return baseNavs.map((nav) => {
+        if (nav.title === "Kelas" && nav.child) {
+          return { ...nav, children: kelasChildren };
+        }
+        return nav;
+      });
+    }
+
+    return baseNavs;
+  }, [user, kelasChildren]);
 
   const [openDropdowns, setOpenDropdowns] = useState<Record<number, boolean>>({});
 
@@ -761,20 +783,30 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
                   </button>
                   {openDropdowns[index] && (
                     <ul id="dropdown-example" className="py-2 space-y-2">
-                      {nav.children?.map((nc, i) => (
-                        <li key={i}>
-                          <Link
-                            href={nc.link}
-                            className={`text-sm flex items-center p-2 pl-11 text-neutral1 fill-neutral1 rounded-lg transition-all ease-in-out duration-200 ${
-                              nc.link == pathname
-                                ? "bg-primary1 text-white fill-white"
-                                : "hover:bg-primary5"
-                            }`}
-                          >
-                            {nc.title}
-                          </Link>
+                      {isLoadingKelas ? (
+                        <li className="text-sm flex items-center p-2 pl-11 text-neutral3">
+                          Loading...
                         </li>
-                      ))}
+                      ) : nav.children && nav.children.length > 0 ? (
+                        nav.children.map((nc, i) => (
+                          <li key={i}>
+                            <Link
+                              href={nc.link}
+                              className={`text-sm flex items-center p-2 pl-11 text-neutral1 fill-neutral1 rounded-lg transition-all ease-in-out duration-200 ${
+                                nc.link == pathname
+                                  ? "bg-primary1 text-white fill-white"
+                                  : "hover:bg-primary5"
+                              }`}
+                            >
+                              {nc.title}
+                            </Link>
+                          </li>
+                        ))
+                      ) : (
+                        <li className="text-sm flex items-center p-2 pl-11 text-neutral3">
+                          Tidak ada kelas aktif
+                        </li>
+                      )}
                     </ul>
                   )}
                 </li>
