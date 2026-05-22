@@ -23,18 +23,43 @@ const Layout = ({ children }: LayoutProps) => {
   const validRoles = ["superadmin", "admin", "dosen", "asisten"];
   const accessed = validRoles.includes(userRole);
 
+  // Initial state: read from localStorage for desktop. If stored = "false" → collapsed, else → open (default)
   const [sidebarIsOpen, setSidebarIsOpen] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  // After hydration, read localStorage and set correct state
+  useEffect(() => {
+    const checkMobile = () => {
+      const mobile = window.innerWidth < 1024;
+      setIsMobile(mobile);
+
+      // Mobile: always collapsed. Desktop: use localStorage or default open
+      if (mobile) {
+        setSidebarIsOpen(false);
+      } else {
+        const stored = localStorage.getItem("sidebar_open");
+        if (stored === "false") {
+          setSidebarIsOpen(false);
+        } else {
+          setSidebarIsOpen(true); // default open
+        }
+      }
+      setIsHydrated(true);
+    };
+
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+
+    return () => window.removeEventListener("resize", checkMobile);
+  }, [url]);
 
   useEffect(() => {
-    const stored = localStorage.getItem("sidebar_open");
-    if (stored !== null) {
-      setSidebarIsOpen(stored === "true");
+    // Desktop only: persist sidebar state after hydration
+    if (isHydrated && !isMobile) {
+      localStorage.setItem("sidebar_open", String(sidebarIsOpen));
     }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem("sidebar_open", String(sidebarIsOpen));
-  }, [sidebarIsOpen]);
+  }, [sidebarIsOpen, isMobile, isHydrated]);
 
   const toggleSidebar = () => {
     setSidebarIsOpen(!sidebarIsOpen);
