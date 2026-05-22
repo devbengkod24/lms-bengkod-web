@@ -86,8 +86,8 @@ const Nav = ({ open, setOpen, breadcrumbItems = [] }: NavProps) => {
   );
 
   return (
-    <nav className={`sticky top-0 z-[60] bg-white border-b border-neutral4 shadow-sm ${open ? "left-64" : "left-0"}`}>
-      <div className="max-w-7xl mx-auto px-3 py-3 lg:px-5 lg:pl-3">
+    <nav className="sticky top-0 z-[60] bg-white border-b border-neutral4 shadow-sm">
+      <div className="w-full px-3 py-3 lg:px-5 lg:pl-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center justify-start gap-3">
             <button
