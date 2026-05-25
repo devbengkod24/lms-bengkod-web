@@ -1,11 +1,11 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { TEMPLATE_DUMMY, TemplateData } from "@/app/interface/Template";
 import Modal from "@/app/component/general/Modal";
-import { toast, ToastContainer } from "react-toastify";
+import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
+import { getDetailTemplate, updateTemplate } from "@/app/api/admin/template-builder";
 
 // ============================================================
 // TYPES
@@ -66,7 +66,6 @@ const COMP_DEFAULTS: Record<string, Partial<Component>> = {
 // HELPERS
 // ============================================================
 let compCounter = 0;
-let sectionCounter = 0;
 
 function makeId(prefix: string) {
   return `${prefix}_${Date.now()}_${++compCounter}`;
@@ -82,38 +81,6 @@ function getComp(sections: Section[], id: string): Component | undefined {
 
 function typeLabel(type: string) {
   return type.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
-}
-
-// Parse "Multiple Choice x4 opsi" → { type: "multiple_choice", count: 4 }
-// Parse "Long Text" → { type: "long_text", count: 1 }
-// Parse "Long Text|Petunjuk baru" → { type: "long_text", count: 1, hint: "Petunjuk baru" }
-// Handles strings like "Multiple Choice x4 opsi" or "Long Text" or "Long Text|Petunjuk"
-function parseComponentString(compStr: string): { type: string; count: number; hint?: string } {
-  // Split by | to get hint
-  const parts = compStr.split("|");
-  const mainStr = parts[0];
-  const hint = parts[1] || undefined;
-
-  // Try to match "Type xN" pattern (where N is the option count)
-  const match = mainStr.match(/^(.+?)\s*x(\d+)/);
-  if (match) {
-    const rawType = match[1].trim(); // e.g., "Multiple Choice"
-    const count = parseInt(match[2]);
-    // Convert "Multiple Choice" → "multiple_choice"
-    const type = rawType.toLowerCase().replace(/\s+/g, "_").replace(/_+/g, "_");
-    return { type, count, hint };
-  }
-  // No "xN" pattern, treat entire string as type
-  const type = mainStr.toLowerCase().replace(/\s+/g, "_").replace(/_+/g, "_");
-  return { type, count: 1, hint };
-}
-
-function getTemplateById(id: string): TemplateData | null {
-  const stored = localStorage.getItem("bengkod_templates");
-  const parsed = stored ? JSON.parse(stored) : [];
-  const found = parsed.find((t: TemplateData) => t.id === id);
-  if (found) return found;
-  return TEMPLATE_DUMMY.find((t) => t.id === id) || null;
 }
 
 // ============================================================
@@ -172,41 +139,71 @@ export default function EditBuilderPage() {
   const params = useParams();
   const router = useRouter();
   const editId = (params.id as string) || "";
-  const template = editId ? getTemplateById(editId) : null;
 
-  const category = (template?.category || "quiz") as "quiz" | "tugas" | "artikel";
-
-  const [sections, setSections] = useState<Section[]>(() => {
-    if (!template) return [{ id: makeId("sec"), label: "Bagian 1", comps: [] }];
-    sectionCounter++;
-    return [{
-      id: makeId("sec"),
-      label: template.name,
-      comps: template.components.map((compStr) => {
-        const { type, count, hint } = parseComponentString(compStr);
-        const defaults = COMP_DEFAULTS[type] || {};
-        return {
-          id: makeId("comp"),
-          type,
-          label: defaults.label || "Komponen",
-          hint: hint || "",
-          required: false,
-          options: count > 1
-            ? Array.from({ length: count }, (_, i) => `Opsi ${String.fromCharCode(65 + i)}`)
-            : defaults.options
-              ? [...defaults.options]
-              : undefined,
-        } as Component;
-      }),
-    }];
-  });
-
+  const [sections, setSections] = useState<Section[]>([]);
+  const [category, setCategory] = useState<"quiz" | "tugas" | "artikel">("quiz");
   const [activeCompId, setActiveCompId] = useState<string | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [draggingType, setDraggingType] = useState<string | null>(null);
   const [dragOverSection, setDragOverSection] = useState<string | null>(null);
-  const [formTitle, setFormTitle] = useState(template?.name || "");
-  const [formDesc, setFormDesc] = useState(template?.desc || "");
+  const [formTitle, setFormTitle] = useState("");
+  const [formDesc, setFormDesc] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+
+  const typeMap: Record<string, string> = {
+    single: "single_choice",
+    multiple: "multiple_choice",
+    longtext: "long_text",
+    shorttext: "short_text",
+    richtext: "rich_text",
+    text: "short_text",
+    textarea: "long_text",
+    essay: "long_text",
+    number: "number",
+    file: "file_upload",
+    video: "video_embed",
+    image: "image",
+  };
+
+  const catMap: Record<string, "quiz" | "tugas" | "artikel"> = {
+    QUIZ: "quiz",
+    ASSIGNMENT: "tugas",
+    ARTICLE: "artikel",
+    SECTION: "artikel",  // ← tambah ini untuk data seeder lama
+  };
+
+  useEffect(() => {
+    const loadTemplate = async () => {
+      try {
+        const res = await getDetailTemplate(Number(editId));
+        const t = res.data;
+        setCategory(catMap[t.type] || "quiz");
+        setFormTitle(t.title);
+        setFormDesc(t.description);
+        setSections([{
+          id: makeId("sec"),
+          label: "Bagian 1",
+          comps: t.fields.map((f: any) => {
+            const compType = typeMap[f.type] || f.type;
+            const defaults = COMP_DEFAULTS[compType] || {};
+            return {
+              id: makeId("comp"),
+              type: compType,
+              label: f.content || defaults.label || "Komponen",
+              hint: "",
+              required: f.is_required,
+              options: f.options?.map((o: any) => o.label),
+            };
+          }),
+        }]);
+      } catch (err) {
+        console.error("Gagal load template:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    if (editId) loadTemplate();
+  }, [editId]);
 
   const tools = TOOL_ITEMS[category] || TOOL_ITEMS.quiz;
   const activeComp = activeCompId ? getComp(sections, activeCompId) : null;
@@ -261,9 +258,7 @@ export default function EditBuilderPage() {
   };
 
   // ── Select component ─────────────────────────────────────
-  const handleSelectComp = (id: string) => {
-    setActiveCompId(id);
-  };
+  const handleSelectComp = (id: string) => setActiveCompId(id);
 
   // ── Remove component ────────────────────────────────────
   const handleRemoveComp = (id: string) => {
@@ -281,84 +276,88 @@ export default function EditBuilderPage() {
     setSections((prev) => prev.map((s) => ({ ...s, comps: s.comps.map((c) => (c.id === id ? { ...c, hint: value } : c)) })));
   };
 
-  // ── Save template (update existing) ────────────────────────
-  const handleSaveTemplate = () => {
-    if (!formTitle.trim()) {
-      alert("Nama template belum diisi");
-      return;
-    }
+  // ── Save template (tunggu endpoint PUT dari backend) ───────
+const handleSaveTemplate = async () => {
+  if (!formTitle.trim()) {
+    alert("Nama template belum diisi");
+    return;
+  }
 
-    const componentTypes: string[] = [];
-    sections.forEach((sec) => {
-      sec.comps.forEach((comp) => {
-        const baseType = typeLabel(comp.type);
-        if (comp.options && comp.options.length > 0) {
-          const hintPart = comp.hint ? `|${comp.hint}` : "";
-          componentTypes.push(`${baseType} x${comp.options.length}${hintPart}`);
-        } else {
-          const hintPart = comp.hint ? `|${comp.hint}` : "";
-          componentTypes.push(`${baseType}${hintPart}`);
-        }
-      });
-    });
+const fieldTypeMap: Record<string, string> = {
+  single_choice: "single",
+  multiple_choice: "multiple",
+  long_text: "longtext",
+  short_text: "shorttext",
+  rich_text: "richtext",
+  file_upload: "file",
+  number: "number",
+  video_embed: "video",
+  image: "image",
+};
 
-    const updatedTemplate = {
-      id: editId!,
-      name: formTitle,
-      type: sections[0]?.comps[0]?.type || "Mixed",
-      category: category,
-      icon: category.substring(0, 2),
-      color: "#1E3A8A",
-      desc: formDesc || "",
-      components: componentTypes,
-    };
+  const categoryMap: Record<string, string> = {
+    quiz: "QUIZ",
+    tugas: "ASSIGNMENT",
+    artikel: "ARTICLE", 
+  };
 
-    // Update existing entry in localStorage
-    const stored = localStorage.getItem("bengkod_templates");
-    const parsed = stored ? JSON.parse(stored) : [];
-    const idx = parsed.findIndex((t: TemplateData) => t.id === editId);
-    if (idx >= 0) {
-      parsed[idx] = updatedTemplate;
-    } else {
-      parsed.unshift(updatedTemplate);
-    }
-    localStorage.setItem("bengkod_templates", JSON.stringify(parsed));
+  const payload = {
+    title: formTitle,
+    type: (categoryMap[category] || "QUIZ") as "QUIZ" | "ASSIGNMENT" | "ARTICLE",
+    description: formDesc,
+    fields: sections.flatMap((sec) =>
+  sec.comps.map((comp, idx) => ({
+    type: fieldTypeMap[comp.type] || comp.type,
+    content: comp.label,
+    points: 0,
+    sort_order: idx + 1,
+    is_required: false,
+    ...(comp.options && comp.options.length > 0 ? {
+      options: comp.options.map((opt, i) => ({
+        label: opt,
+        sort_order: i + 1,
+      }))
+    } : {}),
+  }))
+),
+  };
 
+  try {
+    console.log("payload fields:", JSON.stringify(payload.fields, null, 2));
+    await updateTemplate(Number(editId), payload);
     sessionStorage.setItem("template_saved", "Template berhasil diperbarui!");
     router.push("/dashboard/admin/template");
-  };
+  } catch (err) {
+    console.error("Gagal update template:", err);
+    alert("Gagal menyimpan template. Coba lagi.");
+  }
+};
 
-  // ── Delete template ────────────────────────────────────────
-  const handleDeleteTemplate = () => {
-    if (!confirm("Hapus template ini?")) return;
-
-    const stored = localStorage.getItem("bengkod_templates");
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      const filtered = parsed.filter((t: TemplateData) => t.id !== editId);
-      localStorage.setItem("bengkod_templates", JSON.stringify(filtered));
-    }
-
-    router.push("/dashboard/admin/template");
-  };
+  if (isLoading) return (
+    <div className="flex justify-center items-center py-20 text-[#888888] text-sm">
+      Memuat template...
+    </div>
+  );
 
   return (
     <>
-      {/* Hapus Template - outside header */}
       <div className="flex justify-end mb-4 gap-3">
         <button
           onClick={handleSaveTemplate}
           className="flex items-center gap-2 bg-[#1E3A8A] text-white fill-white hover:bg-[#152A66] focus:ring-[#1E3A8A]/50 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
+            <polyline points="17 21 17 13 7 13 7 21" />
+            <polyline points="7 3 7 8 15 8" />
+          </svg>
           Simpan Template
         </button>
       </div>
 
-      {/* Builder Body */}
       <div className="flex gap-4" style={{ height: "calc(100vh - 180px)" }}>
 
-        {/* LEFT: TOOLBOX - sticky, full height */}
+        {/* LEFT: TOOLBOX */}
         <div className="w-44 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-180px)] overflow-y-auto">
           <div className="px-4 pt-4 pb-2">
             <p className="text-xs font-medium text-[#6b7280] uppercase tracking-wider">Toolbox</p>
@@ -381,7 +380,7 @@ export default function EditBuilderPage() {
           </div>
         </div>
 
-        {/* CENTER: CANVAS - scrollable independently */}
+        {/* CENTER: CANVAS */}
         <div className="flex-1 min-w-0 overflow-y-auto">
           <div className="bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-4">
             <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Nama Template</label>
@@ -403,14 +402,10 @@ export default function EditBuilderPage() {
             />
           </div>
 
-          {/* Components with drag-and-drop reorder */}
           <DragDropContext onDragEnd={handleDragEnd}>
             <Droppable droppableId="canvas">
               {(provided) => (
-                <div
-                  ref={provided.innerRef}
-                  {...provided.droppableProps}
-                >
+                <div ref={provided.innerRef} {...provided.droppableProps}>
                   {sections[0]?.comps.map((comp, index) => (
                     <Draggable key={comp.id} draggableId={comp.id} index={index}>
                       {(provided, snapshot) => (
@@ -424,23 +419,28 @@ export default function EditBuilderPage() {
                               : "border-[#e2e8f0] hover:border-[#1E3A8A]/50"
                           } ${snapshot.isDragging ? "shadow-lg opacity-90" : "cursor-pointer"}`}
                         >
-                          <div
-                            {...provided.dragHandleProps}
-                            className="text-[#888888] cursor-grab flex-shrink-0 mt-0.5"
-                          >
-                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1.5" /><circle cx="15" cy="5" r="1.5" /><circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" /><circle cx="9" cy="19" r="1.5" /><circle cx="15" cy="19" r="1.5" /></svg>
+                          <div {...provided.dragHandleProps} className="text-[#888888] cursor-grab flex-shrink-0 mt-0.5">
+                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                              <circle cx="9" cy="5" r="1.5" /><circle cx="15" cy="5" r="1.5" />
+                              <circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" />
+                              <circle cx="9" cy="19" r="1.5" /><circle cx="15" cy="19" r="1.5" />
+                            </svg>
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-start justify-between gap-2">
                               <div>
                                 <p className="font-medium text-[#1E3A8A] text-sm">{comp.label}</p>
-                                {isCompChoiceType(comp) && comp.hint && <p className="text-[10px] text-[#6b7280] mt-0.5">{comp.hint}</p>}
+                                {isCompChoiceType(comp) && comp.hint && (
+                                  <p className="text-[10px] text-[#6b7280] mt-0.5">{comp.hint}</p>
+                                )}
                               </div>
                               <button
                                 onClick={(e) => { e.stopPropagation(); handleRemoveComp(comp.id); }}
                                 className="w-7 h-7 rounded-[8px] border border-red-300 bg-white flex items-center justify-center hover:bg-red-50 transition-all"
                               >
-                                <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" fill="none" stroke="#ef4444" strokeWidth="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M9 6V4h6v2" /></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" fill="none" stroke="#ef4444" strokeWidth="2">
+                                  <polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M9 6V4h6v2" />
+                                </svg>
                               </button>
                             </div>
                             <CompPreview comp={comp} />
@@ -466,27 +466,33 @@ export default function EditBuilderPage() {
                 : "border-[#e2e8f0] text-[#888888] hover:border-[#1E3A8A]/50"
             }`}
           >
-            <svg className="w-5 h-5 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+            <svg className="w-5 h-5 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+              <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
             {dragOverSection === sections[0]?.id ? "Lepaskan di sini" : "Drag komponen ke sini"}
           </div>
         </div>
 
-        {/* RIGHT: PROPERTIES - sticky, full height */}
+        {/* RIGHT: PROPERTIES */}
         <div className="w-56 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-180px)] flex flex-col overflow-hidden">
           <div className="px-4 pt-4 pb-3 border-b border-[#e2e8f0]">
             <p className="text-xs font-medium text-[#6b7280] uppercase tracking-wider">Komponen</p>
-            <p className="text-sm font-medium text-[#1E3A8A] mt-0.5">{activeComp ? typeLabel(activeComp.type) : "Belum dipilih"}</p>
+            <p className="text-sm font-medium text-[#1E3A8A] mt-0.5">
+              {activeComp ? typeLabel(activeComp.type) : "Belum dipilih"}
+            </p>
           </div>
 
           <div className="flex-1 overflow-y-auto p-4">
             {!activeComp ? (
               <div className="flex flex-col items-center text-center pt-6">
-                <svg className="w-10 h-10 text-[#e2e8f0] mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /></svg>
+                <svg className="w-10 h-10 text-[#e2e8f0] mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+                  <rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
+                </svg>
                 <p className="text-xs text-[#888888] leading-relaxed">Klik komponen di canvas untuk mengedit propertinya</p>
               </div>
             ) : isCompChoiceType(activeComp) ? (
-              <div>
-                <div className="mb-4">
+              <div className="space-y-4">
+                <div>
                   <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Deskripsi / Petunjuk</label>
                   <textarea
                     value={activeComp.hint}
@@ -501,14 +507,10 @@ export default function EditBuilderPage() {
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => {
-                        const opts = activeComp.options || [];
-                        if (opts.length <= 2) return;
+                        if ((activeComp.options || []).length <= 2) return;
                         setSections((prev) => prev.map((s) => ({
                           ...s,
-                          comps: s.comps.map((c) => {
-                            if (c.id !== activeComp.id) return c;
-                            return { ...c, options: c.options?.slice(0, -1) };
-                          }),
+                          comps: s.comps.map((c) => c.id !== activeComp.id ? c : { ...c, options: c.options?.slice(0, -1) }),
                         })));
                       }}
                       disabled={(activeComp.options || []).length <= 2}
@@ -524,8 +526,7 @@ export default function EditBuilderPage() {
                           comps: s.comps.map((c) => {
                             if (c.id !== activeComp.id) return c;
                             const opts = c.options || [];
-                            const nextLetter = String.fromCharCode(65 + opts.length);
-                            return { ...c, options: [...(c.options || []), `Opsi ${nextLetter}`] };
+                            return { ...c, options: [...opts, `Opsi ${String.fromCharCode(65 + opts.length)}`] };
                           }),
                         })));
                       }}
@@ -538,16 +539,14 @@ export default function EditBuilderPage() {
               </div>
             ) : (
               <div>
-                <div>
-                  <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Deskripsi / Petunjuk</label>
-                  <textarea
-                    value={activeComp.hint}
-                    onChange={(e) => handleUpdateHint(activeComp.id, e.target.value)}
-                    placeholder="Petunjuk pengisian..."
-                    className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-[#1E3A8A] outline-none focus:border-[#1E3A8A] transition-colors resize-none"
-                    rows={3}
-                  />
-                </div>
+                <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Deskripsi / Petunjuk</label>
+                <textarea
+                  value={activeComp.hint}
+                  onChange={(e) => handleUpdateHint(activeComp.id, e.target.value)}
+                  placeholder="Petunjuk pengisian..."
+                  className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-[#1E3A8A] outline-none focus:border-[#1E3A8A] transition-colors resize-none"
+                  rows={3}
+                />
               </div>
             )}
           </div>
@@ -573,12 +572,6 @@ export default function EditBuilderPage() {
           </button>
           <button
             onClick={() => {
-              const stored = localStorage.getItem("bengkod_templates");
-              if (stored) {
-                const parsed = JSON.parse(stored);
-                const filtered = parsed.filter((t: TemplateData) => t.id !== editId);
-                localStorage.setItem("bengkod_templates", JSON.stringify(filtered));
-              }
               sessionStorage.setItem("template_deleted", "true");
               router.push("/dashboard/admin/template");
             }}

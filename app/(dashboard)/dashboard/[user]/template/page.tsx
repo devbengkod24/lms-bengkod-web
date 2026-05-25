@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { TEMPLATE_DUMMY, TemplateData } from "@/app/interface/Template";
+import { getListTemplates, deleteTemplate } from "@/app/api/admin/template-builder";
 import Pagination from "@/app/component/general/PaginationCustom";
 import Modal from "@/app/component/general/Modal";
 import { toast, ToastContainer } from "react-toastify";
@@ -17,28 +18,76 @@ const CATEGORIES = [
 const TemplateListPage = () => {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
-  const [templates, setTemplates] = useState<TemplateData[]>(TEMPLATE_DUMMY);
+  const [templates, setTemplates] = useState<TemplateData[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [categoryFilter, setCategoryFilter] = useState("all");
+
+  // Pagination state from API
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const perPage = 5;
 
   // Sync localStorage saat mount dan saat storage berubah (dari tab lain / builder)
   useEffect(() => {
-    const stored = localStorage.getItem("bengkod_templates");
-    const parsed = stored ? JSON.parse(stored) : [];
-    const dummyIds = TEMPLATE_DUMMY.map((t) => t.id);
-    const withLocal = TEMPLATE_DUMMY.map((d) => {
-      const localMatch = parsed.find((t: TemplateData) => t.id === d.id);
-      return localMatch || d;
-    });
-    const onlyInLocal = parsed.filter((t: TemplateData) => !dummyIds.includes(t.id));
-    setTemplates([...onlyInLocal, ...withLocal]);
-  }, []);
-  const [currentPage, setCurrentPage] = useState(1);
+    const fetchTemplates = async () => {
+      try {
+        setIsLoading(true);
+        const categoryMap: Record<string, string> = {
+          quiz: "QUIZ",
+          tugas: "ASSIGNMENT",
+          artikel: "ARTICLE",
+        };
+
+        const params = new URLSearchParams();
+        params.append("page", String(currentPage));
+        params.append("per_page", String(perPage));
+        if (categoryFilter !== "all") {
+          params.append("type", categoryMap[categoryFilter]);
+        }
+        if (searchTerm) {
+          params.append("search", searchTerm);
+        }
+
+        const res = await getListTemplates(`?${params.toString()}`) as any;
+
+        let templatesData: any[] = [];
+        let pagination = { last_page: 1, total: 0 };
+
+        if (Array.isArray(res)) {
+          templatesData = res;
+          pagination = { last_page: 1, total: res.length };
+        } else if (res && typeof res === 'object') {
+          templatesData = Array.isArray(res.data) ? res.data : [];
+          pagination = res.pagination || { last_page: 1, total: 0 };
+        }
+
+        const mapped: TemplateData[] = templatesData.map((t: any) => ({
+          id: String(t.id),
+          name: t.title,
+          category: t.type === "QUIZ" ? "quiz" : t.type === "ASSIGNMENT" ? "tugas" : "artikel",
+          desc: t.description,
+          type: t.type,
+          icon: "mix",
+          color: "#1E3A8A",
+          components: [],
+        }));
+        setTemplates(mapped);
+        setTotalPages(pagination.last_page || 1);
+        setTotalItems(pagination.total || 0);
+      } catch (err) {
+        console.error("Gagal fetch templates:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchTemplates();
+  }, [categoryFilter, currentPage, searchTerm]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [templateToDelete, setTemplateToDelete] = useState<TemplateData | null>(null);
-  const itemsPerPage = 10;
 
-  // Check for template actions toast
   useEffect(() => {
     const deleted = sessionStorage.getItem("template_deleted");
     const saved = sessionStorage.getItem("template_saved");
@@ -51,18 +100,7 @@ const TemplateListPage = () => {
     }
   }, []);
 
-  const filtered = templates.filter(
-    (t) =>
-      t.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      t.desc.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  const totalPages = Math.ceil(filtered.length / itemsPerPage);
-
-  const paginatedData = filtered.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+  const paginatedData = templates;
 
   const getCategoryBadge = (category: string) => {
     const labels: Record<string, string> = { quiz: "Quiz", tugas: "Tugas", artikel: "Artikel" };
@@ -83,21 +121,20 @@ const TemplateListPage = () => {
     setIsDeleteModalOpen(true);
   };
 
-  const confirmDelete = () => {
-    if (!templateToDelete) return;
-    const id = templateToDelete.id;
-    // Hapus dari localStorage juga kalau ada
-    const stored = localStorage.getItem("bengkod_templates");
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      const filtered = parsed.filter((t: TemplateData) => t.id !== id);
-      localStorage.setItem("bengkod_templates", JSON.stringify(filtered));
-    }
-    setTemplates((prev) => prev.filter((t) => t.id !== id));
+const confirmDelete = async () => {
+  if (!templateToDelete) return;
+  try {
+    await deleteTemplate(Number(templateToDelete.id));
+    setTemplates((prev) => prev.filter((t) => t.id !== templateToDelete.id));
+    toast.success("Template berhasil dihapus!");
+  } catch (err) {
+    console.error("Gagal hapus template:", err);
+    toast.error("Gagal menghapus template.");
+  } finally {
     setIsDeleteModalOpen(false);
     setTemplateToDelete(null);
-    toast.success("Template berhasil dihapus!");
-  };
+  }
+};
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -125,36 +162,52 @@ const TemplateListPage = () => {
       <div className="overflow-x-auto">
         {/* Searching + Button */}
         <div className="flex gap-2 flex-column sm:flex-row flex-wrap items-center justify-between pb-4">
-          <div className="relative ml-2">
-            <div className="absolute inset-y-0 left-0 flex items-center ps-3 pointer-events-none">
-              <svg
-                className="w-5 h-5 text-neutral3"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
-              </svg>
-            </div>
+  
+  {/* Kiri: Search + Filter */}
+  <div className="flex items-center gap-2 ml-2">
+    <div className="relative">
+      <div className="absolute inset-y-0 left-0 flex items-center ps-3 pointer-events-none">
+        <svg className="w-5 h-5 text-neutral3" fill="currentColor" viewBox="0 0 20 20">
+          <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
+        </svg>
+      </div>
+      <input
+        type="text"
+        id="table-search"
+        onChange={handleSearchChange}
+        className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+        placeholder="Cari Template"
+      />
+    </div>
 
-            <input
-              type="text"
-              id="table-search"
-              onChange={handleSearchChange}
-              className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-              placeholder="Cari Template"
-            />
-          </div>
-          <button
-            onClick={handleOpenModal}
-            className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 0 24 24" width="20px">
-              <path d="M0 0h24v24H0V0z" fill="none" />
-              <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
-            </svg>
-            <p>Buat Template</p>
-          </button>
-        </div>
+    <select
+      value={categoryFilter}
+      onChange={(e) => {
+        setCategoryFilter(e.target.value);
+        setCurrentPage(1);
+      }}
+      className="border border-neutral4 rounded-md p-2 text-sm hover:border-primary1 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary5 transition-all duration-200 cursor-pointer"
+    >
+      <option value="all">Semua Kategori</option>
+      <option value="quiz">Quiz</option>
+      <option value="tugas">Tugas</option>
+      <option value="artikel">Artikel</option>
+    </select>
+  </div>
+
+  {/* Kanan: Tombol Buat Template */}
+  <button
+    onClick={handleOpenModal}
+    className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 0 24 24" width="20px">
+      <path d="M0 0h24v24H0V0z" fill="none" />
+      <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
+    </svg>
+    <p>Buat Template</p>
+  </button>
+
+</div>
 
         {/* Table */}
         <div className="overflow-x-auto bg-white rounded-[12px] shadow-sm border border-gray-200">
@@ -169,7 +222,13 @@ const TemplateListPage = () => {
               </tr>
             </thead>
             <tbody>
-              {paginatedData.length === 0 ? (
+              {isLoading ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-8 text-center text-[#888888]">
+                    Memuat data...
+                  </td>
+                </tr>
+              ) : paginatedData.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-8 text-center text-[#888888]">
                     <div className="flex flex-col items-center gap-2">
@@ -185,7 +244,7 @@ const TemplateListPage = () => {
                 </tr>
               ) : (
                 paginatedData.map((t, index) => {
-                  const globalIndex = (currentPage - 1) * itemsPerPage + index + 1;
+                  const globalIndex = (currentPage - 1) * perPage + index + 1;
                   return (
                     <tr key={t.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200">
                       <td className="px-6 py-4 text-[#888888] w-16">{globalIndex}</td>
