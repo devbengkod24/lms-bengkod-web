@@ -1,58 +1,46 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { TEMPLATE_DUMMY, TemplateData } from "@/app/interface/Template";
 import dynamic from "next/dynamic";
+import { getDetailTemplate } from "@/app/api/admin/template-builder";
+
 const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false });
 
-function getTemplateById(id: string): TemplateData | undefined {
-  const stored = localStorage.getItem("bengkod_templates");
-  if (stored) {
-    const parsed = JSON.parse(stored);
-    const found = parsed.find((t: TemplateData) => t.id === id);
-    if (found) return found;
-  }
-  return TEMPLATE_DUMMY.find((t) => t.id === id);
-}
+// ============================================================
+// TYPE MAPPING
+// ============================================================
+const typeMap: Record<string, string> = {
+  single: "single_choice",
+  multiple: "multiple_choice",
+  longtext: "long_text",
+  shorttext: "short_text",
+  richtext: "rich_text",
+  file: "file_upload",
+  number: "number",
+  video: "video_embed",
+  image: "image",
+};
 
-function normalizeType(type: string): string {
-  return type
-    .toLowerCase()
-    .replace(/[\s-]+/g, "_")
-    .replace(/_+/g, "_")
-    .replace(/^_+|_+$/g, "");
-}
-
-function parseComponentString(compStr: string): { type: string; count?: number; hint?: string } {
-  // Split by | to get hint
-  const parts = compStr.split("|");
-  const mainStr = parts[0];
-  const hint = parts[1] || undefined;
-
-  const match = mainStr.match(/^(.+?)(?:\sx(\d+))?$/);
-  const raw = match ? match[1].trim() : mainStr;
-  return {
-    type: normalizeType(raw),
-    count: match && match[2] ? parseInt(match[2]) : undefined,
-    hint,
-  };
-}
+const catMap: Record<string, string> = {
+  QUIZ: "quiz",
+  ASSIGNMENT: "tugas",
+  ARTICLE: "artikel",
+  SECTION: "artikel",  // ← tambah ini untuk data seeder lama
+};
 
 // ============================================================
-// QUIZ COMPONENTS
+// PREVIEW COMPONENTS
 // ============================================================
-function SingleChoicePreview({ label, count, hint }: { label: string; count?: number; hint?: string }) {
-  const optionCount = count || 4;
-  const options = Array.from({ length: optionCount }, (_, i) => String.fromCharCode(65 + i));
+function SingleChoicePreview({ label, options, hint }: { label: string; options: string[]; hint?: string }) {
   return (
     <div className="space-y-4">
       <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan Pilihan Tunggal"}</p>
       {hint && <p className="text-xs text-neutral3">{hint}</p>}
-      <div className="space-y-3 pl-0">
+      <div className="space-y-3">
         {options.map((opt, i) => (
           <label key={i} className="flex items-center gap-3 cursor-pointer group">
             <div className="w-5 h-5 rounded-full border-2 border-gray-200 group-hover:border-primary1 transition-colors flex-shrink-0" />
-            <span className="text-sm text-neutral1">Opsi {opt}</span>
+            <span className="text-sm text-neutral1">{opt}</span>
           </label>
         ))}
       </div>
@@ -60,18 +48,16 @@ function SingleChoicePreview({ label, count, hint }: { label: string; count?: nu
   );
 }
 
-function MultipleChoicePreview({ label, count, hint }: { label: string; count?: number; hint?: string }) {
-  const optionCount = count || 4;
-  const options = Array.from({ length: optionCount }, (_, i) => String.fromCharCode(65 + i));
+function MultipleChoicePreview({ label, options, hint }: { label: string; options: string[]; hint?: string }) {
   return (
     <div className="space-y-4">
       <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan Pilihan Ganda"}</p>
       {hint && <p className="text-xs text-neutral3">{hint}</p>}
-      <div className="space-y-3 pl-0">
+      <div className="space-y-3">
         {options.map((opt, i) => (
           <label key={i} className="flex items-center gap-3 cursor-pointer group">
             <div className="w-5 h-5 rounded border-2 border-gray-200 group-hover:border-primary1 transition-colors flex-shrink-0" />
-            <span className="text-sm text-neutral1">Opsi {opt}</span>
+            <span className="text-sm text-neutral1">{opt}</span>
           </label>
         ))}
       </div>
@@ -107,42 +93,32 @@ function LongTextPreview({ label, placeholder }: { label: string; placeholder?: 
   );
 }
 
-function NumberPreview({ label, placeholder }: { label: string; placeholder?: string }) {
+function NumberPreview({ label }: { label: string }) {
   return (
     <div className="space-y-2">
       <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan Angka"}</p>
       <input
         type="number"
-        placeholder={placeholder || "0"}
-        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-neutral1 bg-white placeholder-neutral3/50 outline-none focus:border-primary1 transition-colors"
+        placeholder="0"
+        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-neutral1 bg-white outline-none focus:border-primary1 transition-colors"
         disabled
       />
     </div>
   );
 }
 
-// ============================================================
-// ARTIKEL COMPONENTS
-// ============================================================
 function RichTextPreview({ label }: { label: string }) {
-  const placeholder = "## Judul\n\nTulis konten artikel di sini...";
   return (
     <div className="space-y-2" data-color-mode="light">
       <p className="text-sm font-medium text-neutral1">{label || "Teks Artikel"}</p>
       <MDEditor
-        value={placeholder}
+        value="## Judul\n\nTulis konten artikel di sini..."
         preview="edit"
         hideToolbar={false}
         visibleDragbar={false}
-        style={{
-          borderRadius: "8px",
-          minHeight: "140px",
-        }}
+        style={{ borderRadius: "8px", minHeight: "140px" }}
         className="bg-white"
-        textareaProps={{
-          disabled: true,
-          placeholder: "",
-        }}
+        textareaProps={{ disabled: true, placeholder: "" }}
       />
     </div>
   );
@@ -185,9 +161,6 @@ function VideoEmbedPreview({ label }: { label: string }) {
   );
 }
 
-// ============================================================
-// TUGAS COMPONENTS
-// ============================================================
 function FileUploadPreview({ label }: { label: string }) {
   return (
     <div className="space-y-2">
@@ -205,89 +178,110 @@ function FileUploadPreview({ label }: { label: string }) {
   );
 }
 
-function renderComponent(compStr: string, sectionIndex: number, compIndex: number) {
-  const { type, count, hint } = parseComponentString(compStr);
-  console.log(`[DEBUG] compStr: "${compStr}" => type: "${type}", count: ${count}, hint: "${hint}"`);
+// ============================================================
+// RENDER FIELD DARI API
+// ============================================================
+interface ApiField {
+  id: number;
+  type: string;
+  content: string | null;
+  points: number;
+  sort_order: number;
+  is_required: boolean;
+  options: { id: number; label: string; is_correct: boolean; sort_order: number }[];
+}
 
-  const labels: Record<string, string> = {
-    single_choice: "Pertanyaan Pilihan Tunggal",
-    multiple_choice: "Pertanyaan Pilihan Ganda",
-    short_text: "Pertanyaan Jawaban Singkat",
-    long_text: "Pertanyaan Jawaban Panjang",
-    number: "Pertanyaan Angka",
-    date: "Pertanyaan Tanggal",
-    file_upload: "Upload File",
-    image: "Gambar",
-    rich_text: "Teks Artikel",
-    video_embed: "Video",
-    richtext: "Teks Artikel",
-    text: "Pertanyaan Jawaban Singkat",
-    textarea: "Pertanyaan Jawaban Panjang",
-    input: "Pertanyaan Jawaban Singkat",
-  };
+function renderField(field: ApiField, index: number) {
+  const compType = typeMap[field.type] || field.type;
+  const label = field.content || "";
 
-  const label = labels[type] || type;
-
-  switch (type) {
+  switch (compType) {
     case "single_choice":
-    case "radio":
-      return <SingleChoicePreview key={`${sectionIndex}-${compIndex}`} label={label} count={count} hint={hint} />;
-    case "multiple_choice":
-    case "checkbox":
-      return <MultipleChoicePreview key={`${sectionIndex}-${compIndex}`} label={label} count={count} hint={hint} />;
-    case "short_text":
-    case "text":
-    case "input":
-      return <ShortTextPreview key={`${sectionIndex}-${compIndex}`} label={label} placeholder={hint} />;
-    case "long_text":
-    case "textarea":
-      return <LongTextPreview key={`${sectionIndex}-${compIndex}`} label={label} placeholder={hint} />;
-    case "number":
-      return <NumberPreview key={`${sectionIndex}-${compIndex}`} label={label} placeholder={hint} />;
-    case "date":
       return (
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-neutral1">{label}</p>
-          <input
-            type="date"
-            className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-neutral1 bg-white outline-none focus:border-primary1 transition-colors"
-            disabled
-          />
-        </div>
+        <SingleChoicePreview
+          key={field.id}
+          label={label || "Pertanyaan Pilihan Tunggal"}
+          options={field.options.map((o) => o.label)}
+        />
       );
+    case "multiple_choice":
+      return (
+        <MultipleChoicePreview
+          key={field.id}
+          label={label || "Pertanyaan Pilihan Ganda"}
+          options={field.options.map((o) => o.label)}
+        />
+      );
+    case "short_text":
+      return <ShortTextPreview key={field.id} label={label || "Pertanyaan Jawaban Singkat"} />;
+    case "long_text":
+      return <LongTextPreview key={field.id} label={label || "Pertanyaan Jawaban Panjang"} />;
+    case "number":
+      return <NumberPreview key={field.id} label={label || "Pertanyaan Angka"} />;
     case "file_upload":
-      return <FileUploadPreview key={`${sectionIndex}-${compIndex}`} label={label} />;
+      return <FileUploadPreview key={field.id} label={label || "Upload File"} />;
     case "image":
-      return <ImagePreview key={`${sectionIndex}-${compIndex}`} label={label} />;
+      return <ImagePreview key={field.id} label={label || "Gambar"} />;
     case "rich_text":
-    case "richtext":
-      return <RichTextPreview key={`${sectionIndex}-${compIndex}`} label={label} />;
+      return <RichTextPreview key={field.id} label={label || "Teks Artikel"} />;
     case "video_embed":
-    case "video":
-      return <VideoEmbedPreview key={`${sectionIndex}-${compIndex}`} label={label} />;
+      return <VideoEmbedPreview key={field.id} label={label || "Video"} />;
     default:
       return (
-        <div key={`${sectionIndex}-${compIndex}`} className="border border-gray-100 rounded-lg p-4">
-          <p className="text-sm text-neutral3">Unknown: {type}</p>
+        <div key={field.id} className="border border-gray-100 rounded-lg p-4">
+          <p className="text-sm text-neutral3">Unknown: {compType}</p>
         </div>
       );
   }
+}
+
+// ============================================================
+// PREVIEW PAGE
+// ============================================================
+interface TemplateDetail {
+  id: number;
+  title: string;
+  type: string;
+  description: string;
+  fields: ApiField[];
 }
 
 export default function PreviewTemplatePage() {
   const params = useParams();
   const router = useRouter();
   const id = (params.id as string) || "";
-  const [template, setTemplate] = useState<TemplateData | null>(null);
+
+  const [template, setTemplate] = useState<TemplateDetail | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (id) {
-      const data = getTemplateById(id);
-      setTemplate(data || null);
-      setLoading(false);
-    }
+    const loadTemplate = async () => {
+      try {
+        const res = await getDetailTemplate(Number(id));
+        setTemplate(res.data);
+      } catch (err) {
+        console.error("Gagal load template:", err);
+        setTemplate(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (id) loadTemplate();
   }, [id]);
+
+  const category = template ? (catMap[template.type] || "quiz") : "quiz";
+
+  const categoryColors: Record<string, string> = {
+    quiz: "bg-purple-100 text-purple-700",
+    tugas: "bg-orange-100 text-orange-700",
+    artikel: "bg-blue-100 text-blue-700",
+  };
+
+  const categoryLabels: Record<string, string> = {
+    quiz: "Quiz",
+    tugas: "Tugas",
+    artikel: "Artikel",
+  };
 
   if (loading) {
     return (
@@ -301,16 +295,13 @@ export default function PreviewTemplatePage() {
           <div className="w-2/3 h-4 bg-gray-100 rounded mb-3 animate-pulse" />
           <div className="w-20 h-5 bg-gray-100 rounded animate-pulse" />
         </div>
-        <div>
-          <div className="w-20 h-4 bg-gray-100 rounded mb-4 animate-pulse" />
-          <div className="space-y-4">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="border border-gray-100 rounded-lg p-4">
-                <div className="w-16 h-3 bg-gray-100 rounded mb-4" />
-                <div className="w-full h-10 bg-gray-100 rounded" />
-              </div>
-            ))}
-          </div>
+        <div className="space-y-4">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="border border-gray-100 rounded-lg p-4">
+              <div className="w-16 h-3 bg-gray-100 rounded mb-4" />
+              <div className="w-full h-10 bg-gray-100 rounded" />
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -334,50 +325,31 @@ export default function PreviewTemplatePage() {
     );
   }
 
-  const categoryColors: Record<string, string> = {
-    quiz: "bg-purple-100 text-purple-700",
-    tugas: "bg-orange-100 text-orange-700",
-    artikel: "bg-blue-100 text-blue-700",
-  };
-
-  const categoryLabels: Record<string, string> = {
-    quiz: "Quiz",
-    tugas: "Tugas",
-    artikel: "Artikel",
-  };
-
   return (
     <div className="px-4 py-5">
-      <hr className="border-gray-100 mb-4" />
       <div className="flex flex-col gap-1 mb-6">
-        <h2 className="text-xl font-semibold text-neutral1">{template.name}</h2>
-        <p className="text-sm text-neutral3">{template.desc}</p>
-        <span className={`inline-block text-xs font-medium px-3 py-1 rounded-[6px] w-fit mt-1 ${categoryColors[template.category] || "bg-gray-100 text-gray-700"}`}>
-          {categoryLabels[template.category] || template.category}
+        <h2 className="text-xl font-semibold text-neutral1">{template.title}</h2>
+        <p className="text-sm text-neutral3">{template.description}</p>
+        <span className={`inline-block text-xs font-medium px-3 py-1 rounded-[6px] w-fit mt-1 ${categoryColors[category] || "bg-gray-100 text-gray-700"}`}>
+          {categoryLabels[category] || category}
         </span>
       </div>
 
-      {/* Preview Components */}
       <div>
-        {template.category === "artikel" ? (
+        {category === "artikel" ? (
           <div className="space-y-6">
-            {template.components.map((compStr, index) => (
-              <div key={index}>
-                {renderComponent(compStr, 0, index)}
-              </div>
+            {template.fields.map((field, index) => (
+              <div key={field.id}>{renderField(field, index)}</div>
             ))}
           </div>
         ) : (
           <div className="space-y-5">
-            {template.components.map((compStr, index) => {
-              const rendered = renderComponent(compStr, 0, index);
-              return (
-                <div key={index} className="flex items-start gap-3">
-                  <span className="text-sm font-medium text-neutral2 mt-0.5 flex-shrink-0">{index + 1}.</span>
-                  <div className="flex-1">{rendered}</div>
-                </div>
-              );
-            })}
+            {template.fields.map((field, index) => (
+              <div key={field.id} className="flex items-start gap-3">
+                <span className="text-sm font-medium text-neutral2 mt-0.5 flex-shrink-0">{index + 1}.</span>
+                <div className="flex-1">{renderField(field, index)}</div>
+              </div>
+            ))}
           </div>
         )}
       </div>

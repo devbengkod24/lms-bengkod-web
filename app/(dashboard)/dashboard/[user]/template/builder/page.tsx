@@ -5,6 +5,7 @@ import { TEMPLATE_DUMMY, TemplateData } from "@/app/interface/Template";
 import Modal from "@/app/component/general/Modal";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { createTemplate } from "@/app/api/admin/template-builder";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
 
 // ============================================================
@@ -305,7 +306,7 @@ export default function BuilderPage() {
   };
 
   // ── Save template ───────────────────────────────────────────
-  const handleSaveTemplate = () => {
+  const handleSaveTemplate = async () => {
     if (!formTitle.trim()) {
       alert("Nama template belum diisi");
       return;
@@ -336,14 +337,53 @@ export default function BuilderPage() {
       components: componentTypes,
     };
 
-    // Save to localStorage
-    const existing = localStorage.getItem("bengkod_templates");
-    const parsed = existing ? JSON.parse(existing) : [];
-    localStorage.setItem("bengkod_templates", JSON.stringify([newTemplate, ...parsed]));
+    // Save ke API
+const categoryMap: Record<string, string> = {
+  quiz: "QUIZ",
+  tugas: "ASSIGNMENT", 
+  artikel: "ARTICLE", 
+};
 
-    // Redirect
-    sessionStorage.setItem("template_saved", "Template berhasil dibuat!");
-    router.push("/dashboard/admin/template");
+const typeMap: Record<string, string> = {
+  single_choice: "single",
+  multiple_choice: "multiple",
+  long_text: "longtext",
+  short_text: "shorttext",
+  rich_text: "richtext",
+  file_upload: "file",
+  number: "number",
+  video_embed: "video",
+  image: "image",
+};
+
+const payload = {
+  title: formTitle,
+  type: (categoryMap[category] || "QUIZ") as "QUIZ" | "ASSIGNMENT" | "ARTICLE",
+  description: formDesc,
+  fields: sections.flatMap((sec) =>
+    sec.comps.map((comp, idx) => ({
+      type: typeMap[comp.type] || comp.type,
+      content: comp.label,
+      points: 0,
+      sort_order: idx + 1,
+      is_required: false,
+      options: comp.options?.map((opt, i) => ({
+        label: opt,
+        sort_order: i + 1,
+        is_correct: false,
+      })),
+    }))
+  ),
+};
+
+try {
+  await createTemplate(payload);
+  sessionStorage.setItem("template_saved", "Template berhasil dibuat!");
+  router.push("/dashboard/admin/template");
+} catch (err) {
+  console.error("Gagal simpan template:", err);
+  alert("Gagal menyimpan template. Coba lagi.");
+}
   };
 
   return (
