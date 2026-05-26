@@ -2,16 +2,23 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
-import {
-  initMockData,
-  getMockQuizData,
-  getMockArticleData,
-  getMockTugasData,
-  QuizQuestion,
-  ArticleBlock,
-} from "@/services/mockFormService";
+import { marked } from "marked";
 
 type CategoryType = "article" | "tugas" | "quiz";
+
+interface QuizQuestion {
+  id: string;
+  type: string;
+  question: string;
+  options?: { id: string; text: string }[];
+}
+
+interface ArticleBlock {
+  id: string;
+  type: string;
+  content?: string;
+  uploadInstruction?: string;
+}
 
 const CategoryBadge = ({ type }: { type: CategoryType }) => {
   const config: Record<CategoryType, { label: string; bg: string; text: string }> = {
@@ -104,6 +111,19 @@ function NumberPreview({ label }: { label: string }) {
   );
 }
 
+function DatePreview({ label }: { label: string }) {
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan"}</p>
+      <input
+        type="date"
+        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-neutral1 bg-white outline-none focus:border-primary1 transition-colors"
+        disabled
+      />
+    </div>
+  );
+}
+
 // ============================================================
 // ARTICLE COMPONENTS (match template styling)
 // ============================================================
@@ -126,12 +146,12 @@ function ImagePreview({ src }: { src?: string }) {
 function VideoPreview({ src }: { src?: string }) {
   const isYoutube = src?.includes("youtube.com") || src?.includes("youtu.be");
   return (
-    <div className="border border-gray-200 rounded-lg overflow-hidden">
+    <div className="border border-gray-200 rounded-lg overflow-hidden min-h-[120px]">
       {src ? (
         isYoutube ? (
-          <iframe src={src.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")} className="w-full h-48" allowFullScreen />
+          <iframe src={src.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")} className="w-full aspect-video" allowFullScreen />
         ) : (
-          <video src={src} controls className="w-full" />
+          <video src={src} controls className="w-full aspect-video" />
         )
       ) : (
         <div className="h-40 flex items-center justify-center bg-neutral5">
@@ -145,14 +165,14 @@ function VideoPreview({ src }: { src?: string }) {
 }
 
 function RichTextPreview({ content }: { content?: string }) {
+  if (!content) return <p className="text-sm text-neutral3 italic">Konten rich text...</p>;
+  const isHtml = /<[a-z][\s\S]*>/i.test(content);
+  const html = isHtml ? content : marked(content) as string;
   return (
-    <div className="prose prose-sm max-w-none">
-      {content ? (
-        <div dangerouslySetInnerHTML={{ __html: content }} />
-      ) : (
-        <p className="text-sm text-neutral3 italic">Konten rich text...</p>
-      )}
-    </div>
+    <div
+      className="prose prose-sm max-w-none"
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
   );
 }
 
@@ -193,7 +213,8 @@ export default function SubSectionPreviewPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const category = (searchParams.get("category") as CategoryType) || "article";
+  const rawCategory = searchParams.get("category") || "article";
+  const category = (rawCategory === "assignment" ? "tugas" : rawCategory) as CategoryType;
   const itemId = searchParams.get("itemId") || "";
   const itemName = searchParams.get("name") || "Untitled";
   const courseId = searchParams.get("courseId") || "";
@@ -206,8 +227,6 @@ export default function SubSectionPreviewPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    initMockData();
-
     if (!itemId) {
       setLoading(false);
       return;
@@ -217,49 +236,39 @@ export default function SubSectionPreviewPage() {
     setTitle(savedTitle);
 
     if (category === "quiz") {
-      const mockData = getMockQuizData(itemId);
-      if (mockData?.questions) {
-        setQuestions(mockData.questions);
-      } else {
-        const quizDataByItem = localStorage.getItem(`quiz_builder_${itemId}`);
-        const quizDataByCourse = localStorage.getItem(`quiz_builder_${courseId}`);
-        const quizData = quizDataByItem || quizDataByCourse;
-        if (quizData) {
-          try {
-            const parsed = JSON.parse(quizData);
-            setQuestions(parsed.questions || parsed || []);
-          } catch {}
-        }
+      const quizDataByItem = localStorage.getItem(`quiz_builder_${itemId}`);
+      const quizDataByCourse = localStorage.getItem(`quiz_builder_${courseId}`);
+      const quizData = quizDataByItem || quizDataByCourse;
+      if (quizData) {
+        try {
+          const parsed = JSON.parse(quizData);
+          const loadedQuestions = parsed.questions || (Array.isArray(parsed) ? parsed : []);
+          setQuestions(Array.isArray(loadedQuestions) ? loadedQuestions : []);
+        } catch {}
       }
     } else if (category === "tugas") {
-      const mockData = getMockTugasData(itemId);
-      if (mockData?.blocks) {
-        setBlocks(mockData.blocks);
-      } else {
-        const tugasDataByItem = localStorage.getItem(`tugas_builder_${itemId}`);
-        const tugasDataByCourse = localStorage.getItem(`tugas_builder_${courseId}`);
-        const tugasData = tugasDataByItem || tugasDataByCourse;
-        if (tugasData) {
-          try {
-            const parsed = JSON.parse(tugasData);
-            setBlocks(parsed.blocks || parsed || []);
-          } catch {}
-        }
+      const tugasData =
+        localStorage.getItem(`tugas_builder_${itemId}`) ||
+        localStorage.getItem(`assignment_builder_${itemId}`) ||
+        localStorage.getItem(`tugas_builder_${courseId}`) ||
+        localStorage.getItem(`assignment_builder_${courseId}`);
+      if (tugasData) {
+        try {
+          const parsed = JSON.parse(tugasData);
+          const loadedBlocks = parsed.blocks || (Array.isArray(parsed) ? parsed : []);
+          setBlocks(Array.isArray(loadedBlocks) ? loadedBlocks : []);
+        } catch {}
       }
     } else {
-      const mockData = getMockArticleData(itemId);
-      if (mockData?.blocks) {
-        setBlocks(mockData.blocks);
-      } else {
-        const blocksDataByItem = localStorage.getItem(`article_builder_${itemId}`);
-        const blocksDataByCourse = localStorage.getItem(`article_builder_${courseId}`);
-        const blocksData = blocksDataByItem || blocksDataByCourse;
-        if (blocksData) {
-          try {
-            const parsed = JSON.parse(blocksData);
-            setBlocks(parsed.blocks || parsed || []);
-          } catch {}
-        }
+      const blocksDataByItem = localStorage.getItem(`article_builder_${itemId}`);
+      const blocksDataByCourse = localStorage.getItem(`article_builder_${courseId}`);
+      const blocksData = blocksDataByItem || blocksDataByCourse;
+      if (blocksData) {
+        try {
+          const parsed = JSON.parse(blocksData);
+          const loadedBlocks = parsed.blocks || (Array.isArray(parsed) ? parsed : []);
+          setBlocks(Array.isArray(loadedBlocks) ? loadedBlocks : []);
+        } catch {}
       }
     }
     setLoading(false);
@@ -269,7 +278,7 @@ export default function SubSectionPreviewPage() {
     return `/dashboard/${userRole}/kursus/${courseId}/section/${sectionId}/sub/form-builder?itemId=${itemId}&category=${category}&courseId=${courseId}&sectionId=${sectionId}`;
   };
 
-  const handleBack = () => router.push(getBackUrl());
+  const handleBack = () => router.back();
 
   if (loading) {
     return (
@@ -298,30 +307,53 @@ export default function SubSectionPreviewPage() {
       ) : (
         questions.map((q, index) => {
           let Component: React.ReactNode = null;
-          switch (q.type) {
+          switch (q.type as any) {
             case "single_choice":
+            case "single":
               Component = <SingleChoicePreview label={q.question || "Pertanyaan"} />;
               break;
             case "multiple_choice":
+            case "multiple":
               Component = <MultipleChoicePreview label={q.question || "Pertanyaan"} />;
               break;
             case "short_text":
+            case "shorttext":
               Component = <ShortTextPreview label={q.question || "Pertanyaan"} />;
               break;
             case "long_text":
+            case "longtext":
               Component = <LongTextPreview label={q.question || "Pertanyaan"} />;
               break;
             case "number":
               Component = <NumberPreview label={q.question || "Pertanyaan"} />;
               break;
+            case "date":
+              Component = <DatePreview label={q.question || "Pertanyaan"} />;
+              break;
+            case "file":
+            case "file_upload":
+              Component = <FileUploadPreview />;
+              break;
+            case "rich_text":
+            case "richtext":
+              Component = <RichTextPreview content={q.question} />;
+              break;
+            case "video":
+              Component = <VideoPreview src={q.question} />;
+              break;
+            case "image":
+              Component = <ImagePreview src={q.question} />;
+              break;
             default:
               Component = <div className="text-sm text-neutral3">Unknown type: {q.type}</div>;
           }
           return (
-            <div key={q.id || index} className="flex items-start gap-3">
-              <span className="text-sm font-medium text-neutral2 mt-0.5 flex-shrink-0">{index + 1}.</span>
-              <div className="flex-1 border border-gray-100 rounded-lg p-4 bg-white">
-                {Component}
+            <div key={q.id || index} className="py-2">
+              <div className="flex items-start gap-3">
+                <span className="text-sm font-medium text-neutral2 mt-0.5 flex-shrink-0">{index + 1}.</span>
+                <div className="flex-1">
+                  {Component}
+                </div>
               </div>
             </div>
           );
@@ -337,11 +369,12 @@ export default function SubSectionPreviewPage() {
       ) : (
         blocks.map((block, index) => {
           let Component: React.ReactNode = null;
-          switch (block.type) {
+          switch (block.type as any) {
             case "file_upload":
-              Component = <TugasFileUpload label={block.uploadInstruction || block.label} />;
+            case "file":
+              Component = <TugasFileUpload label={block.uploadInstruction} />;
               break;
-            case "long_text":
+            case "longtext":
               Component = (
                 <div className="border border-gray-200 rounded-lg p-3 bg-neutral5">
                   <p className="text-sm text-neutral3">{block.content || "Tidak ada instruksi"}</p>
@@ -349,6 +382,7 @@ export default function SubSectionPreviewPage() {
               );
               break;
             case "rich_text":
+            case "richtext":
               Component = <RichTextPreview content={block.content} />;
               break;
             case "image":
@@ -361,7 +395,7 @@ export default function SubSectionPreviewPage() {
               Component = <div className="text-sm text-neutral3">Unknown: {block.type}</div>;
           }
           return (
-            <div key={block.id || index} className="border border-gray-100 rounded-lg p-4 bg-white">
+            <div key={block.id || index} className="py-2">
               {Component}
             </div>
           );
@@ -377,8 +411,9 @@ export default function SubSectionPreviewPage() {
       ) : (
         blocks.map((block, index) => {
           let Component: React.ReactNode = null;
-          switch (block.type) {
+          switch (block.type as any) {
             case "rich_text":
+            case "richtext":
               Component = <RichTextPreview content={block.content} />;
               break;
             case "image":
@@ -388,13 +423,14 @@ export default function SubSectionPreviewPage() {
               Component = <VideoPreview src={block.content} />;
               break;
             case "file_upload":
+            case "file":
               Component = <FileUploadPreview />;
               break;
             default:
               Component = <div className="text-sm text-neutral3">Unknown: {block.type}</div>;
           }
           return (
-            <div key={block.id || index} className="border border-gray-100 rounded-lg p-4 bg-white">
+            <div key={block.id || index} className="py-2">
               {Component}
             </div>
           );
@@ -430,15 +466,6 @@ export default function SubSectionPreviewPage() {
         </button>
         <div>
           <h1 className="text-xl font-semibold text-neutral1">{title || "Preview"}</h1>
-          <div className="flex items-center gap-2 text-sm text-neutral3">
-            <span>Dashboard</span>
-            <span>/</span>
-            <span>Kursus</span>
-            <span>/</span>
-            <span>Section</span>
-            <span>/</span>
-            <span className="text-neutral2">{title || "Preview"}</span>
-          </div>
         </div>
       </div>
 
@@ -447,22 +474,12 @@ export default function SubSectionPreviewPage() {
       {/* Badge */}
       <div className="flex items-center gap-2 mb-6">
         <CategoryBadge type={category} />
-        <span className="text-sm text-neutral3">Preview Mode - Tampilan siswa</span>
+        <span className="text-sm text-neutral3">Preview Mode</span>
       </div>
 
       {/* Content */}
       <div>
         {renderPreview()}
-      </div>
-
-      {/* Submit Button */}
-      <div className="mt-8 pt-6 border-t border-gray-100">
-        <button
-          disabled
-          className="w-full py-3 bg-primary1 text-white rounded-lg font-medium opacity-50 cursor-not-allowed"
-        >
-          Submit
-        </button>
       </div>
     </div>
   );

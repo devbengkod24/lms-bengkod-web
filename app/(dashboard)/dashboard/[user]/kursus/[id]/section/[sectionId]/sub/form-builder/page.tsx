@@ -6,9 +6,10 @@ import { useState } from "react";
 import ArticleFormBuilder from "@/app/component/kursus/form-builder/ArticleFormBuilder";
 import QuizFormBuilder from "@/app/component/kursus/form-builder/QuizFormBuilder";
 import TugasFormBuilder from "@/app/component/kursus/form-builder/TugasFormBuilder";
+import { putAdminSectionCourses, putAdminSubSection, putAdminSubSubSection } from "@/app/api/admin/course";
 import { toast } from "react-toastify";
 
-type CategoryType = "article" | "tugas" | "quiz";
+type CategoryType = "article" | "tugas" | "quiz" | "assignment";
 
 const CategoryBadge = ({ type }: { type: CategoryType }) => {
   const config: Record<
@@ -16,8 +17,9 @@ const CategoryBadge = ({ type }: { type: CategoryType }) => {
     { label: string; bg: string; text: string }
   > = {
     article: { label: "ARTIKEL", bg: "bg-blue-100", text: "text-blue-700" },
-    tugas: { label: "TUGAS", bg: "bg-green-100", text: "text-green-700" },
+    tugas: { label: "TUGAS", bg: "bg-orange-100", text: "text-orange-700" },
     quiz: { label: "QUIZ", bg: "bg-purple-100", text: "text-purple-700" },
+    assignment: { label: "TUGAS", bg: "bg-orange-100", text: "text-orange-700" },
   };
   const { label, bg, text } = config[type] ?? config.article;
   return (
@@ -33,6 +35,7 @@ export default function SubSectionFormBuilderPage() {
   const router = useRouter();
 
   const category = (searchParams.get("category") as CategoryType) || "article";
+  const normalizedCategory = category === "assignment" ? "tugas" : category;
   const itemId = searchParams.get("itemId") || "";
   const itemName = searchParams.get("name") || "Untitled";
   const subSectionId = searchParams.get("subSectionId") || "";
@@ -43,7 +46,6 @@ export default function SubSectionFormBuilderPage() {
   const [isEditingTitle, setIsEditingTitle] = useState(isFromSection); // Auto-focus edit if from section
 
   const getBackUrl = () => {
-    const category = searchParams.get("category") || "article";
     const courseId = searchParams.get("courseId") || "";
     const userRole = searchParams.get("userRole") || "admin";
     return `/dashboard/${userRole}/kursus/${courseId}/section`;
@@ -78,7 +80,102 @@ export default function SubSectionFormBuilderPage() {
   const handleArticleSave = async (data: { title: string; blocks: any[] }) => {
     localStorage.setItem(`saved_article_${itemId}`, JSON.stringify({ title: data.title, blocks: data.blocks }));
     localStorage.setItem(`saved_title_${itemId}`, data.title);
-    console.log("Saving article:", data, { subSectionId, itemId });
+
+    console.log("Saving article:", data, { subSectionId, itemId, isFromSection });
+
+    // Update sub-section/sub-sub-section name via API and localStorage
+    if (itemId && data.title) {
+      try {
+        // Validate itemId is a valid number before making API call
+        const numericItemId = Number(itemId);
+        if (isNaN(numericItemId) || numericItemId <= 0) {
+          console.warn("Invalid itemId:", itemId, "- skipping title update. This might be a temp ID.");
+          // Don't return early, still save blocks locally
+        } else {
+          // Determine correct endpoint:
+          // - isFromSection=true: itemId is section ID -> putAdminSectionCourses
+          // - subSectionId == sectionId: itemId is a direct sub-section (child of section) -> putAdminSubSection
+          // - subSectionId != sectionId: itemId is a sub-sub-section (child of sub-section) -> putAdminSubSubSection
+          let endpoint = "";
+          let apiFn: any = null;
+          if (isFromSection) {
+            endpoint = `/api/v3/admin/sections/${itemId}`;
+            apiFn = putAdminSectionCourses;
+          } else if (String(subSectionId) === String(sectionId)) {
+            // subSectionId equals sectionId -> itemId is a direct sub-section
+            endpoint = `/api/v3/admin/sub-sections/${itemId}`;
+            apiFn = putAdminSubSection;
+          } else {
+            // subSectionId differs from sectionId -> itemId is a sub-sub-section
+            endpoint = `/api/v3/admin/sub-sub-sections/${itemId}`;
+            apiFn = putAdminSubSubSection;
+          }
+          console.log("Updating title via API:", { itemId, isFromSection, subSectionId, sectionId, title: data.title, endpoint });
+          const response = await apiFn(numericItemId, { title: data.title });
+          console.log("API response:", response);
+
+          // If API returns a different ID (e.g., real ID vs temp ID), update the URL
+          const returnedId = response?.data?.id;
+          if (returnedId && String(returnedId) !== String(itemId)) {
+            console.log("Real ID different from itemId, updating URL...");
+            const newUrl = new URL(window.location.href);
+            newUrl.searchParams.set("itemId", String(returnedId));
+            router.replace(newUrl.toString());
+          }
+        }
+
+        // Update localStorage so section list reflects the new title
+        const courseId = searchParams.get("courseId");
+        if (courseId) {
+          const storageKey = `section_list_${courseId}`;
+          const stored = localStorage.getItem(storageKey);
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            if (parsed.sections && Array.isArray(parsed.sections)) {
+              let found = false;
+              for (const section of parsed.sections) {
+                // Check if itemId matches a section (fromSection case)
+                if (String(section.id) === String(itemId) || String(section.id) === String(sectionId)) {
+                  section.name = data.title;
+                  found = true;
+                  console.log("Updated section name in storage:", section.id);
+                  break;
+                }
+                // Check if itemId matches a sub-section
+                if (section.subSections && Array.isArray(section.subSections)) {
+                  const subIdx = section.subSections.findIndex((sub: any) => String(sub.id) === String(itemId));
+                  if (subIdx !== -1) {
+                    section.subSections[subIdx].name = data.title;
+                    found = true;
+                    console.log("Updated sub-section name in storage:", subIdx);
+                    break;
+                  }
+                  // Check if itemId matches an item (sub-sub-section) within sub-sections
+                  for (const sub of section.subSections) {
+                    if (sub.items && Array.isArray(sub.items)) {
+                      const itemIdx = sub.items.findIndex((it: any) => String(it.id) === String(itemId));
+                      if (itemIdx !== -1) {
+                        sub.items[itemIdx].title = data.title;
+                        found = true;
+                        console.log("Updated item (sub-sub-section) title in storage:", itemIdx);
+                        break;
+                      }
+                    }
+                  }
+                  if (found) break;
+                }
+              }
+              if (found) {
+                localStorage.setItem(storageKey, JSON.stringify(parsed));
+              }
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Failed to update title:", err);
+      }
+    }
+
     toast.success("Berhasil menyimpan artikel");
     router.push(getBackUrl());
   };
@@ -86,11 +183,83 @@ export default function SubSectionFormBuilderPage() {
   const handleQuizSave = async (data: { title: string; questions: any[] }) => {
     localStorage.setItem(`saved_quiz_${itemId}`, JSON.stringify({ title: data.title, questions: data.questions }));
     localStorage.setItem(`saved_title_${itemId}`, data.title);
-    // Update section name in storage if changed
-    if (isFromSection && (category === "tugas" || category === "quiz")) {
-      updateSectionNameInStorage(data.title);
+
+    console.log("Saving quiz:", data, { subSectionId, itemId, isFromSection });
+
+    // Update sub-section/sub-sub-section name via API and localStorage
+    if (itemId && data.title) {
+      try {
+
+        let endpoint = "";
+        let apiFn: any = null;
+        if (isFromSection) {
+          endpoint = `/api/v3/admin/sections/${itemId}`;
+          apiFn = putAdminSectionCourses;
+        } else if (String(subSectionId) === String(sectionId)) {
+          // subSectionId equals sectionId -> itemId is a direct sub-section
+          endpoint = `/api/v3/admin/sub-sections/${itemId}`;
+          apiFn = putAdminSubSection;
+        } else {
+          // subSectionId differs from sectionId -> itemId is a sub-sub-section
+          endpoint = `/api/v3/admin/sub-sub-sections/${itemId}`;
+          apiFn = putAdminSubSubSection;
+        }
+        console.log("Updating title via API:", { itemId, isFromSection, subSectionId, sectionId, title: data.title, endpoint });
+        const response = await apiFn(Number(itemId), { title: data.title });
+        console.log("API response:", response);
+
+        // Update localStorage so section list reflects the new title
+        const courseId = searchParams.get("courseId");
+        if (courseId) {
+          const storageKey = `section_list_${courseId}`;
+          const stored = localStorage.getItem(storageKey);
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            if (parsed.sections && Array.isArray(parsed.sections)) {
+              let found = false;
+              for (const section of parsed.sections) {
+                // Check if itemId matches a section (fromSection case)
+                if (String(section.id) === String(itemId) || String(section.id) === String(sectionId)) {
+                  section.name = data.title;
+                  found = true;
+                  console.log("Updated section name in storage:", section.id);
+                  break;
+                }
+                // Check if itemId matches a sub-section
+                if (section.subSections && Array.isArray(section.subSections)) {
+                  const subIdx = section.subSections.findIndex((sub: any) => String(sub.id) === String(itemId));
+                  if (subIdx !== -1) {
+                    section.subSections[subIdx].name = data.title;
+                    found = true;
+                    console.log("Updated sub-section name in storage:", subIdx);
+                    break;
+                  }
+                  // Check if itemId matches an item (sub-sub-section) within sub-sections
+                  for (const sub of section.subSections) {
+                    if (sub.items && Array.isArray(sub.items)) {
+                      const itemIdx = sub.items.findIndex((it: any) => String(it.id) === String(itemId));
+                      if (itemIdx !== -1) {
+                        sub.items[itemIdx].title = data.title;
+                        found = true;
+                        console.log("Updated item (sub-sub-section) title in storage:", itemIdx);
+                        break;
+                      }
+                    }
+                  }
+                  if (found) break;
+                }
+              }
+              if (found) {
+                localStorage.setItem(storageKey, JSON.stringify(parsed));
+              }
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Failed to update title:", err);
+      }
     }
-    console.log("Saving quiz:", data, { subSectionId, itemId });
+
     toast.success("Berhasil menyimpan quiz");
     router.push(getBackUrl());
   };
@@ -98,11 +267,102 @@ export default function SubSectionFormBuilderPage() {
   const handleTugasSave = async (data: { title: string; soal: string; deskripsi: string; blocks: any[]; config: any }) => {
     localStorage.setItem(`saved_tugas_${itemId}`, JSON.stringify({ title: data.title, soal: data.soal, deskripsi: data.deskripsi, blocks: data.blocks, config: data.config }));
     localStorage.setItem(`saved_title_${itemId}`, data.title);
-    // Update section name in storage if changed
-    if (isFromSection && (category === "tugas" || category === "quiz")) {
-      updateSectionNameInStorage(data.title);
+
+    console.log("Saving tugas:", data, { subSectionId, itemId, isFromSection });
+
+    // Update sub-section/sub-sub-section name via API and localStorage
+    if (itemId && data.title) {
+      try {
+        // Validate itemId is a valid number before making API call
+        const numericItemId = Number(itemId);
+        if (isNaN(numericItemId) || numericItemId <= 0) {
+          console.warn("Invalid itemId:", itemId, "- skipping title update. This might be a temp ID.");
+          // Don't return early, still save blocks locally
+        } else {
+          // Determine correct endpoint:
+          // - isFromSection=true: itemId is section ID -> putAdminSectionCourses
+          // - subSectionId == sectionId: itemId is a direct sub-section (child of section) -> putAdminSubSection
+          // - subSectionId != sectionId: itemId is a sub-sub-section (child of sub-section) -> putAdminSubSubSection
+          let endpoint = "";
+          let apiFn: any = null;
+          if (isFromSection) {
+            endpoint = `/api/v3/admin/sections/${itemId}`;
+            apiFn = putAdminSectionCourses;
+          } else if (String(subSectionId) === String(sectionId)) {
+            // subSectionId equals sectionId -> itemId is a direct sub-section
+            endpoint = `/api/v3/admin/sub-sections/${itemId}`;
+            apiFn = putAdminSubSection;
+          } else {
+            // subSectionId differs from sectionId -> itemId is a sub-sub-section
+            endpoint = `/api/v3/admin/sub-sub-sections/${itemId}`;
+            apiFn = putAdminSubSubSection;
+          }
+          console.log("Updating title via API:", { itemId, isFromSection, subSectionId, sectionId, title: data.title, endpoint });
+          const response = await apiFn(numericItemId, { title: data.title });
+          console.log("API response:", response);
+
+          // If API returns a different ID (e.g., real ID vs temp ID), update the URL
+          const returnedId = response?.data?.id;
+          if (returnedId && String(returnedId) !== String(itemId)) {
+            console.log("Real ID different from itemId, updating URL...");
+            const newUrl = new URL(window.location.href);
+            newUrl.searchParams.set("itemId", String(returnedId));
+            router.replace(newUrl.toString());
+          }
+        }
+
+        // Update localStorage so section list reflects the new title
+        const courseId = searchParams.get("courseId");
+        if (courseId) {
+          const storageKey = `section_list_${courseId}`;
+          const stored = localStorage.getItem(storageKey);
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            if (parsed.sections && Array.isArray(parsed.sections)) {
+              let found = false;
+              for (const section of parsed.sections) {
+                // Check if itemId matches a section (fromSection case)
+                if (String(section.id) === String(itemId) || String(section.id) === String(sectionId)) {
+                  section.name = data.title;
+                  found = true;
+                  console.log("Updated section name in storage:", section.id);
+                  break;
+                }
+                // Check if itemId matches a sub-section
+                if (section.subSections && Array.isArray(section.subSections)) {
+                  const subIdx = section.subSections.findIndex((sub: any) => String(sub.id) === String(itemId));
+                  if (subIdx !== -1) {
+                    section.subSections[subIdx].name = data.title;
+                    found = true;
+                    console.log("Updated sub-section name in storage:", subIdx);
+                    break;
+                  }
+                  // Check if itemId matches an item (sub-sub-section) within sub-sections
+                  for (const sub of section.subSections) {
+                    if (sub.items && Array.isArray(sub.items)) {
+                      const itemIdx = sub.items.findIndex((it: any) => String(it.id) === String(itemId));
+                      if (itemIdx !== -1) {
+                        sub.items[itemIdx].title = data.title;
+                        found = true;
+                        console.log("Updated item (sub-sub-section) title in storage:", itemIdx);
+                        break;
+                      }
+                    }
+                  }
+                  if (found) break;
+                }
+              }
+              if (found) {
+                localStorage.setItem(storageKey, JSON.stringify(parsed));
+              }
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Failed to update title:", err);
+      }
     }
-    console.log("Saving tugas:", data, { subSectionId, itemId });
+
     toast.success("Berhasil menyimpan tugas");
     router.push(getBackUrl());
   };
@@ -111,7 +371,7 @@ export default function SubSectionFormBuilderPage() {
     // Populate saved_* localStorage from draft data before navigating to preview
     const courseId = searchParams.get("courseId") || "";
 
-    if (category === "article") {
+    if (normalizedCategory === "article") {
       // Try itemId first, then courseId (same logic as ArticleFormBuilder)
       const blocksDataByItem = localStorage.getItem(`article_builder_${itemId}`);
       const blocksDataByCourse = localStorage.getItem(`article_builder_${courseId}`);
@@ -121,7 +381,7 @@ export default function SubSectionFormBuilderPage() {
         localStorage.setItem(`saved_article_${itemId}`, JSON.stringify({ title: itemName, blocks }));
         localStorage.setItem(`saved_title_${itemId}`, itemName);
       }
-    } else if (category === "quiz") {
+    } else if (normalizedCategory === "quiz") {
       const quizDataByItem = localStorage.getItem(`quiz_builder_${itemId}`);
       const quizDataByCourse = localStorage.getItem(`quiz_builder_${courseId}`);
       const quizData = quizDataByItem || quizDataByCourse;
@@ -132,7 +392,7 @@ export default function SubSectionFormBuilderPage() {
         localStorage.setItem(`saved_quiz_${itemId}`, JSON.stringify({ title: itemName, questions }));
         localStorage.setItem(`saved_title_${itemId}`, itemName);
       }
-    } else if (category === "tugas") {
+    } else if (normalizedCategory === "tugas") {
       const tugasDataByItem = localStorage.getItem(`tugas_builder_${itemId}`);
       const tugasDataByCourse = localStorage.getItem(`tugas_builder_${courseId}`);
       const tugasData = tugasDataByItem || tugasDataByCourse;
@@ -156,25 +416,43 @@ export default function SubSectionFormBuilderPage() {
   };
 
   const handleSaveClick = () => {
-    // Trigger save based on category (use same itemId-first logic as handlePreview)
-    // Use local title state if being edited, otherwise use itemName
-    const finalTitle = (isFromSection && (category === "tugas" || category === "quiz")) ? title : itemName;
+    // Get title from localStorage based on category
+    let finalTitle = itemName;
+    if (normalizedCategory === "article") {
+      const storedTitle = localStorage.getItem(`title_${itemId}`) || localStorage.getItem(`title_${searchParams.get("courseId")}`);
+      if (storedTitle) {
+        finalTitle = storedTitle;
+        console.log("Using article title from localStorage:", finalTitle);
+      }
+    } else if (normalizedCategory === "quiz") {
+      const storedTitle = localStorage.getItem(`title_${itemId}`) || localStorage.getItem(`title_${searchParams.get("courseId")}`);
+      if (storedTitle) {
+        finalTitle = storedTitle;
+        console.log("Using quiz title from localStorage:", finalTitle);
+      }
+    } else if (normalizedCategory === "tugas") {
+      const storedTitle = localStorage.getItem(`title_${itemId}`) || localStorage.getItem(`title_${searchParams.get("courseId")}`);
+      if (storedTitle) {
+        finalTitle = storedTitle;
+        console.log("Using tugas title from localStorage:", finalTitle);
+      }
+    }
 
-    if (category === "article") {
+    if (normalizedCategory === "article") {
       const blocksDataByItem = localStorage.getItem(`article_builder_${itemId}`);
       const blocksDataByCourse = localStorage.getItem(`article_builder_${searchParams.get("courseId")}`);
       const blocksData = blocksDataByItem || blocksDataByCourse;
       if (blocksData) {
         handleArticleSave({ title: finalTitle, blocks: JSON.parse(blocksData) });
       }
-    } else if (category === "quiz") {
+    } else if (normalizedCategory === "quiz") {
       const quizDataByItem = localStorage.getItem(`quiz_builder_${itemId}`);
       const quizDataByCourse = localStorage.getItem(`quiz_builder_${searchParams.get("courseId")}`);
       const quizData = quizDataByItem || quizDataByCourse;
       if (quizData) {
         handleQuizSave({ title: finalTitle, questions: JSON.parse(quizData) });
       }
-    } else if (category === "tugas") {
+    } else if (normalizedCategory === "tugas") {
       const tugasDataByItem = localStorage.getItem(`tugas_builder_${itemId}`);
       const tugasDataByCourse = localStorage.getItem(`tugas_builder_${searchParams.get("courseId")}`);
       const tugasData = tugasDataByItem || tugasDataByCourse;
@@ -191,7 +469,7 @@ export default function SubSectionFormBuilderPage() {
       <div className="lg:max-w-screen-xl mx-auto px-2 lg:px-4 pt-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            {isFromSection && (category === "tugas" || category === "quiz") ? (
+            {isFromSection && (normalizedCategory === "tugas" || normalizedCategory === "quiz") ? (
               // Editable title for section-level tugas/quiz
               <div className="flex items-center gap-2">
                 <input
@@ -215,7 +493,7 @@ export default function SubSectionFormBuilderPage() {
             ) : (
               <h1 className="text-xl font-semibold text-primary1">{itemName}</h1>
             )}
-            <CategoryBadge type={category} />
+            <CategoryBadge type={normalizedCategory as CategoryType} />
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -254,7 +532,7 @@ export default function SubSectionFormBuilderPage() {
 
       {/* Form Builder - full width */}
       <div className="lg:max-w-screen-xl mx-auto px-2 lg:px-4 pb-4 pt-4">
-        {category === "article" && (
+        {normalizedCategory === "article" && (
           <ArticleFormBuilder
             initialTitle={itemName}
             courseId={searchParams.get("courseId") || ""}
@@ -265,7 +543,7 @@ export default function SubSectionFormBuilderPage() {
             showHeaderButtons={false}
           />
         )}
-        {category === "quiz" && (
+        {normalizedCategory === "quiz" && (
           <QuizFormBuilder
             initialTitle={itemName}
             courseId={searchParams.get("courseId") || ""}
@@ -276,7 +554,7 @@ export default function SubSectionFormBuilderPage() {
             showHeaderButtons={false}
           />
         )}
-        {category === "tugas" && (
+        {normalizedCategory === "tugas" && (
           <TugasFormBuilder
             initialTitle={itemName}
             courseId={searchParams.get("courseId") || ""}

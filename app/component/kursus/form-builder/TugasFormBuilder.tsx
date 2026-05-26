@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
 import { toast } from "react-toastify";
 import ToolboxSidebar, { type BlockType, type Template } from "./ToolboxSidebar";
+import { FIELD_TYPE_LABELS } from "@/app/api/admin/course";
 
 export interface Block {
   id: string;
@@ -46,7 +47,11 @@ const LongTextIcon = () => (
 
 // ==================== BLOCK PREVIEW ====================
 function BlockPreview({ block }: { block: Block }) {
-  if (block.type === "file_upload") {
+  // Support both new types (file, longtext) and legacy types (file_upload, long_text)
+  const isFileUpload = block.type === "file_upload" || block.type === "file";
+  const isLongText = block.type === "long_text" || block.type === "longtext";
+
+  if (isFileUpload) {
     const config = block.content ? JSON.parse(block.content) : { allowedTypes: "", maxSize: "", label: "" };
     return (
       <div className="min-h-[72px] border border-dashed border-gray-200 rounded-lg px-4 py-3 text-sm text-gray-400 text-center mt-2 flex flex-col items-center justify-center">
@@ -56,7 +61,7 @@ function BlockPreview({ block }: { block: Block }) {
       </div>
     );
   }
-  if (block.type === "long_text") {
+  if (isLongText) {
     return (
       <div className="min-h-[72px] border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-400 italic flex items-center mt-2">
         {block.content || "Ketik instruksi/tugas untuk mahasiswa..."}
@@ -115,6 +120,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   useEffect(() => {
     if (typeof window !== "undefined" && storageKey && isHydrated) {
       localStorage.setItem(`tugas_builder_${storageKey}`, JSON.stringify({ blocks, title, soal, deskripsi }));
+      localStorage.setItem(`title_${storageKey}`, title);
     }
   }, [blocks, title, soal, deskripsi, storageKey, isHydrated]);
 
@@ -143,10 +149,13 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
     setIsDragOver(false);
     if (!draggingType) return;
 
+    // Support both new types (file, longtext) and legacy types (file_upload, long_text)
+    const isFileUpload = draggingType === "file_upload" || draggingType === "file";
+
     const newBlock: Block = {
       id: `block_${Date.now()}`,
       type: draggingType,
-      content: draggingType === "file_upload" ? JSON.stringify({ allowedTypes: "", maxSize: "", label: "" }) : "",
+      content: isFileUpload ? JSON.stringify({ allowedTypes: "", maxSize: "", label: "" }) : "",
       order: blocks.length,
     };
     setBlocks([...blocks, newBlock]);
@@ -168,10 +177,12 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   };
 
   const handleAddBlock = (type: BlockType) => {
+    const isFileUpload = type === "file_upload" || type === "file";
+
     const newBlock: Block = {
       id: `block_${Date.now()}`,
       type,
-      content: type === "file_upload" ? JSON.stringify({ allowedTypes: "", maxSize: "", label: "" }) : "",
+      content: isFileUpload ? JSON.stringify({ allowedTypes: "", maxSize: "", label: "" }) : "",
       order: blocks.length,
     };
     setBlocks([...blocks, newBlock]);
@@ -192,7 +203,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      const fileUploadBlock = blocks.find((b) => b.type === "file_upload");
+      const fileUploadBlock = blocks.find((b) => b.type === "file");
       const config: FileUploadConfig = fileUploadBlock ? JSON.parse(fileUploadBlock.content) : { allowedTypes: "", maxSize: "", label: "" };
       await onSave({ title, soal, deskripsi, blocks, config });
     } finally {
@@ -443,7 +454,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
               </div>
             ) : (
               <div>
-                {activeBlock.type === "file_upload" && (
+                {activeBlock.type === "file" && (
                   <>
                     <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Label / Instruksi</label>
                     <input
@@ -486,7 +497,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                   </>
                 )}
 
-                {activeBlock.type === "long_text" && (
+                {activeBlock.type === "longtext" && (
                   <>
                     <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Instruksi / Tugas</label>
                     <textarea
@@ -531,7 +542,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                   blocks.map((block) => (
                     <div key={block.id} className="bg-gray-50 rounded-lg p-4">
                       <p className="text-xs text-gray-500 mb-1 capitalize">{block.type.replace("_", " ")}</p>
-                      {block.type === "file_upload" && (
+                      {block.type === "file" && (
                         <div className="flex items-center gap-2 text-gray-600">
                           <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                             <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
@@ -539,7 +550,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                           <span>{JSON.parse(block.content || "{}").label || "Upload file"}</span>
                         </div>
                       )}
-                      {block.type === "long_text" && (
+                      {block.type === "longtext" && (
                         <p className="text-gray-700">{block.content || "Tidak ada instruksi"}</p>
                       )}
                     </div>
