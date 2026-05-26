@@ -2,24 +2,27 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
-import {
-  initMockData,
-  getMockQuizData,
-  getMockArticleData,
-  getMockTugasData,
-  QuizFormData,
-  ArticleFormData,
-  TugasFormData,
-  QuizQuestion,
-  ArticleBlock,
-} from "@/services/mockFormService";
 
 type CategoryType = "article" | "tugas" | "quiz";
+
+interface QuizQuestion {
+  id: string;
+  type: string;
+  question: string;
+  options?: { id: string; text: string }[];
+}
+
+interface ArticleBlock {
+  id: string;
+  type: string;
+  content?: string;
+  uploadInstruction?: string;
+}
 
 const CategoryBadge = ({ type }: { type: CategoryType }) => {
   const config: Record<CategoryType, { label: string; bg: string; text: string }> = {
     article: { label: "ARTIKEL", bg: "bg-blue-100", text: "text-blue-700" },
-    tugas: { label: "TUGAS", bg: "bg-green-100", text: "text-green-700" },
+    tugas: { label: "TUGAS", bg: "bg-orange-100", text: "text-orange-700" },
     quiz: { label: "QUIZ", bg: "bg-purple-100", text: "text-purple-700" },
   };
   const { label, bg, text } = config[type] ?? config.article;
@@ -259,8 +262,6 @@ export default function SectionPreviewPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    initMockData();
-
     if (!sectionId || !courseId) {
       setLoading(false);
       return;
@@ -323,41 +324,36 @@ export default function SectionPreviewPage() {
 
   // ==================== RENDER CONTENT ITEM ====================
   const renderContentItem = (item: ContentItem) => {
-    let quizData: QuizFormData | null = null;
-    let articleData: ArticleFormData | null = null;
-    let tugasData: TugasFormData | null = null;
+    let questions: QuizQuestion[] = [];
+    let blocks: ArticleBlock[] = [];
 
     if (item.type === "quiz") {
-      quizData = getMockQuizData(String(item.id));
       const localQuiz = localStorage.getItem(`quiz_builder_${item.id}`);
       if (localQuiz) {
         try {
           const parsed = JSON.parse(localQuiz);
-          quizData = { id: String(item.id), title: item.title, type: "QUIZ", questions: parsed };
+          questions = parsed.questions || (Array.isArray(parsed) ? parsed : []);
         } catch {}
       }
     } else if (item.type === "article") {
-      articleData = getMockArticleData(String(item.id));
       const localArticle = localStorage.getItem(`article_builder_${item.id}`);
       if (localArticle) {
         try {
           const parsed = JSON.parse(localArticle);
-          articleData = { id: String(item.id), title: item.title, type: "ARTIKEL", blocks: parsed };
+          blocks = parsed.blocks || (Array.isArray(parsed) ? parsed : []);
         } catch {}
       }
     } else if (item.type === "tugas") {
-      tugasData = getMockTugasData(String(item.id));
       const localTugas = localStorage.getItem(`tugas_builder_${item.id}`);
       if (localTugas) {
         try {
           const parsed = JSON.parse(localTugas);
-          tugasData = { id: String(item.id), title: item.title, type: "TUGAS", blocks: parsed.blocks || parsed };
+          blocks = parsed.blocks || (Array.isArray(parsed) ? parsed : []);
         } catch {}
       }
     }
 
     if (item.type === "quiz") {
-      const questions = quizData?.questions || [];
       return (
         <div key={item.id} className="mb-8">
           <div className="flex items-center gap-3 mb-4">
@@ -376,7 +372,6 @@ export default function SectionPreviewPage() {
     }
 
     if (item.type === "tugas") {
-      const blocks = tugasData?.blocks || [];
       return (
         <div key={item.id} className="mb-8">
           <div className="flex items-center gap-3 mb-4">
@@ -395,7 +390,6 @@ export default function SectionPreviewPage() {
     }
 
     // Article
-    const blocks = articleData?.blocks || [];
     return (
       <div key={item.id} className="mb-8">
         <div className="flex items-center gap-3 mb-4">

@@ -2,12 +2,14 @@
 
 import {
   deleteAdminSectionCourses,
-  deleteAdminArticleCourses,
-  getAdminArticleCourse,
+  deleteAdminSubSection,
+  deleteAdminSubSubSection,
   getAdminSectionCourse,
-  postAdminArticleCourses,
   postAdminSectionCourses,
+  postAdminSubSection,
+  postAdminSubSubSection,
   putAdminSectionCourses,
+  putAdminSectionPublish,
 } from "@/app/api/admin/course";
 import Button from "@/app/component/general/Button";
 import Input from "@/app/component/general/Input";
@@ -21,7 +23,7 @@ import "react-toastify/dist/ReactToastify.css";
 
 // ==================== TYPES ====================
 
-export type CategoryType = "article" | "tugas" | "quiz";
+export type CategoryType = "article" | "tugas" | "quiz" | "SECTION" | "QUIZ" | "ASSIGNMENT" | "ARTICLE";
 
 interface ContentItem {
   id: number;
@@ -44,8 +46,74 @@ interface Section {
   name: string;
   type: CategoryType;
   sort_order: number;
+  is_published: boolean;
   subSections: SubSection[];
 }
+
+// API Response types (snake_case from backend)
+interface ApiSection {
+  id: number;
+  title: string;
+  type: string;
+  is_published: boolean;
+  sub_sections: ApiSubSection[];
+}
+
+interface ApiSubSection {
+  id: number;
+  title: string;
+  type: string;
+  sub_sub_sections: ApiContentItem[];
+}
+
+interface ApiContentItem {
+  id: number;
+  title: string;
+  type: string;
+}
+
+const mapApiToSection = (apiSections: ApiSection[]): Section[] => {
+  return apiSections.map((sec) => ({
+    id: sec.id,
+    name: sec.title,
+    type: sec.type as CategoryType,
+    sort_order: 0,
+    is_published: sec.is_published ?? true,
+    subSections: sec.sub_sections.map((sub): SubSection => ({
+      id: sub.id,
+      name: sub.title,
+      category: sub.type as CategoryType,
+      sort_order: 0,
+      subSections: [],
+      items: sub.sub_sub_sections.map((item): ContentItem => ({
+        id: item.id,
+        title: item.title,
+        type: item.type as CategoryType,
+        sort_order: 0,
+      })),
+    })),
+  }));
+};
+
+const mapApiToSubSections = (apiSections: ApiSection[]): Record<number, SubSection[]> => {
+  const result: Record<number, SubSection[]> = {};
+  apiSections.forEach((sec) => {
+    result[sec.id] = sec.sub_sections.map((sub): SubSection => ({
+      id: sub.id,
+      name: sub.title,
+      category: sub.type as CategoryType,
+      sort_order: 0,
+      subSections: [],
+      items: sub.sub_sub_sections.map((item): ContentItem => ({
+        id: item.id,
+        title: item.title,
+        type: item.type as CategoryType,
+        sort_order: 0,
+      })),
+    }));
+  });
+  return result;
+};
 
 // ==================== DUMMY DATA (fallback) ====================
 const dummySubSections: Record<number, SubSection[]> = {
@@ -92,16 +160,17 @@ const dummySections: Section[] = [
 
 // ==================== HELPER COMPONENTS ====================
 const CategoryBadge = ({ type }: { type: CategoryType }) => {
-  const config: Record<
-    CategoryType,
-    { label: string; bg: string; text: string }
-  > = {
-    article: { label: "ARTIKEL", bg: "bg-blue-100", text: "text-blue-700" },
-    tugas: { label: "TUGAS", bg: "bg-green-100", text: "text-green-700" },
-    quiz: { label: "QUIZ", bg: "bg-purple-100", text: "text-purple-700" },
+  // Map API types to display config
+  const normalizedType = type?.toUpperCase();
+  const config: Record<string, { label: string; bg: string; text: string }> = {
+    ARTICLE: { label: "ARTIKEL", bg: "bg-blue-100", text: "text-blue-700" },
+    SECTION: { label: "SECTION", bg: "bg-green-100", text: "text-green-700" },
+    QUIZ: { label: "QUIZ", bg: "bg-purple-100", text: "text-purple-700" },
+    TUGAS: { label: "TUGAS", bg: "bg-orange-100", text: "text-orange-700" },
+    ASSIGNMENT: { label: "TUGAS", bg: "bg-orange-100", text: "text-orange-700" },
   };
 
-  const { label, bg, text } = config[type] ?? config.article;
+  const { label, bg, text } = config[normalizedType] ?? config.ARTICLE;
   return (
     <span className={`px-2 py-0.5 rounded text-xs font-medium ${bg} ${text}`}>
       {label}
@@ -262,52 +331,46 @@ const SectionKursusPage = () => {
   const fetchData = async () => {
     try {
       const responseCourse = await getAdminSectionCourse(courseId);
-      const apiData = responseCourse.data;
+      const apiData: ApiSection[] = responseCourse.data;
 
-      // Get current localStorage data before overwriting
+      if (!apiData || !Array.isArray(apiData)) {
+        throw new Error("Invalid API response");
+      }
+
+      // Map API response to component's Section format
+      const mappedSections = mapApiToSection(apiData);
+      const mappedSubSections = mapApiToSubSections(apiData);
+
+      // Load hidden sections from localStorage and apply to mapped sections
       const stored = localStorage.getItem(STORAGE_KEY(courseId));
-      let mergedData = apiData;
-
+      let hiddenSections: Record<number, boolean> = {};
       if (stored) {
         try {
           const parsed = JSON.parse(stored);
-          if (parsed.sections && Array.isArray(parsed.sections)) {
-            // Merge: prefer API data but keep any subSections/items from cache that don't exist in API
-            mergedData = apiData.map((section: any) => {
-              const cachedSection = parsed.sections.find(
-                (s: any) => s.id === section.id
-              );
-              if (!cachedSection) return section;
-
-              // Merge subSections
-              const apiSubIds = new Set((section.subSections || []).map((s: any) => s.id));
-              const cachedSubsNotInApi = (cachedSection.subSections || []).filter(
-                (s: any) => !apiSubIds.has(s.id)
-              );
-
-              return {
-                ...section,
-                subSections: [
-                  ...(section.subSections || []),
-                  ...cachedSubsNotInApi.map((sub: any) => ({
-                    ...sub,
-                    items: sub.items || [],
-                  })),
-                ],
-              };
+          if (parsed.hiddenSections) {
+            hiddenSections = parsed.hiddenSections;
+            // Apply hidden state to sections (is_published = !hidden)
+            mappedSections.forEach(s => {
+              if (hiddenSections[s.id] !== undefined) {
+                s.is_published = !hiddenSections[s.id];
+              }
             });
           }
         } catch {
-          // ignore merge error, use API data
+          // ignore
         }
       }
 
-      setListSections(mergedData);
-      // Persist merged data to localStorage
+      setListSections(mappedSections);
+      setSectionSubSections(mappedSubSections);
+      setHiddenSections(hiddenSections);
+
+      // Persist to localStorage
       localStorage.setItem(STORAGE_KEY(courseId), JSON.stringify({
         course_id: courseId,
         last_updated: new Date().toISOString(),
-        sections: mergedData,
+        sections: mappedSections,
+        hiddenSections,
       }));
       setIsLoading(false);
     } catch (err) {
@@ -322,12 +385,13 @@ const SectionKursusPage = () => {
             const validSections = parsed.sections.filter(
               (s: any) => s && typeof s.id !== 'undefined' && s.name
             );
-            if (validSections.length > 0) {
-              setListSections(validSections);
-              setSectionSubSections(convertSectionsToSubSections(validSections));
-              setIsLoading(false);
-              return;
-            }
+            // Restore hidden sections
+            const restoredHidden = parsed.hiddenSections || {};
+            setHiddenSections(restoredHidden);
+            setListSections(validSections);
+            setSectionSubSections(convertSectionsToSubSections(validSections));
+            setIsLoading(false);
+            return;
           }
           // Invalid data, use dummy
           setSectionSubSections(dummySubSections);
@@ -409,8 +473,47 @@ const SectionKursusPage = () => {
     setExpandedSubSections((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const handleToggleVisibility = (sid: number) => {
-    setHiddenSections((prev) => ({ ...prev, [sid]: !prev[sid] }));
+  const handleToggleVisibility = async (sid: number) => {
+    // Find current section
+    const section = listSections.find(s => s.id === sid);
+    if (!section) return;
+
+    const newPublishedState = !section.is_published;
+
+    // Optimistic update
+    setListSections(prev => prev.map(s =>
+      s.id === sid ? { ...s, is_published: newPublishedState } : s
+    ));
+    setHiddenSections(prev => ({ ...prev, [sid]: !newPublishedState }));
+
+    // Persist hidden state to localStorage
+    const stored = localStorage.getItem(STORAGE_KEY(courseId));
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        parsed.hiddenSections = parsed.hiddenSections || {};
+        parsed.hiddenSections[sid] = !newPublishedState;
+        localStorage.setItem(STORAGE_KEY(courseId), JSON.stringify(parsed));
+      } catch {
+        // ignore storage error
+      }
+    }
+
+    try {
+      await putAdminSectionPublish(sid, newPublishedState);
+      toast.success(newPublishedState ? "Section published" : "Section unpublished");
+    } catch (error: any) {
+      // Revert on error
+      setListSections(prev => prev.map(s =>
+        s.id === sid ? { ...s, is_published: !newPublishedState } : s
+      ));
+      setHiddenSections(prev => {
+        const next = { ...prev };
+        delete next[sid];
+        return next;
+      });
+      toast.error(`Failed to update visibility: ${error.message ?? "Unknown error"}`);
+    }
   };
 
   const handlePostSection = async () => {
@@ -424,8 +527,17 @@ const SectionKursusPage = () => {
     const userRole = segments[2];
     const selectedType = sectionType; // Store type before async operation
 
+    // Map category type to API type format
+    const apiType = selectedType === "article" ? "SECTION" :
+                    selectedType === "tugas" ? "ASSIGNMENT" :
+                    selectedType === "quiz" ? "QUIZ" : "SECTION";
+
     try {
-      const response = await postAdminSectionCourses(courseId, titleSection);
+      const response = await postAdminSectionCourses({
+        course_id: Number(courseId),
+        title: titleSection,
+        type: apiType,
+      });
       toast.success("Successfully add section");
       handleCloseModal();
 
@@ -454,7 +566,7 @@ const SectionKursusPage = () => {
     }
 
     try {
-      await putAdminSectionCourses(courseId, sectionId, titleSection);
+      await putAdminSectionCourses(Number(sectionId), { title: titleSection });
       toast.success("Successfully change the section");
       handleCloseUpdateModal();
       await fetchData();
@@ -472,9 +584,9 @@ const SectionKursusPage = () => {
         deleteId != null &&
         deleteParentId != null
       ) {
-        // Deleting sub section (falls back to local state if API fails)
+        // Deleting sub section
         try {
-          await deleteAdminSectionCourses(courseId, String(deleteId));
+          await deleteAdminSubSection(deleteId);
         } catch {
           // fallback: update local state only
         }
@@ -500,7 +612,7 @@ const SectionKursusPage = () => {
       } else if (deleteType === "section" && deleteId != null) {
         // Deleting section
         try {
-          await deleteAdminSectionCourses(courseId, String(deleteId));
+          await deleteAdminSectionCourses(deleteId);
         } catch {
           // fallback: update local state only
         }
@@ -523,11 +635,7 @@ const SectionKursusPage = () => {
         deleteParentId != null
       ) {
         try {
-          await deleteAdminArticleCourses(
-            courseId,
-            String(deleteParentId),
-            String(deleteId),
-          );
+          await deleteAdminSubSubSection(deleteId);
         } catch {
           // fallback: update local state only
         }
@@ -621,6 +729,7 @@ const SectionKursusPage = () => {
       sort_order: 1,
     };
 
+    // Optimistic update UI
     setSectionSubSections((prev) => {
       const next = { ...prev };
       for (const key of Object.keys(next)) {
@@ -629,7 +738,6 @@ const SectionKursusPage = () => {
         const idx = subs.findIndex((s) => s.id === subSubSectionParentId);
         if (idx === -1) continue;
         const sub = subs[idx];
-        // Only set category if sub section doesn't have one yet
         const updatedCategory = sub.category ?? subSubSectionCategory;
         next[sid] = [
           ...subs.slice(0, idx),
@@ -640,7 +748,6 @@ const SectionKursusPage = () => {
       return next;
     });
 
-    // Also update listSections to keep in sync for localStorage persistence
     setListSections((prev) => {
       const updated = prev.map((section) => {
         const hasTargetSubSection = (section.subSections || []).some(
@@ -651,20 +758,9 @@ const SectionKursusPage = () => {
           ...section,
           subSections: (section.subSections || []).map((sub) => {
             if (sub.id === subSubSectionParentId) {
-              const existingItems = sub.items || [];
-              const alreadyExists = existingItems.some((i) => i.id === newItem.id);
-              if (alreadyExists) {
-                return {
-                  ...sub,
-                  items: existingItems.map((i) =>
-                    i.id === newItem.id ? { ...i, title: newItem.title, type: newItem.type } : i
-                  ),
-                  category: sub.category ?? subSubSectionCategory,
-                };
-              }
               return {
                 ...sub,
-                items: [...existingItems, newItem],
+                items: [...(sub.items || []), newItem],
                 category: sub.category ?? subSubSectionCategory,
               };
             }
@@ -676,7 +772,102 @@ const SectionKursusPage = () => {
       return updated;
     });
 
-    toast.success("Successfully add sub sub section");
+    try {
+      // Call API to create sub sub section
+      const apiType = subSubSectionCategory === "article" ? "ARTICLE" :
+                      subSubSectionCategory === "tugas" ? "ASSIGNMENT" :
+                      subSubSectionCategory === "quiz" ? "QUIZ" : "ARTICLE";
+
+      const response = await postAdminSubSubSection({
+        section_id: subSubSectionSectionId,
+        sub_section_id: subSubSectionParentId,
+        title: subSubSectionName,
+        type: apiType,
+      });
+
+      // Update with real ID from API response
+      const realId = response?.data?.id;
+      if (realId && realId !== newItem.id) {
+        // Update sectionSubSections with real ID
+        setSectionSubSections((prev) => {
+          const next = { ...prev };
+          for (const key of Object.keys(next)) {
+            const sid = Number(key);
+            const subs = next[sid] ?? [];
+            const idx = subs.findIndex((s) => s.id === subSubSectionParentId);
+            if (idx === -1) continue;
+            const sub = subs[idx];
+            const itemIdx = sub.items.findIndex((i: ContentItem) => i.id === newItem.id);
+            if (itemIdx !== -1) {
+              const updatedItems = [...sub.items];
+              updatedItems[itemIdx] = { ...updatedItems[itemIdx], id: realId };
+              next[sid] = [
+                ...subs.slice(0, idx),
+                { ...sub, items: updatedItems },
+                ...subs.slice(idx + 1),
+              ];
+            }
+            break;
+          }
+          return next;
+        });
+        // Update listSections with real ID
+        setListSections((prev) => {
+          const updated = prev.map((section) => ({
+            ...section,
+            subSections: (section.subSections || []).map((sub) => {
+              if (sub.id === subSubSectionParentId) {
+                return {
+                  ...sub,
+                  items: sub.items.map((i: ContentItem) =>
+                    i.id === newItem.id ? { ...i, id: realId } : i
+                  ),
+                };
+              }
+              return sub;
+            }),
+          }));
+          saveSectionsToStorage(courseId, updated);
+          return updated;
+        });
+        console.log("Updated sub-sub-section ID from", newItem.id, "to", realId);
+      }
+
+      toast.success("Successfully add sub sub section");
+    } catch (error: any) {
+      toast.error(`Failed to add sub sub section: ${error.message ?? "Unknown error"}`);
+      // Revert optimistic update on error
+      setSectionSubSections((prev) => {
+        const next = { ...prev };
+        for (const key of Object.keys(next)) {
+          const sid = Number(key);
+          const subs = next[sid] ?? [];
+          const idx = subs.findIndex((s) => s.id === subSubSectionParentId);
+          if (idx === -1) continue;
+          const sub = subs[idx];
+          next[sid] = [
+            ...subs.slice(0, idx),
+            { ...sub, items: sub.items.filter((i: ContentItem) => i.id !== newItem.id) },
+            ...subs.slice(idx + 1),
+          ];
+        }
+        return next;
+      });
+      setListSections((prev) => {
+        const updated = prev.map((section) => ({
+          ...section,
+          subSections: (section.subSections || []).map((sub) => {
+            if (sub.id === subSubSectionParentId) {
+              return { ...sub, items: (sub.items || []).filter((i: ContentItem) => i.id !== newItem.id) };
+            }
+            return sub;
+          }),
+        }));
+        saveSectionsToStorage(courseId, updated);
+        return updated;
+      });
+    }
+
     handleCloseModalSubSubSection();
   };
 
@@ -700,6 +891,7 @@ const SectionKursusPage = () => {
       subSections: [],
     };
 
+    // Optimistic update UI
     setSectionSubSections((prev) => {
       const next = {
         ...prev,
@@ -711,7 +903,6 @@ const SectionKursusPage = () => {
       return next;
     });
 
-    // Also update listSections to keep in sync for localStorage persistence
     setListSections((prev) => {
       const updated = prev.map((section) => {
         if (section.id === subSectionParentId) {
@@ -726,7 +917,78 @@ const SectionKursusPage = () => {
       return updated;
     });
 
-    toast.success("Successfully add sub section");
+    try {
+      // Call API to create sub section
+      const apiType = subSectionCategory === "article" ? "ARTICLE" :
+                      subSectionCategory === "tugas" ? "ASSIGNMENT" :
+                      subSectionCategory === "quiz" ? "QUIZ" : "ARTICLE";
+
+      const response = await postAdminSubSection({
+        section_id: subSectionParentId,
+        title: subSectionName,
+        type: apiType,
+      });
+
+      // Update with real ID from API response
+      const realId = response?.data?.id;
+      if (realId && realId !== newSubSection.id) {
+        // Update sectionSubSections with real ID
+        setSectionSubSections((prev) => {
+          const next = { ...prev };
+          const subs = next[subSectionParentId] ?? [];
+          const idx = subs.findIndex(s => s.id === newSubSection.id);
+          if (idx !== -1) {
+            next[subSectionParentId] = [
+              ...subs.slice(0, idx),
+              { ...subs[idx], id: realId },
+              ...subs.slice(idx + 1),
+            ];
+          }
+          return next;
+        });
+        // Update listSections with real ID
+        setListSections((prev) => {
+          const updated = prev.map((section) => {
+            if (section.id === subSectionParentId) {
+              return {
+                ...section,
+                subSections: section.subSections.map(s =>
+                  s.id === newSubSection.id ? { ...s, id: realId } : s
+                ),
+              };
+            }
+            return section;
+          });
+          saveSectionsToStorage(courseId, updated);
+          return updated;
+        });
+        console.log("Updated sub-section ID from", newSubSection.id, "to", realId);
+      }
+
+      toast.success("Successfully add sub section");
+    } catch (error: any) {
+      toast.error(`Failed to add sub section: ${error.message ?? "Unknown error"}`);
+      // Revert optimistic update on error
+      setSectionSubSections((prev) => {
+        const next = { ...prev };
+        next[subSectionParentId] = (prev[subSectionParentId] ?? []).filter(s => s.id !== newSubSection.id);
+        return next;
+      });
+      setListSections((prev) => {
+        const updated = prev.map((section) => {
+          if (section.id === subSectionParentId) {
+            return {
+              ...section,
+              subSections: (section.subSections || []).filter(s => s.id !== newSubSection.id),
+            };
+          }
+          return section;
+        });
+        saveSectionsToStorage(courseId, updated);
+        return updated;
+      });
+    }
+
     handleCloseModalSubSection();
   };
 
@@ -896,16 +1158,16 @@ const SectionKursusPage = () => {
                                   expanded={!!expandedSections[section.id]}
                                 />
                               </span>
-                              <span className={`font-medium ${hiddenSections[section.id] ? "line-through opacity-45" : ""}`}>
+                              <span className={`font-medium ${!section.is_published ? "line-through opacity-45" : ""}`}>
                                 {section.name}
                               </span>
-                              {section.type && <CategoryBadge type={section.type} />}
+                              {section.type && !["SECTION", "QUIZ", "ASSIGNMENT"].includes(section.type.toUpperCase()) && <CategoryBadge type={section.type} />}
                               <button
                                 onClick={() => handleToggleVisibility(section.id)}
-                                className={`p-1 hover:bg-gray-100 rounded transition-all ${hiddenSections[section.id] ? "text-red-500" : "text-gray-500"}`}
-                                title={hiddenSections[section.id] ? "Show Section" : "Hide Section"}
+                                className={`p-1 hover:bg-gray-100 rounded transition-all ${!section.is_published ? "text-red-500" : "text-gray-500"}`}
+                                title={!section.is_published ? "Show Section" : "Hide Section"}
                               >
-                                {hiddenSections[section.id] ? (
+                                {!section.is_published ? (
                                   <svg xmlns="http://www.w3.org/2000/svg" height="14" width="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                     <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24" />
                                     <line x1="1" y1="1" x2="23" y2="23" />
@@ -948,13 +1210,14 @@ const SectionKursusPage = () => {
                                   const courseId = segments[segments.indexOf("kursus") + 1];
                                   const userRole = segments[2];
 
-                                  // Check section type from localStorage first, fallback to section.type
-                                  const sectionType = getSectionTypeFromStorage(section.id) || section.type;
+                                  // Normalize section type to uppercase
+                                  const normalizedType = section.type?.toUpperCase();
 
-                                  if (sectionType === "tugas" || sectionType === "quiz") {
-                                    window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${sectionType}&itemId=${section.id}&name=${encodeURIComponent(section.name)}&subSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}&fromSection=true`;
+                                  // QUIZ or ASSIGNMENT (tugas) -> go to form builder canvas
+                                  if (normalizedType === "QUIZ" || normalizedType === "ASSIGNMENT") {
+                                    window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${normalizedType.toLowerCase()}&itemId=${section.id}&name=${encodeURIComponent(section.name)}&subSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}&fromSection=true`;
                                   } else {
-                                    // For article, open edit modal
+                                    // For article/SECTION/ARTICLE -> open edit modal (change name only)
                                     handleOpenUpdateModal(section.id, section.name);
                                   }
                                 }}
@@ -1054,7 +1317,7 @@ const SectionKursusPage = () => {
                                                         />
                                                       </span>
                                                     )}
-                                                    <span className={`font-medium ${hiddenSections[section.id] ? "line-through opacity-45" : ""}`}>
+                                                    <span className={`font-medium ${!section.is_published ? "line-through opacity-45" : ""}`}>
                                                       {subSection.name}
                                                     </span>
                                                     {subSection.category && (
@@ -1107,7 +1370,8 @@ const SectionKursusPage = () => {
                                                         const segments = url.split("/");
                                                         const courseId = segments[segments.indexOf("kursus") + 1];
                                                         const userRole = segments[2];
-                                                        const category = subSection.items[0]?.type || "article";
+                                                        // Use subSection.category directly, normalized to lowercase
+                                                        const category = (subSection.category || "article").toLowerCase();
                                                         window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${subSection.id}&name=${encodeURIComponent(subSection.name)}&subSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}`;
                                                       }}
                                                       className="block bg-yellow2 p-1 fill-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
@@ -1199,7 +1463,7 @@ const SectionKursusPage = () => {
                                                                     >
                                                                       ⠿
                                                                     </span>
-                                                                    <span className={`flex-1 ${hiddenSections[section.id] ? "line-through opacity-45" : ""}`}>
+                                                                    <span className={`flex-1 ${!section.is_published ? "line-through opacity-45" : ""}`}>
                                                                       {
                                                                         item.title
                                                                       }
@@ -1216,7 +1480,9 @@ const SectionKursusPage = () => {
                                                                         const segments = url.split("/");
                                                                         const courseId = segments[segments.indexOf("kursus") + 1];
                                                                         const userRole = segments[2];
-                                                                        window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${item.type}&itemId=${item.id}&name=${encodeURIComponent(item.title)}&subSectionId=${subSection.id}&courseId=${courseId}&userRole=${userRole}`;
+                                                                        // Normalize item.type to lowercase for URL param
+                                                                        const category = (item.type || "article").toLowerCase();
+                                                                        window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${item.id}&name=${encodeURIComponent(item.title)}&subSectionId=${subSection.id}&courseId=${courseId}&userRole=${userRole}`;
                                                                       }}
                                                                       className="block bg-yellow2 p-1 fill-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
                                                                       title="Edit Item"
@@ -1318,9 +1584,6 @@ const SectionKursusPage = () => {
           />
 
           <div>
-            <label className="block text-sm font-medium text-neutral2 mb-2">
-              Kategori
-            </label>
             <div className="grid grid-cols-3 gap-3">
               <button
                 type="button"
@@ -1331,13 +1594,10 @@ const SectionKursusPage = () => {
               >
                 <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
                   <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                    <line x1="16" y1="13" x2="8" y2="13" />
-                    <line x1="16" y1="17" x2="8" y2="17" />
+                    <path d="M4 6h16M4 12h16M4 18h16" />
                   </svg>
                 </div>
-                <span className="text-sm font-medium text-blue-700">Artikel</span>
+                <span className="text-sm font-medium text-blue-700">Section</span>
               </button>
 
               <button

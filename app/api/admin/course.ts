@@ -6,6 +6,7 @@ import {
   deleteRequest,
 } from "../request";
 import { ExamQuestion, ExamQuestionExcel } from "@/app/interface/Exam";
+import { SectionResponse } from "@/app/interface/dashboard/admin/Courses";
 import Cookies from "js-cookie";
 
 const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
@@ -24,19 +25,6 @@ export const getAdminListCourses = async (
   return createRequest(`/api/v2/courses?${params}`);
 };
 
-// Course List Articles
-export const getAdminListArticles = async (
-  course_id: number
-): Promise<AxiosResponse> =>
-  createRequest(`/api/v1/admin/courses/${course_id}/articles`);
-
-// Course Detail Articles
-export const getAdminDetailArticles = async (
-  course_id: number,
-  article_id: number
-): Promise<AxiosResponse> =>
-  createRequest(`/api/v1/admin/courses/${course_id}/articles/${article_id}`);
-
 // Create Courses
 export const postAdminCourses = async (
   image: string,
@@ -53,18 +41,18 @@ export const postAdminCourses = async (
   lecture_id: number
 ): Promise<AxiosResponse> =>
   createPostRequest(`/api/v2/courses`, {
-    image: image,
-    background_image: background_image,
-    title: title,
-    author: author,
-    url_trailer: url_trailer,
-    description: description,
-    brief_description: brief_description,
-    tools: tools,
-    teaching_method: teaching_method,
-    level: level,
-    category: category,
-    lecture_id: lecture_id,
+    image,
+    background_image,
+    title,
+    author,
+    url_trailer,
+    description,
+    brief_description,
+    tools,
+    teaching_method,
+    level,
+    category,
+    lecture_id,
   });
 
 // Update Courses
@@ -84,18 +72,18 @@ export const putAdminCourses = async (
   lecture_id: number
 ): Promise<AxiosResponse> =>
   createPutRequest(`/api/v2/courses/${course_id}`, {
-    image: image,
-    background_image: background_image,
-    title: title,
-    author: author,
-    url_trailer: url_trailer,
-    description: description,
-    brief_description: brief_description,
-    tools: tools,
-    teaching_method: teaching_method,
-    level: level,
-    category: category,
-    lecture_id: lecture_id,
+    image,
+    background_image,
+    title,
+    author,
+    url_trailer,
+    description,
+    brief_description,
+    tools,
+    teaching_method,
+    level,
+    category,
+    lecture_id,
   });
 
 // Delete Course
@@ -108,124 +96,108 @@ export const getAdminCourse = async (
   course_id: string
 ): Promise<AxiosResponse> => createRequest(`/api/v2/courses/${course_id}`);
 
-// List Section Courses
+
+// ==================== SECTIONS V3 ====================
+
+// List Sections (nested: includes sub_sections & sub_sub_sections)
 export const getAdminSectionCourse = async (
   course_id: string
-): Promise<AxiosResponse> =>
-  createRequest(`/api/v2/courses/${course_id}/sections`);
+): Promise<any> =>
+  createRequest(`/api/v3/admin/sections?course_id=${course_id}`);
 
-// Create Section Course
+// Detail Section
+export const getAdminDetailSection = async (
+  section_id: number
+): Promise<AxiosResponse> =>
+  createRequest(`/api/v3/admin/sections/${section_id}`);
+
+// Create Section
+// body: { course_id, title, type: "SECTION" | "QUIZ" | "ASSIGNMENT" }
 export const postAdminSectionCourses = async (
-  course_id: string,
-  name: string
+  data: object
 ): Promise<AxiosResponse> =>
-  createPostRequest(`/api/v2/courses/${course_id}/sections`, {
-    name: name,
-  });
+  createPostRequest(`/api/v3/admin/sections`, data);
 
-// Update Section Course
+// Update Section
 export const putAdminSectionCourses = async (
-  course_id: string,
-  section_id: string,
-  name: string
+  section_id: number,
+  data: object
 ): Promise<AxiosResponse> =>
-  createPutRequest(`/api/v2/courses/${course_id}/sections/${section_id}`, {
-    name: name,
+  createPutRequest(`/api/v3/admin/sections/${section_id}`, data);
+
+// Publish/Unpublish Section
+export const putAdminSectionPublish = async (
+  section_id: number,
+  is_published: boolean
+): Promise<AxiosResponse> =>
+  createPutRequest(`/api/v3/admin/sections/${section_id}/publish`, {
+    is_published,
   });
 
-// Delete Section Course
+// Delete Section (cascade sub & sub-sub)
 export const deleteAdminSectionCourses = async (
-  course_id: string,
-  section_id: string
+  section_id: number
 ): Promise<AxiosResponse> =>
-  deleteRequest(`/api/v2/courses/${course_id}/sections/${section_id}`);
+  deleteRequest(`/api/v3/admin/sections/${section_id}`);
 
-// Update Sort Section Course
-interface SortSection {
-  id: number;
-  sort_order: number;
-}
-export const putAdminSortSectionCourses = async (
-  course_id: string,
-  sections: SortSection[]
+
+// ==================== SUB SECTIONS V3 ====================
+
+// List Sub Sections (nested: includes sub_sub_sections)
+export const getAdminSubSectionList = async (
+  section_id: number
 ): Promise<AxiosResponse> =>
-  createPutRequest(`/api/v2/courses/${course_id}/sections`, {
-    sections,
-  });
+  createRequest(`/api/v3/admin/sub-sections?section_id=${section_id}`);
 
-// List Article Courses
-export const getAdminArticleCourse = async (
-  course_id: string,
-  section_id: string
+// Create Sub Section
+export const postAdminSubSection = async (
+  data: object
 ): Promise<AxiosResponse> =>
-  createRequest(`/api/v2/courses/${course_id}/sections/${section_id}/articles`);
+  createPostRequest(`/api/v3/admin/sub-sections`, data);
 
-// Detail Article Courses
-export const getAdminDetailArticleCourse = async (
-  course_id: string,
-  section_id: string,
-  article_id: string
+// Update Sub Section
+export const putAdminSubSection = async (
+  sub_section_id: number,
+  data: object
 ): Promise<AxiosResponse> =>
-  createRequest(
-    `/api/v1/admin/courses/${course_id}/sections/${section_id}/articles/${article_id}`
-  );
+  createPutRequest(`/api/v3/admin/sub-sections/${sub_section_id}`, data);
 
-// Create Article Course
-export const postAdminArticleCourses = async (
-  course_id: string,
-  section_id: string,
-  title: string,
-  content: string
+// Delete Sub Section (cascade sub_sub)
+export const deleteAdminSubSection = async (
+  sub_section_id: number
 ): Promise<AxiosResponse> =>
-  createPostRequest(
-    `/api/v1/admin/courses/${course_id}/sections/${section_id}/articles`,
-    {
-      title: title,
-      content: content,
-    }
-  );
+  deleteRequest(`/api/v3/admin/sub-sections/${sub_section_id}`);
 
-// Update Article Course
-export const putAdminArticleCourses = async (
-  course_id: string,
-  section_id: string,
-  article_id: string,
-  title: string,
-  content: string
+
+// ==================== SUB SUB SECTIONS V3 ====================
+
+// List Sub Sub Sections
+export const getAdminSubSubSectionList = async (
+  sub_section_id: number
 ): Promise<AxiosResponse> =>
-  createPutRequest(
-    `/api/v1/admin/courses/${course_id}/sections/${section_id}/articles/${article_id}`,
-    {
-      title: title,
-      content: content,
-    }
-  );
+  createRequest(`/api/v3/admin/sub-sub-sections?sub_section_id=${sub_section_id}`);
 
-// Delete Article Course
-export const deleteAdminArticleCourses = async (
-  course_id: string,
-  section_id: string,
-  article_id: string
+// Create Sub Sub Section
+export const postAdminSubSubSection = async (
+  data: object
 ): Promise<AxiosResponse> =>
-  deleteRequest(
-    `/api/v1/admin/courses/${course_id}/sections/${section_id}/articles/${article_id}`
-  );
+  createPostRequest(`/api/v3/admin/sub-sub-sections`, data);
 
-// Update Sort Article
-interface SortSection {
-  id: number;
-  sort_order: number;
-}
-
-export const putAdminSortArticleCourses = async (
-  course_id: string,
-  section_id: string,
-  articles: SortSection[]
+// Update Sub Sub Section
+export const putAdminSubSubSection = async (
+  sub_sub_section_id: number,
+  data: object
 ): Promise<AxiosResponse> =>
-  createPutRequest(
-    `/api/v1/admin/courses/${course_id}/sections/${section_id}/articles`,
-    { articles }
-  );
+  createPutRequest(`/api/v3/admin/sub-sub-sections/${sub_sub_section_id}`, data);
+
+// Delete Sub Sub Section
+export const deleteAdminSubSubSection = async (
+  sub_sub_section_id: number
+): Promise<AxiosResponse> =>
+  deleteRequest(`/api/v3/admin/sub-sub-sections/${sub_sub_section_id}`);
+
+
+// ==================== FINAL EXAM ====================
 
 export const getAdminFinalExamCourses = async (
   course_id?: number,
@@ -234,9 +206,7 @@ export const getAdminFinalExamCourses = async (
   limit: number = 100
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v2/courses/${course_id}/final-exams?search=${search ?? ""}&page=${
-      page ?? ""
-    }&limit=${limit}`
+    `/api/v2/courses/${course_id}/final-exams?search=${search ?? ""}&page=${page ?? ""}&limit=${limit}`
   );
 
 export const postAdminFinalExamCoursess = async (
@@ -285,20 +255,17 @@ export const postAdminFinalExamCoursesByExcel = async (
     return response.data;
   } catch (error) {
     if (error.response) {
-      // Error dari server (status 4xx atau 5xx)
       throw {
         message: `API Request for /api/v2/courses/${course_id}/final-exams/import failed with status ${error.response.status}`,
         status: error.response.status,
         data: error.response.data.meta,
       };
     } else if (error.request) {
-      // Tidak ada respons dari server
       throw {
         message: `No response received for API Request to /api/v2/courses/${course_id}/final-exams/import`,
         request: error.request,
       };
     } else {
-      // Error saat mengatur request
       throw {
         message: `Error setting up API Request to /api/v2/courses/${course_id}/final-exams/import: ${error.message}`,
       };
@@ -336,4 +303,55 @@ export const exportAdminFinalExamTemplate = async () => {
       throw new Error("An unexpected error occurred");
     }
   }
+};
+
+// ==================== FIELD TYPE MAPPING ====================
+
+export type FieldType = "shorttext" | "longtext" | "single" | "multiple" | "date" | "number" | "file" | "richtext" | "video" | "image";
+
+// UI labels for each field type
+export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
+  shorttext: "Short Text",
+  longtext: "Long Text",
+  single: "Single Choice",
+  multiple: "Multiple Choice",
+  date: "Date",
+  number: "Number",
+  file: "File Upload",
+  richtext: "Rich Text",
+  video: "Video Embed",
+  image: "Image",
+};
+
+// Convert UI type to API type (for sending to API)
+// UI type: single_choice, multiple_choice, long_text, short_text, rich_text, file_upload
+// API type: single, multiple, longtext, shorttext, richtext, file
+export const toApiFieldType = (uiType: string): FieldType => {
+  const mapping: Record<string, FieldType> = {
+    single_choice: "single",
+    multiple_choice: "multiple",
+    long_text: "longtext",
+    short_text: "shorttext",
+    rich_text: "richtext",
+    file_upload: "file",
+  };
+  return mapping[uiType] || (uiType as FieldType);
+};
+
+// Convert API type to UI type (for display/editing)
+export const fromApiFieldType = (apiType: string): string => {
+  const mapping: Record<string, string> = {
+    single: "single_choice",
+    multiple: "multiple_choice",
+    longtext: "long_text",
+    shorttext: "short_text",
+    richtext: "rich_text",
+    file: "file_upload",
+  };
+  return mapping[apiType] || apiType;
+};
+
+// Check if type is choice type
+export const isChoiceType = (type: string): boolean => {
+  return type === "single" || type === "multiple" || type === "single_choice" || type === "multiple_choice";
 };
