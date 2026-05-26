@@ -4,8 +4,9 @@ import { useState, useEffect } from "react";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
 import { toast } from "react-toastify";
 import ToolboxSidebar, { type Template } from "./ToolboxSidebar";
+import { FIELD_TYPE_LABELS, FieldType } from "@/app/api/admin/course";
 
-export type QuestionType = "multiple_choice" | "single_choice" | "long_text" | "short_text" | "number";
+export type QuestionType = FieldType;
 
 export interface QuestionOption {
   id: string;
@@ -27,7 +28,7 @@ interface QuizFormBuilderProps {
   courseId?: string;
   itemId?: string;
   category?: "quiz" | "article" | "tugas";
-  onSave: (data: { title: string; questions: QuizQuestion[] }) => void;
+  onSave: (data: { title: string; questions: QuizQuestion[]; retryAttempts?: number | null; timeLimit?: number | null }) => void;
   onCancel?: () => void;
   showHeaderButtons?: boolean;
 }
@@ -79,47 +80,77 @@ const DragHandle = () => (
 );
 
 // ==================== QUESTION TYPE CONFIG ====================
-const TYPE_CONFIG: Record<QuestionType, { label: string; bg: string; text: string }> = {
-  single_choice: { label: "Single Choice", bg: "bg-primary5", text: "text-primary1" },
-  multiple_choice: { label: "Multiple Choice", bg: "bg-primary5", text: "text-primary1" },
-  long_text: { label: "Long Text", bg: "bg-primary5", text: "text-primary1" },
-  short_text: { label: "Short Text", bg: "bg-primary5", text: "text-primary1" },
-  number: { label: "Number", bg: "bg-primary5", text: "text-primary1" },
+const TYPE_CONFIG: Record<FieldType, { label: string; bg: string; text: string }> = {
+  single: { label: FIELD_TYPE_LABELS.single, bg: "bg-primary5", text: "text-primary1" },
+  multiple: { label: FIELD_TYPE_LABELS.multiple, bg: "bg-primary5", text: "text-primary1" },
+  longtext: { label: FIELD_TYPE_LABELS.longtext, bg: "bg-primary5", text: "text-primary1" },
+  shorttext: { label: FIELD_TYPE_LABELS.shorttext, bg: "bg-primary5", text: "text-primary1" },
+  number: { label: FIELD_TYPE_LABELS.number, bg: "bg-primary5", text: "text-primary1" },
+  date: { label: FIELD_TYPE_LABELS.date, bg: "bg-primary5", text: "text-primary1" },
+  file: { label: FIELD_TYPE_LABELS.file, bg: "bg-primary5", text: "text-primary1" },
+  richtext: { label: FIELD_TYPE_LABELS.richtext, bg: "bg-primary5", text: "text-primary1" },
+  video: { label: FIELD_TYPE_LABELS.video, bg: "bg-primary5", text: "text-primary1" },
+  image: { label: FIELD_TYPE_LABELS.image, bg: "bg-primary5", text: "text-primary1" },
 };
 
 // ==================== QUESTION PREVIEW ====================
 function QuestionPreview({ question }: { question: QuizQuestion }) {
-  if (question.type === "single_choice" || question.type === "multiple_choice") {
-    const sq = question.type === "multiple_choice";
+  if (question.type === "single" || question.type === "multiple") {
+    const isMultiple = question.type === "multiple";
     return (
       <div className="flex flex-col gap-2 mt-2 min-h-[72px]">
         {(question.options || []).map((o, i) => (
           <div key={i} className="flex items-center gap-2 text-sm text-gray-400">
-            <div className={`w-3.5 h-3.5 border border-gray-300 ${sq ? "rounded" : "rounded-full"}`} />
+            <div className={`w-3.5 h-3.5 border border-gray-300 ${isMultiple ? "rounded" : "rounded-full"}`} />
             <span>{o.text || `Opsi ${i + 1}`}</span>
           </div>
         ))}
       </div>
     );
   }
-  if (question.type === "short_text") {
+  if (question.type === "shorttext") {
     return (
-      <div className="min-h-[72px] border border-gray-200 rounded-lg px-3 flex items-center text-sm text-gray-400 mt-2">
-        Jawaban singkat...
+      <div className="h-8 border border-gray-300 rounded-lg px-3 flex items-center mt-2">
+        <input
+          type="text"
+          readOnly
+          placeholder="Jawaban singkat..."
+          className="w-full bg-transparent text-xs text-gray-400 outline-none placeholder:text-xs"
+        />
       </div>
     );
   }
-  if (question.type === "long_text") {
+  if (question.type === "longtext") {
     return (
-      <div className="min-h-[72px] border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-400 italic mt-2">
+      <div className="min-h-[72px] border border-gray-300 rounded-lg px-3 py-2 text-xs text-gray-400 mt-2">
         Jawaban panjang...
       </div>
     );
   }
   if (question.type === "number") {
     return (
-      <div className="min-h-[72px] border border-gray-200 rounded-lg px-3 flex items-center text-sm text-gray-400 mt-2">
-        Angka...
+      <div className="h-8 border border-gray-300 rounded-lg px-3 mt-2 flex items-center">
+        <input
+          type="number"
+          readOnly
+          placeholder="Jawaban dengan angka"
+          className="w-full bg-transparent text-xs text-gray-400 outline-none"
+        />
+        <div className="flex flex-col gap-0.5 ml-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-400">
+            <polyline points="18 15 12 9 6 15" />
+          </svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-400">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+      </div>
+    );
+  }
+  if (question.type === "date") {
+    return (
+      <div className="min-h-[72px] border border-gray-300 rounded-lg px-3 flex items-center text-sm text-gray-400 mt-2">
+        Tanggal...
       </div>
     );
   }
@@ -145,6 +176,8 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
   const [isDragOver, setIsDragOver] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
+  const [retryAttempts, setRetryAttempts] = useState<number | null>(null);
+  const [timeLimit, setTimeLimit] = useState<number | null>(null);
 
   // Use itemId for localStorage if available, otherwise fall back to courseId
   const storageKey = itemId || courseId || "";
@@ -160,22 +193,28 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
           // keep initial questions
         }
       }
+      // Also load title from localStorage if available (prioritize saved title over URL param)
+      const savedTitle = localStorage.getItem(`title_${storageKey}`);
+      if (savedTitle) {
+        setQuizTitle(savedTitle);
+      }
     }
     setIsHydrated(true);
   }, [storageKey]);
 
-  // Save to localStorage when questions change
+  // Save to localStorage when questions or title change
   useEffect(() => {
     if (typeof window !== "undefined" && storageKey && isHydrated) {
       localStorage.setItem(`quiz_builder_${storageKey}`, JSON.stringify(questions));
+      localStorage.setItem(`title_${storageKey}`, quizTitle);
     }
-  }, [questions, storageKey, isHydrated]);
+  }, [questions, quizTitle, storageKey, isHydrated]);
 
   const tools: { type: QuestionType; label: string; svg: React.ReactNode }[] = [
-    { type: "single_choice", label: "Single Choice", svg: <SingleChoiceIcon /> },
-    { type: "multiple_choice", label: "Multiple Choice", svg: <MultipleChoiceIcon /> },
-    { type: "long_text", label: "Long Text", svg: <LongTextIcon /> },
-    { type: "short_text", label: "Short Text", svg: <ShortTextIcon /> },
+    { type: "single", label: "Single Choice", svg: <SingleChoiceIcon /> },
+    { type: "multiple", label: "Multiple Choice", svg: <MultipleChoiceIcon /> },
+    { type: "longtext", label: "Long Text", svg: <LongTextIcon /> },
+    { type: "shorttext", label: "Short Text", svg: <ShortTextIcon /> },
     { type: "number", label: "Number", svg: <NumberIcon /> },
   ];
 
@@ -200,15 +239,19 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
     setIsDragOver(false);
     if (!draggingType) return;
 
+    const isChoiceType = ["single", "multiple"].includes(draggingType);
+    const isLongText = draggingType === "longtext";
+    const isShortText = draggingType === "shorttext";
+
     const newQuestion: QuizQuestion = {
       id: `q_${Date.now()}`,
       type: draggingType,
       question: "",
-      options: draggingType === "multiple_choice" || draggingType === "single_choice" ? [
+      options: isChoiceType ? [
         { id: `opt_${Date.now()}_1`, text: "Opsi A" },
         { id: `opt_${Date.now()}_2`, text: "Opsi B" },
       ] : undefined,
-      points: draggingType === "long_text" ? 10 : draggingType === "short_text" || draggingType === "number" ? 5 : 2,
+      points: isLongText ? 10 : isShortText || draggingType === "number" ? 5 : 2,
     };
     setQuestions([...questions, newQuestion]);
     setActiveQuestionId(newQuestion.id);
@@ -229,15 +272,16 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
   };
 
   const handleAddQuestion = (type: QuestionType) => {
+    const isChoiceType = ["single", "multiple"].includes(type);
     const newQuestion: QuizQuestion = {
       id: `q_${Date.now()}`,
       type,
       question: "",
-      options: type === "multiple_choice" || type === "single_choice" ? [
+      options: isChoiceType ? [
         { id: `opt_${Date.now()}_1`, text: "Opsi A" },
         { id: `opt_${Date.now()}_2`, text: "Opsi B" },
       ] : undefined,
-      points: type === "long_text" ? 10 : type === "short_text" || type === "number" ? 5 : 2,
+      points: type === "longtext" ? 10 : type === "shorttext" || type === "number" ? 5 : 2,
     };
     setQuestions([...questions, newQuestion]);
     setActiveQuestionId(newQuestion.id);
@@ -257,7 +301,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      await onSave({ title: quizTitle, questions });
+      await onSave({ title: quizTitle, questions, retryAttempts, timeLimit });
     } finally {
       setIsSaving(false);
     }
@@ -394,7 +438,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                               <div className="flex items-start justify-between gap-2">
                                 <div className="flex items-center gap-2">
                                   <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">#{index + 1}</span>
-                                  <span className="px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-700">{config.label}</span>
+                                  <span className="px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-700">{config?.label || question.type}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
                                   <span className="text-xs text-[#888888]">Poin:</span>
@@ -410,7 +454,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                                     onClick={(e) => { e.stopPropagation(); handleDeleteQuestion(question.id); }}
                                     className="p-1.5 rounded-md bg-red-50 text-red-500 hover:bg-red-100 transition-all"
                                   >
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" fill="none" stroke="#ef4444" strokeWidth="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M9 6V4h6v2" /></svg>
+                                    <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" fill="none" stroke="#ef4444" strokeWidth="2"><polyline points="3 6 6 0 21 0 21 0 6 0 3 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M9 6V4h6v2" /></svg>
                                   </button>
                                 </div>
                               </div>
@@ -427,8 +471,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
               )}
             </Droppable>
           </DragDropContext>
-
-                  </div>
+        </div>
 
         {/* RIGHT: PROPERTIES - sticky */}
         <div className="w-72 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-140px)] flex flex-col overflow-hidden">
@@ -465,7 +508,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                   rows={3}
                 />
 
-                {(activeQuestion.type === "single_choice" || activeQuestion.type === "multiple_choice") && (
+                {(activeQuestion.type === "single" || activeQuestion.type === "multiple") && (
                   <>
                     <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-2">Opsi Jawaban</label>
                     <div className="space-y-2">
@@ -474,7 +517,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                           <button
                             type="button"
                             onClick={() => {
-                              if (activeQuestion.type === "single_choice") {
+                              if (activeQuestion.type === "single") {
                                 handleUpdateQuestion({ ...activeQuestion, correctAnswer: option.id });
                               } else {
                                 const currentAnswers = Array.isArray(activeQuestion.correctAnswer) ? activeQuestion.correctAnswer : [];
@@ -486,11 +529,11 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                               }
                             }}
                             className={`w-5 h-5 flex-shrink-0 border-2 ${
-                              activeQuestion.type === "single_choice"
+                              activeQuestion.type === "single"
                                 ? "rounded-full"
                                 : "rounded"
                             } ${
-                              activeQuestion.type === "single_choice"
+                              activeQuestion.type === "single"
                                 ? option.id === activeQuestion.correctAnswer
                                   ? "border-blue-500 bg-blue-500"
                                   : "border-gray-300"
@@ -499,10 +542,10 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                                   : "border-gray-300"
                             } flex items-center justify-center`}
                           >
-                            {(activeQuestion.type === "single_choice"
+                            {(activeQuestion.type === "single"
                               ? option.id === activeQuestion.correctAnswer
                               : Array.isArray(activeQuestion.correctAnswer) && activeQuestion.correctAnswer.includes(option.id)) && (
-                              <div className={`w-2 h-2 ${activeQuestion.type === "single_choice" ? "rounded-full" : "rounded-sm"} bg-white`} />
+                              <div className={`w-2 h-2 ${activeQuestion.type === "single" ? "rounded-full" : "rounded-sm"} bg-white`} />
                             )}
                           </button>
                           <input
@@ -521,7 +564,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                               if ((activeQuestion.options?.length || 0) <= 2) return;
                               const newOptions = activeQuestion.options?.filter((_, i) => i !== idx) || [];
                               let newCorrectAnswer = activeQuestion.correctAnswer;
-                              if (activeQuestion.type === "single_choice") {
+                              if (activeQuestion.type === "single") {
                                 if (activeQuestion.correctAnswer === option.id) {
                                   newCorrectAnswer = newOptions[0]?.id || null;
                                 }
@@ -555,18 +598,51 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                     </div>
                     <div className="mt-3 pt-3 border-t border-gray-100">
                       <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-2">Konfigurasi</label>
-                      <label className="flex items-center gap-2 cursor-pointer">
+                      <div className="flex items-center gap-2 cursor-pointer mb-3">
                         <input
                           type="checkbox"
                           className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                         />
-                        <span className="text-sm text-gray-700">Wajib diisi</span>
-                      </label>
+                        <span className="text-xs text-gray-700">Wajib diisi</span>
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <label className="text-xs text-[#6b7280]">Retry:</label>
+                          <select
+                            value={retryAttempts ?? ""}
+                            onChange={(e) => setRetryAttempts(e.target.value ? parseInt(e.target.value) : null)}
+                            className="flex-1 border border-[#e2e8f0] rounded-[8px] px-2 py-1 text-xs text-primary1 outline-none focus:border-primary1"
+                          >
+                            <option value="">Tanpa batasan</option>
+                            <option value="1">1x</option>
+                            <option value="2">2x</option>
+                            <option value="3">3x</option>
+                            <option value="5">5x</option>
+                          </select>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <label className="text-xs text-[#6b7280]">Waktu:</label>
+                          <select
+                            value={timeLimit ?? ""}
+                            onChange={(e) => setTimeLimit(e.target.value ? parseInt(e.target.value) : null)}
+                            className="flex-1 border border-[#e2e8f0] rounded-[8px] px-2 py-1 text-xs text-primary1 outline-none focus:border-primary1"
+                          >
+                            <option value="">Tanpa batasan</option>
+                            <option value="5">5 mnt</option>
+                            <option value="10">10 mnt</option>
+                            <option value="15">15 mnt</option>
+                            <option value="30">30 mnt</option>
+                            <option value="45">45 mnt</option>
+                            <option value="60">60 mnt</option>
+                            <option value="90">90 mnt</option>
+                          </select>
+                        </div>
+                      </div>
                     </div>
                   </>
                 )}
 
-                {activeQuestion.type === "short_text" && (
+                {activeQuestion.type === "shorttext" && (
                   <>
                     <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Jawaban Benar</label>
                     <input
@@ -579,7 +655,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                   </>
                 )}
 
-                {activeQuestion.type === "long_text" && (
+                {activeQuestion.type === "longtext" && (
                   <p className="text-xs text-[#888888] italic">Soal long text tidak memiliki opsi jawaban.</p>
                 )}
               </div>
@@ -614,28 +690,31 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                     <div key={q.id} className="bg-gray-50 rounded-lg p-4">
                       <div className="flex items-center gap-2 mb-2">
                         <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">#{index + 1}</span>
-                        <span className="text-xs text-gray-500">{q.type.replace("_", " ")}</span>
+                        <span className="text-xs text-gray-500">{TYPE_CONFIG[q.type]?.label || q.type}</span>
                         <span className="text-xs text-gray-400">• {q.points} poin</span>
                       </div>
                       <p className="font-medium text-primary1 mb-2">{q.question || "Tanpa pertanyaan"}</p>
-                      {(q.type === "single_choice" || q.type === "multiple_choice") && q.options && (
+                      {(q.type === "single" || q.type === "multiple") && q.options && (
                         <div className="space-y-2 ml-4">
                           {q.options.map((opt, i) => (
                             <div key={opt.id} className="flex items-center gap-2">
-                              <div className={`w-4 h-4 border-2 ${q.type === "multiple_choice" ? "rounded" : "rounded-full"} border-gray-300`} />
+                              <div className={`w-4 h-4 border-2 ${q.type === "multiple" ? "rounded" : "rounded-full"} border-gray-300`} />
                               <span className="text-sm text-gray-700">{opt.text}</span>
                             </div>
                           ))}
                         </div>
                       )}
-                      {q.type === "short_text" && (
-                        <input type="text" disabled className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm bg-white" placeholder="Jawaban singkat..." />
+                      {q.type === "shorttext" && (
+                        <input type="text" disabled className="w-full border border-gray-300 rounded-[8px] px-3 py-2 text-sm bg-white" placeholder="Jawaban singkat..." />
                       )}
-                      {q.type === "long_text" && (
-                        <textarea disabled className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm bg-white resize-none" rows={3} placeholder="Jawaban panjang..." />
+                      {q.type === "longtext" && (
+                        <textarea disabled className="w-full border border-gray-300 rounded-[8px] px-3 py-2 text-sm bg-white resize-none" rows={3} placeholder="Jawaban panjang..." />
                       )}
                       {q.type === "number" && (
-                        <input type="number" disabled className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm bg-white" placeholder="Angka..." />
+                        <input type="number" disabled className="w-full border border-gray-300 rounded-[8px] px-3 py-2 text-sm bg-white" placeholder="Angka..." />
+                      )}
+                      {q.type === "date" && (
+                        <input type="date" disabled className="w-full border border-gray-300 rounded-[8px] px-3 py-2 text-sm bg-white" />
                       )}
                     </div>
                   ))

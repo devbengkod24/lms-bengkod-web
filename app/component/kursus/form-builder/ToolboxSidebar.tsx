@@ -2,19 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
+import { FieldType, FIELD_TYPE_LABELS } from "@/app/api/admin/course";
 
-export type QuestionType =
-  | "multiple_choice"
-  | "single_choice"
-  | "long_text"
-  | "short_text"
-  | "number";
-export type BlockType =
-  | "file_upload"
-  | "long_text"
-  | "rich_text"
-  | "image"
-  | "video";
+// Re-export for backwards compatibility
+export type QuestionType = "single" | "multiple" | "longtext" | "shorttext" | "number" | "date";
+export type BlockType = "file" | "longtext" | "richtext" | "image" | "video" | "file_upload" | "long_text" | "rich_text";
 export type CategoryType = "quiz" | "article" | "tugas";
 
 interface Template {
@@ -151,13 +143,14 @@ const RichTextIcon = () => (
 
 const VideoIcon = () => (
   <svg
-    className="w-4 h-4"
+    className="w-5 h-5"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
     strokeWidth={2}
   >
-    <polygon points="5 3 19 12 5 21 5 3" />
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" />
   </svg>
 );
 
@@ -172,26 +165,16 @@ interface ComponentGroup {
   items: ComponentItem[];
 }
 
+// Backend field types: shorttext, longtext, single, multiple, date, number, file, richtext, video, image
+
 const QUIZ_COMPONENTS: ComponentGroup[] = [
   {
     items: [
-      {
-        type: "single_choice",
-        label: "Single Choice",
-        icon: <SingleChoiceIcon />,
-      },
-      {
-        type: "multiple_choice",
-        label: "Multiple Choice",
-        icon: <MultipleChoiceIcon />,
-      },
-      { type: "long_text", label: "Essay", icon: <EssayIcon /> },
-      {
-        type: "short_text",
-        label: "Jawaban Singkat",
-        icon: <ShortAnswerIcon />,
-      },
-      { type: "number", label: "Number", icon: <NumberIcon /> },
+      { type: "single", label: FIELD_TYPE_LABELS.single, icon: <SingleChoiceIcon /> },
+      { type: "multiple", label: FIELD_TYPE_LABELS.multiple, icon: <MultipleChoiceIcon /> },
+      { type: "longtext", label: FIELD_TYPE_LABELS.longtext, icon: <EssayIcon /> },
+      { type: "shorttext", label: FIELD_TYPE_LABELS.shorttext, icon: <ShortAnswerIcon /> },
+      { type: "number", label: FIELD_TYPE_LABELS.number, icon: <NumberIcon /> },
     ],
   },
 ];
@@ -199,9 +182,9 @@ const QUIZ_COMPONENTS: ComponentGroup[] = [
 const ARTICLE_COMPONENTS: ComponentGroup[] = [
   {
     items: [
-      { type: "rich_text", label: "Rich Text", icon: <RichTextIcon /> },
-      { type: "image", label: "Image", icon: <ImageIcon /> },
-      { type: "video", label: "Video Embed", icon: <VideoIcon /> },
+      { type: "richtext", label: FIELD_TYPE_LABELS.richtext, icon: <RichTextIcon /> },
+      { type: "image", label: FIELD_TYPE_LABELS.image, icon: <ImageIcon /> },
+      { type: "video", label: FIELD_TYPE_LABELS.video, icon: <VideoIcon /> },
     ],
   },
 ];
@@ -209,8 +192,8 @@ const ARTICLE_COMPONENTS: ComponentGroup[] = [
 const TUGAS_COMPONENTS: ComponentGroup[] = [
   {
     items: [
-      { type: "file_upload", label: "File Upload", icon: <FileUploadIcon /> },
-      { type: "long_text", label: "Essay", icon: <EssayIcon /> },
+      { type: "file", label: FIELD_TYPE_LABELS.file, icon: <FileUploadIcon /> },
+      { type: "longtext", label: FIELD_TYPE_LABELS.longtext, icon: <EssayIcon /> },
     ],
   },
 ];
@@ -450,4 +433,4 @@ export default function ToolboxSidebar({
   );
 }
 
-export type { Template, CategoryType, QuestionType, BlockType };
+export type { Template };

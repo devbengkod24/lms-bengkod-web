@@ -4,7 +4,6 @@ import { listener, listenerCtx } from "@milkdown/kit/plugin/listener";
 import { Slice } from "@milkdown/kit/prose/model";
 import { Selection } from "@milkdown/kit/prose/state";
 import { getMarkdown } from "@milkdown/kit/utils";
-import { eclipse } from "@uiw/codemirror-theme-eclipse";
 import { useAtomValue, useSetAtom } from "jotai";
 import throttle from "lodash.throttle";
 import { FC, MutableRefObject, useLayoutEffect, useRef } from "react";
@@ -46,9 +45,10 @@ const CrepeEditor: FC<MilkdownProps> = ({ onChange }) => {
     const crepe = new Crepe({
       root: divRef.current,
       defaultValue: content,
-      // pakai featureConfigs supaya sesuai dengan versi Crepe yang kamu gunakan
-      featureConfigs: {
-        [Crepe.Feature.CodeMirror]: { theme: eclipse },
+      features: {
+        [Crepe.Feature.Toolbar]: true,
+        [Crepe.Feature.BlockEdit]: true,
+        [Crepe.Feature.Placeholder]: true,
       },
     });
 

@@ -10,15 +10,13 @@ import {
 } from "@hello-pangea/dnd";
 import { toast } from "react-toastify";
 import ToolboxSidebar, { BlockType, type Template } from "./ToolboxSidebar";
+import { FIELD_TYPE_LABELS } from "@/app/api/admin/course";
+import { marked } from "marked";
 
-// ==================== MARKDOWN EDITOR ====================
-const MilkdownEditor = dynamic(() => import("@/app/component/markdown-editor/MilkdownEditor"), {
-  ssr: false,
-  loading: () => <div className="min-h-[72px] bg-gray-50 rounded-lg animate-pulse" />
-});
+const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false });
 
 // ==================== TYPES ====================
-export type ArticleBlockType = "rich_text" | "image" | "video" | "file_upload";
+export type ArticleBlockType = "richtext" | "image" | "video" | "file" | "rich_text" | "file_upload";
 
 interface Block {
   id: string;
@@ -120,17 +118,31 @@ const FileUploadIcon = () => (
 function BlockPreview({ block, onUpdate }: { block: Block; onUpdate?: (content: string) => void }) {
   const bodyMinHeight = "min-h-[72px]";
 
-  if (block.type === "rich_text") {
+  // Support both new types (richtext, file) and legacy types (rich_text, file_upload)
+  const isRichText = block.type === "rich_text" || block.type === "richtext";
+  const isImage = block.type === "image";
+  const isVideo = block.type === "video";
+  const isFileUpload = block.type === "file_upload" || block.type === "file";
+
+  if (isRichText) {
     return (
-      <div className="mt-2 rounded-lg overflow-hidden border border-gray-200 bg-white" style={{ height: "140px" }}>
-        <MilkdownEditor
-          content={block.content || ""}
-          onChange={(md) => onUpdate?.(md)}
-        />
+      <div className="mt-2">
+        <div className="space-y-2" data-color-mode="light">
+          <MDEditor
+            value={block.content || "## Judul\n\nTulis konten artikel di sini..."}
+            preview="edit"
+            hideToolbar={false}
+            visibleDragbar={false}
+            style={{ borderRadius: "8px", minHeight: "140px" }}
+            className="bg-white"
+            textareaProps={{ placeholder: "Tulis konten artikel di sini..." }}
+            onChange={(val) => onUpdate?.(val || "")}
+          />
+        </div>
       </div>
     );
   }
-  if (block.type === "image") {
+  if (isImage) {
     return (
       <div className={`w-full ${bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}>
         {block.content ? (
@@ -187,29 +199,31 @@ function BlockPreview({ block, onUpdate }: { block: Block; onUpdate?: (content: 
       </div>
     );
   }
-  if (block.type === "video") {
+  if (isVideo) {
     const isYouTube =
       block.content.includes("youtube.com") ||
       block.content.includes("youtu.be");
     return (
-      <div className={`w-full ${bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}>
+      <div className={`w-full ${block.content ? "min-h-[200px]" : bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}>
         {block.content ? (
           isYouTube ? (
             <iframe
               src={block.content
                 .replace("watch?v=", "embed/")
                 .replace("youtu.be/", "www.youtube.com/embed/")}
-              className="w-full h-full rounded-md"
+              className="w-full h-[320px] rounded-md"
               allowFullScreen
             />
           ) : (
-            <span className="flex items-center gap-2">
-              <VideoIcon />
-              Video Preview
-            </span>
+            <div className="w-full h-[320px] flex items-center justify-center">
+              <span className="flex items-center gap-2">
+                <VideoIcon />
+                Video Preview
+              </span>
+            </div>
           )
         ) : (
-          <div className="flex flex-col items-center justify-center cursor-pointer" onClick={() => {
+          <div className="w-full h-[320px] flex flex-col items-center justify-center cursor-pointer" onClick={() => {
             const url = window.prompt("Masukkan URL YouTube:");
             if (url && (url.includes("youtube.com") || url.includes("youtu.be"))) {
               onUpdate?.(url);
@@ -224,7 +238,7 @@ function BlockPreview({ block, onUpdate }: { block: Block; onUpdate?: (content: 
       </div>
     );
   }
-  if (block.type === "file_upload") {
+  if (isFileUpload) {
     return (
       <div className={`w-full ${bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}>
         <FileUploadIcon />
@@ -274,6 +288,11 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
           // keep initial blocks
         }
       }
+      // Also load title from localStorage if available (prioritize saved title over URL param)
+      const savedTitle = localStorage.getItem(`title_${storageKey}`);
+      if (savedTitle) {
+        setTitle(savedTitle);
+      }
     }
     setIsHydrated(true);
   }, [storageKey]);
@@ -287,7 +306,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
   }, [blocks, title, storageKey, isHydrated]);
 
   const tools: { type: BlockType; label: string; svg: React.ReactNode }[] = [
-    { type: "rich_text", label: "Rich Text", svg: <RichTextIcon /> },
+    { type: "richtext", label: "Rich Text", svg: <RichTextIcon /> },
     { type: "image", label: "Image", svg: <ImageIcon /> },
     { type: "video", label: "Video", svg: <VideoIcon /> },
   ];
@@ -792,12 +811,12 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
                   {activeBlock.content && (
                     <div className="mt-2 relative">
                       {activeBlock.content.startsWith("data:") || !activeBlock.content.includes("youtube") && !activeBlock.content.includes("youtu.be") ? (
-                        <video src={activeBlock.content} controls className="w-full h-40 object-contain rounded-md border border-gray-200" />
+                        <video src={activeBlock.content} controls className="w-full aspect-video object-contain rounded-md border border-gray-200" />
                       ) : (
                         <iframe
                           title="Video preview"
                           src={activeBlock.content.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")}
-                          className="w-full h-40 rounded-md border border-gray-200"
+                          className="w-full aspect-video rounded-md border border-gray-200"
                           allowFullScreen
                         />
                       )}
@@ -915,8 +934,8 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
                 ) : (
                   blocks.map((block) => (
                     <div key={block.id}>
-                      {block.type === "rich_text" && (
-                        <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: block.content || "<p className='text-gray-400 italic'>Kosong</p>" }} />
+                      {(block.type === "rich_text" || block.type === "richtext") && (
+                        <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: block.content ? marked.parse(block.content) : "<p className='text-gray-400 italic'>Kosong</p>" }} />
                       )}
                       {block.type === "image" && block.content && (
                         <img src={block.content} alt={block.altText || ""} className="max-w-full rounded-lg" />
@@ -929,7 +948,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
                             allowFullScreen
                           />
                         ) : (
-                          <video src={block.content} controls className="w-full rounded-lg" />
+                          <video src={block.content} controls className="w-full aspect-video rounded-lg" />
                         )
                       )}
                       {block.type === "file_upload" && (
