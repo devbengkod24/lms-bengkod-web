@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
 import { toast } from "react-toastify";
 import ToolboxSidebar, { type BlockType, type Template } from "./ToolboxSidebar";
@@ -29,7 +29,7 @@ interface TugasFormBuilderProps {
   itemId?: string;
   subSectionId?: string;
   parentSectionId?: string; // sectionId from URL params - used to determine if this is sub-sub-section
-  category?: "quiz" | "article" | "tugas";
+  category?: "quiz" | "article" | "task";
   isSectionLevel?: boolean; // true when editing section-level assignment
   onSave: (data: { title: string; soal: string; deskripsi: string; blocks: Block[]; config: FileUploadConfig }) => void;
   onCancel?: () => void;
@@ -85,7 +85,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   itemId,
   subSectionId,
   parentSectionId,
-  category = "tugas",
+  category = "task",
   isSectionLevel = false,
   onSave,
   onCancel,
@@ -181,6 +181,45 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
 
   const activeBlock = blocks.find((b) => b.id === activeBlockId);
 
+  // Callback when template is successfully applied via ToolboxSidebar
+  const handleApplyTemplateSuccess = useCallback(() => {
+    if (!itemId || isSectionLevel) return;
+
+    const isTempId = itemId && itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
+    if (isTempId) return;
+
+    let fetchFn;
+    if (!parentSectionId || String(subSectionId) === String(parentSectionId)) {
+      fetchFn = getAdminDetailSubSection;
+    } else {
+      fetchFn = getAdminDetailSubSubSection;
+    }
+
+    const numericItemId = Number(itemId);
+    if (!isNaN(numericItemId) && numericItemId > 0) {
+      fetchFn(numericItemId)
+        .then((res) => {
+          const data = res;
+          if (data?.builder_fields && Array.isArray(data.builder_fields)) {
+            const loadedBlocks = data.builder_fields.map((f: any, idx: number) => ({
+              id: `block_${Date.now()}_${idx}`,
+              type: f.type,
+              content: f.content || "",
+              order: f.sort_order || idx,
+            }));
+            setBlocks(loadedBlocks);
+            if (loadedBlocks.length > 0) {
+              setActiveBlockId(loadedBlocks[0].id);
+            }
+          }
+          if (data?.title) {
+            setTitle(data.title);
+          }
+        })
+        .catch((err) => console.error("[TugasFormBuilder] Failed to reload after template apply:", err));
+    }
+  }, [itemId, subSectionId, parentSectionId, isSectionLevel]);
+
   const handleToolDragStart = (type: BlockType) => {
     setDraggingType(type);
   };
@@ -201,10 +240,10 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
     const templateId = e.dataTransfer.getData("templateId");
     if (templateId) {
       try {
-        const response = await getDetailTemplate(Number(templateId));
-        const template = response?.data;
-        if (template?.fields && Array.isArray(template.fields)) {
-          const convertedBlocks = template.fields.map((f: any, idx: number) => ({
+        const template = await getDetailTemplate(Number(templateId));
+        const templateData = (template as any)?.data;
+        if (templateData?.fields && Array.isArray(templateData.fields)) {
+          const convertedBlocks = templateData.fields.map((f: any, idx: number) => ({
             id: `block_${Date.now()}_${idx}`,
             type: f.type,
             content: f.content || "",
@@ -338,6 +377,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
               toast.success("Template diterapkan ke canvas");
             }
           }}
+          onApplyTemplateSuccess={handleApplyTemplateSuccess}
         />
 
         {/* CENTER: CANVAS - scrollable */}
