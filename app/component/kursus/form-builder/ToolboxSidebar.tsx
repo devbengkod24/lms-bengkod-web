@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { toast } from "react-toastify";
 import { FieldType, FIELD_TYPE_LABELS } from "@/app/api/admin/course";
-import { getTemplatesBySubSection } from "@/app/api/admin/template-builder";
+import { getListTemplates, applyTemplateToSubSection } from "@/app/api/admin/template-builder";
 
 // Re-export for backwards compatibility
 export type QuestionType = "single" | "multiple" | "longtext" | "shorttext" | "number" | "date";
 export type BlockType = "file" | "longtext" | "richtext" | "image" | "video" | "file_upload" | "long_text" | "rich_text";
-export type CategoryType = "quiz" | "article" | "tugas";
+export type CategoryType = "quiz" | "article" | "task";
 
 interface Template {
   id: string;
@@ -145,6 +146,8 @@ interface ToolboxSidebarProps {
   onDragStart: (type: string) => void;
   onAddComponent: (type: string) => void;
   onApplyTemplate?: (template: Template) => void;
+  onApplyTemplateSuccess?: () => void;
+  onDragTemplate?: (templateId: string) => void;
 }
 
 // ==================== TOOLBOX SIDEBAR COMPONENT ====================
@@ -155,35 +158,97 @@ export default function ToolboxSidebar({
   onDragStart,
   onAddComponent,
   onApplyTemplate,
+  onApplyTemplateSuccess,
+  onDragTemplate,
 }: ToolboxSidebarProps) {
   const [activeTab, setActiveTab] = useState<"template" | "komponen">("komponen");
   const [templates, setTemplates] = useState<Template[]>([]);
   const [loading, setLoading] = useState(false);
+  const [applying, setApplying] = useState(false);
 
-  useEffect(() => {
-    if (activeTab === "template" && subSectionId) {
-      fetchTemplates();
-    }
-  }, [activeTab, subSectionId, category]);
+  // Map category to API type
+  const getApiType = (cat: CategoryType): string => {
+    const mapping: Record<CategoryType, string> = {
+      quiz: "QUIZ",
+      article: "ARTICLE",
+      task: "ASSIGNMENT",
+    };
+    return mapping[cat] || cat.toUpperCase();
+  };
 
-  const fetchTemplates = async () => {
-    if (!subSectionId) return;
+  // Normalize API category (QUIZ/ARTICLE/ASSIGNMENT) to lowercase (quiz/article/task)
+  const normalizeCategory = (type: string): CategoryType => {
+    const map: Record<string, CategoryType> = {
+      QUIZ: "quiz",
+      ARTICLE: "article",
+      ASSIGNMENT: "task",
+    };
+    return map[type.toUpperCase()] || "article";
+  };
+
+  const fetchTemplates = useCallback(async () => {
     setLoading(true);
     try {
-      const numericId = Number(subSectionId);
-      if (isNaN(numericId) || numericId <= 0) {
-        console.warn("Invalid subSectionId:", subSectionId);
-        setLoading(false);
-        return;
+      // Fetch templates filtered by current category prop from API
+      const apiType = getApiType(category);
+      const response = await getListTemplates(`?type=${apiType}`);
+      console.log("[ToolboxSidebar] Response:", response);
+
+      // Handle different response structures
+      let templatesData: Template[] = [];
+      if (Array.isArray(response)) {
+        templatesData = response;
+      } else if (response && typeof response === 'object') {
+        // Handle { data: [...], meta: {...} } or { data: [...] } structure
+        templatesData = (response as any).data || (response as any);
       }
-      const response = await getTemplatesBySubSection(numericId);
-      setTemplates(response?.data || []);
+
+      // Normalize categories to lowercase
+      const normalized = templatesData.map((t: any) => ({
+        ...t,
+        category: normalizeCategory(t.type || t.category),
+      }));
+
+      setTemplates(normalized);
+      console.log("[ToolboxSidebar] Templates loaded:", normalized.length);
     } catch (error) {
       console.error("Failed to fetch templates:", error);
+      toast.error("Gagal memuat template");
     } finally {
       setLoading(false);
     }
+  }, [category]);
+
+  const handleTemplateClick = async (template: Template) => {
+    if (!subSectionId || applying) return;
+
+    setApplying(true);
+    try {
+      const numericSubSectionId = Number(subSectionId);
+      if (isNaN(numericSubSectionId) || numericSubSectionId <= 0) {
+        toast.error("Invalid sub-section ID");
+        return;
+      }
+
+      await applyTemplateToSubSection(Number(template.id), numericSubSectionId);
+      toast.success("Template berhasil diterapkan");
+
+      if (onApplyTemplateSuccess) {
+        onApplyTemplateSuccess();
+      }
+    } catch (error) {
+      console.error("Failed to apply template:", error);
+      toast.error("Gagal menerapkan template");
+    } finally {
+      setApplying(false);
+    }
   };
+
+  useEffect(() => {
+    if (activeTab === "template") {
+      fetchTemplates();
+    }
+  }, [activeTab, category, fetchTemplates]);
 
   const getComponentsForCategory = (): ComponentGroup[] => {
     switch (category) {
@@ -191,7 +256,7 @@ export default function ToolboxSidebar({
         return QUIZ_COMPONENTS;
       case "article":
         return ARTICLE_COMPONENTS;
-      case "tugas":
+      case "task":
         return TUGAS_COMPONENTS;
       default:
         return [];
@@ -274,26 +339,31 @@ export default function ToolboxSidebar({
                   <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
                 </svg>
                 <p className="text-xs text-[#888888]">
-                  Belum ada template untuk kursus ini
+                  Belum ada template untuk section ini
                 </p>
               </div>
             ) : (
               <div className="space-y-2">
                 {templates.map((template) => (
-                  <div
-                    key={template.id}
-                    draggable
-                    onDragStart={(e) => e.dataTransfer.setData("templateId", String(template.id))}
-                    className="border border-[#e2e8f0] rounded-[8px] p-3 hover:border-primary1/50 transition-colors cursor-grab active:cursor-grabbing"
-                  >
-                    <p className="text-xs font-bold text-primary1 truncate">
-                      {template.title}
-                    </p>
-                    <p className="text-xs text-[#888888] truncate max-h-8 overflow-hidden mt-1">
-                      {template.description}
-                    </p>
-                  </div>
-                ))}
+                    <button
+                      key={template.id}
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData("template_id", String(template.id));
+                        onDragTemplate?.(String(template.id));
+                      }}
+                      onClick={() => handleTemplateClick(template)}
+                      disabled={applying}
+                      className="w-full text-left border border-[#e2e8f0] rounded-[8px] p-3 hover:border-primary1/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-grab active:cursor-grabbing"
+                    >
+                      <p className="text-xs font-bold text-primary1 truncate">
+                        {template.title}
+                      </p>
+                      <p className="text-xs text-[#888888] truncate max-h-8 overflow-hidden mt-1">
+                        {template.description}
+                      </p>
+                    </button>
+                  ))}
               </div>
             )}
           </div>
