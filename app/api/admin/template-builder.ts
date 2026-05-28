@@ -36,6 +36,13 @@ export const createTemplate = async (payload: {
 }): Promise<AxiosResponse> =>
   createPostRequest(`/api/v3/admin/builder-templates`, payload);
 
+// POST - Apply Template to SubSection
+export const applyTemplateToSubSection = async (
+  templateId: number,
+  subSectionId: number
+): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v3/admin/builder-templates/${templateId}/apply/sub_section/${subSectionId}`);
+
 // PUT - Update Template
 export const updateTemplate = async (
   id: number,
@@ -58,7 +65,3 @@ export const updateTemplate = async (
 // DELETE - Delete Template
 export const deleteTemplate = async (id: number): Promise<AxiosResponse> =>
   deleteRequest(`/api/v3/admin/builder-templates/${id}`);
-
-// GET - Templates by Sub-Section ID
-export const getTemplatesBySubSection = async (subSectionId: number): Promise<AxiosResponse> =>
-  createRequest(`/api/v3/admin/sub-sections/${subSectionId}/templates`);
