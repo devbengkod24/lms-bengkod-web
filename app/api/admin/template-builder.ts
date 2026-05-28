@@ -58,3 +58,7 @@ export const updateTemplate = async (
 // DELETE - Delete Template
 export const deleteTemplate = async (id: number): Promise<AxiosResponse> =>
   deleteRequest(`/api/v3/admin/builder-templates/${id}`);
+
+// GET - Templates by Sub-Section ID
+export const getTemplatesBySubSection = async (subSectionId: number): Promise<AxiosResponse> =>
+  createRequest(`/api/v3/admin/sub-sections/${subSectionId}/templates`);

@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
 import { toast } from "react-toastify";
 import ToolboxSidebar, { type BlockType, type Template } from "./ToolboxSidebar";
-import { FIELD_TYPE_LABELS } from "@/app/api/admin/course";
+import { FIELD_TYPE_LABELS, getAdminDetailSubSection, getAdminDetailSection, getAdminDetailSubSubSection } from "@/app/api/admin/course";
+import { getDetailTemplate } from "@/app/api/admin/template-builder";
 
 export interface Block {
   id: string;
@@ -26,7 +27,10 @@ interface TugasFormBuilderProps {
   initialBlocks?: Block[];
   courseId?: string;
   itemId?: string;
+  subSectionId?: string;
+  parentSectionId?: string; // sectionId from URL params - used to determine if this is sub-sub-section
   category?: "quiz" | "article" | "tugas";
+  isSectionLevel?: boolean; // true when editing section-level assignment
   onSave: (data: { title: string; soal: string; deskripsi: string; blocks: Block[]; config: FileUploadConfig }) => void;
   onCancel?: () => void;
   showHeaderButtons?: boolean;
@@ -48,8 +52,8 @@ const LongTextIcon = () => (
 // ==================== BLOCK PREVIEW ====================
 function BlockPreview({ block }: { block: Block }) {
   // Support both new types (file, longtext) and legacy types (file_upload, long_text)
-  const isFileUpload = block.type === "file_upload" || block.type === "file";
-  const isLongText = block.type === "long_text" || block.type === "longtext";
+  const isFileUpload = block.type === "file" || block.type === "file_upload";
+  const isLongText = block.type === "longtext" || block.type === "long_text";
 
   if (isFileUpload) {
     const config = block.content ? JSON.parse(block.content) : { allowedTypes: "", maxSize: "", label: "" };
@@ -79,7 +83,10 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   initialBlocks = [],
   courseId,
   itemId,
+  subSectionId,
+  parentSectionId,
   category = "tugas",
+  isSectionLevel = false,
   onSave,
   onCancel,
   showHeaderButtons = true,
@@ -100,21 +107,64 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   // Load from localStorage after mount (avoid hydration mismatch)
   useEffect(() => {
     if (typeof window !== "undefined" && storageKey) {
-      const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          setBlocks(parsed.blocks || []);
-          setTitle(parsed.title || initialTitle);
-          setSoal(parsed.soal || initialSoal);
-          setDeskripsi(parsed.deskripsi || initialDeskripsi);
-        } catch {
-          // keep initial blocks
+      // Check if itemId is a valid numeric ID (not temporary)
+      const numericItemId = Number(itemId);
+      const isTemporaryId = itemId && itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
+
+      console.log("[TugasFormBuilder] Checking load condition:", { itemId, numericItemId, isTemporaryId, storageKey, isSectionLevel, subSectionId, parentSectionId });
+
+      // Determine which API to call based on level
+      let fetchFn;
+      if (isSectionLevel) {
+        fetchFn = getAdminDetailSection;
+      } else if (!parentSectionId || String(subSectionId) === String(parentSectionId)) {
+        fetchFn = getAdminDetailSubSection;
+      } else {
+        fetchFn = getAdminDetailSubSubSection;
+      }
+
+      // Fetch from API if valid numeric itemId
+      if (itemId && !isTemporaryId && !isNaN(numericItemId) && numericItemId > 0) {
+        console.log("[TugasFormBuilder] Fetching from API for itemId:", numericItemId, isSectionLevel ? "(section level)" : (!parentSectionId || String(subSectionId) === String(parentSectionId) ? "(sub-section level)" : "(sub-sub-section level)"));
+        fetchFn(numericItemId)
+          .then((res) => {
+            console.log("[TugasFormBuilder] API response:", res);
+            // createRequest already returns response.data directly
+            const data = res;
+            if (data?.builder_fields && Array.isArray(data.builder_fields)) {
+              const loadedBlocks = data.builder_fields.map((f: any, idx: number) => ({
+                id: `block_${Date.now()}_${idx}`,
+                type: f.type,
+                content: f.content || "",
+                order: f.sort_order || idx,
+              }));
+              console.log("[TugasFormBuilder] Loaded blocks:", loadedBlocks);
+              setBlocks(loadedBlocks);
+            }
+            if (data?.title) {
+              setTitle(data.title);
+            }
+          })
+          .catch((err) => console.error("[TugasFormBuilder] Failed to load sub-section:", err));
+      } else {
+        console.log("[TugasFormBuilder] Using localStorage fallback, storageKey:", storageKey);
+        // Fallback to localStorage for temp IDs
+        const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            setBlocks(parsed.blocks || []);
+            setTitle(parsed.title || initialTitle);
+            setSoal(parsed.soal || initialSoal);
+            setDeskripsi(parsed.deskripsi || initialDeskripsi);
+          } catch {
+            // keep initial blocks
+          }
         }
       }
     }
     setIsHydrated(true);
-  }, [storageKey, initialTitle, initialSoal, initialDeskripsi]);
+  }, [storageKey, itemId, initialTitle, initialSoal, initialDeskripsi]);
 
   // Save to localStorage when blocks change
   useEffect(() => {
@@ -144,9 +194,33 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
     setIsDragOver(false);
   };
 
-  const handleCanvasDrop = (e: React.DragEvent) => {
+  const handleCanvasDrop = async (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragOver(false);
+
+    const templateId = e.dataTransfer.getData("templateId");
+    if (templateId) {
+      try {
+        const response = await getDetailTemplate(Number(templateId));
+        const template = response?.data;
+        if (template?.fields && Array.isArray(template.fields)) {
+          const convertedBlocks = template.fields.map((f: any, idx: number) => ({
+            id: `block_${Date.now()}_${idx}`,
+            type: f.type,
+            content: f.content || "",
+            order: blocks.length + idx,
+          }));
+          setBlocks([...blocks, ...convertedBlocks]);
+          setActiveBlockId(convertedBlocks[0]?.id || null);
+          toast.success("Template diterapkan ke canvas");
+        }
+      } catch (error) {
+        console.error("Failed to load template:", error);
+        toast.error("Gagal memuat template");
+      }
+      return;
+    }
+
     if (!draggingType) return;
 
     // Support both new types (file, longtext) and legacy types (file_upload, long_text)
@@ -254,6 +328,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         <ToolboxSidebar
           category={category}
           courseId={courseId}
+          subSectionId={subSectionId}
           onDragStart={(type) => handleToolDragStart(type as BlockType)}
           onAddComponent={(type) => handleAddBlock(type as BlockType)}
           onApplyTemplate={(template) => {
