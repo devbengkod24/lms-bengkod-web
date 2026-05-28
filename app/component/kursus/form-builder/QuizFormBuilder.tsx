@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
 import { toast } from "react-toastify";
 import ToolboxSidebar, { type Template } from "./ToolboxSidebar";
 import { FIELD_TYPE_LABELS, FieldType, getAdminDetailSubSection, getAdminDetailSection, getAdminDetailSubSubSection } from "@/app/api/admin/course";
-import { getDetailTemplate } from "@/app/api/admin/template-builder";
+import { applyTemplateToSubSection } from "@/app/api/admin/template-builder";
 
 export type QuestionType = FieldType;
 
@@ -30,7 +30,7 @@ interface QuizFormBuilderProps {
   itemId?: string;
   subSectionId?: string;
   parentSectionId?: string; // sectionId from URL params - used to determine if this is sub-sub-section
-  category?: "quiz" | "article" | "tugas";
+  category?: "quiz" | "article" | "task";
   isSectionLevel?: boolean; // true when editing section-level quiz/assignment
   onSave: (data: { title: string; questions: QuizQuestion[]; retryAttempts?: number | null; timeLimit?: number | null }) => void;
   onCancel?: () => void;
@@ -214,6 +214,49 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
   const activeQuestion = questions.find((q) => q.id === activeQuestionId);
   const totalPoints = questions.reduce((sum, q) => sum + q.points, 0);
 
+  // Callback when template is successfully applied via ToolboxSidebar
+  const handleApplyTemplateSuccess = useCallback(() => {
+    if (!itemId || isSectionLevel) return;
+
+    const isTempId = itemId && itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
+    if (isTempId) return;
+
+    let fetchFn;
+    if (!parentSectionId || String(subSectionId) === String(parentSectionId)) {
+      fetchFn = getAdminDetailSubSection;
+    } else {
+      fetchFn = getAdminDetailSubSubSection;
+    }
+
+    const numericItemId = Number(itemId);
+    if (!isNaN(numericItemId) && numericItemId > 0) {
+      fetchFn(numericItemId)
+        .then((res) => {
+          const data = res;
+          if (data?.builder_fields && Array.isArray(data.builder_fields)) {
+            const loadedQuestions = data.builder_fields.map((f: any, idx: number) => ({
+              id: `q_${Date.now()}_${idx}`,
+              type: f.type,
+              question: f.content || "",
+              points: f.points || 1,
+              options: f.options?.map((o: any, oIdx: number) => ({
+                id: `o_${Date.now()}_${idx}_${oIdx}`,
+                text: o.label || "",
+              })) || [],
+            }));
+            setQuestions(loadedQuestions);
+            if (loadedQuestions.length > 0) {
+              setActiveQuestionId(loadedQuestions[0].id);
+            }
+          }
+          if (data?.title) {
+            setQuizTitle(data.title);
+          }
+        })
+        .catch((err) => console.error("[QuizFormBuilder] Failed to reload after template apply:", err));
+    }
+  }, [itemId, subSectionId, parentSectionId, isSectionLevel]);
+
   const handleCanvasDragOver = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragOver(true);
@@ -230,28 +273,41 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
     const templateId = e.dataTransfer.getData("templateId");
     if (templateId) {
       try {
-        const response = await getDetailTemplate(Number(templateId));
-        const template = response?.data;
-        if (template?.fields && Array.isArray(template.fields)) {
-          const convertedQuestions = template.fields.map((f: any, idx: number) => {
+        // Step 2 — Apply template via API
+        await applyTemplateToSubSection(Number(templateId), Number(subSectionId));
+
+        // Step 3 — Fetch updated sub-section after apply
+        let fetchFn;
+        if (!parentSectionId || String(subSectionId) === String(parentSectionId)) {
+          fetchFn = getAdminDetailSubSection;
+        } else {
+          fetchFn = getAdminDetailSubSubSection;
+        }
+
+        const data = await fetchFn(Number(itemId));
+        if (data?.builder_fields && Array.isArray(data.builder_fields)) {
+          // Step 4 — Map builder_fields to QuizQuestion
+          const loadedQuestions = data.builder_fields.map((f: any, idx: number) => {
             const isChoiceType = ["single", "multiple"].includes(f.type);
             return {
               id: `q_${Date.now()}_${idx}`,
               type: f.type,
               question: f.content || "",
-              options: isChoiceType ? [
-                { id: `opt_${Date.now()}_${idx}_1`, text: "Opsi A" },
-                { id: `opt_${Date.now()}_${idx}_2`, text: "Opsi B" },
-              ] : undefined,
-              points: f.points || 2,
+              points: f.points || 1,
+              options: isChoiceType ? f.options?.map((o: any, oIdx: number) => ({
+                id: `o_${Date.now()}_${idx}_${oIdx}`,
+                text: o.label || "",
+              })) || [] : undefined,
             };
           });
-          setQuestions([...questions, ...convertedQuestions]);
-          setActiveQuestionId(convertedQuestions[0]?.id || null);
+
+          // Step 5 — Update state
+          setQuestions(loadedQuestions);
+          setActiveQuestionId(loadedQuestions[0]?.id || null);
           toast.success("Template diterapkan ke canvas");
         }
       } catch (error) {
-        console.error("Failed to load template:", error);
+        console.error("Failed to apply template:", error);
         toast.error("Gagal memuat template");
       }
       return;
@@ -362,6 +418,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
               toast.success("Template diterapkan ke canvas");
             }
           }}
+          onApplyTemplateSuccess={handleApplyTemplateSuccess}
         />
 
         <div className="flex-1 min-w-0 overflow-y-auto">
