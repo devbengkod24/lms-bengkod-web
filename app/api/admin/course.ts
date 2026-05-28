@@ -115,14 +115,14 @@ export const getAdminDetailSection = async (
 // body: { course_id, title, type: "SECTION" | "QUIZ" | "ASSIGNMENT" }
 export const postAdminSectionCourses = async (
   data: object
-): Promise<AxiosResponse> =>
+): Promise<any> =>
   createPostRequest(`/api/v3/admin/sections`, data);
 
 // Update Section
 export const putAdminSectionCourses = async (
   section_id: number,
   data: object
-): Promise<AxiosResponse> =>
+): Promise<any> =>
   createPutRequest(`/api/v3/admin/sections/${section_id}`, data);
 
 // Publish/Unpublish Section
@@ -143,6 +143,12 @@ export const deleteAdminSectionCourses = async (
 
 // ==================== SUB SECTIONS V3 ====================
 
+// Detail Sub Section
+export const getAdminDetailSubSection = async (
+  sub_section_id: number
+): Promise<any> =>
+  createRequest(`/api/v3/admin/sub-sections/${sub_section_id}`);
+
 // List Sub Sections (nested: includes sub_sub_sections)
 export const getAdminSubSectionList = async (
   section_id: number
@@ -152,20 +158,20 @@ export const getAdminSubSectionList = async (
 // Create Sub Section
 export const postAdminSubSection = async (
   data: object
-): Promise<AxiosResponse> =>
+): Promise<any> =>
   createPostRequest(`/api/v3/admin/sub-sections`, data);
 
 // Update Sub Section
 export const putAdminSubSection = async (
   sub_section_id: number,
   data: object
-): Promise<AxiosResponse> =>
+): Promise<any> =>
   createPutRequest(`/api/v3/admin/sub-sections/${sub_section_id}`, data);
 
 // Delete Sub Section (cascade sub_sub)
 export const deleteAdminSubSection = async (
   sub_section_id: number
-): Promise<AxiosResponse> =>
+): Promise<any> =>
   deleteRequest(`/api/v3/admin/sub-sections/${sub_section_id}`);
 
 
@@ -174,27 +180,33 @@ export const deleteAdminSubSection = async (
 // List Sub Sub Sections
 export const getAdminSubSubSectionList = async (
   sub_section_id: number
-): Promise<AxiosResponse> =>
+): Promise<any> =>
   createRequest(`/api/v3/admin/sub-sub-sections?sub_section_id=${sub_section_id}`);
 
 // Create Sub Sub Section
 export const postAdminSubSubSection = async (
   data: object
-): Promise<AxiosResponse> =>
+): Promise<any> =>
   createPostRequest(`/api/v3/admin/sub-sub-sections`, data);
 
 // Update Sub Sub Section
 export const putAdminSubSubSection = async (
   sub_sub_section_id: number,
   data: object
-): Promise<AxiosResponse> =>
+): Promise<any> =>
   createPutRequest(`/api/v3/admin/sub-sub-sections/${sub_sub_section_id}`, data);
 
 // Delete Sub Sub Section
 export const deleteAdminSubSubSection = async (
   sub_sub_section_id: number
-): Promise<AxiosResponse> =>
+): Promise<any> =>
   deleteRequest(`/api/v3/admin/sub-sub-sections/${sub_sub_section_id}`);
+
+// Detail Sub Sub Section
+export const getAdminDetailSubSubSection = async (
+  sub_sub_section_id: number
+): Promise<any> =>
+  createRequest(`/api/v3/admin/sub-sub-sections/${sub_sub_section_id}`);
 
 
 // ==================== FINAL EXAM ====================

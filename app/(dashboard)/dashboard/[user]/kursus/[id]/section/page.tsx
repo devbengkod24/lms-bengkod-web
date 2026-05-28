@@ -154,6 +154,7 @@ const dummySections: Section[] = [
     name: "Pengenalan Data Science",
     type: "article",
     sort_order: 1,
+    is_published: true,
     subSections: dummySubSections[1] ?? [],
   },
 ];
@@ -269,7 +270,7 @@ const SectionKursusPage = () => {
   const [listSections, setListSections] = useState<Section[]>(
     cachedSections && cachedSections.length > 0 && cachedSections[0].id !== 0
       ? cachedSections
-      : [{ id: 0, name: "", type: "article" as CategoryType, sort_order: 0, subSections: [] }]
+      : [{ id: 0, name: "", type: "article" as CategoryType, sort_order: 0, is_published: false, subSections: [] }]
   );
 
   const [expandedSections, setExpandedSections] = useState<
@@ -410,8 +411,8 @@ const SectionKursusPage = () => {
 
   const fetchArticle = async (_sectionId: number) => {
     try {
-      // keep for compatibility (not used for dummy rendering right now)
-      await getAdminArticleCourse(courseId, String(_sectionId));
+      // Deprecated: using sub-section detail API instead
+      // await getAdminArticleCourse(courseId, String(_sectionId));
     } catch {
       // ignore for now
     }
@@ -538,18 +539,21 @@ const SectionKursusPage = () => {
         title: titleSection,
         type: apiType,
       });
+      console.log("POST response:", JSON.stringify(response));
       toast.success("Successfully add section");
       handleCloseModal();
 
       // Get the newly created section ID from API response
-      const newSectionId = response?.data?.id || Date.now();
+      // postAdminSectionCourses returns response.data directly, so id is at response.id
+      const newSectionId = response?.id || Date.now();
+      console.log("newSectionId used:", newSectionId, "response.id:", response?.id);
 
       // Save section type to localStorage for later use
       saveSectionTypeToStorage(newSectionId, selectedType);
 
       // Redirect based on type (only for tugas/quiz after API call succeeds)
       if (selectedType === "tugas" || selectedType === "quiz") {
-        window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${newSectionId}/sub/form-builder?category=${selectedType}&itemId=${newSectionId}&name=${encodeURIComponent(titleSection)}&subSectionId=${newSectionId}&courseId=${courseId}&userRole=${userRole}`;
+        window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${newSectionId}/sub/form-builder?category=${selectedType}&itemId=${newSectionId}&name=${encodeURIComponent(titleSection)}&subSectionId=${newSectionId}&courseId=${courseId}&userRole=${userRole}&fromSection=true`;
       } else {
         // For article, just refresh the data
         await fetchData();
@@ -1221,7 +1225,7 @@ const SectionKursusPage = () => {
                                     handleOpenUpdateModal(section.id, section.name);
                                   }
                                 }}
-                                className="block bg-yellow2 p-1 fill-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                className="block bg-yellow2 p-1 fill-white w-7 h-7 rounded-md items-center justify-center transition-all"
                                 title="Edit Section"
                               >
                                 <svg
@@ -1374,7 +1378,7 @@ const SectionKursusPage = () => {
                                                         const category = (subSection.category || "article").toLowerCase();
                                                         window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${subSection.id}&name=${encodeURIComponent(subSection.name)}&subSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}`;
                                                       }}
-                                                      className="block bg-yellow2 p-1 fill-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                                      className="block bg-yellow2 p-1 fill-white w-7 h-7 rounded-md items-center justify-center transition-all"
                                                       title="Edit Sub Section"
                                                     >
                                                       <svg
@@ -1484,7 +1488,7 @@ const SectionKursusPage = () => {
                                                                         const category = (item.type || "article").toLowerCase();
                                                                         window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${item.id}&name=${encodeURIComponent(item.title)}&subSectionId=${subSection.id}&courseId=${courseId}&userRole=${userRole}`;
                                                                       }}
-                                                                      className="block bg-yellow2 p-1 fill-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                                                      className="block bg-yellow2 p-1 fill-white w-7 h-7 rounded-md items-center justify-center transition-all"
                                                                       title="Edit Item"
                                                                     >
                                                                       <svg
