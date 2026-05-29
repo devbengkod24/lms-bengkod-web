@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -26,7 +27,7 @@ const rawNavigations = [
           fill="#1E3A8A"
           stroke="white"
           strokeWidth="1.5"
-          stroke-linecap="round"
+          strokeLinecap="round"
         />
       </svg>
     ),
@@ -156,7 +157,7 @@ const Aside = ({ open, setOpen }: asideProps) => {
 
   if (isLoading) {
     return (
-      <div className="fixed h-screen z-10 w-60 pt-5 bg-white border-r border-neutral4 animate-pulse">
+      <div className="fixed h-screen z-10 w-64 pt-20 bg-white border-r border-neutral4 animate-pulse">
         <div className="h-full px-3 pb-4 overflow-y-auto">
           <div className="space-y-4">
             {[...Array(4)].map((_, i) => (
@@ -176,46 +177,60 @@ const Aside = ({ open, setOpen }: asideProps) => {
     );
   }
 
+  if (!open) {
+    return (
+      <div className="fixed h-screen z-10">
+        <aside
+          id="logo-sidebar"
+          className="fixed top-0 left-0 z-40 w-0 h-screen bg-white border-r border-neutral4 transition-all duration-300 ease-in-out overflow-hidden"
+          aria-label="Sidebar"
+        >
+        </aside>
+      </div>
+    );
+  }
+
   return (
     <div className="fixed h-screen z-10">
       <aside
         id="logo-sidebar"
-        className={`fixed top-0 left-0 z-40 w-60 h-screen pt-20 bg-white border-r border-neutral4 transition-transform transform ${
-          open
-            ? "block translate-x-0  transition ease-in duration-300"
-            : "sm:block sm:translate-x-0 -translate-x-full transition ease-out duration-300"
-        }`}
+        className="fixed top-0 left-0 z-40 h-screen bg-white border-r border-neutral4 transition-all duration-300 ease-in-out overflow-hidden w-64"
         aria-label="Sidebar"
       >
-        <div className="h-full px-3 pb-4 overflow-y-auto bg-white">
-          <ul className="space-y-2 font-normal">
+        <div className="h-full px-3 pb-4 overflow-y-auto bg-white [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]">
+          <div className="flex items-center justify-center py-6 pr-3">
+            <Link href="/">
+              <Image
+                src={"/logo/bengkelkoding-text.png"}
+                alt="Bengkel Koding"
+                width={120}
+                height={120}
+              />
+            </Link>
+          </div>
+          <ul className="space-y-2 font-medium">
             {userNavigations?.map((nav, index) =>
               nav.child ? (
                 <li key={index}>
                   <button
                     type="button"
-                    className="flex items-center w-full p-2 text-neutral1 fill-neutral1 rounded-lg hover:bg-primary5 transition-all ease-in-out duration-200"
+                    className="flex items-center w-full p-2 text-primary1 fill-primary1 rounded-lg hover:bg-primary5 transition-all ease-in-out duration-200"
                     aria-controls="dropdown-example"
                     data-collapse-toggle="dropdown-example"
                     onClick={toggleChildren}
                   >
                     {nav.icon}
-                    <span className="flex-1 ms-3 text-left whitespace-nowrap">
+                    <span className="flex-1 ms-3 text-left whitespace-nowrap text-neutral1 text-sm">
                       {nav.title}
                     </span>
                     <svg
-                      width="12"
-                      height="7"
-                      viewBox="0 0 12 7"
-                      fill="none"
                       xmlns="http://www.w3.org/2000/svg"
+                      height="24px"
+                      viewBox="0 0 24 24"
+                      width="24px"
+                      className={`${childrenIsOpen ? "rotate-180" : ""}`}
                     >
-                      <path
-                        d="M1 1L6.00081 5.58L11 1"
-                        stroke="#1E3A8A"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
+                      <path d="M8.71 11.71l2.59 2.59c.39.39 1.02.39 1.41 0l2.59-2.59c.63-.63.18-1.71-.71-1.71H9.41c-.89 0-1.33 1.08-.7 1.71z" />
                     </svg>
                   </button>
                   {childrenIsOpen && (
@@ -241,14 +256,20 @@ const Aside = ({ open, setOpen }: asideProps) => {
                 <li key={index}>
                   <Link
                     href={nav.link}
-                    className={`flex items-center p-2 text-neutral1 fill-neutral1 rounded-lg transition-all ease-in-out duration-200 ${
+                    className={`flex items-center p-2 text-primary1 fill-primary1 rounded-lg transition-all ease-in-out duration-200 ${
                       nav.link == pathname
                         ? "bg-primary1 text-white fill-white"
                         : "hover:bg-primary5"
                     }`}
                   >
                     {nav.icon}
-                    <span className="ms-3">{nav.title}</span>
+                    <span className={`ms-3 text-neutral1 text-sm ${
+                      nav.link == pathname
+                        ? "bg-primary1 text-white fill-white"
+                        : ""
+                    }`}>
+                      {nav.title}
+                    </span>
                   </Link>
                 </li>
               ),
@@ -290,8 +311,8 @@ const Aside = ({ open, setOpen }: asideProps) => {
         </div>
       </aside>
       <div
-        className={`fixed w-full h-screen backdrop-blur-md bg-white/10 ${
-          open ? "block" : "hidden sm:hidden"
+        className={`fixed inset-0 z-30 bg-white/10 lg:hidden ${
+          open ? "block" : "hidden"
         }`}
         onClick={setOpenFalse}
       />

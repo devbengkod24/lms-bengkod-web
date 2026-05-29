@@ -151,7 +151,12 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
                 <div key={event.id} className="w-full flex-shrink-0 relative">
                   <div className="relative w-full h-48 md:h-64 lg:h-72 aspect-16/9 object-cover">
                     <Image
-                      src={event.images[0].image}
+                      // src={event.images[0].image}
+                      src={
+                        event.images?.[0]?.image?.includes("hehe")
+                          ? "/default.png"
+                          : event.images?.[0]?.image || "/default.png"
+                      }
                       alt={event.title}
                       fill
                       className="object-cover rounded-lg"

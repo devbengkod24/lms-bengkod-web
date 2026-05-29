@@ -1,0 +1,79 @@
+"use client";
+import { useKursusContext } from "@/app/component/kursus/KursusContext";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+
+export default function FooterNav() {
+  const { currentArticle, courseId, isSidebarCollapsed, setSidebarCollapsed } = useKursusContext();
+  const router = useRouter();
+
+  useEffect(() => {
+    const stored = localStorage.getItem("sidebarCollapsed");
+    if (stored === "true") setSidebarCollapsed(true);
+  }, []);
+
+  const toggleSidebar = () => {
+    setSidebarCollapsed(!isSidebarCollapsed);
+    localStorage.setItem("sidebarCollapsed", String(!isSidebarCollapsed));
+  };
+
+  const handlePrev = () => {
+    if (currentArticle?.prev) {
+      const prevType = currentArticle.prev.type?.toLowerCase().includes("sub_sub") ? "sub-sub-section" : "sub-section";
+      router.push(`/kursus/${courseId}/${prevType}/${currentArticle.prev.id}`);
+    }
+  };
+
+  const handleNext = () => {
+    if (currentArticle?.next) {
+      const nextType = currentArticle.next.type?.toLowerCase().includes("sub_sub") ? "sub-sub-section" : "sub-section";
+      router.push(`/kursus/${courseId}/${nextType}/${currentArticle.next.id}`);
+    }
+  };
+
+  return (
+    <>
+      {/* Toggle button */}
+      <button
+        onClick={toggleSidebar}
+        className="hidden lg:block absolute top-1/2 -translate-y-1/2 z-10 w-6 h-12 items-center justify-center transition-all duration-[0.22s] ease-in-out bg-[#185FA5] border-t border-r border-b border-[#185FA5] rounded-r-md"
+        style={{ left: isSidebarCollapsed ? 0 : 260 }}
+      >
+        <span className="text-white" style={{ fontSize: "16px", fontWeight: 600 }}>
+          {isSidebarCollapsed ? "››" : "‹‹"}
+        </span>
+      </button>
+
+      {/* Footer */}
+      <footer className="flex-shrink-0 px-6 py-3 border-t border-neutral4 bg-white">
+        <div className="flex items-center justify-between">
+          <button
+            className={`flex items-center gap-1 px-3 py-1.5 text-sm rounded-md transition-colors ${
+              currentArticle?.prev ? "text-neutral2 hover:text-primary1 hover:bg-primary5" : "text-neutral3 cursor-not-allowed"
+            }`}
+            disabled={!currentArticle?.prev}
+            onClick={handlePrev}
+          >
+            <span>‹</span>
+            <span>{currentArticle?.prev?.name ?? "Sebelumnya"}</span>
+          </button>
+
+          <div className="text-sm text-neutral2 font-medium">
+            {currentArticle?.title || "..."}
+          </div>
+
+          <button
+            className={`flex items-center gap-1 px-3 py-1.5 text-sm rounded-md transition-colors ${
+              currentArticle?.next ? "text-neutral2 hover:text-primary1 hover:bg-primary5" : "text-neutral3 cursor-not-allowed"
+            }`}
+            disabled={!currentArticle?.next}
+            onClick={handleNext}
+          >
+            <span>{currentArticle?.next?.name ?? "Selanjutnya"}</span>
+            <span>›</span>
+          </button>
+        </div>
+      </footer>
+    </>
+  );
+}

@@ -285,8 +285,10 @@ const DashboardKursus = () => {
 
                 {/* Action Button */}
                 <div className="grid grid-cols-4 gap-2 mt-3">
-                  <Link
-                    href={`/kursus/${k.id}/artikel/${k.first_article_id}`}
+                  <a
+                    href={`/kursus/${k.id}/sub-section/${k.first_article_id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="relative group flex gap-1 items-center justify-center py-1 rounded-md hover:bg-green-100 border-2 hover:border-green-300 hover:text-green-600 hover:fill-green-600 font-medium transition-all ease-in-out duration-150"
                     data-tooltip="Preview"
                   >
@@ -301,7 +303,7 @@ const DashboardKursus = () => {
                     <span className="absolute bottom-full mb-1 hidden px-2 py-1 text-xs text-white bg-black rounded-md shadow-lg opacity-0 group-hover:opacity-100 group-hover:block transition-opacity duration-150">
                       Preview
                     </span>
-                  </Link>
+                  </a>
                   <Link
                     href={`kursus/${k.id}`}
                     className="relative group flex gap-1 items-center justify-center py-1 rounded-md hover:bg-blue-100 border-2 hover:border-blue-300 hover:text-blue-600 hover:fill-blue-600 font-medium transition-all ease-in-out duration-150"

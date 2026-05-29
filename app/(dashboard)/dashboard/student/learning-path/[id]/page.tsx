@@ -115,7 +115,7 @@ const StudentClassroomPage = () => {
               </div>
               <div className="flex items-center">
                 <Link
-                  href={`/kursus/${detailPath.last_course.id}/artikel/${detailPath.last_course.last_read_article.id}`}
+                  href={`/kursus/${detailPath.last_course.id}/sub-section/${detailPath.last_course.last_read_article.id}`}
                   className="text-sm md:text-md bg-[#1E3A8A] text-white px-3 md:px-4 py-1.5 md:py-2 rounded-[6px] whitespace-nowrap"
                 >
                   Lanjut Belajar
@@ -136,7 +136,7 @@ const StudentClassroomPage = () => {
               {pivotCourses?.map((item, index) => (
                 <Link
                   key={index}
-                  href={`/kursus/${item.course.id}/artikel/${item.course.last_article_id}`}
+                  href={`/kursus/${item.course.id}/sub-section/${item.course.last_article_id}`}
                   className="flex flex-col sm:flex-row justify-between p-2 lg:p-5 border rounded-[8px]"
                 >
                   <div className="flex flex-row gap-2 w-full sm:w-3/4 mb-3 sm:mb-0">
