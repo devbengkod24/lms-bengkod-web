@@ -67,7 +67,7 @@ const HomeDashboardPenggunaMahasiswa = () => {
         response = await getAllStudentData(
           searchTerm,
           currentPage,
-          itemsPerPage
+          itemsPerPage,
         );
       }
 
@@ -140,7 +140,7 @@ const HomeDashboardPenggunaMahasiswa = () => {
   });
 
   const handleFormChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { id, value } = e.target;
 
@@ -164,7 +164,7 @@ const HomeDashboardPenggunaMahasiswa = () => {
     if (!studentData) {
       setStatus({
         loading: false,
-        error: "Please fill all fields",
+        error: "Please fill all builder_fields",
         success: null,
       });
       toast.error(status.error);

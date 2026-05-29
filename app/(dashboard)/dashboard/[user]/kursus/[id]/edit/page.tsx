@@ -103,7 +103,7 @@ const EditKursusPage = () => {
 
   // Filter dosen berdasarkan pencarian
   const filteredDosenOptions = selectLectureApi.filter((option) =>
-    option.name.toLowerCase().includes(searchTerm.toLowerCase())
+    option.name.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   const handleImageChange = (e) => {
@@ -179,14 +179,16 @@ const EditKursusPage = () => {
         course.teaching_method,
         course.level,
         course.category,
-        course.lecture_id
+        course.lecture_id,
       );
       toast.success("Successfully changed the course 😁");
       window.location.href = "./";
     } catch (error: any) {
       if (typeof error.data.error === "object" && error.data.error !== null) {
-        const requiredFields = Object.keys(error.data.error);
-        toast.error(`Field berikut wajib diisi: ${requiredFields.join(", ")}`);
+        const requiredbuilder_fields = Object.keys(error.data.error);
+        toast.error(
+          `Field berikut wajib diisi: ${requiredbuilder_fields.join(", ")}`,
+        );
       } else if (typeof error.data.error === "string") {
         toast.error(error.data.error);
       }

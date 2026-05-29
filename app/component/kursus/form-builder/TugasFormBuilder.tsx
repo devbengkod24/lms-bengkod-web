@@ -1,14 +1,27 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
+import {
+  DragDropContext,
+  Droppable,
+  Draggable,
+  DropResult,
+} from "@hello-pangea/dnd";
 import { toast } from "react-toastify";
-import ToolboxSidebar, { type BlockType, type Template } from "./ToolboxSidebar";
-import { FIELD_TYPE_LABELS, getAdminDetailSubSection, getAdminDetailSection, getAdminDetailSubSubSection } from "@/app/api/admin/course";
-import { getDetailTemplate } from "@/app/api/admin/template-builder";
+import ToolboxSidebar, {
+  type BlockType,
+  type Template,
+} from "./ToolboxSidebar";
+import {
+  FIELD_TYPE_LABELS,
+  getAdminDetailSubSection,
+  getAdminDetailSection,
+  getAdminDetailSubSubSection,
+} from "@/app/api/admin/course";
 
 export interface Block {
   id: string;
+  builder_field_id?: number | null; // Original ID from backend (null for new blocks)
   type: BlockType;
   content: string;
   order: number;
@@ -31,21 +44,43 @@ interface TugasFormBuilderProps {
   parentSectionId?: string; // sectionId from URL params - used to determine if this is sub-sub-section
   category?: "quiz" | "article" | "task";
   isSectionLevel?: boolean; // true when editing section-level assignment
-  onSave: (data: { title: string; soal: string; deskripsi: string; blocks: Block[]; config: FileUploadConfig }) => void;
+  onSave: (data: {
+    title: string;
+    soal: string;
+    deskripsi: string;
+    blocks: Block[];
+    config: FileUploadConfig;
+  }) => void;
   onCancel?: () => void;
   showHeaderButtons?: boolean;
 }
 
 // ==================== TOOLBOX ICONS ====================
 const FileUploadIcon = () => (
-  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
+  <svg
+    className="w-4 h-4"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+    strokeWidth={2}
+  >
+    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+    <polyline points="17 8 12 3 7 8" />
+    <line x1="12" y1="3" x2="12" y2="15" />
   </svg>
 );
 
 const LongTextIcon = () => (
-  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-    <line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="14" y2="18" />
+  <svg
+    className="w-4 h-4"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+    strokeWidth={2}
+  >
+    <line x1="4" y1="6" x2="20" y2="6" />
+    <line x1="4" y1="12" x2="20" y2="12" />
+    <line x1="4" y1="18" x2="14" y2="18" />
   </svg>
 );
 
@@ -56,12 +91,16 @@ function BlockPreview({ block }: { block: Block }) {
   const isLongText = block.type === "longtext" || block.type === "long_text";
 
   if (isFileUpload) {
-    const config = block.content ? JSON.parse(block.content) : { allowedTypes: "", maxSize: "", label: "" };
+    const config = block.content
+      ? JSON.parse(block.content)
+      : { allowedTypes: "", maxSize: "", label: "" };
     return (
       <div className="min-h-[72px] border border-dashed border-gray-200 rounded-lg px-4 py-3 text-sm text-gray-400 text-center mt-2 flex flex-col items-center justify-center">
         <FileUploadIcon />
         <span className="mt-1">Klik atau drop file di sini</span>
-        {config.label && <p className="mt-1 text-xs text-blue-600">{config.label}</p>}
+        {config.label && (
+          <p className="mt-1 text-xs text-blue-600">{config.label}</p>
+        )}
       </div>
     );
   }
@@ -104,40 +143,100 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
 
   const storageKey = itemId || courseId || "";
 
+  const justCameBackFromPreview = () => {
+    if (typeof window === "undefined") return false;
+    const previewFlag = localStorage.getItem(`preview_${itemId}`);
+    if (previewFlag) {
+      localStorage.removeItem(`preview_${itemId}`);
+      return true;
+    }
+    return false;
+  };
+
   // Load from localStorage after mount (avoid hydration mismatch)
   useEffect(() => {
     if (typeof window !== "undefined" && storageKey) {
       // Check if itemId is a valid numeric ID (not temporary)
       const numericItemId = Number(itemId);
-      const isTemporaryId = itemId && itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
+      const isTemporaryId =
+        itemId &&
+        itemId.length >= 13 &&
+        !isNaN(Number(itemId)) &&
+        Number(itemId) > 1e12;
 
-      console.log("[TugasFormBuilder] Checking load condition:", { itemId, numericItemId, isTemporaryId, storageKey, isSectionLevel, subSectionId, parentSectionId });
+      console.log("[TugasFormBuilder] Checking load condition:", {
+        itemId,
+        numericItemId,
+        isTemporaryId,
+        storageKey,
+        isSectionLevel,
+        subSectionId,
+        parentSectionId,
+      });
 
       // Determine which API to call based on level
       let fetchFn;
       if (isSectionLevel) {
         fetchFn = getAdminDetailSection;
-      } else if (!parentSectionId || String(subSectionId) === String(parentSectionId)) {
+      } else if (
+        !parentSectionId ||
+        String(subSectionId) === String(parentSectionId)
+      ) {
         fetchFn = getAdminDetailSubSection;
       } else {
         fetchFn = getAdminDetailSubSubSection;
       }
 
-      // Fetch from API if valid numeric itemId
-      if (itemId && !isTemporaryId && !isNaN(numericItemId) && numericItemId > 0) {
-        console.log("[TugasFormBuilder] Fetching from API for itemId:", numericItemId, isSectionLevel ? "(section level)" : (!parentSectionId || String(subSectionId) === String(parentSectionId) ? "(sub-section level)" : "(sub-sub-section level)"));
+      // Skip API fetch if just came back from preview (keep local changes)
+      const skipApiFetch = justCameBackFromPreview();
+
+      // Fetch from API if valid numeric itemId AND not just came back from preview
+      if (
+        itemId &&
+        !isTemporaryId &&
+        !isNaN(numericItemId) &&
+        numericItemId > 0 &&
+        !skipApiFetch
+      ) {
+        console.log(
+          "[TugasFormBuilder] Fetching from API for itemId:",
+          numericItemId,
+          isSectionLevel
+            ? "(section level)"
+            : !parentSectionId ||
+                String(subSectionId) === String(parentSectionId)
+              ? "(sub-section level)"
+              : "(sub-sub-section level)",
+        );
         fetchFn(numericItemId)
           .then((res) => {
             console.log("[TugasFormBuilder] API response:", res);
             // createRequest already returns response.data directly
             const data = res;
-            if (data?.builder_fields && Array.isArray(data.builder_fields)) {
-              const loadedBlocks = data.builder_fields.map((f: any, idx: number) => ({
-                id: `block_${Date.now()}_${idx}`,
-                type: f.type,
-                content: f.content || "",
-                order: f.sort_order || idx,
-              }));
+            if (
+              data?.builder_fields &&
+              Array.isArray(data.builder_fields)
+            ) {
+              const loadedBlocks = data.builder_fields.map((f: any, idx: number) => {
+                // Defensive: ensure content is never null/empty/invalid
+                const rawContent = f.content;
+                const strContent = String(rawContent ?? "");
+                const safeContent =
+                  rawContent != null &&
+                  rawContent !== undefined &&
+                  strContent.trim() !== "" &&
+                  strContent.toLowerCase() !== "null" &&
+                  strContent.toLowerCase() !== "undefined"
+                    ? rawContent
+                    : " ";
+                return {
+                  id: f.id ? `block_${f.id}` : `block_${Date.now()}_${idx}`,
+                  builder_field_id: f.id, // Preserve original ID for PUT
+                  type: f.type,
+                  content: safeContent,
+                  order: f.sort_order || idx,
+                };
+              });
               console.log("[TugasFormBuilder] Loaded blocks:", loadedBlocks);
               setBlocks(loadedBlocks);
             }
@@ -145,18 +244,45 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
               setTitle(data.title);
             }
           })
-          .catch((err) => console.error("[TugasFormBuilder] Failed to load sub-section:", err));
+          .catch((err) =>
+            console.error(
+              "[TugasFormBuilder] Failed to load sub-section:",
+              err,
+            ),
+          );
       } else {
-        console.log("[TugasFormBuilder] Using localStorage fallback, storageKey:", storageKey);
+        console.log(
+          "[TugasFormBuilder] Using localStorage fallback, storageKey:",
+          storageKey,
+        );
         // Fallback to localStorage for temp IDs
         const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
         if (saved) {
           try {
             const parsed = JSON.parse(saved);
-            setBlocks(parsed.blocks || []);
-            setTitle(parsed.title || initialTitle);
-            setSoal(parsed.soal || initialSoal);
-            setDeskripsi(parsed.deskripsi || initialDeskripsi);
+            // Handle both array format (saved directly) and object format (with blocks property)
+            const blocksArray = Array.isArray(parsed) ? parsed : (parsed.blocks || []);
+            // Sanitize loaded blocks: ensure content is never null/empty/invalid
+            const sanitized = blocksArray.map((block: any) => {
+              const rawContent = block.content;
+              const strContent = String(rawContent ?? "");
+              const safeContent =
+                rawContent != null &&
+                rawContent !== undefined &&
+                strContent.trim() !== "" &&
+                strContent.toLowerCase() !== "null" &&
+                strContent.toLowerCase() !== "undefined"
+                  ? rawContent
+                  : " ";
+              return { ...block, content: safeContent };
+            });
+            setBlocks(sanitized);
+            if (!Array.isArray(parsed)) {
+              // Only load these if parsed is object format
+              setTitle(parsed.title || initialTitle);
+              setSoal(parsed.soal || initialSoal);
+              setDeskripsi(parsed.deskripsi || initialDeskripsi);
+            }
           } catch {
             // keep initial blocks
           }
@@ -169,7 +295,10 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   // Save to localStorage when blocks change
   useEffect(() => {
     if (typeof window !== "undefined" && storageKey && isHydrated) {
-      localStorage.setItem(`tugas_builder_${storageKey}`, JSON.stringify({ blocks, title, soal, deskripsi }));
+      localStorage.setItem(
+        `tugas_builder_${storageKey}`,
+        JSON.stringify({ blocks, title, soal, deskripsi }),
+      );
       localStorage.setItem(`title_${storageKey}`, title);
     }
   }, [blocks, title, soal, deskripsi, storageKey, isHydrated]);
@@ -185,7 +314,11 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   const handleApplyTemplateSuccess = useCallback(() => {
     if (!itemId || isSectionLevel) return;
 
-    const isTempId = itemId && itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
+    const isTempId =
+      itemId &&
+      itemId.length >= 13 &&
+      !isNaN(Number(itemId)) &&
+      Number(itemId) > 1e12;
     if (isTempId) return;
 
     let fetchFn;
@@ -200,13 +333,30 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       fetchFn(numericItemId)
         .then((res) => {
           const data = res;
-          if (data?.builder_fields && Array.isArray(data.builder_fields)) {
-            const loadedBlocks = data.builder_fields.map((f: any, idx: number) => ({
-              id: `block_${Date.now()}_${idx}`,
-              type: f.type,
-              content: f.content || "",
-              order: f.sort_order || idx,
-            }));
+          if (
+            data?.builder_fields &&
+            Array.isArray(data.builder_fields)
+          ) {
+            const loadedBlocks = data.builder_fields.map((f: any, idx: number) => {
+              // Defensive: ensure content is never null/empty/invalid
+              const rawContent = f.content;
+              const strContent = String(rawContent ?? "");
+              const safeContent =
+                rawContent != null &&
+                rawContent !== undefined &&
+                strContent.trim() !== "" &&
+                strContent.toLowerCase() !== "null" &&
+                strContent.toLowerCase() !== "undefined"
+                  ? rawContent
+                  : " ";
+              return {
+                id: f.id ? `block_${f.id}` : `block_${Date.now()}_${idx}`,
+                builder_field_id: f.id, // Preserve original ID for PUT
+                type: f.type,
+                content: safeContent,
+                order: f.sort_order || idx,
+              };
+            });
             setBlocks(loadedBlocks);
             if (loadedBlocks.length > 0) {
               setActiveBlockId(loadedBlocks[0].id);
@@ -216,7 +366,12 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
             setTitle(data.title);
           }
         })
-        .catch((err) => console.error("[TugasFormBuilder] Failed to reload after template apply:", err));
+        .catch((err) =>
+          console.error(
+            "[TugasFormBuilder] Failed to reload after template apply:",
+            err,
+          ),
+        );
     }
   }, [itemId, subSectionId, parentSectionId, isSectionLevel]);
 
@@ -237,24 +392,45 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
     e.preventDefault();
     setIsDragOver(false);
 
-    const templateId = e.dataTransfer.getData("templateId");
-    if (templateId) {
+    const templateDataStr = e.dataTransfer.getData("template_data");
+    if (templateDataStr) {
       try {
-        const template = await getDetailTemplate(Number(templateId));
-        const templateData = (template as any)?.data;
-        if (templateData?.fields && Array.isArray(templateData.fields)) {
-          const convertedBlocks = templateData.fields.map((f: any, idx: number) => ({
-            id: `block_${Date.now()}_${idx}`,
-            type: f.type,
-            content: f.content || "",
-            order: blocks.length + idx,
-          }));
-          setBlocks([...blocks, ...convertedBlocks]);
-          setActiveBlockId(convertedBlocks[0]?.id || null);
-          toast.success("Template diterapkan ke canvas");
+        const template: any = JSON.parse(templateDataStr);
+        if (!template.builder_fields || template.builder_fields.length === 0) {
+          toast.error("Template tidak memiliki fields");
+          return;
         }
+
+        // Convert builder_fields to blocks and append to existing blocks
+        // Template blocks are NEW (no builder_field_id), existing blocks have builder_field_id
+        const loadedBlocks = template.builder_fields.map((f: any, idx: number) => {
+          // Defensive: ensure content is never null/empty/invalid
+          const rawContent = f.content;
+          const strContent = String(rawContent ?? "");
+          const safeContent =
+            rawContent != null &&
+            rawContent !== undefined &&
+            strContent.trim() !== "" &&
+            strContent.toLowerCase() !== "null" &&
+            strContent.toLowerCase() !== "undefined"
+              ? rawContent
+              : " ";
+          return {
+            id: `block_${Date.now()}_${idx}`,
+            builder_field_id: null, // New blocks from template don't have ID yet
+            type: f.type,
+            content: safeContent,
+            order: blocks.length + idx,
+          };
+        });
+
+        // Append template blocks to existing blocks (not replace)
+        const newBlocks = [...blocks, ...loadedBlocks];
+        setBlocks(newBlocks);
+        setActiveBlockId(loadedBlocks[0]?.id || null);
+        toast.success("Template diterapkan ke canvas");
       } catch (error) {
-        console.error("Failed to load template:", error);
+        console.error("Failed to apply template:", error);
         toast.error("Gagal memuat template");
       }
       return;
@@ -263,12 +439,15 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
     if (!draggingType) return;
 
     // Support both new types (file, longtext) and legacy types (file_upload, long_text)
-    const isFileUpload = draggingType === "file_upload" || draggingType === "file";
+    const isFileUpload =
+      draggingType === "file_upload" || draggingType === "file";
 
     const newBlock: Block = {
       id: `block_${Date.now()}`,
       type: draggingType,
-      content: isFileUpload ? JSON.stringify({ allowedTypes: "", maxSize: "", label: "" }) : "",
+      content: isFileUpload
+        ? JSON.stringify({ allowedTypes: "", maxSize: "", label: "" })
+        : "",
       order: blocks.length,
     };
     setBlocks([...blocks, newBlock]);
@@ -294,8 +473,11 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
 
     const newBlock: Block = {
       id: `block_${Date.now()}`,
+      builder_field_id: null, // New blocks don't have ID yet
       type,
-      content: isFileUpload ? JSON.stringify({ allowedTypes: "", maxSize: "", label: "" }) : "",
+      content: isFileUpload
+        ? JSON.stringify({ allowedTypes: "", maxSize: "", label: "" })
+        : "",
       order: blocks.length,
     };
     setBlocks([...blocks, newBlock]);
@@ -317,7 +499,9 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
     setIsSaving(true);
     try {
       const fileUploadBlock = blocks.find((b) => b.type === "file");
-      const config: FileUploadConfig = fileUploadBlock ? JSON.parse(fileUploadBlock.content) : { allowedTypes: "", maxSize: "", label: "" };
+      const config: FileUploadConfig = fileUploadBlock
+        ? JSON.parse(fileUploadBlock.content)
+        : { allowedTypes: "", maxSize: "", label: "" };
       await onSave({ title, soal, deskripsi, blocks, config });
     } finally {
       setIsSaving(false);
@@ -328,37 +512,61 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
     <>
       {/* Builder Header with Buttons */}
       {showHeaderButtons && (
-      <div className="flex items-center justify-end mb-4 gap-2">
-        <button
-          type="button"
-          onClick={() => setShowPreview(true)}
-          className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-          Preview
-        </button>
-        {onCancel && (
+        <div className="flex items-center justify-end mb-4 gap-2">
           <button
             type="button"
-            onClick={onCancel}
-            className="px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
+            onClick={() => setShowPreview(true)}
+            className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
           >
-            Batal
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              height="16px"
+              viewBox="0 0 24 24"
+              width="16px"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            Preview
           </button>
-        )}
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={isSaving}
-          className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm disabled:opacity-50"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>
-          {isSaving ? "Menyimpan..." : "Simpan"}
-        </button>
-      </div>
+          {onCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              className="px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
+            >
+              Batal
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={isSaving}
+            className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm disabled:opacity-50"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              height="16px"
+              viewBox="0 0 24 24"
+              width="16px"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            {isSaving ? "Menyimpan..." : "Simpan"}
+          </button>
+        </div>
       )}
 
       {/* Builder Body */}
@@ -371,9 +579,31 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
           onDragStart={(type) => handleToolDragStart(type as BlockType)}
           onAddComponent={(type) => handleAddBlock(type as BlockType)}
           onApplyTemplate={(template) => {
-            if (template.blocks && template.blocks.length > 0) {
-              setBlocks(template.blocks);
-              setActiveBlockId(template.blocks[0].id);
+            if (template.builder_fields && template.builder_fields.length > 0) {
+              const loadedBlocks = template.builder_fields.map((f: any, idx: number) => {
+                // Defensive: ensure content is never null/empty/invalid
+                const rawContent = f.content;
+                const strContent = String(rawContent ?? "");
+                const safeContent =
+                  rawContent != null &&
+                  rawContent !== undefined &&
+                  strContent.trim() !== "" &&
+                  strContent.toLowerCase() !== "null" &&
+                  strContent.toLowerCase() !== "undefined"
+                    ? rawContent
+                    : " ";
+                return {
+                  id: `block_${Date.now()}_${idx}`,
+                  builder_field_id: null, // New blocks from template don't have ID yet
+                  type: f.type,
+                  content: safeContent,
+                  order: blocks.length + idx,
+                };
+              });
+              // Append template blocks to existing blocks (not replace)
+              const newBlocks = [...blocks, ...loadedBlocks];
+              setBlocks(newBlocks);
+              setActiveBlockId(loadedBlocks[0]?.id || null);
               toast.success("Template diterapkan ke canvas");
             }
           }}
@@ -386,8 +616,12 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
           <div className="bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <h3 className="font-bold text-primary1 text-lg">Canvas Tugas</h3>
-                <p className="text-xs text-neutral3 mt-0.5">Drag untuk mengubah urutan</p>
+                <h3 className="font-bold text-primary1 text-lg">
+                  Canvas Tugas
+                </h3>
+                <p className="text-xs text-neutral3 mt-0.5">
+                  Drag untuk mengubah urutan
+                </p>
               </div>
             </div>
             <input
@@ -399,10 +633,12 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
             />
           </div>
 
-          {/* Static Fields Card */}
+          {/* Static builder_fields Card */}
           <div className="bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
             <div className="mb-3">
-              <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Soal</label>
+              <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                Soal
+              </label>
               <textarea
                 value={soal}
                 onChange={(e) => setSoal(e.target.value)}
@@ -412,7 +648,9 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Deskripsi</label>
+              <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                Deskripsi
+              </label>
               <textarea
                 value={deskripsi}
                 onChange={(e) => setDeskripsi(e.target.value)}
@@ -426,24 +664,36 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
           {/* Schedule Settings Card */}
           <div className="bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
             <div className="flex items-center gap-2 mb-3">
-              <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+              <svg
+                className="w-4 h-4 text-gray-500"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth={2}
+              >
                 <rect x="3" y="4" width="18" height="18" rx="2" />
                 <line x1="16" y1="2" x2="16" y2="6" />
                 <line x1="8" y1="2" x2="8" y2="6" />
                 <line x1="3" y1="10" x2="21" y2="10" />
               </svg>
-              <h4 className="text-sm font-semibold text-gray-700">Jadwal Pengerjaan</h4>
+              <h4 className="text-sm font-semibold text-gray-700">
+                Jadwal Pengerjaan
+              </h4>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Mulai</label>
+                <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                  Mulai
+                </label>
                 <input
                   type="datetime-local"
                   className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Selesai</label>
+                <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                  Selesai
+                </label>
                 <input
                   type="datetime-local"
                   className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
@@ -456,7 +706,9 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                   type="checkbox"
                   className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                 />
-                <span className="text-sm text-gray-600">Aktifkan batas waktu pengerjaan</span>
+                <span className="text-sm text-gray-600">
+                  Aktifkan batas waktu pengerjaan
+                </span>
               </label>
             </div>
           </div>
@@ -464,7 +716,10 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
           {/* Drop Zone when no blocks */}
           {blocks.length === 0 && (
             <div
-              onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragOver(true);
+              }}
               onDragLeave={() => setIsDragOver(false)}
               onDrop={handleCanvasDrop}
               className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
@@ -473,7 +728,16 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                   : "border-[#e2e8f0] text-[#888888] hover:border-[#1E3A8A]/50"
               }`}
             >
-              <svg className="w-5 h-5 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+              <svg
+                className="w-5 h-5 mx-auto mb-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
               {isDragOver ? "Lepaskan di sini" : "Drag komponen ke sini"}
             </div>
           )}
@@ -495,7 +759,11 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                   }`}
                 >
                   {blocks.map((block, index) => (
-                    <Draggable key={block.id} draggableId={block.id} index={index}>
+                    <Draggable
+                      key={block.id}
+                      draggableId={block.id}
+                      index={index}
+                    >
                       {(provided, snapshot) => (
                         <div
                           ref={provided.innerRef}
@@ -511,17 +779,47 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                             {...provided.dragHandleProps}
                             className="text-gray-400 cursor-grab flex-shrink-0 mt-0.5"
                           >
-                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1.5" /><circle cx="15" cy="5" r="1.5" /><circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" /><circle cx="9" cy="19" r="1.5" /><circle cx="15" cy="19" r="1.5" /></svg>
+                            <svg
+                              className="w-4 h-4"
+                              fill="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <circle cx="9" cy="5" r="1.5" />
+                              <circle cx="15" cy="5" r="1.5" />
+                              <circle cx="9" cy="12" r="1.5" />
+                              <circle cx="15" cy="12" r="1.5" />
+                              <circle cx="9" cy="19" r="1.5" />
+                              <circle cx="15" cy="19" r="1.5" />
+                            </svg>
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-start justify-between gap-2">
-                              <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">#{index + 1}</span>
-                              <p className="font-semibold text-gray-700 text-sm capitalize">{block.type.replace("_", " ")}</p>
+                              <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">
+                                #{index + 1}
+                              </span>
+                              <p className="font-semibold text-gray-700 text-sm capitalize">
+                                {block.type.replace("_", " ")}
+                              </p>
                               <button
-                                onClick={(e) => { e.stopPropagation(); handleDeleteBlock(block.id); }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDeleteBlock(block.id);
+                                }}
                                 className="p-1.5 rounded-md bg-red-50 text-red-500 hover:bg-red-100 transition-all"
                               >
-                                <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" fill="none" stroke="#ef4444" strokeWidth="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M9 6V4h6v2" /></svg>
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  height="14px"
+                                  viewBox="0 0 24 24"
+                                  width="14px"
+                                  fill="none"
+                                  stroke="#ef4444"
+                                  strokeWidth="2"
+                                >
+                                  <polyline points="3 6 5 6 21 6" />
+                                  <path d="M19 6l-1 14H6L5 6" />
+                                  <path d="M9 6V4h6v2" />
+                                </svg>
                               </button>
                             </div>
                             <BlockPreview block={block} />
@@ -539,7 +837,10 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
           {/* Drop Zone Indicator when has blocks */}
           {blocks.length > 0 && (
             <div
-              onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragOver(true);
+              }}
               onDragLeave={() => setIsDragOver(false)}
               onDrop={handleCanvasDrop}
               className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
@@ -548,7 +849,16 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                   : "border-[#e2e8f0] text-[#888888] hover:border-blue-500/50"
               }`}
             >
-              <svg className="w-5 h-5 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+              <svg
+                className="w-5 h-5 mx-auto mb-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
               {isDragOver ? "Lepaskan di sini" : "Drag blok ke sini"}
             </div>
           )}
@@ -557,54 +867,93 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         {/* RIGHT: PROPERTIES - sticky */}
         <div className="w-72 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-140px)] flex flex-col overflow-hidden">
           <div className="px-4 pt-4 pb-3 border-b border-[#e2e8f0]">
-            <p className="text-xs font-bold text-[#888888] uppercase tracking-wider">Komponen</p>
-            <p className="text-sm font-medium text-primary1 mt-0.5 capitalize">{activeBlock ? activeBlock.type.replace("_", " ") : "Belum dipilih"}</p>
+            <p className="text-xs font-bold text-[#888888] uppercase tracking-wider">
+              Komponen
+            </p>
+            <p className="text-sm font-medium text-primary1 mt-0.5 capitalize">
+              {activeBlock
+                ? activeBlock.type.replace("_", " ")
+                : "Belum dipilih"}
+            </p>
           </div>
 
           <div className="flex-1 overflow-y-auto p-4">
             {!activeBlock ? (
               <div className="flex flex-col items-center text-center pt-6">
-                <svg className="w-10 h-10 text-[#e2e8f0] mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /></svg>
-                <p className="text-xs text-[#888888] leading-relaxed">Klik komponen di canvas untuk mengedit propertinya</p>
+                <svg
+                  className="w-10 h-10 text-[#e2e8f0] mb-3"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
+                </svg>
+                <p className="text-xs text-[#888888] leading-relaxed">
+                  Klik komponen di canvas untuk mengedit propertinya
+                </p>
               </div>
             ) : (
               <div>
                 {activeBlock.type === "file" && (
                   <>
-                    <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Label / Instruksi</label>
+                    <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                      Label / Instruksi
+                    </label>
                     <input
                       type="text"
-                      value={(JSON.parse(activeBlock.content || "{}")).label || ""}
+                      value={
+                        JSON.parse(activeBlock.content || "{}").label || ""
+                      }
                       onChange={(e) => {
                         const config = JSON.parse(activeBlock.content || "{}");
                         config.label = e.target.value;
-                        handleUpdateBlock({ ...activeBlock, content: JSON.stringify(config) });
+                        handleUpdateBlock({
+                          ...activeBlock,
+                          content: JSON.stringify(config),
+                        });
                       }}
                       placeholder="Contoh: Upload laporan praktikum"
                       className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors mb-3"
                     />
 
-                    <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">File Types</label>
+                    <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                      File Types
+                    </label>
                     <input
                       type="text"
-                      value={(JSON.parse(activeBlock.content || "{}")).allowedTypes || ""}
+                      value={
+                        JSON.parse(activeBlock.content || "{}").allowedTypes ||
+                        ""
+                      }
                       onChange={(e) => {
                         const config = JSON.parse(activeBlock.content || "{}");
                         config.allowedTypes = e.target.value;
-                        handleUpdateBlock({ ...activeBlock, content: JSON.stringify(config) });
+                        handleUpdateBlock({
+                          ...activeBlock,
+                          content: JSON.stringify(config),
+                        });
                       }}
                       placeholder="Contoh: .pdf, .doc, .docx"
                       className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors mb-3"
                     />
 
-                    <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Max Size</label>
+                    <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                      Max Size
+                    </label>
                     <input
                       type="text"
-                      value={(JSON.parse(activeBlock.content || "{}")).maxSize || ""}
+                      value={
+                        JSON.parse(activeBlock.content || "{}").maxSize || ""
+                      }
                       onChange={(e) => {
                         const config = JSON.parse(activeBlock.content || "{}");
                         config.maxSize = e.target.value;
-                        handleUpdateBlock({ ...activeBlock, content: JSON.stringify(config) });
+                        handleUpdateBlock({
+                          ...activeBlock,
+                          content: JSON.stringify(config),
+                        });
                       }}
                       placeholder="Contoh: 5MB"
                       className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
@@ -614,10 +963,17 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
 
                 {activeBlock.type === "longtext" && (
                   <>
-                    <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Instruksi / Tugas</label>
+                    <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                      Instruksi / Tugas
+                    </label>
                     <textarea
                       value={activeBlock.content}
-                      onChange={(e) => handleUpdateBlock({ ...activeBlock, content: e.target.value })}
+                      onChange={(e) =>
+                        handleUpdateBlock({
+                          ...activeBlock,
+                          content: e.target.value,
+                        })
+                      }
                       placeholder="Ketik instruksi/tugas untuk mahasiswa..."
                       className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors resize-none"
                       rows={4}
@@ -641,32 +997,62 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                 onClick={() => setShowPreview(false)}
                 className="p-2 hover:bg-gray-100 rounded-[8px] transition-colors text-gray-500 hover:text-gray-700"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
               </button>
             </div>
             <div className="flex-1 overflow-y-auto p-6">
-              <h1 className="text-2xl font-bold text-primary1 mb-2">{title || "Tanpa Judul"}</h1>
+              <h1 className="text-2xl font-bold text-primary1 mb-2">
+                {title || "Tanpa Judul"}
+              </h1>
               {soal && <p className="text-gray-600 mb-4">{soal}</p>}
-              {deskripsi && <p className="text-sm text-gray-500 mb-4">{deskripsi}</p>}
+              {deskripsi && (
+                <p className="text-sm text-gray-500 mb-4">{deskripsi}</p>
+              )}
               <div className="space-y-4">
                 {blocks.length === 0 ? (
                   <p className="text-gray-400 italic">Belum ada komponen</p>
                 ) : (
                   blocks.map((block) => (
                     <div key={block.id} className="bg-gray-50 rounded-lg p-4">
-                      <p className="text-xs text-gray-500 mb-1 capitalize">{block.type.replace("_", " ")}</p>
+                      <p className="text-xs text-gray-500 mb-1 capitalize">
+                        {block.type.replace("_", " ")}
+                      </p>
                       {block.type === "file" && (
                         <div className="flex items-center gap-2 text-gray-600">
-                          <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="w-5 h-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            strokeWidth={2}
+                          >
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
                           </svg>
-                          <span>{JSON.parse(block.content || "{}").label || "Upload file"}</span>
+                          <span>
+                            {JSON.parse(block.content || "{}").label ||
+                              "Upload file"}
+                          </span>
                         </div>
                       )}
                       {block.type === "longtext" && (
-                        <p className="text-gray-700">{block.content || "Tidak ada instruksi"}</p>
+                        <p className="text-gray-700">
+                          {block.content || "Tidak ada instruksi"}
+                        </p>
                       )}
                     </div>
                   ))
@@ -677,7 +1063,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         </div>
       )}
     </>
-  )
+  );
 };
 
 export default TugasFormBuilder;

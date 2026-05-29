@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
@@ -12,17 +11,28 @@ import {
 import { toast } from "react-toastify";
 import ToolboxSidebar, { BlockType, type Template } from "./ToolboxSidebar";
 import ImagePickerModal from "./ImagePickerModal";
-import { FIELD_TYPE_LABELS, getAdminDetailSubSection, getAdminDetailSection, getAdminDetailSubSubSection } from "@/app/api/admin/course";
-import { applyTemplateToSubSection } from "@/app/api/admin/template-builder";
+import {
+  FIELD_TYPE_LABELS,
+  getAdminDetailSubSection,
+  getAdminDetailSection,
+  getAdminDetailSubSubSection,
+} from "@/app/api/admin/course";
 import { marked } from "marked";
 
 const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false });
 
 // ==================== TYPES ====================
-export type ArticleBlockType = "richtext" | "image" | "video" | "file" | "rich_text" | "file_upload";
+export type ArticleBlockType =
+  | "richtext"
+  | "image"
+  | "video"
+  | "file"
+  | "rich_text"
+  | "file_upload";
 
 interface Block {
   id: string;
+  builder_field_id?: number | null; // Original ID from backend (null for new blocks)
   type: ArticleBlockType;
   content: string;
   order: number;
@@ -52,13 +62,25 @@ interface ArticleFormBuilderProps {
 }
 
 const RichTextIcon = () => (
-  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+    strokeWidth={2}
+  >
     <path d="M4 6h16M4 12h16M4 18h8" />
   </svg>
 );
 
 const ImageIcon = () => (
-  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+    strokeWidth={2}
+  >
     <rect x="3" y="3" width="18" height="18" rx="2" />
     <circle cx="8.5" cy="8.5" r="1.5" />
     <polyline points="21 15 16 10 5 21" />
@@ -66,21 +88,36 @@ const ImageIcon = () => (
 );
 
 const VideoIcon = () => (
-  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+    strokeWidth={2}
+  >
     <polygon points="5 3 19 12 5 21 5 3" />
   </svg>
 );
 
 const DragHandle = () => (
   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-    <circle cx="9" cy="5" r="1.5" /><circle cx="15" cy="5" r="1.5" />
-    <circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" />
-    <circle cx="9" cy="19" r="1.5" /><circle cx="15" cy="19" r="1.5" />
+    <circle cx="9" cy="5" r="1.5" />
+    <circle cx="15" cy="5" r="1.5" />
+    <circle cx="9" cy="12" r="1.5" />
+    <circle cx="15" cy="12" r="1.5" />
+    <circle cx="9" cy="19" r="1.5" />
+    <circle cx="15" cy="19" r="1.5" />
   </svg>
 );
 
 const FileUploadIcon = () => (
-  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+  <svg
+    className="w-6 h-6"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+    strokeWidth={2}
+  >
     <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
     <polyline points="17 8 12 3 7 8" />
     <line x1="12" y1="3" x2="12" y2="15" />
@@ -88,7 +125,15 @@ const FileUploadIcon = () => (
 );
 
 // ==================== BLOCK PREVIEW ====================
-function BlockPreview({ block, onUpdate, onOpenImagePicker }: { block: Block; onUpdate?: (content: string) => void; onOpenImagePicker?: (blockId: string) => void }) {
+function BlockPreview({
+  block,
+  onUpdate,
+  onOpenImagePicker,
+}: {
+  block: Block;
+  onUpdate?: (content: string) => void;
+  onOpenImagePicker?: (blockId: string) => void;
+}) {
   const bodyMinHeight = "min-h-[72px]";
   const isRichText = block.type === "rich_text" || block.type === "richtext";
   const isImage = block.type === "image";
@@ -100,7 +145,9 @@ function BlockPreview({ block, onUpdate, onOpenImagePicker }: { block: Block; on
       <div className="mt-2">
         <div className="space-y-2" data-color-mode="light">
           <MDEditor
-            value={block.content || "## Judul\n\nTulis konten artikel di sini..."}
+            value={
+              block.content || "## Judul\n\nTulis konten artikel di sini..."
+            }
             preview="edit"
             hideToolbar={false}
             visibleDragbar={false}
@@ -115,49 +162,83 @@ function BlockPreview({ block, onUpdate, onOpenImagePicker }: { block: Block; on
   }
   if (isImage) {
     return (
-      <div className={`w-full ${bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}>
+      <div
+        className={`w-full ${bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}
+      >
         {block.content ? (
-          <div className="relative w-full h-full cursor-pointer" onClick={() => onOpenImagePicker?.(block.id)}>
-            <img src={block.content} alt={block.altText || "Preview"} className="h-full object-contain rounded" />
+          <div
+            className="relative w-full h-full cursor-pointer"
+            onClick={() => onOpenImagePicker?.(block.id)}
+          >
+            <img
+              src={block.content}
+              alt={block.altText || "Preview"}
+              className="h-full object-contain rounded"
+            />
             <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 hover:opacity-100 transition-opacity">
-              <span className="text-white text-xs bg-black/50 px-2 py-1 rounded">Ganti</span>
+              <span className="text-white text-xs bg-black/50 px-2 py-1 rounded">
+                Ganti
+              </span>
             </div>
           </div>
         ) : (
-          <div className="cursor-pointer flex flex-col items-center justify-center" onClick={() => onOpenImagePicker?.(block.id)}>
-            <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+          <div
+            className="cursor-pointer w-full h-15 bg-[#f0f5fe] rounded-md flex items-center justify-center mt-2 text-[#888888] text-xs"
+            onClick={() => onOpenImagePicker?.(block.id)}
+          >
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <rect x="3" y="3" width="18" height="18" rx="2" />
               <circle cx="8.5" cy="8.5" r="1.5" />
               <polyline points="21 15 16 10 5 21" />
             </svg>
-            <span className="text-gray-400 text-sm mt-1">Klik untuk pilih gambar</span>
+            <span className="ml-2">Klik untuk pilih gambar</span>
           </div>
         )}
       </div>
     );
   }
   if (isVideo) {
-    const isYouTube = block.content.includes("youtube.com") || block.content.includes("youtu.be");
+    const isYouTube =
+      block.content.includes("youtube.com") ||
+      block.content.includes("youtu.be");
     return (
-      <div className={`w-full ${block.content ? "min-h-[200px]" : bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}>
+      <div
+        className={`w-full ${block.content ? "min-h-[200px]" : bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}
+      >
         {block.content ? (
           isYouTube ? (
-            <iframe src={block.content.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")}
-              className="w-full h-[320px] rounded-md" allowFullScreen />
+            <iframe
+              src={block.content
+                .replace("watch?v=", "embed/")
+                .replace("youtu.be/", "www.youtube.com/embed/")}
+              className="w-full h-[320px] rounded-md"
+              allowFullScreen
+            />
           ) : (
             <div className="w-full h-[320px] flex items-center justify-center">
-              <span className="flex items-center gap-2"><VideoIcon />Video Preview</span>
+              <span className="flex items-center gap-2">
+                <VideoIcon />
+                Video Preview
+              </span>
             </div>
           )
         ) : (
-          <div className="w-full h-[320px] flex flex-col items-center justify-center cursor-pointer" onClick={() => {
-            const url = window.prompt("Masukkan URL YouTube:");
-            if (url && (url.includes("youtube.com") || url.includes("youtu.be"))) { onUpdate?.(url); }
-          }}>
-            <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+          <div className="cursor-pointer w-full h-15 bg-[#f0f5fe] rounded-md flex items-center justify-center mt-2 text-[#888888] text-xs">
+            <svg
+              className="w-6 h-6 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              strokeWidth={1.5}
+            >
               <polygon points="5 3 19 12 5 21 5 3" />
             </svg>
-            <span className="text-gray-400 text-sm mt-1">Klik atau paste URL video</span>
+            <span className="ml-2">Klik atau paste URL video</span>
           </div>
         )}
       </div>
@@ -165,11 +246,17 @@ function BlockPreview({ block, onUpdate, onOpenImagePicker }: { block: Block; on
   }
   if (isFileUpload) {
     return (
-      <div className={`w-full ${bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}>
+      <div
+        className={`w-full ${bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}
+      >
         <FileUploadIcon />
-        <span className="text-gray-400 text-sm mt-1">Klik atau drop file di sini</span>
+        <span className="text-gray-400 text-sm mt-1">
+          Klik atau drop file di sini
+        </span>
         {block.uploadInstruction && (
-          <span className="text-xs text-gray-500 mt-1 truncate max-w-full px-2">{block.uploadInstruction}</span>
+          <span className="text-xs text-gray-500 mt-1 truncate max-w-full px-2">
+            {block.uploadInstruction}
+          </span>
         )}
       </div>
     );
@@ -194,22 +281,48 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
   const [blocks, setBlocks] = useState<Block[]>(initialBlocks);
   const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [draggingType, setDraggingType] = useState<ArticleBlockType | null>(null);
+  const [draggingType, setDraggingType] = useState<ArticleBlockType | null>(
+    null,
+  );
   const [isDragOver, setIsDragOver] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showImagePicker, setShowImagePicker] = useState(false);
-  const [imagePickerBlockId, setImagePickerBlockId] = useState<string | null>(null);
+  const [imagePickerBlockId, setImagePickerBlockId] = useState<string | null>(
+    null,
+  );
 
   const storageKey = itemId || courseId || "";
+
+  const justCameBackFromPreview = () => {
+    if (typeof window === "undefined") return false;
+    const previewFlag = localStorage.getItem(`preview_${itemId}`);
+    if (previewFlag) {
+      localStorage.removeItem(`preview_${itemId}`);
+      return true;
+    }
+    return false;
+  };
 
   useEffect(() => {
     if (typeof window !== "undefined" && storageKey) {
       // Check if itemId is a valid numeric ID (not temporary)
       const numericItemId = Number(itemId);
-      const isTemporaryId = itemId && itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
+      const isTemporaryId =
+        itemId &&
+        itemId.length >= 13 &&
+        !isNaN(Number(itemId)) &&
+        Number(itemId) > 1e12;
 
-      console.log("[ArticleFormBuilder] Checking load condition:", { itemId, numericItemId, isTemporaryId, storageKey, isSectionLevel, subSectionId, parentSectionId });
+      console.log("[ArticleFormBuilder] Checking load condition:", {
+        itemId,
+        numericItemId,
+        isTemporaryId,
+        storageKey,
+        isSectionLevel,
+        subSectionId,
+        parentSectionId,
+      });
 
       // Determine which API to call based on level
       // - isSectionLevel=true: section level -> getAdminDetailSection
@@ -218,27 +331,64 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
       let fetchFn;
       if (isSectionLevel) {
         fetchFn = getAdminDetailSection;
-      } else if (!parentSectionId || String(subSectionId) === String(parentSectionId)) {
+      } else if (
+        !parentSectionId ||
+        String(subSectionId) === String(parentSectionId)
+      ) {
         fetchFn = getAdminDetailSubSection;
       } else {
         fetchFn = getAdminDetailSubSubSection;
       }
 
-      // Fetch from API if valid numeric itemId
-      if (itemId && !isTemporaryId && !isNaN(numericItemId) && numericItemId > 0) {
-        console.log("[ArticleFormBuilder] Fetching from API for itemId:", numericItemId, isSectionLevel ? "(section level)" : (!parentSectionId || String(subSectionId) === String(parentSectionId) ? "(sub-section level)" : "(sub-sub-section level)"));
+      // Skip API fetch if just came back from preview (keep local changes)
+      const skipApiFetch = justCameBackFromPreview();
+
+      // Fetch from API if valid numeric itemId AND not just came back from preview
+      if (
+        itemId &&
+        !isTemporaryId &&
+        !isNaN(numericItemId) &&
+        numericItemId > 0 &&
+        !skipApiFetch
+      ) {
+        console.log(
+          "[ArticleFormBuilder] Fetching from API for itemId:",
+          numericItemId,
+          isSectionLevel
+            ? "(section level)"
+            : !parentSectionId ||
+                String(subSectionId) === String(parentSectionId)
+              ? "(sub-section level)"
+              : "(sub-sub-section level)",
+        );
         fetchFn(numericItemId)
           .then((res) => {
             console.log("[ArticleFormBuilder] API response:", res);
             // createRequest already returns response.data directly
             const data = res;
             if (data?.builder_fields && Array.isArray(data.builder_fields)) {
-              const loadedBlocks = data.builder_fields.map((f: any, idx: number) => ({
-                id: `block_${Date.now()}_${idx}`,
-                type: f.type,
-                content: f.content || "",
-                order: f.sort_order || idx,
-              }));
+              const loadedBlocks = data.builder_fields.map(
+                (f: any, idx: number) => {
+                  // Defensive: ensure content is never null/empty/invalid
+                  const rawContent = f.content;
+                  const strContent = String(rawContent ?? "");
+                  const safeContent =
+                    rawContent != null &&
+                    rawContent !== undefined &&
+                    strContent.trim() !== "" &&
+                    strContent.toLowerCase() !== "null" &&
+                    strContent.toLowerCase() !== "undefined"
+                      ? rawContent
+                      : " ";
+                  return {
+                    id: f.id ? `block_${f.id}` : `block_${Date.now()}_${idx}`,
+                    builder_field_id: f.id, // Preserve original ID for PUT
+                    type: f.type,
+                    content: safeContent,
+                    order: f.sort_order || idx,
+                  };
+                },
+              );
               console.log("[ArticleFormBuilder] Loaded blocks:", loadedBlocks);
               setBlocks(loadedBlocks);
             }
@@ -246,26 +396,58 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
               setTitle(data.title);
             }
           })
-          .catch((err) => console.error("[ArticleFormBuilder] Failed to load sub-section:", err));
+          .catch((err) =>
+            console.error(
+              "[ArticleFormBuilder] Failed to load sub-section:",
+              err,
+            ),
+          );
       } else {
-        console.log("[ArticleFormBuilder] Using localStorage fallback, storageKey:", storageKey);
+        console.log(
+          "[ArticleFormBuilder] Using localStorage fallback, storageKey:",
+          storageKey,
+        );
         // Fallback to localStorage for temp IDs
         const saved = localStorage.getItem(`article_builder_${storageKey}`);
         if (saved) {
-          try { setBlocks(JSON.parse(saved)); } catch { /* keep initial blocks */ }
+          try {
+            const parsed = JSON.parse(saved);
+            // Sanitize loaded blocks: ensure content is never null/empty/invalid
+            const sanitized = parsed.map((block: any) => {
+              const rawContent = block.content;
+              const strContent = String(rawContent ?? "");
+              const safeContent =
+                rawContent != null &&
+                rawContent !== undefined &&
+                strContent.trim() !== "" &&
+                strContent.toLowerCase() !== "null" &&
+                strContent.toLowerCase() !== "undefined"
+                  ? rawContent
+                  : " ";
+              return { ...block, content: safeContent };
+            });
+            setBlocks(sanitized);
+          } catch {
+            /* keep initial blocks */
+          }
         }
       }
 
       // Always load title from localStorage
       const savedTitle = localStorage.getItem(`title_${storageKey}`);
-      if (savedTitle) { setTitle(savedTitle); }
+      if (savedTitle) {
+        setTitle(savedTitle);
+      }
     }
     setIsHydrated(true);
   }, [storageKey, itemId]);
 
   useEffect(() => {
     if (typeof window !== "undefined" && storageKey && isHydrated) {
-      localStorage.setItem(`article_builder_${storageKey}`, JSON.stringify(blocks));
+      localStorage.setItem(
+        `article_builder_${storageKey}`,
+        JSON.stringify(blocks),
+      );
       localStorage.setItem(`title_${storageKey}`, title);
     }
   }, [blocks, title, storageKey, isHydrated]);
@@ -277,7 +459,11 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
     if (!itemId || isSectionLevel) return;
 
     // Compute isTemporaryId inline
-    const isTempId = itemId && itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
+    const isTempId =
+      itemId &&
+      itemId.length >= 13 &&
+      !isNaN(Number(itemId)) &&
+      Number(itemId) > 1e12;
     if (isTempId) return;
 
     let fetchFn;
@@ -293,12 +479,14 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
         .then((res) => {
           const data = res;
           if (data?.builder_fields && Array.isArray(data.builder_fields)) {
-            const loadedBlocks = data.builder_fields.map((f: any, idx: number) => ({
-              id: `block_${Date.now()}_${idx}`,
-              type: f.type,
-              content: f.content || "",
-              order: f.sort_order || idx,
-            }));
+            const loadedBlocks = data.builder_fields.map(
+              (f: any, idx: number) => ({
+                id: `block_${Date.now()}_${idx}`,
+                type: f.type,
+                content: f.content || "",
+                order: f.sort_order || idx,
+              }),
+            );
             setBlocks(loadedBlocks);
             if (loadedBlocks.length > 0) {
               setActiveBlockId(loadedBlocks[0].id);
@@ -308,67 +496,80 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
             setTitle(data.title);
           }
         })
-        .catch((err) => console.error("[ArticleFormBuilder] Failed to reload after template apply:", err));
+        .catch((err) =>
+          console.error(
+            "[ArticleFormBuilder] Failed to reload after template apply:",
+            err,
+          ),
+        );
     }
   }, [itemId, subSectionId, parentSectionId, isSectionLevel]);
 
-  const handleCanvasDragOver = (e: React.DragEvent) => { e.preventDefault(); setIsDragOver(true); };
-  const handleCanvasDragLeave = () => { setIsDragOver(false); };
+  const handleCanvasDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(true);
+  };
+  const handleCanvasDragLeave = () => {
+    setIsDragOver(false);
+  };
 
   const handleCanvasDrop = async (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragOver(false);
 
-    const templateId = e.dataTransfer.getData("template_id");
-    if (templateId && subSectionId && !isSectionLevel) {
+    const templateDataStr = e.dataTransfer.getData("template_data");
+    if (templateDataStr) {
       try {
-        setIsSaving(true);
-        const numericSubSectionId = Number(subSectionId);
-        if (isNaN(numericSubSectionId) || numericSubSectionId <= 0) {
-          toast.error("Invalid sub-section ID");
+        const template: any = JSON.parse(templateDataStr);
+        if (!template.builder_fields || template.builder_fields.length === 0) {
+          toast.error("Template tidak memiliki fields");
           return;
         }
-        await applyTemplateToSubSection(Number(templateId), numericSubSectionId);
-        toast.success("Template berhasil diterapkan");
 
-        // Reload blocks from API after apply
-        const numericItemId = Number(itemId);
-        let fetchFn;
-        if (!parentSectionId || String(subSectionId) === String(parentSectionId)) {
-          fetchFn = getAdminDetailSubSection;
-        } else {
-          fetchFn = getAdminDetailSubSubSection;
-        }
-
-        if (!isNaN(numericItemId) && numericItemId > 0) {
-          const data = await fetchFn(numericItemId);
-          if (data?.builder_fields && Array.isArray(data.builder_fields)) {
-            const loadedBlocks = data.builder_fields.map((f: any, idx: number) => ({
+        // Convert builder_fields to blocks and append to existing blocks
+        // Template blocks are NEW (no builder_field_id), existing blocks have builder_field_id
+        const loadedBlocks = template.builder_fields.map(
+          (f: any, idx: number) => {
+            // Defensive: ensure content is never null/empty/invalid
+            const rawContent = f.content;
+            const strContent = String(rawContent ?? "");
+            const safeContent =
+              rawContent != null &&
+              rawContent !== undefined &&
+              strContent.trim() !== "" &&
+              strContent.toLowerCase() !== "null" &&
+              strContent.toLowerCase() !== "undefined"
+                ? rawContent
+                : " ";
+            return {
               id: `block_${Date.now()}_${idx}`,
+              builder_field_id: null, // New blocks from template don't have ID yet
               type: f.type,
-              content: f.content || "",
-              order: f.sort_order || idx,
-            }));
-            setBlocks(loadedBlocks);
-            if (loadedBlocks.length > 0) {
-              setActiveBlockId(loadedBlocks[0].id);
-            }
-          }
-          if (data?.title) {
-            setTitle(data.title);
-          }
-        }
+              content: safeContent,
+              order: blocks.length + idx,
+            };
+          },
+        );
+
+        // Append template blocks to existing blocks (not replace)
+        const newBlocks = [...blocks, ...loadedBlocks];
+        setBlocks(newBlocks);
+        setActiveBlockId(loadedBlocks[0]?.id || null);
+        toast.success("Template diterapkan ke canvas");
       } catch (error) {
         console.error("Failed to apply template:", error);
-        toast.error("Gagal menerapkan template");
-      } finally {
-        setIsSaving(false);
+        toast.error("Gagal memuat template");
       }
       return;
     }
 
     if (!draggingType) return;
-    const newBlock: Block = { id: `block_${Date.now()}`, type: draggingType, content: "", order: blocks.length };
+    const newBlock: Block = {
+      id: `block_${Date.now()}`,
+      type: draggingType,
+      content: "",
+      order: blocks.length,
+    };
     setBlocks([...blocks, newBlock]);
     setActiveBlockId(newBlock.id);
     setDraggingType(null);
@@ -387,13 +588,21 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
   };
 
   const handleAddBlock = (type: ArticleBlockType) => {
-    const newBlock: Block = { id: `block_${Date.now()}`, type, content: "", order: blocks.length };
+    const newBlock: Block = {
+      id: `block_${Date.now()}`,
+      builder_field_id: null, // New blocks don't have ID yet
+      type,
+      content: "",
+      order: blocks.length,
+    };
     setBlocks([...blocks, newBlock]);
     setActiveBlockId(newBlock.id);
     toast.success(`Block ${type} ditambahkan`);
   };
 
-  const handleUpdateBlock = (updated: Block) => { setBlocks(blocks.map((b) => (b.id === updated.id ? updated : b))); };
+  const handleUpdateBlock = (updated: Block) => {
+    setBlocks(blocks.map((b) => (b.id === updated.id ? updated : b)));
+  };
   const handleDeleteBlock = (id: string) => {
     setBlocks(blocks.filter((b) => b.id !== id));
     if (activeBlockId === id) setActiveBlockId(null);
@@ -402,29 +611,67 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
 
   const handleSave = async () => {
     setIsSaving(true);
-    try { await onSave({ title, blocks }); } finally { setIsSaving(false); }
+    try {
+      await onSave({ title, blocks });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
     <>
       {showHeaderButtons && (
         <div className="flex items-center justify-end mb-4 gap-2">
-          <button type="button" onClick={() => setShowPreview(true)}
-            className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all">
-            <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />
+          <button
+            type="button"
+            onClick={() => setShowPreview(true)}
+            className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              height="16px"
+              viewBox="0 0 24 24"
+              width="16px"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
             </svg>
             Preview
           </button>
           {onCancel && (
-            <button type="button" onClick={onCancel}
-              className="px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all">Batal</button>
+            <button
+              type="button"
+              onClick={onCancel}
+              className="px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
+            >
+              Batal
+            </button>
           )}
-          <button type="button" onClick={handleSave} disabled={isSaving}
-            className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm disabled:opacity-50">
-            <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={isSaving}
+            className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm disabled:opacity-50"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              height="16px"
+              viewBox="0 0 24 24"
+              width="16px"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
-              <polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
             </svg>
             {isSaving ? "Menyimpan..." : "Simpan"}
           </button>
@@ -439,9 +686,33 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
           onDragStart={(type) => setDraggingType(type as ArticleBlockType)}
           onAddComponent={(type) => handleAddBlock(type as ArticleBlockType)}
           onApplyTemplate={(template) => {
-            if (template.blocks && template.blocks.length > 0) {
-              setBlocks(template.blocks);
-              setActiveBlockId(template.blocks[0].id);
+            if (template.builder_fields && template.builder_fields.length > 0) {
+              const loadedBlocks = template.builder_fields.map(
+                (f: any, idx: number) => {
+                  // Defensive: ensure content is never null/empty/invalid
+                  const rawContent = f.content;
+                  const strContent = String(rawContent ?? "");
+                  const safeContent =
+                    rawContent != null &&
+                    rawContent !== undefined &&
+                    strContent.trim() !== "" &&
+                    strContent.toLowerCase() !== "null" &&
+                    strContent.toLowerCase() !== "undefined"
+                      ? rawContent
+                      : " ";
+                  return {
+                    id: `block_${Date.now()}_${idx}`,
+                    builder_field_id: null, // New blocks from template don't have ID yet
+                    type: f.type,
+                    content: safeContent,
+                    order: blocks.length + idx,
+                  };
+                },
+              );
+              // Append template blocks to existing blocks (not replace)
+              const newBlocks = [...blocks, ...loadedBlocks];
+              setBlocks(newBlocks);
+              setActiveBlockId(loadedBlocks[0]?.id || null);
               toast.success("Template diterapkan ke canvas");
             }
           }}
@@ -452,13 +723,22 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
           <div className="bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <h3 className="font-bold text-primary1 text-lg">Canvas Artikel</h3>
-                <p className="text-xs text-neutral3 mt-0.5">Drag untuk mengubah urutan</p>
+                <h3 className="font-bold text-primary1 text-lg">
+                  Canvas Artikel
+                </h3>
+                <p className="text-xs text-neutral3 mt-0.5">
+                  Drag untuk mengubah urutan
+                </p>
               </div>
             </div>
             <div>
-              <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Judul Artikel</label>
-              <input type="text" value={title} onChange={(e) => setTitle(e.target.value)}
+              <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                Judul Artikel
+              </label>
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
                 placeholder="Ketik judul artikel di sini..."
                 className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
               />
@@ -466,13 +746,28 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
           </div>
 
           {blocks.length === 0 && (
-            <div onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
-              onDragLeave={() => setIsDragOver(false)} onDrop={handleCanvasDrop}
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragOver(true);
+              }}
+              onDragLeave={() => setIsDragOver(false)}
+              onDrop={handleCanvasDrop}
               className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
-                isDragOver && draggingType ? "border-[#1E3A8A] bg-[#f0f5fe] text-[#1E3A8A]" : "border-[#e2e8f0] text-[#888888] hover:border-[#1E3A8A]/50"
-              }`}>
-              <svg className="w-5 h-5 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                isDragOver && draggingType
+                  ? "border-[#1E3A8A] bg-[#f0f5fe] text-[#1E3A8A]"
+                  : "border-[#e2e8f0] text-[#888888] hover:border-[#1E3A8A]/50"
+              }`}
+            >
+              <svg
+                className="w-5 h-5 mx-auto mb-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
               {isDragOver ? "Lepaskan di sini" : "Drag komponen ke sini"}
             </div>
@@ -480,7 +775,12 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
 
           {!isHydrated ? (
             <div className="space-y-3">
-              {[1, 2].map((i) => <div key={i} className="h-24 bg-gray-100 rounded-[12px] animate-pulse" />)}
+              {[1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="h-24 bg-gray-100 rounded-[12px] animate-pulse"
+                />
+              ))}
             </div>
           ) : (
             <DragDropContext onDragEnd={handleDragEnd}>
@@ -556,7 +856,16 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
                                   </svg>
                                 </button>
                               </div>
-                              <BlockPreview block={block} onUpdate={(content) => handleUpdateBlock({ ...block, content })} onOpenImagePicker={(blockId) => { setImagePickerBlockId(blockId); setShowImagePicker(true); }} />
+                              <BlockPreview
+                                block={block}
+                                onUpdate={(content) =>
+                                  handleUpdateBlock({ ...block, content })
+                                }
+                                onOpenImagePicker={(blockId) => {
+                                  setImagePickerBlockId(blockId);
+                                  setShowImagePicker(true);
+                                }}
+                              />
                             </div>
                           </div>
                         )}
@@ -570,13 +879,28 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
           )}
 
           {blocks.length > 0 && (
-            <div onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
-              onDragLeave={() => setIsDragOver(false)} onDrop={handleCanvasDrop}
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragOver(true);
+              }}
+              onDragLeave={() => setIsDragOver(false)}
+              onDrop={handleCanvasDrop}
               className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
-                isDragOver && draggingType ? "border-blue-500 bg-blue-50 text-blue-600" : "border-[#e2e8f0] text-[#888888] hover:border-blue-500/50"
-              }`}>
-              <svg className="w-5 h-5 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                isDragOver && draggingType
+                  ? "border-blue-500 bg-blue-50 text-blue-600"
+                  : "border-[#e2e8f0] text-[#888888] hover:border-blue-500/50"
+              }`}
+            >
+              <svg
+                className="w-5 h-5 mx-auto mb-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
               {isDragOver ? "Lepaskan di sini" : "Drag blok ke sini"}
             </div>
@@ -585,30 +909,60 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
 
         <div className="w-72 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-140px)] flex flex-col overflow-hidden">
           <div className="px-4 pt-4 pb-3 border-b border-gray-100">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">KOMPONEN</p>
+            <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+              KOMPONEN
+            </p>
             <p className="text-sm font-semibold text-primary1 mt-0.5 capitalize">
-              {activeBlock ? activeBlock.type.replace("_", " ") : "Belum dipilih"}
+              {activeBlock
+                ? activeBlock.type.replace("_", " ")
+                : "Belum dipilih"}
             </p>
           </div>
           <div className="flex-1 overflow-y-auto p-4">
             {!activeBlock ? (
               <div className="flex flex-col items-center text-center pt-6">
-                <svg className="w-10 h-10 text-gray-200 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                  <rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
+                <svg
+                  className="w-10 h-10 text-gray-200 mb-3"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
                 </svg>
-                <p className="text-xs text-gray-400 leading-relaxed">Klik komponen di canvas untuk mengedit propertinya</p>
+                <p className="text-xs text-gray-400 leading-relaxed">
+                  Klik komponen di canvas untuk mengedit propertinya
+                </p>
               </div>
             ) : activeBlock.type === "rich_text" ? (
               <div className="space-y-4">
                 <div className="bg-blue-50 rounded-lg p-3 text-center">
-                  <svg className="w-6 h-6 text-blue-400 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+                  <svg
+                    className="w-6 h-6 text-blue-400 mx-auto mb-1"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.5}
+                  >
                     <path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                   </svg>
-                  <p className="text-xs text-blue-600 font-medium">Edit konten langsung di canvas</p>
+                  <p className="text-xs text-blue-600 font-medium">
+                    Edit konten langsung di canvas
+                  </p>
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Petunjuk</label>
-                  <textarea value={activeBlock.uploadInstruction || ""} onChange={(e) => handleUpdateBlock({ ...activeBlock, uploadInstruction: e.target.value })}
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">
+                    Petunjuk
+                  </label>
+                  <textarea
+                    value={activeBlock.uploadInstruction || ""}
+                    onChange={(e) =>
+                      handleUpdateBlock({
+                        ...activeBlock,
+                        uploadInstruction: e.target.value,
+                      })
+                    }
                     placeholder="Petunjuk tambahan..."
                     className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors resize-none"
                     rows={3}
@@ -617,49 +971,93 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
               </div>
             ) : activeBlock.type === "image" ? (
               <div className="space-y-4">
+                <div>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">
+                    Keterangan Gambar
+                  </label>
+                  <input
+                    type="text"
+                    value={activeBlock.caption || ""}
+                    onChange={(e) =>
+                      handleUpdateBlock({
+                        ...activeBlock,
+                        caption: e.target.value,
+                      })
+                    }
+                    placeholder="Caption gambar"
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-xs text-primary1 outline-none focus:border-primary1 transition-colors"
+                  />
+                </div>
                 <label className="flex items-center gap-2 px-4 py-3 bg-blue-50 hover:bg-blue-100 rounded-[8px] cursor-pointer transition-colors border border-blue-200">
-                  <input type="file" accept="image/*" className="hidden"
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
                     onChange={(e) => {
                       const file = e.target.files?.[0];
                       if (file) {
                         const reader = new FileReader();
-                        reader.onload = (ev) => { handleUpdateBlock({ ...activeBlock, content: ev.target?.result as string }); };
+                        reader.onload = (ev) => {
+                          handleUpdateBlock({
+                            ...activeBlock,
+                            content: ev.target?.result as string,
+                          });
+                        };
                         reader.readAsDataURL(file);
                       }
                     }}
                   />
-                  <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
+                  <svg
+                    className="w-4 h-4 text-blue-600"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={2}
+                  >
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
                   </svg>
-                  <span className="text-sm text-blue-600 font-medium">Upload dari Device</span>
+                  <span className="text-xs text-blue-600 font-medium">
+                    Upload dari Device
+                  </span>
                 </label>
-                <div>
-                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">URL Gambar</label>
-                  <input type="text" value={activeBlock.content} onChange={(e) => handleUpdateBlock({ ...activeBlock, content: e.target.value })}
-                    placeholder="https://..." className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors" />
-                </div>
-                <div>
-                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Teks Alt</label>
-                  <input type="text" value={activeBlock.altText || ""} onChange={(e) => handleUpdateBlock({ ...activeBlock, altText: e.target.value })}
-                    placeholder="Deskripsi gambar" className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors" />
-                </div>
-                <div>
-                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Keterangan Gambar</label>
-                  <input type="text" value={activeBlock.caption || ""} onChange={(e) => handleUpdateBlock({ ...activeBlock, caption: e.target.value })}
-                    placeholder="Caption gambar" className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors" />
-                </div>
               </div>
             ) : activeBlock.type === "video" ? (
               <div className="space-y-4">
                 <div>
-                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">URL Video</label>
-                  <input type="text" value={activeBlock.content} onChange={(e) => handleUpdateBlock({ ...activeBlock, content: e.target.value })}
-                    placeholder="https://youtube.com/..." className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors" />
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">
+                    URL Video
+                  </label>
+                  <input
+                    type="text"
+                    value={activeBlock.content}
+                    onChange={(e) =>
+                      handleUpdateBlock({
+                        ...activeBlock,
+                        content: e.target.value,
+                      })
+                    }
+                    placeholder="https://youtube.com/..."
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">Nama Tampilan</label>
-                  <input type="text" value={activeBlock.displayName || ""} onChange={(e) => handleUpdateBlock({ ...activeBlock, displayName: e.target.value })}
-                    placeholder="Nama video" className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors" />
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">
+                    Nama Tampilan
+                  </label>
+                  <input
+                    type="text"
+                    value={activeBlock.displayName || ""}
+                    onChange={(e) =>
+                      handleUpdateBlock({
+                        ...activeBlock,
+                        displayName: e.target.value,
+                      })
+                    }
+                    placeholder="Nama video"
+                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  />
                 </div>
               </div>
             ) : null}
@@ -671,27 +1069,56 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-[12px] w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
             <div className="flex items-center justify-between p-4 border-b border-[#e2e8f0]">
-              <h3 className="text-lg font-bold text-primary1">Preview Artikel</h3>
-              <button type="button" onClick={() => setShowPreview(false)}
-                className="p-2 hover:bg-gray-100 rounded-[8px] transition-colors text-gray-500 hover:text-gray-700">
-                <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+              <h3 className="text-lg font-bold text-primary1">
+                Preview Artikel
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowPreview(false)}
+                className="p-2 hover:bg-gray-100 rounded-[8px] transition-colors text-gray-500 hover:text-gray-700"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
               </button>
             </div>
             <div className="flex-1 overflow-y-auto p-6">
-              <h1 className="text-2xl font-bold text-primary1 mb-4">{title || "Tanpa Judul"}</h1>
+              <h1 className="text-2xl font-bold text-primary1 mb-4">
+                {title || "Tanpa Judul"}
+              </h1>
               <div className="space-y-4">
                 {blocks.length === 0 ? (
                   <p className="text-gray-400 italic">Belum ada konten</p>
                 ) : (
                   blocks.map((block) => (
                     <div key={block.id}>
-                      {(block.type === "rich_text" || block.type === "richtext") && (
-                        <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: block.content ? marked.parse(block.content) : "<p className='text-gray-400 italic'>Kosong</p>" }} />
+                      {(block.type === "rich_text" ||
+                        block.type === "richtext") && (
+                        <div
+                          className="prose prose-sm max-w-none"
+                          dangerouslySetInnerHTML={{
+                            __html: block.content
+                              ? marked.parse(block.content)
+                              : "<p className='text-gray-400 italic'>Kosong</p>",
+                          }}
+                        />
                       )}
                       {block.type === "image" && block.content && (
-                        <img src={block.content} alt={block.altText || ""} className="max-w-full rounded-lg" />
+                        <img
+                          src={block.content}
+                          alt={block.altText || ""}
+                          className="max-w-full rounded-lg"
+                        />
                       )}
                     </div>
                   ))
@@ -705,10 +1132,17 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
       {/* Image Picker Modal */}
       <ImagePickerModal
         isOpen={showImagePicker}
-        onClose={() => { setShowImagePicker(false); setImagePickerBlockId(null); }}
-        onSelect={(imageUrl) => {
+        onClose={() => {
+          setShowImagePicker(false);
+          setImagePickerBlockId(null);
+        }}
+        onSelect={(image) => {
           if (imagePickerBlockId) {
-            handleUpdateBlock({ ...blocks.find((b) => b.id === imagePickerBlockId)!, content: imageUrl });
+            handleUpdateBlock({
+              ...blocks.find((b) => b.id === imagePickerBlockId)!,
+              content: image.full_url,
+              caption: image.title,
+            });
           }
           setShowImagePicker(false);
           setImagePickerBlockId(null);

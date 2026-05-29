@@ -50,7 +50,7 @@ const ProfilePage = () => {
     if (newPassword !== "" && retypePassword !== "") {
       setPasswordMatch(newPassword === retypePassword);
     } else {
-      setPasswordMatch(true); // Reset validation when fields are empty
+      setPasswordMatch(true); // Reset validation when builder_fields are empty
     }
 
     // Validate password length (at least 8 characters)
@@ -82,7 +82,7 @@ const ProfilePage = () => {
 
       toast.success("Berhasil Memperbarui profil!");
 
-      // Reset form fields after successful update
+      // Reset form builder_fields after successful update
       setOldPassword("");
       setNewPassword("");
       setRetypePassword("");
