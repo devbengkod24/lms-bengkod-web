@@ -35,7 +35,7 @@ export default function AddStudentModal({
             <ul className="absolute z-20 left-0 right-0 border rounded bg-white max-h-48 overflow-auto shadow-lg">
               {studentSearchResults.map((student) => (
                 <li key={student.id} className="px-4 py-2 cursor-pointer hover:bg-primary1 hover:text-white" onClick={() => { setSelectedStudent(student); setSearchStudentTerm(student.name); }}>
-                  {student.nim} - {student.name}
+                  {student.identity_code} - {student.name}
                 </li>
               ))}
             </ul>

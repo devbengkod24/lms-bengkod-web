@@ -9,6 +9,7 @@ interface QuizQuestion {
   id: string;
   type: string;
   question: string;
+  points?: number;
   options?: { id: string; text: string }[];
 }
 

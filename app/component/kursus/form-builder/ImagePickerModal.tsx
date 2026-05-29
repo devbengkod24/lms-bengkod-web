@@ -174,6 +174,7 @@ export default function ImagePickerModal({
       // Reset upload form
       setShowUploadForm(false);
       setUploadTitle("");
+      
       setUploadDescription("");
       setUploadFile(null);
 
