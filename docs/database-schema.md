@@ -735,14 +735,14 @@ GROUP BY u.id;
 
 ### 7.1 Common Field Conventions
 
-| Field Pattern | Type      | Description           |
-| ------------- | --------- | --------------------- |
-| `id`          | SERIAL    | Primary key           |
-| `*_id`        | INTEGER   | Foreign key reference |
-| `*_at`        | TIMESTAMP | Timestamp fields      |
-| `is_*`        | BOOLEAN   | Boolean flags         |
-| `*_count`     | INTEGER   | Counter fields        |
-| `*_url`       | TEXT      | URL fields            |
+| Field Pattern | Type      | Description              |
+| ------------- | --------- | ------------------------ |
+| `id`          | SERIAL    | Primary key              |
+| `*_id`        | INTEGER   | Foreign key reference    |
+| `*_at`        | TIMESTAMP | Timestamp builder_fields |
+| `is_*`        | BOOLEAN   | Boolean flags            |
+| `*_count`     | INTEGER   | Counter builder_fields   |
+| `*_url`       | TEXT      | URL builder_fields       |
 
 ### 7.2 Status Enumerations
 
