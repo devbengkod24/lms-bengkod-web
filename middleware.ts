@@ -2,6 +2,14 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getRolePath } from "./app/lib/getRolePath";
 
+function base64UrlDecode(str: string): string {
+  str = str.replace(/-/g, '+').replace(/_/g, '/');
+  while (str.length % 4) {
+    str += '=';
+  }
+  return atob(str);
+}
+
 const rolePaths: Record<string, string[]> = {
   student: ["/dashboard/student"],
   asisten: ["/dashboard/asisten"],
@@ -23,7 +31,7 @@ export function middleware(request: NextRequest) {
   try {
     // Decode payload JWT (part kedua)
     const payloadBase64 = accessToken.split(".")[1];
-    const payloadJson = Buffer.from(payloadBase64, "base64").toString("utf-8");
+    const payloadJson = base64UrlDecode(payloadBase64);
     const payload = JSON.parse(payloadJson);
 
     // Periksa expiry (exp) dalam payload

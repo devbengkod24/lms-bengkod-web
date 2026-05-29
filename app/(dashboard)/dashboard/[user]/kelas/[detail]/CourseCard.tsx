@@ -37,7 +37,7 @@ export default function CourseCard({ courses }: CourseCardProps) {
         <div className="flex gap-4 overflow-x-auto pb-3 scrollbar-hide">
           {courses.map((k, index) => (
             <Link
-              href={`/kursus/${k.id}/artikel/${k.first_article_id}`}
+              href={`/kursus/${k.id}/sub-section/${k.first_article_id}`}
               key={index}
               target="_blank"
               className="flex flex-col items-center gap-2.5 flex-shrink-0 w-[100px] group"
