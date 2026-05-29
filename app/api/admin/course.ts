@@ -112,7 +112,6 @@ export const getAdminDetailSection = async (
   createRequest(`/api/v3/admin/sections/${section_id}`);
 
 // Create Section
-// body: { course_id, title, type: "SECTION" | "QUIZ" | "ASSIGNMENT" }
 export const postAdminSectionCourses = async (
   data: object
 ): Promise<any> =>

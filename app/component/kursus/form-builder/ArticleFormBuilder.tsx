@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
 import {
   DragDropContext,
@@ -11,8 +11,9 @@ import {
 } from "@hello-pangea/dnd";
 import { toast } from "react-toastify";
 import ToolboxSidebar, { BlockType, type Template } from "./ToolboxSidebar";
+import ImagePickerModal from "./ImagePickerModal";
 import { FIELD_TYPE_LABELS, getAdminDetailSubSection, getAdminDetailSection, getAdminDetailSubSubSection } from "@/app/api/admin/course";
-import { getDetailTemplate } from "@/app/api/admin/template-builder";
+import { applyTemplateToSubSection } from "@/app/api/admin/template-builder";
 import { marked } from "marked";
 
 const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false });
@@ -43,7 +44,7 @@ interface ArticleFormBuilderProps {
   itemId?: string;
   subSectionId?: string;
   parentSectionId?: string; // sectionId from URL params - used to determine if this is sub-sub-section
-  category?: "quiz" | "article" | "tugas";
+  category?: "quiz" | "article" | "task";
   isSectionLevel?: boolean; // true when editing section-level article
   onSave: (data: { title: string; blocks: Block[] }) => void;
   onCancel?: () => void;
@@ -86,7 +87,8 @@ const FileUploadIcon = () => (
   </svg>
 );
 
-function BlockPreview({ block, onUpdate }: { block: Block; onUpdate?: (content: string) => void }) {
+// ==================== BLOCK PREVIEW ====================
+function BlockPreview({ block, onUpdate, onOpenImagePicker }: { block: Block; onUpdate?: (content: string) => void; onOpenImagePicker?: (blockId: string) => void }) {
   const bodyMinHeight = "min-h-[72px]";
   const isRichText = block.type === "rich_text" || block.type === "richtext";
   const isImage = block.type === "image";
@@ -115,41 +117,21 @@ function BlockPreview({ block, onUpdate }: { block: Block; onUpdate?: (content: 
     return (
       <div className={`w-full ${bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}>
         {block.content ? (
-          <div className="relative w-full h-full">
-            <img src={block.content} alt="Preview" className="h-full object-contain rounded" />
-            <label className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 hover:opacity-100 transition-opacity cursor-pointer">
-              <input type="file" accept="image/*" className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) {
-                    const reader = new FileReader();
-                    reader.onload = (ev) => { onUpdate?.(ev.target?.result as string); };
-                    reader.readAsDataURL(file);
-                  }
-                }}
-              />
+          <div className="relative w-full h-full cursor-pointer" onClick={() => onOpenImagePicker?.(block.id)}>
+            <img src={block.content} alt={block.altText || "Preview"} className="h-full object-contain rounded" />
+            <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 hover:opacity-100 transition-opacity">
               <span className="text-white text-xs bg-black/50 px-2 py-1 rounded">Ganti</span>
-            </label>
+            </div>
           </div>
         ) : (
-          <label className="cursor-pointer flex flex-col items-center justify-center">
-            <input type="file" accept="image/*" className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                  const reader = new FileReader();
-                  reader.onload = (ev) => { onUpdate?.(ev.target?.result as string); };
-                  reader.readAsDataURL(file);
-                }
-              }}
-            />
+          <div className="cursor-pointer flex flex-col items-center justify-center" onClick={() => onOpenImagePicker?.(block.id)}>
             <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
               <rect x="3" y="3" width="18" height="18" rx="2" />
               <circle cx="8.5" cy="8.5" r="1.5" />
               <polyline points="21 15 16 10 5 21" />
             </svg>
-            <span className="text-gray-400 text-sm mt-1">Klik atau drop gambar di sini</span>
-          </label>
+            <span className="text-gray-400 text-sm mt-1">Klik untuk pilih gambar</span>
+          </div>
         )}
       </div>
     );
@@ -216,6 +198,8 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
   const [isDragOver, setIsDragOver] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [showImagePicker, setShowImagePicker] = useState(false);
+  const [imagePickerBlockId, setImagePickerBlockId] = useState<string | null>(null);
 
   const storageKey = itemId || courseId || "";
 
@@ -288,6 +272,46 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
 
   const activeBlock = blocks.find((b) => b.id === activeBlockId);
 
+  // Callback when template is successfully applied via ToolboxSidebar
+  const handleApplyTemplateSuccess = useCallback(() => {
+    if (!itemId || isSectionLevel) return;
+
+    // Compute isTemporaryId inline
+    const isTempId = itemId && itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
+    if (isTempId) return;
+
+    let fetchFn;
+    if (!parentSectionId || String(subSectionId) === String(parentSectionId)) {
+      fetchFn = getAdminDetailSubSection;
+    } else {
+      fetchFn = getAdminDetailSubSubSection;
+    }
+
+    const numericItemId = Number(itemId);
+    if (!isNaN(numericItemId) && numericItemId > 0) {
+      fetchFn(numericItemId)
+        .then((res) => {
+          const data = res;
+          if (data?.builder_fields && Array.isArray(data.builder_fields)) {
+            const loadedBlocks = data.builder_fields.map((f: any, idx: number) => ({
+              id: `block_${Date.now()}_${idx}`,
+              type: f.type,
+              content: f.content || "",
+              order: f.sort_order || idx,
+            }));
+            setBlocks(loadedBlocks);
+            if (loadedBlocks.length > 0) {
+              setActiveBlockId(loadedBlocks[0].id);
+            }
+          }
+          if (data?.title) {
+            setTitle(data.title);
+          }
+        })
+        .catch((err) => console.error("[ArticleFormBuilder] Failed to reload after template apply:", err));
+    }
+  }, [itemId, subSectionId, parentSectionId, isSectionLevel]);
+
   const handleCanvasDragOver = (e: React.DragEvent) => { e.preventDefault(); setIsDragOver(true); };
   const handleCanvasDragLeave = () => { setIsDragOver(false); };
 
@@ -295,25 +319,50 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
     e.preventDefault();
     setIsDragOver(false);
 
-    const templateId = e.dataTransfer.getData("templateId");
-    if (templateId) {
+    const templateId = e.dataTransfer.getData("template_id");
+    if (templateId && subSectionId && !isSectionLevel) {
       try {
-        const response = await getDetailTemplate(Number(templateId));
-        const template = response?.data;
-        if (template?.fields && Array.isArray(template.fields)) {
-          const convertedBlocks = template.fields.map((f: any, idx: number) => ({
-            id: `block_${Date.now()}_${idx}`,
-            type: f.type,
-            content: f.content || "",
-            order: blocks.length + idx,
-          }));
-          setBlocks([...blocks, ...convertedBlocks]);
-          setActiveBlockId(convertedBlocks[0]?.id || null);
-          toast.success("Template diterapkan ke canvas");
+        setIsSaving(true);
+        const numericSubSectionId = Number(subSectionId);
+        if (isNaN(numericSubSectionId) || numericSubSectionId <= 0) {
+          toast.error("Invalid sub-section ID");
+          return;
+        }
+        await applyTemplateToSubSection(Number(templateId), numericSubSectionId);
+        toast.success("Template berhasil diterapkan");
+
+        // Reload blocks from API after apply
+        const numericItemId = Number(itemId);
+        let fetchFn;
+        if (!parentSectionId || String(subSectionId) === String(parentSectionId)) {
+          fetchFn = getAdminDetailSubSection;
+        } else {
+          fetchFn = getAdminDetailSubSubSection;
+        }
+
+        if (!isNaN(numericItemId) && numericItemId > 0) {
+          const data = await fetchFn(numericItemId);
+          if (data?.builder_fields && Array.isArray(data.builder_fields)) {
+            const loadedBlocks = data.builder_fields.map((f: any, idx: number) => ({
+              id: `block_${Date.now()}_${idx}`,
+              type: f.type,
+              content: f.content || "",
+              order: f.sort_order || idx,
+            }));
+            setBlocks(loadedBlocks);
+            if (loadedBlocks.length > 0) {
+              setActiveBlockId(loadedBlocks[0].id);
+            }
+          }
+          if (data?.title) {
+            setTitle(data.title);
+          }
         }
       } catch (error) {
-        console.error("Failed to load template:", error);
-        toast.error("Gagal memuat template");
+        console.error("Failed to apply template:", error);
+        toast.error("Gagal menerapkan template");
+      } finally {
+        setIsSaving(false);
       }
       return;
     }
@@ -396,6 +445,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
               toast.success("Template diterapkan ke canvas");
             }
           }}
+          onApplyTemplateSuccess={handleApplyTemplateSuccess}
         />
 
         <div className="flex-1 min-w-0 overflow-y-auto">
@@ -436,34 +486,77 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
             <DragDropContext onDragEnd={handleDragEnd}>
               <Droppable droppableId="canvas-blocks">
                 {(provided) => (
-                  <div ref={provided.innerRef} {...provided.droppableProps}
-                    onDragOver={handleCanvasDragOver} onDragLeave={handleCanvasDragLeave} onDrop={handleCanvasDrop}
-                    className={`rounded-[12px] transition-all ${isDragOver && draggingType ? "bg-blue-50 border-2 border-blue-500" : ""}`}>
+                  <div
+                    ref={provided.innerRef}
+                    {...provided.droppableProps}
+                    onDragOver={handleCanvasDragOver}
+                    onDragLeave={handleCanvasDragLeave}
+                    onDrop={handleCanvasDrop}
+                    className={`rounded-[12px] transition-all ${
+                      isDragOver && draggingType
+                        ? "bg-blue-50 border-2 border-blue-500"
+                        : ""
+                    }`}
+                  >
                     {blocks.map((block, index) => (
-                      <Draggable key={block.id} draggableId={block.id} index={index}>
+                      <Draggable
+                        key={block.id}
+                        draggableId={block.id}
+                        index={index}
+                      >
                         {(provided, snapshot) => (
-                          <div ref={provided.innerRef} {...provided.draggableProps} onClick={() => setActiveBlockId(block.id)}
+                          <div
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            onClick={() => setActiveBlockId(block.id)}
                             className={`w-full bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3 transition-all flex items-start gap-3 ${
-                              activeBlockId === block.id ? "border-blue-500 shadow-md" : "hover:border-blue-500/50"
-                            } ${snapshot.isDragging ? "shadow-lg opacity-90" : "cursor-pointer"}`}>
-                            <div {...provided.dragHandleProps}
-                              className={`cursor-grab active:cursor-grabbing flex-shrink-0 mt-0.5 p-1 rounded hover:bg-gray-100 ${snapshot.isDragging ? "text-blue-500" : "text-gray-400"}`}>
+                              activeBlockId === block.id
+                                ? "border-blue-500 shadow-md"
+                                : "hover:border-blue-500/50"
+                            } ${snapshot.isDragging ? "shadow-lg opacity-90" : "cursor-pointer"}`}
+                          >
+                            {/* Drag Handle */}
+                            <div
+                              {...provided.dragHandleProps}
+                              className={`cursor-grab active:cursor-grabbing flex-shrink-0 mt-0.5 p-1 rounded hover:bg-gray-100 ${snapshot.isDragging ? "text-blue-500" : "text-gray-400"}`}
+                            >
                               <DragHandle />
                             </div>
+
                             <div className="flex-1 min-w-0">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="flex items-center gap-2">
-                                  <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">#{index + 1}</span>
-                                  <p className="font-semibold text-gray-700 text-sm capitalize">{block.type.replace("_", " ")}</p>
+                                  <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">
+                                    #{index + 1}
+                                  </span>
+                                  <p className="font-semibold text-gray-700 text-sm capitalize">
+                                    {block.type.replace("_", " ")}
+                                  </p>
                                 </div>
-                                <button type="button" onClick={(e) => { e.stopPropagation(); handleDeleteBlock(block.id); }}
-                                  className="p-1.5 rounded-md bg-red-50 text-red-500 hover:bg-red-100 transition-all flex items-center justify-center">
-                                  <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M9 6V4h6v2" />
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteBlock(block.id);
+                                  }}
+                                  className="p-1.5 rounded-md bg-red-50 text-red-500 hover:bg-red-100 transition-all flex items-center justify-center"
+                                >
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    height="14px"
+                                    viewBox="0 0 24 24"
+                                    width="14px"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                  >
+                                    <polyline points="3 6 5 6 21 6" />
+                                    <path d="M19 6l-1 14H6L5 6" />
+                                    <path d="M9 6V4h6v2" />
                                   </svg>
                                 </button>
                               </div>
-                              <BlockPreview block={block} onUpdate={(content) => handleUpdateBlock({ ...block, content })} />
+                              <BlockPreview block={block} onUpdate={(content) => handleUpdateBlock({ ...block, content })} onOpenImagePicker={(blockId) => { setImagePickerBlockId(blockId); setShowImagePicker(true); }} />
                             </div>
                           </div>
                         )}
@@ -608,6 +701,19 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
           </div>
         </div>
       )}
+
+      {/* Image Picker Modal */}
+      <ImagePickerModal
+        isOpen={showImagePicker}
+        onClose={() => { setShowImagePicker(false); setImagePickerBlockId(null); }}
+        onSelect={(imageUrl) => {
+          if (imagePickerBlockId) {
+            handleUpdateBlock({ ...blocks.find((b) => b.id === imagePickerBlockId)!, content: imageUrl });
+          }
+          setShowImagePicker(false);
+          setImagePickerBlockId(null);
+        }}
+      />
     </>
   );
 };

@@ -9,7 +9,7 @@ import TugasFormBuilder from "@/app/component/kursus/form-builder/TugasFormBuild
 import { postAdminSectionCourses, putAdminSectionCourses, putAdminSubSection, putAdminSubSubSection } from "@/app/api/admin/course";
 import { toast } from "react-toastify";
 
-type CategoryType = "article" | "tugas" | "quiz" | "assignment";
+type CategoryType = "article" | "task" | "quiz" | "assignment";
 
 const CategoryBadge = ({ type }: { type: CategoryType }) => {
   const config: Record<
@@ -17,7 +17,7 @@ const CategoryBadge = ({ type }: { type: CategoryType }) => {
     { label: string; bg: string; text: string }
   > = {
     article: { label: "ARTIKEL", bg: "bg-blue-100", text: "text-blue-700" },
-    tugas: { label: "TUGAS", bg: "bg-orange-100", text: "text-orange-700" },
+    task: { label: "TUGAS", bg: "bg-orange-100", text: "text-orange-700" },
     quiz: { label: "QUIZ", bg: "bg-purple-100", text: "text-purple-700" },
     assignment: { label: "TUGAS", bg: "bg-orange-100", text: "text-orange-700" },
   };
@@ -654,7 +654,7 @@ export default function SubSectionFormBuilderPage() {
             itemId={itemId}
             subSectionId={subSectionId}
             parentSectionId={sectionId}
-            category="tugas"
+            category="task"
             isSectionLevel={isFromSection}
             onSave={handleTugasSave}
             onCancel={handleCancel}
