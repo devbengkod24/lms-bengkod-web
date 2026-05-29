@@ -167,36 +167,39 @@ function BlockPreview({
       >
         {block.content ? (
           <div
-            className="relative w-full h-full cursor-pointer"
-            onClick={() => onOpenImagePicker?.(block.id)}
-          >
-            <img
-              src={block.content}
-              alt={block.altText || "Preview"}
-              className="h-full object-contain rounded"
-            />
-            <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 hover:opacity-100 transition-opacity">
-              <span className="text-white text-xs bg-black/50 px-2 py-1 rounded">
-                Ganti
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div
-            className="cursor-pointer w-full h-15 bg-[#f0f5fe] rounded-md flex items-center justify-center mt-2 text-[#888888] text-xs"
+            className="cursor-pointer w-full h-12 bg-[#f0f5fe] rounded-[6px] flex items-center justify-center mt-2 text-[#888888] text-xs gap-1.5"
             onClick={() => onOpenImagePicker?.(block.id)}
           >
             <svg
-              className="w-6 h-6"
+              className="w-4 h-4"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              strokeWidth={2}
             >
               <rect x="3" y="3" width="18" height="18" rx="2" />
               <circle cx="8.5" cy="8.5" r="1.5" />
               <polyline points="21 15 16 10 5 21" />
             </svg>
-            <span className="ml-2">Klik untuk pilih gambar</span>
+            <span>Klik untuk pilih gambar</span>
+          </div>
+        ) : (
+          <div
+            className="cursor-pointer w-full h-12 bg-[#f0f5fe] rounded-[6px] flex items-center justify-center mt-2 text-[#888888] text-xs gap-1.5"
+            onClick={() => onOpenImagePicker?.(block.id)}
+          >
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              strokeWidth={2}
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+            <span>Klik untuk pilih gambar</span>
           </div>
         )}
       </div>
@@ -220,17 +223,9 @@ function BlockPreview({
               allowFullScreen
             />
           ) : (
-            <div className="w-full h-[320px] flex items-center justify-center">
-              <span className="flex items-center gap-2">
-                <VideoIcon />
-                Video Preview
-              </span>
-            </div>
-          )
-        ) : (
-          <div className="cursor-pointer w-full h-15 bg-[#f0f5fe] rounded-md flex items-center justify-center mt-2 text-[#888888] text-xs">
+          <div className="cursor-pointer w-full h-12 bg-[#f0f5fe] rounded-[6px] flex items-center justify-center mt-2 text-[#888888] text-xs gap-1.5">
             <svg
-              className="w-6 h-6 text-gray-400"
+              className="w-3 h-3"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -238,7 +233,21 @@ function BlockPreview({
             >
               <polygon points="5 3 19 12 5 21 5 3" />
             </svg>
-            <span className="ml-2">Klik atau paste URL video</span>
+            <span>Paste URL video</span>
+          </div>
+          )
+        ) : (
+          <div className="cursor-pointer w-full h-12 bg-[#f0f5fe] rounded-[6px] flex items-center justify-center mt-2 text-[#888888] text-xs gap-1.5">
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              strokeWidth={1.5}
+            >
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            <span>Paste URL video</span>
           </div>
         )}
       </div>
@@ -340,16 +349,12 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
         fetchFn = getAdminDetailSubSubSection;
       }
 
-      // Skip API fetch if just came back from preview (keep local changes)
-      const skipApiFetch = justCameBackFromPreview();
-
-      // Fetch from API if valid numeric itemId AND not just came back from preview
+      // Fetch from API if valid numeric itemId
       if (
         itemId &&
         !isTemporaryId &&
         !isNaN(numericItemId) &&
-        numericItemId > 0 &&
-        !skipApiFetch
+        numericItemId > 0
       ) {
         console.log(
           "[ArticleFormBuilder] Fetching from API for itemId:",
