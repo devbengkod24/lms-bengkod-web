@@ -6,10 +6,10 @@ import { useState } from "react";
 import ArticleFormBuilder from "@/app/component/kursus/form-builder/ArticleFormBuilder";
 import QuizFormBuilder from "@/app/component/kursus/form-builder/QuizFormBuilder";
 import TugasFormBuilder from "@/app/component/kursus/form-builder/TugasFormBuilder";
-import { putAdminSectionCourses, putAdminSubSection, putAdminSubSubSection } from "@/app/api/admin/course";
+import { postAdminSectionCourses, putAdminSectionCourses, putAdminSubSection, putAdminSubSubSection } from "@/app/api/admin/course";
 import { toast } from "react-toastify";
 
-type CategoryType = "article" | "tugas" | "quiz" | "assignment";
+type CategoryType = "article" | "task" | "quiz" | "assignment";
 
 const CategoryBadge = ({ type }: { type: CategoryType }) => {
   const config: Record<
@@ -17,7 +17,7 @@ const CategoryBadge = ({ type }: { type: CategoryType }) => {
     { label: string; bg: string; text: string }
   > = {
     article: { label: "ARTIKEL", bg: "bg-blue-100", text: "text-blue-700" },
-    tugas: { label: "TUGAS", bg: "bg-orange-100", text: "text-orange-700" },
+    task: { label: "TUGAS", bg: "bg-orange-100", text: "text-orange-700" },
     quiz: { label: "QUIZ", bg: "bg-purple-100", text: "text-purple-700" },
     assignment: { label: "TUGAS", bg: "bg-orange-100", text: "text-orange-700" },
   };
@@ -41,6 +41,7 @@ export default function SubSectionFormBuilderPage() {
   const subSectionId = searchParams.get("subSectionId") || "";
   const sectionId = params.sectionId as string || "";
   const isFromSection = searchParams.get("fromSection") === "true"; // Check if coming from section-level edit
+  const isTemporaryId = itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
 
   const [title, setTitle] = useState(itemName);
   const [isEditingTitle, setIsEditingTitle] = useState(isFromSection); // Auto-focus edit if from section
@@ -98,26 +99,46 @@ export default function SubSectionFormBuilderPage() {
           // - subSectionId != sectionId: itemId is a sub-sub-section (child of sub-section) -> putAdminSubSubSection
           let endpoint = "";
           let apiFn: any = null;
-          if (isFromSection) {
+          let isCreateNew = false;
+          let apiPayload: any = { title: data.title };
+
+          if (isTemporaryId) {
+            endpoint = `/api/v3/admin/sections`;
+            apiFn = postAdminSectionCourses;
+            isCreateNew = true;
+            apiPayload.course_id = Number(searchParams.get("courseId"));
+            apiPayload.type = normalizedCategory.toUpperCase();
+          } else if (isFromSection) {
             endpoint = `/api/v3/admin/sections/${itemId}`;
             apiFn = putAdminSectionCourses;
           } else if (String(subSectionId) === String(sectionId)) {
-            // subSectionId equals sectionId -> itemId is a direct sub-section
             endpoint = `/api/v3/admin/sub-sections/${itemId}`;
             apiFn = putAdminSubSection;
           } else {
-            // subSectionId differs from sectionId -> itemId is a sub-sub-section
             endpoint = `/api/v3/admin/sub-sub-sections/${itemId}`;
             apiFn = putAdminSubSubSection;
           }
-          console.log("Updating title via API:", { itemId, isFromSection, subSectionId, sectionId, title: data.title, endpoint });
-          const response = await apiFn(numericItemId, { title: data.title });
+
+          // Convert blocks to builder_fields format for article
+          if (data.blocks && data.blocks.length > 0) {
+            apiPayload.builder_fields = data.blocks.map((block: any, idx: number) => ({
+              type: block.type,
+              content: block.content || "",
+              sort_order: idx + 1,
+              is_required: false,
+            }));
+          }
+
+          console.log("Updating article via API:", { itemId, isFromSection, isTemporaryId, isCreateNew, endpoint, apiPayload });
+          const response = isCreateNew
+            ? await apiFn(apiPayload)
+            : await apiFn(numericItemId, apiPayload);
           console.log("API response:", response);
 
-          // If API returns a different ID (e.g., real ID vs temp ID), update the URL
-          const returnedId = response?.data?.id;
-          if (returnedId && String(returnedId) !== String(itemId)) {
-            console.log("Real ID different from itemId, updating URL...");
+          // If created new section, update URL with real ID
+          const returnedId = response?.data?.id || response?.id;
+          if (isCreateNew && returnedId) {
+            console.log("Created new article section with ID:", returnedId, "- updating URL...");
             const newUrl = new URL(window.location.href);
             newUrl.searchParams.set("itemId", String(returnedId));
             router.replace(newUrl.toString());
@@ -189,24 +210,73 @@ export default function SubSectionFormBuilderPage() {
     // Update sub-section/sub-sub-section name via API and localStorage
     if (itemId && data.title) {
       try {
-
-        let endpoint = "";
-        let apiFn: any = null;
-        if (isFromSection) {
-          endpoint = `/api/v3/admin/sections/${itemId}`;
-          apiFn = putAdminSectionCourses;
-        } else if (String(subSectionId) === String(sectionId)) {
-          // subSectionId equals sectionId -> itemId is a direct sub-section
-          endpoint = `/api/v3/admin/sub-sections/${itemId}`;
-          apiFn = putAdminSubSection;
+        const numericItemId = Number(itemId);
+        if (isNaN(numericItemId) || numericItemId <= 0) {
+          console.warn("Invalid itemId:", itemId, "- skipping title update. This might be a temp ID.");
         } else {
-          // subSectionId differs from sectionId -> itemId is a sub-sub-section
-          endpoint = `/api/v3/admin/sub-sub-sections/${itemId}`;
-          apiFn = putAdminSubSubSection;
+          let endpoint = "";
+          let apiFn: any = null;
+          let isCreateNew = false;
+          let apiPayload: any = { title: data.title };
+
+          if (isTemporaryId) {
+            endpoint = `/api/v3/admin/sections`;
+            apiFn = postAdminSectionCourses;
+            isCreateNew = true;
+            apiPayload.course_id = Number(searchParams.get("courseId"));
+            apiPayload.type = normalizedCategory.toUpperCase();
+          } else if (isFromSection) {
+            endpoint = `/api/v3/admin/sections/${itemId}`;
+            apiFn = putAdminSectionCourses;
+          } else if (String(subSectionId) === String(sectionId)) {
+            endpoint = `/api/v3/admin/sub-sections/${itemId}`;
+            apiFn = putAdminSubSection;
+          } else {
+            endpoint = `/api/v3/admin/sub-sub-sections/${itemId}`;
+            apiFn = putAdminSubSubSection;
+          }
+
+          // Convert quiz questions to builder_fields format
+          if (normalizedCategory === "quiz" && data.questions) {
+            apiPayload.builder_fields = data.questions.map((q: any, idx: number) => {
+              const field: any = {
+                type: q.type,
+                content: q.question || "Pertanyaan baru",
+                points: q.points || 2,
+                sort_order: idx + 1,
+                is_required: true,
+              };
+              if (q.options && Array.isArray(q.options)) {
+                field.options = q.options.map((opt: any, optIdx: number) => {
+                  const isCorrect = Array.isArray(q.correctAnswer)
+                    ? q.correctAnswer.includes(opt.id)
+                    : q.correctAnswer === opt.id;
+                  return {
+                    content: opt.text || "",
+                    is_correct: isCorrect,
+                    sort_order: optIdx + 1,
+                  };
+                });
+              }
+              return field;
+            });
+          }
+
+          console.log("Updating via API:", { itemId, isFromSection, isTemporaryId, isCreateNew, endpoint, apiPayload });
+          const response = isCreateNew
+            ? await apiFn(apiPayload)
+            : await apiFn(numericItemId, apiPayload);
+          console.log("API response:", response);
+
+          // If created new section, update URL with real ID
+          const returnedId = response?.data?.id || response?.id;
+          if (isCreateNew && returnedId) {
+            console.log("Created new section with ID:", returnedId, "- updating URL...");
+            const newUrl = new URL(window.location.href);
+            newUrl.searchParams.set("itemId", String(returnedId));
+            router.replace(newUrl.toString());
+          }
         }
-        console.log("Updating title via API:", { itemId, isFromSection, subSectionId, sectionId, title: data.title, endpoint });
-        const response = await apiFn(Number(itemId), { title: data.title });
-        console.log("API response:", response);
 
         // Update localStorage so section list reflects the new title
         const courseId = searchParams.get("courseId");
@@ -218,14 +288,12 @@ export default function SubSectionFormBuilderPage() {
             if (parsed.sections && Array.isArray(parsed.sections)) {
               let found = false;
               for (const section of parsed.sections) {
-                // Check if itemId matches a section (fromSection case)
                 if (String(section.id) === String(itemId) || String(section.id) === String(sectionId)) {
                   section.name = data.title;
                   found = true;
                   console.log("Updated section name in storage:", section.id);
                   break;
                 }
-                // Check if itemId matches a sub-section
                 if (section.subSections && Array.isArray(section.subSections)) {
                   const subIdx = section.subSections.findIndex((sub: any) => String(sub.id) === String(itemId));
                   if (subIdx !== -1) {
@@ -234,7 +302,6 @@ export default function SubSectionFormBuilderPage() {
                     console.log("Updated sub-section name in storage:", subIdx);
                     break;
                   }
-                  // Check if itemId matches an item (sub-sub-section) within sub-sections
                   for (const sub of section.subSections) {
                     if (sub.items && Array.isArray(sub.items)) {
                       const itemIdx = sub.items.findIndex((it: any) => String(it.id) === String(itemId));
@@ -260,7 +327,7 @@ export default function SubSectionFormBuilderPage() {
       }
     }
 
-    toast.success("Berhasil menyimpan quiz");
+    toast.success("Berhasil menyimpan artikel");
     router.push(getBackUrl());
   };
 
@@ -285,26 +352,46 @@ export default function SubSectionFormBuilderPage() {
           // - subSectionId != sectionId: itemId is a sub-sub-section (child of sub-section) -> putAdminSubSubSection
           let endpoint = "";
           let apiFn: any = null;
-          if (isFromSection) {
+          let isCreateNew = false;
+          let apiPayload: any = { title: data.title };
+
+          if (isTemporaryId) {
+            endpoint = `/api/v3/admin/sections`;
+            apiFn = postAdminSectionCourses;
+            isCreateNew = true;
+            apiPayload.course_id = Number(searchParams.get("courseId"));
+            apiPayload.type = normalizedCategory.toUpperCase();
+          } else if (isFromSection) {
             endpoint = `/api/v3/admin/sections/${itemId}`;
             apiFn = putAdminSectionCourses;
           } else if (String(subSectionId) === String(sectionId)) {
-            // subSectionId equals sectionId -> itemId is a direct sub-section
             endpoint = `/api/v3/admin/sub-sections/${itemId}`;
             apiFn = putAdminSubSection;
           } else {
-            // subSectionId differs from sectionId -> itemId is a sub-sub-section
             endpoint = `/api/v3/admin/sub-sub-sections/${itemId}`;
             apiFn = putAdminSubSubSection;
           }
-          console.log("Updating title via API:", { itemId, isFromSection, subSectionId, sectionId, title: data.title, endpoint });
-          const response = await apiFn(numericItemId, { title: data.title });
+
+          // Convert blocks to builder_fields format for article
+          if (data.blocks && data.blocks.length > 0) {
+            apiPayload.builder_fields = data.blocks.map((block: any, idx: number) => ({
+              type: block.type,
+              content: block.content || "",
+              sort_order: idx + 1,
+              is_required: false,
+            }));
+          }
+
+          console.log("Updating article via API:", { itemId, isFromSection, isTemporaryId, isCreateNew, endpoint, apiPayload });
+          const response = isCreateNew
+            ? await apiFn(apiPayload)
+            : await apiFn(numericItemId, apiPayload);
           console.log("API response:", response);
 
-          // If API returns a different ID (e.g., real ID vs temp ID), update the URL
-          const returnedId = response?.data?.id;
-          if (returnedId && String(returnedId) !== String(itemId)) {
-            console.log("Real ID different from itemId, updating URL...");
+          // If created new section, update URL with real ID
+          const returnedId = response?.data?.id || response?.id;
+          if (isCreateNew && returnedId) {
+            console.log("Created new article section with ID:", returnedId, "- updating URL...");
             const newUrl = new URL(window.location.href);
             newUrl.searchParams.set("itemId", String(returnedId));
             router.replace(newUrl.toString());
@@ -537,7 +624,10 @@ export default function SubSectionFormBuilderPage() {
             initialTitle={itemName}
             courseId={searchParams.get("courseId") || ""}
             itemId={itemId}
+            subSectionId={subSectionId}
+            parentSectionId={sectionId}
             category="article"
+            isSectionLevel={isFromSection}
             onSave={handleArticleSave}
             onCancel={handleCancel}
             showHeaderButtons={false}
@@ -548,7 +638,10 @@ export default function SubSectionFormBuilderPage() {
             initialTitle={itemName}
             courseId={searchParams.get("courseId") || ""}
             itemId={itemId}
+            subSectionId={subSectionId}
+            parentSectionId={sectionId}
             category="quiz"
+            isSectionLevel={isFromSection}
             onSave={handleQuizSave}
             onCancel={handleCancel}
             showHeaderButtons={false}
@@ -559,7 +652,10 @@ export default function SubSectionFormBuilderPage() {
             initialTitle={itemName}
             courseId={searchParams.get("courseId") || ""}
             itemId={itemId}
-            category="tugas"
+            subSectionId={subSectionId}
+            parentSectionId={sectionId}
+            category="task"
+            isSectionLevel={isFromSection}
             onSave={handleTugasSave}
             onCancel={handleCancel}
             showHeaderButtons={false}

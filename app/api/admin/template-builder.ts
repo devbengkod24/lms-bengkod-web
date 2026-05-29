@@ -36,6 +36,13 @@ export const createTemplate = async (payload: {
 }): Promise<AxiosResponse> =>
   createPostRequest(`/api/v3/admin/builder-templates`, payload);
 
+// POST - Apply Template to SubSection
+export const applyTemplateToSubSection = async (
+  templateId: number,
+  subSectionId: number
+): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v3/admin/builder-templates/${templateId}/apply/sub_section/${subSectionId}`);
+
 // PUT - Update Template
 export const updateTemplate = async (
   id: number,

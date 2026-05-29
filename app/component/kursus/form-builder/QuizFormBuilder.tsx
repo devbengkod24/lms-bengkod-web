@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
 import { toast } from "react-toastify";
 import ToolboxSidebar, { type Template } from "./ToolboxSidebar";
-import { FIELD_TYPE_LABELS, FieldType } from "@/app/api/admin/course";
+import { FIELD_TYPE_LABELS, FieldType, getAdminDetailSubSection, getAdminDetailSection, getAdminDetailSubSubSection } from "@/app/api/admin/course";
+import { applyTemplateToSubSection } from "@/app/api/admin/template-builder";
 
 export type QuestionType = FieldType;
 
@@ -27,50 +28,35 @@ interface QuizFormBuilderProps {
   initialQuestions?: QuizQuestion[];
   courseId?: string;
   itemId?: string;
-  category?: "quiz" | "article" | "tugas";
+  subSectionId?: string;
+  parentSectionId?: string; // sectionId from URL params - used to determine if this is sub-sub-section
+  category?: "quiz" | "article" | "task";
+  isSectionLevel?: boolean; // true when editing section-level quiz/assignment
   onSave: (data: { title: string; questions: QuizQuestion[]; retryAttempts?: number | null; timeLimit?: number | null }) => void;
   onCancel?: () => void;
   showHeaderButtons?: boolean;
 }
 
-// ==================== TOOLBOX ICONS ====================
 const SingleChoiceIcon = () => (
-  <>
-    <circle cx="12" cy="12" r="10" />
-    <circle cx="12" cy="12" r="4" fill="currentColor" />
-  </>
+  <><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="4" fill="currentColor" /></>
 );
 
 const MultipleChoiceIcon = () => (
-  <>
-    <rect x="3" y="3" width="7" height="7" rx="1" />
-    <rect x="3" y="14" width="7" height="7" rx="1" />
-  </>
+  <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /></>
 );
 
 const LongTextIcon = () => (
-  <>
-    <line x1="4" y1="6" x2="20" y2="6" />
-    <line x1="4" y1="12" x2="20" y2="12" />
-    <line x1="4" y1="18" x2="14" y2="18" />
-  </>
+  <><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="14" y2="18" /></>
 );
 
 const ShortTextIcon = () => (
-  <>
-    <line x1="4" y1="9" x2="20" y2="9" />
-    <line x1="4" y1="15" x2="14" y2="15" />
-  </>
+  <><line x1="4" y1="9" x2="20" y2="9" /><line x1="4" y1="15" x2="14" y2="15" /></>
 );
 
 const NumberIcon = () => (
-  <>
-    <path d="M9 7v10M12 7v10M15 7v10" />
-    <rect x="5" y="5" width="14" height="14" rx="2" />
-  </>
+  <><path d="M9 7v10M12 7v10M15 7v10" /><rect x="5" y="5" width="14" height="14" rx="2" /></>
 );
 
-// ==================== DRAG HANDLE ====================
 const DragHandle = () => (
   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
     <circle cx="9" cy="5" r="1.5" /><circle cx="15" cy="5" r="1.5" />
@@ -79,7 +65,6 @@ const DragHandle = () => (
   </svg>
 );
 
-// ==================== QUESTION TYPE CONFIG ====================
 const TYPE_CONFIG: Record<FieldType, { label: string; bg: string; text: string }> = {
   single: { label: FIELD_TYPE_LABELS.single, bg: "bg-primary5", text: "text-primary1" },
   multiple: { label: FIELD_TYPE_LABELS.multiple, bg: "bg-primary5", text: "text-primary1" },
@@ -93,7 +78,6 @@ const TYPE_CONFIG: Record<FieldType, { label: string; bg: string; text: string }
   image: { label: FIELD_TYPE_LABELS.image, bg: "bg-primary5", text: "text-primary1" },
 };
 
-// ==================== QUESTION PREVIEW ====================
 function QuestionPreview({ question }: { question: QuizQuestion }) {
   if (question.type === "single" || question.type === "multiple") {
     const isMultiple = question.type === "multiple";
@@ -111,59 +95,35 @@ function QuestionPreview({ question }: { question: QuizQuestion }) {
   if (question.type === "shorttext") {
     return (
       <div className="h-8 border border-gray-300 rounded-lg px-3 flex items-center mt-2">
-        <input
-          type="text"
-          readOnly
-          placeholder="Jawaban singkat..."
-          className="w-full bg-transparent text-xs text-gray-400 outline-none placeholder:text-xs"
-        />
+        <input type="text" readOnly placeholder="Jawaban singkat..." className="w-full bg-transparent text-xs text-gray-400 outline-none placeholder:text-xs" />
       </div>
     );
   }
   if (question.type === "longtext") {
-    return (
-      <div className="min-h-[72px] border border-gray-300 rounded-lg px-3 py-2 text-xs text-gray-400 mt-2">
-        Jawaban panjang...
-      </div>
-    );
+    return <div className="min-h-[72px] border border-gray-300 rounded-lg px-3 py-2 text-xs text-gray-400 mt-2">Jawaban panjang...</div>;
   }
   if (question.type === "number") {
     return (
       <div className="h-8 border border-gray-300 rounded-lg px-3 mt-2 flex items-center">
-        <input
-          type="number"
-          readOnly
-          placeholder="Jawaban dengan angka"
-          className="w-full bg-transparent text-xs text-gray-400 outline-none"
-        />
-        <div className="flex flex-col gap-0.5 ml-2">
-          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-400">
-            <polyline points="18 15 12 9 6 15" />
-          </svg>
-          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-400">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </div>
+        <input type="number" readOnly placeholder="Jawaban dengan angka" className="w-full bg-transparent text-xs text-gray-400 outline-none" />
       </div>
     );
   }
   if (question.type === "date") {
-    return (
-      <div className="min-h-[72px] border border-gray-300 rounded-lg px-3 flex items-center text-sm text-gray-400 mt-2">
-        Tanggal...
-      </div>
-    );
+    return <div className="min-h-[72px] border border-gray-300 rounded-lg px-3 flex items-center text-sm text-gray-400 mt-2">Tanggal...</div>;
   }
   return null;
 }
 
-// ==================== MAIN FORM BUILDER ====================
 const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
   initialTitle = "",
   initialQuestions = [],
   courseId,
   itemId,
+  subSectionId,
+  parentSectionId,
   category = "quiz",
+  isSectionLevel = false,
   onSave,
   onCancel,
   showHeaderButtons = true,
@@ -179,30 +139,71 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
   const [retryAttempts, setRetryAttempts] = useState<number | null>(null);
   const [timeLimit, setTimeLimit] = useState<number | null>(null);
 
-  // Use itemId for localStorage if available, otherwise fall back to courseId
   const storageKey = itemId || courseId || "";
 
-  // Load from localStorage after mount (avoid hydration mismatch)
   useEffect(() => {
     if (typeof window !== "undefined" && storageKey) {
-      const saved = localStorage.getItem(`quiz_builder_${storageKey}`);
-      if (saved) {
-        try {
-          setQuestions(JSON.parse(saved));
-        } catch {
-          // keep initial questions
-        }
+      // Check if itemId is a valid numeric ID (not temporary)
+      const numericItemId = Number(itemId);
+      const isTemporaryId = itemId && itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
+
+      console.log("[QuizFormBuilder] Checking load condition:", { itemId, numericItemId, isTemporaryId, storageKey, isSectionLevel, subSectionId, parentSectionId });
+
+      // Determine which API to call based on level
+      let fetchFn;
+      if (isSectionLevel) {
+        fetchFn = getAdminDetailSection;
+      } else if (!parentSectionId || String(subSectionId) === String(parentSectionId)) {
+        fetchFn = getAdminDetailSubSection;
+      } else {
+        fetchFn = getAdminDetailSubSubSection;
       }
-      // Also load title from localStorage if available (prioritize saved title over URL param)
+
+      // Fetch from API if valid numeric itemId
+      if (itemId && !isTemporaryId && !isNaN(numericItemId) && numericItemId > 0) {
+        console.log("[QuizFormBuilder] Fetching from API for itemId:", numericItemId, isSectionLevel ? "(section level)" : (!parentSectionId || String(subSectionId) === String(parentSectionId) ? "(sub-section level)" : "(sub-sub-section level)"));
+        fetchFn(numericItemId)
+          .then((res) => {
+            console.log("[QuizFormBuilder] API response:", res);
+            // createRequest already returns response.data directly
+            const data = res;
+            if (data?.builder_fields && Array.isArray(data.builder_fields)) {
+              const loadedQuestions = data.builder_fields.map((f: any, idx: number) => {
+                const isChoiceType = ["single", "multiple"].includes(f.type);
+                return {
+                  id: `q_${Date.now()}_${idx}`,
+                  type: f.type,
+                  question: f.content || "",
+                  options: isChoiceType ? (f.options || []).map((opt: any, optIdx: number) => ({
+                    id: `opt_${Date.now()}_${idx}_${optIdx}`,
+                    text: opt.content || "",
+                  })) : undefined,
+                  correctAnswer: isChoiceType ? (f.options || []).find((opt: any) => opt.is_correct)?.id : undefined,
+                  points: f.points || 2,
+                };
+              });
+              console.log("[QuizFormBuilder] Loaded questions:", loadedQuestions);
+              setQuestions(loadedQuestions);
+            }
+            if (data?.title) {
+              setQuizTitle(data.title);
+            }
+          })
+          .catch((err) => console.error("[QuizFormBuilder] Failed to load sub-section:", err));
+      } else {
+        console.log("[QuizFormBuilder] Using localStorage fallback, storageKey:", storageKey);
+        // Fallback to localStorage for temp IDs
+        const saved = localStorage.getItem(`quiz_builder_${storageKey}`);
+        if (saved) { try { setQuestions(JSON.parse(saved)); } catch { /* keep initial questions */ } }
+      }
+
+      // Always load title from localStorage
       const savedTitle = localStorage.getItem(`title_${storageKey}`);
-      if (savedTitle) {
-        setQuizTitle(savedTitle);
-      }
+      if (savedTitle) { setQuizTitle(savedTitle); }
     }
     setIsHydrated(true);
-  }, [storageKey]);
+  }, [storageKey, itemId]);
 
-  // Save to localStorage when questions or title change
   useEffect(() => {
     if (typeof window !== "undefined" && storageKey && isHydrated) {
       localStorage.setItem(`quiz_builder_${storageKey}`, JSON.stringify(questions));
@@ -210,20 +211,51 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
     }
   }, [questions, quizTitle, storageKey, isHydrated]);
 
-  const tools: { type: QuestionType; label: string; svg: React.ReactNode }[] = [
-    { type: "single", label: "Single Choice", svg: <SingleChoiceIcon /> },
-    { type: "multiple", label: "Multiple Choice", svg: <MultipleChoiceIcon /> },
-    { type: "longtext", label: "Long Text", svg: <LongTextIcon /> },
-    { type: "shorttext", label: "Short Text", svg: <ShortTextIcon /> },
-    { type: "number", label: "Number", svg: <NumberIcon /> },
-  ];
-
   const activeQuestion = questions.find((q) => q.id === activeQuestionId);
   const totalPoints = questions.reduce((sum, q) => sum + q.points, 0);
 
-  const handleToolDragStart = (type: QuestionType) => {
-    setDraggingType(type);
-  };
+  // Callback when template is successfully applied via ToolboxSidebar
+  const handleApplyTemplateSuccess = useCallback(() => {
+    if (!itemId || isSectionLevel) return;
+
+    const isTempId = itemId && itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
+    if (isTempId) return;
+
+    let fetchFn;
+    if (!parentSectionId || String(subSectionId) === String(parentSectionId)) {
+      fetchFn = getAdminDetailSubSection;
+    } else {
+      fetchFn = getAdminDetailSubSubSection;
+    }
+
+    const numericItemId = Number(itemId);
+    if (!isNaN(numericItemId) && numericItemId > 0) {
+      fetchFn(numericItemId)
+        .then((res) => {
+          const data = res;
+          if (data?.builder_fields && Array.isArray(data.builder_fields)) {
+            const loadedQuestions = data.builder_fields.map((f: any, idx: number) => ({
+              id: `q_${Date.now()}_${idx}`,
+              type: f.type,
+              question: f.content || "",
+              points: f.points || 1,
+              options: f.options?.map((o: any, oIdx: number) => ({
+                id: `o_${Date.now()}_${idx}_${oIdx}`,
+                text: o.label || "",
+              })) || [],
+            }));
+            setQuestions(loadedQuestions);
+            if (loadedQuestions.length > 0) {
+              setActiveQuestionId(loadedQuestions[0].id);
+            }
+          }
+          if (data?.title) {
+            setQuizTitle(data.title);
+          }
+        })
+        .catch((err) => console.error("[QuizFormBuilder] Failed to reload after template apply:", err));
+    }
+  }, [itemId, subSectionId, parentSectionId, isSectionLevel]);
 
   const handleCanvasDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -234,9 +266,53 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
     setIsDragOver(false);
   };
 
-  const handleCanvasDrop = (e: React.DragEvent) => {
+  const handleCanvasDrop = async (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragOver(false);
+
+    const templateId = e.dataTransfer.getData("templateId");
+    if (templateId) {
+      try {
+        // Step 2 — Apply template via API
+        await applyTemplateToSubSection(Number(templateId), Number(subSectionId));
+
+        // Step 3 — Fetch updated sub-section after apply
+        let fetchFn;
+        if (!parentSectionId || String(subSectionId) === String(parentSectionId)) {
+          fetchFn = getAdminDetailSubSection;
+        } else {
+          fetchFn = getAdminDetailSubSubSection;
+        }
+
+        const data = await fetchFn(Number(itemId));
+        if (data?.builder_fields && Array.isArray(data.builder_fields)) {
+          // Step 4 — Map builder_fields to QuizQuestion
+          const loadedQuestions = data.builder_fields.map((f: any, idx: number) => {
+            const isChoiceType = ["single", "multiple"].includes(f.type);
+            return {
+              id: `q_${Date.now()}_${idx}`,
+              type: f.type,
+              question: f.content || "",
+              points: f.points || 1,
+              options: isChoiceType ? f.options?.map((o: any, oIdx: number) => ({
+                id: `o_${Date.now()}_${idx}_${oIdx}`,
+                text: o.label || "",
+              })) || [] : undefined,
+            };
+          });
+
+          // Step 5 — Update state
+          setQuestions(loadedQuestions);
+          setActiveQuestionId(loadedQuestions[0]?.id || null);
+          toast.success("Template diterapkan ke canvas");
+        }
+      } catch (error) {
+        console.error("Failed to apply template:", error);
+        toast.error("Gagal memuat template");
+      }
+      return;
+    }
+
     if (!draggingType) return;
 
     const isChoiceType = ["single", "multiple"].includes(draggingType);
@@ -264,7 +340,6 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
     const srcIdx = result.source.index;
     const dstIdx = result.destination.index;
     if (srcIdx === dstIdx) return;
-
     const newQuestions = [...questions];
     const [moved] = newQuestions.splice(srcIdx, 1);
     newQuestions.splice(dstIdx, 0, moved);
@@ -300,55 +375,41 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
 
   const handleSave = async () => {
     setIsSaving(true);
-    try {
-      await onSave({ title: quizTitle, questions, retryAttempts, timeLimit });
-    } finally {
-      setIsSaving(false);
-    }
+    try { await onSave({ title: quizTitle, questions, retryAttempts, timeLimit }); } finally { setIsSaving(false); }
   };
 
   return (
     <>
-      {/* Builder Header with Buttons */}
       {showHeaderButtons && (
-      <div className="flex items-center justify-end mb-4 gap-2">
-        <button
-          type="button"
-          onClick={() => setShowPreview(true)}
-          className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-          Preview
-        </button>
-        {onCancel && (
-          <button
-            onClick={onCancel}
-            className="px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
-          >
-            Batal
+        <div className="flex items-center justify-end mb-4 gap-2">
+          <button type="button" onClick={() => setShowPreview(true)}
+            className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />
+            </svg>
+            Preview
           </button>
-        )}
-        <button
-          onClick={handleSave}
-          disabled={isSaving || questions.length === 0}
-          className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm disabled:opacity-50"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>
-          {isSaving ? "Menyimpan..." : "Simpan"}
-        </button>
-      </div>
+          {onCancel && (
+            <button onClick={onCancel}
+              className="px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all">Batal</button>
+          )}
+          <button onClick={handleSave} disabled={isSaving || questions.length === 0}
+            className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm disabled:opacity-50">
+            <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" />
+            </svg>
+            {isSaving ? "Menyimpan..." : "Simpan"}
+          </button>
+        </div>
       )}
 
-      {/* Builder Body */}
       <div className="flex gap-4" style={{ height: "calc(100vh - 200px)" }}>
-        {/* LEFT: TOOLBOX SIDEBAR */}
         <ToolboxSidebar
           category={category}
           courseId={courseId}
-          onDragStart={(type) => handleToolDragStart(type as QuestionType)}
+          subSectionId={subSectionId}
+          onDragStart={(type) => setDraggingType(type as QuestionType)}
           onAddComponent={(type) => handleAddQuestion(type as QuestionType)}
           onApplyTemplate={(template) => {
             if (template.questions && template.questions.length > 0) {
@@ -357,11 +418,10 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
               toast.success("Template diterapkan ke canvas");
             }
           }}
+          onApplyTemplateSuccess={handleApplyTemplateSuccess}
         />
 
-        {/* CENTER: CANVAS - scrollable */}
         <div className="flex-1 min-w-0 overflow-y-auto">
-          {/* Header */}
           <div className="bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
             <div className="flex items-center justify-between mb-3">
               <div>
@@ -369,71 +429,44 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                 <p className="text-xs text-neutral3 mt-0.5">Drag untuk mengubah urutan</p>
               </div>
             </div>
-            <input
-              type="text"
-              value={quizTitle}
-              onChange={(e) => setQuizTitle(e.target.value)}
+            <input type="text" value={quizTitle} onChange={(e) => setQuizTitle(e.target.value)}
               placeholder="Ketik judul quiz di sini..."
               className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
             />
           </div>
 
-          {/* Drop Zone */}
           {questions.length === 0 && (
-            <div
-              onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
-              onDragLeave={() => setIsDragOver(false)}
-              onDrop={handleCanvasDrop}
+            <div onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
+              onDragLeave={() => setIsDragOver(false)} onDrop={handleCanvasDrop}
               className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
-                isDragOver && draggingType
-                  ? "border-[#1E3A8A] bg-[#f0f5fe] text-[#1E3A8A]"
-                  : "border-[#e2e8f0] text-[#888888] hover:border-[#1E3A8A]/50"
-              }`}
-            >
-              <svg className="w-5 h-5 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
-              {isDragOver ? "Lepaskan di sini" : "Drag komponen ke sini"}
+                isDragOver && draggingType ? "border-[#1E3A8A] bg-[#f0f5fe] text-[#1E3A8A]" : "border-[#e2e8f0] text-[#888888] hover:border-[#1E3A8A]/50"
+              }`}>
+              <svg className="w-5 h-5 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+                <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              {isDragOver ? "Lepaskan di sini" : "Drag blok ke sini"}
             </div>
           )}
 
-          {/* Questions */}
           <DragDropContext onDragEnd={handleDragEnd}>
             <Droppable droppableId="questions">
               {(provided) => (
-                <div
-                  ref={provided.innerRef}
-                  {...provided.droppableProps}
-                  onDragOver={handleCanvasDragOver}
-                  onDragLeave={handleCanvasDragLeave}
-                  onDrop={handleCanvasDrop}
-                  className={`rounded-[12px] transition-all ${
-                    isDragOver && draggingType
-                      ? "bg-blue-50 border-2 border-blue-500"
-                      : ""
-                  }`}
-                >
+                <div ref={provided.innerRef} {...provided.droppableProps}
+                  onDragOver={handleCanvasDragOver} onDragLeave={handleCanvasDragLeave} onDrop={handleCanvasDrop}
+                  className={`rounded-[12px] transition-all ${isDragOver && draggingType ? "bg-false" : ""}`}>
                   {questions.map((question, index) => {
                     const config = TYPE_CONFIG[question.type];
                     return (
                       <Draggable key={question.id} draggableId={question.id} index={index}>
                         {(provided, snapshot) => (
-                          <div
-                            ref={provided.innerRef}
-                            {...provided.draggableProps}
-                            onClick={() => setActiveQuestionId(question.id)}
+                          <div ref={provided.innerRef} {...provided.draggableProps} onClick={() => setActiveQuestionId(question.id)}
                             className={`w-full bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3 transition-all flex items-start gap-3 ${
-                              activeQuestionId === question.id
-                                ? "border-blue-500 shadow-md"
-                                : "hover:border-blue-500/50"
-                            } ${snapshot.isDragging ? "shadow-lg opacity-90" : "cursor-pointer"}`}
-                          >
-                            {/* Drag Handle */}
-                            <div
-                              {...provided.dragHandleProps}
-                              className={`cursor-grab active:cursor-grabbing flex-shrink-0 mt-0.5 p-1 rounded hover:bg-gray-100 ${snapshot.isDragging ? "text-blue-500" : "text-gray-400"}`}
-                            >
+                              activeQuestionId === question.id ? "border-blue-500 shadow-md" : "hover:border-blue-500/50"
+                            } ${snapshot.isDragging ? "shadow-lg opacity-90" : "cursor-pointer"}`}>
+                            <div {...provided.dragHandleProps}
+                              className={`cursor-grab active:cursor-grabbing flex-shrink-0 mt-0.5 p-1 rounded hover:bg-gray-100 ${snapshot.isDragging ? "text-blue-500" : "text-gray-400"}`}>
                               <DragHandle />
                             </div>
-
                             <div className="flex-1 min-w-0">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="flex items-center gap-2">
@@ -442,19 +475,15 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                                 </div>
                                 <div className="flex items-center gap-2">
                                   <span className="text-xs text-[#888888]">Poin:</span>
-                                  <input
-                                    type="number"
-                                    value={question.points}
+                                  <input type="number" value={question.points}
                                     onChange={(e) => handleUpdateQuestion({ ...question, points: parseInt(e.target.value) || 0 })}
                                     onClick={(e) => e.stopPropagation()}
-                                    className="w-12 px-2 py-1 border border-gray-200 rounded text-sm text-center"
-                                    min="0"
-                                  />
-                                  <button
-                                    onClick={(e) => { e.stopPropagation(); handleDeleteQuestion(question.id); }}
-                                    className="p-1.5 rounded-md bg-red-50 text-red-500 hover:bg-red-100 transition-all"
-                                  >
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" fill="none" stroke="#ef4444" strokeWidth="2"><polyline points="3 6 6 0 21 0 21 0 6 0 3 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M9 6V4h6v2" /></svg>
+                                    className="w-12 px-2 py-1 border border-gray-200 rounded text-sm text-center" min="0" />
+                                  <button onClick={(e) => { e.stopPropagation(); handleDeleteQuestion(question.id); }}
+                                    className="p-1.5 rounded-md bg-red-50 text-red-500 hover:bg-red-100 transition-all">
+                                    <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" fill="none" stroke="#ef4444" strokeWidth="2">
+                                      <polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M9 6V4h6v2" />
+                                    </svg>
                                   </button>
                                 </div>
                               </div>
@@ -471,9 +500,21 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
               )}
             </Droppable>
           </DragDropContext>
+
+          {questions.length > 0 && (
+            <div onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
+              onDragLeave={() => setIsDragOver(false)} onDrop={handleCanvasDrop}
+              className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
+                isDragOver && draggingType ? "border-blue-500 bg-blue-50 text-blue-600" : "border-[#e2e8f0] text-[#888888] hover:border-blue-500/50"
+              }`}>
+              <svg className="w-5 h-5 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+                <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              {isDragOver ? "Lepaskan di sini" : "Drag blok ke sini"}
+            </div>
+          )}
         </div>
 
-        {/* RIGHT: PROPERTIES - sticky */}
         <div className="w-72 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-140px)] flex flex-col overflow-hidden">
           <div className="px-4 pt-4 pb-3 border-b border-[#e2e8f0]">
             <p className="text-xs font-bold text-[#888888] uppercase tracking-wider">Statistik</p>
@@ -494,15 +535,15 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
           <div className="flex-1 overflow-y-auto p-4">
             {!activeQuestion ? (
               <div className="flex flex-col items-center text-center pt-6">
-                <svg className="w-10 h-10 text-[#e2e8f0] mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /></svg>
+                <svg className="w-10 h-10 text-[#e2e8f0] mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+                  <rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18" /><path d="M15 6" />
+                </svg>
                 <p className="text-xs text-[#888888] leading-relaxed">Klik soal di canvas untuk mengedit propertinya</p>
               </div>
             ) : (
               <div>
                 <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Pertanyaan</label>
-                <textarea
-                  value={activeQuestion.question}
-                  onChange={(e) => handleUpdateQuestion({ ...activeQuestion, question: e.target.value })}
+                <textarea value={activeQuestion.question} onChange={(e) => handleUpdateQuestion({ ...activeQuestion, question: e.target.value })}
                   placeholder="Ketik pertanyaan di sini..."
                   className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-xs text-primary1 outline-none focus:border-primary1 transition-colors resize-none mb-3"
                   rows={3}
@@ -514,32 +555,24 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                     <div className="space-y-2">
                       {activeQuestion.options?.map((option, idx) => (
                         <div key={option.id} className="flex items-center gap-2">
-                          <button
-                            type="button"
+                          <button type="button"
                             onClick={() => {
                               if (activeQuestion.type === "single") {
                                 handleUpdateQuestion({ ...activeQuestion, correctAnswer: option.id });
                               } else {
                                 const currentAnswers = Array.isArray(activeQuestion.correctAnswer) ? activeQuestion.correctAnswer : [];
                                 const isCorrect = currentAnswers.includes(option.id);
-                                const newAnswers = isCorrect
-                                  ? currentAnswers.filter((id: string) => id !== option.id)
-                                  : [...currentAnswers, option.id];
+                                const newAnswers = isCorrect ? currentAnswers.filter((id: string) => id !== option.id) : [...currentAnswers, option.id];
                                 handleUpdateQuestion({ ...activeQuestion, correctAnswer: newAnswers });
                               }
                             }}
                             className={`w-5 h-5 flex-shrink-0 border-2 ${
-                              activeQuestion.type === "single"
-                                ? "rounded-full"
-                                : "rounded"
+                              activeQuestion.type === "single" ? "rounded-full" : "rounded"
                             } ${
                               activeQuestion.type === "single"
-                                ? option.id === activeQuestion.correctAnswer
-                                  ? "border-blue-500 bg-blue-500"
-                                  : "border-gray-300"
+                                ? option.id === activeQuestion.correctAnswer ? "border-blue-500 bg-blue-500" : "border-gray-300"
                                 : Array.isArray(activeQuestion.correctAnswer) && activeQuestion.correctAnswer.includes(option.id)
-                                  ? "border-blue-500 bg-blue-500"
-                                  : "border-gray-300"
+                                  ? "border-blue-500 bg-blue-500" : "border-gray-300"
                             } flex items-center justify-center`}
                           >
                             {(activeQuestion.type === "single"
@@ -548,18 +581,14 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                               <div className={`w-2 h-2 ${activeQuestion.type === "single" ? "rounded-full" : "rounded-sm"} bg-white`} />
                             )}
                           </button>
-                          <input
-                            type="text"
-                            value={option.text}
+                          <input type="text" value={option.text}
                             onChange={(e) => {
                               const newOptions = [...(activeQuestion.options || [])];
                               newOptions[idx] = { ...option, text: e.target.value };
                               handleUpdateQuestion({ ...activeQuestion, options: newOptions });
                             }}
-                            className="flex-1 border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-blue-500 transition-colors"
-                          />
-                          <button
-                            type="button"
+                            className="flex-1 border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-blue-500 transition-colors" />
+                          <button type="button"
                             onClick={() => {
                               if ((activeQuestion.options?.length || 0) <= 2) return;
                               const newOptions = activeQuestion.options?.filter((_, i) => i !== idx) || [];
@@ -575,69 +604,24 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                               handleUpdateQuestion({ ...activeQuestion, options: newOptions, correctAnswer: newCorrectAnswer });
                             }}
                             disabled={(activeQuestion.options?.length || 0) <= 2}
-                            className="p-1.5 rounded-md bg-red-50 text-red-500 hover:bg-red-100 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
-                          >
-                            <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                            className="p-1.5 rounded-md bg-red-50 text-red-500 hover:bg-red-100 transition-all disabled:opacity-30 disabled:cursor-not-allowed">
+                            <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" fill="none" stroke="currentColor" strokeWidth="2">
+                              <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                            </svg>
                           </button>
                         </div>
                       ))}
-                      <button
-                        type="button"
+                      <button type="button"
                         onClick={() => {
-                          const newOptions = [
-                            ...(activeQuestion.options || []),
-                            { id: `opt_${Date.now()}`, text: `Opsi ${(activeQuestion.options?.length || 0) + 1}` }
-                          ];
+                          const newOptions = [...(activeQuestion.options || []), { id: `opt_${Date.now()}`, text: `Opsi ${(activeQuestion.options?.length || 0) + 1}` }];
                           handleUpdateQuestion({ ...activeQuestion, options: newOptions });
                         }}
-                        className="flex items-center gap-1.5 px-3 py-2 text-xs text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-[8px] transition-colors"
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                        className="flex items-center gap-1.5 px-3 py-2 text-xs text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-[8px] transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" fill="none" stroke="currentColor" strokeWidth="2">
+                          <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
                         Tambah Opsi
                       </button>
-                    </div>
-                    <div className="mt-3 pt-3 border-t border-gray-100">
-                      <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-2">Konfigurasi</label>
-                      <div className="flex items-center gap-2 cursor-pointer mb-3">
-                        <input
-                          type="checkbox"
-                          className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                        />
-                        <span className="text-xs text-gray-700">Wajib diisi</span>
-                      </div>
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <label className="text-xs text-[#6b7280]">Retry:</label>
-                          <select
-                            value={retryAttempts ?? ""}
-                            onChange={(e) => setRetryAttempts(e.target.value ? parseInt(e.target.value) : null)}
-                            className="flex-1 border border-[#e2e8f0] rounded-[8px] px-2 py-1 text-xs text-primary1 outline-none focus:border-primary1"
-                          >
-                            <option value="">Tanpa batasan</option>
-                            <option value="1">1x</option>
-                            <option value="2">2x</option>
-                            <option value="3">3x</option>
-                            <option value="5">5x</option>
-                          </select>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <label className="text-xs text-[#6b7280]">Waktu:</label>
-                          <select
-                            value={timeLimit ?? ""}
-                            onChange={(e) => setTimeLimit(e.target.value ? parseInt(e.target.value) : null)}
-                            className="flex-1 border border-[#e2e8f0] rounded-[8px] px-2 py-1 text-xs text-primary1 outline-none focus:border-primary1"
-                          >
-                            <option value="">Tanpa batasan</option>
-                            <option value="5">5 mnt</option>
-                            <option value="10">10 mnt</option>
-                            <option value="15">15 mnt</option>
-                            <option value="30">30 mnt</option>
-                            <option value="45">45 mnt</option>
-                            <option value="60">60 mnt</option>
-                            <option value="90">90 mnt</option>
-                          </select>
-                        </div>
-                      </div>
                     </div>
                   </>
                 )}
@@ -645,9 +629,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                 {activeQuestion.type === "shorttext" && (
                   <>
                     <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Jawaban Benar</label>
-                    <input
-                      type="text"
-                      value={activeQuestion.correctAnswer as string || ""}
+                    <input type="text" value={activeQuestion.correctAnswer as string || ""}
                       onChange={(e) => handleUpdateQuestion({ ...activeQuestion, correctAnswer: e.target.value })}
                       placeholder="Ketik jawaban benar"
                       className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-xs text-primary1 outline-none focus:border-primary1 transition-colors"
@@ -664,17 +646,13 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
         </div>
       </div>
 
-      {/* Preview Modal */}
       {showPreview && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-[12px] w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
             <div className="flex items-center justify-between p-4 border-b border-[#e2e8f0]">
               <h3 className="text-lg font-bold text-primary1">Preview Quiz</h3>
-              <button
-                type="button"
-                onClick={() => setShowPreview(false)}
-                className="p-2 hover:bg-gray-100 rounded-[8px] transition-colors text-gray-500 hover:text-gray-700"
-              >
+              <button type="button" onClick={() => setShowPreview(false)}
+                className="p-2 hover:bg-gray-100 rounded-[8px] transition-colors text-gray-500 hover:text-gray-700">
                 <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
@@ -697,24 +675,12 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                       {(q.type === "single" || q.type === "multiple") && q.options && (
                         <div className="space-y-2 ml-4">
                           {q.options.map((opt, i) => (
-                            <div key={opt.id} className="flex items-center gap-2">
+                            <div key={i} className="flex items-center gap-2">
                               <div className={`w-4 h-4 border-2 ${q.type === "multiple" ? "rounded" : "rounded-full"} border-gray-300`} />
                               <span className="text-sm text-gray-700">{opt.text}</span>
                             </div>
                           ))}
                         </div>
-                      )}
-                      {q.type === "shorttext" && (
-                        <input type="text" disabled className="w-full border border-gray-300 rounded-[8px] px-3 py-2 text-sm bg-white" placeholder="Jawaban singkat..." />
-                      )}
-                      {q.type === "longtext" && (
-                        <textarea disabled className="w-full border border-gray-300 rounded-[8px] px-3 py-2 text-sm bg-white resize-none" rows={3} placeholder="Jawaban panjang..." />
-                      )}
-                      {q.type === "number" && (
-                        <input type="number" disabled className="w-full border border-gray-300 rounded-[8px] px-3 py-2 text-sm bg-white" placeholder="Angka..." />
-                      )}
-                      {q.type === "date" && (
-                        <input type="date" disabled className="w-full border border-gray-300 rounded-[8px] px-3 py-2 text-sm bg-white" />
                       )}
                     </div>
                   ))
