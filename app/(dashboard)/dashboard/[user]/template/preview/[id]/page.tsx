@@ -25,20 +25,33 @@ const catMap: Record<string, string> = {
   QUIZ: "quiz",
   ASSIGNMENT: "tugas",
   ARTICLE: "artikel",
-  SECTION: "artikel",  // ← tambah ini untuk data seeder lama
+  SECTION: "artikel", // ← tambah ini untuk data seeder lama
 };
 
 // ============================================================
 // PREVIEW COMPONENTS
 // ============================================================
-function SingleChoicePreview({ label, options, hint }: { label: string; options: string[]; hint?: string }) {
+function SingleChoicePreview({
+  label,
+  options,
+  hint,
+}: {
+  label: string;
+  options: string[];
+  hint?: string;
+}) {
   return (
     <div className="space-y-4">
-      <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan Pilihan Tunggal"}</p>
+      <p className="text-sm font-medium text-neutral1">
+        {label || "Pertanyaan Pilihan Tunggal"}
+      </p>
       {hint && <p className="text-xs text-neutral3">{hint}</p>}
       <div className="space-y-3">
         {options.map((opt, i) => (
-          <label key={i} className="flex items-center gap-3 cursor-pointer group">
+          <label
+            key={i}
+            className="flex items-center gap-3 cursor-pointer group"
+          >
             <div className="w-5 h-5 rounded-full border-2 border-gray-200 group-hover:border-primary1 transition-colors flex-shrink-0" />
             <span className="text-sm text-neutral1">{opt}</span>
           </label>
@@ -48,14 +61,27 @@ function SingleChoicePreview({ label, options, hint }: { label: string; options:
   );
 }
 
-function MultipleChoicePreview({ label, options, hint }: { label: string; options: string[]; hint?: string }) {
+function MultipleChoicePreview({
+  label,
+  options,
+  hint,
+}: {
+  label: string;
+  options: string[];
+  hint?: string;
+}) {
   return (
     <div className="space-y-4">
-      <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan Pilihan Ganda"}</p>
+      <p className="text-sm font-medium text-neutral1">
+        {label || "Pertanyaan Pilihan Ganda"}
+      </p>
       {hint && <p className="text-xs text-neutral3">{hint}</p>}
       <div className="space-y-3">
         {options.map((opt, i) => (
-          <label key={i} className="flex items-center gap-3 cursor-pointer group">
+          <label
+            key={i}
+            className="flex items-center gap-3 cursor-pointer group"
+          >
             <div className="w-5 h-5 rounded border-2 border-gray-200 group-hover:border-primary1 transition-colors flex-shrink-0" />
             <span className="text-sm text-neutral1">{opt}</span>
           </label>
@@ -65,10 +91,18 @@ function MultipleChoicePreview({ label, options, hint }: { label: string; option
   );
 }
 
-function ShortTextPreview({ label, placeholder }: { label: string; placeholder?: string }) {
+function ShortTextPreview({
+  label,
+  placeholder,
+}: {
+  label: string;
+  placeholder?: string;
+}) {
   return (
     <div className="space-y-2">
-      <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan Jawaban Singkat"}</p>
+      <p className="text-sm font-medium text-neutral1">
+        {label || "Pertanyaan Jawaban Singkat"}
+      </p>
       <input
         type="text"
         placeholder={placeholder || "Jawaban singkat..."}
@@ -79,10 +113,18 @@ function ShortTextPreview({ label, placeholder }: { label: string; placeholder?:
   );
 }
 
-function LongTextPreview({ label, placeholder }: { label: string; placeholder?: string }) {
+function LongTextPreview({
+  label,
+  placeholder,
+}: {
+  label: string;
+  placeholder?: string;
+}) {
   return (
     <div className="space-y-2">
-      <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan Jawaban Panjang"}</p>
+      <p className="text-sm font-medium text-neutral1">
+        {label || "Pertanyaan Jawaban Panjang"}
+      </p>
       <textarea
         placeholder={placeholder || "Jawaban panjang..."}
         rows={4}
@@ -96,7 +138,9 @@ function LongTextPreview({ label, placeholder }: { label: string; placeholder?: 
 function NumberPreview({ label }: { label: string }) {
   return (
     <div className="space-y-2">
-      <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan Angka"}</p>
+      <p className="text-sm font-medium text-neutral1">
+        {label || "Pertanyaan Angka"}
+      </p>
       <input
         type="number"
         placeholder="0"
@@ -110,7 +154,9 @@ function NumberPreview({ label }: { label: string }) {
 function RichTextPreview({ label }: { label: string }) {
   return (
     <div className="space-y-2" data-color-mode="light">
-      <p className="text-sm font-medium text-neutral1">{label || "Teks Artikel"}</p>
+      <p className="text-sm font-medium text-neutral1">
+        {label || "Teks Artikel"}
+      </p>
       <MDEditor
         value="## Judul\n\nTulis konten artikel di sini..."
         preview="edit"
@@ -129,7 +175,12 @@ function ImagePreview({ label }: { label: string }) {
     <div className="space-y-2">
       <p className="text-sm font-medium text-neutral1">{label || "Gambar"}</p>
       <div className="border-2 border-dashed border-gray-200 rounded-lg min-h-[120px] flex flex-col items-center justify-center bg-neutral5 cursor-pointer hover:border-primary1/50 transition-colors">
-        <svg className="w-10 h-10 text-neutral3 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg
+          className="w-10 h-10 text-neutral3 mb-2"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
           <rect x="3" y="3" width="18" height="18" rx="2" />
           <circle cx="8.5" cy="8.5" r="1.5" />
           <polyline points="21 15 16 10 5 21" />
@@ -152,7 +203,11 @@ function VideoEmbedPreview({ label }: { label: string }) {
           disabled
         />
         <div className="h-32 flex items-center justify-center bg-[#f0f5fe]">
-          <svg className="w-12 h-12 text-neutral3" fill="currentColor" viewBox="0 0 24 24">
+          <svg
+            className="w-12 h-12 text-neutral3"
+            fill="currentColor"
+            viewBox="0 0 24 24"
+          >
             <polygon points="5 3 19 12 5 21 5 3" />
           </svg>
         </div>
@@ -164,14 +219,23 @@ function VideoEmbedPreview({ label }: { label: string }) {
 function FileUploadPreview({ label }: { label: string }) {
   return (
     <div className="space-y-2">
-      <p className="text-sm font-medium text-neutral1">{label || "Upload File"}</p>
+      <p className="text-sm font-medium text-neutral1">
+        {label || "Upload File"}
+      </p>
       <div className="border-2 border-dashed border-gray-200 rounded-lg min-h-[150px] flex flex-col items-center justify-center bg-neutral5 cursor-pointer hover:border-primary1/50 transition-colors px-4">
-        <svg className="w-10 h-10 text-neutral3 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg
+          className="w-10 h-10 text-neutral3 mb-3"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
           <polyline points="17 8 12 3 7 8" />
           <line x1="12" y1="3" x2="12" y2="15" />
         </svg>
-        <p className="text-sm font-medium text-neutral1 mb-1">Drag & drop file di sini</p>
+        <p className="text-sm font-medium text-neutral1 mb-1">
+          Drag & drop file di sini
+        </p>
         <p className="text-xs text-neutral3">atau klik untuk memilih file</p>
       </div>
     </div>
@@ -188,7 +252,12 @@ interface ApiField {
   points: number;
   sort_order: number;
   is_required: boolean;
-  options: { id: number; label: string; is_correct: boolean; sort_order: number }[];
+  options: {
+    id: number;
+    label: string;
+    is_correct: boolean;
+    sort_order: number;
+  }[];
 }
 
 function renderField(field: ApiField, index: number) {
@@ -213,13 +282,27 @@ function renderField(field: ApiField, index: number) {
         />
       );
     case "short_text":
-      return <ShortTextPreview key={field.id} label={label || "Pertanyaan Jawaban Singkat"} />;
+      return (
+        <ShortTextPreview
+          key={field.id}
+          label={label || "Pertanyaan Jawaban Singkat"}
+        />
+      );
     case "long_text":
-      return <LongTextPreview key={field.id} label={label || "Pertanyaan Jawaban Panjang"} />;
+      return (
+        <LongTextPreview
+          key={field.id}
+          label={label || "Pertanyaan Jawaban Panjang"}
+        />
+      );
     case "number":
-      return <NumberPreview key={field.id} label={label || "Pertanyaan Angka"} />;
+      return (
+        <NumberPreview key={field.id} label={label || "Pertanyaan Angka"} />
+      );
     case "file_upload":
-      return <FileUploadPreview key={field.id} label={label || "Upload File"} />;
+      return (
+        <FileUploadPreview key={field.id} label={label || "Upload File"} />
+      );
     case "image":
       return <ImagePreview key={field.id} label={label || "Gambar"} />;
     case "rich_text":
@@ -243,7 +326,7 @@ interface TemplateDetail {
   title: string;
   type: string;
   description: string;
-  fields: ApiField[];
+  builder_fields: ApiField[];
 }
 
 export default function PreviewTemplatePage() {
@@ -269,7 +352,7 @@ export default function PreviewTemplatePage() {
     if (id) loadTemplate();
   }, [id]);
 
-  const category = template ? (catMap[template.type] || "quiz") : "quiz";
+  const category = template ? catMap[template.type] || "quiz" : "quiz";
 
   const categoryColors: Record<string, string> = {
     quiz: "bg-purple-100 text-purple-700",
@@ -310,11 +393,18 @@ export default function PreviewTemplatePage() {
   if (!template) {
     return (
       <div className="px-4 py-5 text-center">
-        <svg className="w-12 h-12 mx-auto text-neutral3 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg
+          className="w-12 h-12 mx-auto text-neutral3 mb-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
           <polyline points="14 2 14 8 20 8" />
         </svg>
-        <p className="text-neutral1 font-medium mb-4">Template tidak ditemukan</p>
+        <p className="text-neutral1 font-medium mb-4">
+          Template tidak ditemukan
+        </p>
         <button
           onClick={() => router.push("/dashboard/admin/template")}
           className="px-4 py-2 bg-primary1 text-white rounded-lg hover:bg-primary2 transition-colors text-sm font-medium"
@@ -328,9 +418,13 @@ export default function PreviewTemplatePage() {
   return (
     <div className="px-4 py-5">
       <div className="flex flex-col gap-1 mb-6">
-        <h2 className="text-xl font-semibold text-neutral1">{template.title}</h2>
+        <h2 className="text-xl font-semibold text-neutral1">
+          {template.title}
+        </h2>
         <p className="text-sm text-neutral3">{template.description}</p>
-        <span className={`inline-block text-xs font-medium px-3 py-1 rounded-[6px] w-fit mt-1 ${categoryColors[category] || "bg-gray-100 text-gray-700"}`}>
+        <span
+          className={`inline-block text-xs font-medium px-3 py-1 rounded-[6px] w-fit mt-1 ${categoryColors[category] || "bg-gray-100 text-gray-700"}`}
+        >
           {categoryLabels[category] || category}
         </span>
       </div>
@@ -338,15 +432,17 @@ export default function PreviewTemplatePage() {
       <div>
         {category === "artikel" ? (
           <div className="space-y-6">
-            {template.fields.map((field, index) => (
+            {(template.builder_fields || []).map((field, index) => (
               <div key={field.id}>{renderField(field, index)}</div>
             ))}
           </div>
         ) : (
           <div className="space-y-5">
-            {template.fields.map((field, index) => (
+            {(template.builder_fields || []).map((field, index) => (
               <div key={field.id} className="flex items-start gap-3">
-                <span className="text-sm font-medium text-neutral2 mt-0.5 flex-shrink-0">{index + 1}.</span>
+                <span className="text-sm font-medium text-neutral2 mt-0.5 flex-shrink-0">
+                  {index + 1}.
+                </span>
                 <div className="flex-1">{renderField(field, index)}</div>
               </div>
             ))}

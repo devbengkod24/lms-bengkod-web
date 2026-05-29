@@ -1125,6 +1125,8 @@ const SectionKursusPage = () => {
 
           <Droppable droppableId="sections" type="SECTION">
             {(provided) => (
+
+              
               <div
                 {...provided.droppableProps}
                 ref={provided.innerRef}
@@ -1154,14 +1156,16 @@ const SectionKursusPage = () => {
                             </div>
 
                             <div className="w-full px-6 py-4 flex items-center gap-2">
-                              <span
-                                onClick={() => handleToggleSection(section.id)}
-                                className="cursor-pointer p-1 hover:bg-gray-100 rounded"
-                              >
-                                <ChevronIcon
-                                  expanded={!!expandedSections[section.id]}
-                                />
-                              </span>
+                              {(!["QUIZ", "ASSIGNMENT"].includes(section.type?.toUpperCase())) && (
+                                <span
+                                  onClick={() => handleToggleSection(section.id)}
+                                  className="cursor-pointer p-1 hover:bg-gray-100 rounded"
+                                >
+                                  <ChevronIcon
+                                    expanded={!!expandedSections[section.id]}
+                                  />
+                                </span>
+                              )}
                               <span className={`font-medium ${!section.is_published ? "line-through opacity-45" : ""}`}>
                                 {section.name}
                               </span>
@@ -1185,27 +1189,30 @@ const SectionKursusPage = () => {
                               </button>
                             </div>
 
-                            <div className="px-6 py-4 flex gap-1.5">
-                              <button
-                                onClick={() =>
-                                  handleOpenModalSubSection(section.id)
-                                }
-                                className="bg-green-500 hover:bg-green-600 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
-                                title="Tambah Sub Section"
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  height="16"
-                                  width="16"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
+                            {/* Only show "Tambah Sub Section" button for non-QUIZ and non-ASSIGNMENT sections */}
+                            <div className="flex items-center gap-2">
+                              {(!section.type || !["QUIZ", "ASSIGNMENT"].includes(section.type.toUpperCase())) && (
+                                <button
+                                  onClick={() =>
+                                    handleOpenModalSubSection(section.id)
+                                  }
+                                  className="bg-green-500 hover:bg-green-600 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                  title="Tambah Sub Section"
                                 >
-                                  <line x1="12" y1="5" x2="12" y2="19" />
-                                  <line x1="5" y1="12" x2="19" y2="12" />
-                                </svg>
-                              </button>
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    height="16"
+                                    width="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                  >
+                                    <line x1="12" y1="5" x2="12" y2="19" />
+                                    <line x1="5" y1="12" x2="19" y2="12" />
+                                  </svg>
+                                </button>
+                              )}
 
                               <button
                                 onClick={() => {
@@ -1303,7 +1310,7 @@ const SectionKursusPage = () => {
                                                   </div>
 
                                                   <div className="w-full px-6 py-3 flex items-center gap-2">
-                                                    {subSection.items.length > 0 && (
+                                                    {subSection.items.length > 0 && !["quiz", "tugas"].includes(subSection.category?.toLowerCase()) && (
                                                       <span
                                                         onClick={() =>
                                                           handleToggleSubSection(

@@ -205,7 +205,7 @@ const HomeDosenAsisten = () => {
   );
 
   return (
-    <div className="flex flex-col gap-6 pb-8" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+    <div className="flex flex-col gap-6 pb-8">
 
       {/* ══════════════════════ HERO CARD ══════════════════════ */}
       <div

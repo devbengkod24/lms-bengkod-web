@@ -66,7 +66,7 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
       const toArray = (data: any) => Array.isArray(data) ? data : data ? [data] : (() => { throw new Error("Unexpected format"); })();
       setKelas(toArray(response.data));
       setTugas(toArray(responseAssigment.data));
-      setTotalPages(responseAssigment.meta.pagination.total_pages);
+      setTotalPages(responseAssigment.data?.meta?.pagination?.total_pages ?? 1);
     } catch { setError("Failed to fetch classrooms"); } finally { setLoading(false); }
   }, [classroomId, role_user, searchTerm, currentPage]);
 

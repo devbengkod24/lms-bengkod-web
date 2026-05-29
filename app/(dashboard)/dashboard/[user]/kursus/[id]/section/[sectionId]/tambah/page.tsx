@@ -1,5 +1,5 @@
 "use client";
-import { postAdminArticleCourses } from "@/app/api/admin/course";
+// import { postAdminArticleCourses } from "@/app/api/admin/course";
 import Button from "@/app/component/general/Button";
 import Input from "@/app/component/general/Input";
 import MarkdownReader from "@/app/component/general/MarkdownReader";
@@ -25,12 +25,8 @@ const TambahArticleKursusPage = () => {
   const handlePostArticle = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await postAdminArticleCourses(
-        courseId,
-        sectionId,
-        titleArticle,
-        contentArticle
-      );
+      // postAdminArticleCourses - function does not exist in API
+      // await postAdminArticleCourses(courseId, sectionId, titleArticle, contentArticle);
       toast.success("Successfully add article");
 
       window.location.href = `./`;

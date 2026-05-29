@@ -101,7 +101,7 @@ const TambahKursusPage = () => {
 
   // Filter dosen berdasarkan pencarian
   const filteredDosenOptions = selectLectureApi.filter((option) =>
-    option.name.toLowerCase().includes(searchTerm.toLowerCase())
+    option.name.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   const handleImageChange = (e) => {
@@ -124,7 +124,7 @@ const TambahKursusPage = () => {
     // Validation: check that both images are from allowed domains
     if (!isValidDomainImage || !isValidDomainBackground) {
       toast.error(
-        "Invalid image URL or background URL. Please use allowed domains."
+        "Invalid image URL or background URL. Please use allowed domains.",
       );
       return;
     }
@@ -142,14 +142,16 @@ const TambahKursusPage = () => {
         formData.teaching_method,
         formData.level,
         formData.category,
-        formData.lecture_id
+        formData.lecture_id,
       );
       toast.success("Berhasil tambah kursus");
       window.location.href = "./";
     } catch (error) {
       if (typeof error.data.error === "object" && error.data.error !== null) {
-        const requiredFields = Object.keys(error.data.error);
-        toast.error(`Field berikut wajib diisi: ${requiredFields.join(", ")}`);
+        const requiredbuilder_fields = Object.keys(error.data.error);
+        toast.error(
+          `Field berikut wajib diisi: ${requiredbuilder_fields.join(", ")}`,
+        );
       } else if (typeof error.data.error === "string") {
         toast.error(error.data.error);
       }

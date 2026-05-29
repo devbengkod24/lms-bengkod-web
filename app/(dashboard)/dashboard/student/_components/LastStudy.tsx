@@ -50,7 +50,7 @@ const LastStudy = ({ onLoadStart, onLoadEnd }) => {
           <path
             d="M6.96484 16.9641H2.96484C1.86026 16.9641 0.964837 16.0686 0.964844 14.9641L0.964921 2.9641C0.964928 1.85954 1.86036 0.964111 2.96492 0.964111H11.9651C13.0697 0.964111 13.9651 1.85954 13.9651 2.96411V6.96411M4.46516 4.96411H10.4652M4.46516 7.96411H10.4652M4.46516 10.9641H7.46516M9.96501 14.2066L14.2076 9.96399L17.0361 12.7924L12.7934 17.0351H9.96501V14.2066Z"
             stroke="white"
-            strokeWidth="1.66667"
+            stroke-width="1.66667"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
@@ -73,7 +73,12 @@ const LastStudy = ({ onLoadStart, onLoadEnd }) => {
             <Image
               width={400}
               height={400}
-              src={lastStudy.image}
+              // src={lastStudy.image}
+              src={
+                lastStudy.image?.includes("hehe")
+                  ? "/default.png"
+                  : lastStudy.image || "/default.png"
+              }
               className="bg-cover w-16 h-16 aspect-square object-cover rounded"
               alt=""
             />
@@ -93,7 +98,7 @@ const LastStudy = ({ onLoadStart, onLoadEnd }) => {
                   <path
                     d="M7.44581 2.33991L4.48754 5.29819C4.13576 5.64996 3.56543 5.64996 3.21366 5.29819C2.86115 4.94568 2.862 4.37389 3.21555 4.02243L5.5096 1.74192L6.08572 1.1658C6.78669 0.464829 7.9232 0.464829 8.62417 1.1658C9.32514 1.86678 9.32514 3.00328 8.62417 3.70425L8.05672 4.27171L5.90609 6.42233C4.79362 7.58116 3.10795 7.75748 1.92936 6.62604C0.765209 5.50845 0.962529 3.83293 2.13961 2.65585L4.28176 0.513367"
                     stroke="black"
-                    strokeWidth="0.833333"
+                    stroke-width="0.833333"
                     stroke-linecap="round"
                     stroke-linejoin="round"
                   />

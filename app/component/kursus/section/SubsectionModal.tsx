@@ -95,7 +95,7 @@ const SubsectionModal: React.FC<SubsectionModalProps> = ({
         <div className="flex gap-2 pt-2">
           <Button
             text="Batal"
-            variant="secondary"
+            theme="secondary"
             className="flex-1"
             onClick={handleClose}
           />

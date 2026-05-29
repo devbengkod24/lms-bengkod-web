@@ -10,90 +10,42 @@ import {
   ResponsiveContainer,
   Cell,
 } from "recharts";
+import { getAdminDashboardV3 } from "@/app/api/admin/dashboard";
 
 const Skeleton = ({ className }: { className: string }) => (
   <div className={`animate-pulse bg-gray-200 rounded ${className}`} />
 );
 
-const DUMMY_COURSES = [
-  { id: 1, name: "Junior Web Developer",       category: "Web Developer", updatedAt: "2 hari lalu" },
-  { id: 2, name: "Intermediate Web Developer", category: "Web Developer", updatedAt: "5 hari lalu" },
-  { id: 3, name: "Data Science V2",            category: "Data Science",  updatedAt: "1 minggu lalu" },
-];
+interface DashboardData {
+  cards: {
+    total_students: number;
+    active_classes: number;
+    total_courses: number;
+    total_learning_paths: number;
+  };
+  recent_contents: Array<{
+    id: number;
+    type: string;
+    title: string;
+    author: string;
+    updated_at: string;
+    created_at: string;
+  }>;
+  top_5_popular_courses: Array<{
+    id: number;
+    title: string;
+    author: string;
+    image: string;
+    student_count: number;
+  }>;
+}
 
-const DUMMY_PATHS = [
-  { id: 1, name: "Web Developer",    steps: 2, updatedAt: "3 hari lalu" },
-  { id: 2, name: "Data Science",     steps: 3, updatedAt: "1 minggu lalu" },
-  { id: 3, name: "Mobile Developer", steps: 2, updatedAt: "2 minggu lalu" },
-];
+// const DUMMY_PATHS = [
+//   { id: 1, name: "Web Developer",    steps: 2, updatedAt: "3 hari lalu" },
+//   { id: 2, name: "Data Science",     steps: 3, updatedAt: "1 minggu lalu" },
+//   { id: 3, name: "Mobile Developer", steps: 2, updatedAt: "2 minggu lalu" },
+// ];
 
-const DUMMY_CHART = [
-  { label: "Machine Learning",   value: 835, color: "#1e40af" },
-  { label: "Junior Web Dev",     value: 834, color: "#2563eb" },
-  { label: "Data Science V2",    value: 561, color: "#3b82f6" },
-  { label: "Deep Learning",      value: 126, color: "#60a5fa" },
-  { label: "Dasar Jaringan",     value: 16,  color: "#93c5fd" },
-];
-
-const DUMMY_STATS = [
-  {
-    label: "Total Mahasiswa",
-    sub: "Terdaftar aktif",
-    value: "1.813",
-    gradient: "linear-gradient(135deg,#5b21b6 0%,#7c3aed 100%)",
-    labelColor: "#C4B5FD",
-    href: "/dashboard/admin/pengguna/mahasiswa",
-    icon: (
-      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-      </svg>
-    ),
-  },
-  {
-    label: "Total Kursus",
-    sub: "Konten tersedia",
-    value: "24",
-    gradient: "linear-gradient(135deg,#0f766e 0%,#0d9488 100%)",
-    labelColor: "#99F6E4",
-    href: "/dashboard/admin/kursus",
-    icon: (
-      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-      </svg>
-    ),
-  },
-  {
-    label: "Learning Path",
-    sub: "Path aktif",
-    value: "6",
-    gradient: "linear-gradient(135deg,#9a3412 0%,#ea580c 100%)",
-    labelColor: "#FED7AA",
-    href: "/dashboard/admin/learning-path",
-    icon: (
-      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-      </svg>
-    ),
-  },
-  {
-    label: "Kelas Aktif",
-    sub: "Semester ini",
-    value: "10",
-    gradient: "linear-gradient(135deg,#9f1239 0%,#e11d48 100%)",
-    labelColor: "#FECDD3",
-    href: "/dashboard/admin/kelas",
-    icon: (
-      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-        <polyline points="9 22 9 12 15 12 15 22" />
-      </svg>
-    ),
-  },
-];
 
 // ─── Greeting Banner ───────────────────────────────────────────────────────────
 const GreetingBanner = () => {
@@ -125,7 +77,17 @@ const GreetingBanner = () => {
 };
 
 // ─── Stat Card ─────────────────────────────────────────────────────────────────
-const StatCard = ({ label, sub, value, gradient, labelColor, href, icon }: typeof DUMMY_STATS[0]) => (
+interface StatCardProps {
+  label: string;
+  sub: string;
+  value: string;
+  gradient: string;
+  labelColor: string;
+  href: string;
+  icon: React.ReactNode;
+}
+
+const StatCard = ({ label, sub, value, gradient, labelColor, href, icon }: StatCardProps) => (
   <Link
     href={href}
     className="relative rounded-2xl overflow-hidden p-4 cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl flex items-center gap-3"
@@ -154,11 +116,13 @@ const StatCard = ({ label, sub, value, gradient, labelColor, href, icon }: typeo
 );
 
 // ─── Bar Chart (Recharts) ───────────────────────────────────────────────────────
-const StatsBarChart = () => {
-  const data = DUMMY_CHART.map((d) => ({
-    name: d.label,
-    value: d.value,
-    color: d.color,
+const COLORS = ["#1e40af", "#2563eb", "#3b82f6", "#60a5fa", "#93c5fd"];
+
+const StatsBarChart = ({ courses }: { courses: DashboardData["top_5_popular_courses"] }) => {
+  const data = (courses || []).slice(0, 5).map((d, i) => ({
+    name: d.title.length > 15 ? d.title.substring(0, 15) + "..." : d.title,
+    value: d.student_count,
+    color: COLORS[i % COLORS.length],
   }));
 
 const CustomTooltip = ({ active, payload, label }: any) => {
@@ -184,7 +148,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
   return (
-    <ResponsiveContainer width="100%" height={230}>
+    <ResponsiveContainer width="100%" height="100%">
       <BarChart data={data} margin={{ right: 20, left: 10, bottom: 0 }}>
         <XAxis
           dataKey="name"
@@ -234,12 +198,21 @@ const Card = ({
 
 // ─── Main Component ────────────────────────────────────────────────────────────
 const HomeDashboardAdmin = () => {
-  const [activeTab, setActiveTab] = useState<"kursus" | "path">("kursus");
   const [loading, setLoading] = useState(true);
+  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1500);
-    return () => clearTimeout(timer);
+    const fetchData = async () => {
+      try {
+        const response = await getAdminDashboardV3();
+        setDashboardData(response.data);
+      } catch (error) {
+        console.error("Error fetching dashboard data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
   }, []);
 
   if (loading) {
@@ -267,9 +240,10 @@ const HomeDashboardAdmin = () => {
 
       {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {DUMMY_STATS.map((s) => (
-          <StatCard key={s.label} {...s} />
-        ))}
+        <StatCard label="Total Mahasiswa" sub="Terdaftar aktif" value={dashboardData?.cards.total_students?.toString() || "0"} gradient="linear-gradient(135deg,#5b21b6 0%,#7c3aed 100%)" labelColor="#C4B5FD" href="/dashboard/admin/pengguna/mahasiswa" icon={<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>} />
+        <StatCard label="Total Kursus" sub="Konten tersedia" value={dashboardData?.cards.total_courses?.toString() || "0"} gradient="linear-gradient(135deg,#0f766e 0%,#0d9488 100%)" labelColor="#99F6E4" href="/dashboard/admin/kursus" icon={<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>} />
+        <StatCard label="Learning Path" sub="Path aktif" value={dashboardData?.cards.total_learning_paths?.toString() || "0"} gradient="linear-gradient(135deg,#9a3412 0%,#ea580c 100%)" labelColor="#FED7AA" href="/dashboard/admin/learning-path" icon={<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>} />
+        <StatCard label="Kelas Aktif" sub="Semester ini" value={dashboardData?.cards.active_classes?.toString() || "0"} gradient="linear-gradient(135deg,#9f1239 0%,#e11d48 100%)" labelColor="#FECDD3" href="/dashboard/admin/kelas" icon={<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg>} />
       </div>
 
       {/* Bottom Grid */}
@@ -286,75 +260,33 @@ const HomeDashboardAdmin = () => {
             </svg>
           }
         >
-          {/* Tabs */}
-          <div className="flex gap-1 p-1 bg-gray-100 rounded-lg">
-            {(["kursus", "path"] as const).map((t) => (
-              <button
-                key={t}
-                onClick={(e) => { e.preventDefault(); setActiveTab(t); }}
-                className={`flex-1 text-xs py-1.5 rounded-md font-medium transition-all ${
-                  activeTab === t
-                    ? "bg-white text-gray-800 shadow-sm"
-                    : "text-gray-500 hover:text-gray-700"
-                }`}
-              >
-                {t === "kursus" ? "Kursus" : "Learning Path"}
-              </button>
-            ))}
-          </div>
-
           {/* Content List */}
           <div className="flex flex-col gap-2">
-            {activeTab === "kursus"
-              ? DUMMY_COURSES.map((c) => (
-                  <div
-                    key={c.id}
-                    className="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
-                  >
-                    <div
-                      className="w-9 h-9 rounded-lg flex-shrink-0 flex items-center justify-center"
-                      style={{ background: "linear-gradient(135deg,#1d4ed8,#2563eb)" }}
-                    >
-                      <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                      </svg>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-semibold text-gray-800 truncate">{c.name}</p>
-                      <p className="text-[11px] text-gray-400">{c.updatedAt} · {c.category}</p>
-                    </div>
-                    <span
-                      className="text-[10px] font-semibold px-2 py-0.5 rounded-full flex-shrink-0 bg-blue-50 text-blue-700"
-                    >
-                      Baru
-                    </span>
-                  </div>
-                ))
-              : DUMMY_PATHS.map((p) => (
-                  <div
-                    key={p.id}
-                    className="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
-                  >
-                    <div
-                      className="w-9 h-9 rounded-lg flex-shrink-0 flex items-center justify-center"
-                      style={{ background: "linear-gradient(135deg,#15803d,#16a34a)" }}
-                    >
-                      <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                      </svg>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-semibold text-gray-800 truncate">{p.name}</p>
-                      <p className="text-[11px] text-gray-400">{p.steps} langkah · Diperbarui {p.updatedAt}</p>
-                    </div>
-                    <span
-                      className="text-[10px] font-semibold px-2 py-0.5 rounded-full flex-shrink-0 bg-emerald-50 text-emerald-700"
-                    >
-                      Aktif
-                    </span>
-                  </div>
-                ))}
+            {(dashboardData?.recent_contents || []).slice(0, 5).map((c) => (
+              <div
+                key={c.id}
+                className="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
+              >
+                <div
+                  className="w-9 h-9 rounded-lg flex-shrink-0 flex items-center justify-center"
+                  style={{ background: "linear-gradient(135deg,#1d4ed8,#2563eb)" }}
+                >
+                  <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[13px] font-semibold text-gray-800 truncate">{c.title}</p>
+                  <p className="text-[11px] text-gray-400">{new Date(c.updated_at).toLocaleDateString("id-ID")} · {c.author}</p>
+                </div>
+                <span
+                  className="text-[10px] font-semibold px-2 py-0.5 rounded-full flex-shrink-0 bg-blue-50 text-blue-700"
+                >
+                  {c.type === "course" ? "Kursus" : c.type}
+                </span>
+              </div>
+            ))}
           </div>
         </Card>
 
@@ -371,7 +303,7 @@ const HomeDashboardAdmin = () => {
             </svg>
           }
         >
-          <StatsBarChart />
+          <StatsBarChart courses={dashboardData?.top_5_popular_courses} />
         </Card>
 
       </div>

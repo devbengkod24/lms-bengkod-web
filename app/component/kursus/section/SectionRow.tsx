@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Draggable } from "@hello-pangea/dnd";
 import SubsectionRow from "./SubsectionRow";
 import SubsectionModal from "./SubsectionModal";
-import Button from "@/app/component/general/Button";
 
 interface Subsection {
   id: string;
@@ -74,37 +73,39 @@ const SectionRow: React.FC<SectionRowProps> = ({
                 </svg>
               </div>
 
-              {/* Expand Toggle */}
-              <button
-                onClick={handleToggle}
-                className="p-2 transition-transform duration-200"
-                style={{
-                  transform: isExpanded ? "rotate(90deg)" : "rotate(0deg)",
-                }}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="7"
-                  height="12"
-                  viewBox="0 0 7 12"
-                  fill="none"
+              {/* Expand Toggle - hidden for QUIZ and ASSIGNMENT */}
+              {(section as any).type && !["QUIZ", "ASSIGNMENT"].includes((section as any).type.toUpperCase()) && (
+                <button
+                  onClick={handleToggle}
+                  className="p-2 transition-transform duration-200"
+                  style={{
+                    transform: isExpanded ? "rotate(90deg)" : "rotate(0deg)",
+                  }}
                 >
-                  <path
-                    d="M1 1L6 6L1 11"
-                    stroke="black"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="7"
+                    height="12"
+                    viewBox="0 0 7 12"
+                    fill="none"
+                  >
+                    <path
+                      d="M1 1L6 6L1 11"
+                      stroke="black"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              )}
 
               {/* Section Name */}
               <div className="w-full px-6 py-4">{section.name}</div>
 
               {/* Section Actions */}
-              <div className="px-6 py-4 flex gap-2">
-                <Button
+              <div className="px-6 py-4 flex gap-2 items-center">
+                <button
                   onClick={() => setIsModalOpen(true)}
                   className="bg-green-500 hover:bg-green-600 text-white p-1.5 rounded-md transition-all"
                   title="Tambah Subsection"
@@ -123,7 +124,7 @@ const SectionRow: React.FC<SectionRowProps> = ({
                     <line x1="12" y1="5" x2="12" y2="19" />
                     <line x1="5" y1="12" x2="19" y2="12" />
                   </svg>
-                </Button>
+                </button>
                 <button
                   onClick={() => onEdit(section.id, section.name)}
                   className="block bg-yellow2 p-1.5 rounded-md fill-white hover:bg-yellow1 transition-all"
@@ -157,8 +158,8 @@ const SectionRow: React.FC<SectionRowProps> = ({
               </div>
             </div>
 
-            {/* Subsections List */}
-            {isExpanded && subsections.length > 0 && (
+            {/* Subsections List - hidden for QUIZ and ASSIGNMENT */}
+            {isExpanded && subsections.length > 0 && (section as any).type && !["QUIZ", "ASSIGNMENT"].includes((section as any).type.toUpperCase()) && (
               <div className="mx-4 mb-4 border-l-2 border-gray-200 pl-4 space-y-2">
                 {subsections.map((subsection, subIndex) => (
                   <SubsectionRow
@@ -173,7 +174,7 @@ const SectionRow: React.FC<SectionRowProps> = ({
               </div>
             )}
 
-            {isExpanded && subsections.length === 0 && (
+            {isExpanded && subsections.length === 0 && (section as any).type && !["QUIZ", "ASSIGNMENT"].includes((section as any).type.toUpperCase()) && (
               <div className="mx-4 mb-4 px-4 py-3 text-center text-sm text-gray-500 bg-gray-50 rounded-lg">
                 Belum ada subsection
               </div>

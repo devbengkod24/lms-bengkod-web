@@ -6,7 +6,12 @@ import { useState } from "react";
 import ArticleFormBuilder from "@/app/component/kursus/form-builder/ArticleFormBuilder";
 import QuizFormBuilder from "@/app/component/kursus/form-builder/QuizFormBuilder";
 import TugasFormBuilder from "@/app/component/kursus/form-builder/TugasFormBuilder";
-import { postAdminSectionCourses, putAdminSectionCourses, putAdminSubSection, putAdminSubSubSection } from "@/app/api/admin/course";
+import {
+  postAdminSectionCourses,
+  putAdminSectionCourses,
+  putAdminSubSection,
+  putAdminSubSubSection,
+} from "@/app/api/admin/course";
 import { toast } from "react-toastify";
 
 type CategoryType = "article" | "task" | "quiz" | "assignment";
@@ -19,7 +24,11 @@ const CategoryBadge = ({ type }: { type: CategoryType }) => {
     article: { label: "ARTIKEL", bg: "bg-blue-100", text: "text-blue-700" },
     task: { label: "TUGAS", bg: "bg-orange-100", text: "text-orange-700" },
     quiz: { label: "QUIZ", bg: "bg-purple-100", text: "text-purple-700" },
-    assignment: { label: "TUGAS", bg: "bg-orange-100", text: "text-orange-700" },
+    assignment: {
+      label: "TUGAS",
+      bg: "bg-orange-100",
+      text: "text-orange-700",
+    },
   };
   const { label, bg, text } = config[type] ?? config.article;
   return (
@@ -39,9 +48,10 @@ export default function SubSectionFormBuilderPage() {
   const itemId = searchParams.get("itemId") || "";
   const itemName = searchParams.get("name") || "Untitled";
   const subSectionId = searchParams.get("subSectionId") || "";
-  const sectionId = params.sectionId as string || "";
+  const sectionId = (params.sectionId as string) || "";
   const isFromSection = searchParams.get("fromSection") === "true"; // Check if coming from section-level edit
-  const isTemporaryId = itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
+  const isTemporaryId =
+    itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
 
   const [title, setTitle] = useState(itemName);
   const [isEditingTitle, setIsEditingTitle] = useState(isFromSection); // Auto-focus edit if from section
@@ -66,7 +76,9 @@ export default function SubSectionFormBuilderPage() {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed.sections && Array.isArray(parsed.sections)) {
-          const sectionIndex = parsed.sections.findIndex((s: any) => s.id === Number(itemId));
+          const sectionIndex = parsed.sections.findIndex(
+            (s: any) => s.id === Number(itemId),
+          );
           if (sectionIndex !== -1) {
             parsed.sections[sectionIndex].name = newName;
             localStorage.setItem(storageKey, JSON.stringify(parsed));
@@ -79,10 +91,24 @@ export default function SubSectionFormBuilderPage() {
   };
 
   const handleArticleSave = async (data: { title: string; blocks: any[] }) => {
-    localStorage.setItem(`saved_article_${itemId}`, JSON.stringify({ title: data.title, blocks: data.blocks }));
+    // Save to article_builder_${itemId} so ArticleFormBuilder can load it on next edit
+    localStorage.setItem(
+      `article_builder_${itemId}`,
+      JSON.stringify(data.blocks),
+    );
+    localStorage.setItem(`title_${itemId}`, data.title);
+    // Also save in saved_* format for preview
+    localStorage.setItem(
+      `saved_article_${itemId}`,
+      JSON.stringify({ title: data.title, blocks: data.blocks }),
+    );
     localStorage.setItem(`saved_title_${itemId}`, data.title);
 
-    console.log("Saving article:", data, { subSectionId, itemId, isFromSection });
+    console.log("Saving article:", data, {
+      subSectionId,
+      itemId,
+      isFromSection,
+    });
 
     // Update sub-section/sub-sub-section name via API and localStorage
     if (itemId && data.title) {
@@ -90,7 +116,11 @@ export default function SubSectionFormBuilderPage() {
         // Validate itemId is a valid number before making API call
         const numericItemId = Number(itemId);
         if (isNaN(numericItemId) || numericItemId <= 0) {
-          console.warn("Invalid itemId:", itemId, "- skipping title update. This might be a temp ID.");
+          console.warn(
+            "Invalid itemId:",
+            itemId,
+            "- skipping title update. This might be a temp ID.",
+          );
           // Don't return early, still save blocks locally
         } else {
           // Determine correct endpoint:
@@ -121,15 +151,37 @@ export default function SubSectionFormBuilderPage() {
 
           // Convert blocks to builder_fields format for article
           if (data.blocks && data.blocks.length > 0) {
-            apiPayload.builder_fields = data.blocks.map((block: any, idx: number) => ({
-              type: block.type,
-              content: block.content || "",
-              sort_order: idx + 1,
-              is_required: false,
-            }));
+            apiPayload.builder_fields = data.blocks.map(
+              (block: any, idx: number) => {
+                // Ensure content is never null/empty - backend requires content when builder_fields is present
+                const rawContent = block.content;
+                const strContent = String(rawContent ?? "");
+                const safeContent =
+                  rawContent != null &&
+                  rawContent !== undefined &&
+                  strContent.trim() !== "" &&
+                  strContent.toLowerCase() !== "null" &&
+                  strContent.toLowerCase() !== "undefined"
+                    ? rawContent
+                    : " ";
+                return {
+                  type: block.type,
+                  content: safeContent,
+                  sort_order: idx + 1,
+                  is_required: false,
+                };
+              },
+            );
           }
 
-          console.log("Updating article via API:", { itemId, isFromSection, isTemporaryId, isCreateNew, endpoint, apiPayload });
+          console.log("Updating article via API:", {
+            itemId,
+            isFromSection,
+            isTemporaryId,
+            isCreateNew,
+            endpoint,
+            apiPayload,
+          });
           const response = isCreateNew
             ? await apiFn(apiPayload)
             : await apiFn(numericItemId, apiPayload);
@@ -138,7 +190,11 @@ export default function SubSectionFormBuilderPage() {
           // If created new section, update URL with real ID
           const returnedId = response?.data?.id || response?.id;
           if (isCreateNew && returnedId) {
-            console.log("Created new article section with ID:", returnedId, "- updating URL...");
+            console.log(
+              "Created new article section with ID:",
+              returnedId,
+              "- updating URL...",
+            );
             const newUrl = new URL(window.location.href);
             newUrl.searchParams.set("itemId", String(returnedId));
             router.replace(newUrl.toString());
@@ -156,7 +212,10 @@ export default function SubSectionFormBuilderPage() {
               let found = false;
               for (const section of parsed.sections) {
                 // Check if itemId matches a section (fromSection case)
-                if (String(section.id) === String(itemId) || String(section.id) === String(sectionId)) {
+                if (
+                  String(section.id) === String(itemId) ||
+                  String(section.id) === String(sectionId)
+                ) {
                   section.name = data.title;
                   found = true;
                   console.log("Updated section name in storage:", section.id);
@@ -164,7 +223,9 @@ export default function SubSectionFormBuilderPage() {
                 }
                 // Check if itemId matches a sub-section
                 if (section.subSections && Array.isArray(section.subSections)) {
-                  const subIdx = section.subSections.findIndex((sub: any) => String(sub.id) === String(itemId));
+                  const subIdx = section.subSections.findIndex(
+                    (sub: any) => String(sub.id) === String(itemId),
+                  );
                   if (subIdx !== -1) {
                     section.subSections[subIdx].name = data.title;
                     found = true;
@@ -174,11 +235,16 @@ export default function SubSectionFormBuilderPage() {
                   // Check if itemId matches an item (sub-sub-section) within sub-sections
                   for (const sub of section.subSections) {
                     if (sub.items && Array.isArray(sub.items)) {
-                      const itemIdx = sub.items.findIndex((it: any) => String(it.id) === String(itemId));
+                      const itemIdx = sub.items.findIndex(
+                        (it: any) => String(it.id) === String(itemId),
+                      );
                       if (itemIdx !== -1) {
                         sub.items[itemIdx].title = data.title;
                         found = true;
-                        console.log("Updated item (sub-sub-section) title in storage:", itemIdx);
+                        console.log(
+                          "Updated item (sub-sub-section) title in storage:",
+                          itemIdx,
+                        );
                         break;
                       }
                     }
@@ -202,7 +268,17 @@ export default function SubSectionFormBuilderPage() {
   };
 
   const handleQuizSave = async (data: { title: string; questions: any[] }) => {
-    localStorage.setItem(`saved_quiz_${itemId}`, JSON.stringify({ title: data.title, questions: data.questions }));
+    // Save to quiz_builder_${itemId} so QuizFormBuilder can load it on next edit
+    localStorage.setItem(
+      `quiz_builder_${itemId}`,
+      JSON.stringify(data.questions),
+    );
+    localStorage.setItem(`title_${itemId}`, data.title);
+    // Also save in saved_* format for preview
+    localStorage.setItem(
+      `saved_quiz_${itemId}`,
+      JSON.stringify({ title: data.title, questions: data.questions }),
+    );
     localStorage.setItem(`saved_title_${itemId}`, data.title);
 
     console.log("Saving quiz:", data, { subSectionId, itemId, isFromSection });
@@ -212,7 +288,11 @@ export default function SubSectionFormBuilderPage() {
       try {
         const numericItemId = Number(itemId);
         if (isNaN(numericItemId) || numericItemId <= 0) {
-          console.warn("Invalid itemId:", itemId, "- skipping title update. This might be a temp ID.");
+          console.warn(
+            "Invalid itemId:",
+            itemId,
+            "- skipping title update. This might be a temp ID.",
+          );
         } else {
           let endpoint = "";
           let apiFn: any = null;
@@ -238,31 +318,40 @@ export default function SubSectionFormBuilderPage() {
 
           // Convert quiz questions to builder_fields format
           if (normalizedCategory === "quiz" && data.questions) {
-            apiPayload.builder_fields = data.questions.map((q: any, idx: number) => {
-              const field: any = {
-                type: q.type,
-                content: q.question || "Pertanyaan baru",
-                points: q.points || 2,
-                sort_order: idx + 1,
-                is_required: true,
-              };
-              if (q.options && Array.isArray(q.options)) {
-                field.options = q.options.map((opt: any, optIdx: number) => {
-                  const isCorrect = Array.isArray(q.correctAnswer)
-                    ? q.correctAnswer.includes(opt.id)
-                    : q.correctAnswer === opt.id;
-                  return {
-                    content: opt.text || "",
-                    is_correct: isCorrect,
-                    sort_order: optIdx + 1,
-                  };
-                });
-              }
-              return field;
-            });
+            apiPayload.builder_fields = data.questions.map(
+              (q: any, idx: number) => {
+                const field: any = {
+                  type: q.type,
+                  content: q.question || "Pertanyaan baru",
+                  points: q.points || 2,
+                  sort_order: idx + 1,
+                  is_required: true,
+                };
+                if (q.options && Array.isArray(q.options)) {
+                  field.options = q.options.map((opt: any, optIdx: number) => {
+                    const isCorrect = Array.isArray(q.correctAnswer)
+                      ? q.correctAnswer.includes(opt.id)
+                      : q.correctAnswer === opt.id;
+                    return {
+                      label: opt.text || "",
+                      is_correct: isCorrect,
+                      sort_order: optIdx + 1,
+                    };
+                  });
+                }
+                return field;
+              },
+            );
           }
 
-          console.log("Updating via API:", { itemId, isFromSection, isTemporaryId, isCreateNew, endpoint, apiPayload });
+          console.log("Updating via API:", {
+            itemId,
+            isFromSection,
+            isTemporaryId,
+            isCreateNew,
+            endpoint,
+            apiPayload,
+          });
           const response = isCreateNew
             ? await apiFn(apiPayload)
             : await apiFn(numericItemId, apiPayload);
@@ -271,7 +360,11 @@ export default function SubSectionFormBuilderPage() {
           // If created new section, update URL with real ID
           const returnedId = response?.data?.id || response?.id;
           if (isCreateNew && returnedId) {
-            console.log("Created new section with ID:", returnedId, "- updating URL...");
+            console.log(
+              "Created new section with ID:",
+              returnedId,
+              "- updating URL...",
+            );
             const newUrl = new URL(window.location.href);
             newUrl.searchParams.set("itemId", String(returnedId));
             router.replace(newUrl.toString());
@@ -288,14 +381,19 @@ export default function SubSectionFormBuilderPage() {
             if (parsed.sections && Array.isArray(parsed.sections)) {
               let found = false;
               for (const section of parsed.sections) {
-                if (String(section.id) === String(itemId) || String(section.id) === String(sectionId)) {
+                if (
+                  String(section.id) === String(itemId) ||
+                  String(section.id) === String(sectionId)
+                ) {
                   section.name = data.title;
                   found = true;
                   console.log("Updated section name in storage:", section.id);
                   break;
                 }
                 if (section.subSections && Array.isArray(section.subSections)) {
-                  const subIdx = section.subSections.findIndex((sub: any) => String(sub.id) === String(itemId));
+                  const subIdx = section.subSections.findIndex(
+                    (sub: any) => String(sub.id) === String(itemId),
+                  );
                   if (subIdx !== -1) {
                     section.subSections[subIdx].name = data.title;
                     found = true;
@@ -304,11 +402,16 @@ export default function SubSectionFormBuilderPage() {
                   }
                   for (const sub of section.subSections) {
                     if (sub.items && Array.isArray(sub.items)) {
-                      const itemIdx = sub.items.findIndex((it: any) => String(it.id) === String(itemId));
+                      const itemIdx = sub.items.findIndex(
+                        (it: any) => String(it.id) === String(itemId),
+                      );
                       if (itemIdx !== -1) {
                         sub.items[itemIdx].title = data.title;
                         found = true;
-                        console.log("Updated item (sub-sub-section) title in storage:", itemIdx);
+                        console.log(
+                          "Updated item (sub-sub-section) title in storage:",
+                          itemIdx,
+                        );
                         break;
                       }
                     }
@@ -331,8 +434,30 @@ export default function SubSectionFormBuilderPage() {
     router.push(getBackUrl());
   };
 
-  const handleTugasSave = async (data: { title: string; soal: string; deskripsi: string; blocks: any[]; config: any }) => {
-    localStorage.setItem(`saved_tugas_${itemId}`, JSON.stringify({ title: data.title, soal: data.soal, deskripsi: data.deskripsi, blocks: data.blocks, config: data.config }));
+  const handleTugasSave = async (data: {
+    title: string;
+    soal: string;
+    deskripsi: string;
+    blocks: any[];
+    config: any;
+  }) => {
+    // Save to tugas_builder_${itemId} so TugasFormBuilder can load it on next edit
+    localStorage.setItem(
+      `tugas_builder_${itemId}`,
+      JSON.stringify(data.blocks),
+    );
+    localStorage.setItem(`title_${itemId}`, data.title);
+    // Also save in saved_* format for preview
+    localStorage.setItem(
+      `saved_tugas_${itemId}`,
+      JSON.stringify({
+        title: data.title,
+        soal: data.soal,
+        deskripsi: data.deskripsi,
+        blocks: data.blocks,
+        config: data.config,
+      }),
+    );
     localStorage.setItem(`saved_title_${itemId}`, data.title);
 
     console.log("Saving tugas:", data, { subSectionId, itemId, isFromSection });
@@ -343,7 +468,11 @@ export default function SubSectionFormBuilderPage() {
         // Validate itemId is a valid number before making API call
         const numericItemId = Number(itemId);
         if (isNaN(numericItemId) || numericItemId <= 0) {
-          console.warn("Invalid itemId:", itemId, "- skipping title update. This might be a temp ID.");
+          console.warn(
+            "Invalid itemId:",
+            itemId,
+            "- skipping title update. This might be a temp ID.",
+          );
           // Don't return early, still save blocks locally
         } else {
           // Determine correct endpoint:
@@ -374,15 +503,37 @@ export default function SubSectionFormBuilderPage() {
 
           // Convert blocks to builder_fields format for article
           if (data.blocks && data.blocks.length > 0) {
-            apiPayload.builder_fields = data.blocks.map((block: any, idx: number) => ({
-              type: block.type,
-              content: block.content || "",
-              sort_order: idx + 1,
-              is_required: false,
-            }));
+            apiPayload.builder_fields = data.blocks.map(
+              (block: any, idx: number) => {
+                // Ensure content is never null/empty - backend requires content when builder_fields is present
+                const rawContent = block.content;
+                const strContent = String(rawContent ?? "");
+                const safeContent =
+                  rawContent != null &&
+                  rawContent !== undefined &&
+                  strContent.trim() !== "" &&
+                  strContent.toLowerCase() !== "null" &&
+                  strContent.toLowerCase() !== "undefined"
+                    ? rawContent
+                    : " ";
+                return {
+                  type: block.type,
+                  content: safeContent,
+                  sort_order: idx + 1,
+                  is_required: false,
+                };
+              },
+            );
           }
 
-          console.log("Updating article via API:", { itemId, isFromSection, isTemporaryId, isCreateNew, endpoint, apiPayload });
+          console.log("Updating article via API:", {
+            itemId,
+            isFromSection,
+            isTemporaryId,
+            isCreateNew,
+            endpoint,
+            apiPayload,
+          });
           const response = isCreateNew
             ? await apiFn(apiPayload)
             : await apiFn(numericItemId, apiPayload);
@@ -391,7 +542,11 @@ export default function SubSectionFormBuilderPage() {
           // If created new section, update URL with real ID
           const returnedId = response?.data?.id || response?.id;
           if (isCreateNew && returnedId) {
-            console.log("Created new article section with ID:", returnedId, "- updating URL...");
+            console.log(
+              "Created new article section with ID:",
+              returnedId,
+              "- updating URL...",
+            );
             const newUrl = new URL(window.location.href);
             newUrl.searchParams.set("itemId", String(returnedId));
             router.replace(newUrl.toString());
@@ -409,7 +564,10 @@ export default function SubSectionFormBuilderPage() {
               let found = false;
               for (const section of parsed.sections) {
                 // Check if itemId matches a section (fromSection case)
-                if (String(section.id) === String(itemId) || String(section.id) === String(sectionId)) {
+                if (
+                  String(section.id) === String(itemId) ||
+                  String(section.id) === String(sectionId)
+                ) {
                   section.name = data.title;
                   found = true;
                   console.log("Updated section name in storage:", section.id);
@@ -417,7 +575,9 @@ export default function SubSectionFormBuilderPage() {
                 }
                 // Check if itemId matches a sub-section
                 if (section.subSections && Array.isArray(section.subSections)) {
-                  const subIdx = section.subSections.findIndex((sub: any) => String(sub.id) === String(itemId));
+                  const subIdx = section.subSections.findIndex(
+                    (sub: any) => String(sub.id) === String(itemId),
+                  );
                   if (subIdx !== -1) {
                     section.subSections[subIdx].name = data.title;
                     found = true;
@@ -427,11 +587,16 @@ export default function SubSectionFormBuilderPage() {
                   // Check if itemId matches an item (sub-sub-section) within sub-sections
                   for (const sub of section.subSections) {
                     if (sub.items && Array.isArray(sub.items)) {
-                      const itemIdx = sub.items.findIndex((it: any) => String(it.id) === String(itemId));
+                      const itemIdx = sub.items.findIndex(
+                        (it: any) => String(it.id) === String(itemId),
+                      );
                       if (itemIdx !== -1) {
                         sub.items[itemIdx].title = data.title;
                         found = true;
-                        console.log("Updated item (sub-sub-section) title in storage:", itemIdx);
+                        console.log(
+                          "Updated item (sub-sub-section) title in storage:",
+                          itemIdx,
+                        );
                         break;
                       }
                     }
@@ -460,12 +625,19 @@ export default function SubSectionFormBuilderPage() {
 
     if (normalizedCategory === "article") {
       // Try itemId first, then courseId (same logic as ArticleFormBuilder)
-      const blocksDataByItem = localStorage.getItem(`article_builder_${itemId}`);
-      const blocksDataByCourse = localStorage.getItem(`article_builder_${courseId}`);
+      const blocksDataByItem = localStorage.getItem(
+        `article_builder_${itemId}`,
+      );
+      const blocksDataByCourse = localStorage.getItem(
+        `article_builder_${courseId}`,
+      );
       const blocksData = blocksDataByItem || blocksDataByCourse;
       if (blocksData) {
         const blocks = JSON.parse(blocksData);
-        localStorage.setItem(`saved_article_${itemId}`, JSON.stringify({ title: itemName, blocks }));
+        localStorage.setItem(
+          `saved_article_${itemId}`,
+          JSON.stringify({ title: itemName, blocks }),
+        );
         localStorage.setItem(`saved_title_${itemId}`, itemName);
       }
     } else if (normalizedCategory === "quiz") {
@@ -475,50 +647,77 @@ export default function SubSectionFormBuilderPage() {
       if (quizData) {
         const parsed = JSON.parse(quizData);
         // QuizFormBuilder saves as array directly, not object with questions property
-        const questions = Array.isArray(parsed) ? parsed : (parsed.questions || []);
-        localStorage.setItem(`saved_quiz_${itemId}`, JSON.stringify({ title: itemName, questions }));
+        const questions = Array.isArray(parsed)
+          ? parsed
+          : parsed.questions || [];
+        localStorage.setItem(
+          `saved_quiz_${itemId}`,
+          JSON.stringify({ title: itemName, questions }),
+        );
         localStorage.setItem(`saved_title_${itemId}`, itemName);
       }
     } else if (normalizedCategory === "tugas") {
       const tugasDataByItem = localStorage.getItem(`tugas_builder_${itemId}`);
-      const tugasDataByCourse = localStorage.getItem(`tugas_builder_${courseId}`);
+      const tugasDataByCourse = localStorage.getItem(
+        `tugas_builder_${courseId}`,
+      );
       const tugasData = tugasDataByItem || tugasDataByCourse;
       if (tugasData) {
         const parsed = JSON.parse(tugasData);
         // Handle both array format and object format
-        const blocks = Array.isArray(parsed) ? parsed : (parsed.blocks || []);
-        localStorage.setItem(`saved_tugas_${itemId}`, JSON.stringify({ title: itemName, blocks, soal: parsed.soal || "", deskripsi: parsed.deskripsi || "", config: parsed.config || {} }));
+        const blocks = Array.isArray(parsed) ? parsed : parsed.blocks || [];
+        localStorage.setItem(
+          `saved_tugas_${itemId}`,
+          JSON.stringify({
+            title: itemName,
+            blocks,
+            soal: parsed.soal || "",
+            deskripsi: parsed.deskripsi || "",
+            config: parsed.config || {},
+          }),
+        );
         localStorage.setItem(`saved_title_${itemId}`, itemName);
       }
     }
 
-    localStorage.setItem(`preview_${itemId}`, JSON.stringify({
-      category,
-      itemName,
-      itemId,
-      subSectionId,
-      timestamp: Date.now()
-    }));
-    router.push(`/dashboard/${searchParams.get("userRole") || "admin"}/kursus/${courseId}/section/${sectionId}/sub/preview?itemId=${itemId}&category=${category}&courseId=${courseId}&subSectionId=${subSectionId}&userRole=${searchParams.get("userRole") || "admin"}`);
+    localStorage.setItem(
+      `preview_${itemId}`,
+      JSON.stringify({
+        category,
+        itemName,
+        itemId,
+        subSectionId,
+        timestamp: Date.now(),
+      }),
+    );
+    router.push(
+      `/dashboard/${searchParams.get("userRole") || "admin"}/kursus/${courseId}/section/${sectionId}/sub/preview?itemId=${itemId}&category=${category}&courseId=${courseId}&subSectionId=${subSectionId}&userRole=${searchParams.get("userRole") || "admin"}`,
+    );
   };
 
   const handleSaveClick = () => {
     // Get title from localStorage based on category
     let finalTitle = itemName;
     if (normalizedCategory === "article") {
-      const storedTitle = localStorage.getItem(`title_${itemId}`) || localStorage.getItem(`title_${searchParams.get("courseId")}`);
+      const storedTitle =
+        localStorage.getItem(`title_${itemId}`) ||
+        localStorage.getItem(`title_${searchParams.get("courseId")}`);
       if (storedTitle) {
         finalTitle = storedTitle;
         console.log("Using article title from localStorage:", finalTitle);
       }
     } else if (normalizedCategory === "quiz") {
-      const storedTitle = localStorage.getItem(`title_${itemId}`) || localStorage.getItem(`title_${searchParams.get("courseId")}`);
+      const storedTitle =
+        localStorage.getItem(`title_${itemId}`) ||
+        localStorage.getItem(`title_${searchParams.get("courseId")}`);
       if (storedTitle) {
         finalTitle = storedTitle;
         console.log("Using quiz title from localStorage:", finalTitle);
       }
     } else if (normalizedCategory === "tugas") {
-      const storedTitle = localStorage.getItem(`title_${itemId}`) || localStorage.getItem(`title_${searchParams.get("courseId")}`);
+      const storedTitle =
+        localStorage.getItem(`title_${itemId}`) ||
+        localStorage.getItem(`title_${searchParams.get("courseId")}`);
       if (storedTitle) {
         finalTitle = storedTitle;
         console.log("Using tugas title from localStorage:", finalTitle);
@@ -526,26 +725,43 @@ export default function SubSectionFormBuilderPage() {
     }
 
     if (normalizedCategory === "article") {
-      const blocksDataByItem = localStorage.getItem(`article_builder_${itemId}`);
-      const blocksDataByCourse = localStorage.getItem(`article_builder_${searchParams.get("courseId")}`);
+      const blocksDataByItem = localStorage.getItem(
+        `article_builder_${itemId}`,
+      );
+      const blocksDataByCourse = localStorage.getItem(
+        `article_builder_${searchParams.get("courseId")}`,
+      );
       const blocksData = blocksDataByItem || blocksDataByCourse;
       if (blocksData) {
-        handleArticleSave({ title: finalTitle, blocks: JSON.parse(blocksData) });
+        handleArticleSave({
+          title: finalTitle,
+          blocks: JSON.parse(blocksData),
+        });
       }
     } else if (normalizedCategory === "quiz") {
       const quizDataByItem = localStorage.getItem(`quiz_builder_${itemId}`);
-      const quizDataByCourse = localStorage.getItem(`quiz_builder_${searchParams.get("courseId")}`);
+      const quizDataByCourse = localStorage.getItem(
+        `quiz_builder_${searchParams.get("courseId")}`,
+      );
       const quizData = quizDataByItem || quizDataByCourse;
       if (quizData) {
         handleQuizSave({ title: finalTitle, questions: JSON.parse(quizData) });
       }
     } else if (normalizedCategory === "tugas") {
       const tugasDataByItem = localStorage.getItem(`tugas_builder_${itemId}`);
-      const tugasDataByCourse = localStorage.getItem(`tugas_builder_${searchParams.get("courseId")}`);
+      const tugasDataByCourse = localStorage.getItem(
+        `tugas_builder_${searchParams.get("courseId")}`,
+      );
       const tugasData = tugasDataByItem || tugasDataByCourse;
       if (tugasData) {
         const parsed = JSON.parse(tugasData);
-        handleTugasSave({ title: finalTitle, soal: parsed.soal || "", deskripsi: parsed.deskripsi || "", blocks: parsed.blocks || [], config: parsed.config || {} });
+        handleTugasSave({
+          title: finalTitle,
+          soal: parsed.soal || "",
+          deskripsi: parsed.deskripsi || "",
+          blocks: parsed.blocks || [],
+          config: parsed.config || {},
+        });
       }
     }
   };
@@ -556,7 +772,9 @@ export default function SubSectionFormBuilderPage() {
       <div className="lg:max-w-screen-xl mx-auto px-2 lg:px-4 pt-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            {isFromSection && (normalizedCategory === "tugas" || normalizedCategory === "quiz") ? (
+            {isFromSection &&
+            (normalizedCategory === "tugas" ||
+              normalizedCategory === "quiz") ? (
               // Editable title for section-level tugas/quiz
               <div className="flex items-center gap-2">
                 <input
@@ -572,13 +790,23 @@ export default function SubSectionFormBuilderPage() {
                   className="p-1 hover:bg-gray-100 rounded"
                   title="Done"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" height="16" width="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="16"
+                    width="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </button>
               </div>
             ) : (
-              <h1 className="text-xl font-semibold text-primary1">{itemName}</h1>
+              <h1 className="text-xl font-semibold text-primary1">
+                {itemName}
+              </h1>
             )}
             <CategoryBadge type={normalizedCategory as CategoryType} />
           </div>
@@ -588,7 +816,16 @@ export default function SubSectionFormBuilderPage() {
               onClick={handlePreview}
               className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                 <circle cx="12" cy="12" r="3" />
               </svg>
@@ -606,7 +843,16 @@ export default function SubSectionFormBuilderPage() {
               onClick={handleSaveClick}
               className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
                 <polyline points="17 21 17 13 7 13 7 21" />
                 <polyline points="7 3 7 8 15 8" />

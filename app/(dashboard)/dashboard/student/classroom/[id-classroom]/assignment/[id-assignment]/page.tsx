@@ -20,9 +20,9 @@ const allowedFileTypes = [
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "text/plain",
-  "text/x-python",             // Untuk file .py
-  "application/x-ipynb+json",  // Untuk file .ipynb (standar)
-  "application/json",              // Beberapa server mungkin menganggap .ipynb sebagai JSON
+  "text/x-python", // Untuk file .py
+  "application/x-ipynb+json", // Untuk file .ipynb (standar)
+  "application/json", // Beberapa server mungkin menganggap .ipynb sebagai JSON
 ];
 
 const POLLING_INTERVAL = 30000; // 30 seconds
@@ -82,7 +82,7 @@ const StudentClassroomTaskDetailPage = () => {
     try {
       const response = await getStudentAssignmentDetail2(
         Number(idClassroom),
-        Number(idAssignment)
+        Number(idAssignment),
       );
       setAssignment(response.data);
     } catch (error) {
@@ -127,19 +127,18 @@ const StudentClassroomTaskDetailPage = () => {
     if (!comment || !answerFile) {
       setStatus({
         loading: false,
-        error: "Please fill all fields",
+        error: "Please fill all builder_fields",
         success: null,
       });
       return;
     }
-
 
     try {
       await postUploadTask(
         String(idClassroom),
         String(idAssignment),
         answerFile,
-        comment
+        comment,
       );
       setStatus({
         loading: false,
@@ -214,8 +213,8 @@ const StudentClassroomTaskDetailPage = () => {
                 uploadForm
                   ? "Cancel"
                   : assignment.is_uploaded
-                  ? "Edit Tugas"
-                  : "Upload Tugas"
+                    ? "Edit Tugas"
+                    : "Upload Tugas"
               }
               onClick={toggleUploadForm}
               className={`relative px-4 py-2 rounded-lg text-white transition-all duration-300 ${

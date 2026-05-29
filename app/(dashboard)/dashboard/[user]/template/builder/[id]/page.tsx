@@ -4,8 +4,16 @@ import { useParams, useRouter } from "next/navigation";
 import Modal from "@/app/component/general/Modal";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
-import { getDetailTemplate, updateTemplate } from "@/app/api/admin/template-builder";
+import {
+  DragDropContext,
+  Droppable,
+  Draggable,
+  DropResult,
+} from "@hello-pangea/dnd";
+import {
+  getDetailTemplate,
+  updateTemplate,
+} from "@/app/api/admin/template-builder";
 
 // ============================================================
 // TYPES
@@ -30,28 +38,125 @@ interface Section {
 // ============================================================
 // COMPONENT TYPE DEFINITIONS PER CATEGORY
 // ============================================================
-const TOOL_ITEMS: Record<string, { type: string; label: string; svg: React.ReactNode }[]> = {
+const TOOL_ITEMS: Record<
+  string,
+  { type: string; label: string; svg: React.ReactNode }[]
+> = {
   quiz: [
-    { type: "single_choice", label: "Single Choice", svg: <><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="4" fill="currentColor" /></> },
-    { type: "multiple_choice", label: "Multiple Choice", svg: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /></> },
-    { type: "long_text", label: "Long Text", svg: <><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="14" y2="18" /></> },
-    { type: "short_text", label: "Short Text", svg: <><line x1="4" y1="9" x2="20" y2="9" /><line x1="4" y1="15" x2="14" y2="15" /></> },
-    { type: "number", label: "Number", svg: <><path d="M9 7v10M12 7v10M15 7v10" /><rect x="5" y="5" width="14" height="14" rx="2" /></> },
+    {
+      type: "single_choice",
+      label: "Single Choice",
+      svg: (
+        <>
+          <circle cx="12" cy="12" r="10" />
+          <circle cx="12" cy="12" r="4" fill="currentColor" />
+        </>
+      ),
+    },
+    {
+      type: "multiple_choice",
+      label: "Multiple Choice",
+      svg: (
+        <>
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+        </>
+      ),
+    },
+    {
+      type: "long_text",
+      label: "Long Text",
+      svg: (
+        <>
+          <line x1="4" y1="6" x2="20" y2="6" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="18" x2="14" y2="18" />
+        </>
+      ),
+    },
+    {
+      type: "short_text",
+      label: "Short Text",
+      svg: (
+        <>
+          <line x1="4" y1="9" x2="20" y2="9" />
+          <line x1="4" y1="15" x2="14" y2="15" />
+        </>
+      ),
+    },
+    {
+      type: "number",
+      label: "Number",
+      svg: (
+        <>
+          <path d="M9 7v10M12 7v10M15 7v10" />
+          <rect x="5" y="5" width="14" height="14" rx="2" />
+        </>
+      ),
+    },
   ],
   tugas: [
-    { type: "file_upload", label: "File Upload", svg: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></> },
-    { type: "long_text", label: "Long Text", svg: <><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="14" y2="18" /></> },
+    {
+      type: "file_upload",
+      label: "File Upload",
+      svg: (
+        <>
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </>
+      ),
+    },
+    {
+      type: "long_text",
+      label: "Long Text",
+      svg: (
+        <>
+          <line x1="4" y1="6" x2="20" y2="6" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="18" x2="14" y2="18" />
+        </>
+      ),
+    },
   ],
   artikel: [
-    { type: "rich_text", label: "Rich Text", svg: <><path d="M4 6h16M4 12h16M4 18h8" /></> },
-    { type: "image", label: "Image", svg: <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></> },
-    { type: "video_embed", label: "Video Embedded", svg: <polygon points="5 3 19 12 5 21 5 3" /> },
+    {
+      type: "rich_text",
+      label: "Rich Text",
+      svg: (
+        <>
+          <path d="M4 6h16M4 12h16M4 18h8" />
+        </>
+      ),
+    },
+    {
+      type: "image",
+      label: "Image",
+      svg: (
+        <>
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <polyline points="21 15 16 10 5 21" />
+        </>
+      ),
+    },
+    {
+      type: "video_embed",
+      label: "Video Embedded",
+      svg: <polygon points="5 3 19 12 5 21 5 3" />,
+    },
   ],
 };
 
 const COMP_DEFAULTS: Record<string, Partial<Component>> = {
-  single_choice: { label: "Pertanyaan Pilihan Tunggal", options: ["Opsi A", "Opsi B", "Opsi C"] },
-  multiple_choice: { label: "Pertanyaan Pilihan Ganda", options: ["Opsi A", "Opsi B", "Opsi C"] },
+  single_choice: {
+    label: "Pertanyaan Pilihan Tunggal",
+    options: ["Opsi A", "Opsi B", "Opsi C"],
+  },
+  multiple_choice: {
+    label: "Pertanyaan Pilihan Ganda",
+    options: ["Opsi A", "Opsi B", "Opsi C"],
+  },
   short_text: { label: "Pertanyaan Jawaban Singkat" },
   long_text: { label: "Pertanyaan Jawaban Panjang" },
   number: { label: "Pertanyaan Angka" },
@@ -92,8 +197,13 @@ function CompPreview({ comp }: { comp: Component }) {
     return (
       <div className="flex flex-col gap-1 mt-2">
         {(comp.options || []).map((o, i) => (
-          <div key={i} className="flex items-center gap-2 text-xs text-[#888888]">
-            <div className={`w-3.5 h-3.5 border border-[#888888] ${sq ? "rounded" : "rounded-full"}`} />
+          <div
+            key={i}
+            className="flex items-center gap-2 text-xs text-[#888888]"
+          >
+            <div
+              className={`w-3.5 h-3.5 border border-[#888888] ${sq ? "rounded" : "rounded-full"}`}
+            />
             <span>{o}</span>
           </div>
         ))}
@@ -124,7 +234,16 @@ function CompPreview({ comp }: { comp: Component }) {
   if (comp.type === "image") {
     return (
       <div className="w-full h-24 bg-[#f0f5fe] rounded-md flex items-center justify-center mt-2 text-[#888888] text-xs">
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg>
+        <svg
+          className="w-6 h-6"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <polyline points="21 15 16 10 5 21" />
+        </svg>
         <span className="ml-2">Klik untuk pilih gambar</span>
       </div>
     );
@@ -141,7 +260,9 @@ export default function EditBuilderPage() {
   const editId = (params.id as string) || "";
 
   const [sections, setSections] = useState<Section[]>([]);
-  const [category, setCategory] = useState<"quiz" | "tugas" | "artikel">("quiz");
+  const [category, setCategory] = useState<"quiz" | "tugas" | "artikel">(
+    "quiz",
+  );
   const [activeCompId, setActiveCompId] = useState<string | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [draggingType, setDraggingType] = useState<string | null>(null);
@@ -169,7 +290,7 @@ export default function EditBuilderPage() {
     QUIZ: "quiz",
     ASSIGNMENT: "tugas",
     ARTICLE: "artikel",
-    SECTION: "artikel",  // ← tambah ini untuk data seeder lama
+    SECTION: "artikel", // ← tambah ini untuk data seeder lama
   };
 
   useEffect(() => {
@@ -180,22 +301,24 @@ export default function EditBuilderPage() {
         setCategory(catMap[t.type] || "quiz");
         setFormTitle(t.title);
         setFormDesc(t.description);
-        setSections([{
-          id: makeId("sec"),
-          label: "Bagian 1",
-          comps: t.fields.map((f: any) => {
-            const compType = typeMap[f.type] || f.type;
-            const defaults = COMP_DEFAULTS[compType] || {};
-            return {
-              id: makeId("comp"),
-              type: compType,
-              label: f.content || defaults.label || "Komponen",
-              hint: "",
-              required: f.is_required,
-              options: f.options?.map((o: any) => o.label),
-            };
-          }),
-        }]);
+        setSections([
+          {
+            id: makeId("sec"),
+            label: "Bagian 1",
+            comps: t.builder_fields.map((f: any) => {
+              const compType = typeMap[f.type] || f.type;
+              const defaults = COMP_DEFAULTS[compType] || {};
+              return {
+                id: makeId("comp"),
+                type: compType,
+                label: f.content || defaults.label || "Komponen",
+                hint: "",
+                required: f.is_required,
+                options: f.options?.map((o: any) => o.label),
+              };
+            }),
+          },
+        ]);
       } catch (err) {
         console.error("Gagal load template:", err);
       } finally {
@@ -236,7 +359,11 @@ export default function EditBuilderPage() {
       options: defaults.options ? [...defaults.options] : undefined,
     };
 
-    setSections((prev) => prev.map((s) => (s.id === sid ? { ...s, comps: [...s.comps, newComp] } : s)));
+    setSections((prev) =>
+      prev.map((s) =>
+        s.id === sid ? { ...s, comps: [...s.comps, newComp] } : s,
+      ),
+    );
     setActiveCompId(newComp.id);
     setDraggingType(null);
   };
@@ -248,13 +375,15 @@ export default function EditBuilderPage() {
     const dstIdx = result.destination.index;
     if (srcIdx === dstIdx) return;
 
-    setSections((prev) => prev.map((s) => {
-      if (s.id !== sections[0]?.id) return s;
-      const comps = [...s.comps];
-      const [moved] = comps.splice(srcIdx, 1);
-      comps.splice(dstIdx, 0, moved);
-      return { ...s, comps };
-    }));
+    setSections((prev) =>
+      prev.map((s) => {
+        if (s.id !== sections[0]?.id) return s;
+        const comps = [...s.comps];
+        const [moved] = comps.splice(srcIdx, 1);
+        comps.splice(dstIdx, 0, moved);
+        return { ...s, comps };
+      }),
+    );
   };
 
   // ── Select component ─────────────────────────────────────
@@ -262,82 +391,103 @@ export default function EditBuilderPage() {
 
   // ── Remove component ────────────────────────────────────
   const handleRemoveComp = (id: string) => {
-    setSections((prev) => prev.map((s) => ({ ...s, comps: s.comps.filter((c) => c.id !== id) })));
+    setSections((prev) =>
+      prev.map((s) => ({ ...s, comps: s.comps.filter((c) => c.id !== id) })),
+    );
     if (activeCompId === id) setActiveCompId(null);
   };
 
   // ── Update component label ──────────────────────────────
   const handleUpdateLabel = (id: string, value: string) => {
-    setSections((prev) => prev.map((s) => ({ ...s, comps: s.comps.map((c) => (c.id === id ? { ...c, label: value } : c)) })));
+    setSections((prev) =>
+      prev.map((s) => ({
+        ...s,
+        comps: s.comps.map((c) => (c.id === id ? { ...c, label: value } : c)),
+      })),
+    );
   };
 
   // ── Update component hint ───────────────────────────────
   const handleUpdateHint = (id: string, value: string) => {
-    setSections((prev) => prev.map((s) => ({ ...s, comps: s.comps.map((c) => (c.id === id ? { ...c, hint: value } : c)) })));
+    setSections((prev) =>
+      prev.map((s) => ({
+        ...s,
+        comps: s.comps.map((c) => (c.id === id ? { ...c, hint: value } : c)),
+      })),
+    );
   };
 
   // ── Save template (tunggu endpoint PUT dari backend) ───────
-const handleSaveTemplate = async () => {
-  if (!formTitle.trim()) {
-    alert("Nama template belum diisi");
-    return;
-  }
+  const handleSaveTemplate = async () => {
+    if (!formTitle.trim()) {
+      alert("Nama template belum diisi");
+      return;
+    }
 
-const fieldTypeMap: Record<string, string> = {
-  single_choice: "single",
-  multiple_choice: "multiple",
-  long_text: "longtext",
-  short_text: "shorttext",
-  rich_text: "richtext",
-  file_upload: "file",
-  number: "number",
-  video_embed: "video",
-  image: "image",
-};
+    const fieldTypeMap: Record<string, string> = {
+      single_choice: "single",
+      multiple_choice: "multiple",
+      long_text: "longtext",
+      short_text: "shorttext",
+      rich_text: "richtext",
+      file_upload: "file",
+      number: "number",
+      video_embed: "video",
+      image: "image",
+    };
 
-  const categoryMap: Record<string, string> = {
-    quiz: "QUIZ",
-    tugas: "ASSIGNMENT",
-    artikel: "ARTICLE", 
+    const categoryMap: Record<string, string> = {
+      quiz: "QUIZ",
+      tugas: "ASSIGNMENT",
+      artikel: "ARTICLE",
+    };
+
+    const payload = {
+      title: formTitle,
+      type: (categoryMap[category] || "QUIZ") as
+        | "QUIZ"
+        | "ASSIGNMENT"
+        | "ARTICLE",
+      description: formDesc,
+      builder_fields: sections.flatMap((sec) =>
+        sec.comps.map((comp, idx) => ({
+          type: fieldTypeMap[comp.type] || comp.type,
+          content: comp.label,
+          points: 0,
+          sort_order: idx + 1,
+          is_required: false,
+          ...(comp.options && comp.options.length > 0
+            ? {
+                options: comp.options.map((opt, i) => ({
+                  label: opt,
+                  sort_order: i + 1,
+                })),
+              }
+            : {}),
+        })),
+      ),
+    };
+
+    try {
+      console.log(
+        "payload builder_fields:",
+        JSON.stringify(payload.builder_fields, null, 2),
+      );
+      await updateTemplate(Number(editId), payload);
+      sessionStorage.setItem("template_saved", "Template berhasil diperbarui!");
+      router.push("/dashboard/admin/template");
+    } catch (err) {
+      console.error("Gagal update template:", err);
+      alert("Gagal menyimpan template. Coba lagi.");
+    }
   };
 
-  const payload = {
-    title: formTitle,
-    type: (categoryMap[category] || "QUIZ") as "QUIZ" | "ASSIGNMENT" | "ARTICLE",
-    description: formDesc,
-    fields: sections.flatMap((sec) =>
-  sec.comps.map((comp, idx) => ({
-    type: fieldTypeMap[comp.type] || comp.type,
-    content: comp.label,
-    points: 0,
-    sort_order: idx + 1,
-    is_required: false,
-    ...(comp.options && comp.options.length > 0 ? {
-      options: comp.options.map((opt, i) => ({
-        label: opt,
-        sort_order: i + 1,
-      }))
-    } : {}),
-  }))
-),
-  };
-
-  try {
-    console.log("payload fields:", JSON.stringify(payload.fields, null, 2));
-    await updateTemplate(Number(editId), payload);
-    sessionStorage.setItem("template_saved", "Template berhasil diperbarui!");
-    router.push("/dashboard/admin/template");
-  } catch (err) {
-    console.error("Gagal update template:", err);
-    alert("Gagal menyimpan template. Coba lagi.");
-  }
-};
-
-  if (isLoading) return (
-    <div className="flex justify-center items-center py-20 text-[#888888] text-sm">
-      Memuat template...
-    </div>
-  );
+  if (isLoading)
+    return (
+      <div className="flex justify-center items-center py-20 text-[#888888] text-sm">
+        Memuat template...
+      </div>
+    );
 
   return (
     <>
@@ -346,7 +496,17 @@ const fieldTypeMap: Record<string, string> = {
           onClick={handleSaveTemplate}
           className="flex items-center gap-2 bg-[#1E3A8A] text-white fill-white hover:bg-[#152A66] focus:ring-[#1E3A8A]/50 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            height="16px"
+            viewBox="0 0 24 24"
+            width="16px"
+            fill="none"
+            stroke="white"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
             <polyline points="17 21 17 13 7 13 7 21" />
             <polyline points="7 3 7 8 15 8" />
@@ -356,11 +516,12 @@ const fieldTypeMap: Record<string, string> = {
       </div>
 
       <div className="flex gap-4" style={{ height: "calc(100vh - 180px)" }}>
-
         {/* LEFT: TOOLBOX */}
         <div className="w-44 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-180px)] overflow-y-auto">
           <div className="px-4 pt-4 pb-2">
-            <p className="text-xs font-medium text-[#6b7280] uppercase tracking-wider">Toolbox</p>
+            <p className="text-xs font-medium text-[#6b7280] uppercase tracking-wider">
+              Toolbox
+            </p>
             <p className="text-xs text-[#888888] mt-0.5">Drag ke canvas</p>
           </div>
           <div className="border-t border-[#e2e8f0]">
@@ -372,9 +533,19 @@ const fieldTypeMap: Record<string, string> = {
                 className="flex items-center gap-2.5 px-4 py-3 border-b border-[#e2e8f0] cursor-grab active:cursor-grabbing hover:bg-[#f0f5fe] transition-colors"
               >
                 <div className="w-8 h-8 rounded-[8px] bg-[#f0f5fe] flex items-center justify-center flex-shrink-0">
-                  <svg className="w-4 h-4 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>{tool.svg}</svg>
+                  <svg
+                    className="w-4 h-4 text-[#1E3A8A]"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={2}
+                  >
+                    {tool.svg}
+                  </svg>
                 </div>
-                <span className="text-sm font-medium text-[#1E3A8A]">{tool.label}</span>
+                <span className="text-sm font-medium text-[#1E3A8A]">
+                  {tool.label}
+                </span>
               </div>
             ))}
           </div>
@@ -383,7 +554,9 @@ const fieldTypeMap: Record<string, string> = {
         {/* CENTER: CANVAS */}
         <div className="flex-1 min-w-0 overflow-y-auto">
           <div className="bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-4">
-            <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Nama Template</label>
+            <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+              Nama Template
+            </label>
             <input
               type="text"
               value={formTitle}
@@ -392,7 +565,9 @@ const fieldTypeMap: Record<string, string> = {
               className="w-full border-none outline-none text-sm font-medium text-[#1E3A8A] placeholder-neutral-400 bg-transparent"
             />
             <div className="border-t border-[#e2e8f0] my-3" />
-            <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Keterangan</label>
+            <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+              Keterangan
+            </label>
             <textarea
               value={formDesc}
               onChange={(e) => setFormDesc(e.target.value)}
@@ -407,7 +582,11 @@ const fieldTypeMap: Record<string, string> = {
               {(provided) => (
                 <div ref={provided.innerRef} {...provided.droppableProps}>
                   {sections[0]?.comps.map((comp, index) => (
-                    <Draggable key={comp.id} draggableId={comp.id} index={index}>
+                    <Draggable
+                      key={comp.id}
+                      draggableId={comp.id}
+                      index={index}
+                    >
                       {(provided, snapshot) => (
                         <div
                           ref={provided.innerRef}
@@ -419,27 +598,54 @@ const fieldTypeMap: Record<string, string> = {
                               : "border-[#e2e8f0] hover:border-[#1E3A8A]/50"
                           } ${snapshot.isDragging ? "shadow-lg opacity-90" : "cursor-pointer"}`}
                         >
-                          <div {...provided.dragHandleProps} className="text-[#888888] cursor-grab flex-shrink-0 mt-0.5">
-                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                              <circle cx="9" cy="5" r="1.5" /><circle cx="15" cy="5" r="1.5" />
-                              <circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" />
-                              <circle cx="9" cy="19" r="1.5" /><circle cx="15" cy="19" r="1.5" />
+                          <div
+                            {...provided.dragHandleProps}
+                            className="text-[#888888] cursor-grab flex-shrink-0 mt-0.5"
+                          >
+                            <svg
+                              className="w-4 h-4"
+                              fill="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <circle cx="9" cy="5" r="1.5" />
+                              <circle cx="15" cy="5" r="1.5" />
+                              <circle cx="9" cy="12" r="1.5" />
+                              <circle cx="15" cy="12" r="1.5" />
+                              <circle cx="9" cy="19" r="1.5" />
+                              <circle cx="15" cy="19" r="1.5" />
                             </svg>
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-start justify-between gap-2">
                               <div>
-                                <p className="font-medium text-[#1E3A8A] text-sm">{comp.label}</p>
+                                <p className="font-medium text-[#1E3A8A] text-sm">
+                                  {comp.label}
+                                </p>
                                 {isCompChoiceType(comp) && comp.hint && (
-                                  <p className="text-[10px] text-[#6b7280] mt-0.5">{comp.hint}</p>
+                                  <p className="text-[10px] text-[#6b7280] mt-0.5">
+                                    {comp.hint}
+                                  </p>
                                 )}
                               </div>
                               <button
-                                onClick={(e) => { e.stopPropagation(); handleRemoveComp(comp.id); }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleRemoveComp(comp.id);
+                                }}
                                 className="w-7 h-7 rounded-[8px] border border-red-300 bg-white flex items-center justify-center hover:bg-red-50 transition-all"
                               >
-                                <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" fill="none" stroke="#ef4444" strokeWidth="2">
-                                  <polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M9 6V4h6v2" />
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  height="14px"
+                                  viewBox="0 0 24 24"
+                                  width="14px"
+                                  fill="none"
+                                  stroke="#ef4444"
+                                  strokeWidth="2"
+                                >
+                                  <polyline points="3 6 5 6 21 6" />
+                                  <path d="M19 6l-1 14H6L5 6" />
+                                  <path d="M9 6V4h6v2" />
                                 </svg>
                               </button>
                             </div>
@@ -466,17 +672,28 @@ const fieldTypeMap: Record<string, string> = {
                 : "border-[#e2e8f0] text-[#888888] hover:border-[#1E3A8A]/50"
             }`}
           >
-            <svg className="w-5 h-5 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-              <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+            <svg
+              className="w-5 h-5 mx-auto mb-1"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              strokeWidth={1.5}
+            >
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            {dragOverSection === sections[0]?.id ? "Lepaskan di sini" : "Drag komponen ke sini"}
+            {dragOverSection === sections[0]?.id
+              ? "Lepaskan di sini"
+              : "Drag komponen ke sini"}
           </div>
         </div>
 
         {/* RIGHT: PROPERTIES */}
         <div className="w-56 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-180px)] flex flex-col overflow-hidden">
           <div className="px-4 pt-4 pb-3 border-b border-[#e2e8f0]">
-            <p className="text-xs font-medium text-[#6b7280] uppercase tracking-wider">Komponen</p>
+            <p className="text-xs font-medium text-[#6b7280] uppercase tracking-wider">
+              Komponen
+            </p>
             <p className="text-sm font-medium text-[#1E3A8A] mt-0.5">
               {activeComp ? typeLabel(activeComp.type) : "Belum dipilih"}
             </p>
@@ -485,64 +702,116 @@ const fieldTypeMap: Record<string, string> = {
           <div className="flex-1 overflow-y-auto p-4">
             {!activeComp ? (
               <div className="flex flex-col items-center text-center pt-6">
-                <svg className="w-10 h-10 text-[#e2e8f0] mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                  <rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
+                <svg
+                  className="w-10 h-10 text-[#e2e8f0] mb-3"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
                 </svg>
-                <p className="text-xs text-[#888888] leading-relaxed">Klik komponen di canvas untuk mengedit propertinya</p>
+                <p className="text-xs text-[#888888] leading-relaxed">
+                  Klik komponen di canvas untuk mengedit propertinya
+                </p>
               </div>
             ) : isCompChoiceType(activeComp) ? (
               <div className="space-y-4">
                 <div>
-                  <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Deskripsi / Petunjuk</label>
+                  <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                    Deskripsi / Petunjuk
+                  </label>
                   <textarea
                     value={activeComp.hint}
-                    onChange={(e) => handleUpdateHint(activeComp.id, e.target.value)}
+                    onChange={(e) =>
+                      handleUpdateHint(activeComp.id, e.target.value)
+                    }
                     placeholder="Petunjuk pengisian..."
                     className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-[#1E3A8A] outline-none focus:border-[#1E3A8A] transition-colors resize-none"
                     rows={2}
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-2">Jumlah Opsi</label>
+                  <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-2">
+                    Jumlah Opsi
+                  </label>
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => {
                         if ((activeComp.options || []).length <= 2) return;
-                        setSections((prev) => prev.map((s) => ({
-                          ...s,
-                          comps: s.comps.map((c) => c.id !== activeComp.id ? c : { ...c, options: c.options?.slice(0, -1) }),
-                        })));
+                        setSections((prev) =>
+                          prev.map((s) => ({
+                            ...s,
+                            comps: s.comps.map((c) =>
+                              c.id !== activeComp.id
+                                ? c
+                                : { ...c, options: c.options?.slice(0, -1) },
+                            ),
+                          })),
+                        );
                       }}
                       disabled={(activeComp.options || []).length <= 2}
                       className="w-9 h-9 rounded-[8px] border border-[#e2e8f0] bg-white flex items-center justify-center hover:bg-[#f0f5fe] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                     >
-                      <svg className="w-4 h-4 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                      <svg
+                        className="w-4 h-4 text-[#1E3A8A]"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        strokeWidth={2}
+                      >
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                      </svg>
                     </button>
-                    <span className="text-lg font-bold text-[#1E3A8A] w-8 text-center">{activeComp.options?.length || 0}</span>
+                    <span className="text-lg font-bold text-[#1E3A8A] w-8 text-center">
+                      {activeComp.options?.length || 0}
+                    </span>
                     <button
                       onClick={() => {
-                        setSections((prev) => prev.map((s) => ({
-                          ...s,
-                          comps: s.comps.map((c) => {
-                            if (c.id !== activeComp.id) return c;
-                            const opts = c.options || [];
-                            return { ...c, options: [...opts, `Opsi ${String.fromCharCode(65 + opts.length)}`] };
-                          }),
-                        })));
+                        setSections((prev) =>
+                          prev.map((s) => ({
+                            ...s,
+                            comps: s.comps.map((c) => {
+                              if (c.id !== activeComp.id) return c;
+                              const opts = c.options || [];
+                              return {
+                                ...c,
+                                options: [
+                                  ...opts,
+                                  `Opsi ${String.fromCharCode(65 + opts.length)}`,
+                                ],
+                              };
+                            }),
+                          })),
+                        );
                       }}
                       className="w-9 h-9 rounded-[8px] border border-[#e2e8f0] bg-white flex items-center justify-center hover:bg-[#f0f5fe] transition-colors"
                     >
-                      <svg className="w-4 h-4 text-[#1E3A8A]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                      <svg
+                        className="w-4 h-4 text-[#1E3A8A]"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        strokeWidth={2}
+                      >
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                      </svg>
                     </button>
                   </div>
                 </div>
               </div>
             ) : (
               <div>
-                <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">Deskripsi / Petunjuk</label>
+                <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                  Deskripsi / Petunjuk
+                </label>
                 <textarea
                   value={activeComp.hint}
-                  onChange={(e) => handleUpdateHint(activeComp.id, e.target.value)}
+                  onChange={(e) =>
+                    handleUpdateHint(activeComp.id, e.target.value)
+                  }
                   placeholder="Petunjuk pengisian..."
                   className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-[#1E3A8A] outline-none focus:border-[#1E3A8A] transition-colors resize-none"
                   rows={3}
@@ -560,8 +829,12 @@ const fieldTypeMap: Record<string, string> = {
         title="Hapus Template"
       >
         <div className="py-4">
-          <p className="text-gray-600">Apakah Anda yakin ingin menghapus template ini?</p>
-          <p className="text-sm text-gray-400 mt-1">Tindakan ini tidak dapat dibatalkan.</p>
+          <p className="text-gray-600">
+            Apakah Anda yakin ingin menghapus template ini?
+          </p>
+          <p className="text-sm text-gray-400 mt-1">
+            Tindakan ini tidak dapat dibatalkan.
+          </p>
         </div>
         <div className="flex justify-end gap-3 pt-4 border-t">
           <button
