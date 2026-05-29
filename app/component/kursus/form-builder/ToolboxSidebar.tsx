@@ -3,12 +3,43 @@
 import { useState, useEffect, useCallback } from "react";
 import { toast } from "react-toastify";
 import { FieldType, FIELD_TYPE_LABELS } from "@/app/api/admin/course";
-import { getListTemplates, applyTemplateToSubSection } from "@/app/api/admin/template-builder";
+import { getListTemplates } from "@/app/api/admin/template-builder";
 
 // Re-export for backwards compatibility
-export type QuestionType = "single" | "multiple" | "longtext" | "shorttext" | "number" | "date";
-export type BlockType = "file" | "longtext" | "richtext" | "image" | "video" | "file_upload" | "long_text" | "rich_text";
+export type QuestionType =
+  | "single"
+  | "multiple"
+  | "longtext"
+  | "shorttext"
+  | "number"
+  | "date";
+export type BlockType =
+  | "file"
+  | "longtext"
+  | "richtext"
+  | "image"
+  | "video"
+  | "file_upload"
+  | "long_text"
+  | "rich_text";
 export type CategoryType = "quiz" | "article" | "task";
+
+interface TemplateOption {
+  id?: number | null;
+  label: string;
+  is_correct?: boolean;
+  sort_order: number;
+}
+
+interface BuilderField {
+  id?: number | null;
+  type: string;
+  content?: string | null;
+  points?: number;
+  sort_order: number;
+  is_required?: boolean;
+  options?: TemplateOption[];
+}
 
 interface Template {
   id: string;
@@ -18,26 +49,45 @@ interface Template {
   course_id: string;
   blocks?: any[];
   questions?: any[];
+  builder_fields?: BuilderField[];
   created_at: string;
 }
 
 // ==================== ICONS ====================
 const SingleChoiceIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <circle cx="12" cy="12" r="10" />
     <circle cx="12" cy="12" r="4" fill="currentColor" />
   </svg>
 );
 
 const MultipleChoiceIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <rect x="3" y="3" width="7" height="7" rx="1" />
     <rect x="3" y="14" width="7" height="7" rx="1" />
   </svg>
 );
 
 const EssayIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <line x1="4" y1="6" x2="20" y2="6" />
     <line x1="4" y1="12" x2="20" y2="12" />
     <line x1="4" y1="18" x2="14" y2="18" />
@@ -45,21 +95,39 @@ const EssayIcon = () => (
 );
 
 const ShortAnswerIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <line x1="4" y1="9" x2="20" y2="9" />
     <line x1="4" y1="15" x2="14" y2="15" />
   </svg>
 );
 
 const NumberIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <path d="M9 7v10M12 7v10M15 7v10" />
     <rect x="5" y="5" width="14" height="14" rx="2" />
   </svg>
 );
 
 const CalendarIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <rect x="3" y="4" width="18" height="18" rx="2" />
     <line x1="16" y1="2" x2="16" y2="6" />
     <line x1="8" y1="2" x2="8" y2="6" />
@@ -68,7 +136,13 @@ const CalendarIcon = () => (
 );
 
 const FileUploadIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
     <polyline points="17 8 12 3 7 8" />
     <line x1="12" y1="3" x2="12" y2="15" />
@@ -76,7 +150,13 @@ const FileUploadIcon = () => (
 );
 
 const ImageIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <rect x="3" y="3" width="18" height="18" rx="2" />
     <circle cx="8.5" cy="8.5" r="1.5" />
     <polyline points="21 15 16 10 5 21" />
@@ -84,13 +164,25 @@ const ImageIcon = () => (
 );
 
 const RichTextIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <path d="M4 6h16M4 12h16M4 18h8" />
   </svg>
 );
 
 const VideoIcon = () => (
-  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+  <svg
+    className="w-5 h-5"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
     <rect x="3" y="3" width="18" height="18" rx="2" />
     <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" />
   </svg>
@@ -110,10 +202,26 @@ interface ComponentGroup {
 const QUIZ_COMPONENTS: ComponentGroup[] = [
   {
     items: [
-      { type: "single", label: FIELD_TYPE_LABELS.single, icon: <SingleChoiceIcon /> },
-      { type: "multiple", label: FIELD_TYPE_LABELS.multiple, icon: <MultipleChoiceIcon /> },
-      { type: "longtext", label: FIELD_TYPE_LABELS.longtext, icon: <EssayIcon /> },
-      { type: "shorttext", label: FIELD_TYPE_LABELS.shorttext, icon: <ShortAnswerIcon /> },
+      {
+        type: "single",
+        label: FIELD_TYPE_LABELS.single,
+        icon: <SingleChoiceIcon />,
+      },
+      {
+        type: "multiple",
+        label: FIELD_TYPE_LABELS.multiple,
+        icon: <MultipleChoiceIcon />,
+      },
+      {
+        type: "longtext",
+        label: FIELD_TYPE_LABELS.longtext,
+        icon: <EssayIcon />,
+      },
+      {
+        type: "shorttext",
+        label: FIELD_TYPE_LABELS.shorttext,
+        icon: <ShortAnswerIcon />,
+      },
       { type: "number", label: FIELD_TYPE_LABELS.number, icon: <NumberIcon /> },
     ],
   },
@@ -122,7 +230,11 @@ const QUIZ_COMPONENTS: ComponentGroup[] = [
 const ARTICLE_COMPONENTS: ComponentGroup[] = [
   {
     items: [
-      { type: "richtext", label: FIELD_TYPE_LABELS.richtext, icon: <RichTextIcon /> },
+      {
+        type: "richtext",
+        label: FIELD_TYPE_LABELS.richtext,
+        icon: <RichTextIcon />,
+      },
       { type: "image", label: FIELD_TYPE_LABELS.image, icon: <ImageIcon /> },
       { type: "video", label: FIELD_TYPE_LABELS.video, icon: <VideoIcon /> },
     ],
@@ -133,7 +245,11 @@ const TUGAS_COMPONENTS: ComponentGroup[] = [
   {
     items: [
       { type: "file", label: FIELD_TYPE_LABELS.file, icon: <FileUploadIcon /> },
-      { type: "longtext", label: FIELD_TYPE_LABELS.longtext, icon: <EssayIcon /> },
+      {
+        type: "longtext",
+        label: FIELD_TYPE_LABELS.longtext,
+        icon: <EssayIcon />,
+      },
     ],
   },
 ];
@@ -161,7 +277,9 @@ export default function ToolboxSidebar({
   onApplyTemplateSuccess,
   onDragTemplate,
 }: ToolboxSidebarProps) {
-  const [activeTab, setActiveTab] = useState<"template" | "komponen">("komponen");
+  const [activeTab, setActiveTab] = useState<"template" | "komponen">(
+    "komponen",
+  );
   const [templates, setTemplates] = useState<Template[]>([]);
   const [loading, setLoading] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -198,7 +316,7 @@ export default function ToolboxSidebar({
       let templatesData: Template[] = [];
       if (Array.isArray(response)) {
         templatesData = response;
-      } else if (response && typeof response === 'object') {
+      } else if (response && typeof response === "object") {
         // Handle { data: [...], meta: {...} } or { data: [...] } structure
         templatesData = (response as any).data || (response as any);
       }
@@ -219,23 +337,33 @@ export default function ToolboxSidebar({
     }
   }, [category]);
 
+  // Strip template IDs and fill empty content with space to pass backend validation
+  const stripTemplateFields = (fields: any[]) => {
+    return fields.map(({ id, options, content, ...field }) => ({
+      ...field,
+      id: null,
+      content:
+        content !== null && content !== undefined && content.toString().trim() !== ""
+          ? content
+          : " ",
+      options: options?.map(({ id: optId, label, content: optContent, ...opt }) => ({
+        ...opt,
+        id: null,
+        label: label ?? optContent ?? " ",
+      })),
+    }));
+  };
+
   const handleTemplateClick = async (template: Template) => {
-    if (!subSectionId || applying) return;
+    if (!template || applying) return;
 
     setApplying(true);
     try {
-      const numericSubSectionId = Number(subSectionId);
-      if (isNaN(numericSubSectionId) || numericSubSectionId <= 0) {
-        toast.error("Invalid sub-section ID");
-        return;
+      // Just pass the template to the callback - QuizFormBuilder will handle conversion
+      if (onApplyTemplate) {
+        onApplyTemplate(template);
       }
-
-      await applyTemplateToSubSection(Number(template.id), numericSubSectionId);
       toast.success("Template berhasil diterapkan");
-
-      if (onApplyTemplateSuccess) {
-        onApplyTemplateSuccess();
-      }
     } catch (error) {
       console.error("Failed to apply template:", error);
       toast.error("Gagal menerapkan template");
@@ -345,25 +473,32 @@ export default function ToolboxSidebar({
             ) : (
               <div className="space-y-2">
                 {templates.map((template) => (
-                    <button
-                      key={template.id}
-                      draggable
-                      onDragStart={(e) => {
-                        e.dataTransfer.setData("template_id", String(template.id));
-                        onDragTemplate?.(String(template.id));
-                      }}
-                      onClick={() => handleTemplateClick(template)}
-                      disabled={applying}
-                      className="w-full text-left border border-[#e2e8f0] rounded-[8px] p-3 hover:border-primary1/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-grab active:cursor-grabbing"
-                    >
-                      <p className="text-xs font-bold text-primary1 truncate">
-                        {template.title}
-                      </p>
-                      <p className="text-xs text-[#888888] truncate max-h-8 overflow-hidden mt-1">
-                        {template.description}
-                      </p>
-                    </button>
-                  ))}
+                  <button
+                    key={template.id}
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData(
+                        "template_id",
+                        String(template.id),
+                      );
+                      e.dataTransfer.setData(
+                        "template_data",
+                        JSON.stringify(template),
+                      );
+                      onDragTemplate?.(String(template.id));
+                    }}
+                    onClick={() => handleTemplateClick(template)}
+                    disabled={applying}
+                    className="w-full text-left border border-[#e2e8f0] rounded-[8px] p-3 hover:border-primary1/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-grab active:cursor-grabbing"
+                  >
+                    <p className="text-xs font-bold text-primary1 truncate">
+                      {template.title}
+                    </p>
+                    <p className="text-xs text-[#888888] truncate max-h-8 overflow-hidden mt-1">
+                      {template.description}
+                    </p>
+                  </button>
+                ))}
               </div>
             )}
           </div>
