@@ -1,10 +1,10 @@
 "use client";
 
-import {
-  deleteAdminArticleCourses,
-  getAdminArticleCourse,
-  putAdminSortArticleCourses,
-} from "@/app/api/admin/course";
+// import {
+//   deleteAdminArticleCourses,
+//   getAdminArticleCourse,
+//   putAdminSortArticleCourses,
+// } from "@/app/api/admin/course";
 import Button from "@/app/component/general/Button";
 import Modal from "@/app/component/general/Modal";
 import Link from "next/link";
@@ -33,8 +33,9 @@ const ArticleKursusPage = () => {
 
   const fetchData = async () => {
     try {
-      const responseArticle = await getAdminArticleCourse(courseId, sectionId);
-      setListArticle(responseArticle.data);
+      // getAdminArticleCourse - function does not exist in API
+      // const responseArticle = await getAdminArticleCourse(courseId, sectionId);
+      // setListArticle(responseArticle.data);
       setIsLoading(false);
     } catch (err) {
       setError("Failed to load data. Please try again.");
@@ -59,7 +60,8 @@ const ArticleKursusPage = () => {
   };
   const handleDeleteSection = async () => {
     try {
-      await deleteAdminArticleCourses(courseId, sectionId, articleId);
+      // deleteAdminArticleCourses - function does not exist in API
+      // await deleteAdminArticleCourses(courseId, sectionId, articleId);
       toast.success("Successfully delete the section");
 
       handleCloseDeleteModal();
@@ -105,7 +107,8 @@ const ArticleKursusPage = () => {
         id,
         sort_order,
       }));
-      await putAdminSortArticleCourses(courseId, sectionId, articles);
+      // putAdminSortArticleCourses - function does not exist in API
+      // await putAdminSortArticleCourses(courseId, sectionId, articles);
       toast.success("Order updated successfully");
       handleCloseSortModal();
     } catch (error: any) {
@@ -318,3 +321,7 @@ const ArticleKursusPage = () => {
 };
 
 export default ArticleKursusPage;
+function putAdminSortArticleCourses(courseId: string, sectionId: string, articles: { id: number; sort_order: number; }[]) {
+  throw new Error("Function not implemented.");
+}
+

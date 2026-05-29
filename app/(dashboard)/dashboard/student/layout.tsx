@@ -31,8 +31,8 @@ const Layout = ({ children }: LayoutProps) => {
     return input.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
   }
 
-  function modifyBreadcrumb(data: typeof items): typeof items {
-    const modifiedData: typeof items = [];
+  function modifyBreadcrumb(data: typeof items): { text: string; href?: string }[] {
+    const modifiedData: { text: string; href?: string }[] = [];
     for (let i = 0; i < data.length; i++) {
       if (i === 0) {
         modifiedData.push({ text: convertToTitleCase(data[i].text) });

@@ -29,8 +29,8 @@ export interface Student {
   identity_code: string;
   name: string;
   email: string;
-  is_present: boolean;
-  is_present_label: string;
+  is_present?: boolean;
+  is_present_label?: string;
 }
 
 interface AbsenceStudent {

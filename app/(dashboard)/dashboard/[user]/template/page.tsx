@@ -309,7 +309,7 @@ const confirmDelete = async () => {
       >
         <div className="py-4">
           <p className="text-gray-600">
-            Apakah Anda yakin ingin menghapus template <strong>"{templateToDelete?.name}"</strong>?
+            Apakah Anda yakin ingin menghapus template <strong>{templateToDelete?.name}</strong>?
           </p>
           <p className="text-sm text-gray-400 mt-1">Tindakan ini tidak dapat dibatalkan.</p>
         </div>
