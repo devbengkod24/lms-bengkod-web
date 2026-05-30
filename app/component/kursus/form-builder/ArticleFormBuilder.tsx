@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
 import {
   DragDropContext,
@@ -303,7 +303,10 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
 
   const storageKey = itemId || courseId || "";
 
-  const justCameBackFromPreview = () => {
+  const isFetchingRef = useRef(false);
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const justCameBackFromPreview = useCallback(() => {
     if (typeof window === "undefined") return false;
     const previewFlag = localStorage.getItem(`preview_${itemId}`);
     if (previewFlag) {
@@ -311,9 +314,11 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
       return true;
     }
     return false;
-  };
+  }, [itemId]);
 
   useEffect(() => {
+    if (!itemId || isFetchingRef.current) return;
+
     if (typeof window !== "undefined" && storageKey) {
       // Check if itemId is a valid numeric ID (not temporary)
       const numericItemId = Number(itemId);
@@ -349,12 +354,18 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
         fetchFn = getAdminDetailSubSubSection;
       }
 
+      // Skip API fetch if just came back from preview (keep local changes)
+      const skipApiFetch =
+        typeof window !== "undefined" &&
+        localStorage.getItem(`preview_${itemId}`) !== null;
+
       // Fetch from API if valid numeric itemId
       if (
         itemId &&
         !isTemporaryId &&
         !isNaN(numericItemId) &&
-        numericItemId > 0
+        numericItemId > 0 &&
+        !skipApiFetch
       ) {
         console.log(
           "[ArticleFormBuilder] Fetching from API for itemId:",
@@ -366,6 +377,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
               ? "(sub-section level)"
               : "(sub-sub-section level)",
         );
+        isFetchingRef.current = true;
         fetchFn(numericItemId)
           .then((res) => {
             console.log("[ArticleFormBuilder] API response:", res);
@@ -406,7 +418,10 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
               "[ArticleFormBuilder] Failed to load sub-section:",
               err,
             ),
-          );
+          )
+          .finally(() => {
+            isFetchingRef.current = false;
+          });
       } else {
         console.log(
           "[ArticleFormBuilder] Using localStorage fallback, storageKey:",
@@ -445,7 +460,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
       }
     }
     setIsHydrated(true);
-  }, [storageKey, itemId]);
+  }, [storageKey, itemId, isSectionLevel, subSectionId, parentSectionId]);
 
   useEffect(() => {
     if (typeof window !== "undefined" && storageKey && isHydrated) {
@@ -455,6 +470,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
       );
       localStorage.setItem(`title_${storageKey}`, title);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blocks, title, storageKey, isHydrated]);
 
   const activeBlock = blocks.find((b) => b.id === activeBlockId);

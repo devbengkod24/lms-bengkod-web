@@ -104,7 +104,7 @@ const SubsectionRow: React.FC<SubsectionRowProps> = ({
               {/* Edit */}
               <button
                 onClick={() => onEdit(subsection.id)}
-                className="block bg-yellow2 p-1.5 rounded-md fill-white hover:bg-yellow1 transition-all"
+                className="flex bg-yellow2 rounded-md fill-white hover:bg-yellow1 items-center justify-center transition-all w-7 h-7"
                 title="Edit"
               >
                 <svg

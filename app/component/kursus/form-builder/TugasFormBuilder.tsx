@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   DragDropContext,
   Droppable,
@@ -143,7 +143,10 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
 
   const storageKey = itemId || courseId || "";
 
-  const justCameBackFromPreview = () => {
+  const isFetchingRef = useRef(false);
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const justCameBackFromPreview = useCallback(() => {
     if (typeof window === "undefined") return false;
     const previewFlag = localStorage.getItem(`preview_${itemId}`);
     if (previewFlag) {
@@ -151,10 +154,12 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       return true;
     }
     return false;
-  };
+  }, [itemId]);
 
   // Load from localStorage after mount (avoid hydration mismatch)
   useEffect(() => {
+    if (!itemId || isFetchingRef.current) return;
+
     if (typeof window !== "undefined" && storageKey) {
       // Check if itemId is a valid numeric ID (not temporary)
       const numericItemId = Number(itemId);
@@ -188,7 +193,9 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       }
 
       // Skip API fetch if just came back from preview (keep local changes)
-      const skipApiFetch = justCameBackFromPreview();
+      const skipApiFetch =
+        typeof window !== "undefined" &&
+        localStorage.getItem(`preview_${itemId}`) !== null;
 
       // Fetch from API if valid numeric itemId AND not just came back from preview
       if (
@@ -208,6 +215,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
               ? "(sub-section level)"
               : "(sub-sub-section level)",
         );
+        isFetchingRef.current = true;
         fetchFn(numericItemId)
           .then((res) => {
             console.log("[TugasFormBuilder] API response:", res);
@@ -249,7 +257,10 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
               "[TugasFormBuilder] Failed to load sub-section:",
               err,
             ),
-          );
+          )
+          .finally(() => {
+            isFetchingRef.current = false;
+          });
       } else {
         console.log(
           "[TugasFormBuilder] Using localStorage fallback, storageKey:",
@@ -290,7 +301,8 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       }
     }
     setIsHydrated(true);
-  }, [storageKey, itemId, initialTitle, initialSoal, initialDeskripsi]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey, itemId, isSectionLevel, subSectionId, parentSectionId]);
 
   // Save to localStorage when blocks change
   useEffect(() => {
@@ -301,6 +313,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       );
       localStorage.setItem(`title_${storageKey}`, title);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blocks, title, soal, deskripsi, storageKey, isHydrated]);
 
   const tools: { type: BlockType; label: string; svg: React.ReactNode }[] = [

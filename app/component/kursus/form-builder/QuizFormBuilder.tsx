@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   DragDropContext,
   Droppable,
@@ -275,8 +275,9 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
 
   const storageKey = itemId || courseId || "";
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const justCameBackFromPreview = () => {
+  const isFetchingRef = useRef(false);
+
+  const justCameBackFromPreview = useCallback(() => {
     if (typeof window === "undefined") return false;
     const previewFlag = localStorage.getItem(`preview_${itemId}`);
     if (previewFlag) {
@@ -284,9 +285,11 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
       return true;
     }
     return false;
-  };
+  }, [itemId]);
 
   useEffect(() => {
+    if (!itemId || isFetchingRef.current) return;
+
     if (typeof window !== "undefined" && storageKey) {
       // Check if itemId is a valid numeric ID (not temporary)
       const numericItemId = Number(itemId);
@@ -320,7 +323,9 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
       }
 
       // Skip API fetch if just came back from preview (keep local changes)
-      const skipApiFetch = justCameBackFromPreview();
+      const skipApiFetch =
+        typeof window !== "undefined" &&
+        localStorage.getItem(`preview_${itemId}`) !== null;
 
       // Fetch from API if valid numeric itemId AND not just came back from preview
       if (
@@ -340,6 +345,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
               ? "(sub-section level)"
               : "(sub-sub-section level)",
         );
+        isFetchingRef.current = true;
         fetchFn(numericItemId)
           .then((res) => {
             console.log("[QuizFormBuilder] API response:", res);
@@ -381,7 +387,10 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
           })
           .catch((err) =>
             console.error("[QuizFormBuilder] Failed to load sub-section:", err),
-          );
+          )
+          .finally(() => {
+            isFetchingRef.current = false;
+          });
       } else {
         console.log(
           "[QuizFormBuilder] Using localStorage fallback, storageKey:",
@@ -405,7 +414,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
       }
     }
     setIsHydrated(true);
-  }, [storageKey, itemId, isSectionLevel, subSectionId, parentSectionId, justCameBackFromPreview]);
+  }, [storageKey, itemId, isSectionLevel, subSectionId, parentSectionId]);
 
   useEffect(() => {
     if (typeof window !== "undefined" && storageKey && isHydrated) {
@@ -415,6 +424,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
       );
       localStorage.setItem(`title_${storageKey}`, quizTitle);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questions, quizTitle, storageKey, isHydrated]);
 
   const activeQuestion = questions.find((q) => q.id === activeQuestionId);

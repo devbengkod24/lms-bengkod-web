@@ -14,7 +14,7 @@ import {
 } from "@/app/api/admin/course";
 import { toast } from "react-toastify";
 
-type CategoryType = "article" | "task" | "quiz" | "assignment";
+type CategoryType = "article" | "task" | "quiz" | "assignment" | "tugas";
 
 const CategoryBadge = ({ type }: { type: CategoryType }) => {
   const config: Record<
@@ -22,6 +22,7 @@ const CategoryBadge = ({ type }: { type: CategoryType }) => {
     { label: string; bg: string; text: string }
   > = {
     article: { label: "ARTIKEL", bg: "bg-blue-100", text: "text-blue-700" },
+    tugas: { label: "TUGAS", bg: "bg-orange-100", text: "text-orange-700" },
     task: { label: "TUGAS", bg: "bg-orange-100", text: "text-orange-700" },
     quiz: { label: "QUIZ", bg: "bg-purple-100", text: "text-purple-700" },
     assignment: {
@@ -772,42 +773,9 @@ export default function SubSectionFormBuilderPage() {
       <div className="lg:max-w-screen-xl mx-auto px-2 lg:px-4 pt-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            {isFromSection &&
-            (normalizedCategory === "tugas" ||
-              normalizedCategory === "quiz") ? (
-              // Editable title for section-level tugas/quiz
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="text-xl font-semibold text-primary1 border-b-2 border-primary1 bg-transparent outline-none px-1 py-0.5"
-                  autoFocus
-                />
-                <button
-                  type="button"
-                  onClick={() => setIsEditingTitle(false)}
-                  className="p-1 hover:bg-gray-100 rounded"
-                  title="Done"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    height="16"
-                    width="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                </button>
-              </div>
-            ) : (
-              <h1 className="text-xl font-semibold text-primary1">
-                {itemName}
-              </h1>
-            )}
+            <h1 className="text-xl font-semibold text-primary1">
+              {itemName}
+            </h1>
             <CategoryBadge type={normalizedCategory as CategoryType} />
           </div>
           <div className="flex items-center gap-2">
