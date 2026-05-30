@@ -49,7 +49,8 @@ export default function ImagePickerModal({
     setLoading(true);
     try {
       const response = await getAllImage(debouncedSearch, currentPage, 20);
-      const responseData = response.data as { data: ImageSimple[]; meta?: { pagination?: { total_pages?: number } } };
+      // createRequest returns response.data directly, so response is already the unwrapped data
+      const responseData = response as { data?: ImageSimple[]; meta?: { pagination?: { total_pages?: number } } };
       setImages(responseData.data || []);
       setTotalPages(responseData.meta?.pagination?.total_pages || 0);
     } catch (error) {
@@ -276,40 +277,39 @@ export default function ImagePickerModal({
                   <p className="text-xs mt-1">Klik Upload Gambar Baru untuk menambah</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-4">
                   {images.map((image) => (
-                    <button
+                    <div
                       key={image.id}
                       onClick={() => handleImageClick(image)}
-                      className={`relative group rounded-lg overflow-hidden border-2 transition-all ${
+                      className={`cursor-pointer rounded-lg overflow-hidden border-2 transition-all ${
                         selectedImage?.id === image.id
-                          ? "border-primary1 ring-2 ring-primary1 ring-offset-2"
-                          : "border-gray-200 hover:border-primary1/50"
+                          ? "border-blue-500 ring-2 ring-blue-200"
+                          : "border-gray-200 hover:border-blue-300"
                       }`}
                     >
                       <img
                         src={image.full_url}
                         alt={image.title}
-                        className="w-full h-24 object-cover"
+                        className="w-full h-32 object-cover"
                         onError={() => handleImageError(image.id)}
                       />
                       {failedImages.has(image.id) && (
-                        <div className="w-full h-24 bg-gray-200 flex items-center justify-center">
-                          <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
+                        <div className="w-full h-32 bg-gray-200 flex items-center justify-center">
+                          <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                           </svg>
                         </div>
                       )}
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
+                      <p className="text-xs text-center p-2 truncate">{image.title}</p>
                       {selectedImage?.id === image.id && (
-                        <div className="absolute top-2 right-2 bg-primary1 rounded-full p-1">
+                        <div className="absolute top-2 right-2 bg-blue-500 rounded-full p-1">
                           <svg xmlns="http://www.w3.org/2000/svg" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                             <polyline points="20 6 9 17 4 12" />
                           </svg>
                         </div>
                       )}
-                      <p className="text-xs text-gray-600 truncate px-1 py-1 bg-gray-50">{image.title}</p>
-                    </button>
+                    </div>
                   ))}
                 </div>
               )}
