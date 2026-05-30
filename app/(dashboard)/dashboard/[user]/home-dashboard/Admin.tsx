@@ -263,8 +263,9 @@ const HomeDashboardAdmin = () => {
           {/* Content List */}
           <div className="flex flex-col gap-2">
             {(dashboardData?.recent_contents || []).slice(0, 5).map((c) => (
-              <div
+              <Link
                 key={c.id}
+                href={`/dashboard/admin/kursus/${c.id}`}
                 className="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
               >
                 <div
@@ -285,7 +286,7 @@ const HomeDashboardAdmin = () => {
                 >
                   {c.type === "course" ? "Kursus" : c.type}
                 </span>
-              </div>
+              </Link>
             ))}
           </div>
         </Card>
