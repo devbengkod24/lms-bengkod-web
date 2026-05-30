@@ -622,7 +622,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
     }
   };
 
-  return (
+return (
     <>
       {showHeaderButtons && (
         <div className="flex items-center justify-end mb-4 gap-2">
@@ -709,7 +709,6 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                   };
                 },
               );
-              // Append template questions to existing questions (not replace)
               const newQuestions = [...questions, ...loadedQuestions];
               setQuestions(newQuestions);
               setActiveQuestionId(loadedQuestions[0]?.id || null);
@@ -719,8 +718,8 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
           onApplyTemplateSuccess={handleApplyTemplateSuccess}
         />
 
-        <div className="flex-1 min-w-0 overflow-y-auto">
-          <div className="bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
+        <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
+          <div className="flex-shrink-0 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h3 className="font-bold text-primary1 text-lg">Canvas Quiz</h3>
@@ -738,164 +737,166 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
             />
           </div>
 
-          {questions.length === 0 && (
-            <div
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragOver(true);
-              }}
-              onDragLeave={() => setIsDragOver(false)}
-              onDrop={handleCanvasDrop}
-              className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
-                isDragOver && draggingType
-                  ? "border-[#1E3A8A] bg-[#f0f5fe] text-[#1E3A8A]"
-                  : "border-[#e2e8f0] text-[#888888] hover:border-[#1E3A8A]/50"
-              }`}
-            >
-              <svg
-                className="w-5 h-5 mx-auto mb-1"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
+          <div className="flex-1 overflow-y-auto">
+            {questions.length === 0 && (
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragOver(true);
+                }}
+                onDragLeave={() => setIsDragOver(false)}
+                onDrop={handleCanvasDrop}
+                className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
+                  isDragOver && draggingType
+                    ? "border-[#1E3A8A] bg-[#f0f5fe] text-[#1E3A8A]"
+                    : "border-[#e2e8f0] text-[#888888] hover:border-[#1E3A8A]/50"
+                }`}
               >
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              {isDragOver ? "Lepaskan di sini" : "Drag blok ke sini"}
-            </div>
-          )}
-
-          <DragDropContext onDragEnd={handleDragEnd}>
-            <Droppable droppableId="questions">
-              {(provided) => (
-                <div
-                  ref={provided.innerRef}
-                  {...provided.droppableProps}
-                  onDragOver={handleCanvasDragOver}
-                  onDragLeave={handleCanvasDragLeave}
-                  onDrop={handleCanvasDrop}
-                  className={`rounded-[12px] transition-all ${isDragOver && draggingType ? "bg-false" : ""}`}
+                <svg
+                  className="w-5 h-5 mx-auto mb-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
                 >
-                  {questions.map((question, index) => {
-                    const config = TYPE_CONFIG[question.type];
-                    return (
-                      <Draggable
-                        key={question.id}
-                        draggableId={question.id}
-                        index={index}
-                      >
-                        {(provided, snapshot) => (
-                          <div
-                            ref={provided.innerRef}
-                            {...provided.draggableProps}
-                            onClick={() => setActiveQuestionId(question.id)}
-                            className={`w-full bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3 transition-all flex items-start gap-3 ${
-                              activeQuestionId === question.id
-                                ? "border-blue-500 shadow-md"
-                                : "hover:border-blue-500/50"
-                            } ${snapshot.isDragging ? "shadow-lg opacity-90" : "cursor-pointer"}`}
-                          >
-                            <div
-                              {...provided.dragHandleProps}
-                              className={`cursor-grab active:cursor-grabbing flex-shrink-0 mt-0.5 p-1 rounded hover:bg-gray-100 ${snapshot.isDragging ? "text-blue-500" : "text-gray-400"}`}
-                            >
-                              <DragHandle />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-start justify-between gap-2">
-                                <div className="flex items-center gap-2">
-                                  <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">
-                                    #{index + 1}
-                                  </span>
-                                  <span className="px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-700">
-                                    {config?.label || question.type}
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <span className="text-xs text-[#888888]">
-                                    Poin:
-                                  </span>
-                                  <input
-                                    type="number"
-                                    value={question.points}
-                                    onChange={(e) =>
-                                      handleUpdateQuestion({
-                                        ...question,
-                                        points: parseInt(e.target.value) || 0,
-                                      })
-                                    }
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="w-12 px-2 py-1 border border-gray-200 rounded text-sm text-center"
-                                    min="0"
-                                  />
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleDeleteQuestion(question.id);
-                                    }}
-                                    className="p-1.5 rounded-md bg-red-50 text-red-500 hover:bg-red-100 transition-all"
-                                  >
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      height="14px"
-                                      viewBox="0 0 24 24"
-                                      width="14px"
-                                      fill="none"
-                                      stroke="#ef4444"
-                                      strokeWidth="2"
-                                    >
-                                      <polyline points="3 6 5 6 21 6" />
-                                      <path d="M19 6l-1 14H6L5 6" />
-                                      <path d="M9 6V4h6v2" />
-                                    </svg>
-                                  </button>
-                                </div>
-                              </div>
-                              <p className="text-xs text-[#888888] mt-1">
-                                {question.question || "Belum ada pertanyaan..."}
-                              </p>
-                              <QuestionPreview question={question} />
-                            </div>
-                          </div>
-                        )}
-                      </Draggable>
-                    );
-                  })}
-                  {provided.placeholder}
-                </div>
-              )}
-            </Droppable>
-          </DragDropContext>
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                {isDragOver ? "Lepaskan di sini" : "Drag blok ke sini"}
+              </div>
+            )}
 
-          {questions.length > 0 && (
-            <div
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragOver(true);
-              }}
-              onDragLeave={() => setIsDragOver(false)}
-              onDrop={handleCanvasDrop}
-              className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
-                isDragOver && draggingType
-                  ? "border-blue-500 bg-blue-50 text-blue-600"
-                  : "border-[#e2e8f0] text-[#888888] hover:border-blue-500/50"
-              }`}
-            >
-              <svg
-                className="w-5 h-5 mx-auto mb-1"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
+            <DragDropContext onDragEnd={handleDragEnd}>
+              <Droppable droppableId="questions">
+                {(provided) => (
+                  <div
+                    ref={provided.innerRef}
+                    {...provided.droppableProps}
+                    onDragOver={handleCanvasDragOver}
+                    onDragLeave={handleCanvasDragLeave}
+                    onDrop={handleCanvasDrop}
+                    className={`rounded-[12px] transition-all ${isDragOver && draggingType ? "bg-false" : ""}`}
+                  >
+                    {questions.map((question, index) => {
+                      const config = TYPE_CONFIG[question.type];
+                      return (
+                        <Draggable
+                          key={question.id}
+                          draggableId={question.id}
+                          index={index}
+                        >
+                          {(provided, snapshot) => (
+                            <div
+                              ref={provided.innerRef}
+                              {...provided.draggableProps}
+                              onClick={() => setActiveQuestionId(question.id)}
+                              className={`w-full bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3 transition-all flex items-start gap-3 ${
+                                activeQuestionId === question.id
+                                  ? "border-blue-500 shadow-md"
+                                  : "hover:border-blue-500/50"
+                              } ${snapshot.isDragging ? "shadow-lg opacity-90" : "cursor-pointer"}`}
+                            >
+                              <div
+                                {...provided.dragHandleProps}
+                                className={`cursor-grab active:cursor-grabbing flex-shrink-0 mt-0.5 p-1 rounded hover:bg-gray-100 ${snapshot.isDragging ? "text-blue-500" : "text-gray-400"}`}
+                              >
+                                <DragHandle />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="flex items-center gap-2">
+                                    <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">
+                                      #{index + 1}
+                                    </span>
+                                    <span className="px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-700">
+                                      {config?.label || question.type}
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-xs text-[#888888]">
+                                      Poin:
+                                    </span>
+                                    <input
+                                      type="number"
+                                      value={question.points}
+                                      onChange={(e) =>
+                                        handleUpdateQuestion({
+                                          ...question,
+                                          points: parseInt(e.target.value) || 0,
+                                        })
+                                      }
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="w-12 px-2 py-1 border border-gray-200 rounded text-sm text-center"
+                                      min="0"
+                                    />
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleDeleteQuestion(question.id);
+                                      }}
+                                      className="p-1.5 rounded-md bg-red-50 text-red-500 hover:bg-red-100 transition-all"
+                                    >
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        height="14px"
+                                        viewBox="0 0 24 24"
+                                        width="14px"
+                                        fill="none"
+                                        stroke="#ef4444"
+                                        strokeWidth="2"
+                                      >
+                                        <polyline points="3 6 5 6 21 6" />
+                                        <path d="M19 6l-1 14H6L5 6" />
+                                        <path d="M9 6V4h6v2" />
+                                      </svg>
+                                    </button>
+                                  </div>
+                                </div>
+                                <p className="text-xs text-[#888888] mt-1">
+                                  {question.question || "Belum ada pertanyaan..."}
+                                </p>
+                                <QuestionPreview question={question} />
+                              </div>
+                            </div>
+                          )}
+                        </Draggable>
+                      );
+                    })}
+                    {provided.placeholder}
+                  </div>
+                )}
+              </Droppable>
+            </DragDropContext>
+
+            {questions.length > 0 && (
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragOver(true);
+                }}
+                onDragLeave={() => setIsDragOver(false)}
+                onDrop={handleCanvasDrop}
+                className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
+                  isDragOver && draggingType
+                    ? "border-blue-500 bg-blue-50 text-blue-600"
+                    : "border-[#e2e8f0] text-[#888888] hover:border-blue-500/50"
+                }`}
               >
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              {isDragOver ? "Lepaskan di sini" : "Drag blok ke sini"}
-            </div>
-          )}
-        </div>
+                <svg
+                  className="w-5 h-5 mx-auto mb-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                >
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                {isDragOver ? "Lepaskan di sini" : "Drag blok ke sini"}
+              </div>
+            )}
+          </div> {/* ✅ tutup flex-1 overflow-y-auto */}
+        </div> {/* ✅ tutup flex-1 min-w-0 flex flex-col */}
 
         <div className="w-72 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-140px)] flex flex-col overflow-hidden">
           <div className="px-4 pt-4 pb-3 border-b border-[#e2e8f0]">
@@ -1158,8 +1159,8 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
               </div>
             )}
           </div>
-        </div>
-      </div>
+        </div> {/* ✅ tutup w-72 */}
+      </div> {/* ✅ tutup flex gap-4 */}
 
       {showPreview && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
