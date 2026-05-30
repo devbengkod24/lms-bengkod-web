@@ -31,6 +31,55 @@ const TYPE_LABELS = {
   tugas: "Tugas",
 };
 
+// Icon components based on type
+const TypeIcon = ({ type }: { type: string }) => {
+  const t = type?.toUpperCase();
+
+  if (t === "QUIZ") {
+    return (
+      <div className="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
+        <span className="text-purple-500 text-xs font-bold">?</span>
+      </div>
+    );
+  }
+  if (t === "ASSIGNMENT" || t === "TUGAS") {
+    return (
+      <div className="w-6 h-6 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          className="w-3 h-3 text-orange-500"
+        >
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+          <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+          <path d="M9 14l2 2 4-4" />
+        </svg>
+      </div>
+    );
+  }
+  // default ARTICLE
+  return (
+    <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        className="w-3 h-3 text-blue-500"
+      >
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+        <line x1="16" y1="13" x2="8" y2="13" />
+        <line x1="16" y1="17" x2="8" y2="17" />
+      </svg>
+    </div>
+  );
+};
+
 const SubsectionRow: React.FC<SubsectionRowProps> = ({
   subsection,
   index,
@@ -64,17 +113,9 @@ const SubsectionRow: React.FC<SubsectionRowProps> = ({
             </svg>
 
             {/* Name */}
+            <TypeIcon type={subsection.type} />
             <span className="flex-1 font-medium text-gray-700">
               {subsection.name}
-            </span>
-
-            {/* Type Badge */}
-            <span
-              className={`px-2 py-1 rounded-full text-xs font-medium ${
-                TYPE_COLORS[subsection.type]
-              }`}
-            >
-              {TYPE_LABELS[subsection.type]}
             </span>
 
             {/* Actions */}
@@ -104,34 +145,40 @@ const SubsectionRow: React.FC<SubsectionRowProps> = ({
               {/* Edit */}
               <button
                 onClick={() => onEdit(subsection.id)}
-                className="block bg-yellow2 p-1.5 rounded-md fill-white hover:bg-yellow1 transition-all"
+                className="bg-yellow2 hover:bg-yellow1 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
                 title="Edit"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  height="14px"
                   viewBox="0 0 24 24"
-                  width="14px"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="w-4 h-4"
                 >
-                  <path d="M0 0h24v24H0V0z" fill="none" />
-                  <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                  <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                  <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
                 </svg>
               </button>
 
               {/* Delete */}
               <button
                 onClick={() => onDelete(subsection.id)}
-                className="block bg-red2 p-1.5 rounded-md fill-white hover:bg-red1 transition-all"
+                className="bg-red2 hover:bg-red1 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
                 title="Hapus"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  height="14px"
                   viewBox="0 0 24 24"
-                  width="14px"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="w-4 h-4"
                 >
-                  <path d="M0 0h24v24H0V0z" fill="none" />
-                  <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                  <path d="M10 11v6M14 11v6" />
+                  <path d="M9 6V4h6v2" />
                 </svg>
               </button>
             </div>
