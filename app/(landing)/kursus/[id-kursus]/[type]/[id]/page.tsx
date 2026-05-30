@@ -44,6 +44,7 @@ const MarkdownRenderer = dynamic(() => import("@/app/component/general/MarkdownR
 
 export default function ContentPage() {
   const { courseId, sections, setCurrentArticle } = useKursusContext();
+  console.log("ContentPage render, courseId:", courseId, "sections:", sections);
   const pathname = usePathname();
   const pathParts = pathname.split("/");
   const idKursus = Number(pathParts[2]);
