@@ -110,7 +110,7 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
 
     fetchData();
     console.log("Fetching events data...");
-  }, []);
+  }, [onLoadStart, onLoadEnd]);
 
   // Pause auto-play when hovering
   const handleMouseEnter = () => setIsAutoPlaying(false);

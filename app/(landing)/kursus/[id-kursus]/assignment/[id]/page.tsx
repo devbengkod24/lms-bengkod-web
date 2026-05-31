@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function AssignmentPage() {
-  const { courseId, setCurrentArticle } = useKursusContext();
+  const { courseId, sections, setCurrentArticle } = useKursusContext();
   const pathname = usePathname();
   const pathParts = pathname.split("/");
   const idKursus = Number(pathParts[2]);
@@ -16,6 +16,26 @@ export default function AssignmentPage() {
   useEffect(() => {
     const fetchAssignmentDetail = async () => {
       try {
+        // Build navigation from sections
+        const allItems: { id: number; name: string; type: string }[] = [];
+        sections.forEach((section: any) => {
+          // Section-level QUIZ or ASSIGNMENT (no sub_sections)
+          const isSectionLevel = section.type?.toUpperCase() === "QUIZ" || section.type?.toUpperCase() === "ASSIGNMENT";
+          if (isSectionLevel && (!section.sub_sections || section.sub_sections.length === 0)) {
+            allItems.push({ id: section.id, name: section.name, type: section.type?.toUpperCase() || "ASSIGNMENT" });
+          }
+          (section.sub_sections || []).forEach((sub: any) => {
+            allItems.push({ id: sub.id, name: sub.title, type: "SUB_SECTION" });
+            (sub.sub_sub_sections || []).forEach((subSub: any) => {
+              allItems.push({ id: subSub.id, name: subSub.title, type: "SUB_SUB_SECTION" });
+            });
+          });
+        });
+
+        const currentIndex = allItems.findIndex((a) => a.id === assignmentId);
+        const prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
+        const nextItem = currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
+
         const response = await getContentDetail(idKursus, "section", assignmentId);
         const data = response.data || response;
         setAssignmentData(data);
@@ -23,15 +43,15 @@ export default function AssignmentPage() {
           id: data.id,
           title: data.title,
           type: "ASSIGNMENT",
-          prev: null,
-          next: null
+          prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null,
+          next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null
         });
       } catch (error) {
         console.error("Error fetching assignment:", error);
       }
     };
     fetchAssignmentDetail();
-  }, [idKursus, assignmentId]);
+  }, [idKursus, assignmentId, sections]);
 
   if (!assignmentData) {
     return (
@@ -47,7 +67,7 @@ export default function AssignmentPage() {
   return (
     <div className="max-w-6xl mx-auto px-6 py-6">
       <div className="space-y-6">
-        <h2 className="text-xl font-semibold text-neutral1">{assignmentData.title}</h2>
+        <h2 className="text-xl font-semibold text-neutral1 pt-4 pl-4">{assignmentData.title}</h2>
 
         {(!assignmentData.builder_fields || assignmentData.builder_fields.length === 0) ? (
           <p className="text-neutral3 italic">Belum ada instruksi tugas</p>

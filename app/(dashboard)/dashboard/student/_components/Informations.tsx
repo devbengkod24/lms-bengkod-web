@@ -29,7 +29,7 @@ const Informations = ({ onLoadStart, onLoadEnd }) => {
       onLoadEnd();
     };
     fetchData();
-  }, []);
+  }, [onLoadStart, onLoadEnd]);
 
   return (
     <div className="lg:w-auto">

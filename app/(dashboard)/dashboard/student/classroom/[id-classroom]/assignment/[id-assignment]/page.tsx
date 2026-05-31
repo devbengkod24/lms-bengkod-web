@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Breadcrumb from "@/app/component/general/Breadcrumb";
 import Button from "@/app/component/general/Button";
@@ -69,16 +69,7 @@ const StudentClassroomTaskDetailPage = () => {
 
   const hasFetched = useRef(false);
 
-  //   Polling mechanism
-  useEffect(() => {
-    const intervalId = setInterval(() => {
-      fetchAssignmentDetail();
-    }, POLLING_INTERVAL);
-
-    return () => clearInterval(intervalId); // Clear the interval when the component unmounts
-  }, []);
-
-  const fetchAssignmentDetail = async () => {
+  const fetchAssignmentDetail = useCallback(async () => {
     try {
       const response = await getStudentAssignmentDetail2(
         Number(idClassroom),
@@ -94,14 +85,23 @@ const StudentClassroomTaskDetailPage = () => {
       }
     }
     setStatus((prev) => ({ ...prev, loading: false }));
-  };
+  }, [idClassroom, idAssignment]);
+
+  //   Polling mechanism
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      fetchAssignmentDetail();
+    }, POLLING_INTERVAL);
+
+    return () => clearInterval(intervalId); // Clear the interval when the component unmounts
+  }, [fetchAssignmentDetail]);
 
   useEffect(() => {
     if (hasFetched.current) return;
     hasFetched.current = true;
 
     fetchAssignmentDetail();
-  }, [idAssignment]);
+  }, [idAssignment, fetchAssignmentDetail]);
 
   const handleFormChange = (e) => {
     const { id, value } = e.target;

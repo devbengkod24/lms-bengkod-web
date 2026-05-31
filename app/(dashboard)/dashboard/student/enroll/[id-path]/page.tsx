@@ -1,7 +1,7 @@
 "use client";
 import Breadcrumb from "@/app/component/general/Breadcrumb";
 import { useParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import Cookies from "js-cookie";
 import Button from "@/app/component/general/Button";
 import { postAktivasiToken } from "@/app/api/learning-path/aktivasiToken";
@@ -87,7 +87,7 @@ const SelectClassEnrollPage = () => {
     }
   };
 
-  const fetchAllClassroom = async () => {
+  const fetchAllClassroom = useCallback(async () => {
     try {
       const response = await getClassroomByPath(pathId, classCategoryId);
       setClassrooms(response.data);
@@ -96,7 +96,7 @@ const SelectClassEnrollPage = () => {
     }
     setIsLoading(false);
     return;
-  };
+  }, [pathId, classCategoryId]);
 
   useEffect(() => {
     fetchAllClassroom();
@@ -105,7 +105,7 @@ const SelectClassEnrollPage = () => {
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [pathId]);
+  }, [pathId, fetchAllClassroom]);
 
   if (isLoading) {
     return (

@@ -1,7 +1,7 @@
 "use client";
 import Breadcrumb from "@/app/component/general/Breadcrumb";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Image from "next/image";
 import AttendanceChart from "@/app/component/general/AttendanceChart";
 import PaginationCustom from "@/app/component/general/PaginationCustom";
@@ -39,30 +39,30 @@ const StudentClassroomPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const fetchDetailpath = async () => {
+  const fetchDetailpath = useCallback(async () => {
     try {
       const responseDetailPath = await getDetailPathTaken(Number(idPath));
       setDetailPath(responseDetailPath.data);
     } catch (error) {
       setError(error.message);
     }
-  };
+  }, [idPath]);
 
-  const fetchPivotCourses = async () => {
+  const fetchPivotCourses = useCallback(async () => {
     try {
       const responseCourse = await getAllPivotCoursesPathTaken(Number(idPath));
       setPivotCourses(responseCourse.data);
     } catch (error) {
       setError(error.message);
     }
-  };
+  }, [idPath]);
 
   useEffect(() => {
     fetchDetailpath();
     fetchPivotCourses();
 
     setIsLoading(false);
-  }, [idPath]);
+  }, [idPath, fetchDetailpath, fetchPivotCourses]);
 
   if (isLoading) {
     return (

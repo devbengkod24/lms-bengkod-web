@@ -1,4 +1,30 @@
-import { createRequest } from "./request";
+import { createRequest, createPostRequest } from "./request";
+
+// ==================== QUIZ SUBMISSION (Student) ====================
+export const submitQuizAnswer = async (
+  course_id: number,
+  type: string,
+  item_id: number,
+  answers: { builder_field_id: number; value_text: string }[],
+  classroom_id?: number
+): Promise<any> => {
+  const url = `/api/v3/courses/${course_id}/${type}/${item_id}/submit`;
+  const data = {
+    classroom_id: classroom_id || 1,
+    answers,
+  };
+  return createPostRequest(url, data);
+};
+
+// Get quiz submission (to check if student already submitted)
+// Works for section, sub-section, and sub-sub-section types
+export const getQuizSubmission = async (
+  course_id: number,
+  type: string,
+  item_id: number
+): Promise<any> => {
+  return createRequest(`/api/v3/courses/${course_id}/${type}/${item_id}/my-submission`);
+};
 
 // ==================== COURSE SECTIONS (3-LEVEL) ====================
 // Get course structure: sections > sub_sections > sub_sub_sections

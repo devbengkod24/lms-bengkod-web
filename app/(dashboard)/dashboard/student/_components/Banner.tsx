@@ -28,7 +28,7 @@ const Banner = ({ onLoadStart, onLoadEnd }) => {
       onLoadEnd();
     };
     fetchData();
-  }, []);
+  }, [onLoadStart, onLoadEnd]);
 
   return (
     <div className="bg-blue1 w-full rounded-[16px] text-white py-4 px-4 lg:px-8 lg:py-8">

@@ -57,7 +57,7 @@ const StudentClassroomAttendance = ({ classroomId }) => {
       setIsLoading(false);
     };
     fetchPresences();
-  }, []);
+  }, [classroomId]);
 
   if (isLoading) {
     return (
