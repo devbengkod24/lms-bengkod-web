@@ -32,7 +32,7 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
     };
 
     fetchData();
-  }, []);
+  }, [onLoadStart, onLoadEnd]);
 
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">

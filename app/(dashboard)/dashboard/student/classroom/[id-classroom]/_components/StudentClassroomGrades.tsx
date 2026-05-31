@@ -29,7 +29,7 @@ const StudentClassroomGrades = ({ classroomId }) => {
       setIsLoading(false);
     };
     fetchGrades();
-  }, []);
+  }, [classroomId]);
 
   if (isLoading) {
     return (

@@ -1,7 +1,7 @@
 "use client";
 import Breadcrumb from "@/app/component/general/Breadcrumb";
 import { useParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import Cookies from "js-cookie";
 import { getClassroomDetail2 } from "@/app/api/student/course";
 import StudentClassroomAssignment from "@/app/(dashboard)/dashboard/student/classroom/[id-classroom]/_components/StudentClassroomAssignment";
@@ -95,7 +95,7 @@ const StudentClassroomPage = () => {
   });
 
   // fetch and effect
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const responseClassroomDetail = await getClassroomDetail2(
         Number(classroomId)
@@ -105,11 +105,11 @@ const StudentClassroomPage = () => {
       setError(error.message);
     }
     setIsLoading(false);
-  };
+  }, [classroomId]);
 
   useEffect(() => {
     fetchData();
-  }, [classroomId]);
+  }, [fetchData]);
 
   if (isLoading) {
     return (

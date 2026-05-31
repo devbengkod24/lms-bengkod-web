@@ -40,7 +40,7 @@ const Assignments = ({ onLoadStart, onLoadEnd }) => {
       onLoadEnd();
     };
     fetchData();
-  }, []);
+  }, [onLoadStart, onLoadEnd]);
 
   const today = new Date();
 
