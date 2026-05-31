@@ -29,7 +29,7 @@ interface Section {
 async function getSectionsData(courseId: number) {
   const response = await getCourseSections(courseId);
   const sectionsData = response.data?.sections || response.sections || [];
-  return sectionsData.map((section: any) => ({
+  const mapped = sectionsData.map((section: any) => ({
     id: section.id,
     name: section.title,
     type: section.type,
@@ -38,15 +38,16 @@ async function getSectionsData(courseId: number) {
       id: sub.id,
       title: sub.title,
       sort_order: sub.sort_order,
-      completed: sub.completed || false,
+      completed: sub.is_completed || false,
       sub_sub_sections: (sub.sub_sub_sections || []).map((subSub: any) => ({
         id: subSub.id,
         title: subSub.title,
         sort_order: subSub.sort_order,
-        completed: subSub.completed || false,
+        completed: subSub.is_completed || false,
       })),
     })),
   })) as Section[];
+  return { mapped, raw: sectionsData };
 }
 
 async function getCourseInfo(courseId: number) {
@@ -57,17 +58,39 @@ async function getCourseInfo(courseId: number) {
   };
 }
 
-async function getProgressData(courseId: number) {
+async function buildCompletedItems(sectionsData: any[]): Promise<number[]> {
+  console.log("🔍 sectionsData length:", sectionsData.length);
+  console.log("🔍 first section sub_subs:", sectionsData[0]?.sub_sections?.[0]?.sub_sub_sections);
+  const completed: number[] = [];
+  sectionsData.forEach((section: any) => {
+    if (section.is_completed) completed.push(section.id);
+    (section.sub_sections || []).forEach((sub: any) => {
+      if (sub.is_completed) completed.push(sub.id);
+      (sub.sub_sub_sections || []).forEach((subSub: any) => {
+        if (subSub.is_completed) {
+          console.log("✅ Found completed:", subSub.id, subSub.title);
+          completed.push(subSub.id);
+        }
+      });
+    });
+  });
+  console.log("🔍 completedItems:", completed);
+  return completed;
+}
+
+async function getProgressData(courseId: number, sectionsData: any[]) {
   try {
     const response = await getCourseProgress(courseId);
     const data = response.data || response;
+    const completedItems = await buildCompletedItems(sectionsData);
     return {
-      progress: data.percentage || 0,
-      completedItems: data.completed_items || [],
+      progress: data.percent_complete || 0,
+      completedItems,
     };
   } catch (error) {
     console.error("Error fetching progress:", error);
-    return { progress: 0, completedItems: [] };
+    const completedItems = await buildCompletedItems(sectionsData);
+    return { progress: 0, completedItems };
   }
 }
 
@@ -81,11 +104,12 @@ export default async function KursusLayout({
   const { "id-kursus": courseId } = await params;
   const idKursus = Number(courseId);
 
-  const [sections, courseInfo, progressData] = await Promise.all([
+  const [sectionsResult, courseInfo] = await Promise.all([
     getSectionsData(idKursus),
     getCourseInfo(idKursus),
-    getProgressData(idKursus),
   ]);
+  const sections = sectionsResult.mapped;
+  const progressData = await getProgressData(idKursus, sectionsResult.raw);
 
   return (
     <KursusProvider
