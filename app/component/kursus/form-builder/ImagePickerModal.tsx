@@ -20,19 +20,15 @@ export default function ImagePickerModal({
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [images, setImages] = useState<ImageSimple[]>([]);
   const [selectedImage, setSelectedImage] = useState<ImageSimple | null>(null);
-  const [failedImages, setFailedImages] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
-
-  // Upload form states
+  const [isUploading, setIsUploading] = useState(false);
   const [showUploadForm, setShowUploadForm] = useState(false);
   const [uploadTitle, setUploadTitle] = useState("");
   const [uploadDescription, setUploadDescription] = useState("");
   const [uploadFile, setUploadFile] = useState<File | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const uploadFileInputRef = useRef<HTMLInputElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -49,7 +45,13 @@ export default function ImagePickerModal({
     setLoading(true);
     try {
       const response = await getAllImage(debouncedSearch, currentPage, 20);
-      const responseData = response.data as { data: ImageSimple[]; meta?: { pagination?: { total_pages?: number } } };
+      console.log("API Response:", JSON.stringify(response, null, 2));
+      // response from createRequest is already unwrapped to response.data
+      // so response = { data: ImageSimple[], meta: { pagination: { total_pages: number } } }
+      const responseData = response as {
+        data?: ImageSimple[];
+        meta?: { pagination?: { total_pages?: number } };
+      };
       setImages(responseData.data || []);
       setTotalPages(responseData.meta?.pagination?.total_pages || 0);
     } catch (error) {
@@ -61,10 +63,10 @@ export default function ImagePickerModal({
   }, [debouncedSearch, currentPage]);
 
   useEffect(() => {
-    if (isOpen && !showUploadForm) {
+    if (isOpen) {
       fetchImages();
     }
-  }, [isOpen, fetchImages, showUploadForm]);
+  }, [isOpen, fetchImages]);
 
   // Focus trap and ESC key
   useEffect(() => {
@@ -74,6 +76,9 @@ export default function ImagePickerModal({
       if (e.key === "Escape") {
         if (showUploadForm) {
           setShowUploadForm(false);
+          setUploadTitle("");
+          setUploadDescription("");
+          setUploadFile(null);
         } else {
           onClose();
         }
@@ -106,36 +111,14 @@ export default function ImagePickerModal({
     setSelectedImage(image);
   };
 
-  const handleImageError = (imageId: number) => {
-    setFailedImages((prev) => new Set(prev).add(imageId));
-  };
-
-  // File upload handlers
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = () => {
-    setIsDragging(false);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const file = e.dataTransfer.files[0];
-    if (file) validateAndSetFile(file);
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // File selection for upload form
+  const handleUploadFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) validateAndSetFile(file);
-  };
+    if (!file) return;
 
-  const validateAndSetFile = (file: File) => {
+    // Validate file
     const maxSize = 10 * 1024 * 1024; // 10MB
     const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-
     if (!allowedTypes.includes(file.type)) {
       toast.error("Format file tidak didukung. Gunakan JPG, PNG, WebP, atau GIF.");
       return;
@@ -144,9 +127,11 @@ export default function ImagePickerModal({
       toast.error("File lebih dari 10MB");
       return;
     }
+
     setUploadFile(file);
   };
 
+  // Upload handler
   const handleUpload = async () => {
     if (!uploadTitle.trim()) {
       toast.error("Title harus diisi");
@@ -163,25 +148,24 @@ export default function ImagePickerModal({
     formData.append("description", uploadDescription);
     formData.append("file", uploadFile);
 
+    console.log("=== FORM DATA UPLOAD ===");
+    for (let [key, value] of formData.entries()) {
+      console.log(key, value);
+    }
+
     try {
-      const response = await addImage(formData);
-      // addImage returns response.data (already unwrapped by createPostRequest)
-      const newImage = response as unknown as ImageSimple;
+      await addImage(formData);
+      // Refresh the image list
+      await fetchImages();
+      toast.success("Gambar berhasil diupload");
 
-      // Prepend new image to list
-      setImages((prev) => [newImage, ...prev]);
-
-      // Reset upload form
+      // Reset upload form and go back to grid
       setShowUploadForm(false);
       setUploadTitle("");
-      
       setUploadDescription("");
       setUploadFile(null);
-
-      toast.success("Gambar berhasil diupload");
     } catch (error: any) {
       console.error("Error uploading image:", error);
-      // Show more detailed error message
       const errorMsg = error?.data?.message || error?.message || "Gagal mengupload gambar";
       toast.error(errorMsg);
     } finally {
@@ -194,7 +178,6 @@ export default function ImagePickerModal({
     setUploadTitle("");
     setUploadDescription("");
     setUploadFile(null);
-    setIsDragging(false);
   };
 
   if (!isOpen) return null;
@@ -214,10 +197,16 @@ export default function ImagePickerModal({
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200">
           <h3 className="text-lg font-semibold text-primary1">
-            {showUploadForm ? "Upload Gambar Baru" : "Pilih Gambar"}
+            {showUploadForm ? "Upload Gambar" : "Pilih Gambar"}
           </h3>
           <button
-            onClick={showUploadForm ? cancelUpload : onClose}
+            onClick={() => {
+              if (showUploadForm) {
+                cancelUpload();
+              } else {
+                onClose();
+              }
+            }}
             className="p-2 hover:bg-gray-100 rounded-[8px] transition-colors text-gray-500 hover:text-gray-700"
           >
             <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -228,7 +217,7 @@ export default function ImagePickerModal({
 
         {!showUploadForm ? (
           <>
-            {/* Search + Upload Button */}
+            {/* Search + Upload Button - Grid View */}
             <div className="flex items-center gap-3 p-4 border-b border-gray-100">
               <div className="flex-1 relative">
                 <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -247,7 +236,12 @@ export default function ImagePickerModal({
                 />
               </div>
               <button
-                onClick={() => setShowUploadForm(true)}
+                onClick={() => {
+                  setShowUploadForm(true);
+                  setUploadTitle("");
+                  setUploadDescription("");
+                  setUploadFile(null);
+                }}
                 className="flex items-center gap-2 px-4 py-2 border border-primary1 text-primary1 rounded-[8px] text-sm font-medium hover:bg-primary5 transition-colors"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -276,40 +270,38 @@ export default function ImagePickerModal({
                   <p className="text-xs mt-1">Klik Upload Gambar Baru untuk menambah</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-4 gap-3">
                   {images.map((image) => (
-                    <button
+                    <div
                       key={image.id}
                       onClick={() => handleImageClick(image)}
-                      className={`relative group rounded-lg overflow-hidden border-2 transition-all ${
+                      className={`cursor-pointer rounded-lg overflow-hidden border-2 transition-all relative flex flex-col ${
                         selectedImage?.id === image.id
-                          ? "border-primary1 ring-2 ring-primary1 ring-offset-2"
-                          : "border-gray-200 hover:border-primary1/50"
+                          ? "border-blue-500 ring-2 ring-blue-200"
+                          : "border-gray-200 hover:border-blue-300"
                       }`}
                     >
-                      <img
-                        src={image.full_url}
-                        alt={image.title}
-                        className="w-full h-24 object-cover"
-                        onError={() => handleImageError(image.id)}
-                      />
-                      {failedImages.has(image.id) && (
-                        <div className="w-full h-24 bg-gray-200 flex items-center justify-center">
-                          <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                          </svg>
-                        </div>
-                      )}
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
+                      <div className="h-24 w-full bg-gray-200 flex-shrink-0 overflow-hidden rounded-t-lg">
+                        <img
+                          src={image.full_url}
+                          alt={image.title}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+                      </div>
+                      <p className="text-xs text-center px-2 py-1.5 truncate text-gray-700 bg-white font-medium">
+                        {image.title}
+                      </p>
                       {selectedImage?.id === image.id && (
-                        <div className="absolute top-2 right-2 bg-primary1 rounded-full p-1">
+                        <div className="absolute top-2 right-2 bg-blue-500 rounded-full p-1">
                           <svg xmlns="http://www.w3.org/2000/svg" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                             <polyline points="20 6 9 17 4 12" />
                           </svg>
                         </div>
                       )}
-                      <p className="text-xs text-gray-600 truncate px-1 py-1 bg-gray-50">{image.title}</p>
-                    </button>
+                    </div>
                   ))}
                 </div>
               )}
@@ -319,16 +311,18 @@ export default function ImagePickerModal({
             {totalPages > 1 && (
               <div className="flex items-center justify-center gap-2 p-3 border-t border-gray-100">
                 <button
+                  key="prev-btn"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
                   className="px-3 py-1 text-sm border border-gray-200 rounded-md hover:bg-gray-50 disabled:opacity-50"
                 >
                   Prev
                 </button>
-                <span className="text-sm text-gray-600">
+                <span key="page-indicator" className="text-sm text-gray-600">
                   {currentPage} / {totalPages}
                 </span>
                 <button
+                  key="next-btn"
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={currentPage === totalPages}
                   className="px-3 py-1 text-sm border border-gray-200 rounded-md hover:bg-gray-50 disabled:opacity-50"
@@ -371,7 +365,6 @@ export default function ImagePickerModal({
                     onChange={(e) => setUploadTitle(e.target.value)}
                     placeholder="Masukkan judul gambar"
                     className="w-full px-3 py-2 border border-gray-200 rounded-[8px] text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
-                    required
                   />
                 </div>
 
@@ -395,15 +388,8 @@ export default function ImagePickerModal({
                     Upload File <span className="text-red-500">*</span>
                   </label>
                   <div
-                    className={`w-full p-8 border-2 border-dashed rounded-lg transition-colors cursor-pointer ${
-                      isDragging
-                        ? "border-primary1 bg-primary5"
-                        : "border-gray-300 hover:border-primary1/50"
-                    }`}
-                    onDragOver={handleDragOver}
-                    onDragLeave={handleDragLeave}
-                    onDrop={handleDrop}
-                    onClick={() => fileInputRef.current?.click()}
+                    className="w-full p-8 border-2 border-dashed border-gray-300 rounded-lg transition-colors cursor-pointer hover:border-primary1/50"
+                    onClick={() => uploadFileInputRef.current?.click()}
                   >
                     <div className="flex flex-col items-center justify-center text-center">
                       {uploadFile ? (
@@ -422,7 +408,7 @@ export default function ImagePickerModal({
                             <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                           </svg>
                           <p className="text-sm text-gray-500">
-                            Drag & drop file di sini atau klik untuk pilih
+                            Klik untuk pilih file
                           </p>
                           <p className="text-xs text-gray-400 mt-1">
                             Format: JPG, PNG, WebP, GIF. Maksimal 10MB
@@ -431,11 +417,11 @@ export default function ImagePickerModal({
                       )}
                     </div>
                     <input
-                      ref={fileInputRef}
+                      ref={uploadFileInputRef}
                       type="file"
                       accept="image/jpeg,image/png,image/webp,image/gif"
                       className="hidden"
-                      onChange={handleFileChange}
+                      onChange={handleUploadFileChange}
                     />
                   </div>
                 </div>

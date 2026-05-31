@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
 import {
   DragDropContext,
@@ -163,43 +163,44 @@ function BlockPreview({
   if (isImage) {
     return (
       <div
-        className={`w-full ${bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}
+        className={`w-full mt-2`}
       >
         {block.content ? (
           <div
-            className="cursor-pointer w-full h-12 bg-[#f0f5fe] rounded-[6px] flex items-center justify-center mt-2 text-[#888888] text-xs gap-1.5"
+            className="cursor-pointer rounded-lg overflow-hidden border border-gray-200 hover:border-blue-400 transition-all"
             onClick={() => onOpenImagePicker?.(block.id)}
           >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              strokeWidth={2}
-            >
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <polyline points="21 15 16 10 5 21" />
-            </svg>
-            <span>Klik untuk pilih gambar</span>
+            <img
+              src={block.content}
+              alt={block.caption || "Gambar artikel"}
+              className="w-full object-cover max-h-96"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+            {block.caption && (
+              <p className="text-xs text-center px-2 py-1.5 bg-gray-50 text-gray-600">
+                {block.caption}
+              </p>
+            )}
           </div>
         ) : (
           <div
-            className="cursor-pointer w-full h-12 bg-[#f0f5fe] rounded-[6px] flex items-center justify-center mt-2 text-[#888888] text-xs gap-1.5"
+            className="cursor-pointer bg-[#f0f5fe] rounded-lg border border-gray-200 hover:border-blue-400 transition-all flex flex-col items-center justify-center py-12"
             onClick={() => onOpenImagePicker?.(block.id)}
           >
             <svg
-              className="w-4 h-4"
+              className="w-8 h-8 text-gray-400 mb-2"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
-              strokeWidth={2}
+              strokeWidth={1.5}
             >
               <rect x="3" y="3" width="18" height="18" rx="2" />
               <circle cx="8.5" cy="8.5" r="1.5" />
               <polyline points="21 15 16 10 5 21" />
             </svg>
-            <span>Klik untuk pilih gambar</span>
+            <p className="text-sm text-gray-500">Klik untuk pilih gambar</p>
           </div>
         )}
       </div>
@@ -223,18 +224,18 @@ function BlockPreview({
               allowFullScreen
             />
           ) : (
-          <div className="cursor-pointer w-full h-12 bg-[#f0f5fe] rounded-[6px] flex items-center justify-center mt-2 text-[#888888] text-xs gap-1.5">
-            <svg
-              className="w-3 h-3"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-            >
-              <polygon points="5 3 19 12 5 21 5 3" />
-            </svg>
-            <span>Paste URL video</span>
-          </div>
+            <div className="cursor-pointer w-full h-12 bg-[#f0f5fe] rounded-[6px] flex items-center justify-center mt-2 text-[#888888] text-xs gap-1.5">
+              <svg
+                className="w-3 h-3"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+              >
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+              <span>Paste URL video</span>
+            </div>
           )
         ) : (
           <div className="cursor-pointer w-full h-12 bg-[#f0f5fe] rounded-[6px] flex items-center justify-center mt-2 text-[#888888] text-xs gap-1.5">
@@ -303,7 +304,10 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
 
   const storageKey = itemId || courseId || "";
 
-  const justCameBackFromPreview = () => {
+  const isFetchingRef = useRef(false);
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const justCameBackFromPreview = useCallback(() => {
     if (typeof window === "undefined") return false;
     const previewFlag = localStorage.getItem(`preview_${itemId}`);
     if (previewFlag) {
@@ -311,9 +315,11 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
       return true;
     }
     return false;
-  };
+  }, [itemId]);
 
   useEffect(() => {
+    if (!itemId || isFetchingRef.current) return;
+
     if (typeof window !== "undefined" && storageKey) {
       // Check if itemId is a valid numeric ID (not temporary)
       const numericItemId = Number(itemId);
@@ -349,12 +355,18 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
         fetchFn = getAdminDetailSubSubSection;
       }
 
+      // Skip API fetch if just came back from preview (keep local changes)
+      const skipApiFetch =
+        typeof window !== "undefined" &&
+        localStorage.getItem(`preview_${itemId}`) !== null;
+
       // Fetch from API if valid numeric itemId
       if (
         itemId &&
         !isTemporaryId &&
         !isNaN(numericItemId) &&
-        numericItemId > 0
+        numericItemId > 0 &&
+        !skipApiFetch
       ) {
         console.log(
           "[ArticleFormBuilder] Fetching from API for itemId:",
@@ -366,6 +378,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
               ? "(sub-section level)"
               : "(sub-sub-section level)",
         );
+        isFetchingRef.current = true;
         fetchFn(numericItemId)
           .then((res) => {
             console.log("[ArticleFormBuilder] API response:", res);
@@ -406,7 +419,10 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
               "[ArticleFormBuilder] Failed to load sub-section:",
               err,
             ),
-          );
+          )
+          .finally(() => {
+            isFetchingRef.current = false;
+          });
       } else {
         console.log(
           "[ArticleFormBuilder] Using localStorage fallback, storageKey:",
@@ -445,7 +461,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
       }
     }
     setIsHydrated(true);
-  }, [storageKey, itemId]);
+  }, [storageKey, itemId, isSectionLevel, subSectionId, parentSectionId]);
 
   useEffect(() => {
     if (typeof window !== "undefined" && storageKey && isHydrated) {
@@ -455,6 +471,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
       );
       localStorage.setItem(`title_${storageKey}`, title);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blocks, title, storageKey, isHydrated]);
 
   const activeBlock = blocks.find((b) => b.id === activeBlockId);
@@ -724,8 +741,8 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
           onApplyTemplateSuccess={handleApplyTemplateSuccess}
         />
 
-        <div className="flex-1 min-w-0 overflow-y-auto">
-          <div className="bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
+        <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
+          <div className="flex-shrink-0 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h3 className="font-bold text-primary1 text-lg">
@@ -750,166 +767,182 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
             </div>
           </div>
 
-          {blocks.length === 0 && (
-            <div
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragOver(true);
-              }}
-              onDragLeave={() => setIsDragOver(false)}
-              onDrop={handleCanvasDrop}
-              className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
-                isDragOver && draggingType
-                  ? "border-[#1E3A8A] bg-[#f0f5fe] text-[#1E3A8A]"
-                  : "border-[#e2e8f0] text-[#888888] hover:border-[#1E3A8A]/50"
-              }`}
-            >
-              <svg
-                className="w-5 h-5 mx-auto mb-1"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
+          <div className="flex-1 overflow-y-auto">
+            {blocks.length === 0 && (
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragOver(true);
+                }}
+                onDragLeave={() => setIsDragOver(false)}
+                onDrop={handleCanvasDrop}
+                className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
+                  isDragOver && draggingType
+                    ? "border-[#1E3A8A] bg-[#f0f5fe] text-[#1E3A8A]"
+                    : "border-[#e2e8f0] text-[#888888] hover:border-[#1E3A8A]/50"
+                }`}
               >
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              {isDragOver ? "Lepaskan di sini" : "Drag komponen ke sini"}
-            </div>
-          )}
+                <svg
+                  className="w-5 h-5 mx-auto mb-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                >
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                {isDragOver ? "Lepaskan di sini" : "Drag komponen ke sini"}
+              </div>
+            )}
 
-          {!isHydrated ? (
-            <div className="space-y-3">
-              {[1, 2].map((i) => (
-                <div
-                  key={i}
-                  className="h-24 bg-gray-100 rounded-[12px] animate-pulse"
-                />
-              ))}
-            </div>
-          ) : (
-            <DragDropContext onDragEnd={handleDragEnd}>
-              <Droppable droppableId="canvas-blocks">
-                {(provided) => (
+            {!isHydrated ? (
+              <div className="space-y-3">
+                {[1, 2].map((i) => (
                   <div
-                    ref={provided.innerRef}
-                    {...provided.droppableProps}
-                    onDragOver={handleCanvasDragOver}
-                    onDragLeave={handleCanvasDragLeave}
-                    onDrop={handleCanvasDrop}
-                    className={`rounded-[12px] transition-all ${
-                      isDragOver && draggingType
-                        ? "bg-blue-50 border-2 border-blue-500"
-                        : ""
-                    }`}
-                  >
-                    {blocks.map((block, index) => (
-                      <Draggable
-                        key={block.id}
-                        draggableId={block.id}
-                        index={index}
-                      >
-                        {(provided, snapshot) => (
-                          <div
-                            ref={provided.innerRef}
-                            {...provided.draggableProps}
-                            onClick={() => setActiveBlockId(block.id)}
-                            className={`w-full bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3 transition-all flex items-start gap-3 ${
-                              activeBlockId === block.id
-                                ? "border-blue-500 shadow-md"
-                                : "hover:border-blue-500/50"
-                            } ${snapshot.isDragging ? "shadow-lg opacity-90" : "cursor-pointer"}`}
-                          >
-                            {/* Drag Handle */}
+                    key={i}
+                    className="h-24 bg-gray-100 rounded-[12px] animate-pulse"
+                  />
+                ))}
+              </div>
+            ) : (
+              <DragDropContext onDragEnd={handleDragEnd}>
+                <Droppable droppableId="canvas-blocks">
+                  {(provided) => (
+                    <div
+                      ref={provided.innerRef}
+                      {...provided.droppableProps}
+                      onDragOver={handleCanvasDragOver}
+                      onDragLeave={handleCanvasDragLeave}
+                      onDrop={handleCanvasDrop}
+                      className={`rounded-[12px] transition-all ${
+                        isDragOver && draggingType
+                          ? "bg-blue-50 border-2 border-blue-500"
+                          : ""
+                      }`}
+                    >
+                      {blocks.map((block, index) => (
+                        <Draggable
+                          key={block.id}
+                          draggableId={block.id}
+                          index={index}
+                        >
+                          {(provided, snapshot) => (
                             <div
-                              {...provided.dragHandleProps}
-                              className={`cursor-grab active:cursor-grabbing flex-shrink-0 mt-0.5 p-1 rounded hover:bg-gray-100 ${snapshot.isDragging ? "text-blue-500" : "text-gray-400"}`}
+                              ref={provided.innerRef}
+                              {...provided.draggableProps}
+                              onClick={() => setActiveBlockId(block.id)}
+                              className={`w-full bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3 transition-all flex items-start gap-3 ${
+                                activeBlockId === block.id
+                                  ? "border-blue-500 shadow-md"
+                                  : "hover:border-blue-500/50"
+                              } ${
+                                snapshot.isDragging
+                                  ? "shadow-lg opacity-90"
+                                  : "cursor-pointer"
+                              }`}
                             >
-                              <DragHandle />
-                            </div>
-
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-start justify-between gap-2">
-                                <div className="flex items-center gap-2">
-                                  <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">
-                                    #{index + 1}
-                                  </span>
-                                  <p className="font-semibold text-gray-700 text-sm capitalize">
-                                    {block.type.replace("_", " ")}
-                                  </p>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleDeleteBlock(block.id);
-                                  }}
-                                  className="p-1.5 rounded-md bg-red-50 text-red-500 hover:bg-red-100 transition-all flex items-center justify-center"
-                                >
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    height="14px"
-                                    viewBox="0 0 24 24"
-                                    width="14px"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                  >
-                                    <polyline points="3 6 5 6 21 6" />
-                                    <path d="M19 6l-1 14H6L5 6" />
-                                    <path d="M9 6V4h6v2" />
-                                  </svg>
-                                </button>
+                              {/* Drag Handle */}
+                              <div
+                                {...provided.dragHandleProps}
+                                className={`cursor-grab active:cursor-grabbing flex-shrink-0 mt-0.5 p-1 rounded hover:bg-gray-100 ${
+                                  snapshot.isDragging
+                                    ? "text-blue-500"
+                                    : "text-gray-400"
+                                }`}
+                              >
+                                <DragHandle />
                               </div>
-                              <BlockPreview
-                                block={block}
-                                onUpdate={(content) =>
-                                  handleUpdateBlock({ ...block, content })
-                                }
-                                onOpenImagePicker={(blockId) => {
-                                  setImagePickerBlockId(blockId);
-                                  setShowImagePicker(true);
-                                }}
-                              />
-                            </div>
-                          </div>
-                        )}
-                      </Draggable>
-                    ))}
-                    {provided.placeholder}
-                  </div>
-                )}
-              </Droppable>
-            </DragDropContext>
-          )}
 
-          {blocks.length > 0 && (
-            <div
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragOver(true);
-              }}
-              onDragLeave={() => setIsDragOver(false)}
-              onDrop={handleCanvasDrop}
-              className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
-                isDragOver && draggingType
-                  ? "border-blue-500 bg-blue-50 text-blue-600"
-                  : "border-[#e2e8f0] text-[#888888] hover:border-blue-500/50"
-              }`}
-            >
-              <svg
-                className="w-5 h-5 mx-auto mb-1"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="flex items-center gap-2">
+                                    <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">
+                                      #{index + 1}
+                                    </span>
+                                    <p className="font-semibold text-gray-700 text-sm capitalize">
+                                      {block.type.replace("_", " ")}
+                                    </p>
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleDeleteBlock(block.id);
+                                    }}
+                                    className="p-1.5 rounded-md bg-red-50 text-red-500 hover:bg-red-100 transition-all flex items-center justify-center"
+                                  >
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      height="14px"
+                                      width="14px"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                    >
+                                      <polyline points="3 6 5 6 21 6" />
+                                      <path d="M19 6l-1 14H6L5 6" />
+                                      <path d="M9 6V4h6v2" />
+                                    </svg>
+                                  </button>
+                                </div>
+
+                                <BlockPreview
+                                  block={block}
+                                  onUpdate={(content) =>
+                                    handleUpdateBlock({
+                                      ...block,
+                                      content,
+                                    })
+                                  }
+                                  onOpenImagePicker={(blockId) => {
+                                    setImagePickerBlockId(blockId);
+                                    setShowImagePicker(true);
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </Draggable>
+                      ))}
+
+                      {provided.placeholder}
+                    </div>
+                  )}
+                </Droppable>
+              </DragDropContext>
+            )}
+
+            {blocks.length > 0 && (
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragOver(true);
+                }}
+                onDragLeave={() => setIsDragOver(false)}
+                onDrop={handleCanvasDrop}
+                className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
+                  isDragOver && draggingType
+                    ? "border-blue-500 bg-blue-50 text-blue-600"
+                    : "border-[#e2e8f0] text-[#888888] hover:border-blue-500/50"
+                }`}
               >
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              {isDragOver ? "Lepaskan di sini" : "Drag blok ke sini"}
-            </div>
-          )}
+                <svg
+                  className="w-5 h-5 mx-auto mb-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                >
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                {isDragOver ? "Lepaskan di sini" : "Drag blok ke sini"}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="w-72 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-140px)] flex flex-col overflow-hidden">
@@ -976,6 +1009,33 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
               </div>
             ) : activeBlock.type === "image" ? (
               <div className="space-y-4">
+                {/* Image Preview */}
+                {activeBlock.content && (
+                  <div className="relative">
+                    <img
+                      src={activeBlock.content}
+                      alt={activeBlock.caption || "Preview"}
+                      className="w-full rounded-lg border border-gray-200"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
+                    <button
+                      onClick={() => {
+                        handleUpdateBlock({
+                          ...activeBlock,
+                          content: "",
+                          caption: "",
+                        });
+                      }}
+                      className="absolute top-2 right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+                )}
                 <div>
                   <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">
                     Keterangan Gambar
@@ -1113,7 +1173,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
                           className="prose prose-sm max-w-none"
                           dangerouslySetInnerHTML={{
                             __html: block.content
-                              ? marked.parse(block.content) as string
+                              ? (marked.parse(block.content) as string)
                               : "<p className='text-gray-400 italic'>Kosong</p>",
                           }}
                         />

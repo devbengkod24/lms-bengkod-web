@@ -1,14 +1,16 @@
 "use client";
 import { getDataDashboard } from "@/app/api/dashboardDosenAsisten";
+import { getAssistantDashboard } from "@/app/api/assistant/dashboard";
 import { getProfile } from "@/app/api/general";
 import Pagination from "@/app/component/general/PaginationCustom";
 import { DashboardData } from "@/app/interface/DashBoardDosenAsisten";
+import { AssistantDashboardData } from "@/app/interface/AssistantDashboard";
 import { formatDateTime, formatTimeRange } from "@/app/lib/formatDate";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 
-/* ─── dummy data (semua selain pertemuan & penugasan) ─── */
+/* ─── dummy data (semua selain pertemuan& penugasan) ─── */
 const DUMMY_KURSUS = [
   {
     grad: "from-orange-500 to-orange-700",
@@ -109,7 +111,9 @@ const HomeDosenAsisten = () => {
     image: "",
   });
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
+  const [assistantDashboardData, setAssistantDashboardData] = useState<AssistantDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [assistantLoading, setAssistantLoading] = useState(false);
 
   const itemsPerPage = 5;
   const itemsPerPageTask = 4;
@@ -140,28 +144,60 @@ const HomeDosenAsisten = () => {
       try {
         const responseProfile = await getProfile();
         setProfile(responseProfile.data);
-        const responseData = await getDataDashboard(responseProfile.data.role);
-        setDashboardData(responseData.data);
+
+        if (responseProfile.data.role === "assistant") {
+          setAssistantLoading(true);
+          const responseAssistant = await getAssistantDashboard();
+          console.log("Assistant Dashboard Response:", responseAssistant);
+          setAssistantDashboardData(responseAssistant);
+        } else {
+          const responseData = await getDataDashboard(responseProfile.data.role);
+          setDashboardData(responseData.data);
+        }
       } catch (err) {
         console.error("Error fetching data:", err);
       } finally {
         setLoading(false);
+        setAssistantLoading(false);
       }
     };
     fetchData();
   }, []);
 
-  const dataPertemuan = dashboardData?.presence_this_week?.length > 0
-    ? dashboardData.presence_this_week
-    : [
-        { id: 1, classroom: "WD03 - Junior Web Developer", day: "Senin", time: "08:00 - 10:00", room: "H.7.1", meet: 5, classroom_id: 1 },
-      ];
+  const dataPertemuan = profile.role === "assistant"
+    ? (assistantDashboardData?.this_week_meetings?.length > 0
+        ? assistantDashboardData.this_week_meetings.map(m => ({
+            id: m.id,
+            classroom: m.classroom_name,
+            day: m.day,
+            time: m.time,
+            room: m.room,
+            meet: m.meet,
+            classroom_id: m.classroom_id,
+          }))
+        : [])
+    : (dashboardData?.presence_this_week?.length > 0
+        ? dashboardData.presence_this_week
+        : [
+            { id: 1, classroom: "WD03 - Junior Web Developer", day: "Senin", time: "08:00 - 10:00", room: "H.7.1", meet: 5, classroom_id: 1 },
+          ]);
 
-  const dataPenugasan = dashboardData?.upcoming_assignment?.length > 0
-    ? dashboardData.upcoming_assignment
-    : [
-        { id: 1, classroom: "WD03 - Junior Web Developer", title: "Tugas 5", deadline: new Date().toISOString(), classroom_id: 1, student: { total_submitted: 2, student_need_to_submit: 10 } },
-      ];
+  const dataPenugasan = profile.role === "assistant"
+    ? (assistantDashboardData?.upcoming_assignments?.length > 0
+        ? assistantDashboardData.upcoming_assignments.map(a => ({
+            id: a.id,
+            classroom: a.classroom_name,
+            title: a.title,
+            deadline: a.deadline,
+            classroom_id: a.classroom_id,
+            student: a.student,
+          }))
+        : [])
+    : (dashboardData?.upcoming_assignment?.length > 0
+        ? dashboardData.upcoming_assignment
+        : [
+            { id: 1, classroom: "WD03 - Junior Web Developer", title: "Tugas 5", deadline: new Date().toISOString(), classroom_id: 1, student: { total_submitted: 2, student_need_to_submit: 10 } },
+          ]);
   const totalPages = Math.ceil(dataPertemuan.length / itemsPerPage);
   const totalPagesTask = Math.ceil(dataPenugasan.length / itemsPerPageTask);
 
@@ -180,11 +216,24 @@ const HomeDosenAsisten = () => {
   );
   const totalPagesLaporan = Math.ceil(DUMMY_LAPORAN_TUGAS.length / itemsPerPageLaporan);
 
-  const dataLaporanAlpha = DUMMY_LAPORAN_ALPHA.slice(
-    (currentPageAlpha - 1) * itemsPerPageLaporan,
-    currentPageAlpha * itemsPerPageLaporan
+  const dataLaporanAlpha = profile.role === "assistant"
+    ? (assistantLoading
+        ? []
+        : (assistantDashboardData?.presence_report?.alpha_anomaly?.length > 0
+            ? assistantDashboardData.presence_report.alpha_anomaly.slice(
+                (currentPageAlpha - 1) * itemsPerPageLaporan,
+                currentPageAlpha * itemsPerPageLaporan
+              )
+            : []))
+    : DUMMY_LAPORAN_ALPHA.slice(
+        (currentPageAlpha - 1) * itemsPerPageLaporan,
+        currentPageAlpha * itemsPerPageLaporan
+      );
+  const totalPagesAlpha = Math.ceil(
+    (profile.role === "assistant"
+      ? (assistantLoading ? 0 : (assistantDashboardData?.presence_report?.alpha_anomaly?.length || 0))
+      : DUMMY_LAPORAN_ALPHA.length) / itemsPerPageLaporan
   );
-  const totalPagesAlpha = Math.ceil(DUMMY_LAPORAN_ALPHA.length / itemsPerPageLaporan);
 
   const getRolePath = (role: string) => {
     switch (role) {
@@ -219,6 +268,14 @@ const HomeDosenAsisten = () => {
           {/* avatar */}
           {loading ? (
             <Skeleton className="w-32 h-40 rounded-md flex-shrink-0" />
+          ) : profile.role === "assistant" && assistantDashboardData?.profile?.image_url ? (
+            <Image
+              src={assistantDashboardData.profile.image_url}
+              alt="Foto Profil"
+              width={128}
+              height={128}
+              className="w-32 h-40 rounded-md object-cover object-top flex-shrink-0"
+            />
           ) : profile.image ? (
             <Image
               src={profile.image}
@@ -246,11 +303,15 @@ const HomeDosenAsisten = () => {
             ) : (
               <>
                 <h2 className="text-xl font-semibold text-gray-900 tracking-tight leading-tight truncate">
-                  {profile.name || "Aulia Anjali Rizaldi"}
+                  {profile.role === "assistant"
+                    ? (assistantDashboardData?.profile?.name || profile.name || "Assistant")
+                    : (profile.name || "Aulia Anjali Rizaldi")}
                 </h2>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="text-[11px] font-medium text-gray-400 tracking-wide">
-                    {profile.identity_code || "AST-A11.2023.15012"}
+                    {profile.role === "assistant"
+                      ? (assistantDashboardData?.profile?.identity_code || profile.identity_code)
+                      : (profile.identity_code || "AST-A11.2023.15012")}
                   </span>
                 </div>
               </>
@@ -556,7 +617,9 @@ const HomeDosenAsisten = () => {
                   <span className={`w-1.5 h-1.5 rounded-full ${activeTab === "alpha" ? "bg-orange-400" : "bg-gray-400"}`} />
                   Alpha
                   <span className="bg-orange-100 text-orange-600 text-[9px] font-bold px-1.5 py-0.5 rounded-full">
-                    {loading ? <Skeleton className="h-3 w-4" /> : DUMMY_LAPORAN_ALPHA.length}
+                    {loading || assistantLoading ? <Skeleton className="h-3 w-4" /> : (profile.role === "assistant"
+                      ? (assistantDashboardData?.presence_report?.alpha_anomaly?.length || 0)
+                      : DUMMY_LAPORAN_ALPHA.length)}
                   </span>
                 </button>
               </div>
@@ -599,7 +662,7 @@ const HomeDosenAsisten = () => {
             ) : (
               <>
               <div className="divide-y divide-gray-50 min-h-[180px] flex-grow">
-                {loading ? (
+                {loading || assistantLoading ? (
                   Array.from({ length: 3 }).map((_, i) => (
                     <div key={i} className="flex items-center gap-3 px-5 py-3.5">
                       <Skeleton className="w-9 h-9 rounded-full flex-shrink-0" />
@@ -610,21 +673,31 @@ const HomeDosenAsisten = () => {
                       <Skeleton className="w-10 h-8 flex-shrink-0" />
                     </div>
                   ))
-                ) : dataLaporanAlpha.map((m, i) => (
-                  <div key={i} className="flex items-center gap-3 px-5 py-3.5">
-                    <div className="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0">
-                      <span className="text-[12px] font-bold text-orange-600">{m.initials}</span>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-semibold text-gray-800 truncate">{m.name}</p>
-                      <p className="text-[11px] text-gray-400">{m.nim}</p>
-                    </div>
-                    <div className="text-center flex-shrink-0">
-                      <p className="text-[14px] font-bold text-orange-500">{m.count}×</p>
-                      <p className="text-[10px] text-gray-400">Alpha</p>
-                    </div>
+                ) : dataLaporanAlpha.length === 0 ? (
+                  <div className="flex items-center justify-center h-full py-10">
+                    <p className="text-[12px] text-gray-400">Tidak ada data alpha anomaly</p>
                   </div>
-                ))}
+                ) : dataLaporanAlpha.map((m, i) => {
+                  // For assistant role, use API data fields; otherwise use dummy data fields
+                  const studentName = profile.role === "assistant" ? m.student_name : m.name;
+                  const alphaCount = profile.role === "assistant" ? m.alpha_count : m.count;
+                  const initialsAlpha = studentName ? studentName.split(" ").slice(0, 2).map((w: string) => w[0]).join("").toUpperCase() : "AA";
+                  return (
+                    <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+                      <div className="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0">
+                        <span className="text-[12px] font-bold text-orange-600">{initialsAlpha}</span>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[13px] font-semibold text-gray-800 truncate">{studentName}</p>
+                        <p className="text-[11px] text-gray-400">{profile.role === "assistant" ? m.classroom_name : m.nim}</p>
+                      </div>
+                      <div className="text-center flex-shrink-0">
+                        <p className="text-[14px] font-bold text-orange-500">{alphaCount}×</p>
+                        <p className="text-[10px] text-gray-400">Alpha</p>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
 
               <div className="flex items-center justify-center py-3 border-t border-gray-100 bg-gray-50/60 flex-shrink-0">
@@ -696,16 +769,6 @@ const HomeDosenAsisten = () => {
                   <div className="flex items-center justify-between mb-2">
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${k.tagColor}`}>{k.tag}</span>
                     {k.date && <span className="text-[10px] text-gray-400">{k.date}</span>}
-                  </div>
-                  <div className="flex justify-between text-[11px] text-gray-400 mb-1">
-                    <span>Progress pertemuan</span>
-                    <span className="font-semibold text-gray-600">{k.progress} / {k.total}</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${k.fillColor}`}
-                      style={{ width: `${(k.progress / k.total) * 100}%` }}
-                    />
                   </div>
                 </div>
               </div>

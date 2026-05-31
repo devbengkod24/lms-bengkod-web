@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   DragDropContext,
   Droppable,
@@ -143,7 +143,10 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
 
   const storageKey = itemId || courseId || "";
 
-  const justCameBackFromPreview = () => {
+  const isFetchingRef = useRef(false);
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const justCameBackFromPreview = useCallback(() => {
     if (typeof window === "undefined") return false;
     const previewFlag = localStorage.getItem(`preview_${itemId}`);
     if (previewFlag) {
@@ -151,10 +154,12 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       return true;
     }
     return false;
-  };
+  }, [itemId]);
 
   // Load from localStorage after mount (avoid hydration mismatch)
   useEffect(() => {
+    if (!itemId || isFetchingRef.current) return;
+
     if (typeof window !== "undefined" && storageKey) {
       // Check if itemId is a valid numeric ID (not temporary)
       const numericItemId = Number(itemId);
@@ -188,7 +193,9 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       }
 
       // Skip API fetch if just came back from preview (keep local changes)
-      const skipApiFetch = justCameBackFromPreview();
+      const skipApiFetch =
+        typeof window !== "undefined" &&
+        localStorage.getItem(`preview_${itemId}`) !== null;
 
       // Fetch from API if valid numeric itemId AND not just came back from preview
       if (
@@ -208,6 +215,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
               ? "(sub-section level)"
               : "(sub-sub-section level)",
         );
+        isFetchingRef.current = true;
         fetchFn(numericItemId)
           .then((res) => {
             console.log("[TugasFormBuilder] API response:", res);
@@ -249,7 +257,10 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
               "[TugasFormBuilder] Failed to load sub-section:",
               err,
             ),
-          );
+          )
+          .finally(() => {
+            isFetchingRef.current = false;
+          });
       } else {
         console.log(
           "[TugasFormBuilder] Using localStorage fallback, storageKey:",
@@ -290,7 +301,8 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       }
     }
     setIsHydrated(true);
-  }, [storageKey, itemId, initialTitle, initialSoal, initialDeskripsi]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey, itemId, isSectionLevel, subSectionId, parentSectionId]);
 
   // Save to localStorage when blocks change
   useEffect(() => {
@@ -301,6 +313,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       );
       localStorage.setItem(`title_${storageKey}`, title);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blocks, title, soal, deskripsi, storageKey, isHydrated]);
 
   const tools: { type: BlockType; label: string; svg: React.ReactNode }[] = [
@@ -508,7 +521,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
     }
   };
 
-  return (
+return (
     <>
       {/* Builder Header with Buttons */}
       {showHeaderButtons && (
@@ -581,7 +594,6 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
           onApplyTemplate={(template) => {
             if (template.builder_fields && template.builder_fields.length > 0) {
               const loadedBlocks = template.builder_fields.map((f: any, idx: number) => {
-                // Defensive: ensure content is never null/empty/invalid
                 const rawContent = f.content;
                 const strContent = String(rawContent ?? "");
                 const safeContent =
@@ -594,13 +606,12 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                     : " ";
                 return {
                   id: `block_${Date.now()}_${idx}`,
-                  builder_field_id: null, // New blocks from template don't have ID yet
+                  builder_field_id: null,
                   type: f.type,
                   content: safeContent,
                   order: blocks.length + idx,
                 };
               });
-              // Append template blocks to existing blocks (not replace)
               const newBlocks = [...blocks, ...loadedBlocks];
               setBlocks(newBlocks);
               setActiveBlockId(loadedBlocks[0]?.id || null);
@@ -611,9 +622,9 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         />
 
         {/* CENTER: CANVAS - scrollable */}
-        <div className="flex-1 min-w-0 overflow-y-auto">
+        <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
           {/* Header Card */}
-          <div className="bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
+          <div className="flex-shrink-0 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h3 className="font-bold text-primary1 text-lg">
@@ -634,7 +645,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
           </div>
 
           {/* Static builder_fields Card */}
-          <div className="bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
+          <div className="flex-shrink-0 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
             <div className="mb-3">
               <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
                 Soal
@@ -662,7 +673,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
           </div>
 
           {/* Schedule Settings Card */}
-          <div className="bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
+          <div className="flex-shrink-0 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
             <div className="flex items-center gap-2 mb-3">
               <svg
                 className="w-4 h-4 text-gray-500"
@@ -742,127 +753,129 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
             </div>
           )}
 
-          {/* Blocks */}
-          <DragDropContext onDragEnd={handleDragEnd}>
-            <Droppable droppableId="canvas-blocks">
-              {(provided) => (
-                <div
-                  ref={provided.innerRef}
-                  {...provided.droppableProps}
-                  onDragOver={handleCanvasDragOver}
-                  onDragLeave={handleCanvasDragLeave}
-                  onDrop={handleCanvasDrop}
-                  className={`rounded-[12px] transition-all ${
-                    isDragOver && draggingType
-                      ? "bg-blue-50 border-2 border-blue-500"
-                      : ""
-                  }`}
-                >
-                  {blocks.map((block, index) => (
-                    <Draggable
-                      key={block.id}
-                      draggableId={block.id}
-                      index={index}
-                    >
-                      {(provided, snapshot) => (
-                        <div
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          onClick={() => setActiveBlockId(block.id)}
-                          className={`w-full bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3 transition-all flex items-start gap-3 ${
-                            activeBlockId === block.id
-                              ? "border-blue-500 shadow-md"
-                              : "hover:border-blue-500/50"
-                          } ${snapshot.isDragging ? "shadow-lg opacity-90" : "cursor-pointer"}`}
-                        >
+          {/* Scrollable content area */}
+          <div className="flex-1 overflow-y-auto">
+            <DragDropContext onDragEnd={handleDragEnd}>
+              <Droppable droppableId="canvas-blocks">
+                {(provided) => (
+                  <div
+                    ref={provided.innerRef}
+                    {...provided.droppableProps}
+                    onDragOver={handleCanvasDragOver}
+                    onDragLeave={handleCanvasDragLeave}
+                    onDrop={handleCanvasDrop}
+                    className={`rounded-[12px] transition-all ${
+                      isDragOver && draggingType
+                        ? "bg-blue-50 border-2 border-blue-500"
+                        : ""
+                    }`}
+                  >
+                    {blocks.map((block, index) => (
+                      <Draggable
+                        key={block.id}
+                        draggableId={block.id}
+                        index={index}
+                      >
+                        {(provided, snapshot) => (
                           <div
-                            {...provided.dragHandleProps}
-                            className="text-gray-400 cursor-grab flex-shrink-0 mt-0.5"
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            onClick={() => setActiveBlockId(block.id)}
+                            className={`w-full bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3 transition-all flex items-start gap-3 ${
+                              activeBlockId === block.id
+                                ? "border-blue-500 shadow-md"
+                                : "hover:border-blue-500/50"
+                            } ${snapshot.isDragging ? "shadow-lg opacity-90" : "cursor-pointer"}`}
                           >
-                            <svg
-                              className="w-4 h-4"
-                              fill="currentColor"
-                              viewBox="0 0 24 24"
+                            <div
+                              {...provided.dragHandleProps}
+                              className="text-gray-400 cursor-grab flex-shrink-0 mt-0.5"
                             >
-                              <circle cx="9" cy="5" r="1.5" />
-                              <circle cx="15" cy="5" r="1.5" />
-                              <circle cx="9" cy="12" r="1.5" />
-                              <circle cx="15" cy="12" r="1.5" />
-                              <circle cx="9" cy="19" r="1.5" />
-                              <circle cx="15" cy="19" r="1.5" />
-                            </svg>
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-start justify-between gap-2">
-                              <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">
-                                #{index + 1}
-                              </span>
-                              <p className="font-semibold text-gray-700 text-sm capitalize">
-                                {block.type.replace("_", " ")}
-                              </p>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleDeleteBlock(block.id);
-                                }}
-                                className="p-1.5 rounded-md bg-red-50 text-red-500 hover:bg-red-100 transition-all"
+                              <svg
+                                className="w-4 h-4"
+                                fill="currentColor"
+                                viewBox="0 0 24 24"
                               >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  height="14px"
-                                  viewBox="0 0 24 24"
-                                  width="14px"
-                                  fill="none"
-                                  stroke="#ef4444"
-                                  strokeWidth="2"
-                                >
-                                  <polyline points="3 6 5 6 21 6" />
-                                  <path d="M19 6l-1 14H6L5 6" />
-                                  <path d="M9 6V4h6v2" />
-                                </svg>
-                              </button>
+                                <circle cx="9" cy="5" r="1.5" />
+                                <circle cx="15" cy="5" r="1.5" />
+                                <circle cx="9" cy="12" r="1.5" />
+                                <circle cx="15" cy="12" r="1.5" />
+                                <circle cx="9" cy="19" r="1.5" />
+                                <circle cx="15" cy="19" r="1.5" />
+                              </svg>
                             </div>
-                            <BlockPreview block={block} />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2">
+                                <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">
+                                  #{index + 1}
+                                </span>
+                                <p className="font-semibold text-gray-700 text-sm capitalize">
+                                  {block.type.replace("_", " ")}
+                                </p>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteBlock(block.id);
+                                  }}
+                                  className="p-1.5 rounded-md bg-red-50 text-red-500 hover:bg-red-100 transition-all"
+                                >
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    height="14px"
+                                    viewBox="0 0 24 24"
+                                    width="14px"
+                                    fill="none"
+                                    stroke="#ef4444"
+                                    strokeWidth="2"
+                                  >
+                                    <polyline points="3 6 5 6 21 6" />
+                                    <path d="M19 6l-1 14H6L5 6" />
+                                    <path d="M9 6V4h6v2" />
+                                  </svg>
+                                </button>
+                              </div>
+                              <BlockPreview block={block} />
+                            </div>
                           </div>
-                        </div>
-                      )}
-                    </Draggable>
-                  ))}
-                  {provided.placeholder}
-                </div>
-              )}
-            </Droppable>
-          </DragDropContext>
+                        )}
+                      </Draggable>
+                    ))}
+                    {provided.placeholder}
+                  </div>
+                )}
+              </Droppable>
+            </DragDropContext>
 
-          {/* Drop Zone Indicator when has blocks */}
-          {blocks.length > 0 && (
-            <div
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragOver(true);
-              }}
-              onDragLeave={() => setIsDragOver(false)}
-              onDrop={handleCanvasDrop}
-              className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
-                isDragOver && draggingType
-                  ? "border-blue-500 bg-blue-50 text-blue-600"
-                  : "border-[#e2e8f0] text-[#888888] hover:border-blue-500/50"
-              }`}
-            >
-              <svg
-                className="w-5 h-5 mx-auto mb-1"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
+            {/* Drop Zone Indicator when has blocks */}
+            {blocks.length > 0 && (
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragOver(true);
+                }}
+                onDragLeave={() => setIsDragOver(false)}
+                onDrop={handleCanvasDrop}
+                className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
+                  isDragOver && draggingType
+                    ? "border-blue-500 bg-blue-50 text-blue-600"
+                    : "border-[#e2e8f0] text-[#888888] hover:border-blue-500/50"
+                }`}
               >
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              {isDragOver ? "Lepaskan di sini" : "Drag blok ke sini"}
-            </div>
-          )}
-        </div>
+                <svg
+                  className="w-5 h-5 mx-auto mb-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                >
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                {isDragOver ? "Lepaskan di sini" : "Drag blok ke sini"}
+              </div>
+            )}
+          </div> {/* ✅ tutup flex-1 overflow-y-auto */}
+        </div> {/* ✅ tutup flex-1 min-w-0 flex flex-col */}
 
         {/* RIGHT: PROPERTIES - sticky */}
         <div className="w-72 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-140px)] flex flex-col overflow-hidden">
@@ -983,8 +996,8 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
               </div>
             )}
           </div>
-        </div>
-      </div>
+        </div> {/* ✅ tutup w-72 */}
+      </div> {/* ✅ tutup flex gap-4 */}
 
       {/* Preview Modal */}
       {showPreview && (
