@@ -1,12 +1,16 @@
 "use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
-import { getSubSubSectionDetail, getSubSectionDetail } from "@/app/api/kursus";
+import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission } from "@/app/api/kursus";
 import { marked } from "marked";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import hljs from "highlight.js";
 import "highlight.js/styles/github-dark.css";
+import Cookies from "js-cookie";
+import StartAttemptScreen from "@/app/component/kursus/quiz/StartAttemptScreen";
+import QuizForm from "@/app/component/kursus/quiz/QuizForm";
+import QuizResult from "@/app/component/kursus/quiz/QuizResult";
 
 const copyIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
 
@@ -69,6 +73,20 @@ export default function ContentPage() {
   const [itemType, setItemType] = useState<string>("ARTICLE");
   const [quizQuestions, setQuizQuestions] = useState<any[]>([]);
   const [assignmentBlocks, setAssignmentBlocks] = useState<any[]>([]);
+  const [contentTitle, setContentTitle] = useState("");
+
+  // Quiz attempt state
+  const [quizStatus, setQuizStatus] = useState<"loading" | "start" | "taking" | "submitted">("loading");
+  const [quizTitle, setQuizTitle] = useState("");
+  const [submittedAnswers, setSubmittedAnswers] = useState<{ builder_field_id: number; value_text: string }[]>([]);
+  const [submittedAt, setSubmittedAt] = useState("");
+  const [quizScore, setQuizScore] = useState<string>("");
+  const [quizTotalPoints, setQuizTotalPoints] = useState<number>(0);
+
+  // Get user role from cookie
+  const userRole = Cookies.get("user_role") || "unknown";
+  const isStudent = userRole === "student";
+  const isAdminOrAsisten = ["admin", "asisten", "dosen"].includes(userRole);
 
   useEffect(() => {
     const handleCopy = (e: any) => {
@@ -123,15 +141,44 @@ export default function ContentPage() {
           if (itemType === "QUIZ") {
             // Quiz: builder_fields contains questions
             setQuizQuestions(detailData.builder_fields || []);
+            setQuizTitle(detailData.title || "Quiz");
+
+            if (isStudent) {
+              // Check if already submitted via my-submission endpoint
+              try {
+                const submissionRes = await getQuizSubmission(idKursus, contentType, contentId);
+                const submissionData = submissionRes.data || submissionRes;
+                if (submissionData.submission_id) {
+                  setSubmittedAnswers(submissionData.answers || []);
+                  setSubmittedAt(submissionData.submitted_at || "");
+                  setQuizScore(submissionData.score || "0");
+                  setQuizTotalPoints(submissionData.total_points || 0);
+                  setQuizStatus("submitted");
+                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                  return;
+                }
+              } catch {
+                // Not submitted yet - show start attempt
+                setQuizStatus("start");
+                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                return;
+              }
+            } else {
+              // Admin/Asisten/Dosen - show quiz directly with correct answers
+              setQuizStatus("taking");
+            }
+
             articleContent = "";
           } else if (itemType === "ASSIGNMENT") {
             // Assignment: builder_fields contains blocks
             setAssignmentBlocks(detailData.builder_fields || []);
+            setContentTitle(detailData.title || "Tugas");
             articleContent = "";
           } else {
             // Article: handle richtext, video, image
             setQuizQuestions([]);
             setAssignmentBlocks([]);
+            setContentTitle(detailData.title || "");
             if (detailData.builder_fields && detailData.builder_fields.length > 0) {
               articleContent = "";
               detailData.builder_fields.forEach((field: any) => {
@@ -162,11 +209,39 @@ export default function ContentPage() {
 
           if (itemType === "QUIZ") {
             setQuizQuestions(detailData.builder_fields || []);
+            setQuizTitle(detailData.title || "Quiz");
+
+            if (isStudent) {
+              // Check if already submitted via my-submission endpoint
+              try {
+                const submissionRes = await getQuizSubmission(idKursus, contentType, contentId);
+                const submissionData = submissionRes.data || submissionRes;
+                if (submissionData.submission_id) {
+                  setSubmittedAnswers(submissionData.answers || []);
+                  setSubmittedAt(submissionData.submitted_at || "");
+                  setQuizScore(submissionData.score || "0");
+                  setQuizTotalPoints(submissionData.total_points || 0);
+                  setQuizStatus("submitted");
+                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                  return;
+                }
+              } catch {
+                // Not submitted yet - show start attempt
+                setQuizStatus("start");
+                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                return;
+              }
+            } else {
+              // Admin/Asisten/Dosen - show quiz directly with correct answers
+              setQuizStatus("taking");
+            }
           } else if (itemType === "ASSIGNMENT") {
             setAssignmentBlocks(detailData.builder_fields || []);
+            setContentTitle(detailData.title || "Tugas");
           } else {
             setQuizQuestions([]);
             setAssignmentBlocks([]);
+            setContentTitle(detailData.title || "");
             if (detailData.builder_fields && detailData.builder_fields.length > 0) {
               detailData.builder_fields.forEach((field: any) => {
                 if (field.type === "richtext" && field.content) {
@@ -251,56 +326,83 @@ export default function ContentPage() {
         }
       `}</style>
       <div className="max-w-6xl mx-auto px-6 py-6">
-        {/* Render QUIZ */}
+        {/* Render QUIZ - Role-based rendering */}
         {itemType === "QUIZ" && (
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold text-neutral1 mb-4">Quiz</h2>
-            {quizQuestions.map((q, index) => (
-              <div key={q.id || index} className="py-3">
-                <div className="flex items-baseline gap-2 mb-2">
-                  <span className="text-lg font-medium text-neutral1">{index + 1}. {q.content || "Pertanyaan"}</span>
-                  <span className="text-xs text-neutral3">· {q.points || 0} poin</span>
-                </div>
-                <div className="ml-6 space-y-1.5">
-                  {q.type === "single" && q.options && (
-                    <div className="space-y-1">
-                      {q.options.map((opt: any, i: number) => (
-                        <div key={opt.id || i} className="flex items-center gap-2">
-                          <div className={`quiz-radio ${opt.is_correct ? 'correct' : ''}`} />
-                          <span className="text-base text-neutral1">{opt.content || `Opsi ${String.fromCharCode(65 + i)}`}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {q.type === "multiple" && q.options && (
-                    <div className="space-y-1">
-                      {q.options.map((opt: any, i: number) => (
-                        <div key={opt.id || i} className="flex items-center gap-2">
-                          <div className={`quiz-checkbox ${opt.is_correct ? 'correct' : ''}`} />
-                          <span className="text-base text-neutral1">{opt.content || `Opsi ${String.fromCharCode(65 + i)}`}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {q.type === "shorttext" && (
-                    <input type="text" placeholder="Jawaban singkat..." className="w-full border border-neutral4 rounded px-3 py-2 text-base outline-none focus:border-primary1 mt-1" disabled />
-                  )}
-                  {q.type === "longtext" && (
-                    <textarea placeholder="Jawaban panjang..." rows={3} className="w-full border border-neutral4 rounded px-3 py-2 text-base outline-none focus:border-primary1 resize-none mt-1" disabled />
-                  )}
-                  {q.type === "number" && (
-                    <input type="number" placeholder="0" className="w-full border border-neutral4 rounded px-3 py-2 text-base outline-none focus:border-primary1 mt-1" disabled />
-                  )}
-                </div>
+          <>
+            {quizStatus === "loading" && (
+              <div className="flex justify-center py-12">
+                <div className="animate-pulse text-neutral2">Loading...</div>
               </div>
-            ))}
-          </div>
+            )}
+
+            {quizStatus === "start" && (
+              <StartAttemptScreen
+                quizTitle={quizTitle}
+                questionCount={quizQuestions.length}
+                quizQuestions={quizQuestions}
+                onStart={() => setQuizStatus("taking")}
+              />
+            )}
+
+            {quizStatus === "taking" && (
+              <QuizForm
+                questions={quizQuestions}
+                isAdminOrAsisten={isAdminOrAsisten}
+                quizTitle={quizTitle}
+                onSubmit={async (answers) => {
+                  try {
+                    const response = await submitQuizAnswer(
+                      idKursus,
+                      contentType,
+                      contentId,
+                      answers
+                    );
+                    const submissionData = response.data || response;
+                    const newAnswers = submissionData.answers || answers;
+                    const newScore = submissionData.score || "0";
+                    const newTotalPoints = submissionData.total_points || 0;
+                    const newSubmittedAt = submissionData.submitted_at || new Date().toISOString();
+
+                    // Re-fetch content detail to get updated is_correct values
+                    let detailResponse;
+                    if (contentType === "sub-section") {
+                      detailResponse = await getSubSectionDetail(idKursus, contentId);
+                    } else {
+                      detailResponse = await getSubSubSectionDetail(idKursus, contentId);
+                    }
+                    const detailData = detailResponse.data || detailResponse;
+                    setQuizQuestions(detailData.builder_fields || []);
+
+                    setSubmittedAnswers(newAnswers);
+                    setSubmittedAt(newSubmittedAt);
+                    setQuizScore(newScore);
+                    setQuizTotalPoints(newTotalPoints);
+                    setQuizStatus("submitted");
+                  } catch (error) {
+                    console.error("Error submitting quiz:", error);
+                    alert("Gagal submitting quiz. Silakan coba lagi.");
+                  }
+                }}
+              />
+            )}
+
+            {quizStatus === "submitted" && (
+              <QuizResult
+                quizTitle={quizTitle}
+                questions={quizQuestions}
+                answers={submittedAnswers}
+                submittedAt={submittedAt}
+                score={quizScore}
+                totalPoints={quizTotalPoints}
+              />
+            )}
+          </>
         )}
 
         {/* Render ASSIGNMENT */}
         {itemType === "ASSIGNMENT" && (
           <div className="space-y-6">
-            <h2 className="text-xl font-semibold text-neutral1">Tugas</h2>
+            <h1 className="text-xl font-semibold text-neutral1 mb-1 pt-4 pl-4">{contentTitle}</h1>
             {assignmentBlocks.map((block, index) => (
               <div key={block.id || index} className="border border-neutral4 rounded-lg p-4 bg-white">
                 {block.type === "longtext" && (
@@ -348,7 +450,8 @@ export default function ContentPage() {
         {/* Render ARTICLE */}
         {itemType === "ARTICLE" && (
           <>
-            <div className="markdown-preview prose prose-slate">
+            <h1 className="text-xl font-semibold text-neutral1 mb-6 pt-4 pl-4">{contentTitle}</h1>
+            <div className="markdown-preview prose prose-slate max-w-none px-5">
               <MarkdownRenderer content={html} />
             </div>
             {mediaBlocks.map((block, index) => (

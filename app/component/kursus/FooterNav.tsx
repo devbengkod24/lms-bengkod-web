@@ -7,6 +7,9 @@ export default function FooterNav() {
   const { currentArticle, courseId, isSidebarCollapsed, setSidebarCollapsed } = useKursusContext();
   const router = useRouter();
 
+  console.log("FooterNav currentArticle:", currentArticle);
+  console.log("FooterNav currentArticle.next:", currentArticle?.next);
+
   useEffect(() => {
     const stored = localStorage.getItem("sidebarCollapsed");
     if (stored === "true") setSidebarCollapsed(true);
@@ -19,14 +22,20 @@ export default function FooterNav() {
 
   const handlePrev = () => {
     if (currentArticle?.prev) {
-      const prevType = currentArticle.prev.type?.toLowerCase().includes("sub_sub") ? "sub-sub-section" : "sub-section";
+      let prevType = "sub-section";
+      if (currentArticle.prev.type === "SUB_SUB_SECTION") prevType = "sub-sub-section";
+      else if (currentArticle.prev.type === "QUIZ") prevType = "quiz";
+      else if (currentArticle.prev.type === "ASSIGNMENT") prevType = "assignment";
       router.push(`/kursus/${courseId}/${prevType}/${currentArticle.prev.id}`);
     }
   };
 
   const handleNext = () => {
     if (currentArticle?.next) {
-      const nextType = currentArticle.next.type?.toLowerCase().includes("sub_sub") ? "sub-sub-section" : "sub-section";
+      let nextType = "sub-section";
+      if (currentArticle.next.type === "SUB_SUB_SECTION") nextType = "sub-sub-section";
+      else if (currentArticle.next.type === "QUIZ") nextType = "quiz";
+      else if (currentArticle.next.type === "ASSIGNMENT") nextType = "assignment";
       router.push(`/kursus/${courseId}/${nextType}/${currentArticle.next.id}`);
     }
   };

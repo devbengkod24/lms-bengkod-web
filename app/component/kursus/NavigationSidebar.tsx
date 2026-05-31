@@ -2,6 +2,7 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import Cookies from "js-cookie";
 
 interface SubSubSection {
   id: number;
@@ -135,12 +136,17 @@ const NavigationSidebar = ({
   courseId,
   completedItems = [],
 }: NavigationSidebarProps) => {
+  console.log("🔍 NavigationSidebar completedItems:", completedItems);
   const pathname = usePathname();
   const pathParts = pathname.split("/");
   // URL format: /kursus/{id-kursus}/sub-section/{id} or /kursus/{id-kursus}/sub-sub-section/{id}
   const currentType = pathParts[3] || ""; // "sub-section" or "sub-sub-section"
   const currentIdFromUrl = pathParts[4] ? Number(pathParts[4]) : 0;
   const currentArticleId = currentIdFromUrl;
+
+  // Check user role - show progress only for student
+  const userRole = Cookies.get("user_role") || "unknown";
+  const isStudent = userRole === "student";
 
   const [expandedSections, setExpandedSections] = useState<Set<number>>(
     new Set(sections.map((s) => s.id))
@@ -200,15 +206,17 @@ const NavigationSidebar = ({
 
   return (
     <aside className="w-[260px] h-full flex flex-col bg-white">
-      <div className="px-4 py-3 border-b border-neutral4 bg-neutral5">
-        <div className="flex items-center justify-between mb-1.5">
-          <span className="text-xs text-neutral2">Progress</span>
-          <span className="text-xs font-medium text-primary1">{progress}%</span>
+      {isStudent && (
+        <div className="px-4 py-3 border-b border-neutral4 bg-neutral5">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-xs text-neutral2">Progress</span>
+            <span className="text-xs font-medium text-primary1">{progress}%</span>
+          </div>
+          <div className="w-full bg-neutral4 rounded-full h-1.5">
+            <div className="bg-primary1 h-1.5 rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
+          </div>
         </div>
-        <div className="w-full bg-neutral4 rounded-full h-1.5">
-          <div className="bg-primary1 h-1.5 rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
-        </div>
-      </div>
+      )}
 
       <div className="flex-1 overflow-y-auto scrollbar-hide">
         {sections.map((section) => {
@@ -224,7 +232,13 @@ const NavigationSidebar = ({
                   href={`/kursus/${courseId}/${isQuiz ? 'quiz' : 'assignment'}/${section.id}`}
                   className="w-full px-4 py-2 flex items-center gap-2 hover:bg-primary5 transition-colors"
                 >
-                  <SubSectionCircle completed={completedItems.includes(section.id)} active={false} />
+                  {isStudent ? (
+                    <SubSectionCircle completed={completedItems.includes(section.id)} active={false} />
+                  ) : (
+                    <svg width="16" height="16" viewBox="0 0 16 16" className="flex-shrink-0">
+                      <circle cx="8" cy="8" r="6" fill="none" stroke="#d0d9f0" strokeWidth="2" />
+                    </svg>
+                  )}
                   <span className="text-xs font-semibold text-left text-neutral1 truncate pr-2">{section.name}</span>
                 </Link>
               ) : (
@@ -256,7 +270,13 @@ const NavigationSidebar = ({
                         href={`/kursus/${courseId}/sub-section/${subSection.id}`}
                         className={`pl-4 pr-2 py-1.5 flex items-center gap-2 cursor-pointer transition-colors ${(isDirectlySelected || isParentOfCurrent) ? "bg-[#EEF3FF]" : ""}`}
                       >
-                        <SubSectionCircle completed={completedItems.includes(subSection.id)} active={isDirectlySelected} progress={subsubProgress} />
+                        {isStudent ? (
+                          <SubSectionCircle completed={completedItems.includes(subSection.id)} active={isDirectlySelected} progress={subsubProgress} />
+                        ) : (
+                          <svg width="16" height="16" viewBox="0 0 16 16" className="flex-shrink-0">
+                            <circle cx="8" cy="8" r="6" fill="none" stroke="#d0d9f0" strokeWidth="2" />
+                          </svg>
+                        )}
                         <span className={`text-xs flex-1 truncate ${isDirectlySelected ? "font-semibold" : ""} text-neutral1`}>{subSection.title}</span>
                         {subSubSections.length > 0 && (
                           <>
@@ -284,7 +304,13 @@ const NavigationSidebar = ({
                               return (
                                 <Link key={subSub.id} href={`/kursus/${courseId}/sub-sub-section/${subSub.id}`} className="relative flex items-center py-1 rounded-md">
                                   <div className="w-4 h-4 flex items-center justify-center flex-shrink-0">
-                                    <SubSubCircle completed={completedItems.includes(subSub.id)} active={isSubSubActive} />
+                                    {isStudent ? (
+                                      <SubSubCircle completed={completedItems.includes(subSub.id)} active={isSubSubActive} />
+                                    ) : (
+                                      <svg width="16" height="16" viewBox="0 0 16 16" className="flex-shrink-0">
+                                        <circle cx="8" cy="8" r="6" fill="none" stroke="#d0d9f0" strokeWidth="2" />
+                                      </svg>
+                                    )}
                                   </div>
                                   <span className={`text-xs ml-2 ${isSubSubActive ? "font-semibold" : ""} text-neutral1`}>{subSub.title}</span>
                                 </Link>
