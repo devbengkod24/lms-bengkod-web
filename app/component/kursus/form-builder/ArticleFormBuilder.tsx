@@ -163,43 +163,44 @@ function BlockPreview({
   if (isImage) {
     return (
       <div
-        className={`w-full ${bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}
+        className={`w-full mt-2`}
       >
         {block.content ? (
           <div
-            className="cursor-pointer w-full h-12 bg-[#f0f5fe] rounded-[6px] flex items-center justify-center mt-2 text-[#888888] text-xs gap-1.5"
+            className="cursor-pointer rounded-lg overflow-hidden border border-gray-200 hover:border-blue-400 transition-all"
             onClick={() => onOpenImagePicker?.(block.id)}
           >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              strokeWidth={2}
-            >
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <polyline points="21 15 16 10 5 21" />
-            </svg>
-            <span>Klik untuk pilih gambar</span>
+            <img
+              src={block.content}
+              alt={block.caption || "Gambar artikel"}
+              className="w-full object-cover max-h-96"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+            {block.caption && (
+              <p className="text-xs text-center px-2 py-1.5 bg-gray-50 text-gray-600">
+                {block.caption}
+              </p>
+            )}
           </div>
         ) : (
           <div
-            className="cursor-pointer w-full h-12 bg-[#f0f5fe] rounded-[6px] flex items-center justify-center mt-2 text-[#888888] text-xs gap-1.5"
+            className="cursor-pointer bg-[#f0f5fe] rounded-lg border border-gray-200 hover:border-blue-400 transition-all flex flex-col items-center justify-center py-12"
             onClick={() => onOpenImagePicker?.(block.id)}
           >
             <svg
-              className="w-4 h-4"
+              className="w-8 h-8 text-gray-400 mb-2"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
-              strokeWidth={2}
+              strokeWidth={1.5}
             >
               <rect x="3" y="3" width="18" height="18" rx="2" />
               <circle cx="8.5" cy="8.5" r="1.5" />
               <polyline points="21 15 16 10 5 21" />
             </svg>
-            <span>Klik untuk pilih gambar</span>
+            <p className="text-sm text-gray-500">Klik untuk pilih gambar</p>
           </div>
         )}
       </div>
@@ -1008,6 +1009,33 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
               </div>
             ) : activeBlock.type === "image" ? (
               <div className="space-y-4">
+                {/* Image Preview */}
+                {activeBlock.content && (
+                  <div className="relative">
+                    <img
+                      src={activeBlock.content}
+                      alt={activeBlock.caption || "Preview"}
+                      className="w-full rounded-lg border border-gray-200"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
+                    <button
+                      onClick={() => {
+                        handleUpdateBlock({
+                          ...activeBlock,
+                          content: "",
+                          caption: "",
+                        });
+                      }}
+                      className="absolute top-2 right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </button>
+                  </div>
+                )}
                 <div>
                   <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">
                     Keterangan Gambar

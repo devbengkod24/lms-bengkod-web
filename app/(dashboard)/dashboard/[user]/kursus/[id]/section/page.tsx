@@ -1240,7 +1240,7 @@ const SectionKursusPage = () => {
                             </div>
 
                             {/* Only show "Tambah Sub Section" button for non-QUIZ and non-ASSIGNMENT sections */}
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 ml-auto">
                               {(!section.type || !["QUIZ", "ASSIGNMENT"].includes(section.type.toUpperCase())) && (
                                 <button
                                   onClick={() =>
