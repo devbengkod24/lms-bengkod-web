@@ -5,7 +5,7 @@ import { getProfile } from "@/app/api/general";
 import Pagination from "@/app/component/general/PaginationCustom";
 import { DashboardData } from "@/app/interface/DashBoardDosenAsisten";
 import { AssistantDashboardData } from "@/app/interface/AssistantDashboard";
-import { formatDateTime, formatTimeRange } from "@/app/lib/formatDate";
+import { formatDateTime, formatTimeRange, formatPresenceDate } from "@/app/lib/formatDate";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
@@ -167,13 +167,13 @@ const HomeDosenAsisten = () => {
   const dataPertemuan = profile.role === "assistant"
     ? (assistantDashboardData?.this_week_meetings?.length > 0
         ? assistantDashboardData.this_week_meetings.map(m => ({
-            id: m.id,
+            id: m.presence_id,
             classroom: m.classroom_name,
-            day: m.day,
-            time: m.time,
+            day: formatPresenceDate(m.presence_date),
+            time: `${m.time_start.slice(0, 5)} - ${m.time_end.slice(0, 5)}`,
             room: m.room,
-            meet: m.meet,
-            classroom_id: m.classroom_id,
+            meet: 1,
+            classroom_id: 1,
           }))
         : [])
     : (dashboardData?.presence_this_week?.length > 0
@@ -376,7 +376,7 @@ const HomeDosenAsisten = () => {
                     <tr key={i} className="border-b hover:bg-gray-50 text-center transition-colors">
                       <th scope="row" className="px-3 py-4 text-start whitespace-nowrap">
                         <p className="text-[13px] font-semibold text-gray-800">{item.classroom}</p>
-                        <p className="text-[11px] text-gray-400 mt-0.5">
+                        <p className="text-[11px] text-gray-400 mt-0.5 font-normal">
                           {item.day}, {formatTimeRange(item.time)}
                         </p>
                       </th>

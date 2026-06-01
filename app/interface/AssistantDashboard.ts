@@ -15,13 +15,13 @@ export interface AssistantProfile {
 }
 
 export interface ThisWeekMeeting {
-  id: number;
+  presence_id: number;
   classroom_name: string;
-  day: string;
-  time: string;
   room: string;
-  meet: number;
-  classroom_id: number;
+  presence_date: string;
+  time_start: string;
+  time_end: string;
+  status: string;
 }
 
 export interface UpcomingAssignmentAssistant {
