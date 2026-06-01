@@ -10,7 +10,9 @@ interface QuizQuestion {
   id: string;
   type: string;
   question: string;
-  options?: { id: string; text: string }[];
+  options?: { id: string; text: string; is_correct?: boolean }[];
+  points?: number;
+  correctAnswer?: string;
 }
 
 interface ArticleBlock {
@@ -37,87 +39,133 @@ const CategoryBadge = ({ type }: { type: CategoryType }) => {
 // ============================================================
 // QUIZ COMPONENTS (match template styling)
 // ============================================================
-function SingleChoicePreview({ label }: { label: string }) {
+function SingleChoicePreview({ label, options, points = 0, correctAnswer }: { label: string; options?: { id: string; text: string; is_correct?: boolean }[]; points?: number; correctAnswer?: string }) {
   return (
-    <div className="space-y-3">
-      <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan"}</p>
-      <div className="space-y-2 pl-0">
-        {[1, 2, 3, 4].map((i) => (
-          <label key={i} className="flex items-center gap-3 cursor-pointer group">
-            <div className="w-5 h-5 rounded-full border-2 border-gray-200 group-hover:border-primary1 transition-colors flex-shrink-0" />
-            <span className="text-sm text-neutral1">Opsi {String.fromCharCode(64 + i)}</span>
-          </label>
-        ))}
+    <div className="bg-white rounded-xl border border-neutral4 p-6">
+      <div className="flex items-baseline gap-2 mb-3">
+        <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
+        <span className="text-xs text-neutral3">· {points} poin</span>
+      </div>
+      <div className="space-y-1">
+        {(options || []).map((opt, i) => {
+          const isCorrect = opt.is_correct === true || opt.id === correctAnswer;
+          return (
+            <div
+              key={opt.id || i}
+              className={`flex items-center gap-2 p-2 rounded-lg border transition-colors ${isCorrect ? "border-blue-500 bg-blue-50" : "border-neutral4 hover:border-primary1/50"}`}
+            >
+              <input
+                type="radio"
+                checked={isCorrect}
+                readOnly
+                className="w-4 h-4 text-primary1"
+              />
+              <span className={`text-sm ${isCorrect ? "text-neutral1 font-medium" : "text-neutral1"}`}>{opt.text || `Opsi ${String.fromCharCode(64 + i + 1)}`}</span>
+              {isCorrect && (
+                <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
 }
 
-function MultipleChoicePreview({ label }: { label: string }) {
+function MultipleChoicePreview({ label, options, points = 0, correctAnswer }: { label: string; options?: { id: string; text: string; is_correct?: boolean }[]; points?: number; correctAnswer?: string | string[] }) {
   return (
-    <div className="space-y-3">
-      <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan"}</p>
-      <div className="space-y-2 pl-0">
-        {[1, 2, 3, 4].map((i) => (
-          <label key={i} className="flex items-center gap-3 cursor-pointer group">
-            <div className="w-5 h-5 rounded border-2 border-gray-200 group-hover:border-primary1 transition-colors flex-shrink-0" />
-            <span className="text-sm text-neutral1">Opsi {String.fromCharCode(64 + i)}</span>
-          </label>
-        ))}
+    <div className="bg-white rounded-xl border border-neutral4 p-6">
+      <div className="flex items-baseline gap-2 mb-3">
+        <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
+        <span className="text-xs text-neutral3">· {points} poin</span>
+      </div>
+      <div className="space-y-1">
+        {(options || []).map((opt, i) => {
+          const isCorrect = opt.is_correct === true || (Array.isArray(correctAnswer) ? correctAnswer.includes(opt.id) : opt.id === correctAnswer);
+          return (
+            <div
+              key={opt.id || i}
+              className={`flex items-center gap-2 p-2 rounded-lg border transition-colors ${isCorrect ? "border-blue-500 bg-blue-50" : "border-neutral4 hover:border-primary1/50"}`}
+            >
+              <input
+                type="checkbox"
+                checked={isCorrect}
+                readOnly
+                className="w-4 h-4 text-primary1 rounded"
+              />
+              <span className={`text-sm ${isCorrect ? "text-neutral1 font-medium" : "text-neutral1"}`}>{opt.text || `Opsi ${String.fromCharCode(64 + i + 1)}`}</span>
+              {isCorrect && (
+                <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
 }
 
-function ShortTextPreview({ label }: { label: string }) {
+function ShortTextPreview({ label, points = 0 }: { label: string; points?: number }) {
   return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan"}</p>
+    <div className="bg-white rounded-xl border border-neutral4 p-6">
+      <div className="flex items-baseline gap-2 mb-3">
+        <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
+        <span className="text-xs text-neutral3">· {points} poin</span>
+      </div>
       <input
         type="text"
-        placeholder="Jawaban singkat..."
-        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-neutral1 bg-white placeholder-neutral3/50 outline-none focus:border-primary1 transition-colors"
+        placeholder="Ketik jawaban singkat..."
+        className="w-full border border-neutral4 rounded-lg px-4 py-3 text-base outline-none focus:border-primary1 transition-colors bg-white"
         disabled
       />
     </div>
   );
 }
 
-function LongTextPreview({ label }: { label: string }) {
+function LongTextPreview({ label, points = 0 }: { label: string; points?: number }) {
   return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan"}</p>
+    <div className="bg-white rounded-xl border border-neutral4 p-6">
+      <div className="flex items-baseline gap-2 mb-3">
+        <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
+        <span className="text-xs text-neutral3">· {points} poin</span>
+      </div>
       <textarea
-        placeholder="Jawaban panjang..."
+        placeholder="Ketik jawaban panjang..."
         rows={4}
-        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-neutral1 bg-white placeholder-neutral3/50 outline-none focus:border-primary1 transition-colors resize-none"
+        className="w-full border border-neutral4 rounded-lg px-4 py-3 text-base outline-none focus:border-primary1 transition-colors resize-none bg-white"
         disabled
       />
     </div>
   );
 }
 
-function NumberPreview({ label }: { label: string }) {
+function NumberPreview({ label, points = 0 }: { label: string; points?: number }) {
   return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan"}</p>
+    <div className="bg-white rounded-xl border border-neutral4 p-6">
+      <div className="flex items-baseline gap-2 mb-3">
+        <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
+        <span className="text-xs text-neutral3">· {points} poin</span>
+      </div>
       <input
         type="number"
         placeholder="0"
-        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-neutral1 bg-white placeholder-neutral3/50 outline-none focus:border-primary1 transition-colors"
+        className="w-full border border-neutral4 rounded-lg px-4 py-3 text-base outline-none focus:border-primary1 transition-colors bg-white"
         disabled
       />
     </div>
   );
 }
 
-function DatePreview({ label }: { label: string }) {
+function DatePreview({ label, points = 0 }: { label: string; points?: number }) {
   return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan"}</p>
+    <div className="bg-white rounded-xl border border-neutral4 p-6">
+      <div className="flex items-baseline gap-2 mb-3">
+        <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
+        <span className="text-xs text-neutral3">· {points} poin</span>
+      </div>
       <input
         type="date"
-        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-neutral1 bg-white outline-none focus:border-primary1 transition-colors"
+        className="w-full border border-neutral4 rounded-lg px-4 py-3 text-base outline-none focus:border-primary1 transition-colors bg-white"
         disabled
       />
     </div>
@@ -140,26 +188,37 @@ function ImagePreview({ src }: { src?: string }) {
       </div>
     );
   }
-  return <img src={src} alt="" className="max-w-full rounded-lg border border-gray-200" />;
+  return (
+    <div style={{ display: "flex", justifyContent: "center" }}>
+      <img src={src} alt="" style={{ maxWidth: "720px", width: "100%", borderRadius: "8px" }} />
+    </div>
+  );
 }
 
 function VideoPreview({ src }: { src?: string }) {
   const isYoutube = src?.includes("youtube.com") || src?.includes("youtu.be");
   return (
-    <div className="border border-gray-200 rounded-lg overflow-hidden min-h-[120px]">
-      {src ? (
-        isYoutube ? (
-          <iframe src={src.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")} className="w-full aspect-video" allowFullScreen />
+    <div style={{ display: "flex", justifyContent: "center" }}>
+      <div style={{ width: "100%", maxWidth: "720px" }}>
+        {src ? (
+          isYoutube ? (
+            <iframe
+              src={src.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")}
+              className="w-full aspect-video"
+              style={{ borderRadius: "8px" }}
+              allowFullScreen
+            />
+          ) : (
+            <video src={src} controls className="w-full aspect-video rounded-lg" />
+          )
         ) : (
-          <video src={src} controls className="w-full aspect-video" />
-        )
-      ) : (
-        <div className="h-40 flex items-center justify-center bg-neutral5">
-          <svg className="w-12 h-12 text-neutral3" fill="currentColor" viewBox="0 0 24 24">
-            <polygon points="5 3 19 12 5 21 5 3" />
-          </svg>
-        </div>
-      )}
+          <div className="h-40 flex items-center justify-center bg-neutral5 rounded-lg">
+            <svg className="w-12 h-12 text-neutral3" fill="currentColor" viewBox="0 0 24 24">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -170,7 +229,7 @@ function RichTextPreview({ content }: { content?: string }) {
   const html = isHtml ? content : marked(content) as string;
   return (
     <div
-      className="prose prose-sm max-w-none"
+      className="prose prose-sm max-w-none px-5"
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
@@ -242,7 +301,8 @@ export default function SubSectionPreviewPage() {
       if (quizData) {
         try {
           const parsed = JSON.parse(quizData);
-          const loadedQuestions = parsed.questions || (Array.isArray(parsed) ? parsed : []);
+          // QuizFormBuilder saves as direct array, not {questions: []}
+          const loadedQuestions = Array.isArray(parsed) ? parsed : (parsed.questions || []);
           setQuestions(Array.isArray(loadedQuestions) ? loadedQuestions : []);
         } catch {}
       }
@@ -306,55 +366,62 @@ export default function SubSectionPreviewPage() {
         <p className="text-neutral3 italic">Belum ada soal</p>
       ) : (
         questions.map((q, index) => {
-          let Component: React.ReactNode = null;
+          let component: React.ReactNode = null;
           switch (q.type as any) {
             case "single_choice":
             case "single":
-              Component = <SingleChoicePreview label={q.question || "Pertanyaan"} />;
+              component = <SingleChoicePreview label={q.question || "Pertanyaan"} options={q.options} points={q.points || 0} correctAnswer={q.correctAnswer} />;
               break;
             case "multiple_choice":
             case "multiple":
-              Component = <MultipleChoicePreview label={q.question || "Pertanyaan"} />;
+              component = <MultipleChoicePreview label={q.question || "Pertanyaan"} options={q.options} points={q.points || 0} correctAnswer={q.correctAnswer} />;
               break;
             case "short_text":
             case "shorttext":
-              Component = <ShortTextPreview label={q.question || "Pertanyaan"} />;
+              component = <ShortTextPreview label={q.question || "Pertanyaan"} points={q.points || 0} />;
               break;
             case "long_text":
             case "longtext":
-              Component = <LongTextPreview label={q.question || "Pertanyaan"} />;
+              component = <LongTextPreview label={q.question || "Pertanyaan"} points={q.points || 0} />;
               break;
             case "number":
-              Component = <NumberPreview label={q.question || "Pertanyaan"} />;
+              component = <NumberPreview label={q.question || "Pertanyaan"} points={q.points || 0} />;
               break;
             case "date":
-              Component = <DatePreview label={q.question || "Pertanyaan"} />;
+              component = <DatePreview label={q.question || "Pertanyaan"} points={q.points || 0} />;
               break;
             case "file":
             case "file_upload":
-              Component = <FileUploadPreview />;
+              component = <FileUploadPreview />;
               break;
             case "rich_text":
             case "richtext":
-              Component = <RichTextPreview content={q.question} />;
+              component = <RichTextPreview content={q.question} />;
               break;
             case "video":
-              Component = <VideoPreview src={q.question} />;
+              component = <VideoPreview src={q.question} />;
               break;
             case "image":
-              Component = <ImagePreview src={q.question} />;
+              component = <ImagePreview src={q.question} />;
               break;
             default:
-              Component = <div className="text-sm text-neutral3">Unknown type: {q.type}</div>;
+              component = <div className="text-sm text-neutral3">Unknown type: {q.type}</div>;
           }
+          const isQuizType = (type: string) =>
+            ["single_choice", "single", "multiple_choice", "multiple"].includes(type);
+
           return (
-            <div key={q.id || index} className="py-2">
-              <div className="flex items-start gap-3">
-                <span className="text-sm font-medium text-neutral2 mt-0.5 flex-shrink-0">{index + 1}.</span>
-                <div className="flex-1">
-                  {Component}
+            <div key={q.id || index} className={isQuizType(q.type as string) ? "" : "py-2"}>
+              {isQuizType(q.type as string) ? (
+                component
+              ) : (
+                <div className="flex items-start gap-3">
+                  <span className="text-sm font-medium text-neutral2 mt-0.5 flex-shrink-0">{index + 1}.</span>
+                  <div className="flex-1">
+                    {component}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           );
         })
@@ -405,7 +472,7 @@ export default function SubSectionPreviewPage() {
   );
 
   const renderArticlePreview = () => (
-    <div className="space-y-4">
+    <div className="space-y-8">
       {blocks.length === 0 ? (
         <p className="text-neutral3 italic">Belum ada konten</p>
       ) : (
@@ -452,9 +519,9 @@ export default function SubSectionPreviewPage() {
   };
 
   return (
-    <div className="px-4 py-5">
+    <div className="max-w-6xl mx-auto px-4">
       {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
+      <div className="flex items-center gap-3 mb-4">
         <button
           onClick={handleBack}
           className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
@@ -464,17 +531,10 @@ export default function SubSectionPreviewPage() {
             <polyline points="12 19 5 12 12 5" />
           </svg>
         </button>
-        <div>
+        <div className="flex items-center gap-2">
           <h1 className="text-xl font-semibold text-neutral1">{title || "Preview"}</h1>
+          <CategoryBadge type={category} />
         </div>
-      </div>
-
-      <hr className="border-gray-100 mb-4" />
-
-      {/* Badge */}
-      <div className="flex items-center gap-2 mb-6">
-        <CategoryBadge type={category} />
-        <span className="text-sm text-neutral3">Preview Mode</span>
       </div>
 
       {/* Content */}
