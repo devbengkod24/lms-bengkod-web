@@ -841,9 +841,12 @@ const SectionKursusPage = () => {
       });
 
       // Update with real ID from API response
-      const realId = response?.data?.id;
+      const realId = response?.data?.id ?? response?.id;
       if (realId && realId !== newItem.id) {
-        // Update sectionSubSections with real ID
+        // Save real ID mapping in localStorage
+        localStorage.setItem(`real_id_${newItem.id}`, realId);
+
+        // Replace temp item with real ID in state (so UI updates immediately without refresh)
         setSectionSubSections((prev) => {
           const next = { ...prev };
           for (const key of Object.keys(next)) {
@@ -852,21 +855,15 @@ const SectionKursusPage = () => {
             const idx = subs.findIndex((s) => s.id === subSubSectionParentId);
             if (idx === -1) continue;
             const sub = subs[idx];
-            const itemIdx = sub.items.findIndex((i: ContentItem) => i.id === newItem.id);
-            if (itemIdx !== -1) {
-              const updatedItems = [...sub.items];
-              updatedItems[itemIdx] = { ...updatedItems[itemIdx], id: realId };
-              next[sid] = [
-                ...subs.slice(0, idx),
-                { ...sub, items: updatedItems },
-                ...subs.slice(idx + 1),
-              ];
-            }
-            break;
+            next[sid] = [
+              ...subs.slice(0, idx),
+              { ...sub, items: [...sub.items.filter((i: ContentItem) => i.id !== newItem.id), { ...newItem, id: realId }] },
+              ...subs.slice(idx + 1),
+            ];
           }
           return next;
         });
-        // Update listSections with real ID
+        // Update listSections - replace temp item with real ID
         setListSections((prev) => {
           const updated = prev.map((section) => ({
             ...section,
@@ -874,9 +871,7 @@ const SectionKursusPage = () => {
               if (sub.id === subSubSectionParentId) {
                 return {
                   ...sub,
-                  items: sub.items.map((i: ContentItem) =>
-                    i.id === newItem.id ? { ...i, id: realId } : i
-                  ),
+                  items: [...(sub.items || []).filter((i: ContentItem) => i.id !== newItem.id), { ...newItem, id: realId }],
                 };
               }
               return sub;
@@ -885,7 +880,7 @@ const SectionKursusPage = () => {
           saveSectionsToStorage(courseId, updated);
           return updated;
         });
-        console.log("Updated sub-sub-section ID from", newItem.id, "to", realId);
+        console.log("Replaced temp item", newItem.id, "with real ID:", realId, "- item now visible in UI");
       }
 
       toast.success("Successfully add sub sub section");
@@ -985,8 +980,11 @@ const SectionKursusPage = () => {
       });
 
       // Update with real ID from API response
-      const realId = response?.data?.id;
+      const realId = response?.data?.id ?? response?.id;
       if (realId && realId !== newSubSection.id) {
+        // Save real ID mapping in localStorage for sub-section level
+        localStorage.setItem(`real_id_sub_${newSubSection.id}`, realId);
+
         // Update sectionSubSections with real ID
         setSectionSubSections((prev) => {
           const next = { ...prev };
@@ -1430,7 +1428,10 @@ const SectionKursusPage = () => {
                                                         const userRole = segments[2];
                                                         // Use subSection.category directly, normalized to lowercase
                                                         const category = (subSection.category || "article").toLowerCase();
-                                                        window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${subSection.id}&name=${encodeURIComponent(subSection.name)}&subSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}`;
+                                                        // Check localStorage for real ID mapping first
+                                                        const storedRealId = localStorage.getItem(`real_id_sub_${subSection.id}`);
+                                                        const realItemId = storedRealId || subSection.id;
+                                                        window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${realItemId}&name=${encodeURIComponent(subSection.name)}&subSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}`;
                                                       }}
                                                       className="bg-yellow2 hover:bg-yellow1 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
                                                       title="Edit Sub Section"
@@ -1542,9 +1543,11 @@ const SectionKursusPage = () => {
                                                                         const segments = url.split("/");
                                                                         const courseId = segments[segments.indexOf("kursus") + 1];
                                                                         const userRole = segments[2];
-                                                                        // Normalize item.type to lowercase for URL param
                                                                         const category = (item.type || "article").toLowerCase();
-                                                                        window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${item.id}&name=${encodeURIComponent(item.title)}&subSectionId=${subSection.id}&courseId=${courseId}&userRole=${userRole}`;
+                                                                        // Check localStorage for real ID mapping first
+                                                                        const storedRealId = localStorage.getItem(`real_id_${item.id}`);
+                                                                        const realItemId = storedRealId || item.id;
+                                                                        window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${realItemId}&name=${encodeURIComponent(item.title)}&subSectionId=${subSection.id}&parentSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}`;
                                                                       }}
                                                                       className="bg-yellow2 hover:bg-yellow1 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
                                                                       title="Edit Item"

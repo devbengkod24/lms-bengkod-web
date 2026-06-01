@@ -341,18 +341,15 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
 
       // Determine which API to call based on level
       // - isSectionLevel=true: section level -> getAdminDetailSection
-      // - subSectionId == parentSectionId (or parentSectionId is undefined): sub-section level -> getAdminDetailSubSection
-      // - otherwise: sub-sub-section level -> getAdminDetailSubSubSection
+      // - parentSectionId is defined and different from subSectionId: sub-sub-section level -> getAdminDetailSubSubSection
+      // - otherwise: sub-section level -> getAdminDetailSubSection
       let fetchFn;
       if (isSectionLevel) {
         fetchFn = getAdminDetailSection;
-      } else if (
-        !parentSectionId ||
-        String(subSectionId) === String(parentSectionId)
-      ) {
-        fetchFn = getAdminDetailSubSection;
-      } else {
+      } else if (parentSectionId) {
         fetchFn = getAdminDetailSubSubSection;
+      } else {
+        fetchFn = getAdminDetailSubSection;
       }
 
       // Skip API fetch if just came back from preview (keep local changes)

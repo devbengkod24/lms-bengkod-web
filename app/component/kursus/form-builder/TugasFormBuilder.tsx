@@ -183,13 +183,10 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       let fetchFn;
       if (isSectionLevel) {
         fetchFn = getAdminDetailSection;
-      } else if (
-        !parentSectionId ||
-        String(subSectionId) === String(parentSectionId)
-      ) {
-        fetchFn = getAdminDetailSubSection;
-      } else {
+      } else if (parentSectionId) {
         fetchFn = getAdminDetailSubSubSection;
+      } else {
+        fetchFn = getAdminDetailSubSection;
       }
 
       // Skip API fetch if just came back from preview (keep local changes)
