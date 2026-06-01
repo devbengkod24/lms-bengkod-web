@@ -11,6 +11,7 @@ interface QuizQuestion {
   type: string;
   question: string;
   options?: { id: string; text: string }[];
+  correctAnswer?: string | string[]; // For single: string, for multiple: string[]
 }
 
 interface ArticleBlock {
@@ -37,33 +38,65 @@ const CategoryBadge = ({ type }: { type: CategoryType }) => {
 // ============================================================
 // QUIZ COMPONENTS (match template styling)
 // ============================================================
-function SingleChoicePreview({ label }: { label: string }) {
+function SingleChoicePreview({ label, options, correctAnswer }: { label: string; options?: { id: string; text: string }[]; correctAnswer?: string | string[] }) {
+  const correctId = typeof correctAnswer === 'string' ? correctAnswer : correctAnswer?.[0];
+
   return (
     <div className="space-y-3">
       <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan"}</p>
       <div className="space-y-2 pl-0">
-        {[1, 2, 3, 4].map((i) => (
-          <label key={i} className="flex items-center gap-3 cursor-pointer group">
-            <div className="w-5 h-5 rounded-full border-2 border-gray-200 group-hover:border-primary1 transition-colors flex-shrink-0" />
-            <span className="text-sm text-neutral1">Opsi {String.fromCharCode(64 + i)}</span>
-          </label>
-        ))}
+        {(options || []).map((opt, i) => {
+          const isCorrect = opt.id === correctId;
+          return (
+            <div key={i} className={`flex items-center gap-3 p-3 rounded-lg border-2 transition-colors ${isCorrect ? 'border-green-500 bg-green-50' : 'border-gray-200 bg-white'}`}>
+              <div className={`w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center ${isCorrect ? 'border-green-500 bg-green-500' : 'border-gray-200'}`}>
+                {isCorrect && (
+                  <svg xmlns="http://www.w3.org/2000/svg" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                )}
+              </div>
+              <span className={`text-sm ${isCorrect ? 'text-green-700 font-medium' : 'text-neutral1'}`}>
+                {String.fromCharCode(65 + i)}. {opt.text}
+              </span>
+              {isCorrect && (
+                <span className="ml-auto text-xs text-green-600 font-medium">Jawaban Benar</span>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
 }
 
-function MultipleChoicePreview({ label }: { label: string }) {
+function MultipleChoicePreview({ label, options, correctAnswer }: { label: string; options?: { id: string; text: string }[]; correctAnswer?: string | string[] }) {
+  const correctIds = Array.isArray(correctAnswer) ? correctAnswer : [];
+
   return (
     <div className="space-y-3">
       <p className="text-sm font-medium text-neutral1">{label || "Pertanyaan"}</p>
       <div className="space-y-2 pl-0">
-        {[1, 2, 3, 4].map((i) => (
-          <label key={i} className="flex items-center gap-3 cursor-pointer group">
-            <div className="w-5 h-5 rounded border-2 border-gray-200 group-hover:border-primary1 transition-colors flex-shrink-0" />
-            <span className="text-sm text-neutral1">Opsi {String.fromCharCode(64 + i)}</span>
-          </label>
-        ))}
+        {(options || []).map((opt, i) => {
+          const isCorrect = correctIds.includes(opt.id);
+          return (
+            <div key={i} className={`flex items-center gap-3 p-3 rounded-lg border-2 transition-colors ${isCorrect ? 'border-green-500 bg-green-50' : 'border-gray-200 bg-white'}`}>
+              <div className={`w-5 h-5 rounded border-2 flex-shrink-0 flex items-center justify-center ${isCorrect ? 'border-green-500 bg-green-500' : 'border-gray-200'}`}>
+                {isCorrect && (
+                  <svg xmlns="http://www.w3.org/2000/svg" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                )}
+              </div>
+              <span className={`text-sm ${isCorrect ? 'text-green-700 font-medium' : 'text-neutral1'}`}>
+                {String.fromCharCode(65 + i)}. {opt.text}
+              </span>
+              {isCorrect && (
+                <span className="ml-auto text-xs text-green-600 font-medium">Jawaban Benar</span>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -140,7 +173,7 @@ function ImagePreview({ src }: { src?: string }) {
       </div>
     );
   }
-  return <img src={src} alt="" className="max-w-full rounded-lg border border-gray-200" />;
+  return <img src={src} alt="" className="w-full h-auto object-contain rounded-lg border border-gray-200" />;
 }
 
 function VideoPreview({ src }: { src?: string }) {
@@ -167,10 +200,10 @@ function VideoPreview({ src }: { src?: string }) {
 function RichTextPreview({ content }: { content?: string }) {
   if (!content) return <p className="text-sm text-neutral3 italic">Konten rich text...</p>;
   const isHtml = /<[a-z][\s\S]*>/i.test(content);
-  const html = isHtml ? content : marked(content) as string;
+  const html = isHtml ? content : marked.parse(content) as string;
   return (
     <div
-      className="prose prose-sm max-w-none"
+      className="w-full overflow-x-auto"
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
@@ -310,11 +343,11 @@ export default function SubSectionPreviewPage() {
           switch (q.type as any) {
             case "single_choice":
             case "single":
-              Component = <SingleChoicePreview label={q.question || "Pertanyaan"} />;
+              Component = <SingleChoicePreview label={q.question || "Pertanyaan"} options={q.options} correctAnswer={q.correctAnswer} />;
               break;
             case "multiple_choice":
             case "multiple":
-              Component = <MultipleChoicePreview label={q.question || "Pertanyaan"} />;
+              Component = <MultipleChoicePreview label={q.question || "Pertanyaan"} options={q.options} correctAnswer={q.correctAnswer} />;
               break;
             case "short_text":
             case "shorttext":
@@ -452,7 +485,7 @@ export default function SubSectionPreviewPage() {
   };
 
   return (
-    <div className="px-4 py-5">
+    <div className="px-8 py-6">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <button
@@ -478,7 +511,7 @@ export default function SubSectionPreviewPage() {
       </div>
 
       {/* Content */}
-      <div>
+      <div className="w-full">
         {renderPreview()}
       </div>
     </div>
