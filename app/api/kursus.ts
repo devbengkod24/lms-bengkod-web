@@ -16,6 +16,16 @@ export const submitQuizAnswer = async (
   return createPostRequest(url, data);
 };
 
+// Mark Article/Material as Completed (Student Only)
+export const markContentComplete = async (
+  course_id: number,
+  type: string, // "sub-section" | "sub-sub-section"
+  item_id: number
+): Promise<any> => {
+  const url = `/api/v3/courses/${course_id}/${type}/${item_id}/complete`;
+  return createPostRequest(url, {});
+};
+
 // Get quiz submission (to check if student already submitted)
 // Works for section, sub-section, and sub-sub-section types
 export const getQuizSubmission = async (
