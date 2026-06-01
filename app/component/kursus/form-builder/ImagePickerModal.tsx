@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { toast } from "react-toastify";
-import { getAllImage, addImage } from "@/app/api/imageAsset";
+import { getAllImage, addImage, deleteImage } from "@/app/api/imageAsset";
 import { ImageSimple } from "@/app/interface/Image";
 
 interface ImagePickerModalProps {
@@ -31,6 +31,8 @@ export default function ImagePickerModal({
   const uploadFileInputRef = useRef<HTMLInputElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [imageToDelete, setImageToDelete] = useState<ImageSimple | null>(null);
 
   // Debounce search term
   useEffect(() => {
@@ -180,6 +182,35 @@ export default function ImagePickerModal({
     setUploadFile(null);
   };
 
+  const handleDeleteImage = async (imageId: number) => {
+    const image = images.find(img => img.id === imageId);
+    setImageToDelete(image || null);
+    setShowDeleteConfirm(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!imageToDelete) return;
+
+    try {
+      await deleteImage(imageToDelete.id);
+      toast.success("Gambar berhasil dihapus");
+      await fetchImages();
+      if (selectedImage?.id === imageToDelete.id) setSelectedImage(null);
+    } catch (error: any) {
+      console.error("Error deleting image:", error);
+      const errorMsg = error?.data?.message || error?.message || "Gagal menghapus gambar";
+      toast.error(errorMsg);
+    } finally {
+      setShowDeleteConfirm(false);
+      setImageToDelete(null);
+    }
+  };
+
+  const cancelDelete = () => {
+    setShowDeleteConfirm(false);
+    setImageToDelete(null);
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -274,28 +305,28 @@ export default function ImagePickerModal({
                   {images.map((image) => (
                     <div
                       key={image.id}
-                      onClick={() => handleImageClick(image)}
-                      className={`cursor-pointer rounded-lg overflow-hidden border-2 transition-all relative flex flex-col ${
+                      className={`relative cursor-pointer rounded-lg overflow-hidden border-2 transition-all flex flex-col group ${
                         selectedImage?.id === image.id
                           ? "border-blue-500 ring-2 ring-blue-200"
                           : "border-gray-200 hover:border-blue-300"
                       }`}
+                      onClick={() => handleImageClick(image)}
                     >
                       <div className="h-24 w-full bg-gray-200 flex-shrink-0 overflow-hidden rounded-t-lg">
                         <img
                           src={image.full_url}
                           alt={image.title}
-                          className="w-full h-full object-cover"
+                          className="w-full h-28 object-cover bg-gray-100"
                           onError={(e) => {
                             e.currentTarget.style.display = 'none';
                           }}
                         />
                       </div>
-                      <p className="text-xs text-center px-2 py-1.5 truncate text-gray-700 bg-white font-medium">
+                      <p className="text-xs text-center px-2 py-1.5 truncate bg-white">
                         {image.title}
                       </p>
                       {selectedImage?.id === image.id && (
-                        <div className="absolute top-2 right-2 bg-blue-500 rounded-full p-1">
+                        <div className="absolute top-2 right-2 z-10 bg-blue-500 rounded-full p-1">
                           <svg xmlns="http://www.w3.org/2000/svg" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                             <polyline points="20 6 9 17 4 12" />
                           </svg>
@@ -333,20 +364,36 @@ export default function ImagePickerModal({
             )}
 
             {/* Footer */}
-            <div className="flex items-center justify-end gap-3 p-4 border-t border-gray-200">
+            <div className="flex items-center justify-between p-4 border-t border-gray-200">
               <button
                 onClick={onClose}
                 className="px-4 py-2 border border-gray-300 rounded-[8px] text-sm font-medium text-gray-600 hover:bg-gray-50 transition-all"
               >
                 Batal
               </button>
-              <button
-                onClick={handleSelect}
-                disabled={!selectedImage}
-                className="px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Pilih
-              </button>
+              <div className="flex items-center gap-3">
+                {selectedImage && (
+                  <button
+                    onClick={() => handleDeleteImage(selectedImage.id)}
+                    className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-[8px] text-sm font-medium transition-all flex items-center gap-2"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" height="14" width="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <polyline points="3 6 5 6 21 6"/>
+                      <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+                      <path d="M10 11v6M14 11v6"/>
+                      <path d="M9 6V4h6v2"/>
+                    </svg>
+                    Hapus
+                  </button>
+                )}
+                <button
+                  onClick={handleSelect}
+                  disabled={!selectedImage}
+                  className="px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Pilih
+                </button>
+              </div>
             </div>
           </>
         ) : (
@@ -462,6 +509,43 @@ export default function ImagePickerModal({
           </>
         )}
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteConfirm && imageToDelete && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60]">
+          <div className="bg-white rounded-xl w-full max-w-sm mx-4 overflow-hidden shadow-2xl">
+            <div className="p-6">
+              <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-red-100 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+              </div>
+              <h3 className="text-lg font-semibold text-center text-gray-900 mb-2">
+                Hapus Gambar?
+              </h3>
+              <p className="text-sm text-center text-gray-500 mb-6">
+                Apakah kamu yakin ingin menghapus gambar {imageToDelete.title} ? Tindakan ini tidak dapat dibatalkan.
+              </p>
+              <div className="flex gap-3">
+                <button
+                  onClick={cancelDelete}
+                  className="flex-1 px-4 py-2.5 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
+                >
+                  Batal
+                </button>
+                <button
+                  onClick={confirmDelete}
+                  className="flex-1 px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm font-medium transition-colors"
+                >
+                  Hapus
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
