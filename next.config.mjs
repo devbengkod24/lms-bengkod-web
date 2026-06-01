@@ -1,7 +1,20 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    domains: (process.env.NEXT_PUBLIC_IMAGE_DOMAINS || "images.unsplash.com").split(","),
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'api-bengkelkoding.dinus.id',
+      },
+      {
+        protocol: 'https',
+        hostname: 'bengkod-api.rayhanashlikh.my.id',
+      },
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+      },
+    ],
   },
 };
 
