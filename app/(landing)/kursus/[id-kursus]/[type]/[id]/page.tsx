@@ -1,6 +1,6 @@
 "use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
-import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission } from "@/app/api/kursus";
+import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission, markContentComplete } from "@/app/api/kursus";
 import { marked } from "marked";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -47,7 +47,7 @@ const parseYoutube = (md: string) => {
 const MarkdownRenderer = dynamic(() => import("@/app/component/general/MarkdownRenderer"), { ssr: false });
 
 export default function ContentPage() {
-  const { courseId, sections, setCurrentArticle } = useKursusContext();
+  const { courseId, sections, setCurrentArticle, addCompletedItem } = useKursusContext();
   console.log("ContentPage render, courseId:", courseId, "sections:", sections);
   const pathname = usePathname();
   const pathParts = pathname.split("/");
@@ -69,8 +69,8 @@ export default function ContentPage() {
   }
 
   const [content, setContent] = useState("");
-  const [mediaBlocks, setMediaBlocks] = useState<{ type: string; content: string }[]>([]);
-  const [itemType, setItemType] = useState<string>("ARTICLE");
+  const [contentBlocks, setContentBlocks] = useState<{ type: string; content: string; sort_order: number }[]>([]);
+  const [itemType, setItemType] = useState<string>("");
   const [quizQuestions, setQuizQuestions] = useState<any[]>([]);
   const [assignmentBlocks, setAssignmentBlocks] = useState<any[]>([]);
   const [contentTitle, setContentTitle] = useState("");
@@ -180,24 +180,27 @@ export default function ContentPage() {
             setAssignmentBlocks([]);
             setContentTitle(detailData.title || "");
             if (detailData.builder_fields && detailData.builder_fields.length > 0) {
-              articleContent = "";
+              console.log("🔍 builder_fields from API:", JSON.stringify(detailData.builder_fields, null, 2));
+              const blocks: { type: string; content: string; sort_order: number }[] = [];
               detailData.builder_fields.forEach((field: any) => {
                 if (field.type === "richtext" && field.content) {
-                  articleContent += field.content + "\n";
+                  blocks.push({ type: "richtext", content: field.content, sort_order: field.sort_order });
                 } else if (field.type === "video" && field.content) {
-                  const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/)?.[1];
+                  const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtu.be\/)([a-zA-Z0-9_-]{11})/)?.[1];
                   if (videoId) {
-                    media.push({ type: "video", content: videoId });
+                    blocks.push({ type: "video", content: videoId, sort_order: field.sort_order });
                   }
                 } else if (field.type === "image" && field.content) {
-                  media.push({ type: "image", content: field.content });
+                  blocks.push({ type: "image", content: field.content, sort_order: field.sort_order });
                 }
               });
+              blocks.sort((a, b) => a.sort_order - b.sort_order);
+              setContentBlocks(blocks);
+              console.log("🔍 contentBlocks:", blocks.map(b => ({ type: b.type, sort: b.sort_order })));
             }
           }
           setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
-          setContent(articleContent);
-          setMediaBlocks(media);
+          setContent("");
         } else {
           const responseDetail = await getSubSubSectionDetail(idKursus, contentId);
           const detailData = responseDetail.data || responseDetail;
@@ -243,23 +246,25 @@ export default function ContentPage() {
             setAssignmentBlocks([]);
             setContentTitle(detailData.title || "");
             if (detailData.builder_fields && detailData.builder_fields.length > 0) {
+              const blocks: { type: string; content: string; sort_order: number }[] = [];
               detailData.builder_fields.forEach((field: any) => {
                 if (field.type === "richtext" && field.content) {
-                  articleContent += field.content + "\n";
+                  blocks.push({ type: "richtext", content: field.content, sort_order: field.sort_order });
                 } else if (field.type === "video" && field.content) {
-                  const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/)?.[1];
+                  const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtu.be\/)([a-zA-Z0-9_-]{11})/)?.[1];
                   if (videoId) {
-                    media.push({ type: "video", content: videoId });
+                    blocks.push({ type: "video", content: videoId, sort_order: field.sort_order });
                   }
                 } else if (field.type === "image" && field.content) {
-                  media.push({ type: "image", content: field.content });
+                  blocks.push({ type: "image", content: field.content, sort_order: field.sort_order });
                 }
               });
+              blocks.sort((a, b) => a.sort_order - b.sort_order);
+              setContentBlocks(blocks);
             }
           }
           setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
-          setContent(articleContent);
-          setMediaBlocks(media);
+          setContent("");
         }
       } catch (error) {
         console.error("Error fetching article:", error);
@@ -267,6 +272,39 @@ export default function ContentPage() {
     };
     fetchArticleContent();
   }, [idKursus, contentType, contentId, sections]);
+
+  // DEBUG: Auto-complete article when viewed by student
+  useEffect(() => {
+    console.log("🔵 [DEBUG] useEffect fired", {
+      isStudent,
+      itemType,
+      contentType,
+      contentId,
+      idKursus,
+      url: pathname
+    });
+    if (!isStudent) return;
+    if (itemType !== "ARTICLE") return;
+
+    const markAsComplete = async () => {
+      try {
+        const apiType = contentType === "sub-section" ? "sub-section" : "sub-sub-section";
+        console.log("🚀 Calling markContentComplete:", { idKursus, apiType, contentId });
+        const response = await markContentComplete(idKursus, apiType, contentId);
+        console.log("✅ markContentComplete response:", response);
+        addCompletedItem(contentId);
+      } catch (error) {
+        console.error("❌ Error marking content complete:", error);
+        // Try to parse error response
+        if (error instanceof Response) {
+          const text = await error.text();
+          console.error("Response body:", text);
+        }
+      }
+    };
+
+    markAsComplete();
+  }, [isStudent, itemType, contentType, contentId, idKursus]);
 
   const html = useMemo(() => {
     if (!content) return "";
@@ -378,6 +416,8 @@ export default function ContentPage() {
                     setQuizScore(newScore);
                     setQuizTotalPoints(newTotalPoints);
                     setQuizStatus("submitted");
+                    // Update sidebar progress
+                    addCompletedItem(contentId);
                   } catch (error) {
                     console.error("Error submitting quiz:", error);
                     alert("Gagal submitting quiz. Silakan coba lagi.");
@@ -451,29 +491,30 @@ export default function ContentPage() {
         {itemType === "ARTICLE" && (
           <>
             <h1 className="text-xl font-semibold text-neutral1 mb-6 pt-4 pl-4">{contentTitle}</h1>
-            <div className="markdown-preview prose prose-slate max-w-none px-5">
-              <MarkdownRenderer content={html} />
+            <div className="space-y-8">
+              {contentBlocks.map((block, index) => (
+                <div key={index}>
+                  {block.type === "richtext" && (
+                    <div className="prose prose-sm max-w-none px-5" dangerouslySetInnerHTML={{ __html: block.content }} />
+                  )}
+                  {block.type === "video" && block.content && (
+                    <div style={{ display: "flex", justifyContent: "center" }}>
+                      <div style={{ width: "100%", maxWidth: "720px" }}>
+                        <iframe
+                          src={`https://www.youtube.com/embed/${block.content}`}
+                          style={{ width: "100%", aspectRatio: "16/9", borderRadius: "8px", display: "block" }}
+                          frameBorder="0"
+                          allowFullScreen
+                        />
+                      </div>
+                    </div>
+                  )}
+                  {block.type === "image" && (
+                    <img src={block.content} alt="" style={{ maxWidth: "720px", width: "100%", display: "block", margin: "0 auto" }} />
+                  )}
+                </div>
+              ))}
             </div>
-            {mediaBlocks.map((block, index) => (
-              <div key={index} style={{ display: "flex", justifyContent: "center" }}>
-                {block.type === "video" ? (
-                  <div style={{ width: "100%", maxWidth: "720px", margin: "16px auto" }}>
-                    <iframe
-                      src={`https://www.youtube.com/embed/${block.content}`}
-                      style={{ width: "100%", aspectRatio: "16/9", borderRadius: "8px", display: "block" }}
-                      frameBorder="0"
-                      allowFullScreen
-                    />
-                  </div>
-                ) : (
-                  <img
-                    src={block.content}
-                    alt=""
-                    style={{ maxWidth: "720px", width: "100%", display: "block", margin: "0 auto" }}
-                  />
-                )}
-              </div>
-            ))}
           </>
         )}
       </div>

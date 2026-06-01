@@ -9,7 +9,7 @@ import QuizForm from "@/app/component/kursus/quiz/QuizForm";
 import QuizResult from "@/app/component/kursus/quiz/QuizResult";
 
 export default function QuizPage() {
-  const { courseId, sections, setCurrentArticle } = useKursusContext();
+  const { courseId, sections, setCurrentArticle, addCompletedItem } = useKursusContext();
   const pathname = usePathname();
   const pathParts = pathname.split("/");
   const idKursus = Number(pathParts[2]);
@@ -156,6 +156,8 @@ export default function QuizPage() {
               setQuizTotalPoints(newTotalPoints);
               // Then switch status after state is ready
               setQuizStatus("submitted");
+              // Update sidebar progress
+              addCompletedItem(quizId);
             } catch (error) {
               console.error("Error submitting quiz:", error);
               alert("Gagal submitting quiz. Silakan coba lagi.");

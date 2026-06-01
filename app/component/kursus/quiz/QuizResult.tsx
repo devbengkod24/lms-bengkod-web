@@ -110,7 +110,7 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
                             : isWrong
                             ? "border-neutral4 bg-neutral5"
                             : isCorrectOption
-                            ? "border-blue-500 bg-blue-50"
+                            ? "border-neutral4"
                             : "border-neutral4"
                         }`}
                       >
@@ -120,18 +120,11 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
                               ? "bg-blue-500 text-white"
                               : isWrong
                               ? "bg-red-500 text-white"
-                              : isCorrectOption
-                              ? "bg-blue-500"
                               : "border-2 border-neutral4"
                           }`}
                         >
                           {isCorrect && (
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                              <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                          )}
-                          {isCorrectOption && !isCorrect && (
-                            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                               <polyline points="20 6 9 17 4 12" />
                             </svg>
                           )}
@@ -164,6 +157,8 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
                     const isCorrectOption = opt.is_correct === true;
                     const isCorrect = isStudentAnswer && isCorrectOption;
                     const isWrong = isStudentAnswer && !isCorrectOption;
+                    // Correct answer that student didn't select - just show label, no fill/checkmark
+                    const isMissedCorrect = !isStudentAnswer && isCorrectOption;
                     return (
                       <div
                         key={opt.id}
@@ -172,8 +167,6 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
                             ? "border-blue-500 bg-blue-50"
                             : isWrong
                             ? "border-neutral4 bg-neutral5"
-                            : isCorrectOption
-                            ? "border-blue-500 bg-blue-50"
                             : "border-neutral4"
                         }`}
                       >
@@ -183,18 +176,11 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
                               ? "bg-blue-500 text-white"
                               : isWrong
                               ? "bg-red-500 text-white"
-                              : isCorrectOption
-                              ? "bg-blue-500"
                               : "border-2 border-neutral4"
                           }`}
                         >
                           {isCorrect && (
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                              <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                          )}
-                          {isCorrectOption && !isCorrect && (
-                            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                               <polyline points="20 6 9 17 4 12" />
                             </svg>
                           )}
@@ -209,7 +195,7 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
                         {isCorrect && (
                           <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
                         )}
-                        {isCorrectOption && !isStudentAnswer && (
+                        {isMissedCorrect && (
                           <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
                         )}
                       </div>
