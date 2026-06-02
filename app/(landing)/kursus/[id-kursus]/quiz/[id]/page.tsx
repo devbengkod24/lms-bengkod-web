@@ -26,8 +26,10 @@ export default function QuizPage() {
   const [quizScore, setQuizScore] = useState<string>("");
   const [quizTotalPoints, setQuizTotalPoints] = useState<number>(0);
 
-  // Get user role from cookie
-  const userRole = Cookies.get("user_role") || "unknown";
+  // Get user role from cookie (normalize assistant/lecture to asisten/dosen)
+  let userRole = Cookies.get("user_role") || "unknown";
+  if (userRole === "assistant") userRole = "asisten";
+  if (userRole === "lecture") userRole = "dosen";
   const isStudent = userRole === "student";
   const isAdminOrAsisten = ["admin", "asisten", "dosen"].includes(userRole);
 
