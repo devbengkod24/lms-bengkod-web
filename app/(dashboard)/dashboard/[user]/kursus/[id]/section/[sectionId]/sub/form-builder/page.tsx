@@ -57,6 +57,7 @@ export default function SubSectionFormBuilderPage() {
 
   const [title, setTitle] = useState(itemName);
   const [isEditingTitle, setIsEditingTitle] = useState(isFromSection); // Auto-focus edit if from section
+  const [showSaveSuccess, setShowSaveSuccess] = useState(false);
 
   const getBackUrl = () => {
     const courseId = searchParams.get("courseId") || "";
@@ -276,28 +277,32 @@ export default function SubSectionFormBuilderPage() {
     }
 
     toast.success("Berhasil menyimpan artikel");
-    router.push(getBackUrl());
+    setShowSaveSuccess(true);
   };
 
   const handleQuizSave = async (data: { title: string; questions: any[] }) => {
-    // Save to quiz_builder_${itemId} so QuizFormBuilder can load it on next edit
-    localStorage.setItem(
-      `quiz_builder_${itemId}`,
-      JSON.stringify(data.questions),
-    );
-    localStorage.setItem(`title_${itemId}`, data.title);
-    // Also save in saved_* format for preview
-    localStorage.setItem(
-      `saved_quiz_${itemId}`,
-      JSON.stringify({ title: data.title, questions: data.questions }),
-    );
-    localStorage.setItem(`saved_title_${itemId}`, data.title);
+    try {
+      // Save to quiz_builder_${itemId} so QuizFormBuilder can load it on next edit
+      localStorage.setItem(
+        `quiz_builder_${itemId}`,
+        JSON.stringify(data.questions),
+      );
+      localStorage.setItem(`title_${itemId}`, data.title);
+      // Also save in saved_* format for preview
+      localStorage.setItem(
+        `saved_quiz_${itemId}`,
+        JSON.stringify({ title: data.title, questions: data.questions }),
+      );
+      localStorage.setItem(`saved_title_${itemId}`, data.title);
 
-    console.log("Saving quiz:", data, { subSectionId, itemId, isFromSection });
+      console.log("Saving quiz:", data, {
+        subSectionId,
+        itemId,
+        isFromSection,
+      });
 
-    // Update sub-section/sub-sub-section name via API and localStorage
-    if (itemId && data.title) {
-      try {
+      // Update sub-section/sub-sub-section name via API and localStorage
+      if (itemId && data.title) {
         const numericItemId = Number(itemId);
         if (isNaN(numericItemId) || numericItemId <= 0) {
           console.warn(
@@ -460,13 +465,14 @@ export default function SubSectionFormBuilderPage() {
             }
           }
         }
-      } catch (err) {
-        console.error("Failed to update title:", err);
       }
-    }
 
-    toast.success("Berhasil menyimpan artikel");
-    router.push(getBackUrl());
+      toast.success("Berhasil menyimpan quiz");
+      setShowSaveSuccess(true);
+    } catch (err) {
+      console.error("Failed to save quiz:", err);
+      toast.error("Gagal menyimpan quiz");
+    }
   };
 
   const handleTugasSave = async (data: {
@@ -664,7 +670,7 @@ export default function SubSectionFormBuilderPage() {
     }
 
     toast.success("Berhasil menyimpan tugas");
-    router.push(getBackUrl());
+    setShowSaveSuccess(true);
   };
 
   const handlePreview = () => {
@@ -820,9 +826,7 @@ export default function SubSectionFormBuilderPage() {
       <div className="lg:max-w-screen-xl mx-auto px-2 lg:px-4 pt-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-semibold text-primary1">
-              {itemName}
-            </h1>
+            <h1 className="text-xl font-semibold text-primary1">{itemName}</h1>
             <CategoryBadge type={normalizedCategory as CategoryType} />
           </div>
           <div className="flex items-center gap-2">
@@ -923,6 +927,45 @@ export default function SubSectionFormBuilderPage() {
           />
         )}
       </div>
+      {/* ↑ penutup div Form Builder yang sebelumnya hilang */}
+
+      {/* Save Success Modal */}
+      {showSaveSuccess && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60]">
+          <div className="bg-white rounded-xl w-full max-w-sm mx-4 overflow-hidden shadow-2xl">
+            <div className="p-6">
+              <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-green-100 rounded-full">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  height="24"
+                  width="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#22c55e"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+              </div>
+              <h3 className="text-lg font-semibold text-center text-gray-900 mb-2">
+                Berhasil Disimpan!
+              </h3>
+              <p className="text-sm text-center text-gray-500 mb-6">
+                Perubahan berhasil disimpan. Anda tetap di halaman ini.
+              </p>
+              <button
+                onClick={() => setShowSaveSuccess(false)}
+                className="w-full px-4 py-2.5 bg-primary1 hover:bg-primary2 text-white rounded-lg text-sm font-medium transition-colors"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

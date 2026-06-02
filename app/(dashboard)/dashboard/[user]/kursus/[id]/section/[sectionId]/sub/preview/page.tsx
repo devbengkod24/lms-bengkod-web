@@ -226,7 +226,7 @@ function VideoPreview({ src }: { src?: string }) {
 function RichTextPreview({ content }: { content?: string }) {
   if (!content) return <p className="text-sm text-neutral3 italic">Konten rich text...</p>;
   const isHtml = /<[a-z][\s\S]*>/i.test(content);
-  const html = isHtml ? content : marked(content) as string;
+  const html = isHtml ? content : marked.parse(content) as string;
   return (
     <div
       className="prose prose-sm max-w-none px-5"
@@ -538,7 +538,7 @@ export default function SubSectionPreviewPage() {
       </div>
 
       {/* Content */}
-      <div>
+      <div className="w-full">
         {renderPreview()}
       </div>
     </div>
