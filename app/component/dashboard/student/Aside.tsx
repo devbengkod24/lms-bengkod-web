@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { getStudentClassroomsV2 } from "@/app/api/student/dashboard";
+import { logout as apiLogout } from "@/app/api/auth";
 import { toast } from "react-toastify";
 
 interface asideProps {
@@ -141,6 +142,15 @@ const Aside = ({ open, setOpen }: asideProps) => {
     setOpen(false);
   };
 
+  const handleLogout = async () => {
+    try {
+      await apiLogout();
+      window.location.href = "/";
+    } catch (error) {
+      toast.error("Logout failed");
+    }
+  };
+
   useEffect(() => {
     const fetchListClassroom = async () => {
       try {
@@ -153,28 +163,6 @@ const Aside = ({ open, setOpen }: asideProps) => {
     };
     fetchListClassroom();
   }, []);
-
-  if (isLoading) {
-    return (
-      <div className="fixed h-screen z-10 w-64 pt-20 bg-white border-r border-neutral4 animate-pulse">
-        <div className="h-full px-3 pb-4 overflow-y-auto">
-          <div className="space-y-4">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="flex items-center space-x-3 p-2">
-                <div className="w-6 h-6 bg-neutral4 rounded" />
-                <div className="h-4 bg-neutral4 rounded w-2/3" />
-              </div>
-            ))}
-            <div className="w-full h-0.5 my-4 bg-neutral4" />
-            <div className="flex items-center space-x-3 p-2">
-              <div className="w-6 h-6 bg-neutral4 rounded" />
-              <div className="h-4 bg-neutral4 rounded w-1/2" />
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   if (!open) {
     return (
@@ -275,36 +263,29 @@ const Aside = ({ open, setOpen }: asideProps) => {
             )}
           </ul>
           <div className="w-full h-0.5 my-4 bg-neutral4" />
-          <ul className="space-y-2 font-normal">
+          <ul className="space-y-2 font-medium">
             <li>
-              <Link
-                href={`/dashboard/student/profile`}
-                className={`flex items-center p-2 text-neutral1 fill-neutral1 rounded-lg transition-all ease-in-out duration-200 ${
-                  `/dashboard/student/profile` == pathname
-                    ? "bg-primary1 text-white fill-white"
-                    : "hover:bg-primary5"
-                }`}
+              <button
+                onClick={handleLogout}
+                className="flex items-center w-full p-2 text-neutral2 fill-neutral2 rounded-lg hover:bg-red-100 hover:text-red1 hover:fill-red1 transition-all ease-in-out duration-200"
               >
                 <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 18 18"
-                  fill="none"
                   xmlns="http://www.w3.org/2000/svg"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 22 22"
+                  fill="none"
                 >
                   <path
-                    d="M1 16.0936C1 12.9473 3.62857 10.3967 9 10.3967C14.3714 10.3967 17 12.9473 17 16.0936C17 16.5941 16.6348 16.9999 16.1843 16.9999H1.81569C1.3652 16.9999 1 16.5941 1 16.0936Z"
-                    stroke="#1E3A8A"
-                    strokeWidth="1.5"
-                  />
-                  <path
-                    d="M12 3.99992C12 5.65678 10.6569 6.99992 9 6.99992C7.34314 6.99992 6 5.65678 6 3.99992C6 2.34307 7.34314 0.999924 9 0.999924C10.6569 0.999924 12 2.34307 12 3.99992Z"
-                    stroke="#1E3A8A"
-                    strokeWidth="1.5"
+                    d="M12.0337 16.9999L6.20039 10.9999M6.20039 10.9999L12.0337 4.9999M6.20039 10.9999H20.6004M1.40039 1.3999V20.5999"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   />
                 </svg>
-                <span className="ms-3">Profile</span>
-              </Link>
+                <span className="ms-3 text-neutral1 text-sm">Keluar</span>
+              </button>
             </li>
           </ul>
         </div>

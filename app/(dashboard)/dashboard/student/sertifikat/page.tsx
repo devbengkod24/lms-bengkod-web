@@ -65,8 +65,6 @@ const StudentSertifikatPage = () => {
 
   return (
     <>
-      <Breadcrumb items={dataBreadcrumb} />
-
       <div className="p-4 lg:p-6 gap-x-4 gap-y-6 mt-2 border rounded-[8px] flex flex-col gap-2">
         <div className="flex flex-col gap-2">
           <h1 className="text-lg font-semibold">Sertifikat</h1>

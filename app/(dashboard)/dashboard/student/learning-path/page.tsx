@@ -57,8 +57,6 @@ const StudentClassroomPage = () => {
 
   return (
     <>
-      <Breadcrumb items={dataBreadcrumb} className="mb-4" />
-
       <div className="p-3 md:p-4 lg:p-6 gap-x-4 gap-y-4 md:gap-y-6 mt-2 border rounded-[8px] flex flex-col gap-2">
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 md:gap-6">
           {/* Pilihan Learning Path */}
