@@ -58,6 +58,7 @@ const DUMMY_LAPORAN_IZIN = [
   { initials: "TW", name: "Tia Wulandari", nim: "A11.2023.15211 · WD03", reason: "Izin keluarga" },
 ];
 
+
 const DAYS_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 const MONTHS_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
@@ -100,6 +101,7 @@ const HomeDosenAsisten = () => {
   // Reset page when tab changes
   useEffect(() => {
     setCurrentPageAlpha(1);
+    setCurrentPageIzin(1);
   }, [activeTab]);
 
   const [profile, setProfile] = useState({
@@ -121,6 +123,7 @@ const HomeDosenAsisten = () => {
 
   const [currentPageLaporan, setCurrentPageLaporan] = useState(1);
   const [currentPageAlpha, setCurrentPageAlpha] = useState(1);
+  const [currentPageIzin, setCurrentPageIzin] = useState(1);
 
   /* ── clock tick ── */
   useEffect(() => {
@@ -210,11 +213,14 @@ const HomeDosenAsisten = () => {
     currentPageTask * itemsPerPageTask
   );
 
-  const dataLaporanTugas = DUMMY_LAPORAN_TUGAS.slice(
+  const dataLaporanTugas = profile.role === "assistant"
+    ? (assistantLoading ? [] : (assistantDashboardData?.student_attention || []))
+    : DUMMY_LAPORAN_TUGAS;
+  const slicedDataLaporanTugas = dataLaporanTugas.slice(
     (currentPageLaporan - 1) * itemsPerPageLaporan,
     currentPageLaporan * itemsPerPageLaporan
   );
-  const totalPagesLaporan = Math.ceil(DUMMY_LAPORAN_TUGAS.length / itemsPerPageLaporan);
+  const totalPagesLaporan = Math.ceil(dataLaporanTugas.length / itemsPerPageLaporan);
 
   const dataLaporanAlpha = profile.role === "assistant"
     ? (assistantLoading
@@ -234,6 +240,10 @@ const HomeDosenAsisten = () => {
       ? (assistantLoading ? 0 : (assistantDashboardData?.presence_report?.alpha_anomaly?.length || 0))
       : DUMMY_LAPORAN_ALPHA.length) / itemsPerPageLaporan
   );
+
+  const dataKursus = profile.role === "assistant"
+    ? (assistantLoading ? [] : (assistantDashboardData?.last_courses || []))
+    : DUMMY_KURSUS;
 
   const getRolePath = (role: string) => {
     switch (role) {
@@ -529,7 +539,7 @@ const HomeDosenAsisten = () => {
                 <p className="text-[13px] font-semibold text-gray-900">Tugas</p>
               </div>
               <span className="flex-shrink-0 text-[11px] font-bold text-red-600 bg-red-50 px-2.5 py-0.5 rounded-full border border-red-100">
-                {loading ? <Skeleton className="h-4 w-16" /> : `${DUMMY_LAPORAN_TUGAS.length} Mahasiswa`}
+                {loading ? <Skeleton className="h-4 w-16" /> : `${profile.role === "assistant" ? (assistantDashboardData?.student_attention?.length || 0) : DUMMY_LAPORAN_TUGAS.length} Mahasiswa`}
               </span>
             </div>
 
@@ -546,24 +556,34 @@ const HomeDosenAsisten = () => {
                     <Skeleton className="w-10 h-8 flex-shrink-0" />
                   </div>
                 ))
-              ) : dataLaporanTugas.map((m, i) => (
-                <div key={i} className="flex items-center gap-3 px-5 py-3.5">
-                  <div className="w-9 h-9 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
-                    <span className="text-[12px] font-bold text-red-600">{m.initials}</span>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[13px] font-semibold text-gray-800 truncate">{m.name}</p>
-                    <p className="text-[11px] text-gray-400">{m.nim}</p>
-                  </div>
-                  <div className="text-center flex-shrink-0">
-                    <p className="text-[14px] font-bold text-red-500">{m.submitted} / {m.total}</p>
-                    <p className="text-[10px] text-gray-400">Tugas</p>
-                  </div>
+              ) : dataLaporanTugas.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-10">
+                  <svg className="mb-2 opacity-25" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <line x1="23" y1="11" x2="17" y2="11" />
+                    <line x1="20" y1="8" x2="20" y2="14" />
+                  </svg>
+                  <p className="text-[12px] text-gray-400">Tidak ada mahasiswa</p>
                 </div>
-              ))}
+              ) : (
+                slicedDataLaporanTugas.map((m, i) => (
+                  <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+                    <div className="w-9 h-9 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                      <span className="text-[12px] font-bold text-red-600">{profile.role === "assistant" ? m.student_name?.split(" ")?.slice(0, 2)?.map((w: string) => w[0])?.join("")?.toUpperCase() || "?" : m.initials}</span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] font-semibold text-gray-800 truncate">{profile.role === "assistant" ? m.student_name || "-" : m.name}</p>
+                      <p className="text-[11px] text-gray-400">{profile.role === "assistant" ? m.classroom_name : m.nim}</p>
+                    </div>
+                    <div className="text-center flex-shrink-0">
+                      <p className="text-[14px] font-bold text-red-500">{profile.role === "assistant" ? `${m.alpha_count}×` : `${m.submitted} / ${m.total}`}</p>
+                      <p className="text-[10px] text-gray-400">{profile.role === "assistant" ? "Alpha" : "Tugas"}</p>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
-
-            {/* pagination */}
             <div className="flex items-center justify-center py-3 border-t border-gray-100 bg-gray-50/60">
               <Pagination
                 totalPages={totalPagesLaporan}
@@ -603,7 +623,9 @@ const HomeDosenAsisten = () => {
                   <span className={`w-1.5 h-1.5 rounded-full ${activeTab === "izin" ? "bg-blue-500" : "bg-gray-400"}`} />
                   Menunggu Izin
                   <span className="bg-blue-100 text-blue-600 text-[9px] font-bold px-1.5 py-0.5 rounded-full">
-                    {loading ? <Skeleton className="h-3 w-4" /> : DUMMY_LAPORAN_IZIN.length}
+                    {loading || assistantLoading ? <Skeleton className="h-3 w-4" /> : (profile.role === "assistant"
+                      ? (assistantDashboardData?.presence_report?.waiting_approval?.length || 0)
+                      : DUMMY_LAPORAN_IZIN.length)}
                   </span>
                 </button>
                 <button
@@ -639,17 +661,23 @@ const HomeDosenAsisten = () => {
                       </div>
                     </div>
                   ))
-                ) : DUMMY_LAPORAN_IZIN.map((m, i) => (
-                  <div key={i} className="flex items-center gap-3 px-5 py-3.5">
-                    <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                      <span className="text-[12px] font-bold text-blue-600">{m.initials}</span>
+                ) : (() => {
+                  const waitingData = assistantLoading ? [] : (assistantDashboardData?.presence_report?.waiting_approval || []);
+                  if (waitingData.length === 0) {
+                    return <div className="flex flex-col items-center justify-center py-10"><svg className="mb-2 opacity-25" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg><p className="text-[12px] text-gray-400">Tidak ada mahasiswa</p></div>;
+                  }
+                  return waitingData.slice((currentPageIzin - 1) * itemsPerPageLaporan, currentPageIzin * itemsPerPageLaporan).map((m, i) => (
+                    <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+                      <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                        <span className="text-[12px] font-bold text-blue-600">{m.student_name?.split(" ")?.slice(0, 2)?.map((w: string) => w[0])?.join("")?.toUpperCase() || "?"}</span>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[13px] font-semibold text-gray-800 truncate">{m.student_name || "-"}</p>
+                        <p className="text-[11px] text-gray-400">{m.classroom_name}</p>
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-semibold text-gray-800 truncate">{m.name}</p>
-                      <p className="text-[11px] text-gray-400">{m.nim}</p>
-                    </div>
-                  </div>
-                ))}
+                  ));
+                })()}
               </div>
 
               {/* footer */}
@@ -674,8 +702,14 @@ const HomeDosenAsisten = () => {
                     </div>
                   ))
                 ) : dataLaporanAlpha.length === 0 ? (
-                  <div className="flex items-center justify-center h-full py-10">
-                    <p className="text-[12px] text-gray-400">Tidak ada data alpha anomaly</p>
+                  <div className="flex flex-col items-center justify-center h-full py-10">
+                    <svg className="mb-2 opacity-25" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <line x1="23" y1="11" x2="17" y2="11" />
+                      <line x1="20" y1="8" x2="20" y2="14" />
+                    </svg>
+                    <p className="text-[12px] text-gray-400">Tidak ada mahasiswa</p>
                   </div>
                 ) : dataLaporanAlpha.map((m, i) => {
                   // For assistant role, use API data fields; otherwise use dummy data fields
@@ -688,7 +722,7 @@ const HomeDosenAsisten = () => {
                         <span className="text-[12px] font-bold text-orange-600">{initialsAlpha}</span>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[13px] font-semibold text-gray-800 truncate">{studentName}</p>
+                        <p className="text-[13px] font-semibold text-gray-800 truncate">{studentName || "-"}</p>
                         <p className="text-[11px] text-gray-400">{profile.role === "assistant" ? m.classroom_name : m.nim}</p>
                       </div>
                       <div className="text-center flex-shrink-0">
@@ -740,13 +774,19 @@ const HomeDosenAsisten = () => {
               ))}
             </>
           ) : (
-            DUMMY_KURSUS.map((k, i) => (
+            dataKursus.map((k, i) => {
+              const gradColors = ["from-orange-500 to-orange-700", "from-blue-600 to-blue-900", "from-green-500 to-green-700", "from-purple-500 to-purple-700"];
+              const tagColors = ["bg-orange-100 text-orange-700", "bg-blue-100 text-blue-700", "bg-emerald-100 text-emerald-700", "bg-purple-100 text-purple-700"];
+              const grad = gradColors[i % gradColors.length];
+              const tagColor = tagColors[i % tagColors.length];
+              const isDummy = !profile.role || profile.role !== "assistant";
+              return (
               <div
                 key={i}
                 className="bg-white rounded-2xl border border-gray-200 overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md cursor-pointer"
                 style={{ boxShadow: "0 1px 4px rgba(30,58,110,0.08)" }}
               >
-                <div className={`h-24 bg-gradient-to-br ${k.grad} flex items-center justify-center relative overflow-hidden`}>
+                <div className={`h-24 bg-gradient-to-br ${isDummy ? k.grad : grad} flex items-center justify-center relative overflow-hidden`}>
                   <div
                     className="absolute inset-0"
                     style={{
@@ -764,15 +804,16 @@ const HomeDosenAsisten = () => {
                   </div>
                 </div>
                 <div className="p-4">
-                  <p className="text-[13px] font-medium text-gray-900 leading-snug mb-1">{k.title}</p>
-                  <p className="text-[11px] text-gray-400 leading-snug mb-3 line-clamp-2">{k.desc}</p>
+                  <p className="text-[13px] font-medium text-gray-900 leading-snug mb-1">{isDummy ? k.title : k.course_name}</p>
+                  <p className="text-[11px] text-gray-400 leading-snug mb-3 line-clamp-2">{isDummy ? k.desc : k.classroom_name}</p>
                   <div className="flex items-center justify-between mb-2">
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${k.tagColor}`}>{k.tag}</span>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isDummy ? k.tagColor : tagColor}`}>{isDummy ? k.tag : k.classroom_name}</span>
                     {k.date && <span className="text-[10px] text-gray-400">{k.date}</span>}
                   </div>
                 </div>
               </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>
