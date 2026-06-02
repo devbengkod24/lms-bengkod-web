@@ -2,7 +2,7 @@
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
 import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission, markContentComplete } from "@/app/api/kursus";
 import { marked } from "marked";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import hljs from "highlight.js";
@@ -48,6 +48,7 @@ const MarkdownRenderer = dynamic(() => import("@/app/component/general/MarkdownR
 
 export default function ContentPage() {
   const { courseId, sections, setCurrentArticle, addCompletedItem } = useKursusContext();
+  const router = useRouter();
   console.log("ContentPage render, courseId:", courseId, "sections:", sections);
   const pathname = usePathname();
   const pathParts = pathname.split("/");
@@ -106,6 +107,44 @@ export default function ContentPage() {
   useEffect(() => {
     const fetchArticleContent = async () => {
       try {
+        // Check if parent section is published via API proxy (to avoid CORS)
+        let parentSectionPublished = true;
+        let currentItemFound = true;
+
+        try {
+          const checkResponse = await fetch(
+            `/api/check-section-publish?course_id=${idKursus}&sub_section_id=${contentId}`
+          );
+          if (checkResponse.ok) {
+            const checkData = await checkResponse.json();
+            parentSectionPublished = checkData.parent_section_published;
+            currentItemFound = checkData.sub_section_found;
+
+            // If parent section not published, redirect to first published sub-section
+            if (currentItemFound && !parentSectionPublished && checkData.first_published_sub_section_id) {
+              router.push(`/kursus/${idKursus}/sub-section/${checkData.first_published_sub_section_id}`);
+              return;
+            }
+          }
+        } catch (e) {
+          // If API call fails, try to check from sections context
+          console.log("API check failed, falling back to context check");
+          sections.forEach((section: any) => {
+            (section.sub_sections || []).forEach((sub: any) => {
+              if (sub.id === contentId) {
+                currentItemFound = true;
+                parentSectionPublished = section.is_published === 1 || section.is_published === true;
+              }
+              (sub.sub_sub_sections || []).forEach((subSub: any) => {
+                if (subSub.id === contentId) {
+                  currentItemFound = true;
+                  parentSectionPublished = section.is_published === 1 || section.is_published === true;
+                }
+              });
+            });
+          });
+        }
+
         // Build navigation from sections (which are already fetched in layout)
         const allItems: { id: number; name: string; type: string }[] = [];
         console.log("Building nav from sections:", JSON.stringify(sections, null, 2));
