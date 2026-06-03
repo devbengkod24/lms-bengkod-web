@@ -1,5 +1,5 @@
 "use client";
-import { deleteAdminCourse, getAdminListCourses } from "@/app/api/admin/course";
+import { deleteAdminCourse, getAdminListCourses, getAdminSectionCourse } from "@/app/api/admin/course";
 import Button from "@/app/component/general/Button";
 import Modal from "@/app/component/general/Modal";
 import Image from "next/image";
@@ -20,6 +20,7 @@ const DashboardKursus = () => {
   const [error, setError] = useState(null);
 
   const [listCourses, setListCourses] = useState<CourseResponse>();
+  const [previewSubSectionIds, setPreviewSubSectionIds] = useState<Record<number, number>>({});
 
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -41,6 +42,24 @@ const DashboardKursus = () => {
         {d}
       </p>
     ));
+  };
+
+  // Get first sub-section ID for preview (using old endpoint - no CORS issue)
+  const getFirstSubSectionId = async (courseId: number): Promise<number | null> => {
+    try {
+      const response = await getAdminSectionCourse(String(courseId));
+      const sections = response.data || [];
+      // Just get first section's first sub-section (old endpoint doesn't have is_published)
+      for (const section of sections) {
+        if (section.sub_sections?.length > 0) {
+          return section.sub_sections[0].id;
+        }
+      }
+      return null;
+    } catch (error) {
+      console.log("Fallback to first_article_id - error:", error);
+      return null;
+    }
   };
 
   const fetchData = useCallback(async () => {
@@ -76,6 +95,22 @@ const DashboardKursus = () => {
   useEffect(() => {
     fetchData();
   }, [fetchData]); // Jalankan fetchData saat searchTerm berubah
+
+  // Fetch first sub-section IDs for preview buttons
+  useEffect(() => {
+    const fetchPreviewIds = async () => {
+      if (!listCourses?.data) return;
+      const newPreviewIds: Record<number, number> = {};
+      for (const k of listCourses.data) {
+        const subSectionId = await getFirstSubSectionId(k.id);
+        if (subSectionId) {
+          newPreviewIds[k.id] = subSectionId;
+        }
+      }
+      setPreviewSubSectionIds(newPreviewIds);
+    };
+    fetchPreviewIds();
+  }, [listCourses]);
 
   const [courseId, setCourseId] = useState(0);
   const [courseTitle, setCourseTitle] = useState("");
@@ -286,7 +321,7 @@ const DashboardKursus = () => {
                 {/* Action Button */}
                 <div className="grid grid-cols-4 gap-2 mt-3">
                   <a
-                    href={`/kursus/${k.id}/sub-section/${k.first_article_id}`}
+                    href={`/kursus/${k.id}/sub-section/${previewSubSectionIds[k.id] || k.first_article_id}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="relative group flex gap-1 items-center justify-center py-1 rounded-md hover:bg-green-100 border-2 hover:border-green-300 hover:text-green-600 hover:fill-green-600 font-medium transition-all ease-in-out duration-150"

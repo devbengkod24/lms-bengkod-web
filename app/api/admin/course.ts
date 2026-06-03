@@ -105,6 +105,12 @@ export const getAdminSectionCourse = async (
 ): Promise<any> =>
   createRequest(`/api/v3/admin/sections?course_id=${course_id}`);
 
+// List Sections using unified endpoint (includes is_published)
+export const getAdminSectionCourseBaru = async (
+  course_id: string
+): Promise<any> =>
+  createRequest(`/v3/courses/${course_id}/sections?include_progress=true`);
+
 // Detail Section
 export const getAdminDetailSection = async (
   section_id: number
