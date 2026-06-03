@@ -165,6 +165,13 @@ const EditKursusPage = () => {
 
   const handlePutKursus = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Validate lecture_id before sending
+    if (!course.lecture_id || course.lecture_id === 0) {
+      toast.error("Silakan pilih dosen terlebih dahulu");
+      return;
+    }
+
     try {
       await putAdminCourses(
         courseId,
@@ -184,13 +191,17 @@ const EditKursusPage = () => {
       toast.success("Successfully changed the course 😁");
       window.location.href = "./";
     } catch (error: any) {
-      if (typeof error.data.error === "object" && error.data.error !== null) {
-        const requiredbuilder_fields = Object.keys(error.data.error);
+      // Handle error response from API
+      const errorData = error?.data?.meta?.error || error?.data?.error;
+      if (typeof errorData === "object" && errorData !== null) {
+        const errorFields = Object.keys(errorData);
         toast.error(
-          `Field berikut wajib diisi: ${requiredbuilder_fields.join(", ")}`,
+          `Field berikut wajib diisi: ${errorFields.join(", ")}`,
         );
-      } else if (typeof error.data.error === "string") {
-        toast.error(error.data.error);
+      } else if (typeof errorData === "string") {
+        toast.error(errorData);
+      } else {
+        toast.error("Gagal menyimpan kursus. Silakan coba lagi.");
       }
     }
   };
