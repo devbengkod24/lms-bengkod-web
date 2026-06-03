@@ -931,7 +931,7 @@ export default function SubSectionFormBuilderPage() {
 
       {/* Save Success Modal */}
       {showSaveSuccess && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60]">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100]">
           <div className="bg-white rounded-xl w-full max-w-sm mx-4 overflow-hidden shadow-2xl">
             <div className="p-6">
               <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-green-100 rounded-full">
@@ -954,7 +954,7 @@ export default function SubSectionFormBuilderPage() {
                 Berhasil Disimpan!
               </h3>
               <p className="text-sm text-center text-gray-500 mb-6">
-                Perubahan berhasil disimpan. Anda tetap di halaman ini.
+                Perubahan berhasil disimpan.
               </p>
               <button
                 onClick={() => setShowSaveSuccess(false)}
