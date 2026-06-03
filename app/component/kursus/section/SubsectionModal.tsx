@@ -12,6 +12,8 @@ interface SubsectionModalProps {
   isOpen: boolean;
   onClose: () => void;
   baseUrl: string;
+  onSubmit: (name: string, type: SubsectionType) => void;
+  onRedirect?: (name: string, type: SubsectionType) => void; // untuk quiz yang perlu redirect
 }
 
 const SUBSECTION_TYPES: { value: SubsectionType; label: string; icon: string }[] = [
@@ -24,6 +26,8 @@ const SubsectionModal: React.FC<SubsectionModalProps> = ({
   isOpen,
   onClose,
   baseUrl,
+  onSubmit,
+  onRedirect,
 }) => {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -43,9 +47,8 @@ const SubsectionModal: React.FC<SubsectionModalProps> = ({
 
     setIsSubmitting(true);
 
-    const redirectUrl = `${baseUrl}/${type}/tambah?name=${encodeURIComponent(name.trim())}`;
-    router.push(redirectUrl);
-
+    // Untuk semua tipe (article, quiz, tugas) - tidak redirect, tetap di halaman list section
+    onSubmit(name.trim(), type);
     setName("");
     setType("");
     setIsSubmitting(false);
