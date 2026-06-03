@@ -16,7 +16,6 @@ interface ImageSelectorProps {
 interface ImageSimple {
   id: number;
   title: string;
-  filename: string;
   file: string;
   path_name: string;
   full_url: string;
