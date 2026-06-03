@@ -17,12 +17,11 @@ export const getAdminListCourses = async (
   page?: number,
   limit?: number
 ): Promise<AxiosResponse> => {
-  const params = [
-    `search=${search ?? ""}`,
-    `page=${page ?? ""}`,
-    `limit=${limit ?? ""}`,
-  ].join("&");
-  return createRequest(`/api/v2/courses?${params}`);
+  const params = new URLSearchParams();
+  if (search) params.append("search", search);
+  if (page) params.append("page", String(page));
+  if (limit) params.append("limit", String(limit));
+  return createRequest(`/api/v2/courses?${params.toString()}`);
 };
 
 // Create Courses
