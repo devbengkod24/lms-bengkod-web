@@ -215,7 +215,7 @@ export default function ImagePickerModal({
 
   return (
     <div
-      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+      className="fixed inset-0 bg-black/50 flex items-center justify-center z-[70] p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -512,7 +512,7 @@ export default function ImagePickerModal({
 
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && imageToDelete && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60]">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[70]">
           <div className="bg-white rounded-xl w-full max-w-sm mx-4 overflow-hidden shadow-2xl">
             <div className="p-6">
               <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-red-100 rounded-full">
