@@ -602,13 +602,9 @@ const SectionKursusPage = () => {
       // Save section type to localStorage for later use
       saveSectionTypeToStorage(newSectionId, selectedType);
 
-      // Redirect based on type (only for tugas/quiz after API call succeeds)
-      if (selectedType === "tugas" || selectedType === "quiz") {
-        window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${newSectionId}/sub/form-builder?category=${selectedType}&itemId=${newSectionId}&name=${encodeURIComponent(titleSection)}&subSectionId=${newSectionId}&courseId=${courseId}&userRole=${userRole}&fromSection=true`;
-      } else {
-        // For article, just refresh the data
-        await fetchData();
-      }
+      // Tidak redirect ke form builder - tetap di halaman list section
+      // Biarkan user mengedit dari tombol edit yang ada di list section
+      await fetchData();
     } catch (error: any) {
       toast.error(`Failed to add section: ${error.message ?? "Unknown error"}`);
     }
@@ -1385,40 +1381,44 @@ const SectionKursusPage = () => {
                                                     </span>
                                                   </div>
 
-                                                  <div className="px-6 py-3 flex gap-1.5">
-                                                    <button
-                                                      onClick={() =>
-                                                        handleOpenModalSubSubSection(
-                                                          subSection.id,
-                                                          section.id,
-                                                        )
-                                                      }
-                                                      className="bg-green-500 hover:bg-green-600 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
-                                                      title="Tambah Item"
-                                                    >
-                                                      <svg
-                                                        xmlns="http://www.w3.org/2000/svg"
-                                                        height="16"
-                                                        width="16"
-                                                        viewBox="0 0 24 24"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        strokeWidth="2.5"
+                                                  <div className="px-6 py-3 flex gap-1.5 ml-auto">
+                                                    {/* Hanya tampilkan tombol + jika subsection BUKAN quiz atau tugas */}
+                                                    {subSection.category?.toLowerCase() !== "quiz" && subSection.category?.toLowerCase() !== "tugas" && (
+                                                      <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                          handleOpenModalSubSubSection(
+                                                            subSection.id,
+                                                            section.id,
+                                                          )
+                                                        }
+                                                        className="bg-green-500 hover:bg-green-600 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                                        title="Tambah Item"
                                                       >
-                                                        <line
-                                                          x1="12"
-                                                          y1="5"
-                                                          x2="12"
-                                                          y2="19"
-                                                        />
-                                                        <line
-                                                          x1="5"
-                                                          y1="12"
-                                                          x2="19"
-                                                          y2="12"
-                                                        />
-                                                      </svg>
-                                                    </button>
+                                                        <svg
+                                                          xmlns="http://www.w3.org/2000/svg"
+                                                          height="16"
+                                                          width="16"
+                                                          viewBox="0 0 24 24"
+                                                          fill="none"
+                                                          stroke="currentColor"
+                                                          strokeWidth="2.5"
+                                                        >
+                                                          <line
+                                                            x1="12"
+                                                            y1="5"
+                                                            x2="12"
+                                                            y2="19"
+                                                          />
+                                                          <line
+                                                            x1="5"
+                                                            y1="12"
+                                                            x2="19"
+                                                            y2="12"
+                                                          />
+                                                        </svg>
+                                                      </button>
+                                                    )}
 
                                                     <button
                                                       onClick={() => {
