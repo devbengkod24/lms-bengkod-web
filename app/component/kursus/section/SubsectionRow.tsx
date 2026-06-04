@@ -16,6 +16,7 @@ interface SubsectionRowProps {
   index: number;
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
+  onAdd: (name: string, type: "article" | "quiz" | "tugas") => void;
   baseUrl: string;
 }
 
@@ -85,6 +86,7 @@ const SubsectionRow: React.FC<SubsectionRowProps> = ({
   index,
   onEdit,
   onDelete,
+  onAdd,
   baseUrl,
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -190,6 +192,7 @@ const SubsectionRow: React.FC<SubsectionRowProps> = ({
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         baseUrl={`${baseUrl}/sub`}
+        onSubmit={onAdd}
       />
     </>
   );
