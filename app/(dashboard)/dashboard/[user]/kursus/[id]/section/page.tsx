@@ -1716,29 +1716,20 @@ const SectionKursusPage = () => {
                                                                         item.title
                                                                       }
                                                                     </span>
-
-                                                                    <button
-                                                                      onClick={() => {
-                                                                        const url = window.location.pathname;
-                                                                        const segments = url.split("/");
-                                                                        const courseId = segments[segments.indexOf("kursus") + 1];
-                                                                        const userRole = segments[2];
-                                                                        const category = (item.type || "article").toLowerCase();
-                                                                        // Check localStorage for real ID mapping first
-                                                                        const storedRealId = localStorage.getItem(`real_id_${item.id}`);
-                                                                        const realItemId = storedRealId || item.id;
-                                                                        window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${realItemId}&name=${encodeURIComponent(item.title)}&subSectionId=${subSection.id}&parentSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}`;
-                                                                      }}
-                                                                      className="bg-yellow2 hover:bg-yellow1 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
-                                                                      title="Edit Item"
-                                                                    >
-                                                                      <svg
-                                                                        xmlns="http://www.w3.org/2000/svg"
-                                                                        viewBox="0 0 24 24"
-                                                                        fill="none"
-                                                                        stroke="currentColor"
-                                                                        strokeWidth="2"
-                                                                        className="w-4 h-4"
+                                                                    <div className="flex items-center gap-1">
+                                                                      <button
+                                                                        onClick={() => {
+                                                                          const url = window.location.pathname;
+                                                                          const segments = url.split("/");
+                                                                          const courseId = segments[segments.indexOf("kursus") + 1];
+                                                                          const userRole = segments[2];
+                                                                          const category = (item.type || "article").toLowerCase();
+                                                                          const storedRealId = localStorage.getItem(`real_id_${item.id}`);
+                                                                          const realItemId = storedRealId || item.id;
+                                                                          window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${realItemId}&name=${encodeURIComponent(item.title)}&subSectionId=${subSection.id}&parentSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}`;
+                                                                        }}
+                                                                        className="bg-yellow2 hover:bg-yellow1 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                                                        title="Edit Item"
                                                                       >
                                                                         <svg
                                                                           xmlns="http://www.w3.org/2000/svg"
@@ -1752,7 +1743,6 @@ const SectionKursusPage = () => {
                                                                           <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
                                                                         </svg>
                                                                       </button>
-
                                                                       <button
                                                                         onClick={() =>
                                                                           handleOpenDeleteModal(
@@ -1779,15 +1769,12 @@ const SectionKursusPage = () => {
                                                                         </svg>
                                                                       </button>
                                                                     </div>
-                                                                    {/* END RIGHT */}
                                                                   </div>
                                                                 )}
                                                               </Draggable>
                                                             ),
                                                           )}
-                                                          {
-                                                            provided4.placeholder
-                                                          }
+                                                          {provided4.placeholder}
                                                         </div>
                                                       )}
                                                     </Droppable>

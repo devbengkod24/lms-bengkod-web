@@ -40,7 +40,7 @@ const DashboardTambahLearningPathItemPage = () => {
           } else {
             allCourses = [...allCourses, ...courses];
             // Cek apakah masih ada halaman berikutnya
-            if (response.meta?.pagination?.links?.next) {
+            if ((response as any).meta?.pagination?.links?.next) {
               page++;
             } else {
               hasMore = false;
