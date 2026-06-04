@@ -35,13 +35,27 @@ const StudentPage = () => {
   return (
     <>
       {isLoading && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-2 lg:gap-x-4 gap-y-2 md:gap-y-4 lg:gap-y-6">
-          <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
-          <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
-          <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
-          <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
-          <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
-          <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
+        <div className="flex flex-col gap-4">
+          {/* Banner - full width */}
+          <div className="w-full h-48 bg-neutral5 animate-pulse rounded-lg" />
+          {/* Stats + EventSlider (left) | LastStudy (right) */}
+          <div className="flex flex-col lg:flex-row gap-4">
+            <div className="w-full lg:w-2/3 flex flex-col gap-2">
+              <div className="w-full grid grid-cols-2 lg:grid-cols-4 gap-2">
+                <div className="bg-neutral5 animate-pulse rounded-lg" style={{height: '144px'}} />
+                <div className="bg-neutral5 animate-pulse rounded-lg" style={{height: '144px'}} />
+                <div className="bg-neutral5 animate-pulse rounded-lg" style={{height: '144px'}} />
+                <div className="bg-neutral5 animate-pulse rounded-lg" style={{height: '144px'}} />
+              </div>
+              <div className="w-full bg-neutral5 animate-pulse rounded-lg" style={{height: '192px'}} />
+            </div>
+            <div className="w-full lg:w-1/3 h-[336px] bg-neutral5 animate-pulse rounded-lg" />
+          </div>
+          {/* Assignments (left) | Informations (right) */}
+          <div className="flex flex-col lg:flex-row gap-4">
+            <div className="w-full lg:w-2/3 bg-neutral5 animate-pulse rounded-lg" style={{height: '192px'}} />
+            <div className="w-full lg:w-1/3 bg-neutral5 animate-pulse rounded-lg" style={{height: '192px'}} />
+          </div>
         </div>
       )}
       <div

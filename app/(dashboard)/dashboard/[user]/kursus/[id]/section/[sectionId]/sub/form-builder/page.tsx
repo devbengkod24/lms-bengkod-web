@@ -11,6 +11,7 @@ import {
   putAdminSectionCourses,
   putAdminSubSection,
   putAdminSubSubSection,
+  postAdminSubSubSection,
 } from "@/app/api/admin/course";
 import { toast } from "react-toastify";
 
@@ -135,20 +136,30 @@ export default function SubSectionFormBuilderPage() {
           let apiPayload: any = { title: data.title };
 
           if (isTemporaryId) {
-            endpoint = `/api/v3/admin/sections`;
-            apiFn = postAdminSectionCourses;
-            isCreateNew = true;
-            apiPayload.course_id = Number(searchParams.get("courseId"));
-            apiPayload.type = normalizedCategory.toUpperCase();
-          } else if (isFromSection) {
-            endpoint = `/api/v3/admin/sections/${itemId}`;
-            apiFn = putAdminSectionCourses;
-          } else if (String(subSectionId) === String(sectionId)) {
-            endpoint = `/api/v3/admin/sub-sections/${itemId}`;
-            apiFn = putAdminSubSection;
-          } else {
+            if (searchParams.get("parentSectionId")) {
+              // Creating new sub-sub-section
+              endpoint = `/api/v3/admin/sub-sub-sections`;
+              apiFn = postAdminSubSubSection;
+              isCreateNew = true;
+              apiPayload.sub_section_id = Number(subSectionId);
+              apiPayload.course_id = Number(searchParams.get("courseId"));
+              apiPayload.type = normalizedCategory.toUpperCase();
+            } else {
+              // Creating new section
+              endpoint = `/api/v3/admin/sections`;
+              apiFn = postAdminSectionCourses;
+              isCreateNew = true;
+              apiPayload.course_id = Number(searchParams.get("courseId"));
+              apiPayload.type = normalizedCategory.toUpperCase();
+            }
+          } else if (searchParams.get("parentSectionId")) {
+            // Has parentSectionId = sub-sub-section level
             endpoint = `/api/v3/admin/sub-sub-sections/${itemId}`;
             apiFn = putAdminSubSubSection;
+          } else {
+            // No parentSectionId = sub-section level (direct child of section)
+            endpoint = `/api/v3/admin/sub-sections/${itemId}`;
+            apiFn = putAdminSubSection;
           }
 
           // Convert blocks to builder_fields format for article
@@ -306,20 +317,33 @@ export default function SubSectionFormBuilderPage() {
           let apiPayload: any = { title: data.title };
 
           if (isTemporaryId) {
-            endpoint = `/api/v3/admin/sections`;
-            apiFn = postAdminSectionCourses;
-            isCreateNew = true;
-            apiPayload.course_id = Number(searchParams.get("courseId"));
-            apiPayload.type = normalizedCategory.toUpperCase();
+            if (searchParams.get("parentSectionId")) {
+              // Creating new sub-sub-section
+              endpoint = `/api/v3/admin/sub-sub-sections`;
+              apiFn = postAdminSubSubSection;
+              isCreateNew = true;
+              apiPayload.sub_section_id = Number(subSectionId);
+              apiPayload.course_id = Number(searchParams.get("courseId"));
+              apiPayload.type = normalizedCategory.toUpperCase();
+            } else {
+              // Creating new section
+              endpoint = `/api/v3/admin/sections`;
+              apiFn = postAdminSectionCourses;
+              isCreateNew = true;
+              apiPayload.course_id = Number(searchParams.get("courseId"));
+              apiPayload.type = normalizedCategory.toUpperCase();
+            }
           } else if (isFromSection) {
             endpoint = `/api/v3/admin/sections/${itemId}`;
             apiFn = putAdminSectionCourses;
-          } else if (String(subSectionId) === String(sectionId)) {
-            endpoint = `/api/v3/admin/sub-sections/${itemId}`;
-            apiFn = putAdminSubSection;
-          } else {
+          } else if (searchParams.get("parentSectionId")) {
+            // Has parentSectionId = sub-sub-section level
             endpoint = `/api/v3/admin/sub-sub-sections/${itemId}`;
             apiFn = putAdminSubSubSection;
+          } else {
+            // No parentSectionId = sub-section level (direct child of section)
+            endpoint = `/api/v3/admin/sub-sections/${itemId}`;
+            apiFn = putAdminSubSection;
           }
 
           // Convert quiz questions to builder_fields format
@@ -358,6 +382,7 @@ export default function SubSectionFormBuilderPage() {
             endpoint,
             apiPayload,
           });
+          console.log(">>> CALL STACK:", new Error().stack);
           const response = isCreateNew
             ? await apiFn(apiPayload)
             : await apiFn(numericItemId, apiPayload);
@@ -369,10 +394,19 @@ export default function SubSectionFormBuilderPage() {
             console.log(
               "Created new section with ID:",
               returnedId,
-              "- updating URL...",
+              "- migrating localStorage from temp ID to real ID...",
             );
+            // Migrate quiz data from temp ID to real ID storage key
+            const tempId = itemId;
+            const realId = String(returnedId);
+            const tempQuizData = localStorage.getItem(`quiz_builder_${tempId}`);
+            const tempTitleData = localStorage.getItem(`title_${tempId}`);
+            if (tempQuizData) {
+              localStorage.setItem(`quiz_builder_${realId}`, tempQuizData);
+              localStorage.setItem(`title_${realId}`, tempTitleData || "");
+            }
             const newUrl = new URL(window.location.href);
-            newUrl.searchParams.set("itemId", String(returnedId));
+            newUrl.searchParams.set("itemId", realId);
             router.replace(newUrl.toString());
           }
         }
@@ -492,20 +526,33 @@ export default function SubSectionFormBuilderPage() {
           let apiPayload: any = { title: data.title };
 
           if (isTemporaryId) {
-            endpoint = `/api/v3/admin/sections`;
-            apiFn = postAdminSectionCourses;
-            isCreateNew = true;
-            apiPayload.course_id = Number(searchParams.get("courseId"));
-            apiPayload.type = normalizedCategory.toUpperCase();
+            if (searchParams.get("parentSectionId")) {
+              // Creating new sub-sub-section
+              endpoint = `/api/v3/admin/sub-sub-sections`;
+              apiFn = postAdminSubSubSection;
+              isCreateNew = true;
+              apiPayload.sub_section_id = Number(subSectionId);
+              apiPayload.course_id = Number(searchParams.get("courseId"));
+              apiPayload.type = normalizedCategory.toUpperCase();
+            } else {
+              // Creating new section
+              endpoint = `/api/v3/admin/sections`;
+              apiFn = postAdminSectionCourses;
+              isCreateNew = true;
+              apiPayload.course_id = Number(searchParams.get("courseId"));
+              apiPayload.type = normalizedCategory.toUpperCase();
+            }
           } else if (isFromSection) {
             endpoint = `/api/v3/admin/sections/${itemId}`;
             apiFn = putAdminSectionCourses;
-          } else if (String(subSectionId) === String(sectionId)) {
-            endpoint = `/api/v3/admin/sub-sections/${itemId}`;
-            apiFn = putAdminSubSection;
-          } else {
+          } else if (searchParams.get("parentSectionId")) {
+            // Has parentSectionId = sub-sub-section level
             endpoint = `/api/v3/admin/sub-sub-sections/${itemId}`;
             apiFn = putAdminSubSubSection;
+          } else {
+            // No parentSectionId = sub-section level (direct child of section)
+            endpoint = `/api/v3/admin/sub-sections/${itemId}`;
+            apiFn = putAdminSubSection;
           }
 
           // Convert blocks to builder_fields format for article
@@ -843,7 +890,7 @@ export default function SubSectionFormBuilderPage() {
             courseId={searchParams.get("courseId") || ""}
             itemId={itemId}
             subSectionId={subSectionId}
-            parentSectionId={sectionId}
+            parentSectionId={searchParams.get("parentSectionId")}
             category="article"
             isSectionLevel={isFromSection}
             onSave={handleArticleSave}
@@ -857,7 +904,7 @@ export default function SubSectionFormBuilderPage() {
             courseId={searchParams.get("courseId") || ""}
             itemId={itemId}
             subSectionId={subSectionId}
-            parentSectionId={sectionId}
+            parentSectionId={searchParams.get("parentSectionId")}
             category="quiz"
             isSectionLevel={isFromSection}
             onSave={handleQuizSave}
@@ -871,7 +918,7 @@ export default function SubSectionFormBuilderPage() {
             courseId={searchParams.get("courseId") || ""}
             itemId={itemId}
             subSectionId={subSectionId}
-            parentSectionId={sectionId}
+            parentSectionId={searchParams.get("parentSectionId")}
             category="task"
             isSectionLevel={isFromSection}
             onSave={handleTugasSave}
@@ -884,7 +931,7 @@ export default function SubSectionFormBuilderPage() {
 
       {/* Save Success Modal */}
       {showSaveSuccess && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60]">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100]">
           <div className="bg-white rounded-xl w-full max-w-sm mx-4 overflow-hidden shadow-2xl">
             <div className="p-6">
               <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-green-100 rounded-full">
@@ -907,7 +954,7 @@ export default function SubSectionFormBuilderPage() {
                 Berhasil Disimpan!
               </h3>
               <p className="text-sm text-center text-gray-500 mb-6">
-                Perubahan berhasil disimpan. Anda tetap di halaman ini.
+                Perubahan berhasil disimpan.
               </p>
               <button
                 onClick={() => setShowSaveSuccess(false)}

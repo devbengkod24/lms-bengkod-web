@@ -40,6 +40,7 @@ interface KursusContextType {
   completedItems: number[];
   currentArticle: CurrentArticle | null;
   setCurrentArticle: (article: CurrentArticle | null) => void;
+  addCompletedItem: (itemId: number) => void;
   isSidebarCollapsed: boolean;
   setSidebarCollapsed: (collapsed: boolean) => void;
 }
@@ -69,12 +70,16 @@ export function KursusProvider({
 }) {
   const [courseTitle] = useState(initialTitle);
   const [courseProgress] = useState(initialProgress);
-  const [completedItems] = useState(initialCompletedItems);
+  const [completedItems, setCompletedItems] = useState<number[]>(initialCompletedItems);
   const [currentArticle, setCurrentArticle] = useState<CurrentArticle | null>(null);
   const [isSidebarCollapsed, setSidebarCollapsed] = useState(false);
 
+  const addCompletedItem = (itemId: number) => {
+    setCompletedItems((prev) => (prev.includes(itemId) ? prev : [...prev, itemId]));
+  };
+
   return (
-    <KursusContext.Provider value={{ courseId, sections: initialSections, courseTitle, courseProgress, completedItems, currentArticle, setCurrentArticle, isSidebarCollapsed, setSidebarCollapsed }}>
+    <KursusContext.Provider value={{ courseId, sections: initialSections, courseTitle, courseProgress, completedItems, currentArticle, setCurrentArticle, addCompletedItem, isSidebarCollapsed, setSidebarCollapsed }}>
       {children}
     </KursusContext.Provider>
   );

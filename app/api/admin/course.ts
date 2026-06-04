@@ -17,12 +17,11 @@ export const getAdminListCourses = async (
   page?: number,
   limit?: number
 ): Promise<AxiosResponse> => {
-  const params = [
-    `search=${search ?? ""}`,
-    `page=${page ?? ""}`,
-    `limit=${limit ?? ""}`,
-  ].join("&");
-  return createRequest(`/api/v2/courses?${params}`);
+  const params = new URLSearchParams();
+  if (search) params.append("search", search);
+  if (page) params.append("page", String(page));
+  if (limit) params.append("limit", String(limit));
+  return createRequest(`/api/v2/courses?${params.toString()}`);
 };
 
 // Create Courses
@@ -104,6 +103,12 @@ export const getAdminSectionCourse = async (
   course_id: string
 ): Promise<any> =>
   createRequest(`/api/v3/admin/sections?course_id=${course_id}`);
+
+// List Sections using unified endpoint (includes is_published)
+export const getAdminSectionCourseBaru = async (
+  course_id: string
+): Promise<any> =>
+  createRequest(`/v3/courses/${course_id}/sections?include_progress=true`);
 
 // Detail Section
 export const getAdminDetailSection = async (

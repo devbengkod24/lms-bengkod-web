@@ -83,8 +83,6 @@ const StudentClassroomPage = () => {
 
   return (
     <>
-      <Breadcrumb items={dataBreadcrumb} className="mb-2 md:mb-4" />
-
       <div className="p-3 md:p-4 lg:p-6 gap-x-2 md:gap-x-4 gap-y-3 md:gap-y-6 mt-2 border rounded-[8px] flex flex-col gap-2">
         {/* Terakhir Dipelajari */}
         {detailPath && detailPath.last_course ? (
@@ -114,12 +112,14 @@ const StudentClassroomPage = () => {
                 </div>
               </div>
               <div className="flex items-center">
-                <Link
+                <a
                   href={`/kursus/${detailPath.last_course.id}/sub-section/${detailPath.last_course.last_read_article.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-sm md:text-md bg-[#1E3A8A] text-white px-3 md:px-4 py-1.5 md:py-2 rounded-[6px] whitespace-nowrap"
                 >
                   Lanjut Belajar
-                </Link>
+                </a>
               </div>
             </div>
           </div>
@@ -134,9 +134,11 @@ const StudentClassroomPage = () => {
             <div className="flex flex-col gap-2">
               {/* Kursus Item */}
               {pivotCourses?.map((item, index) => (
-                <Link
+                <a
                   key={index}
                   href={`/kursus/${item.course.id}/sub-section/${item.course.last_article_id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex flex-col sm:flex-row justify-between p-2 lg:p-5 border rounded-[8px]"
                 >
                   <div className="flex flex-row gap-2 w-full sm:w-3/4 mb-3 sm:mb-0">
@@ -228,7 +230,7 @@ const StudentClassroomPage = () => {
                       />
                     </div>
                   </div>
-                </Link>
+                </a>
               ))}
             </div>
             {/* <div className="mt-2 md:mt-4">

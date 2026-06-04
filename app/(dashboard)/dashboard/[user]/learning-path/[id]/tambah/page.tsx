@@ -4,6 +4,7 @@ import { postAdminLearningPath } from "@/app/api/admin/learning-path";
 import { postAdminLearningPathItem } from "@/app/api/admin/learning-path-item";
 import Button from "@/app/component/general/Button";
 import Input from "@/app/component/general/Input";
+import SearchableSelect from "@/app/component/general/SearchableSelect";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
@@ -25,8 +26,32 @@ const DashboardTambahLearningPathItemPage = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      const response = await getAdminListCourses();
-      setCourse(response.data);
+      try {
+        let allCourses: any[] = [];
+        let page = 1;
+        let hasMore = true;
+
+        while (hasMore) {
+          const response = await getAdminListCourses("", page, 100);
+          const courses = response.data;
+
+          if (courses.length === 0) {
+            hasMore = false;
+          } else {
+            allCourses = [...allCourses, ...courses];
+            // Cek apakah masih ada halaman berikutnya
+            if (response.meta?.pagination?.links?.next) {
+              page++;
+            } else {
+              hasMore = false;
+            }
+          }
+        }
+
+        setCourse(allCourses);
+      } catch (error) {
+        console.error("Failed to fetch courses:", error);
+      }
     };
     fetchData();
   }, []);
@@ -69,25 +94,13 @@ const DashboardTambahLearningPathItemPage = () => {
             required
           />
           <div>
-            <label htmlFor="courseId" className="block text-neutral2">
-              Kursus
-            </label>
-            <select
-              name="courseId"
-              id="courseId"
-              className="mt-0.5 block bg-white w-full px-3 py-2 border rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm border-neutral4"
-              onChange={(e) => setCourseId(Number(e.target.value))}
-              required
-            >
-              <option value="" disabled selected>
-                Pilih Kursus
-              </option>
-              {course.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.title}
-                </option>
-              ))}
-            </select>
+            <SearchableSelect
+              label="Kursus"
+              options={course}
+              value={courseId}
+              onChange={(id) => setCourseId(id)}
+              placeholder="Pilih Kursus"
+            />
           </div>
         </div>
         <Input

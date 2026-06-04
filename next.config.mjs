@@ -11,6 +11,10 @@ const nextConfig = {
         hostname: 'bengkod-api.rayhanashlikh.my.id',
       },
       {
+        protocol: 'https',
+        hostname: 'mahasiswa.dinus.ac.id',
+      },
+      {
         protocol: 'http',
         hostname: 'localhost',
       },

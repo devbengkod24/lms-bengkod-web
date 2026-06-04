@@ -87,22 +87,17 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
                   return (
                     <label
                       key={opt.id}
-                      className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer transition-colors ${
-                        isCorrect
-                          ? "border-blue-500 bg-blue-50"
-                          : isSelected
-                          ? "border-primary1 bg-primary1/5"
-                          : "border-neutral4 hover:border-primary1/50"
-                      }`}
+                      onClick={isCorrect ? (e) => e.preventDefault() : undefined}
+                      className={`flex items-center gap-2 p-2 rounded-lg border transition-colors ${isCorrect ? "border-blue-500 bg-blue-50" : isSelected ? "border-primary1 bg-primary1/5" : "border-neutral4 hover:border-primary1/50"}`}
                     >
                       <input
                         type="radio"
                         name={`question-${q.id}`}
-                        checked={isSelected}
-                        onChange={() => handleSingleChoice(q.id, opt.label)}
+                        checked={isCorrect || isSelected}
+                        onChange={() => !isCorrect && handleSingleChoice(q.id, opt.label)}
                         className="w-4 h-4 text-primary1"
                       />
-                      <span className="text-sm text-neutral1">{opt.label}</span>
+                      <span className={`text-sm ${isCorrect ? "text-neutral1 font-medium" : "text-neutral1"}`}>{opt.label}</span>
                       {isCorrect && (
                         <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
                       )}
@@ -122,21 +117,16 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
                   return (
                     <label
                       key={opt.id}
-                      className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer transition-colors ${
-                        isCorrect
-                          ? "border-blue-500 bg-blue-50"
-                          : isSelected
-                          ? "border-primary1 bg-primary1/5"
-                          : "border-neutral4 hover:border-primary1/50"
-                      }`}
+                      onClick={isCorrect ? (e) => e.preventDefault() : undefined}
+                      className={`flex items-center gap-2 p-2 rounded-lg border transition-colors ${isCorrect ? "border-blue-500 bg-blue-50" : isSelected ? "border-primary1 bg-primary1/5" : "border-neutral4 hover:border-primary1/50"}`}
                     >
                       <input
                         type="checkbox"
-                        checked={isSelected}
-                        onChange={(e) => handleMultipleChoice(q.id, opt.label, e.target.checked)}
+                        checked={isCorrect || isSelected}
+                        onChange={() => !isCorrect && handleMultipleChoice(q.id, opt.label, !isSelected)}
                         className="w-4 h-4 text-primary1 rounded"
                       />
-                      <span className="text-sm text-neutral1">{opt.label}</span>
+                      <span className={`text-sm ${isCorrect ? "text-neutral1 font-medium" : "text-neutral1"}`}>{opt.label}</span>
                       {isCorrect && (
                         <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
                       )}

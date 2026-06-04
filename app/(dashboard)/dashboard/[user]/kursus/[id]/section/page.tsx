@@ -677,13 +677,9 @@ const SectionKursusPage = () => {
       // Save section type to localStorage for later use
       saveSectionTypeToStorage(newSectionId, selectedType);
 
-      // Redirect based on type (only for tugas/quiz after API call succeeds)
-      if (selectedType === "tugas" || selectedType === "quiz") {
-        window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${newSectionId}/sub/form-builder?category=${selectedType}&itemId=${newSectionId}&name=${encodeURIComponent(titleSection)}&subSectionId=${newSectionId}&courseId=${courseId}&userRole=${userRole}&fromSection=true`;
-      } else {
-        // For article, just refresh the data
-        await fetchData();
-      }
+      // Tidak redirect ke form builder - tetap di halaman list section
+      // Biarkan user mengedit dari tombol edit yang ada di list section
+      await fetchData();
     } catch (error: any) {
       toast.error(`Failed to add section: ${error.message ?? "Unknown error"}`);
     }
@@ -933,9 +929,12 @@ const SectionKursusPage = () => {
       });
 
       // Update with real ID from API response
-      const realId = response?.data?.id;
+      const realId = response?.data?.id ?? response?.id;
       if (realId && realId !== newItem.id) {
-        // Update sectionSubSections with real ID
+        // Save real ID mapping in localStorage
+        localStorage.setItem(`real_id_${newItem.id}`, realId);
+
+        // Replace temp item with real ID in state (so UI updates immediately without refresh)
         setSectionSubSections((prev) => {
           const next = { ...prev };
           for (const key of Object.keys(next)) {
@@ -944,23 +943,15 @@ const SectionKursusPage = () => {
             const idx = subs.findIndex((s) => s.id === subSubSectionParentId);
             if (idx === -1) continue;
             const sub = subs[idx];
-            const itemIdx = sub.items.findIndex(
-              (i: ContentItem) => i.id === newItem.id,
-            );
-            if (itemIdx !== -1) {
-              const updatedItems = [...sub.items];
-              updatedItems[itemIdx] = { ...updatedItems[itemIdx], id: realId };
-              next[sid] = [
-                ...subs.slice(0, idx),
-                { ...sub, items: updatedItems },
-                ...subs.slice(idx + 1),
-              ];
-            }
-            break;
+            next[sid] = [
+              ...subs.slice(0, idx),
+              { ...sub, items: [...sub.items.filter((i: ContentItem) => i.id !== newItem.id), { ...newItem, id: realId }] },
+              ...subs.slice(idx + 1),
+            ];
           }
           return next;
         });
-        // Update listSections with real ID
+        // Update listSections - replace temp item with real ID
         setListSections((prev) => {
           const updated = prev.map((section) => ({
             ...section,
@@ -968,9 +959,7 @@ const SectionKursusPage = () => {
               if (sub.id === subSubSectionParentId) {
                 return {
                   ...sub,
-                  items: sub.items.map((i: ContentItem) =>
-                    i.id === newItem.id ? { ...i, id: realId } : i,
-                  ),
+                  items: [...(sub.items || []).filter((i: ContentItem) => i.id !== newItem.id), { ...newItem, id: realId }],
                 };
               }
               return sub;
@@ -979,12 +968,7 @@ const SectionKursusPage = () => {
           saveSectionsToStorage(courseId, updated);
           return updated;
         });
-        console.log(
-          "Updated sub-sub-section ID from",
-          newItem.id,
-          "to",
-          realId,
-        );
+        console.log("Replaced temp item", newItem.id, "with real ID:", realId, "- item now visible in UI");
       }
 
       toast.success("Successfully add sub sub section");
@@ -1099,8 +1083,11 @@ const SectionKursusPage = () => {
       });
 
       // Update with real ID from API response
-      const realId = response?.data?.id;
+      const realId = response?.data?.id ?? response?.id;
       if (realId && realId !== newSubSection.id) {
+        // Save real ID mapping in localStorage for sub-section level
+        localStorage.setItem(`real_id_sub_${newSubSection.id}`, realId);
+
         // Update sectionSubSections with real ID
         setSectionSubSections((prev) => {
           const next = { ...prev };
@@ -1573,62 +1560,57 @@ const SectionKursusPage = () => {
                                                   </div>
                                                   {/* END LEFT */}
 
-                                                  {/* RIGHT: action buttons */}
-                                                  <div className="px-3 py-3 flex gap-1.5 w-[120px] justify-end flex-shrink-0">
-                                                    <button
-                                                      onClick={() =>
-                                                        handleOpenModalSubSubSection(
-                                                          subSection.id,
-                                                          section.id,
-                                                        )
-                                                      }
-                                                      className="bg-green-500 hover:bg-green-600 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
-                                                      title="Tambah Item"
-                                                    >
-                                                      <svg
-                                                        xmlns="http://www.w3.org/2000/svg"
-                                                        height="16"
-                                                        width="16"
-                                                        viewBox="0 0 24 24"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        strokeWidth="2.5"
+                                                  <div className="px-6 py-3 flex gap-1.5 ml-auto">
+                                                    {/* Hanya tampilkan tombol + jika subsection BUKAN quiz atau tugas */}
+                                                    {subSection.category?.toLowerCase() !== "quiz" && subSection.category?.toLowerCase() !== "tugas" && (
+                                                      <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                          handleOpenModalSubSubSection(
+                                                            subSection.id,
+                                                            section.id,
+                                                          )
+                                                        }
+                                                        className="bg-green-500 hover:bg-green-600 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                                        title="Tambah Item"
                                                       >
-                                                        <line
-                                                          x1="12"
-                                                          y1="5"
-                                                          x2="12"
-                                                          y2="19"
-                                                        />
-                                                        <line
-                                                          x1="5"
-                                                          y1="12"
-                                                          x2="19"
-                                                          y2="12"
-                                                        />
-                                                      </svg>
-                                                    </button>
+                                                        <svg
+                                                          xmlns="http://www.w3.org/2000/svg"
+                                                          height="16"
+                                                          width="16"
+                                                          viewBox="0 0 24 24"
+                                                          fill="none"
+                                                          stroke="currentColor"
+                                                          strokeWidth="2.5"
+                                                        >
+                                                          <line
+                                                            x1="12"
+                                                            y1="5"
+                                                            x2="12"
+                                                            y2="19"
+                                                          />
+                                                          <line
+                                                            x1="5"
+                                                            y1="12"
+                                                            x2="19"
+                                                            y2="12"
+                                                          />
+                                                        </svg>
+                                                      </button>
+                                                    )}
 
                                                     <button
                                                       onClick={() => {
-                                                        const url =
-                                                          window.location
-                                                            .pathname;
-                                                        const segments =
-                                                          url.split("/");
-                                                        const courseId =
-                                                          segments[
-                                                            segments.indexOf(
-                                                              "kursus",
-                                                            ) + 1
-                                                          ];
-                                                        const userRole =
-                                                          segments[2];
-                                                        const category = (
-                                                          subSection.category ||
-                                                          "article"
-                                                        ).toLowerCase();
-                                                        window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${subSection.id}&name=${encodeURIComponent(subSection.name)}&subSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}`;
+                                                        const url = window.location.pathname;
+                                                        const segments = url.split("/");
+                                                        const courseId = segments[segments.indexOf("kursus") + 1];
+                                                        const userRole = segments[2];
+                                                        // Use subSection.category directly, normalized to lowercase
+                                                        const category = (subSection.category || "article").toLowerCase();
+                                                        // Check localStorage for real ID mapping first
+                                                        const storedRealId = localStorage.getItem(`real_id_sub_${subSection.id}`);
+                                                        const realItemId = storedRealId || subSection.id;
+                                                        window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${realItemId}&name=${encodeURIComponent(subSection.name)}&subSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}`;
                                                       }}
                                                       className="bg-yellow2 hover:bg-yellow1 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
                                                       title="Edit Sub Section"
@@ -1720,58 +1702,45 @@ const SectionKursusPage = () => {
                                                                         : ""
                                                                     }`}
                                                                   >
-                                                                    {/* LEFT: drag + icon + title */}
-                                                                    <div className="flex items-center gap-3 px-3 py-2">
-                                                                      <span
-                                                                        {...provided5.dragHandleProps}
-                                                                        className="cursor-grab text-gray-400 hover:text-gray-600"
-                                                                      >
-                                                                        ⠿
-                                                                      </span>
-                                                                      <TypeIcon
-                                                                        type={
-                                                                          item.type
-                                                                        }
-                                                                      />
-                                                                      <span
-                                                                        className={`flex-1 ${!section.is_published ? "line-through opacity-45" : ""}`}
-                                                                      >
-                                                                        {
-                                                                          item.title
-                                                                        }
-                                                                      </span>
-                                                                    </div>
+                                                                    <span
+                                                                      {...provided5.dragHandleProps}
+                                                                      className="cursor-grab text-gray-400 hover:text-gray-600"
+                                                                    >
+                                                                      ⠿
+                                                                    </span>
+                                                                    <TypeIcon
+                                                                      type={
+                                                                        item.type
+                                                                      }
+                                                                    />
+                                                                    <span className={`flex-1 ${!section.is_published ? "line-through opacity-45" : ""}`}>
+                                                                      {
+                                                                        item.title
+                                                                      }
+                                                                    </span>
 
-                                                                    {/* RIGHT: action buttons */}
-                                                                    <div className="flex items-center gap-1.5 px-3 w-[120px] justify-end flex-shrink-0">
-                                                                      <button
-                                                                        onClick={() => {
-                                                                          const url =
-                                                                            window
-                                                                              .location
-                                                                              .pathname;
-                                                                          const segments =
-                                                                            url.split(
-                                                                              "/",
-                                                                            );
-                                                                          const courseId =
-                                                                            segments[
-                                                                              segments.indexOf(
-                                                                                "kursus",
-                                                                              ) +
-                                                                                1
-                                                                            ];
-                                                                          const userRole =
-                                                                            segments[2];
-                                                                          const category =
-                                                                            (
-                                                                              item.type ||
-                                                                              "article"
-                                                                            ).toLowerCase();
-                                                                          window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${item.id}&name=${encodeURIComponent(item.title)}&subSectionId=${subSection.id}&courseId=${courseId}&userRole=${userRole}`;
-                                                                        }}
-                                                                        className="bg-yellow2 hover:bg-yellow1 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
-                                                                        title="Edit Item"
+                                                                    <button
+                                                                      onClick={() => {
+                                                                        const url = window.location.pathname;
+                                                                        const segments = url.split("/");
+                                                                        const courseId = segments[segments.indexOf("kursus") + 1];
+                                                                        const userRole = segments[2];
+                                                                        const category = (item.type || "article").toLowerCase();
+                                                                        // Check localStorage for real ID mapping first
+                                                                        const storedRealId = localStorage.getItem(`real_id_${item.id}`);
+                                                                        const realItemId = storedRealId || item.id;
+                                                                        window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${realItemId}&name=${encodeURIComponent(item.title)}&subSectionId=${subSection.id}&parentSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}`;
+                                                                      }}
+                                                                      className="bg-yellow2 hover:bg-yellow1 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                                                      title="Edit Item"
+                                                                    >
+                                                                      <svg
+                                                                        xmlns="http://www.w3.org/2000/svg"
+                                                                        viewBox="0 0 24 24"
+                                                                        fill="none"
+                                                                        stroke="currentColor"
+                                                                        strokeWidth="2"
+                                                                        className="w-4 h-4"
                                                                       >
                                                                         <svg
                                                                           xmlns="http://www.w3.org/2000/svg"

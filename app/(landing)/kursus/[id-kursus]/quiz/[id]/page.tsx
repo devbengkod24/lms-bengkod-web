@@ -9,7 +9,7 @@ import QuizForm from "@/app/component/kursus/quiz/QuizForm";
 import QuizResult from "@/app/component/kursus/quiz/QuizResult";
 
 export default function QuizPage() {
-  const { courseId, sections, setCurrentArticle } = useKursusContext();
+  const { courseId, sections, setCurrentArticle, addCompletedItem } = useKursusContext();
   const pathname = usePathname();
   const pathParts = pathname.split("/");
   const idKursus = Number(pathParts[2]);
@@ -26,8 +26,10 @@ export default function QuizPage() {
   const [quizScore, setQuizScore] = useState<string>("");
   const [quizTotalPoints, setQuizTotalPoints] = useState<number>(0);
 
-  // Get user role from cookie
-  const userRole = Cookies.get("user_role") || "unknown";
+  // Get user role from cookie (normalize assistant/lecture to asisten/dosen)
+  let userRole = Cookies.get("user_role") || "unknown";
+  if (userRole === "assistant") userRole = "asisten";
+  if (userRole === "lecture") userRole = "dosen";
   const isStudent = userRole === "student";
   const isAdminOrAsisten = ["admin", "asisten", "dosen"].includes(userRole);
 
@@ -156,6 +158,8 @@ export default function QuizPage() {
               setQuizTotalPoints(newTotalPoints);
               // Then switch status after state is ready
               setQuizStatus("submitted");
+              // Update sidebar progress
+              addCompletedItem(quizId);
             } catch (error) {
               console.error("Error submitting quiz:", error);
               alert("Gagal submitting quiz. Silakan coba lagi.");

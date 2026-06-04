@@ -1,7 +1,7 @@
 "use client";
 import StudentFooter from "@/app/component/dashboard/student/Footer";
 import Aside from "@/app/component/dashboard/student/Aside";
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Nav from "@/app/component/dashboard/admin/Nav";
 
@@ -14,7 +14,39 @@ const Layout = ({ children }: LayoutProps) => {
   const parts = url.split("/");
   const userRole = parts[2];
 
-  const [sidebarIsOpen, setSidebarIsOpen] = useState(false);
+  const [sidebarIsOpen, setSidebarIsOpen] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      const mobile = window.innerWidth < 1024;
+      setIsMobile(mobile);
+
+      if (mobile) {
+        setSidebarIsOpen(false);
+      } else {
+        const stored = localStorage.getItem("sidebar_open");
+        if (stored === "false") {
+          setSidebarIsOpen(false);
+        } else {
+          setSidebarIsOpen(true);
+        }
+      }
+      setIsHydrated(true);
+    };
+
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+
+    return () => window.removeEventListener("resize", checkMobile);
+  }, [url]);
+
+  useEffect(() => {
+    if (isHydrated && !isMobile) {
+      localStorage.setItem("sidebar_open", String(sidebarIsOpen));
+    }
+  }, [sidebarIsOpen, isMobile, isHydrated]);
 
   const toggleSidebar = () => {
     setSidebarIsOpen(!sidebarIsOpen);
@@ -56,7 +88,7 @@ const Layout = ({ children }: LayoutProps) => {
   return (
     <div className="flex min-h-screen [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]">
       <Aside user={userRole} open={sidebarIsOpen} setOpen={toggleSidebar} />
-      <div className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300 ease-in-out ${sidebarIsOpen ? "lg:pl-64" : "pl-0"}`}>
+      <div className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300 ease-in-out ${sidebarIsOpen ? "pl-64" : "pl-0"}`}>
         <Nav open={sidebarIsOpen} setOpen={toggleSidebar} breadcrumbItems={modifiedData} />
         <div className="flex-1 px-2 py-4 lg:p-4 pt-[3px]">
           <div className="px-2 py-4 lg:p-4">

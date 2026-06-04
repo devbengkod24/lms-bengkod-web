@@ -271,7 +271,15 @@ const NavigationSidebar = ({
                         className={`pl-4 pr-2 py-1.5 flex items-center gap-2 cursor-pointer transition-colors ${(isDirectlySelected || isParentOfCurrent) ? "bg-[#EEF3FF]" : ""}`}
                       >
                         {isStudent ? (
-                          <SubSectionCircle completed={completedItems.includes(subSection.id)} active={isDirectlySelected} progress={subsubProgress} />
+                          <SubSectionCircle
+                            completed={
+                              subSubSections.length > 0
+                                ? subSubSections.every((ss) => completedItems.includes(ss.id))
+                                : completedItems.includes(subSection.id)
+                            }
+                            active={isDirectlySelected}
+                            progress={subsubProgress}
+                          />
                         ) : (
                           <svg width="16" height="16" viewBox="0 0 16 16" className="flex-shrink-0">
                             <circle cx="8" cy="8" r="6" fill="none" stroke="#d0d9f0" strokeWidth="2" />

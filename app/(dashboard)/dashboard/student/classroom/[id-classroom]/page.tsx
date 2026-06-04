@@ -130,8 +130,6 @@ const StudentClassroomPage = () => {
 
   return (
     <>
-      <Breadcrumb items={dataBreadcrumb} />
-
       <div className="p-4 lg:p-6 gap-x-4 gap-y-6 mt-2 border rounded-[8px] flex lg:flex-row flex-col gap-2">
         <div className="lg:w-1/2 flex lg:flex-row flex-col gap-4">
           <div className="bg-[#ECF2FF] p-6 rounded-[12px] flex items-center justify-center">
