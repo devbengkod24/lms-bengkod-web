@@ -79,7 +79,7 @@ const ImageSelector = ({ onClose, onSelect }: ImageSelectorProps) => {
       onSelect({
         full_url: selectedImage.full_url,
         title: selectedImage.title,
-        file: selectedImage.filename,
+        file: selectedImage.file,
         path_name: selectedImage.path_name,
       });
       onClose();

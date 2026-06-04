@@ -24,6 +24,7 @@ interface SectionRowProps {
   onDelete: (id: string) => void;
   onEditSubsection: (subsectionId: string) => void;
   onDeleteSubsection: (subsectionId: string) => void;
+  onAddSubsection: (name: string, type: "article" | "quiz" | "tugas") => void;
   baseUrl: string;
 }
 
@@ -86,6 +87,7 @@ const SectionRow: React.FC<SectionRowProps> = ({
   onDelete,
   onEditSubsection,
   onDeleteSubsection,
+  onAddSubsection,
   baseUrl,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -226,6 +228,7 @@ const SectionRow: React.FC<SectionRowProps> = ({
                     index={subIndex}
                     onEdit={onEditSubsection}
                     onDelete={onDeleteSubsection}
+                    onAdd={onAddSubsection}
                     baseUrl={`${baseUrl}/${subsection.id}`}
                   />
                 ))}
@@ -246,6 +249,7 @@ const SectionRow: React.FC<SectionRowProps> = ({
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         baseUrl={baseUrl}
+        onSubmit={onAddSubsection}
       />
     </>
   );

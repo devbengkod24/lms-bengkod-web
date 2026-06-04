@@ -1,5 +1,6 @@
 import axios, { AxiosResponse } from "axios";
 import {
+  createPatchRequest,
   createPostRequest,
   createPutRequest,
   createRequest,
@@ -370,4 +371,30 @@ export const fromApiFieldType = (apiType: string): string => {
 // Check if type is choice type
 export const isChoiceType = (type: string): boolean => {
   return type === "single" || type === "multiple" || type === "single_choice" || type === "multiple_choice";
+};
+
+// ==================== REORDER V3 ====================
+
+// Reorder sections in course
+export const patchReorderSections = async (
+  courseId: number,
+  order: { id: number; sort_order: number }[]
+): Promise<AxiosResponse> => {
+  return createPatchRequest(`/api/v3/courses/${courseId}/sections/reorder`, { order });
+};
+
+// Reorder sub-sections in section
+export const patchReorderSubSections = async (
+  sectionId: number,
+  order: { id: number; sort_order: number }[]
+): Promise<AxiosResponse> => {
+  return createPatchRequest(`/api/v3/sections/${sectionId}/sub-sections/reorder`, { order });
+};
+
+// Reorder sub-sub-sections in sub-section
+export const patchReorderSubSubSections = async (
+  subSectionId: number,
+  order: { id: number; sort_order: number }[]
+): Promise<AxiosResponse> => {
+  return createPatchRequest(`/api/v3/sub-sections/${subSectionId}/sub-sub-sections/reorder`, { order });
 };

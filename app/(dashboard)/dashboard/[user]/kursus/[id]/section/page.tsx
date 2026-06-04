@@ -10,6 +10,9 @@ import {
   postAdminSubSubSection,
   putAdminSectionCourses,
   putAdminSectionPublish,
+  patchReorderSections,
+  patchReorderSubSections,
+  patchReorderSubSubSections,
 } from "@/app/api/admin/course";
 import Button from "@/app/component/general/Button";
 import Input from "@/app/component/general/Input";
@@ -431,6 +434,33 @@ const SectionKursusPage = () => {
   // Keep old behavior: article and items are mostly UI here.
   // (Your previous file had duplicated JSX and broken structure.)
   const fetchData = async () => {
+    // First check localStorage - if it has sections data, use it instead of API
+    // This prevents API data (which may not have correct sort_order) from overwriting localStorage
+    const stored = localStorage.getItem(STORAGE_KEY(courseId));
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        if (parsed.sections && Array.isArray(parsed.sections) && parsed.sections.length > 0) {
+          // Validate data structure
+          const validSections = parsed.sections.filter(
+            (s: any) => s && typeof s.id !== 'undefined' && s.name
+          );
+          if (validSections.length > 0) {
+            // Use localStorage data (it's more up-to-date from recent reorder)
+            const restoredHidden = parsed.hiddenSections || {};
+            setHiddenSections(restoredHidden);
+            setListSections(validSections);
+            setSectionSubSections(convertSectionsToSubSections(validSections));
+            setIsLoading(false);
+            return;
+          }
+        }
+      } catch {
+        // ignore parse errors, fall through to API call
+      }
+    }
+
+    // If no localStorage or invalid, fetch from API
     try {
       const responseCourse = await getAdminSectionCourse(courseId);
       const apiData: ApiSection[] = responseCourse.data;
@@ -443,76 +473,22 @@ const SectionKursusPage = () => {
       const mappedSections = mapApiToSection(apiData);
       const mappedSubSections = mapApiToSubSections(apiData);
 
-      // Load hidden sections from localStorage and apply to mapped sections
-      const stored = localStorage.getItem(STORAGE_KEY(courseId));
-      let hiddenSections: Record<number, boolean> = {};
-      if (stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          if (parsed.hiddenSections) {
-            hiddenSections = parsed.hiddenSections;
-            // Apply hidden state to sections (is_published = !hidden)
-            mappedSections.forEach((s) => {
-              if (hiddenSections[s.id] !== undefined) {
-                s.is_published = !hiddenSections[s.id];
-              }
-            });
-          }
-        } catch {
-          // ignore
-        }
-      }
-
       setListSections(mappedSections);
       setSectionSubSections(mappedSubSections);
-      setHiddenSections(hiddenSections);
+      setHiddenSections({});
 
       // Persist to localStorage
-      localStorage.setItem(
-        STORAGE_KEY(courseId),
-        JSON.stringify({
-          course_id: courseId,
-          last_updated: new Date().toISOString(),
-          sections: mappedSections,
-          hiddenSections,
-        }),
-      );
+      localStorage.setItem(STORAGE_KEY(courseId), JSON.stringify({
+        course_id: courseId,
+        last_updated: new Date().toISOString(),
+        sections: mappedSections,
+        hiddenSections: {},
+      }));
       setIsLoading(false);
     } catch (err) {
-      // fallback: use localStorage, then dummy data
-      const stored = localStorage.getItem(STORAGE_KEY(courseId));
-      if (stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          // Validate data structure before using
-          if (
-            parsed.sections &&
-            Array.isArray(parsed.sections) &&
-            parsed.sections.length > 0
-          ) {
-            // Ensure sections have proper structure
-            const validSections = parsed.sections.filter(
-              (s: any) => s && typeof s.id !== "undefined" && s.name,
-            );
-            // Restore hidden sections
-            const restoredHidden = parsed.hiddenSections || {};
-            setHiddenSections(restoredHidden);
-            setListSections(validSections);
-            setSectionSubSections(convertSectionsToSubSections(validSections));
-            setIsLoading(false);
-            return;
-          }
-          // Invalid data, use dummy
-          setSectionSubSections(dummySubSections);
-          setListSections(dummySections);
-        } catch {
-          setSectionSubSections(dummySubSections);
-          setListSections(dummySections);
-        }
-      } else {
-        setSectionSubSections(dummySubSections);
-        setListSections(dummySections);
-      }
+      // fallback: use dummy data if no localStorage
+      setSectionSubSections(dummySubSections);
+      setListSections(dummySections);
       setIsLoading(false);
     }
   };
@@ -1160,7 +1136,7 @@ const SectionKursusPage = () => {
   };
 
   // ==================== DRAG ====================
-  const handleDragEnd = (result: any) => {
+  const handleDragEnd = async (result: any) => {
     const { source, destination, type } = result;
     if (!destination) return;
 
@@ -1169,76 +1145,98 @@ const SectionKursusPage = () => {
         const updated = Array.from(listSections);
         const [moved] = updated.splice(source.index, 1);
         updated.splice(destination.index, 0, moved);
-        setListSections(updated.map((s, i) => ({ ...s, sort_order: i + 1 })));
+        const reorderedSections = updated.map((s, i) => ({ ...s, sort_order: i + 1 }));
+        setListSections(reorderedSections);
+
+        // Call API to reorder
+        const order = reorderedSections.map((s, i) => ({ id: s.id, sort_order: i + 1 }));
+        try {
+          await patchReorderSections(Number(courseId), order);
+          toast.success("Urutan section berhasil diperbarui");
+        } catch (error: any) {
+          toast.error(`Gagal mengurutkan section: ${error.message ?? "Unknown error"}`);
+        }
       }
       return;
     }
 
-    // For UI safety: minimal handling.
-    // Your original file had complex nested reorder logic + duplicated JSX.
     if (type === "SUBSECTION") {
       const sid = Number(source.droppableId.replace("subsections-", ""));
       const subs = [...(sectionSubSections[sid] ?? [])];
       const [moved] = subs.splice(source.index, 1);
       subs.splice(destination.index, 0, moved);
       const reorderedSubs = subs.map((s, i) => ({ ...s, sort_order: i + 1 }));
-      setSectionSubSections((prev) => {
-        const next = { ...prev, [sid]: reorderedSubs };
-        return next;
+
+      // Calculate the updated listSections BEFORE setState to avoid stale closure
+      const updatedSections = listSections.map((section) => {
+        if (section.id === sid) {
+          return { ...section, subSections: reorderedSubs };
+        }
+        return section;
       });
-      // Also update listSections and persist
-      setListSections((prev) => {
-        const updated = prev.map((section) => {
-          if (section.id === sid) {
-            return { ...section, subSections: reorderedSubs };
-          }
-          return section;
-        });
-        saveSectionsToStorage(courseId, updated);
-        return updated;
-      });
+
+      // Update both states
+      setSectionSubSections((prev) => ({ ...prev, [sid]: reorderedSubs }));
+      setListSections(updatedSections);
+      saveSectionsToStorage(courseId, updatedSections);
+
+      // Call API to reorder sub-sections
+      const order = reorderedSubs.map((s, i) => ({ id: s.id, sort_order: i + 1 }));
+      try {
+        await patchReorderSubSections(sid, order);
+        toast.success("Urutan sub section berhasil diperbarui");
+      } catch (error: any) {
+        toast.error(`Gagal mengurutkan sub section: ${error.message ?? "Unknown error"}`);
+      }
     }
 
     if (type === "ITEM") {
       const subId = Number(source.droppableId.replace("items-", ""));
-      setSectionSubSections((prev) => {
-        const next = { ...prev };
-        for (const key of Object.keys(next)) {
-          const sid = Number(key);
-          const subs = next[sid] ?? [];
-          const idx = subs.findIndex((s) => s.id === subId);
-          if (idx === -1) continue;
-          const sub = subs[idx];
-          const items = [...(sub.items ?? [])];
-          const [moved] = items.splice(source.index, 1);
-          items.splice(destination.index, 0, moved);
-          subs[idx] = { ...sub, items };
-          next[sid] = subs;
+
+      // First calculate the new items order from current sectionSubSections
+      const subs = sectionSubSections[subId] ?? [];
+      const subIdx = subs.findIndex((s) => s.id === subId);
+      if (subIdx === -1) return;
+
+      const sub = subs[subIdx];
+      const items = [...(sub.items ?? [])];
+      const [moved] = items.splice(source.index, 1);
+      items.splice(destination.index, 0, moved);
+      const reorderedItems = items.map((item: any, i: number) => ({ ...item, sort_order: i + 1 }));
+
+      // Build the new sectionSubSections with updated items
+      const newSectionSubSections = { ...sectionSubSections };
+      const updatedSub = { ...sub, items: reorderedItems };
+      const updatedSubs = [...(newSectionSubSections[subId] ?? [])];
+      updatedSubs[subIdx] = updatedSub;
+      newSectionSubSections[subId] = updatedSubs;
+
+      // Calculate the updated listSections BEFORE setState to avoid stale closure
+      const updatedSections = listSections.map((section) => ({
+        ...section,
+        subSections: (section.subSections || []).map((subItem) => {
+          if (subItem.id === subId) {
+            return { ...subItem, items: reorderedItems };
+          }
+          return subItem;
+        }),
+      }));
+
+      // Update both states
+      setSectionSubSections(newSectionSubSections);
+      setListSections(updatedSections);
+      saveSectionsToStorage(courseId, updatedSections);
+
+      // Call API to reorder sub-sub-sections with the correct reordered items
+      const order = reorderedItems.map((item: any) => ({ id: item.id, sort_order: item.sort_order }));
+      if (order.length > 0) {
+        try {
+          await patchReorderSubSubSections(subId, order);
+          toast.success("Urutan item berhasil diperbarui");
+        } catch (error: any) {
+          toast.error(`Gagal mengurutkan item: ${error.message ?? "Unknown error"}`);
         }
-        return next;
-      });
-      // Also update listSections and persist
-      setListSections((prev) => {
-        const updated = prev.map((section) => ({
-          ...section,
-          subSections: (section.subSections || []).map((sub) => {
-            if (sub.id === subId) {
-              const subSid = Object.keys(sectionSubSections).find(
-                (k) => Number(k) === section.id,
-              );
-              const subItems = subSid
-                ? (sectionSubSections[Number(subSid)] || []).find(
-                    (s) => s.id === subId,
-                  )?.items || []
-                : sub.items || [];
-              return { ...sub, items: subItems };
-            }
-            return sub;
-          }),
-        }));
-        saveSectionsToStorage(courseId, updated);
-        return updated;
-      });
+      }
     }
   };
 
@@ -1718,29 +1716,20 @@ const SectionKursusPage = () => {
                                                                         item.title
                                                                       }
                                                                     </span>
-
-                                                                    <button
-                                                                      onClick={() => {
-                                                                        const url = window.location.pathname;
-                                                                        const segments = url.split("/");
-                                                                        const courseId = segments[segments.indexOf("kursus") + 1];
-                                                                        const userRole = segments[2];
-                                                                        const category = (item.type || "article").toLowerCase();
-                                                                        // Check localStorage for real ID mapping first
-                                                                        const storedRealId = localStorage.getItem(`real_id_${item.id}`);
-                                                                        const realItemId = storedRealId || item.id;
-                                                                        window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${realItemId}&name=${encodeURIComponent(item.title)}&subSectionId=${subSection.id}&parentSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}`;
-                                                                      }}
-                                                                      className="bg-yellow2 hover:bg-yellow1 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
-                                                                      title="Edit Item"
-                                                                    >
-                                                                      <svg
-                                                                        xmlns="http://www.w3.org/2000/svg"
-                                                                        viewBox="0 0 24 24"
-                                                                        fill="none"
-                                                                        stroke="currentColor"
-                                                                        strokeWidth="2"
-                                                                        className="w-4 h-4"
+                                                                    <div className="flex items-center gap-1">
+                                                                      <button
+                                                                        onClick={() => {
+                                                                          const url = window.location.pathname;
+                                                                          const segments = url.split("/");
+                                                                          const courseId = segments[segments.indexOf("kursus") + 1];
+                                                                          const userRole = segments[2];
+                                                                          const category = (item.type || "article").toLowerCase();
+                                                                          const storedRealId = localStorage.getItem(`real_id_${item.id}`);
+                                                                          const realItemId = storedRealId || item.id;
+                                                                          window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${realItemId}&name=${encodeURIComponent(item.title)}&subSectionId=${subSection.id}&parentSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}`;
+                                                                        }}
+                                                                        className="bg-yellow2 hover:bg-yellow1 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                                                        title="Edit Item"
                                                                       >
                                                                         <svg
                                                                           xmlns="http://www.w3.org/2000/svg"
@@ -1754,7 +1743,6 @@ const SectionKursusPage = () => {
                                                                           <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
                                                                         </svg>
                                                                       </button>
-
                                                                       <button
                                                                         onClick={() =>
                                                                           handleOpenDeleteModal(
@@ -1781,15 +1769,12 @@ const SectionKursusPage = () => {
                                                                         </svg>
                                                                       </button>
                                                                     </div>
-                                                                    {/* END RIGHT */}
                                                                   </div>
                                                                 )}
                                                               </Draggable>
                                                             ),
                                                           )}
-                                                          {
-                                                            provided4.placeholder
-                                                          }
+                                                          {provided4.placeholder}
                                                         </div>
                                                       )}
                                                     </Droppable>
