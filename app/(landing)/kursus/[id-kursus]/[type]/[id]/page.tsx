@@ -506,7 +506,7 @@ export default function ContentPage() {
                   <div className="prose prose-sm" dangerouslySetInnerHTML={{ __html: block.content || "" }} />
                 )}
                 {block.type === "image" && (
-                  <img src={block.content} alt="" className="max-w-full rounded-lg" style={{ maxWidth: "720px", margin: "0 auto" }} />
+                  <img src={block.content} alt="" style={{ maxWidth: "720px", margin: "0 auto", borderRadius: "8px" }} />
                 )}
                 {block.type === "video" && block.content && (
                   <div style={{ display: "flex", justifyContent: "center" }}>
@@ -536,7 +536,10 @@ export default function ContentPage() {
               {contentBlocks.map((block, index) => (
                 <div key={index}>
                   {block.type === "richtext" && (
-                    <div className="prose prose-sm max-w-none px-5" dangerouslySetInnerHTML={{ __html: block.content }} />
+                    <div
+                      className="prose prose-sm max-w-none px-5"
+                      dangerouslySetInnerHTML={{ __html: marked.parse(block.content || "") }}
+                    />
                   )}
                   {block.type === "video" && block.content && (
                     <div style={{ display: "flex", justifyContent: "center" }}>
@@ -551,7 +554,17 @@ export default function ContentPage() {
                     </div>
                   )}
                   {block.type === "image" && (
-                    <img src={block.content} alt="" style={{ maxWidth: "720px", width: "100%", display: "block", margin: "0 auto" }} />
+                    <img src={block.content} alt="" style={{ maxWidth: "720px", width: "100%", display: "block", margin: "0 auto", borderRadius: "8px" }} />
+                  )}
+                  {(block.type === "file_upload" || block.type === "file") && (
+                    <div className="border-2 border-dashed border-gray-200 rounded-lg min-h-[120px] flex flex-col items-center justify-center bg-neutral5">
+                      <svg className="w-10 h-10 text-neutral3 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                      </svg>
+                      <p className="text-sm text-neutral3">File upload</p>
+                    </div>
                   )}
                 </div>
               ))}
