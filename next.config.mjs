@@ -18,6 +18,16 @@ const nextConfig = {
         protocol: 'http',
         hostname: 'localhost',
       },
+      // Dynamically parse NEXT_PUBLIC_IMAGE_DOMAINS env var (comma-separated list)
+      // Example: bengkod-api.rayhanashlikh.my.id,mahasiswa.dinus.ac.id,api-bengkelkoding.dinus.id,images.unsplash.com
+      ...(process.env.NEXT_PUBLIC_IMAGE_DOMAINS || '')
+        .split(',')
+        .map((domain) => domain.trim())
+        .filter(Boolean)
+        .map((hostname) => ({
+          protocol: 'https',
+          hostname,
+        })),
     ],
   },
 };
