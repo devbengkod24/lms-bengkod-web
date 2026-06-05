@@ -66,6 +66,7 @@ interface ApiSection {
   title: string;
   type: string;
   is_published: boolean;
+  sort_order?: number;
   sub_sections: ApiSubSection[];
 }
 
@@ -73,6 +74,7 @@ interface ApiSubSection {
   id: number;
   title: string;
   type: string;
+  sort_order?: number;
   sub_sub_sections: ApiContentItem[];
 }
 
@@ -80,6 +82,7 @@ interface ApiContentItem {
   id: number;
   title: string;
   type: string;
+  sort_order?: number;
 }
 
 const mapApiToSection = (apiSections: ApiSection[]): Section[] => {
@@ -87,21 +90,21 @@ const mapApiToSection = (apiSections: ApiSection[]): Section[] => {
     id: sec.id,
     name: sec.title,
     type: sec.type as CategoryType,
-    sort_order: 0,
-    is_published: sec.is_published ?? true,
+    sort_order: sec.sort_order ?? 0,
+    is_published: Boolean(sec.is_published ?? false),
     subSections: sec.sub_sections.map(
       (sub): SubSection => ({
         id: sub.id,
         name: sub.title,
         category: sub.type as CategoryType,
-        sort_order: 0,
+        sort_order: sub.sort_order ?? 0,
         subSections: [],
         items: sub.sub_sub_sections.map(
           (item): ContentItem => ({
             id: item.id,
             title: item.title,
             type: item.type as CategoryType,
-            sort_order: 0,
+            sort_order: item.sort_order ?? 0,
           }),
         ),
       }),
@@ -119,14 +122,14 @@ const mapApiToSubSections = (
         id: sub.id,
         name: sub.title,
         category: sub.type as CategoryType,
-        sort_order: 0,
+        sort_order: sub.sort_order ?? 0,
         subSections: [],
         items: sub.sub_sub_sections.map(
           (item): ContentItem => ({
             id: item.id,
             title: item.title,
             type: item.type as CategoryType,
-            sort_order: 0,
+            sort_order: item.sort_order ?? 0,
           }),
         ),
       }),
@@ -350,31 +353,20 @@ const SectionKursusPage = () => {
   const segments = url.split("/");
   const courseId = segments[segments.indexOf("kursus") + 1];
 
-  // Load from localStorage FIRST to avoid empty flash on back navigation
-  const cachedSections = loadSectionsFromStorage(courseId);
-  const cachedSubSections =
-    cachedSections && cachedSections.length > 0 && cachedSections[0].id !== 0
-      ? convertSectionsToSubSections(cachedSections)
-      : dummySubSections;
-
   // ==================== STATES ====================
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [listSections, setListSections] = useState<Section[]>(
-    cachedSections && cachedSections.length > 0 && cachedSections[0].id !== 0
-      ? cachedSections
-      : [
-          {
-            id: 0,
-            name: "",
-            type: "article" as CategoryType,
-            sort_order: 0,
-            is_published: false,
-            subSections: [],
-          },
-        ],
-  );
+  const [listSections, setListSections] = useState<Section[]>([
+    {
+      id: 0,
+      name: "",
+      type: "article" as CategoryType,
+      sort_order: 0,
+      is_published: false,
+      subSections: [],
+    },
+  ]);
 
   const [expandedSections, setExpandedSections] = useState<
     Record<number, boolean>
@@ -388,7 +380,7 @@ const SectionKursusPage = () => {
 
   // local UI-only (fallback)
   const [sectionSubSections, setSectionSubSections] =
-    useState<Record<number, SubSection[]>>(cachedSubSections);
+    useState<Record<number, SubSection[]>>(dummySubSections);
 
   // Forms / modals
   const [titleSection, setTitleSection] = useState("");
@@ -434,33 +426,7 @@ const SectionKursusPage = () => {
   // Keep old behavior: article and items are mostly UI here.
   // (Your previous file had duplicated JSX and broken structure.)
   const fetchData = async () => {
-    // First check localStorage - if it has sections data, use it instead of API
-    // This prevents API data (which may not have correct sort_order) from overwriting localStorage
-    const stored = localStorage.getItem(STORAGE_KEY(courseId));
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        if (parsed.sections && Array.isArray(parsed.sections) && parsed.sections.length > 0) {
-          // Validate data structure
-          const validSections = parsed.sections.filter(
-            (s: any) => s && typeof s.id !== 'undefined' && s.name
-          );
-          if (validSections.length > 0) {
-            // Use localStorage data (it's more up-to-date from recent reorder)
-            const restoredHidden = parsed.hiddenSections || {};
-            setHiddenSections(restoredHidden);
-            setListSections(validSections);
-            setSectionSubSections(convertSectionsToSubSections(validSections));
-            setIsLoading(false);
-            return;
-          }
-        }
-      } catch {
-        // ignore parse errors, fall through to API call
-      }
-    }
-
-    // If no localStorage or invalid, fetch from API
+    // Always fetch from API - backend returns data ordered by sort_order
     try {
       const responseCourse = await getAdminSectionCourse(courseId);
       const apiData: ApiSection[] = responseCourse.data;
@@ -473,17 +439,14 @@ const SectionKursusPage = () => {
       const mappedSections = mapApiToSection(apiData);
       const mappedSubSections = mapApiToSubSections(apiData);
 
+      // DEBUG
+      const section1 = mappedSections.find((s: any) => s.id === 1);
+      console.log("DEBUG section 1:", section1?.is_published, "raw:", apiData.find((s: any) => s.id === 1)?.is_published);
+
       setListSections(mappedSections);
       setSectionSubSections(mappedSubSections);
       setHiddenSections({});
 
-      // Persist to localStorage
-      localStorage.setItem(STORAGE_KEY(courseId), JSON.stringify({
-        course_id: courseId,
-        last_updated: new Date().toISOString(),
-        sections: mappedSections,
-        hiddenSections: {},
-      }));
       setIsLoading(false);
     } catch (err) {
       // fallback: use dummy data if no localStorage
@@ -573,19 +536,6 @@ const SectionKursusPage = () => {
     );
     setHiddenSections((prev) => ({ ...prev, [sid]: !newPublishedState }));
 
-    // Persist hidden state to localStorage
-    const stored = localStorage.getItem(STORAGE_KEY(courseId));
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        parsed.hiddenSections = parsed.hiddenSections || {};
-        parsed.hiddenSections[sid] = !newPublishedState;
-        localStorage.setItem(STORAGE_KEY(courseId), JSON.stringify(parsed));
-      } catch {
-        // ignore storage error
-      }
-    }
-
     try {
       await putAdminSectionPublish(sid, newPublishedState);
       toast.success(
@@ -653,6 +603,9 @@ const SectionKursusPage = () => {
       // Save section type to localStorage for later use
       saveSectionTypeToStorage(newSectionId, selectedType);
 
+      // Clear localStorage cache so fetchData gets fresh data from API
+      localStorage.removeItem(STORAGE_KEY(courseId));
+
       // Tidak redirect ke form builder - tetap di halaman list section
       // Biarkan user mengedit dari tombol edit yang ada di list section
       await fetchData();
@@ -710,8 +663,7 @@ const SectionKursusPage = () => {
               (s) => s.id !== deleteId,
             ),
           }));
-          saveSectionsToStorage(courseId, updated);
-          return updated;
+                    return updated;
         });
       } else if (deleteType === "section" && deleteId != null) {
         // Deleting section
@@ -723,8 +675,7 @@ const SectionKursusPage = () => {
         toast.success("Successfully delete the section");
         setListSections((prev) => {
           const updated = prev.filter((s) => s.id !== deleteId);
-          saveSectionsToStorage(courseId, updated);
-          return updated;
+                    return updated;
         });
         setExpandedSections((prev) => {
           const next = { ...prev };
@@ -774,8 +725,7 @@ const SectionKursusPage = () => {
               return sub;
             }),
           }));
-          saveSectionsToStorage(courseId, updated);
-          return updated;
+                    return updated;
         });
       }
 
@@ -882,8 +832,7 @@ const SectionKursusPage = () => {
           }),
         };
       });
-      saveSectionsToStorage(courseId, updated);
-      return updated;
+            return updated;
     });
 
     try {
@@ -941,8 +890,7 @@ const SectionKursusPage = () => {
               return sub;
             }),
           }));
-          saveSectionsToStorage(courseId, updated);
-          return updated;
+                    return updated;
         });
         console.log("Replaced temp item", newItem.id, "with real ID:", realId, "- item now visible in UI");
       }
@@ -987,8 +935,7 @@ const SectionKursusPage = () => {
             return sub;
           }),
         }));
-        saveSectionsToStorage(courseId, updated);
-        return updated;
+                return updated;
       });
     }
 
@@ -1037,8 +984,7 @@ const SectionKursusPage = () => {
         }
         return section;
       });
-      saveSectionsToStorage(courseId, updated);
-      return updated;
+            return updated;
     });
 
     try {
@@ -1091,8 +1037,7 @@ const SectionKursusPage = () => {
             }
             return section;
           });
-          saveSectionsToStorage(courseId, updated);
-          return updated;
+                    return updated;
         });
         console.log(
           "Updated sub-section ID from",
@@ -1127,8 +1072,7 @@ const SectionKursusPage = () => {
           }
           return section;
         });
-        saveSectionsToStorage(courseId, updated);
-        return updated;
+                return updated;
       });
     }
 
@@ -1178,7 +1122,6 @@ const SectionKursusPage = () => {
       // Update both states
       setSectionSubSections((prev) => ({ ...prev, [sid]: reorderedSubs }));
       setListSections(updatedSections);
-      saveSectionsToStorage(courseId, updatedSections);
 
       // Call API to reorder sub-sections
       const order = reorderedSubs.map((s, i) => ({ id: s.id, sort_order: i + 1 }));
@@ -1225,9 +1168,8 @@ const SectionKursusPage = () => {
       // Update both states
       setSectionSubSections(newSectionSubSections);
       setListSections(updatedSections);
-      saveSectionsToStorage(courseId, updatedSections);
 
-      // Call API to reorder sub-sub-sections with the correct reordered items
+      // Call API to reorder sub-sub-sections
       const order = reorderedItems.map((item: any) => ({ id: item.id, sort_order: item.sort_order }));
       if (order.length > 0) {
         try {
@@ -1694,7 +1636,7 @@ const SectionKursusPage = () => {
                                                                       provided5.innerRef
                                                                     }
                                                                     {...provided5.draggableProps}
-                                                                    className={`grid grid-cols-[1fr_auto] items-center bg-gray-50 rounded mb-1 ${
+                                                                    className={`flex items-center gap-2 bg-gray-50 rounded mb-1 px-2 py-2 ${
                                                                       snapshot5.isDragging
                                                                         ? "shadow-lg"
                                                                         : ""
@@ -1702,7 +1644,7 @@ const SectionKursusPage = () => {
                                                                   >
                                                                     <span
                                                                       {...provided5.dragHandleProps}
-                                                                      className="cursor-grab text-gray-400 hover:text-gray-600"
+                                                                      className="cursor-grab text-gray-400 hover:text-gray-600 flex-shrink-0"
                                                                     >
                                                                       ⠿
                                                                     </span>
@@ -1711,12 +1653,12 @@ const SectionKursusPage = () => {
                                                                         item.type
                                                                       }
                                                                     />
-                                                                    <span className={`flex-1 ${!section.is_published ? "line-through opacity-45" : ""}`}>
+                                                                    <span className={`flex-1 text-sm ${!section.is_published ? "line-through opacity-45" : ""}`}>
                                                                       {
                                                                         item.title
                                                                       }
                                                                     </span>
-                                                                    <div className="flex items-center gap-1">
+                                                                    <div className="flex items-center gap-1 flex-shrink-0">
                                                                       <button
                                                                         onClick={() => {
                                                                           const url = window.location.pathname;
