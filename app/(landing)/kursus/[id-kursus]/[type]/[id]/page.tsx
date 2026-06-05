@@ -538,7 +538,7 @@ export default function ContentPage() {
                   {block.type === "richtext" && (
                     <div
                       className="prose prose-sm max-w-none px-5"
-                      dangerouslySetInnerHTML={{ __html: marked.parse(block.content || "") }}
+                      dangerouslySetInnerHTML={{ __html: marked.parse(block.content || "") as string }}
                     />
                   )}
                   {block.type === "video" && block.content && (
