@@ -184,3 +184,21 @@ export const postChangeStatusTask = async (
     `/api/v1/${user}/classrooms/${idClassroom}/assignments/${idAssignment}/tasks/${idTask}/change-status`,
     { task_status: status }
   );
+
+// quiz list grouped by course
+export const getQuizListByCourse = async (classroomId: string) =>
+  createRequest(
+    `/api/v3/assistant/assistant-submissions?classroom_id=${classroomId}`
+  );
+
+// quiz student list by assignment
+export const getQuizStudentList = async (itemId: string, itemType: string) =>
+  createRequest(
+    `/api/v3/assistant/assistant-submissions/${itemId}/${itemType}/students`
+  );
+
+// quiz submission detail for grading
+export const getQuizSubmissionDetail = async (courseId: string, type: string, itemId: string) =>
+  createRequest(
+    `/api/v3/courses/${courseId}/${type}/${itemId}/submissions`
+  );
