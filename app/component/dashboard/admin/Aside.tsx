@@ -531,6 +531,27 @@ const navigations = {
         },
       ],
     },
+    // Token
+    {
+      icon: (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24px"
+          viewBox="0 0 20 22"
+          fill="none"
+        >
+          <path
+            d="M10.0004 20.5999L18.3142 15.7999V6.1999L10.0004 1.3999L1.68652 6.1999V15.7999L10.0004 20.5999ZM10.0004 20.5999V11.5999M10.0004 11.5999L2.20037 6.7999M10.0004 11.5999L17.8004 6.7999"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ),
+      title: "Token",
+      link: "/dashboard/admin/token",
+    },
   ],
   dosen: [
     // dashboard
