@@ -83,7 +83,7 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
           const studentScore = getScoreForQuestion(q.id);
 
           return (
-            <div key={q.id} className="bg-white rounded-xl border border-neutral4 p-6">
+            <div key={q.id} className="bg-white rounded-xl p-6">
               {/* Question header */}
               <div className="flex items-baseline gap-2 mb-3">
                 <span className="text-base font-medium text-neutral1">
