@@ -186,9 +186,19 @@ export const postChangeStatusTask = async (
   );
 
 // quiz list grouped by course
-export const getQuizListByCourse = async (
-  classroomId: string
-): Promise<AxiosResponse> =>
+export const getQuizListByCourse = async (classroomId: string) =>
   createRequest(
-    `/v3/assistant/assistant-submissions?classroom_id=${classroomId}`
+    `/api/v3/assistant/assistant-submissions?classroom_id=${classroomId}`
+  );
+
+// quiz student list by assignment
+export const getQuizStudentList = async (itemId: string, itemType: string) =>
+  createRequest(
+    `/api/v3/assistant/assistant-submissions/${itemId}/${itemType}/students`
+  );
+
+// quiz submission detail for grading
+export const getQuizSubmissionDetail = async (courseId: string, type: string, itemId: string) =>
+  createRequest(
+    `/api/v3/courses/${courseId}/${type}/${itemId}/submissions`
   );
