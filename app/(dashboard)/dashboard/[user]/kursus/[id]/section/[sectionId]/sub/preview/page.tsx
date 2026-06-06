@@ -41,7 +41,7 @@ const CategoryBadge = ({ type }: { type: CategoryType }) => {
 // ============================================================
 function SingleChoicePreview({ label, options, points = 0, correctAnswer }: { label: string; options?: { id: string; text: string; is_correct?: boolean }[]; points?: number; correctAnswer?: string }) {
   return (
-    <div className="bg-white rounded-xl border border-neutral4 p-6">
+    <div className="bg-white rounded-xl p-6">
       <div className="flex items-baseline gap-2 mb-3">
         <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
         <span className="text-xs text-neutral3">· {points} poin</span>
@@ -74,7 +74,7 @@ function SingleChoicePreview({ label, options, points = 0, correctAnswer }: { la
 
 function MultipleChoicePreview({ label, options, points = 0, correctAnswer }: { label: string; options?: { id: string; text: string; is_correct?: boolean }[]; points?: number; correctAnswer?: string | string[] }) {
   return (
-    <div className="bg-white rounded-xl border border-neutral4 p-6">
+    <div className="bg-white rounded-xl p-6">
       <div className="flex items-baseline gap-2 mb-3">
         <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
         <span className="text-xs text-neutral3">· {points} poin</span>
@@ -107,7 +107,7 @@ function MultipleChoicePreview({ label, options, points = 0, correctAnswer }: { 
 
 function ShortTextPreview({ label, points = 0 }: { label: string; points?: number }) {
   return (
-    <div className="bg-white rounded-xl border border-neutral4 p-6">
+    <div className="bg-white rounded-xl p-6">
       <div className="flex items-baseline gap-2 mb-3">
         <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
         <span className="text-xs text-neutral3">· {points} poin</span>
@@ -124,7 +124,7 @@ function ShortTextPreview({ label, points = 0 }: { label: string; points?: numbe
 
 function LongTextPreview({ label, points = 0 }: { label: string; points?: number }) {
   return (
-    <div className="bg-white rounded-xl border border-neutral4 p-6">
+    <div className="bg-white rounded-xl p-6">
       <div className="flex items-baseline gap-2 mb-3">
         <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
         <span className="text-xs text-neutral3">· {points} poin</span>
@@ -141,7 +141,7 @@ function LongTextPreview({ label, points = 0 }: { label: string; points?: number
 
 function NumberPreview({ label, points = 0 }: { label: string; points?: number }) {
   return (
-    <div className="bg-white rounded-xl border border-neutral4 p-6">
+    <div className="bg-white rounded-xl p-6">
       <div className="flex items-baseline gap-2 mb-3">
         <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
         <span className="text-xs text-neutral3">· {points} poin</span>
@@ -158,7 +158,7 @@ function NumberPreview({ label, points = 0 }: { label: string; points?: number }
 
 function DatePreview({ label, points = 0 }: { label: string; points?: number }) {
   return (
-    <div className="bg-white rounded-xl border border-neutral4 p-6">
+    <div className="bg-white rounded-xl p-6">
       <div className="flex items-baseline gap-2 mb-3">
         <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
         <span className="text-xs text-neutral3">· {points} poin</span>

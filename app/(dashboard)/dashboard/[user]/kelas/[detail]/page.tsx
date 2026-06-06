@@ -388,7 +388,12 @@ export default function DashboardDetailKelasPage() {
                                                   </td>
                                                   <td className="px-4 py-3">
                                                     <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full ${needsManualGrading ? "bg-yellow-100 text-yellow-700" : "bg-green-100 text-green-700"}`}>
-                                                      {needsManualGrading ? "✏️ Manual" : "✓ Auto"}
+                                                      {needsManualGrading ? (
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                                      ) : (
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                                      )}
+                                                      {needsManualGrading ? "Manual" : "Auto"}
                                                     </span>
                                                   </td>
                                                   <td className="px-4 py-3">

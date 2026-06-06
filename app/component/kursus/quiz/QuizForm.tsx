@@ -69,7 +69,7 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
       {/* Questions */}
       <div className="space-y-6">
         {questions.map((q, index) => (
-          <div key={q.id} className="bg-white rounded-xl border border-neutral4 p-6">
+          <div key={q.id} className="bg-white rounded-xl p-6">
             {/* Question header */}
             <div className="flex items-baseline gap-2 mb-3">
               <span className="text-base font-medium text-neutral1">
