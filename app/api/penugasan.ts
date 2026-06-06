@@ -184,3 +184,11 @@ export const postChangeStatusTask = async (
     `/api/v1/${user}/classrooms/${idClassroom}/assignments/${idAssignment}/tasks/${idTask}/change-status`,
     { task_status: status }
   );
+
+// quiz list grouped by course
+export const getQuizListByCourse = async (
+  classroomId: string
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/v3/assistant/assistant-submissions?classroom_id=${classroomId}`
+  );

@@ -24,7 +24,7 @@ import { useClassroom } from "./hooks/useClassroom";
 const SECTIONS = [
   { id: "pertemuan", label: "Pertemuan" },
   { id: "mahasiswa", label: "Mahasiswa" },
-  { id: "tugas", label: "Tugas" },
+  { id: "penugasan", label: "Penugasan" },
   { id: "informasi", label: "Informasi" },
 ];
 
@@ -103,6 +103,55 @@ export default function DashboardDetailKelasPage() {
     handleDownloadRecap,
     fetchClassrooms,
   } = useClassroom({ classroomId, role_user, access });
+
+  // Sub-tab state for Penugasan section
+  const [activeSubTab, setActiveSubTab] = React.useState<"quiz" | "tugas">("quiz");
+
+  // Quiz accordion state
+  const [expandedCourses, setExpandedCourses] = React.useState<Set<string>>(new Set(["course-1"]));
+
+  // Dummy data for quiz list
+  const dummyCourses = [
+    {
+      id: "course-1",
+      name: "Data Science Pemula",
+      initials: "DS",
+      color: "blue",
+      quizzes: [
+        { id: "q1", title: "KUIS AN", submitted: 2, total: 6, grading: "auto" },
+        { id: "q2", title: "KUIS PYTHON", submitted: 0, total: 6, grading: "manual" },
+        { id: "q3", title: "UTS Data Science", submitted: 6, total: 6, grading: "manual" },
+      ],
+    },
+    {
+      id: "course-2",
+      name: "Data Science Intermediate",
+      initials: "DS",
+      color: "purple",
+      quizzes: [
+        { id: "q4", title: "Machine Learning Basics", submitted: 3, total: 6, grading: "auto" },
+      ],
+    },
+    {
+      id: "course-3",
+      name: "Python Dasar",
+      initials: "PD",
+      color: "green",
+      quizzes: [],
+    },
+  ];
+
+  const toggleCourse = (courseId: string) => {
+    setExpandedCourses((prev) => {
+      const next = new Set(prev);
+      if (next.has(courseId)) {
+        next.delete(courseId);
+      } else {
+        next.add(courseId);
+      }
+      return next;
+    });
+  };
 
   if (loading) return <SkeletonDetailKelas />;
   if (error) return <p>Kelas Tidak ditemukan</p>;
@@ -190,27 +239,176 @@ export default function DashboardDetailKelasPage() {
                   />
                 )}
 
-                {activeSection === "tugas" && (
-                  <TugasSection
-                    tugas={tugas}
-                    kelasItem={kelasItem}
-                    isMobile={isMobile}
-                    searchTerm={searchTerm}
-                    setSearchTerm={setSearchTerm}
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    totalPages={totalPages}
-                    onOpenDeleteModal={handleOpenDeleteModal}
-                    fetchClassrooms={fetchClassrooms}
-                    role_user={role_user}
-                    deleteAssignment={function (
-                      classroomId: number,
-                      assignmentId: string,
-                      role_user: string,
-                    ): Promise<void> {
-                      throw new Error("Function not implemented.");
-                    }}
-                  />
+                {activeSection === "penugasan" && (
+                  <div className="mt-2">
+                    {/* Sub-tabs - Segmented Control */}
+                    <div className="inline-flex bg-gray-100 rounded-lg p-1 border border-gray-200 mb-6">
+                      <button
+                        onClick={() => setActiveSubTab("quiz")}
+                        className={`flex items-center gap-1.5 px-4 py-2 rounded-md font-medium text-sm transition-all ${
+                          activeSubTab === "quiz"
+                            ? "bg-white text-primary1 shadow-sm"
+                            : "text-gray-500 hover:text-gray-700"
+                        }`}
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                          <path d="M15 2H9a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1z" />
+                          <line x1="9" y1="9" x2="15" y2="9" />
+                          <line x1="9" y1="13" x2="15" y2="13" />
+                          <line x1="9" y1="17" x2="11" y2="17" />
+                        </svg>
+                        Quiz
+                      </button>
+                      <button
+                        onClick={() => setActiveSubTab("tugas")}
+                        className={`flex items-center gap-1.5 px-4 py-2 rounded-md font-medium text-sm transition-all ${
+                          activeSubTab === "tugas"
+                            ? "bg-white text-primary1 shadow-sm"
+                            : "text-gray-500 hover:text-gray-700"
+                        }`}
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                          <polyline points="14 2 14 8 20 8" />
+                          <line x1="16" y1="13" x2="8" y2="13" />
+                          <line x1="16" y1="17" x2="8" y2="17" />
+                          <polyline points="10 9 9 9 8 9" />
+                        </svg>
+                        Tugas
+                      </button>
+                    </div>
+
+                    {/* Content based on sub-tab */}
+                    {activeSubTab === "quiz" ? (
+                      <div className="mt-2">
+                        <div className="flex items-center justify-between mb-4">
+                          <div>
+                            <h3 className="text-lg font-semibold text-[#1E3A8A]">Daftar Quiz</h3>
+                            <p className="text-sm text-slate-500 mt-1">Kelola quiz dan lihat submission mahasiswa</p>
+                          </div>
+                          <input
+                            type="text"
+                            className="px-4 py-2 border border-gray-200 rounded-[8px] text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/50 focus:border-[#1E3A8A] transition-all duration-300 w-56"
+                            placeholder="Cari Kursus"
+                          />
+                        </div>
+                        <div className="flex flex-col gap-3">
+                          {dummyCourses.map((course) => (
+                            <div key={course.id} className="border border-gray-200 rounded-lg overflow-hidden">
+                              {/* Course Header - Accordion */}
+                              <div
+                                onClick={() => toggleCourse(course.id)}
+                                className="flex items-center justify-between px-4 py-3 bg-slate-50 cursor-pointer hover:bg-slate-100 transition-colors"
+                              >
+                                <div className="flex items-center gap-3">
+                                  <div className={`w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold ${course.color === "blue" ? "bg-blue-100 text-blue-600" : course.color === "purple" ? "bg-purple-100 text-purple-600" : "bg-green-100 text-green-600"}`}>
+                                    {course.initials}
+                                  </div>
+                                  <div>
+                                    <p className="text-sm font-semibold text-slate-800">{course.name}</p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                  <span className="bg-blue-100 text-blue-600 text-xs font-semibold px-2.5 py-1 rounded-full">
+                                    {course.quizzes.length} Quiz
+                                  </span>
+                                  <svg
+                                    className={`w-4 h-4 text-slate-400 transition-transform ${expandedCourses.has(course.id) ? "rotate-180" : ""}`}
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                  </svg>
+                                </div>
+                              </div>
+
+                              {/* Quiz Table - Collapsible */}
+                              {expandedCourses.has(course.id) && (
+                                <div className="border-t border-gray-100">
+                                  {course.quizzes.length > 0 ? (
+                                    <table className="w-full text-sm">
+                                      <thead className="bg-gray-50">
+                                        <tr>
+                                          <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide w-12">No</th>
+                                          <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Judul Quiz</th>
+                                          <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide w-44">Tercukup</th>
+                                          <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide w-24">Grading</th>
+                                          <th className="text-left px-4 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide w-20">Aksi</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        {course.quizzes.map((quiz, idx) => {
+                                          const progress = quiz.total > 0 ? (quiz.submitted / quiz.total) * 100 : 0;
+                                          return (
+                                            <tr key={quiz.id} className="border-t border-gray-100 hover:bg-slate-50">
+                                              <td className="px-4 py-3 text-slate-600">{idx + 1}</td>
+                                              <td className="px-4 py-3 font-medium text-slate-800">{quiz.title}</td>
+                                              <td className="px-4 py-3">
+                                                <div className="flex items-center gap-2">
+                                                  <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden max-w-[80px]">
+                                                    <div
+                                                      className={`h-full rounded-full ${progress === 100 ? "bg-green-500" : progress > 0 ? "bg-yellow-500" : "bg-gray-300"}`}
+                                                      style={{ width: `${progress}%` }}
+                                                    />
+                                                  </div>
+                                                  <span className="text-xs text-slate-600 whitespace-nowrap">
+                                                    {quiz.submitted} / {quiz.total}
+                                                  </span>
+                                                </div>
+                                              </td>
+                                              <td className="px-4 py-3">
+                                                <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full ${quiz.grading === "auto" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"}`}>
+                                                  {quiz.grading === "auto" ? "✓" : "✏️"} {quiz.grading === "auto" ? "Auto" : "Manual"}
+                                                </span>
+                                              </td>
+                                              <td className="px-4 py-3">
+                                                <button className="bg-green-600 hover:bg-green-700 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-green-600/50 focus:outline-none">
+                                                  <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px" className="fill-white">
+                                                    <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm80-160h280v-80H280v80Zm0-160h400v-80H280v80Zm0-160h400v-80H280v80Zm200-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790Z" />
+                                                  </svg>
+                                                </button>
+                                              </td>
+                                            </tr>
+                                          );
+                                        })}
+                                      </tbody>
+                                    </table>
+                                  ) : (
+                                    <div className="px-4 py-6 text-center text-sm text-slate-400">
+                                      Tidak ada quiz di kursus ini
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <TugasSection
+                        tugas={tugas}
+                        kelasItem={kelasItem}
+                        isMobile={isMobile}
+                        searchTerm={searchTerm}
+                        setSearchTerm={setSearchTerm}
+                        currentPage={currentPage}
+                        setCurrentPage={setCurrentPage}
+                        totalPages={totalPages}
+                        onOpenDeleteModal={handleOpenDeleteModal}
+                        fetchClassrooms={fetchClassrooms}
+                        role_user={role_user}
+                        deleteAssignment={function (
+                          classroomId: number,
+                          assignmentId: string,
+                          role_user: string,
+                        ): Promise<void> {
+                          throw new Error("Function not implemented.");
+                        }}
+                      />
+                    )}
+                  </div>
                 )}
 
                 {activeSection === "informasi" && (
