@@ -98,36 +98,38 @@ export default function QuizStudentListPage() {
       </tr>
     ) : quizData?.students?.length > 0 ? (
       quizData.students.map((student: any, index: number) => (
-        <tr key={student.id} className="border-b hover:bg-gray-50">
+        <tr key={student.student_id} className="border-b hover:bg-gray-50">
           <td className="px-4 py-3 w-[5%]">{index + 1}</td>
           <td className="px-6 py-3 w-[30%]">{student.student_name}</td>
           <td className="px-6 py-3 w-[20%]">
-            <span className={`px-2 py-1 rounded text-xs font-medium ${
-              student.status === "submitted" ? "bg-green-100 text-green-700" :
-              student.status === "overdue" ? "bg-red-100 text-red-700" :
-              "bg-gray-100 text-gray-700"
-            }`}>
-              {student.status === "submitted" ? "Submitted" : student.status}
-            </span>
+            {student.submission_status === "submitted" ? (
+              <span className="px-2 py-1 rounded text-xs font-medium bg-green-100 text-green-700">Submitted</span>
+            ) : (
+              <span className="text-gray-400">-</span>
+            )}
           </td>
-          <td className="px-6 py-3 w-[15%]"> 
+          <td className="px-6 py-3 w-[15%]">
                 {student.total_score != null ? <span className={`font-medium ${student.total_score >= 75 ? "text-green-700" : student.total_score>= 50 ? "text-amber-600" : "text-red-700"}`}>{student.total_score}/100</span> : <span className="text-gray-400">-</span>}
           </td>
           <td className="px-6 py-3 w-[20%]">
               {student.submitted_at ? new Date(student.submitted_at).toLocaleString("sv-SE").replace("T", " ").slice(0, 19) : "-"}
           </td>
           <td className="px-6 py-3 w-[10%]">
-            <button
-              onClick={() => {
-                const courseId = searchParams.get("courseId") || quizData?.course_id || "";
-                const itemType = searchParams.get("itemType") || "section";
-                const url = `/dashboard/${user}/kelas/${searchParams.get("classroomId") || ""}/quiz/${assignmentId}/grade/${student.id}?courseId=${courseId}&type=${itemType}`;
-                window.location.href = url;
-              }}
-              className="text-blue-600 hover:underline text-sm"
-            >
-              Detail
-            </button>
+            {student.submission_status === "submitted" && student.id ? (
+              <button
+                onClick={() => {
+                  const courseId = searchParams.get("courseId") || quizData?.course_id || "";
+                  const itemType = searchParams.get("itemType") || "section";
+                  const url = `/dashboard/${user}/kelas/${searchParams.get("classroomId") || ""}/quiz/${assignmentId}/grade/${student.id}?courseId=${courseId}&type=${itemType}`;
+                  window.location.href = url;
+                }}
+                className="text-blue-600 hover:underline text-sm"
+              >
+                Detail
+              </button>
+            ) : (
+              <span className="text-gray-400">-</span>
+            )}
           </td>
         </tr>
       ))
