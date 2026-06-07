@@ -9,8 +9,11 @@ import {
   Tooltip,
   ResponsiveContainer,
   Cell,
+  AreaChart,
+  Area,
 } from "recharts";
 import { getAdminDashboardV3 } from "@/app/api/admin/dashboard";
+import Pagination from "@/app/component/general/PaginationCustom";
 
 const Skeleton = ({ className }: { className: string }) => (
   <div className={`animate-pulse bg-gray-200 rounded ${className}`} />
@@ -200,6 +203,108 @@ const Card = ({
 const HomeDashboardAdmin = () => {
   const [loading, setLoading] = useState(true);
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
+  const [contentTab, setContentTab] = useState<"course" | "learning_path">("course");
+  const [chartTab, setChartTab] = useState(0);
+  const [asistenPage, setAsistenPage] = useState(1);
+  const [hoveredBar, setHoveredBar] = useState<number | null>(null);
+  const asistenPerPage = 5;
+
+  // Dummy asisten data (grouped by LP)
+  const asistenDummyData = [
+    { lp: "Data Science", lpColor: "bg-blue-600", data: [
+      { initials: "SA", name: "Samuel Andrey Aji Prasetya", kelas: ["DS-01", "DS-06"] },
+      { initials: "MF", name: "Muhamad Fannan Najma", kelas: ["DS-01"] },
+      { initials: "SA", name: "Irgi", kelas: ["DS-02", "DS-05"] },
+      { initials: "MF", name: "Rafiq", kelas: ["DS-05"] },
+      { initials: "SA", name: "Lili", kelas: ["DS-02", "DS-06"] },
+      { initials: "MF", name: "Rindi", kelas: ["DS-03"] },
+    ]},
+    { lp: "Web Developer", lpColor: "bg-purple-600", data: [
+      { initials: "AS", name: "Arif Saputra", kelas: ["WD-02"] },
+      { initials: "BI", name: "Budi Irawan", kelas: ["WD-01"] },
+      { initials: "DR", name: "Dewi Rahayu", kelas: ["WD-03"] },
+      { initials: "LH", name: "Laila Husna", kelas: ["WD-04"] },
+    ]},
+    { lp: "Mobile Developer", lpColor: "bg-amber-500", data: [
+      { initials: "RK", name: "Rizky Kurniawan", kelas: ["MB-01"] },
+      { initials: "FA", name: "Faisal Anwar", kelas: ["MB-01"] },
+    ]},
+  ];
+
+  // Build flat list for pagination - allows LP split but shows orphaned item without header
+  const flatAsisten = asistenDummyData.flatMap((g) => g.data);
+  const totalAsistenPages = Math.ceil(flatAsisten.length / asistenPerPage);
+
+  // Get paginated flat data
+  const pageStart = (asistenPage - 1) * asistenPerPage;
+  const pageEnd = asistenPage * asistenPerPage;
+  const paginatedFlat = flatAsisten.slice(pageStart, pageEnd);
+
+  // Check if first item was cut from previous page (was part of previous LP group)
+  const firstItemWasCut = pageStart > 0;
+
+  // Find which LP the first item belongs to (for showing/hiding LP header)
+  const getLPOwner = (initials: string) => {
+    for (const group of asistenDummyData) {
+      if (group.data.some((d) => d.initials === initials)) return group;
+    }
+    return null;
+  };
+
+  // Build grouped display for current page
+  const displayGroups: { lp: string; lpColor: string; data: { initials: string; name: string; kelas: string[] }[]; showHeader: boolean }[] = [];
+
+  if (paginatedFlat.length === 0) {
+    // No data on this page
+  } else {
+    // Check if first item was cut from a LP that was on the previous page
+    let previousPageLastItem: typeof flatAsisten[0] | null = null;
+    let firstItemContinuesPrevLP = false;
+
+    if (firstItemWasCut && pageStart > 0) {
+      previousPageLastItem = flatAsisten[pageStart - 1];
+      const prevLPGroup = previousPageLastItem ? getLPOwner(previousPageLastItem.initials) : null;
+      const firstItemLPGroup = getLPOwner(paginatedFlat[0].initials);
+      firstItemContinuesPrevLP = prevLPGroup?.lp === firstItemLPGroup?.lp;
+    }
+
+    let currentLPOwner = firstItemContinuesPrevLP ? getLPOwner(paginatedFlat[0]?.initials) : null;
+
+    for (const item of paginatedFlat) {
+      const lpGroup = getLPOwner(item.initials);
+      if (!lpGroup) continue;
+
+      // If we're seeing a new LP group
+      if (!currentLPOwner || lpGroup.lp !== currentLPOwner.lp) {
+        // Start new group
+        displayGroups.push({
+          lp: lpGroup.lp,
+          lpColor: lpGroup.lpColor,
+          data: [item],
+          showHeader: true,
+        });
+        currentLPOwner = lpGroup;
+      } else {
+        // Same LP, add to existing group
+        if (displayGroups.length > 0) {
+          displayGroups[displayGroups.length - 1].data.push(item);
+        } else {
+          // Edge case: first item was cut but displayGroups is empty - create new group
+          displayGroups.push({
+            lp: lpGroup.lp,
+            lpColor: lpGroup.lpColor,
+            data: [item],
+            showHeader: true,
+          });
+        }
+      }
+    }
+
+    // If first item continues previous page's LP, hide header for first group
+    if (firstItemContinuesPrevLP && displayGroups.length > 0) {
+      displayGroups[0].showHeader = false;
+    }
+  }
 
   useEffect(() => {
     const fetchData = async () => {
@@ -260,54 +365,304 @@ const HomeDashboardAdmin = () => {
             </svg>
           }
         >
-          {/* Content List */}
-          <div className="flex flex-col gap-2">
-            {(dashboardData?.recent_contents || []).slice(0, 5).map((c) => (
-              <Link
-                key={c.id}
-                href={`/dashboard/admin/kursus/${c.id}`}
-                className="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
+          {/* Segmented Tab Control */}
+          <div className="w-full px-1">
+            <div className="flex items-center bg-gray-100 border border-gray-200 rounded-lg p-0.5 gap-0.5">
+              <button
+                onClick={() => setContentTab("course")}
+                className={`flex-1 py-1 rounded-md text-xs font-medium transition-all ${
+                  contentTab === "course"
+                    ? "bg-white text-gray-900 shadow-sm"
+                    : "text-gray-500 hover:text-gray-700"
+                }`}
               >
-                <div
-                  className="w-9 h-9 rounded-lg flex-shrink-0 flex items-center justify-center"
-                  style={{ background: "linear-gradient(135deg,#1d4ed8,#2563eb)" }}
+                Kursus
+              </button>
+              <button
+                onClick={() => setContentTab("learning_path")}
+                className={`flex-1 py-1 rounded-md text-xs font-medium transition-all ${
+                  contentTab === "learning_path"
+                    ? "bg-white text-gray-900 shadow-sm"
+                    : "text-gray-500 hover:text-gray-700"
+                }`}
+              >
+                Learning Path
+              </button>
+            </div>
+          </div>
+
+          {/* Content List */}
+          <div className="flex flex-col gap-2 min-h-[300px]">
+            {(dashboardData?.recent_contents || [])
+              .filter((c) => c.type === contentTab)
+              .slice(0, 5)
+              .map((c) => (
+                <Link
+                  key={c.id}
+                  href={`/dashboard/admin/kursus/${c.id}`}
+                  className="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
                 >
-                  <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                  </svg>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-[13px] font-semibold text-gray-800 truncate">{c.title}</p>
-                  <p className="text-[11px] text-gray-400">{new Date(c.updated_at).toLocaleDateString("id-ID")} · {c.author}</p>
-                </div>
-                <span
-                  className="text-[10px] font-semibold px-2 py-0.5 rounded-full flex-shrink-0 bg-blue-50 text-blue-700"
-                >
-                  {c.type === "course" ? "Kursus" : c.type}
-                </span>
-              </Link>
-            ))}
+                  <div
+                    className="w-9 h-9 rounded-lg flex-shrink-0 flex items-center justify-center"
+                    style={{ background: "linear-gradient(135deg,#1d4ed8,#2563eb)" }}
+                  >
+                    <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                    </svg>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[13px] font-semibold text-gray-800 truncate">{c.title}</p>
+                    <p className="text-[11px] text-gray-400">{new Date(c.updated_at).toLocaleDateString("id-ID")} · {c.author}</p>
+                  </div>
+                </Link>
+              ))}
           </div>
         </Card>
 
-        {/* Top 5 Kursus Terpopuler */}
+        {/* Asisten Aktif */}
         <Card
-          title="Top 5 Kursus Terpopuler"
-          subtitle="Berdasarkan jumlah mahasiswa terdaftar"
+          title="Asisten Aktif"
+          subtitle="Daftar asisten dalam kelas aktif semester ini"
           icon={
             <svg className="w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="7" height="7" />
-              <rect x="14" y="3" width="7" height="7" />
-              <rect x="3" y="14" width="7" height="7" />
-              <path d="M14 17h7m-3.5-3.5v7" />
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
             </svg>
           }
         >
-          <StatsBarChart courses={dashboardData?.top_5_popular_courses} />
+          {/* Grouped List: Dynamic based on page */}
+          <div className="flex flex-col flex-1 justify-between">
+            <div className="flex flex-col">
+              {displayGroups.map((group, gi) => (
+                <div key={gi} className="border-b border-gray-100">
+                  {group.showHeader && (
+                    <div className="flex items-center gap-2 px-4 py-2 bg-gray-50">
+                      <span className={`w-2 h-2 rounded-full ${group.lpColor} flex-shrink-0`} />
+                      <span className="text-[12px] font-semibold text-gray-600">{group.lp}</span>
+                      <span className="text-[11px] text-gray-400 ml-auto">{group.data.length} asisten</span>
+                    </div>
+                  )}
+                  {group.data.map((a, ai) => (
+                    <div key={ai} className={`flex items-center gap-3 px-4 py-2.5 ${ai < group.data.length - 1 ? "border-b border-gray-50" : ""}`}>
+                      <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-bold flex-shrink-0">
+                        {a.initials}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[12px] font-medium text-gray-900">{a.name}</p>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {Array.isArray(a.kelas) ? (
+                          a.kelas.map((kelasItem, idx) => (
+                            <span key={idx} className="text-[10px] px-1.5 py-0.5 rounded border border-gray-200 text-gray-500 bg-white">{kelasItem}</span>
+                          ))
+                        ) : (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded border border-gray-200 text-gray-500 bg-white">{a.kelas}</span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            {/* Pagination */}
+            <div className="px-4 py-2 border-t border-gray-100">
+              <Pagination
+                totalPages={totalAsistenPages}
+                currentPage={asistenPage}
+                setCurrentPage={setAsistenPage}
+              />
+            </div>
+          </div>
         </Card>
 
       </div>
+
+      {/* Statistik & Grafik */}
+      <Card
+        title="Statistik & Insight"
+        subtitle="Pantau performa dan aktivitas platform secara real-time"
+        icon={
+          <svg className="w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+        }
+      >
+        {/* Chart Tabs */}
+        <div className="flex border-b border-gray-200 mt-2">
+          {["Kursus", "Learning Path", "Aktivitas", "Penyelesaian"].map((tab, idx) => (
+            <button
+              key={tab}
+              onClick={() => setChartTab(idx)}
+              className={`px-4 py-2 text-xs font-medium border-b-2 transition-colors ${
+                chartTab === idx
+                  ? "border-blue-600 text-blue-600"
+                  : "border-transparent text-gray-400 hover:text-gray-600"
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        {/* Chart Bodies */}
+        <div className="pt-4">
+          {chartTab === 0 && (
+            <div>
+              <p className="text-[14px] font-semibold text-gray-900">Kursus Terpopuler</p>
+              <p className="text-[12px] text-gray-400 mb-6">Berdasarkan jumlah mahasiswa terdaftar</p>
+              {/* Bar area with border bottom as baseline */}
+              <div className="relative flex items-end gap-3 h-[280px] border-b border-gray-100 pb-2">
+                {[
+                  { name: "DS Pemula", value: 6, color: "#2a3fc1" },
+                  { name: "DS Inter", value: 6, color: "#3b50d4" },
+                  { name: "Web Pemula", value: 4, color: "#6b7fdf" },
+                  { name: "Web Inter", value: 4, color: "#9aaae8" },
+                  { name: "Mobile Pemula", value: 3, color: "#a78bfa" },
+                  { name: "DE Pemula", value: 2, color: "#c4b5fd" },
+                  { name: "Web Expert", value: 1, color: "#ddd6fe" },
+                ].map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="flex flex-col items-center flex-1 relative"
+                    onMouseEnter={() => setHoveredBar(idx)}
+                    onMouseLeave={() => setHoveredBar(null)}
+                  >
+                    <div
+                        className={`absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-md whitespace-nowrap z-10 transition-all duration-200 ${
+                          hoveredBar === idx ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1 pointer-events-none"
+                        }`}
+                        style={{ minWidth: "100px" }}
+                      >
+                        <p className="text-[11px] text-gray-500 mb-0.5">{item.name}</p>
+                        <p className="text-[14px] font-semibold text-gray-900">{item.value} mahasiswa</p>
+                      </div>
+                    <div
+                      className="w-7 rounded-t-md cursor-pointer hover:opacity-80 transition-opacity"
+                      style={{ height: `${Math.max(item.value * 40, 8)}px`, background: item.color }}
+                    />
+                  </div>
+                ))}
+              </div>
+              {/* Labels row */}
+              <div className="flex items-center gap-3 mt-2">
+                {[
+                  { name: "DS Pemula", value: 6, color: "#2a3fc1" },
+                  { name: "DS Inter", value: 6, color: "#3b50d4" },
+                  { name: "Web Pemula", value: 4, color: "#6b7fdf" },
+                  { name: "Web Inter", value: 4, color: "#9aaae8" },
+                  { name: "Mobile Pemula", value: 3, color: "#a78bfa" },
+                  { name: "DE Pemula", value: 2, color: "#c4b5fd" },
+                  { name: "Web Expert", value: 1, color: "#ddd6fe" },
+                ].map((item, idx) => (
+                  <div key={idx} className="flex-1 flex justify-center">
+                    <span className="text-[9px] text-gray-400 text-center">{item.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {chartTab === 1 && (
+            <div className="pt-2">
+              <p className="text-[14px] font-semibold text-gray-900">Learning Path Terpopuler</p>
+              <p className="text-[12px] text-gray-400 mb-8">Berdasarkan jumlah kelas yang mengambil</p>
+              <div className="space-y-4">
+                {[
+                  { name: "Data Science", value: 12, color: "#2a3fc1" },
+                  { name: "Web Developer", value: 9, color: "#3b50d4" },
+                  { name: "Mobile Developer", value: 6, color: "#6b7fdf" },
+                  { name: "UI/UX Design", value: 4, color: "#9aaae8" },
+                  { name: "Data Engineering", value: 2, color: "#c5cef4" },
+                  { name: "Cybersecurity", value: 1, color: "#ddd6fe" },
+                ].map((item, idx) => {
+                  const maxVal = 12;
+                  return (
+                    <div key={idx} className="flex items-center gap-3">
+                      <span className="text-[11px] text-gray-500 w-[130px] text-right flex-shrink-0 truncate">{item.name}</span>
+                      <div className="flex-1 bg-gray-100 rounded-md cursor-pointer group relative overflow-visible">
+                        <div
+                          className="h-[28px] rounded-md transition-all duration-200 group-hover:opacity-80"
+                          style={{ width: `${(item.value / maxVal) * 100}%`, background: item.color }}
+                        />
+                        <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-md whitespace-nowrap z-10 transition-all duration-200 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 pointer-events-none">
+                          <p className="text-[11px] text-gray-500 mb-0.5">{item.name}</p>
+                          <p className="text-[14px] font-semibold text-gray-900">{item.value} kelas</p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {chartTab === 2 && (
+            <div>
+              <p className="text-[14px] font-semibold text-gray-900">Aktivitas Mahasiswa</p>
+              <p className="text-[12px] text-gray-400 mb-4">Jumlah submission 7 minggu terakhir</p>
+              <div className="h-[180px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={[
+                    { week: "Mg 1", value: 4 },
+                    { week: "Mg 2", value: 7 },
+                    { week: "Mg 3", value: 12 },
+                    { week: "Mg 4", value: 9 },
+                    { week: "Mg 5", value: 15 },
+                    { week: "Mg 6", value: 11 },
+                    { week: "Mg 7", value: 13 },
+                  ]}>
+                    <defs>
+                      <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#2a3fc1" stopOpacity={0.2} />
+                        <stop offset="100%" stopColor="#2a3fc1" stopOpacity={0.01} />
+                      </linearGradient>
+                    </defs>
+                    <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "#94a3b8" }} />
+                    <YAxis hide />
+                    <Tooltip />
+                    <Area type="monotone" dataKey="value" stroke="#2a3fc1" strokeWidth={2.5} fill="url(#areaGrad)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
+          {chartTab === 3 && (
+            <div className="pt-2">
+              <p className="text-[14px] font-semibold text-gray-900">Tingkat Penyelesaian Kursus</p>
+              <p className="text-[12px] text-gray-400 mb-8">Rata-rata persentase penyelesaian per kursus</p>
+              <div className="space-y-4">
+                {[
+                  { name: "DS Pemula", value: 90, color: "#16a34a" },
+                  { name: "DS Intermediate", value: 70, color: "#d97706" },
+                  { name: "Web Dev Pemula", value: 50, color: "#d97706" },
+                  { name: "Mobile Inter", value: 35, color: "#dc2626" },
+                  { name: "Web Dev Intermediate", value: 30, color: "#dc2626" },
+                  { name: "Web Dev Expert", value: 10, color: "#991b1b" },
+                ].map((item, idx) => (
+                  <div key={idx} className="flex items-center gap-3">
+                    <span className="text-[11px] text-gray-500 w-[130px] text-right flex-shrink-0 truncate">{item.name}</span>
+                    <div className="flex-1 bg-gray-100 rounded-md cursor-pointer group relative overflow-visible">
+                      <div
+                        className="h-[28px] rounded-md transition-all duration-200 group-hover:opacity-80"
+                        style={{ width: `${item.value}%`, background: item.color }}
+                      />
+                      <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-md whitespace-nowrap z-10 transition-all duration-200 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 pointer-events-none">
+                        <p className="text-[11px] text-gray-500 mb-0.5">{item.name}</p>
+                        <p className="text-[14px] font-semibold text-gray-900">{item.value}%</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </Card>
+
     </div>
   );
 };
