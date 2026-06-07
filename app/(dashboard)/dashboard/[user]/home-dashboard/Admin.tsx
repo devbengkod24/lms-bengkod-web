@@ -31,6 +31,7 @@ interface DashboardData {
     type: string;
     title: string;
     author: string;
+    image?: string;
     updated_at: string;
     created_at: string;
   }>;
@@ -41,6 +42,23 @@ interface DashboardData {
     image: string;
     student_count: number;
   }>;
+  learning_paths: Array<{
+    id: number;
+    name: string;
+    kelas_count: number;
+  }>;
+  active_assistants: {
+    data: Array<{
+      learning_path: { id: number; name: string };
+      asisten: Array<{
+        id: number;
+        name: string;
+        photo_url: string;
+        kelas: string[];
+      }>;
+    }>;
+    total_asisten: number;
+  };
 }
 
 // const DUMMY_PATHS = [
@@ -209,30 +227,12 @@ const HomeDashboardAdmin = () => {
   const [hoveredBar, setHoveredBar] = useState<number | null>(null);
   const asistenPerPage = 5;
 
-  // Dummy asisten data (grouped by LP)
-  const asistenDummyData = [
-    { lp: "Data Science", lpColor: "bg-blue-600", data: [
-      { initials: "SA", name: "Samuel Andrey Aji Prasetya", kelas: ["DS-01", "DS-06"] },
-      { initials: "MF", name: "Muhamad Fannan Najma", kelas: ["DS-01"] },
-      // { initials: "SA", name: "Irgi", kelas: ["DS-02", "DS-05"] },
-      // { initials: "MF", name: "Rafiq", kelas: ["DS-05"] },
-      // { initials: "SA", name: "Lili", kelas: ["DS-02", "DS-06"] },
-      // { initials: "MF", name: "Rindi", kelas: ["DS-03"] },
-    ]},
-    { lp: "Web Developer", lpColor: "bg-purple-600", data: [
-      { initials: "AS", name: "Arif Saputra", kelas: ["WD-02"] },
-      { initials: "BI", name: "Budi Irawan", kelas: ["WD-01"] },
-      { initials: "DR", name: "Dewi Rahayu", kelas: ["WD-03"] },
-      { initials: "LH", name: "Laila Husna", kelas: ["WD-04"] },
-    ]},
-    { lp: "Mobile Developer", lpColor: "bg-amber-500", data: [
-      { initials: "RK", name: "Rizky Kurniawan", kelas: ["MB-01"] },
-      { initials: "FA", name: "Faisal Anwar", kelas: ["MB-01"] },
-    ]},
-  ];
+  // Build flat list for pagination from API data
+  const apiAsistenData = dashboardData?.active_assistants?.data || [];
 
-  // Build flat list for pagination - allows LP split but shows orphaned item without header
-  const flatAsisten = asistenDummyData.flatMap((g) => g.data);
+  const flatAsisten = apiAsistenData.flatMap((g) =>
+    g.asisten.map((a) => ({ ...a, lp: g.learning_path.name }))
+  );
   const totalAsistenPages = Math.ceil(flatAsisten.length / asistenPerPage);
 
   // Get paginated flat data
@@ -244,15 +244,15 @@ const HomeDashboardAdmin = () => {
   const firstItemWasCut = pageStart > 0;
 
   // Find which LP the first item belongs to (for showing/hiding LP header)
-  const getLPOwner = (initials: string) => {
-    for (const group of asistenDummyData) {
-      if (group.data.some((d) => d.initials === initials)) return group;
+  const getLPOwner = (asistenId: number) => {
+    for (const group of apiAsistenData) {
+      if (group.asisten.some((d) => d.id === asistenId)) return group;
     }
     return null;
   };
 
   // Build grouped display for current page
-  const displayGroups: { lp: string; lpColor: string; data: { initials: string; name: string; kelas: string[] }[]; showHeader: boolean }[] = [];
+  const displayGroups: { lp: string; data: { id: number; name: string; photo_url?: string; kelas: string[] }[]; showHeader: boolean }[] = [];
 
   if (paginatedFlat.length === 0) {
     // No data on this page
@@ -263,37 +263,35 @@ const HomeDashboardAdmin = () => {
 
     if (firstItemWasCut && pageStart > 0) {
       previousPageLastItem = flatAsisten[pageStart - 1];
-      const prevLPGroup = previousPageLastItem ? getLPOwner(previousPageLastItem.initials) : null;
-      const firstItemLPGroup = getLPOwner(paginatedFlat[0].initials);
-      firstItemContinuesPrevLP = prevLPGroup?.lp === firstItemLPGroup?.lp;
+      const prevLPGroup = previousPageLastItem ? getLPOwner(previousPageLastItem.id) : null;
+      const firstItemLPGroup = getLPOwner(paginatedFlat[0]?.id);
+      firstItemContinuesPrevLP = prevLPGroup?.learning_path.name === firstItemLPGroup?.learning_path.name;
     }
 
-    let currentLPOwner = firstItemContinuesPrevLP ? getLPOwner(paginatedFlat[0]?.initials) : null;
+    let currentLPOwner = firstItemContinuesPrevLP ? getLPOwner(paginatedFlat[0]?.id) : null;
 
     for (const item of paginatedFlat) {
-      const lpGroup = getLPOwner(item.initials);
+      const lpGroup = getLPOwner(item.id);
       if (!lpGroup) continue;
 
       // If we're seeing a new LP group
-      if (!currentLPOwner || lpGroup.lp !== currentLPOwner.lp) {
+      if (!currentLPOwner || lpGroup.learning_path.name !== currentLPOwner.learning_path.name) {
         // Start new group
         displayGroups.push({
-          lp: lpGroup.lp,
-          lpColor: lpGroup.lpColor,
-          data: [item],
+          lp: lpGroup.learning_path.name,
+          data: [{ id: item.id, name: item.name, photo_url: item.photo_url, kelas: item.kelas }],
           showHeader: true,
         });
         currentLPOwner = lpGroup;
       } else {
         // Same LP, add to existing group
         if (displayGroups.length > 0) {
-          displayGroups[displayGroups.length - 1].data.push(item);
+          displayGroups[displayGroups.length - 1].data.push({ id: item.id, name: item.name, photo_url: item.photo_url, kelas: item.kelas });
         } else {
           // Edge case: first item was cut but displayGroups is empty - create new group
           displayGroups.push({
-            lp: lpGroup.lp,
-            lpColor: lpGroup.lpColor,
-            data: [item],
+            lp: lpGroup.learning_path.name,
+            data: [{ id: item.id, name: item.name, photo_url: item.photo_url, kelas: item.kelas }],
             showHeader: true,
           });
         }
@@ -402,15 +400,19 @@ const HomeDashboardAdmin = () => {
                   href={`/dashboard/admin/kursus/${c.id}`}
                   className="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
                 >
-                  <div
-                    className="w-9 h-9 rounded-lg flex-shrink-0 flex items-center justify-center"
-                    style={{ background: "linear-gradient(135deg,#1d4ed8,#2563eb)" }}
-                  >
-                    <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                    </svg>
-                  </div>
+                  {c.image ? (
+                    <img src={c.image} alt={c.title} className="w-9 h-9 rounded-lg flex-shrink-0 object-cover" />
+                  ) : (
+                    <div
+                      className="w-9 h-9 rounded-lg flex-shrink-0 flex items-center justify-center"
+                      style={{ background: "linear-gradient(135deg,#1d4ed8,#2563eb)" }}
+                    >
+                      <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                      </svg>
+                    </div>
+                  )}
                   <div className="flex-1 min-w-0">
                     <p className="text-[13px] font-semibold text-gray-800 truncate">{c.title}</p>
                     <p className="text-[11px] text-gray-400">{new Date(c.updated_at).toLocaleDateString("id-ID")} · {c.author}</p>
@@ -440,16 +442,20 @@ const HomeDashboardAdmin = () => {
                 <div key={gi} className="border-b border-gray-100">
                   {group.showHeader && (
                     <div className="flex items-center gap-2 px-4 py-2 bg-gray-50">
-                      <span className={`w-2 h-2 rounded-full ${group.lpColor} flex-shrink-0`} />
+                      <span className="w-2 h-2 rounded-full bg-blue-600 flex-shrink-0" />
                       <span className="text-[12px] font-semibold text-gray-600">{group.lp}</span>
                       <span className="text-[11px]  font-semibold text-gray-600 ml-auto">{group.data.length} asisten</span>
                     </div>
                   )}
                   {group.data.map((a, ai) => (
                     <div key={ai} className={`flex items-center gap-3 px-4 py-2.5 ${ai < group.data.length - 1 ? "border-b border-gray-50" : ""}`}>
-                      <div className="w-9 h-9 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-bold flex-shrink-0">
-                        {a.initials}
-                      </div>
+                      {a.photo_url ? (
+                        <img src={a.photo_url} alt={a.name} className="w-9 h-9 rounded-full object-cover flex-shrink-0" />
+                      ) : (
+                        <div className="w-9 h-9 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-bold flex-shrink-0">
+                          {a.name.split(" ").map((n: string) => n[0]).slice(0, 2).join("").toUpperCase()}
+                        </div>
+                      )}
                       <div className="flex-1 min-w-0">
                         <p className="text-[12px] font-medium text-gray-900">{a.name}</p>
                       </div>
@@ -517,18 +523,10 @@ const HomeDashboardAdmin = () => {
               <p className="text-[14px] font-semibold text-gray-900">Kursus Terpopuler</p>
               <p className="text-[12px] text-gray-400 mb-6">Berdasarkan jumlah mahasiswa terdaftar</p>
               {/* Bar area with border bottom as baseline */}
-              <div className="relative flex items-end gap-3 h-[280px] border-b border-gray-100 pb-2">
-                {[
-                  { name: "DS Pemula", value: 6, color: "#2a3fc1" },
-                  { name: "DS Inter", value: 6, color: "#3b50d4" },
-                  { name: "Web Pemula", value: 4, color: "#6b7fdf" },
-                  { name: "Web Inter", value: 4, color: "#9aaae8" },
-                  { name: "Mobile Pemula", value: 3, color: "#a78bfa" },
-                  { name: "DE Pemula", value: 2, color: "#c4b5fd" },
-                  { name: "Web Expert", value: 1, color: "#ddd6fe" },
-                ].map((item, idx) => (
+              <div className="relative flex items-end gap-4 h-[280px] border-b border-gray-100 pb-2">
+                {(dashboardData?.top_5_popular_courses || []).map((item, idx) => (
                   <div
-                    key={idx}
+                    key={item.id}
                     className="flex flex-col items-center flex-1 relative"
                     onMouseEnter={() => setHoveredBar(idx)}
                     onMouseLeave={() => setHoveredBar(null)}
@@ -539,29 +537,21 @@ const HomeDashboardAdmin = () => {
                         }`}
                         style={{ minWidth: "100px" }}
                       >
-                        <p className="text-[11px] text-gray-500 mb-0.5">{item.name}</p>
-                        <p className="text-[14px] font-semibold text-gray-900">{item.value} mahasiswa</p>
+                        <p className="text-[11px] text-gray-500 mb-0.5">{item.title}</p>
+                        <p className="text-[14px] font-semibold text-gray-900">{item.student_count} mahasiswa</p>
                       </div>
                     <div
-                      className="w-7 rounded-t-md cursor-pointer hover:opacity-80 transition-opacity"
-                      style={{ height: `${Math.max(item.value * 40, 8)}px`, background: item.color }}
+                      className="w-10 rounded-t-md cursor-pointer hover:opacity-80 transition-opacity"
+                      style={{ height: `${Math.max(item.student_count * 40, 8)}px`, background: COLORS[idx % COLORS.length] }}
                     />
                   </div>
                 ))}
               </div>
               {/* Labels row */}
               <div className="flex items-center gap-3 mt-2">
-                {[
-                  { name: "DS Pemula", value: 6, color: "#2a3fc1" },
-                  { name: "DS Inter", value: 6, color: "#3b50d4" },
-                  { name: "Web Pemula", value: 4, color: "#6b7fdf" },
-                  { name: "Web Inter", value: 4, color: "#9aaae8" },
-                  { name: "Mobile Pemula", value: 3, color: "#a78bfa" },
-                  { name: "DE Pemula", value: 2, color: "#c4b5fd" },
-                  { name: "Web Expert", value: 1, color: "#ddd6fe" },
-                ].map((item, idx) => (
-                  <div key={idx} className="flex-1 flex justify-center">
-                    <span className="text-[9px] text-gray-400 text-center">{item.name}</span>
+                {(dashboardData?.top_5_popular_courses || []).map((item) => (
+                  <div key={item.id} className="flex-1 flex justify-center">
+                    <span className="text-[9px] text-gray-400 text-center">{item.title.length > 10 ? item.title.substring(0, 10) + "..." : item.title}</span>
                   </div>
                 ))}
               </div>
@@ -572,26 +562,19 @@ const HomeDashboardAdmin = () => {
               <p className="text-[14px] font-semibold text-gray-900">Learning Path Terpopuler</p>
               <p className="text-[12px] text-gray-400 mb-8">Berdasarkan jumlah kelas yang mengambil</p>
               <div className="space-y-4">
-                {[
-                  { name: "Data Science", value: 12, color: "#2a3fc1" },
-                  { name: "Web Developer", value: 9, color: "#3b50d4" },
-                  { name: "Mobile Developer", value: 6, color: "#6b7fdf" },
-                  { name: "UI/UX Design", value: 4, color: "#9aaae8" },
-                  { name: "Data Engineering", value: 2, color: "#c5cef4" },
-                  { name: "Cybersecurity", value: 1, color: "#ddd6fe" },
-                ].map((item, idx) => {
-                  const maxVal = 12;
+                {(dashboardData?.learning_paths || []).map((item, idx) => {
+                  const maxVal = Math.max(...(dashboardData?.learning_paths?.map(p => p.kelas_count) || [1]));
                   return (
-                    <div key={idx} className="flex items-center gap-3">
+                    <div key={item.id} className="flex items-center gap-3">
                       <span className="text-[11px] text-gray-500 w-[130px] text-right flex-shrink-0 truncate">{item.name}</span>
                       <div className="flex-1 bg-gray-100 rounded-md cursor-pointer group relative overflow-visible">
                         <div
                           className="h-[28px] rounded-md transition-all duration-200 group-hover:opacity-80"
-                          style={{ width: `${(item.value / maxVal) * 100}%`, background: item.color }}
+                          style={{ width: `${maxVal > 0 ? (item.kelas_count / maxVal) * 100 : 0}%`, background: COLORS[idx % COLORS.length] }}
                         />
                         <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-md whitespace-nowrap z-10 transition-all duration-200 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 pointer-events-none">
                           <p className="text-[11px] text-gray-500 mb-0.5">{item.name}</p>
-                          <p className="text-[14px] font-semibold text-gray-900">{item.value} kelas</p>
+                          <p className="text-[14px] font-semibold text-gray-900">{item.kelas_count} kelas</p>
                         </div>
                       </div>
                     </div>
