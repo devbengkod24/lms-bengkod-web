@@ -499,7 +499,7 @@ const HomeDosenAsisten = () => {
             </table>
           </div>
 
-          <div className="flex items-center justify-end mt-auto pt-1">
+          <div className="px-4 py-2 border-t border-gray-100">
             <Pagination
               totalPages={totalPagesTask}
               currentPage={currentPageTask}
@@ -734,7 +734,7 @@ const HomeDosenAsisten = () => {
                 })}
               </div>
 
-              <div className="flex items-center justify-center py-3 border-t border-gray-100 bg-gray-50/60 flex-shrink-0">
+              <div className="px-4 py-2 border-t border-gray-100">
                 <Pagination
                   totalPages={totalPagesAlpha}
                   currentPage={currentPageAlpha}
