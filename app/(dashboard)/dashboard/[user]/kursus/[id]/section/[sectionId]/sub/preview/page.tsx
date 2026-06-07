@@ -41,7 +41,7 @@ const CategoryBadge = ({ type }: { type: CategoryType }) => {
 // ============================================================
 function SingleChoicePreview({ label, options, points = 0, correctAnswer }: { label: string; options?: { id: string; text: string; is_correct?: boolean }[]; points?: number; correctAnswer?: string }) {
   return (
-    <div className="bg-white rounded-xl p-6">
+    <div className="bg-white rounded-xl p-2">
       <div className="flex items-baseline gap-2 mb-3">
         <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
         <span className="text-xs text-neutral3">· {points} poin</span>
@@ -74,7 +74,7 @@ function SingleChoicePreview({ label, options, points = 0, correctAnswer }: { la
 
 function MultipleChoicePreview({ label, options, points = 0, correctAnswer }: { label: string; options?: { id: string; text: string; is_correct?: boolean }[]; points?: number; correctAnswer?: string | string[] }) {
   return (
-    <div className="bg-white rounded-xl p-6">
+    <div className="bg-white rounded-xl p-2">
       <div className="flex items-baseline gap-2 mb-3">
         <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
         <span className="text-xs text-neutral3">· {points} poin</span>
@@ -105,18 +105,18 @@ function MultipleChoicePreview({ label, options, points = 0, correctAnswer }: { 
   );
 }
 
-function ShortTextPreview({ label, points = 0 }: { label: string; points?: number }) {
+function ShortTextPreview({ label, points = 0, correctAnswer, index }: { label: string; points?: number; correctAnswer?: string; index?: number }) {
   return (
-    <div className="bg-white rounded-xl p-6">
+    <div className="bg-white rounded-xl p-2">
       <div className="flex items-baseline gap-2 mb-3">
-        <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
+        <span className="text-base font-medium text-neutral1">{index ? `${index}. ` : ""}{label || "Pertanyaan"}</span>
         <span className="text-xs text-neutral3">· {points} poin</span>
       </div>
       <input
         type="text"
-        placeholder="Ketik jawaban singkat..."
-        className="w-full border border-neutral4 rounded-lg px-4 py-3 text-base outline-none focus:border-primary1 transition-colors bg-white"
-        disabled
+        value={correctAnswer || ""}
+        readOnly
+        className="w-full border border-neutral4 rounded-lg px-4 py-3 text-base outline-none focus:border-primary1 transition-colors bg-blue-50"
       />
     </div>
   );
@@ -124,7 +124,7 @@ function ShortTextPreview({ label, points = 0 }: { label: string; points?: numbe
 
 function LongTextPreview({ label, points = 0 }: { label: string; points?: number }) {
   return (
-    <div className="bg-white rounded-xl p-6">
+    <div className="bg-white rounded-xl p-2">
       <div className="flex items-baseline gap-2 mb-3">
         <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
         <span className="text-xs text-neutral3">· {points} poin</span>
@@ -139,18 +139,18 @@ function LongTextPreview({ label, points = 0 }: { label: string; points?: number
   );
 }
 
-function NumberPreview({ label, points = 0 }: { label: string; points?: number }) {
+function NumberPreview({ label, points = 0, correctAnswer, index }: { label: string; points?: number; correctAnswer?: string; index?: number }) {
   return (
-    <div className="bg-white rounded-xl p-6">
+    <div className="bg-white rounded-xl p-2">
       <div className="flex items-baseline gap-2 mb-3">
-        <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
+        <span className="text-base font-medium text-neutral1">{index ? `${index}. ` : ""}{label || "Pertanyaan"}</span>
         <span className="text-xs text-neutral3">· {points} poin</span>
       </div>
       <input
         type="number"
-        placeholder="0"
-        className="w-full border border-neutral4 rounded-lg px-4 py-3 text-base outline-none focus:border-primary1 transition-colors bg-white"
-        disabled
+        value={correctAnswer || ""}
+        readOnly
+        className="w-full border border-neutral4 rounded-lg px-4 py-3 text-base outline-none focus:border-primary1 transition-colors bg-blue-50"
       />
     </div>
   );
@@ -158,7 +158,7 @@ function NumberPreview({ label, points = 0 }: { label: string; points?: number }
 
 function DatePreview({ label, points = 0 }: { label: string; points?: number }) {
   return (
-    <div className="bg-white rounded-xl p-6">
+    <div className="bg-white rounded-xl p-2">
       <div className="flex items-baseline gap-2 mb-3">
         <span className="text-base font-medium text-neutral1">{label || "Pertanyaan"}</span>
         <span className="text-xs text-neutral3">· {points} poin</span>
@@ -378,14 +378,14 @@ export default function SubSectionPreviewPage() {
               break;
             case "short_text":
             case "shorttext":
-              component = <ShortTextPreview label={q.question || "Pertanyaan"} points={q.points || 0} />;
+              component = <ShortTextPreview label={q.question || "Pertanyaan"} points={q.points || 0} correctAnswer={q.correctAnswer as string} index={index + 1} />;
               break;
             case "long_text":
             case "longtext":
               component = <LongTextPreview label={q.question || "Pertanyaan"} points={q.points || 0} />;
               break;
             case "number":
-              component = <NumberPreview label={q.question || "Pertanyaan"} points={q.points || 0} />;
+              component = <NumberPreview label={q.question || "Pertanyaan"} points={q.points || 0} correctAnswer={q.correctAnswer as string} index={index + 1} />;
               break;
             case "date":
               component = <DatePreview label={q.question || "Pertanyaan"} points={q.points || 0} />;
@@ -415,11 +415,8 @@ export default function SubSectionPreviewPage() {
               {isQuizType(q.type as string) ? (
                 component
               ) : (
-                <div className="flex items-start gap-3">
-                  <span className="text-sm font-medium text-neutral2 mt-0.5 flex-shrink-0">{index + 1}.</span>
-                  <div className="flex-1">
-                    {component}
-                  </div>
+                <div className="flex-1">
+                  {component}
                 </div>
               )}
             </div>

@@ -611,6 +611,11 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
   };
 
   const handleSave = async () => {
+    const currentTotalPoints = questions.reduce((sum, q) => sum + (q.points || 0), 0);
+    if (currentTotalPoints !== 100) {
+      toast.error(`Total poin harus 100 (sekarang: ${currentTotalPoints})`);
+      return;
+    }
     setIsSaving(true);
     try {
       await onSave({ title: quizTitle, questions, retryAttempts, timeLimit });
@@ -1143,6 +1148,26 @@ return (
                         })
                       }
                       placeholder="Ketik jawaban benar"
+                      className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-xs text-primary1 outline-none focus:border-primary1 transition-colors"
+                    />
+                  </>
+                )}
+
+                {activeQuestion.type === "number" && (
+                  <>
+                    <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                      Jawaban Benar
+                    </label>
+                    <input
+                      type="number"
+                      value={(activeQuestion.correctAnswer as string) || ""}
+                      onChange={(e) =>
+                        handleUpdateQuestion({
+                          ...activeQuestion,
+                          correctAnswer: e.target.value,
+                        })
+                      }
+                      placeholder="Ketik jawaban angka"
                       className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-xs text-primary1 outline-none focus:border-primary1 transition-colors"
                     />
                   </>

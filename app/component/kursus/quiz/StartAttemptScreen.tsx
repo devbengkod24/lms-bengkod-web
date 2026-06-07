@@ -108,7 +108,7 @@ export default function StartAttemptScreen({
             >
               <polyline points="20 6 9 17 4 12" />
             </svg>
-            <span className="text-sm text-neutral2">Klik tombol&ldquo;Mulai&rdquo; untuk memulai quiz</span>
+            <span className="text-sm text-neutral2">Klik tombol &ldquo;Mulai&rdquo; untuk memulai quiz</span>
           </div>
           <div className="flex items-start gap-2">
             <svg

@@ -58,7 +58,7 @@ export default function QuizGradePage() {
   }, [courseId, itemType, assignmentId, submissionId]);
 
   const isManualQuestion = (q: any) =>
-    q.type === "essay" || q.type === "longtext" || q.type === "shorttext" || q.type === "number";
+    q.type === "essay" || q.type === "longtext";
 
   const getQuestionAnswer = (builderFieldId: number) =>
     submissionData?.answers?.find((a: any) => a.builder_field_id === builderFieldId);
@@ -147,13 +147,20 @@ export default function QuizGradePage() {
           const qType = q.type || "single";
 
           return (
-            <div key={q.id} className="bg-white rounded-xl p-6">
+            <div key={q.id} className="bg-white rounded-xl p-2">
               {/* Question header */}
-              <div className="flex items-baseline gap-2 mb-3">
-                <span className="text-base font-medium text-neutral1">
-                  {index + 1}. {q.content || "Pertanyaan"}
-                </span>
-                <span className="text-xs text-neutral3">· {answer?.score || "0"} poin</span>
+              <div className="flex items-baseline justify-between gap-2 mb-3">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-base font-medium text-neutral1">
+                    {index + 1}. {q.content || "Pertanyaan"}
+                  </span>
+                  <span className="text-xs text-neutral3">· {answer?.score || "0"} poin</span>
+                </div>
+                {(q.type === "single" || q.type === "multiple" || q.type === "shorttext" || q.type === "number") && (
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${Number(answer?.score || 0) > 0 ? "bg-blue-100 text-blue-600" : "bg-red-100 text-red-600"}`}>
+                    {Number(answer?.score || 0) > 0 ? "Benar" : "Salah"}
+                  </span>
+                )}
               </div>
 
               {/* Auto graded: single choice */}
@@ -271,7 +278,36 @@ export default function QuizGradePage() {
                 </div>
               )}
 
-              {/* Manual graded: essay / short answer / long text / number */}
+              {/* Auto graded: shorttext / number */}
+              {(q.type === "shorttext" || q.type === "number") && (
+                <div className="space-y-3">
+                  <div className={`p-4 rounded-lg border ${Number(answer?.score || 0) > 0 ? "bg-blue-50 border-blue-200" : "bg-red-50 border-red-200"}`}>
+                    <p className="text-sm text-neutral2 mb-1">Your Answer:</p>
+                    <p className="text-base text-neutral1 font-medium">
+                      {answer?.value_text || "-"}
+                    </p>
+                  </div>
+                  {Number(answer?.score || 0) === 0 && (
+                    q.correct_answer_text ? (
+                      <div className="w-full inline-flex items-center gap-2 px-4 py-2 bg-gray-100 border border-gray-200 rounded-md">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400 shrink-0">
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="12" y1="16" x2="12" y2="12" />
+                          <line x1="12" y1="8" x2="12.01" y2="8" />
+                        </svg>
+                        <span className="text-sm text-gray-500 font-medium">Jawaban Benar:</span>
+                        <span className="text-sm text-gray-700 font-medium">{q.correct_answer_text}</span>
+                      </div>
+                    ) : (
+                      <div className="w-full inline-flex items-center gap-2 px-4 py-2 bg-yellow-50 border border-yellow-200 rounded-md">
+                        <span className="text-sm text-yellow-700 font-medium">Menunggu dinilai oleh Asisten</span>
+                      </div>
+                    )
+                  )}
+                </div>
+              )}
+
+              {/* Manual graded: essay / long text */}
               {isManual && (
                 <div className="space-y-3">
                   <div className="p-4 bg-neutral5 rounded-lg border border-neutral4">
