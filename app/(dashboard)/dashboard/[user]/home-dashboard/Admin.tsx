@@ -214,10 +214,10 @@ const HomeDashboardAdmin = () => {
     { lp: "Data Science", lpColor: "bg-blue-600", data: [
       { initials: "SA", name: "Samuel Andrey Aji Prasetya", kelas: ["DS-01", "DS-06"] },
       { initials: "MF", name: "Muhamad Fannan Najma", kelas: ["DS-01"] },
-      { initials: "SA", name: "Irgi", kelas: ["DS-02", "DS-05"] },
-      { initials: "MF", name: "Rafiq", kelas: ["DS-05"] },
-      { initials: "SA", name: "Lili", kelas: ["DS-02", "DS-06"] },
-      { initials: "MF", name: "Rindi", kelas: ["DS-03"] },
+      // { initials: "SA", name: "Irgi", kelas: ["DS-02", "DS-05"] },
+      // { initials: "MF", name: "Rafiq", kelas: ["DS-05"] },
+      // { initials: "SA", name: "Lili", kelas: ["DS-02", "DS-06"] },
+      // { initials: "MF", name: "Rindi", kelas: ["DS-03"] },
     ]},
     { lp: "Web Developer", lpColor: "bg-purple-600", data: [
       { initials: "AS", name: "Arif Saputra", kelas: ["WD-02"] },
@@ -442,12 +442,12 @@ const HomeDashboardAdmin = () => {
                     <div className="flex items-center gap-2 px-4 py-2 bg-gray-50">
                       <span className={`w-2 h-2 rounded-full ${group.lpColor} flex-shrink-0`} />
                       <span className="text-[12px] font-semibold text-gray-600">{group.lp}</span>
-                      <span className="text-[11px] text-gray-400 ml-auto">{group.data.length} asisten</span>
+                      <span className="text-[11px]  font-semibold text-gray-600 ml-auto">{group.data.length} asisten</span>
                     </div>
                   )}
                   {group.data.map((a, ai) => (
                     <div key={ai} className={`flex items-center gap-3 px-4 py-2.5 ${ai < group.data.length - 1 ? "border-b border-gray-50" : ""}`}>
-                      <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-bold flex-shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-bold flex-shrink-0">
                         {a.initials}
                       </div>
                       <div className="flex-1 min-w-0">
