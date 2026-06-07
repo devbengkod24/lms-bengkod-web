@@ -58,6 +58,8 @@ export default function SubSectionFormBuilderPage() {
   const [title, setTitle] = useState(itemName);
   const [isEditingTitle, setIsEditingTitle] = useState(isFromSection); // Auto-focus edit if from section
   const [showSaveSuccess, setShowSaveSuccess] = useState(false);
+  const [showSaveError, setShowSaveError] = useState(false);
+  const [saveErrorMessage, setSaveErrorMessage] = useState("");
 
   const getBackUrl = () => {
     const courseId = searchParams.get("courseId") || "";
@@ -369,6 +371,9 @@ export default function SubSectionFormBuilderPage() {
                     };
                   });
                 }
+                if ((q.type === "shorttext" || q.type === "number") && q.correctAnswer) {
+                  field.correct_answer_text = q.correctAnswer;
+                }
                 return field;
               },
             );
@@ -471,7 +476,9 @@ export default function SubSectionFormBuilderPage() {
       setShowSaveSuccess(true);
     } catch (err) {
       console.error("Failed to save quiz:", err);
-      toast.error("Gagal menyimpan quiz");
+      const errorMsg = err?.data?.error || err?.message || "Gagal menyimpan quiz";
+      setSaveErrorMessage(errorMsg);
+      setShowSaveError(true);
     }
   };
 
@@ -959,6 +966,45 @@ export default function SubSectionFormBuilderPage() {
               <button
                 onClick={() => setShowSaveSuccess(false)}
                 className="w-full px-4 py-2.5 bg-primary1 hover:bg-primary2 text-white rounded-lg text-sm font-medium transition-colors"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Save Error Modal */}
+      {showSaveError && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100]">
+          <div className="bg-white rounded-xl w-full max-w-sm mx-4 overflow-hidden shadow-2xl">
+            <div className="p-6">
+              <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-red-100 rounded-full">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  height="24"
+                  width="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#ef4444"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="15" y1="9" x2="9" y2="15" />
+                  <line x1="9" y1="9" x2="15" y2="15" />
+                </svg>
+              </div>
+              <h3 className="text-lg font-semibold text-center text-gray-900 mb-2">
+                Gagal Menyimpan
+              </h3>
+              <p className="text-sm text-center text-gray-500 mb-6">
+                {saveErrorMessage}
+              </p>
+              <button
+                onClick={() => setShowSaveError(false)}
+                className="w-full px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm font-medium transition-colors"
               >
                 OK
               </button>

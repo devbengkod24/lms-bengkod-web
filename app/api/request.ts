@@ -138,7 +138,22 @@ export const createPutRequest = async (
     );
     return response.data;
   } catch (error) {
-    throw new Error(`API POST Request for ${url} failed: ${error.message}`);
+    if (error.response) {
+      throw {
+        message: `API Request for ${url} failed with status ${error.response.status}`,
+        status: error.response.status,
+        data: error.response.data.meta,
+      };
+    } else if (error.request) {
+      throw {
+        message: `No response received for API Request to ${url}`,
+        request: error.request,
+      };
+    } else {
+      throw {
+        message: `Error setting up API Request to ${url}: ${error.message}`,
+      };
+    }
   }
 };
 

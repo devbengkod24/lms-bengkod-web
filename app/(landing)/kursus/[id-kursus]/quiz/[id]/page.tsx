@@ -148,7 +148,7 @@ export default function QuizPage() {
 
               // Re-fetch content detail to get updated is_correct values
               const detailResponse = await getContentDetail(idKursus, "section", quizId);
-              const detailData = detailResponse.data || detailResponse;
+              const detailData = detailResponse?.builder_fields ? detailResponse : (detailResponse?.data || {});
               setQuizQuestions(detailData.builder_fields || []);
 
               // Update all state first
