@@ -20,6 +20,26 @@ interface ArticleBlock {
   type: string;
   content?: string;
   uploadInstruction?: string;
+  is_locked?: boolean; // true = mahasiswa tidak bisa isi (hanya baca), false = mahasiswa bisa isi
+}
+
+interface TugasData {
+  title?: string;
+  soal?: string;
+  deskripsi?: string;
+  blocks?: ArticleBlock[];
+  config?: {
+    allowedTypes?: string;
+    maxSize?: string;
+    label?: string;
+  };
+  startTime?: string;
+  deadline?: string;
+  referenceFile?: {
+    name: string;
+    size: number;
+    type: string;
+  };
 }
 
 const CategoryBadge = ({ type }: { type: CategoryType }) => {
@@ -284,6 +304,9 @@ export default function SubSectionPreviewPage() {
   const [blocks, setBlocks] = useState<ArticleBlock[]>([]);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [loading, setLoading] = useState(true);
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [startTime, setStartTime] = useState("");
+  const [deadline, setDeadline] = useState("");
 
   useEffect(() => {
     if (!itemId) {
@@ -307,16 +330,21 @@ export default function SubSectionPreviewPage() {
         } catch {}
       }
     } else if (category === "tugas") {
-      const tugasData =
+      // Try saved_tugas first (written by handlePreview), then fallback to tugas_builder
+      const tugasDataBySaved =
+        localStorage.getItem(`saved_tugas_${itemId}`) ||
         localStorage.getItem(`tugas_builder_${itemId}`) ||
         localStorage.getItem(`assignment_builder_${itemId}`) ||
         localStorage.getItem(`tugas_builder_${courseId}`) ||
         localStorage.getItem(`assignment_builder_${courseId}`);
-      if (tugasData) {
+      if (tugasDataBySaved) {
         try {
-          const parsed = JSON.parse(tugasData);
+          const parsed = JSON.parse(tugasDataBySaved);
           const loadedBlocks = parsed.blocks || (Array.isArray(parsed) ? parsed : []);
           setBlocks(Array.isArray(loadedBlocks) ? loadedBlocks : []);
+          // Load schedule data (startTime and deadline)
+          if (parsed.startTime) setStartTime(parsed.startTime);
+          if (parsed.deadline) setDeadline(parsed.deadline);
         } catch {}
       }
     } else {
@@ -360,7 +388,20 @@ export default function SubSectionPreviewPage() {
     );
   }
 
-  const renderQuizPreview = () => (
+const renderQuizPreview = () => (
+  <>
+    <div className="bg-white rounded-xl border border-gray-200 p-6 mb-4">
+      {/* Badge */}
+      <div className="mb-3">
+        <CategoryBadge type={category} />
+      </div>
+
+      {/* Title */}
+      <h1 className="text-xl font-bold text-gray-900">
+        {title || "Tanpa Judul"}
+      </h1>
+    </div>
+
     <div className="space-y-5">
       {questions.length === 0 ? (
         <p className="text-neutral3 italic">Belum ada soal</p>
@@ -407,6 +448,7 @@ export default function SubSectionPreviewPage() {
             default:
               component = <div className="text-sm text-neutral3">Unknown type: {q.type}</div>;
           }
+
           const isQuizType = (type: string) =>
             ["single_choice", "single", "multiple_choice", "multiple"].includes(type);
 
@@ -424,49 +466,228 @@ export default function SubSectionPreviewPage() {
         })
       )}
     </div>
-  );
+  </>
+);
 
-  const renderTugasPreview = () => (
-    <div className="space-y-4">
-      {blocks.length === 0 ? (
-        <p className="text-neutral3 italic">Belum ada komponen</p>
-      ) : (
-        blocks.map((block, index) => {
-          let Component: React.ReactNode = null;
-          switch (block.type as any) {
-            case "file_upload":
-            case "file":
-              Component = <TugasFileUpload label={block.uploadInstruction} />;
-              break;
-            case "longtext":
-              Component = (
-                <div className="border border-gray-200 rounded-lg p-3 bg-neutral5">
-                  <p className="text-sm text-neutral3">{block.content || "Tidak ada instruksi"}</p>
-                </div>
-              );
-              break;
-            case "rich_text":
-            case "richtext":
-              Component = <RichTextPreview content={block.content} />;
-              break;
-            case "image":
-              Component = <ImagePreview src={block.content} />;
-              break;
-            case "video":
-              Component = <VideoPreview src={block.content} />;
-              break;
-            default:
-              Component = <div className="text-sm text-neutral3">Unknown: {block.type}</div>;
-          }
-          return (
-            <div key={block.id || index} className="py-2">
-              {Component}
+  const renderTugasPreview = () => {
+    // Get soal from saved data
+    const savedData = localStorage.getItem(`saved_tugas_${itemId}`) || localStorage.getItem(`tugas_builder_${itemId}`);
+    let soal = "";
+
+    if (savedData) {
+      try {
+        const parsed = JSON.parse(savedData);
+        soal = parsed.soal || "";
+      } catch {}
+    }
+
+    const formatDate = (dateStr: string) => {
+      if (!dateStr) return "";
+      const date = new Date(dateStr);
+      const day = date.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      const time = date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }).replace(":", ".");
+      return `${day} · ${time}`;
+    };
+
+    return (
+      <>
+        {/* TASK HEADER - Reference Design */}
+        <div className="bg-white rounded-xl border border-gray-200 p-6 mb-4">
+          {/* Badge */}
+          <div className="mb-3">
+            <CategoryBadge type={category} />
+          </div>
+
+          {/* Title */}
+          <h1 className="text-xl font-bold text-gray-900 mb-4">
+            {title || "Tanpa Judul"}
+          </h1>
+
+          {/* Date Pills - Outlined style */}
+          <div className="flex flex-wrap gap-3">
+            {startTime && (
+              <span className="inline-flex items-center gap-2 text-sm text-gray-600 border border-gray-300 rounded-full px-4 py-2">
+                <svg className="w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                Diberikan: {formatDate(startTime)}
+              </span>
+            )}
+            {deadline && (
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-amber-700 border border-amber-300 rounded-full px-4 py-2 bg-amber-50/50">
+                <svg className="w-4 h-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                Deadline: {formatDate(deadline)}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* SOAL CARD */}
+        {soal && (
+          <div className="bg-white rounded-xl border border-gray-200 p-5 mb-4">
+            <div className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 mb-2">Soal</div>
+            <p className="text-sm text-gray-800 leading-relaxed">{soal}</p>
+          </div>
+        )}
+
+        {/* KOMPONEN INPUT / BLOCKS CARD */}
+        {blocks.length > 0 && (
+          <div className="bg-white rounded-xl border border-gray-200 p-5 mb-4">
+            <div className="space-y-3">
+              {blocks.map((block, index) => {
+                const isLocked = block.is_locked ?? true;
+                let Component: React.ReactNode = null;
+                switch (block.type as any) {
+                  case "file_upload":
+                  case "file":
+                    if (isLocked) {
+                      // File Ketentuan - dari canvas, mahasiswa hanya lihat
+                      const fileConfig = block.content ? JSON.parse(block.content) : {};
+                      const hasFile = fileConfig.uploadedFileName;
+                      Component = (
+                        <div className="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">📎 Lampiran</span>
+                          </div>
+                          {hasFile ? (
+                            <div className="flex items-center gap-3 bg-white border border-gray-200 rounded-lg p-3">
+                              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <svg className="w-5 h-5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                                  <polyline points="14 2 14 8 20 8"/>
+                                </svg>
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium text-gray-700 truncate">{fileConfig.uploadedFileName}</p>
+                                <p className="text-xs text-blue-600">File ketentuan</p>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-3 bg-gray-100 border border-gray-200 rounded-lg p-3">
+                              <div className="w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <svg className="w-5 h-5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                                  <polyline points="14 2 14 8 20 8"/>
+                                </svg>
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm text-gray-400">Belum ada file ketentuan</p>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    } else {
+                      // Upload zone untuk jawaban mahasiswa - is_locked: false
+                      const fileInputId = `file-input-${block.id || index}`;
+                      Component = (
+                        <>
+                          <input
+                            type="file"
+                            id={fileInputId}
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) setUploadedFile(file);
+                            }}
+                          />
+
+                          {/* Drop zone untuk student upload jawaban */}
+                          <label
+                            htmlFor={fileInputId}
+                            className="border-2 border-dashed border-gray-300 rounded-lg min-h-[100px] flex flex-col items-center justify-center cursor-pointer hover:border-blue-400 hover:bg-blue-50/50 transition-colors bg-gray-50"
+                          >
+                            <svg className="w-8 h-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                              <polyline points="17 8 12 3 7 8" />
+                              <line x1="12" y1="3" x2="12" y2="15" />
+                            </svg>
+                            <p className="text-sm font-medium text-gray-600">Drag & drop file di sini</p>
+                            <p className="text-xs text-gray-400 mt-1">atau klik untuk memilih file</p>
+                          </label>
+
+                          {uploadedFile && (
+                            <div className="mt-2 flex items-center gap-2 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+                              <svg className="w-4 h-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                              </svg>
+                              <span className="text-xs text-green-700 truncate flex-1">{uploadedFile.name}</span>
+                              <button
+                                type="button"
+                                onClick={() => setUploadedFile(null)}
+                                className="text-red-500 hover:text-red-700"
+                              >
+                                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                  <line x1="18" y1="6" x2="6" y2="18"/>
+                                  <line x1="6" y1="6" x2="18" y2="18"/>
+                                </svg>
+                              </button>
+                            </div>
+                          )}
+                        </>
+                      );
+                    }
+                    break;
+                  case "longtext":
+                  case "long_text":
+                    if (isLocked) {
+                      // Tampilkan konten dari asisten (petunjuk) - hanya baca, tanpa icon
+                      Component = (
+                        <div className="border border-gray-200 rounded-lg p-4 bg-blue-50">
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className="text-xs font-semibold text-blue-600 uppercase tracking-wider">Penugasan</span>
+                          </div>
+                          <p className="text-sm text-gray-700 leading-relaxed">{block.content || "Tidak ada instruksi"}</p>
+                        </div>
+                      );
+                    } else {
+                      // Textarea kosong untuk jawaban mahasiswa
+                      Component = (
+                        <div className="border border-gray-200 rounded-lg p-4 bg-white">
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className="text-[10px] font-semibold text-green-600 uppercase tracking-wider">Jawaban Mahasiswa</span>
+                          </div>
+                          <textarea
+                            rows={4}
+                            placeholder="Ketik jawaban di sini..."
+                            className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-800 outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100 resize-none"
+                          />
+                        </div>
+                      );
+                    }
+                    break;
+                  case "rich_text":
+                  case "richtext":
+                    Component = <RichTextPreview content={block.content} />;
+                    break;
+                  case "image":
+                    Component = <ImagePreview src={block.content} />;
+                    break;
+                  case "video":
+                    Component = <VideoPreview src={block.content} />;
+                    break;
+                  default:
+                    Component = <div className="text-sm text-gray-400">Unknown: {block.type}</div>;
+                }
+                return (
+                  <div key={block.id || index}>
+                    {Component}
+                  </div>
+                );
+              })}
             </div>
-          );
-        })
-      )}
-    </div>
-  );
+          </div>
+        )}
+
+      </>
+    );
+  };
 
   const renderArticlePreview = () => (
     <div className="space-y-8">
@@ -516,28 +737,21 @@ export default function SubSectionPreviewPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-4">
+    <div className="w-full px-4">
+      {/* Back Button */}
+      <div className="mb-4">
         <button
           onClick={handleBack}
-          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 transition-colors"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <line x1="19" y1="12" x2="5" y2="12" />
             <polyline points="12 19 5 12 12 5" />
           </svg>
+          Kembali ke Form Builder
         </button>
-        <div className="flex items-center gap-2">
-          <h1 className="text-xl font-semibold text-neutral1">{title || "Preview"}</h1>
-          <CategoryBadge type={category} />
-        </div>
       </div>
-
-      {/* Content */}
-      <div className="w-full">
-        {renderPreview()}
-      </div>
+      {renderPreview()}
     </div>
   );
 }

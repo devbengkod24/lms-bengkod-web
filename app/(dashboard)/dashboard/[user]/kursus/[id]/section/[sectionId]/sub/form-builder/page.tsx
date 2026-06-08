@@ -484,10 +484,10 @@ export default function SubSectionFormBuilderPage() {
 
   const handleTugasSave = async (data: {
     title: string;
-    soal: string;
-    deskripsi: string;
     blocks: any[];
     config: any;
+    startTime: string;
+    deadline: string;
   }) => {
     // Save to tugas_builder_${itemId} so TugasFormBuilder can load it on next edit
     localStorage.setItem(
@@ -500,10 +500,10 @@ export default function SubSectionFormBuilderPage() {
       `saved_tugas_${itemId}`,
       JSON.stringify({
         title: data.title,
-        soal: data.soal,
-        deskripsi: data.deskripsi,
         blocks: data.blocks,
         config: data.config,
+        startTime: data.startTime,
+        deadline: data.deadline,
       }),
     );
     localStorage.setItem(`saved_title_${itemId}`, data.title);
@@ -562,7 +562,7 @@ export default function SubSectionFormBuilderPage() {
             apiFn = putAdminSubSection;
           }
 
-          // Convert blocks to builder_fields format for article
+          // Convert blocks to builder_fields format for tugas - INCLUDE all fields
           if (data.blocks && data.blocks.length > 0) {
             apiPayload.builder_fields = data.blocks.map(
               (block: any, idx: number) => {
@@ -577,17 +577,36 @@ export default function SubSectionFormBuilderPage() {
                   strContent.toLowerCase() !== "undefined"
                     ? rawContent
                     : " ";
+
+                // Parse content JSON for file type to extract top-level fields
+                const isFileType = block.type === "file" || block.type === "file_upload";
+                let fileConfig: any = {};
+                if (isFileType && safeContent && safeContent !== " ") {
+                  try {
+                    fileConfig = JSON.parse(safeContent);
+                  } catch {}
+                }
+
                 return {
                   type: block.type,
-                  content: safeContent,
+                  content: isFileType ? (fileConfig.content || safeContent) : safeContent,
                   sort_order: idx + 1,
                   is_required: false,
+                  is_locked: block.is_locked ?? false,
+                  // File-specific fields (only for file type)
+                  ...(isFileType ? {
+                    file_url: fileConfig.uploadedFileUrl || null,
+                    file_name: fileConfig.uploadedFileName || null,
+                    label: fileConfig.label || null,
+                    allowed_types: fileConfig.allowedTypes || null,
+                    max_size: fileConfig.maxSize || null,
+                  } : {}),
                 };
               },
             );
           }
 
-          console.log("Updating article via API:", {
+          console.log("Updating tugas via API:", {
             itemId,
             isFromSection,
             isTemporaryId,
@@ -727,6 +746,17 @@ export default function SubSectionFormBuilderPage() {
         const parsed = JSON.parse(tugasData);
         // Handle both array format and object format
         const blocks = Array.isArray(parsed) ? parsed : parsed.blocks || [];
+        // Preserve existing startTime and deadline if they exist
+        const existingSaved = localStorage.getItem(`saved_tugas_${itemId}`);
+        let existingStartTime = "";
+        let existingDeadline = "";
+        if (existingSaved) {
+          try {
+            const existingParsed = JSON.parse(existingSaved);
+            existingStartTime = existingParsed.startTime || "";
+            existingDeadline = existingParsed.deadline || "";
+          } catch {}
+        }
         localStorage.setItem(
           `saved_tugas_${itemId}`,
           JSON.stringify({
@@ -735,6 +765,8 @@ export default function SubSectionFormBuilderPage() {
             soal: parsed.soal || "",
             deskripsi: parsed.deskripsi || "",
             config: parsed.config || {},
+            startTime: existingStartTime,
+            deadline: existingDeadline,
           }),
         );
         localStorage.setItem(`saved_title_${itemId}`, itemName);

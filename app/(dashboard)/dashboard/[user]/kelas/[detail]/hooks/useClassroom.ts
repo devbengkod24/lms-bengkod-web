@@ -64,7 +64,19 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
         getAssigment2(searchTerm, currentPage, ITEMS_PER_PAGE, classroomId, role_user),
       ]);
       const toArray = (data: any) => Array.isArray(data) ? data : data ? [data] : (() => { throw new Error("Unexpected format"); })();
-      setKelas(toArray(response.data));
+
+      // Transform API response: lecture is inside classroom as string, convert to Lecturer object
+      const rawData = response.data;
+      const transformedData = {
+        ...rawData,
+        classroom: rawData.classroom,
+        lecture: typeof rawData.classroom?.lecture === "string"
+          ? { name: rawData.classroom.lecture, npp: "", image: "" }
+          : rawData.classroom?.lecture || { name: "", npp: "", image: "" },
+        assistants: rawData.assistants || [],
+      };
+
+      setKelas(toArray(transformedData));
       setTugas(toArray(responseAssigment.data));
       setTotalPages(responseAssigment.data?.meta?.pagination?.total_pages ?? 1);
     } catch { setError("Failed to fetch classrooms"); } finally { setLoading(false); }
