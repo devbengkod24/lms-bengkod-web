@@ -69,8 +69,8 @@ const StudentSertifikatPage = () => {
         <div className="flex flex-col gap-2">
           <h1 className="text-lg font-semibold">Sertifikat</h1>
           <p className="text-md text-neutral3">
-            Dapatkan sertifikat setelah menyelesaikan semua modul dan ujian pada
-            path ini.
+            Dapatkan sertifikat setelah menyelesaikan semua kursus dan quiz pada
+            pembelajaran.
           </p>
         </div>
 

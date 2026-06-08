@@ -1,9 +1,7 @@
 "use client";
-import Breadcrumb from "@/app/component/general/Breadcrumb";
 import { useEffect, useState } from "react";
 import { getAllPathTaken } from "@/app/api/student/path";
-import LearningPathList from "./_components/LearningPathList";
-import LearningPathPercentage from "./_components/LearningPathPercentage";
+import LearningPathAccordion from "./_components/LearningPathAccordion";
 import { LearningPathResponse } from "@/app/interface/dashboard/student/LearningPath";
 import LearningPathFilter from "./_components/LearningPathFilter";
 
@@ -40,13 +38,26 @@ const StudentClassroomPage = () => {
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-2 lg:gap-x-4 gap-y-2 md:gap-y-4 lg:gap-y-6">
-        <div className="w-full min-h-28 md:min-h-36 bg-neutral5 animate-pulse rounded-lg md:col-span-2" />
-        <div className="w-full min-h-28 md:min-h-36 bg-neutral5 animate-pulse rounded-lg" />
-        <div className="w-full min-h-28 md:min-h-36 bg-neutral5 animate-pulse rounded-lg" />
-        <div className="w-full min-h-28 md:min-h-36 bg-neutral5 animate-pulse rounded-lg" />
-        <div className="w-full min-h-28 md:min-h-36 bg-neutral5 animate-pulse rounded-lg" />
-        <div className="w-full min-h-28 md:min-h-36 bg-neutral5 animate-pulse rounded-lg" />
+      <div className="flex flex-col gap-4">
+        {/* Title & description skeleton */}
+        <div className="flex flex-col gap-2">
+          <div className="h-6 w-48 bg-neutral5 animate-pulse rounded" />
+          <div className="h-4 w-96 bg-neutral5 animate-pulse rounded" />
+        </div>
+
+        {/* Filter skeleton */}
+        <div className="flex gap-2">
+          <div className="h-9 w-28 bg-neutral5 animate-pulse rounded-lg" />
+          <div className="h-9 w-36 bg-neutral5 animate-pulse rounded-lg" />
+          <div className="h-9 w-20 bg-neutral5 animate-pulse rounded-lg" />
+        </div>
+
+        {/* Accordion skeletons */}
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="rounded-2xl overflow-hidden shadow-md">
+            <div className="min-h-[90px] bg-neutral5 animate-pulse" />
+          </div>
+        ))}
       </div>
     );
   }
@@ -57,10 +68,17 @@ const StudentClassroomPage = () => {
 
   return (
     <>
-      <div className="p-3 md:p-4 lg:p-6 gap-x-4 gap-y-4 md:gap-y-6 mt-2 border rounded-[8px] flex flex-col gap-2">
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 md:gap-6">
+      <div className="p-3 md:p-4 lg:p-6 gap-x-4 gap-y-4 md:gap-y-6 mt-2 border rounded-[8px] flex flex-col gap-2 min-h-[460px]">
+        <div className="flex flex-col gap-4">
           {/* Pilihan Learning Path */}
-          <div className="lg:col-span-3 flex flex-col gap-4">
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <h1 className="text-lg font-semibold">Pembelajaran Saya</h1>
+              <p className="text-md text-neutral3">
+                Kelola dan pantau seluruh aktivitas pembelajaran yang sedang maupun telah kamu ikuti.
+              </p>
+            </div>
+
             <div className="flex flex-row justify-between items-center">
               {/* Filter */}
               <LearningPathFilter
@@ -69,10 +87,10 @@ const StudentClassroomPage = () => {
                 setActiveSection={setActiveSection}
               />
             </div>
-            <LearningPathList allPathData={allPathData} />
+            <div className="mt-2">
+              <LearningPathAccordion allPathData={allPathData || []} />
+            </div>
           </div>
-          {/* Persentase Learning Path */}
-          <LearningPathPercentage />
         </div>
       </div>
     </>
