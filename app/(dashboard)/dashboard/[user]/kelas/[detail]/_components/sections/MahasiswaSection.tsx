@@ -53,7 +53,7 @@ export default function MahasiswaSection({
                   kelasItem.classroom.name,
                 );
               }}
-              className="flex items-center gap-2 text-white text-[13px] font-semibold font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
+              className="flex items-center gap-2 text-white text-[13px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
             >
               <svg
                 fill="none"
@@ -69,7 +69,7 @@ export default function MahasiswaSection({
             {role_user === "lecture" ||
               (role_user === "assistant" && (
                 <button
-                  className="flex items-center gap-1.5 bg-[#1E3A8A] font-semibold text-white px-2 py-1 text-xs rounded-md font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
+                  className="flex items-center gap-1.5 bg-[#1E3A8A]text-white px-2 py-1 text-xs rounded-md font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
                   onClick={onOpenAddStudentModal}
                 >
                   <svg
@@ -207,7 +207,7 @@ export default function MahasiswaSection({
                     kelasItem.classroom.name,
                   );
                 }}
-                className="flex items-center gap-2 text-white text-[13px] font-semibold font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
+                className="flex items-center gap-2 text-white text-[13px] text-md font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
               >
                 <svg
                   fill="none"
@@ -221,7 +221,7 @@ export default function MahasiswaSection({
                 <span>Download Rekap Nilai & Absensi</span>
               </button>
               <button
-                className={`flex items-center gap-2 text-white text-[13px] font-semibold font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none ${
+                className={`flex items-center gap-2 text-white text-[13px] text-md font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none ${
                   role_user === "lecture" ||
                   role_user === "assistant"
                     ? "hidden"
