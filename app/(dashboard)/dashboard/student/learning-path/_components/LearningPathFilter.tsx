@@ -1,6 +1,6 @@
 const LearningPathFilter = ({ sections, activeSection, setActiveSection }) => {
   return (
-    <div className="flex flex-wrap justify-between lg:justify-normal gap-2 bg-[#DEDFE1]/40 rounded-[8px] w-full overflow-x-auto">
+    <div className="flex flex-wrap justify-between lg:justify-normal gap-2 bg-[#DEDFE1]/40 rounded-[8px] w-fit overflow-x-auto">
       {sections.map((section) => (
         <button
           key={section.id}
