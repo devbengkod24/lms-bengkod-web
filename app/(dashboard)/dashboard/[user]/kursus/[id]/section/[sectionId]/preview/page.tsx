@@ -212,20 +212,6 @@ function QuizQuestionDisplay({ question, index }: { question: QuizQuestion; inde
   );
 }
 
-// ==================== TUGAS COMPONENTS ====================
-function TugasFileUpload() {
-  return (
-    <div className="border-2 border-dashed border-gray-200 rounded-xl min-h-[100px] flex flex-col items-center justify-center bg-gray-50">
-      <svg className="w-10 h-10 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-        <polyline points="17 8 12 3 7 8" />
-        <line x1="12" y1="3" x2="12" y2="15" />
-      </svg>
-      <p className="text-sm font-medium text-gray-600 mb-1">Drag & drop file di sini</p>
-      <p className="text-xs text-gray-400">atau klik untuk memilih file</p>
-    </div>
-  );
-}
 
 // ==================== TYPES ====================
 interface SubSection {

@@ -7,7 +7,7 @@ import { ToastContainer } from "react-toastify";
 import SkeletonDetailKelas from "@/app/component/skleton/SkeletonDetailKelas";
 
 import ClassHeader from "./ClassHeader";
-import AssistantCard from "./AssistantCard";
+import PengajarCard from "./PengajarCard";
 import CourseCard from "./CourseCard";
 import SectionTabs from "./SectionTabs";
 import PertemuanSection from "./_components/sections/PertemuanSection";
@@ -121,9 +121,10 @@ export default function DashboardDetailKelasPage() {
       try {
         const response = await getQuizListByCourse(classroomId) as any;
         console.log("Quiz API response:", response);
-        setQuizCourses(response.courses || []);
+        const courses = response?.courses || [];
+        setQuizCourses(courses);
         // Auto-expand first course with items
-        const firstWithItems = response.courses?.find((c: any) => c.items?.length > 0);
+        const firstWithItems = courses.find((c: any) => c.items?.length > 0);
         if (firstWithItems) {
           setExpandedCourses(new Set([`course-${firstWithItems.course_id}`]));
         }
@@ -190,12 +191,9 @@ export default function DashboardDetailKelasPage() {
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-            <AssistantCard
+            <PengajarCard
+              lecture={kelasItem.lecture}
               assistants={kelasItem.assistants}
-              role_user={role_user}
-              classroomId={kelasItem.classroom.id}
-              onAdd={(assistant?: any) => handleOpenModalInfo()}
-              onDelete={handleDeleteAssist}
             />
             <CourseCard courses={kelasItem.courses} />
           </div>

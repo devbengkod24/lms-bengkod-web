@@ -46,9 +46,16 @@ export interface Assistant {
   image?: string;
 }
 
+export interface Lecturer {
+  name: string;
+  npp?: string;
+  image?: string;
+}
+
 export interface ClassroomData {
   students: Student[];
   assistants: Assistant[];
+  lecture: Lecturer;
   classroom: Kelas;
   presences: Presence[];
   courses: Courses[];

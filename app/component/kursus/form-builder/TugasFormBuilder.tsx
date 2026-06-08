@@ -25,6 +25,7 @@ export interface Block {
   type: BlockType;
   content: string;
   order: number;
+  is_locked?: boolean; // true = mahasiswa tidak bisa isi (hanya baca), false = mahasiswa bisa isi
 }
 
 export interface FileUploadConfig {
@@ -35,8 +36,6 @@ export interface FileUploadConfig {
 
 interface TugasFormBuilderProps {
   initialTitle?: string;
-  initialSoal?: string;
-  initialDeskripsi?: string;
   initialBlocks?: Block[];
   courseId?: string;
   itemId?: string;
@@ -46,12 +45,13 @@ interface TugasFormBuilderProps {
   isSectionLevel?: boolean; // true when editing section-level assignment
   onSave: (data: {
     title: string;
-    soal: string;
-    deskripsi: string;
     blocks: Block[];
     config: FileUploadConfig;
+    startTime: string;
+    deadline: string;
   }) => void;
   onCancel?: () => void;
+  onPreview?: () => void; // Called when preview button is clicked (instead of showing modal)
   showHeaderButtons?: boolean;
 }
 
@@ -85,31 +85,96 @@ const LongTextIcon = () => (
 );
 
 // ==================== BLOCK PREVIEW ====================
-function BlockPreview({ block }: { block: Block }) {
+function BlockPreview({ block, onUpload }: { block: Block; onUpload?: (blockId: string, file: File) => void }) {
   // Support both new types (file, longtext) and legacy types (file_upload, long_text)
   const isFileUpload = block.type === "file" || block.type === "file_upload";
   const isLongText = block.type === "longtext" || block.type === "long_text";
+  const isLocked = block.is_locked ?? false;
 
   if (isFileUpload) {
     const config = block.content
       ? JSON.parse(block.content)
-      : { allowedTypes: "", maxSize: "", label: "" };
-    return (
-      <div className="min-h-[72px] border border-dashed border-gray-200 rounded-lg px-4 py-3 text-sm text-gray-400 text-center mt-2 flex flex-col items-center justify-center">
-        <FileUploadIcon />
-        <span className="mt-1">Klik atau drop file di sini</span>
-        {config.label && (
-          <p className="mt-1 text-xs text-blue-600">{config.label}</p>
-        )}
-      </div>
-    );
+      : { allowedTypes: "", maxSize: "", label: "", uploadedFileName: "" };
+
+    if (isLocked) {
+      // Mode terkunci - tampilkan file ketentuan (read-only)
+      return (
+        <div className="mt-2">
+          {config.uploadedFileName ? (
+            <div className="flex items-center gap-3 bg-gray-100 border border-gray-300 rounded-lg px-4 py-3">
+              <div className="w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg className="w-5 h-5 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                </svg>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-gray-600 truncate">{config.uploadedFileName}</p>
+                <p className="text-xs text-gray-400">File ketentuan (terkunci)</p>
+              </div>
+            </div>
+          ) : (
+            <div className="min-h-[72px] border border-dashed border-gray-300 rounded-lg px-4 py-3 text-center bg-gray-50">
+              <FileUploadIcon />
+              <span className="mt-1 text-xs text-gray-400">Belum ada file ketentuan</span>
+            </div>
+          )}
+        </div>
+      );
+    } else {
+      // Mode edit - upload zone aktif untuk mahasiswa
+      return (
+        <div className="mt-2">
+          {config.uploadedFileName ? (
+            <div className="flex items-center gap-3 bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
+              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg className="w-5 h-5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                </svg>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-gray-700 truncate">{config.uploadedFileName}</p>
+                <p className="text-xs text-blue-600">File upload</p>
+              </div>
+            </div>
+          ) : (
+            <label className="min-h-[72px] border border-dashed border-blue-300 rounded-lg px-4 py-3 text-sm text-blue-400 text-center flex flex-col items-center justify-center bg-blue-50 cursor-pointer hover:bg-blue-100 transition-colors">
+              <FileUploadIcon />
+              <span className="mt-1">Klik atau drop file di sini</span>
+              <input
+                type="file"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file && onUpload) {
+                    onUpload(block.id, file);
+                  }
+                  e.target.value = ""; // reset input
+                }}
+              />
+            </label>
+          )}
+        </div>
+      );
+    }
   }
   if (isLongText) {
-    return (
-      <div className="min-h-[72px] border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-400 italic flex items-center mt-2">
-        {block.content || "Ketik instruksi/tugas untuk mahasiswa..."}
-      </div>
-    );
+    if (isLocked) {
+      // Mode terkunci - tampilkan instruksi soal (read-only)
+      return (
+        <div className="mt-2 min-h-[72px] border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-600 bg-gray-50 flex items-start">
+          {block.content || "Ketik instruksi/tugas untuk mahasiswa..."}
+        </div>
+      );
+    } else {
+      // Mode edit - textarea untuk jawaban mahasiswa
+      return (
+        <div className="mt-2 min-h-[72px] border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-400 italic flex items-start mt-2">
+          {block.content || "Ketik instruksi/tugas untuk mahasiswa..."}
+        </div>
+      );
+    }
   }
   return null;
 }
@@ -117,8 +182,6 @@ function BlockPreview({ block }: { block: Block }) {
 // ==================== MAIN FORM BUILDER ====================
 const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   initialTitle = "",
-  initialSoal = "",
-  initialDeskripsi = "",
   initialBlocks = [],
   courseId,
   itemId,
@@ -128,11 +191,12 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   isSectionLevel = false,
   onSave,
   onCancel,
+  onPreview,
   showHeaderButtons = true,
 }) => {
   const [title, setTitle] = useState(initialTitle);
-  const [soal, setSoal] = useState(initialSoal);
-  const [deskripsi, setDeskripsi] = useState(initialDeskripsi);
+  const [startTime, setStartTime] = useState("");
+  const [deadline, setDeadline] = useState("");
   const [blocks, setBlocks] = useState<Block[]>(initialBlocks);
   const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -240,6 +304,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                   type: f.type,
                   content: safeContent,
                   order: f.sort_order || idx,
+                  is_locked: f.is_locked ?? true, // Default true (locked/hanya baca) untuk komponen baru
                 };
               });
               console.log("[TugasFormBuilder] Loaded blocks:", loadedBlocks);
@@ -247,6 +312,13 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
             }
             if (data?.title) {
               setTitle(data.title);
+            }
+            // Fix: Also load startTime and deadline from API response
+            if (data?.start_time) {
+              setStartTime(data.start_time);
+            }
+            if (data?.deadline) {
+              setDeadline(data.deadline);
             }
           })
           .catch((err) =>
@@ -288,8 +360,9 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
             if (!Array.isArray(parsed)) {
               // Only load these if parsed is object format
               setTitle(parsed.title || initialTitle);
-              setSoal(parsed.soal || initialSoal);
-              setDeskripsi(parsed.deskripsi || initialDeskripsi);
+              // Fix: Also load startTime and deadline from localStorage
+              if (parsed.startTime) setStartTime(parsed.startTime);
+              if (parsed.deadline) setDeadline(parsed.deadline);
             }
           } catch {
             // keep initial blocks
@@ -306,12 +379,12 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
     if (typeof window !== "undefined" && storageKey && isHydrated) {
       localStorage.setItem(
         `tugas_builder_${storageKey}`,
-        JSON.stringify({ blocks, title, soal, deskripsi }),
+        JSON.stringify({ blocks, title, startTime, deadline }),
       );
       localStorage.setItem(`title_${storageKey}`, title);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [blocks, title, soal, deskripsi, storageKey, isHydrated]);
+  }, [blocks, title, startTime, deadline, storageKey, isHydrated]);
 
   const tools: { type: BlockType; label: string; svg: React.ReactNode }[] = [
     { type: "file_upload", label: "File Upload", svg: <FileUploadIcon /> },
@@ -431,6 +504,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
             type: f.type,
             content: safeContent,
             order: blocks.length + idx,
+            is_locked: f.is_locked ?? false, // Default: mahasiswa bisa isi (mode edit)
           };
         });
 
@@ -459,6 +533,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         ? JSON.stringify({ allowedTypes: "", maxSize: "", label: "" })
         : "",
       order: blocks.length,
+      is_locked: false, // Default: mahasiswa bisa isi (mode edit)
     };
     setBlocks([...blocks, newBlock]);
     setActiveBlockId(newBlock.id);
@@ -489,6 +564,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         ? JSON.stringify({ allowedTypes: "", maxSize: "", label: "" })
         : "",
       order: blocks.length,
+      is_locked: false, // Default: mahasiswa bisa isi (mode edit)
     };
     setBlocks([...blocks, newBlock]);
     setActiveBlockId(newBlock.id);
@@ -505,6 +581,17 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
     toast.success("Block dihapus");
   };
 
+  const handleFileUpload = (blockId: string, file: File) => {
+    const block = blocks.find((b) => b.id === blockId);
+    if (block) {
+      const config = block.content ? JSON.parse(block.content) : {};
+      config.uploadedFileName = file.name;
+      config.uploadedFileUrl = URL.createObjectURL(file);
+      handleUpdateBlock({ ...block, content: JSON.stringify(config) });
+      toast.success(`File "${file.name}" berhasil diupload`);
+    }
+  };
+
   const handleSave = async () => {
     setIsSaving(true);
     try {
@@ -512,7 +599,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       const config: FileUploadConfig = fileUploadBlock
         ? JSON.parse(fileUploadBlock.content)
         : { allowedTypes: "", maxSize: "", label: "" };
-      await onSave({ title, soal, deskripsi, blocks, config });
+      await onSave({ title, blocks, config, startTime, deadline });
     } finally {
       setIsSaving(false);
     }
@@ -525,7 +612,7 @@ return (
         <div className="flex items-center justify-end mb-4 gap-2">
           <button
             type="button"
-            onClick={() => setShowPreview(true)}
+            onClick={() => onPreview ? onPreview() : setShowPreview(true)}
             className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
           >
             <svg
@@ -580,7 +667,8 @@ return (
       )}
 
       {/* Builder Body */}
-      <div className="flex gap-4" style={{ height: "calc(100vh - 200px)" }}>
+      <div className="flex gap-4 h-[calc(100vh-140px)] overflow-hidden">
+
         {/* LEFT: TOOLBOX SIDEBAR */}
         <ToolboxSidebar
           category={category}
@@ -618,18 +706,15 @@ return (
           onApplyTemplateSuccess={handleApplyTemplateSuccess}
         />
 
-        {/* CENTER: CANVAS - scrollable */}
-        <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
-          {/* Header Card */}
+        {/* CENTER: CANVAS - sticky header + scrollable content */}
+        <div className="flex-1 min-w-0 flex flex-col h-full">
+
+          {/* ONLY "Canvas Tugas" STICKY */}
           <div className="flex-shrink-0 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <h3 className="font-bold text-primary1 text-lg">
-                  Canvas Tugas
-                </h3>
-                <p className="text-xs text-neutral3 mt-0.5">
-                  Drag untuk mengubah urutan
-                </p>
+                <h3 className="font-bold text-primary1 text-lg">Canvas Tugas</h3>
+                <p className="text-xs text-neutral3 mt-0.5">Drag untuk mengubah urutan</p>
               </div>
             </div>
             <input
@@ -641,117 +726,91 @@ return (
             />
           </div>
 
-          {/* Static builder_fields Card */}
-          <div className="flex-shrink-0 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
-            <div className="mb-3">
-              <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
-                Soal
-              </label>
-              <textarea
-                value={soal}
-                onChange={(e) => setSoal(e.target.value)}
-                placeholder="Ketik soal di sini..."
-                className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors resize-none"
-                rows={3}
-              />
-            </div>
-            <div>
-              <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
-                Deskripsi
-              </label>
-              <textarea
-                value={deskripsi}
-                onChange={(e) => setDeskripsi(e.target.value)}
-                placeholder="Ketik deskripsi di sini..."
-                className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors resize-none"
-                rows={2}
-              />
-            </div>
-          </div>
+          {/* SCROLLABLE AREA - includes Jadwal and Blocks */}
+          <div className="flex-1 overflow-y-auto min-h-0">
 
-          {/* Schedule Settings Card */}
-          <div className="flex-shrink-0 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
-            <div className="flex items-center gap-2 mb-3">
-              <svg
-                className="w-4 h-4 text-gray-500"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                strokeWidth={2}
-              >
-                <rect x="3" y="4" width="18" height="18" rx="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-              <h4 className="text-sm font-semibold text-gray-700">
-                Jadwal Pengerjaan
-              </h4>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
-                  Mulai
-                </label>
-                <input
-                  type="datetime-local"
-                  className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
-                />
+            {/* Schedule Settings Card */}
+            <div className="bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] p-4 mb-3">
+              <div className="flex items-center gap-2 mb-3">
+                <svg
+                  className="w-4 h-4 text-gray-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  strokeWidth={2}
+                >
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <h4 className="text-sm font-semibold text-gray-700">Jadwal Pengerjaan</h4>
               </div>
-              <div>
-                <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
-                  Selesai
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                    Mulai
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={startTime}
+                    onChange={(e) => setStartTime(e.target.value)}
+                    className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                    Selesai
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={deadline}
+                    onChange={(e) => setDeadline(e.target.value)}
+                    className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                  />
+                </div>
+              </div>
+              <div className="mt-3 pt-3 border-t border-gray-100">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  />
+                  <span className="text-sm text-gray-600">Aktifkan batas waktu pengerjaan</span>
                 </label>
-                <input
-                  type="datetime-local"
-                  className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
-                />
               </div>
             </div>
-            <div className="mt-3 pt-3 border-t border-gray-100">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                />
-                <span className="text-sm text-gray-600">
-                  Aktifkan batas waktu pengerjaan
-                </span>
-              </label>
-            </div>
-          </div>
 
-          {/* Drop Zone when no blocks */}
-          {blocks.length === 0 && (
-            <div
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragOver(true);
-              }}
-              onDragLeave={() => setIsDragOver(false)}
-              onDrop={handleCanvasDrop}
-              className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
-                isDragOver && draggingType
-                  ? "border-[#1E3A8A] bg-[#f0f5fe] text-[#1E3A8A]"
-                  : "border-[#e2e8f0] text-[#888888] hover:border-[#1E3A8A]/50"
-              }`}
-            >
-              <svg
-                className="w-5 h-5 mx-auto mb-1"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
+            {/* Drop Zone when no blocks */}
+            {blocks.length === 0 && (
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragOver(true);
+                }}
+                onDragLeave={() => setIsDragOver(false)}
+                onDrop={handleCanvasDrop}
+                className={`border-2 border-dashed rounded-[12px] py-4 text-center text-xs transition-all ${
+                  isDragOver && draggingType
+                    ? "border-[#1E3A8A] bg-[#f0f5fe] text-[#1E3A8A]"
+                    : "border-[#e2e8f0] text-[#888888] hover:border-[#1E3A8A]/50"
+                }`}
               >
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              {isDragOver ? "Lepaskan di sini" : "Drag komponen ke sini"}
-            </div>
-          )}
+                <svg
+                  className="w-5 h-5 mx-auto mb-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                >
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                {isDragOver ? "Lepaskan di sini" : "Drag komponen ke sini"}
+              </div>
+            )}
 
-          {/* Scrollable content area */}
-          <div className="flex-1 overflow-y-auto">
+            {/* DnD blocks */}
             <DragDropContext onDragEnd={handleDragEnd}>
               <Droppable droppableId="canvas-blocks">
                 {(provided) => (
@@ -788,11 +847,7 @@ return (
                               {...provided.dragHandleProps}
                               className="text-gray-400 cursor-grab flex-shrink-0 mt-0.5"
                             >
-                              <svg
-                                className="w-4 h-4"
-                                fill="currentColor"
-                                viewBox="0 0 24 24"
-                              >
+                              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                                 <circle cx="9" cy="5" r="1.5" />
                                 <circle cx="15" cy="5" r="1.5" />
                                 <circle cx="9" cy="12" r="1.5" />
@@ -802,13 +857,15 @@ return (
                               </svg>
                             </div>
                             <div className="flex-1 min-w-0">
-                              <div className="flex items-start justify-between gap-2">
-                                <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">
-                                  #{index + 1}
-                                </span>
-                                <p className="font-semibold text-gray-700 text-sm capitalize">
-                                  {block.type.replace("_", " ")}
-                                </p>
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2">
+                                  <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">
+                                    #{index + 1}
+                                  </span>
+                                  <p className="font-semibold text-gray-700 text-sm capitalize">
+                                    {block.type.replace("_", " ")}
+                                  </p>
+                                </div>
                                 <button
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -831,7 +888,7 @@ return (
                                   </svg>
                                 </button>
                               </div>
-                              <BlockPreview block={block} />
+                              <BlockPreview block={block} onUpload={handleFileUpload} />
                             </div>
                           </div>
                         )}
@@ -843,7 +900,7 @@ return (
               </Droppable>
             </DragDropContext>
 
-            {/* Drop Zone Indicator when has blocks */}
+            {/* Drop Zone when blocks exist */}
             {blocks.length > 0 && (
               <div
                 onDragOver={(e) => {
@@ -871,19 +928,19 @@ return (
                 {isDragOver ? "Lepaskan di sini" : "Drag blok ke sini"}
               </div>
             )}
-          </div> {/* ✅ tutup flex-1 overflow-y-auto */}
-        </div> {/* ✅ tutup flex-1 min-w-0 flex flex-col */}
 
-        {/* RIGHT: PROPERTIES - sticky */}
+          </div>
+          {/* END SCROLLABLE BLOCKS AREA */}
+
+        </div>
+        {/* END CENTER CANVAS */}
+
+        {/* RIGHT: PROPERTIES PANEL */}
         <div className="w-72 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-140px)] flex flex-col overflow-hidden">
           <div className="px-4 pt-4 pb-3 border-b border-[#e2e8f0]">
-            <p className="text-xs font-bold text-[#888888] uppercase tracking-wider">
-              Komponen
-            </p>
+            <p className="text-xs font-bold text-[#888888] uppercase tracking-wider">Komponen</p>
             <p className="text-sm font-medium text-primary1 mt-0.5 capitalize">
-              {activeBlock
-                ? activeBlock.type.replace("_", " ")
-                : "Belum dipilih"}
+              {activeBlock ? activeBlock.type.replace("_", " ") : "Belum dipilih"}
             </p>
           </div>
 
@@ -913,16 +970,11 @@ return (
                     </label>
                     <input
                       type="text"
-                      value={
-                        JSON.parse(activeBlock.content || "{}").label || ""
-                      }
+                      value={JSON.parse(activeBlock.content || "{}").label || ""}
                       onChange={(e) => {
                         const config = JSON.parse(activeBlock.content || "{}");
                         config.label = e.target.value;
-                        handleUpdateBlock({
-                          ...activeBlock,
-                          content: JSON.stringify(config),
-                        });
+                        handleUpdateBlock({ ...activeBlock, content: JSON.stringify(config) });
                       }}
                       placeholder="Contoh: Upload laporan praktikum"
                       className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors mb-3"
@@ -933,17 +985,11 @@ return (
                     </label>
                     <input
                       type="text"
-                      value={
-                        JSON.parse(activeBlock.content || "{}").allowedTypes ||
-                        ""
-                      }
+                      value={JSON.parse(activeBlock.content || "{}").allowedTypes || ""}
                       onChange={(e) => {
                         const config = JSON.parse(activeBlock.content || "{}");
                         config.allowedTypes = e.target.value;
-                        handleUpdateBlock({
-                          ...activeBlock,
-                          content: JSON.stringify(config),
-                        });
+                        handleUpdateBlock({ ...activeBlock, content: JSON.stringify(config) });
                       }}
                       placeholder="Contoh: .pdf, .doc, .docx"
                       className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors mb-3"
@@ -954,20 +1000,52 @@ return (
                     </label>
                     <input
                       type="text"
-                      value={
-                        JSON.parse(activeBlock.content || "{}").maxSize || ""
-                      }
+                      value={JSON.parse(activeBlock.content || "{}").maxSize || ""}
                       onChange={(e) => {
                         const config = JSON.parse(activeBlock.content || "{}");
                         config.maxSize = e.target.value;
-                        handleUpdateBlock({
-                          ...activeBlock,
-                          content: JSON.stringify(config),
-                        });
+                        handleUpdateBlock({ ...activeBlock, content: JSON.stringify(config) });
                       }}
                       placeholder="Contoh: 5MB"
-                      className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
+                      className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors mb-3"
                     />
+
+                    {/* is_locked Toggle */}
+                    <div className="mt-4 pt-3 border-t border-gray-100">
+                      <label className="flex items-center justify-between cursor-pointer">
+                        <div>
+                          <p className="text-xs font-medium text-gray-700">Kunci Komponen</p>
+                          <p className="text-[10px] text-gray-400 mt-0.5">
+                            {activeBlock.is_locked
+                              ? "Mode terkunci – hanya ditampilkan ke mahasiswa"
+                              : "Mode edit – mahasiswa dapat mengisi komponen ini"}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleUpdateBlock({
+                              ...activeBlock,
+                              is_locked: !activeBlock.is_locked,
+                            })
+                          }
+                          className={`relative w-11 h-6 rounded-full transition-colors ${
+                            activeBlock.is_locked ? "bg-red-400" : "bg-green-400"
+                          }`}
+                        >
+                          <span
+                            className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
+                              activeBlock.is_locked ? "translate-x-5" : "translate-x-0"
+                            }`}
+                          />
+                        </button>
+                      </label>
+                      <p className="text-[10px] text-gray-400 mt-2">
+                        {activeBlock.is_locked
+                          ? "🔒 Mode terkunci – hanya ditampilkan ke mahasiswa"
+                          : "✏️ Mode edit – mahasiswa dapat mengisi komponen ini"}
+                      </p>
+                    </div>
                   </>
                 )}
 
@@ -979,26 +1057,63 @@ return (
                     <textarea
                       value={activeBlock.content}
                       onChange={(e) =>
-                        handleUpdateBlock({
-                          ...activeBlock,
-                          content: e.target.value,
-                        })
+                        handleUpdateBlock({ ...activeBlock, content: e.target.value })
                       }
                       placeholder="Ketik instruksi/tugas untuk mahasiswa..."
                       className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors resize-none"
                       rows={4}
                     />
+
+                    {/* is_locked Toggle */}
+                    <div className="mt-4 pt-3 border-t border-gray-100">
+                      <label className="flex items-center justify-between cursor-pointer">
+                        <div>
+                          <p className="text-xs font-medium text-gray-700">Kunci Komponen</p>
+                          <p className="text-[10px] text-gray-400 mt-0.5">
+                            {activeBlock.is_locked
+                              ? "Mode terkunci – hanya ditampilkan ke mahasiswa"
+                              : "Mode edit – mahasiswa dapat mengisi komponen ini"}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleUpdateBlock({
+                              ...activeBlock,
+                              is_locked: !activeBlock.is_locked,
+                            })
+                          }
+                          className={`relative w-11 h-6 rounded-full transition-colors ${
+                            activeBlock.is_locked ? "bg-red-400" : "bg-green-400"
+                          }`}
+                        >
+                          <span
+                            className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
+                              activeBlock.is_locked ? "translate-x-5" : "translate-x-0"
+                            }`}
+                          />
+                        </button>
+                      </label>
+                      <p className="text-[10px] text-gray-400 mt-2">
+                        {activeBlock.is_locked
+                          ? "🔒 Mode terkunci – hanya ditampilkan ke mahasiswa"
+                          : "✏️ Mode edit – mahasiswa dapat mengisi komponen ini"}
+                      </p>
+                    </div>
                   </>
                 )}
               </div>
             )}
           </div>
-        </div> {/* ✅ tutup w-72 */}
-      </div> {/* ✅ tutup flex gap-4 */}
+        </div>
+        {/* END RIGHT PROPERTIES PANEL */}
+
+      </div>
+      {/* END BUILDER BODY */}
 
       {/* Preview Modal */}
       {showPreview && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[9999] p-4 overflow-y-auto">
           <div className="bg-white rounded-[12px] w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
             <div className="flex items-center justify-between p-4 border-b border-[#e2e8f0]">
               <h3 className="text-lg font-bold text-primary1">Preview Tugas</h3>
@@ -1022,51 +1137,213 @@ return (
                 </svg>
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-6">
-              <h1 className="text-2xl font-bold text-primary1 mb-2">
-                {title || "Tanpa Judul"}
-              </h1>
-              {soal && <p className="text-gray-600 mb-4">{soal}</p>}
-              {deskripsi && (
-                <p className="text-sm text-gray-500 mb-4">{deskripsi}</p>
-              )}
-              <div className="space-y-4">
-                {blocks.length === 0 ? (
-                  <p className="text-gray-400 italic">Belum ada komponen</p>
-                ) : (
-                  blocks.map((block) => (
-                    <div key={block.id} className="bg-gray-50 rounded-lg p-4">
-                      <p className="text-xs text-gray-500 mb-1 capitalize">
-                        {block.type.replace("_", " ")}
-                      </p>
-                      {block.type === "file" && (
-                        <div className="flex items-center gap-2 text-gray-600">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="w-5 h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                            strokeWidth={2}
-                          >
-                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-                            <polyline points="17 8 12 3 7 8" />
-                            <line x1="12" y1="3" x2="12" y2="15" />
-                          </svg>
-                          <span>
-                            {JSON.parse(block.content || "{}").label ||
-                              "Upload file"}
-                          </span>
-                        </div>
-                      )}
-                      {block.type === "longtext" && (
-                        <p className="text-gray-700">
-                          {block.content || "Tidak ada instruksi"}
-                        </p>
-                      )}
+            <div className="flex-1 overflow-y-auto bg-[#F1F4F9] p-4">
+              {/* Main Preview Panel - matches HTML design */}
+              <div className="bg-white rounded-[14px] border border-[#E5E7EB] overflow-hidden shadow-sm">
+
+                {/* 1. HERO SECTION */}
+                <div className="px-5 pt-5 pb-4 border-l-4 border-[#1B3A6B] bg-gradient-to-br from-[#F8FAFF] to-white">
+                  {/* Badge + Title */}
+                  <div className="flex items-center justify-between flex-wrap gap-2 mb-[10px]">
+                    <div className="inline-flex items-center gap-[5px] text-[11px] font-bold uppercase tracking-[.07em] text-[#2550A0] bg-[#EEF3FB] border border-[#C7D9F5] px-[10px] py-[3px] rounded-full">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="w-3 h-3">
+                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                      </svg>
+                      Tugas
                     </div>
-                  ))
-                )}
+                    <div className="inline-flex items-center gap-[6px] text-[11.5px] font-semibold text-[#92400E] bg-[#FEF3C7] border border-[#FCD34D] px-[11px] py-[4px] rounded-full">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                      </svg>
+                      Mode Preview Admin
+                    </div>
+                  </div>
+                  <h1 className="text-[20px] font-extrabold text-[#1B3A6B] tracking-[-0.3px] leading-[1.3] mb-3">
+                    {title || <span className="text-gray-300 italic">Tanpa Judul</span>}
+                  </h1>
+                  {/* Meta row */}
+                  <div className="flex flex-wrap gap-2 items-center">
+                    {startTime && (
+                      <div className="inline-flex items-center gap-[5px] text-[12px] text-[#6B7280] bg-[#F1F4F9] border border-[#E5E7EB] px-[10px] py-[4px] rounded-full">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3 h-3">
+                          <rect x="3" y="4" width="18" height="18" rx="2"/>
+                          <line x1="16" y1="2" x2="16" y2="6"/>
+                          <line x1="8" y1="2" x2="8" y2="6"/>
+                          <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                        Diberikan: {new Date(startTime).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", year: "numeric" })} · {new Date(startTime).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
+                      </div>
+                    )}
+                    {deadline && (
+                      <div className="inline-flex items-center gap-[5px] text-[12px] font-bold text-[#92400E] bg-[#FEF6E4] border border-[#FBBF24] px-[10px] py-[4px] rounded-full">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="w-3 h-3">
+                          <circle cx="12" cy="12" r="10"/>
+                          <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        Deadline: {new Date(deadline).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", year: "numeric" })} · {new Date(deadline).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* 2. SECTION SOAL */}
+                {(() => {
+                  // Extract soal from first LONG_TEXT block with is_locked: true
+                  const soalBlock = blocks.find(b => (b.type === "longtext" || b.type === "long_text") && b.is_locked === true);
+                  const soalContent = soalBlock?.content || "";
+                  return (
+                    <div className="px-[1.75rem] py-5 border-t border-[#E5E7EB]">
+                      <div className="text-[10.5px] font-bold uppercase tracking-widest text-[#9CA3AF] mb-[10px]">Soal</div>
+                      <div className="text-[13.5px] text-[#374151] leading-[1.75]">
+                        {soalContent ? (
+                          <p className="whitespace-pre-wrap">{soalContent}</p>
+                        ) : (
+                          <p className="text-gray-300 italic">Soal belum diisi</p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* 3. SECTION DESKRIPSI */}
+                {(() => {
+                  // Extract deskripsi from LONG_TEXT block with is_locked: false
+                  const descBlock = blocks.find(b => (b.type === "longtext" || b.type === "long_text") && b.is_locked === false);
+                  const deskripsiContent = descBlock?.content || "";
+                  return (
+                    <div className="px-[1.75rem] py-5 border-t border-[#E5E7EB]">
+                      <div className="text-[10.5px] font-bold uppercase tracking-widest text-[#9CA3AF] mb-[10px]">Deskripsi</div>
+                      <div className="text-[13.5px] text-[#374151] leading-[1.75]">
+                        {deskripsiContent ? (
+                          <p className="whitespace-pre-wrap">{deskripsiContent}</p>
+                        ) : (
+                          <p className="text-gray-300 italic">Deskripsi belum diisi</p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* 4. SECTION KOMPONEN BUILDER (DYNAMIC) */}
+                <div className="px-[1.75rem] py-5 border-t border-[#E5E7EB]">
+                  <div className="text-[10.5px] font-bold uppercase tracking-widest text-[#9CA3AF] mb-3">Lampiran & Komponen</div>
+                  {blocks.length === 0 ? (
+                    <div className="flex flex-col items-center py-6 text-center">
+                      <svg className="w-10 h-10 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
+                        <path d="M9 12h6M9 16h6M9 8h6M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/>
+                      </svg>
+                      <p className="text-sm text-gray-400">Belum ada komponen</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-0">
+                      {blocks.map((block, index) => {
+                        const isLastBlock = index === blocks.length - 1;
+                        return (
+                          <div key={block.id} className={!isLastBlock ? "border-b border-gray-100 py-3" : "py-3"}>
+                            {/* Block content - using switch-case like existing */}
+                            {block.type === "file" && (() => {
+                              const fileConfig = JSON.parse(block.content || "{}");
+                              const isLocked = block.is_locked ?? true;
+                              if (isLocked && fileConfig.uploadedFileName) {
+                                return (
+                                  <div className="flex items-center gap-3 bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
+                                    <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                                      <svg className="w-5 h-5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                                        <polyline points="14 2 14 8 20 8"/>
+                                      </svg>
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                      <p className="text-sm font-medium text-blue-700 truncate">{fileConfig.uploadedFileName}</p>
+                                      <p className="text-xs text-blue-600">File Ketentuan</p>
+                                    </div>
+                                    {fileConfig.uploadedFileUrl && (
+                                      <a href={fileConfig.uploadedFileUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 p-2">
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                                          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                                        </svg>
+                                      </a>
+                                    )}
+                                  </div>
+                                );
+                              }
+                              if (isLocked) {
+                                return (
+                                  <div className="min-h-[72px] border border-dashed border-gray-300 rounded-lg px-4 py-3 text-center bg-gray-50 flex flex-col items-center justify-center">
+                                    <svg className="w-8 h-8 text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                                      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                                      <polyline points="17 8 12 3 7 8"/>
+                                      <line x1="12" y1="3" x2="12" y2="15"/>
+</svg>
+                                    <span className="text-xs text-gray-400">Belum ada file ketentuan</span>
+                                  </div>
+                                );
+                              }
+                              return (
+                                <div className="flex items-center gap-2 text-gray-600 bg-gray-50 border border-dashed border-gray-300 rounded-lg px-4 py-3">
+                                  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                  </svg>
+                                  <span>{fileConfig.label || "Upload file"}</span>
+                                </div>
+                              );
+                            })()}
+                            {block.type === "longtext" && (
+                              <div className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-400 italic min-h-[60px] flex items-center">
+                                {block.is_locked ? block.content : "Ketik jawaban di sini..."}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* 5. SECTION PENGUMPULAN TUGAS */}
+                <div className="px-[1.75rem] py-5 border-t border-[#E5E7EB]">
+                  <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
+                    <div className="text-[10.5px] font-bold uppercase tracking-widest text-[#9CA3AF]">Pengumpulan tugas</div>
+                    <div className="inline-flex items-center gap-[6px] text-[11.5px] font-semibold text-[#92400E] bg-[#FEF6E4] border border-[#FBBF24] px-[12px] py-[5px] rounded-full">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="w-3.5 h-3.5">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                      </svg>
+                      Hanya oleh mahasiswa
+                    </div>
+                  </div>
+
+                  {/* Upload zone - disabled */}
+                  <div className="border-2 border-dashed border-[#D1D5DB] rounded-[10px] px-4 py-6 text-center bg-[#F1F4F9] pointer-events-none select-none opacity-60 mb-4">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-7 h-7 text-[#9CA3AF] mx-auto mb-[7px]">
+                      <polyline points="16 16 12 12 8 16"/>
+                      <line x1="12" y1="12" x2="12" y2="21"/>
+                      <path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/>
+                    </svg>
+                    <p className="text-[13px] font-semibold text-[#6B7280]">Klik upload atau drag& drop</p>
+                    <small className="text-[11px] text-[#9CA3AF]">.pdf, .doc, .docx · maks. 10 MB</small>
+                  </div>
+
+                  {/* Divider */}
+                  <div className="h-[1px] bg-[#E5E7EB] my-4"></div>
+
+                  {/* Komentar - disabled */}
+                  <div className="text-[10.5px] font-bold uppercase tracking-widest text-[#9CA3AF] mb-[6px]">
+                    Komentar untuk dosen <span className="text-[10px] font-medium uppercase tracking-normal normal-case">(opsional)</span>
+                  </div>
+                  <textarea
+                    placeholder="Catatan revisi, kendala, dsb..."
+                    disabled
+                    className="w-full border border-[#E5E7EB] rounded-[8px] px-[11px] py-[9px] text-[13px] text-[#9CA3AF] bg-[#F1F4F9] pointer-events-none leading-[1.55] resize-none min-h-[64px]"
+                    rows={3}
+                  />
+                </div>
+
               </div>
             </div>
           </div>
