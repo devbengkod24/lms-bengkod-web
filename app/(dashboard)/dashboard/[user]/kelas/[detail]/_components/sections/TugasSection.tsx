@@ -41,7 +41,7 @@ export default function TugasSection({
         </div>
         <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
           <input type="text" value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }} className="px-4 py-2 border border-gray-200 rounded-[8px] text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/50 focus:border-[#1E3A8A] transition-all duration-300" placeholder="Cari Tugas" />
-          <Link href={{ pathname: `${kelasItem.classroom.id}/tambah-tugas`, query: { idClassroom: `${kelasItem.classroom.id}` } }} className="flex items-center gap-2 text-white text-[13px] font-semibold font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none">
+          <Link href={{ pathname: `${kelasItem.classroom.id}/tambah-tugas`, query: { idClassroom: `${kelasItem.classroom.id}` } }} className="flex items-center gap-2 text-white text-[13px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none">
             + Tambah Tugas
           </Link>
         </div>
