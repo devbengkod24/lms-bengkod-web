@@ -364,10 +364,10 @@ const LearningPathAccordion = ({ allPathData }: LearningPathAccordionProps) => {
                           {/* Certificate button for completed courses */}
                           {course.is_completed && (
                             <button
-                              className="w-full flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue2/90 text-white border border-white/30 hover:bg-blue2 transition-colors"
+                              className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue2/90 text-white border border-white/30 hover:bg-blue2 transition-colors"
                               onClick={(e) => {
-                                e.preventDefault();
                                 e.stopPropagation();
+                                window.location.href = "/dashboard/student/sertifikat";
                               }}
                             >
                               <svg
@@ -381,7 +381,8 @@ const LearningPathAccordion = ({ allPathData }: LearningPathAccordionProps) => {
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                               >
-                                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+                                <circle cx="12" cy="8" r="6"/>
+                                <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
                               </svg>
                               Lihat Sertifikat Kursus
                             </button>

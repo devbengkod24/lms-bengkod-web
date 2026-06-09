@@ -98,7 +98,7 @@ export default function QuizStudentListPage() {
       </tr>
     ) : quizData?.students?.length > 0 ? (
       quizData.students.map((student: any, index: number) => (
-        <tr key={student.student_id} className="border-b hover:bg-gray-50">
+        <tr key={`${student.student_id}-${student.classroom_id}`} className="border-b hover:bg-gray-50">
           <td className="px-4 py-3 w-[5%]">{index + 1}</td>
           <td className="px-6 py-3 w-[30%]">{student.student_name}</td>
           <td className="px-6 py-3 w-[20%]">
