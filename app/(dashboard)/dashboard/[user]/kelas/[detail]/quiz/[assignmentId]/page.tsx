@@ -120,7 +120,7 @@ export default function QuizStudentListPage() {
                 onClick={() => {
                   const courseId = searchParams.get("courseId") || quizData?.course_id || "";
                   const itemType = searchParams.get("itemType") || "section";
-                  const url = `/dashboard/${user}/kelas/${searchParams.get("classroomId") || ""}/quiz/${assignmentId}/grade/${student.id}?courseId=${courseId}&type=${itemType}`;
+                  const url = `/dashboard/${user}/kelas/${searchParams.get("classroomId") || ""}/${itemType}/${assignmentId}/grade/${student.id}?courseId=${courseId}&type=${itemType}`;
                   window.location.href = url;
                 }}
                 className="text-blue-600 hover:underline text-sm"

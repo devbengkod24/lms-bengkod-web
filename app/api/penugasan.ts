@@ -186,9 +186,9 @@ export const postChangeStatusTask = async (
   );
 
 // quiz list grouped by course
-export const getQuizListByCourse = async (classroomId: string) =>
+export const getQuizListByCourse = async (classroomId: string, type?: string) =>
   createRequest(
-    `/api/v3/assistant/assistant-submissions?classroom_id=${classroomId}`
+    `/api/v3/assistant/assistant-submissions?classroom_id=${classroomId}${type ? `&type=${type}` : ""}`
   );
 
 // quiz student list by assignment
