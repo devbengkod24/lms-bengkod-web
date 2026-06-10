@@ -28,9 +28,10 @@ interface QuizResultProps {
   submittedAt: string;
   score?: string;
   totalPoints?: number;
+  status?: string;
 }
 
-export default function QuizResult({ quizTitle, questions, answers, submittedAt, score, totalPoints }: QuizResultProps) {
+export default function QuizResult({ quizTitle, questions, answers, submittedAt, score, totalPoints, status }: QuizResultProps) {
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString("id-ID", {
@@ -67,13 +68,17 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
       {/* Quiz Title & Meta */}
       <div className="mb-8">
         <h2 className="text-xl font-semibold text-neutral1 mb-1">{quizTitle}</h2>
-        <p className="text-sm text-neutral2">
+        <p className="text-sm text-neutral2 flex items-center gap-2 flex-wrap">
           Terkumpul pada {formatDate(submittedAt)}
-          {score !== undefined && totalPoints !== undefined && (
+          {questions.some((q) => q.type === "longtext") && status !== "GRADED" ? (
+            <span className="px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded-full text-xs font-medium">
+              Menunggu dinilai
+            </span>
+          ) : score !== undefined && totalPoints !== undefined ? (
             <span className="ml-3 px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-xs font-medium">
               {formatScore(score)} / {totalPoints} poin
             </span>
-          )}
+          ) : null}
         </p>
       </div>
 

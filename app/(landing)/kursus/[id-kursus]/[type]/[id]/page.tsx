@@ -83,6 +83,7 @@ export default function ContentPage() {
   const [submittedAt, setSubmittedAt] = useState("");
   const [quizScore, setQuizScore] = useState<string>("");
   const [quizTotalPoints, setQuizTotalPoints] = useState<number>(0);
+  const [quizStatusApi, setQuizStatusApi] = useState<string>("");
 
   // Get user role from cookie (normalize assistant/lecture to asisten/dosen)
   let userRole = Cookies.get("user_role") || "unknown";
@@ -194,6 +195,7 @@ export default function ContentPage() {
                   setSubmittedAt(submissionData.submitted_at || "");
                   setQuizScore(submissionData.score || "0");
                   setQuizTotalPoints(submissionData.total_points || 0);
+                  setQuizStatusApi(submissionData.status || "");
                   setQuizStatus("submitted");
                   setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
                   return;
@@ -265,6 +267,7 @@ export default function ContentPage() {
                   setSubmittedAt(submissionData.submitted_at || "");
                   setQuizScore(submissionData.score || "0");
                   setQuizTotalPoints(submissionData.total_points || 0);
+                  setQuizStatusApi(submissionData.status || "");
                   setQuizStatus("submitted");
                   setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
                   return;
@@ -475,6 +478,7 @@ export default function ContentPage() {
                 submittedAt={submittedAt}
                 score={quizScore}
                 totalPoints={quizTotalPoints}
+                status={quizStatusApi}
               />
             )}
           </>

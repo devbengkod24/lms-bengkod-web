@@ -2,7 +2,9 @@
 
 import { useSearchParams, useParams } from "next/navigation";
 import React, { useState, useEffect } from "react";
-import { createRequest } from "@/app/api/request";
+import { createRequest, createPutRequest } from "@/app/api/request";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 export default function QuizGradePage() {
   const params = useParams();
@@ -18,7 +20,6 @@ export default function QuizGradePage() {
   const [scores, setScores] = useState<Record<number, number>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [showToast, setShowToast] = useState(false);
 
   useEffect(() => {
     if (!courseId || !assignmentId) return;
@@ -46,9 +47,7 @@ export default function QuizGradePage() {
       if (mySubmission?.answers) {
         const initialScores: Record<number, number> = {};
         mySubmission.answers.forEach((a: any) => {
-          if (a.is_manual_grading) {
-            initialScores[a.builder_field_id] = a.score || 0;
-          }
+          initialScores[a.builder_field_id] = Number(a.score) || 0;
         });
         setScores(initialScores);
       }
@@ -58,7 +57,7 @@ export default function QuizGradePage() {
   }, [courseId, itemType, assignmentId, submissionId]);
 
   const isManualQuestion = (q: any) =>
-    q.type === "essay" || q.type === "longtext";
+    q.type === "longtext" || q.type === "essay" || q.field_type === "longtext" || q.field_type === "essay";
 
   const getQuestionAnswer = (builderFieldId: number) =>
     submissionData?.answers?.find((a: any) => a.builder_field_id === builderFieldId);
@@ -69,10 +68,41 @@ export default function QuizGradePage() {
 
   const handleSave = async () => {
     setSaving(true);
-    await new Promise((r) => setTimeout(r, 500));
-    setSaving(false);
-    setShowToast(true);
-    setTimeout(() => setShowToast(false), 3000);
+    let newTotalScore = Number(submissionData?.total_score) || 0;
+    try {
+      // Submit score only for manual graded questions (longtext/essay)
+      for (const [builderFieldId, score] of Object.entries(scores)) {
+        const q = questions[Number(builderFieldId)];
+        if (q && isManualQuestion(q)) {
+          const res: any = await createPutRequest(
+            `/api/v3/assistant/assistant-submissions/${submissionId}/grade`,
+            { builder_field_id: Number(builderFieldId), score }
+          );
+          const returnedScore = res?.data?.total_score ?? res?.total_score;
+          if (typeof returnedScore === "number") {
+            newTotalScore = returnedScore;
+            setSubmissionData((prev: any) => {
+              const updated = { ...prev };
+              updated.total_score = returnedScore;
+              // Also update individual answer score
+              if (updated.answers) {
+                updated.answers = updated.answers.map((a: any) =>
+                  String(a.builder_field_id) === String(builderFieldId)
+                    ? { ...a, score }
+                    : a
+                );
+              }
+              return updated;
+            });
+          }
+        }
+      }
+      toast.success("Nilai berhasil disimpan");
+    } catch (err) {
+      console.error("Failed to save scores:", err);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const formatSubmittedAt = (dateStr: string) => {
@@ -97,6 +127,7 @@ export default function QuizGradePage() {
   }
 
   const questionList = Object.values(questions);
+  const hasManualGrading = questionList.some((q: any) => q.type === "longtext" || q.type === "essay");
   const studentName = (submissionData as any).student_name || submissionData.student?.name || "Mahasiswa";
   const totalScore = Number((submissionData as any).total_score ?? 0);
 
@@ -126,7 +157,7 @@ export default function QuizGradePage() {
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
                 <line x1="16" y1="2" x2="16" y2="6" />
                 <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
+                <line x1="3" y1="10" x2="21" y2="10" />ko
               </svg>
               {formatSubmittedAt(submissionData.submitted_at)}
             </div>
@@ -299,8 +330,8 @@ export default function QuizGradePage() {
                         <span className="text-sm text-gray-700 font-medium">{q.correct_answer_text}</span>
                       </div>
                     ) : (
-                      <div className="w-full inline-flex items-center gap-2 px-4 py-2 bg-yellow-50 border border-yellow-200 rounded-md">
-                        <span className="text-sm text-yellow-700 font-medium">Menunggu dinilai oleh Asisten</span>
+                      <div className="w-full inline-flex items-center gap-2 px-4 py-2 bg-blue-50 border border-blue-200 rounded-md">
+                        <span className="text-sm text-blue-700 font-medium">Menunggu dinilai oleh Asisten</span>
                       </div>
                     )
                   )}
@@ -324,7 +355,7 @@ export default function QuizGradePage() {
                       max={q.points || 0}
                       value={scores[q.id] || 0}
                       onChange={(e) => handleScoreChange(q.id, parseInt(e.target.value) || 0)}
-                      className="w-20 px-3 py-2 border-2 border-amber-300 rounded-lg text-base font-bold text-amber-800 text-center focus:outline-none focus:border-amber-400"
+                      className="w-16 px-2 py-1.5 border-2 border-blue-400 rounded-lg text-sm font-bold text-blue-700 text-center focus:outline-none focus:border-blue-500"
                     />
                     <span className="text-sm text-neutral3">/ {q.points || 0} poin</span>
                   </div>
@@ -335,12 +366,37 @@ export default function QuizGradePage() {
         })}
       </div>
 
-      {/* Success Toast */}
-      {showToast && (
-        <div className="fixed bottom-6 right-6 bg-green-600 text-white px-5 py-3 rounded-lg text-sm font-semibold shadow-lg flex items-center gap-2">
-          ✓ Nilai berhasil disimpan
+      {/* Save Button - only show if there's any manual grading question */}
+      {hasManualGrading && (
+        <div className="flex justify-end">
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white px-6 py-2.5 rounded-lg font-medium text-sm transition-all flex items-center gap-2"
+          >
+            {saving ? (
+              <>
+                <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Menyimpan...
+              </>
+            ) : (
+              <>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                  <polyline points="17 21 17 13 7 13 7 21"/>
+                  <polyline points="7 3 7 8 15 8"/>
+                </svg>
+                Simpan Nilai
+              </>
+            )}
+          </button>
         </div>
       )}
+
+      <ToastContainer />
     </div>
   );
 }

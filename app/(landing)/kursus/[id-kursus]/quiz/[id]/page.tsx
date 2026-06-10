@@ -25,6 +25,7 @@ export default function QuizPage() {
   const [submittedAt, setSubmittedAt] = useState("");
   const [quizScore, setQuizScore] = useState<string>("");
   const [quizTotalPoints, setQuizTotalPoints] = useState<number>(0);
+  const [quizStatusApi, setQuizStatusApi] = useState<string>("");
 
   // Get user role from cookie (normalize assistant/lecture to asisten/dosen)
   let userRole = Cookies.get("user_role") || "unknown";
@@ -81,6 +82,7 @@ export default function QuizPage() {
               setSubmittedAt(submissionData.submitted_at || "");
               setQuizScore(submissionData.score || "0");
               setQuizTotalPoints(submissionData.total_points || 0);
+              setQuizStatusApi(submissionData.status || "");
               setQuizStatus("submitted");
               return;
             }
@@ -176,6 +178,7 @@ export default function QuizPage() {
           submittedAt={submittedAt}
           score={quizScore}
           totalPoints={quizTotalPoints}
+          status={quizStatusApi}
         />
       )}
     </div>

@@ -3,6 +3,7 @@
 import { useSearchParams, useParams } from "next/navigation";
 import React, { useState, useEffect } from "react";
 import { getQuizStudentList } from "@/app/api/penugasan";
+import { createRequest } from "@/app/api/request";
 
 export default function QuizStudentListPage() {
   const params = useParams();
@@ -14,6 +15,7 @@ export default function QuizStudentListPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [quizData, setQuizData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [hasManualGrading] = useState(true); // assignment always has manual grading
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -82,17 +84,18 @@ export default function QuizStudentListPage() {
         <thead className="text-sm text-neutral2 bg-gray-100">
           <tr>
             <th className="px-4 py-2.5 font-semibold w-[5%]">No</th>
-            <th className="px-6 py-2.5 font-semibold w-[30%]">Nama Mahasiswa</th>
-            <th className="px-6 py-2.5 font-semibold w-[20%]">Status Submit</th>
+            <th className="px-6 py-2.5 font-semibold w-[25%]">Nama Mahasiswa</th>
+            <th className="px-6 py-2.5 font-semibold w-[15%]">Status Submit</th>
+            <th className="px-6 py-2.5 font-semibold w-[15%]">Status Penilaian</th>
             <th className="px-6 py-2.5 font-semibold w-[15%]">Total Skor</th>
-            <th className="px-6 py-2.5 font-semibold w-[20%]">Waktu Submit</th>
+            <th className="px-6 py-2.5 font-semibold w-[15%]">Waktu Submit</th>
             <th className="px-6 py-2.5 font-semibold w-[10%]">Aksi</th>
           </tr>
         </thead>
  <tbody>
     {loading ? (
       <tr>
-        <td colSpan={6} className="text-center py-8 text-slate-400">
+        <td colSpan={7} className="text-center py-8 text-slate-400">
           Memuat...
         </td>
       </tr>
@@ -100,7 +103,7 @@ export default function QuizStudentListPage() {
       quizData.students.map((student: any, index: number) => (
         <tr key={`${student.student_id}-${student.classroom_id}`} className="border-b hover:bg-gray-50">
           <td className="px-4 py-3 w-[5%]">{index + 1}</td>
-          <td className="px-6 py-3 w-[30%]">{student.student_name}</td>
+          <td className="px-6 py-3 w-[25%]">{student.student_name}</td>
           <td className="px-6 py-3 w-[20%]">
             {student.submission_status === "submitted" ? (
               <span className="px-2 py-1 rounded text-xs font-medium bg-green-100 text-green-700">Submitted</span>
@@ -109,9 +112,12 @@ export default function QuizStudentListPage() {
             )}
           </td>
           <td className="px-6 py-3 w-[15%]">
+            <span className="text-gray-400">-</span>
+          </td>
+          <td className="px-6 py-3 w-[15%]">
                 {student.total_score != null ? <span className={`font-medium ${student.total_score >= 75 ? "text-green-700" : student.total_score>= 50 ? "text-amber-600" : "text-red-700"}`}>{student.total_score}/100</span> : <span className="text-gray-400">-</span>}
           </td>
-          <td className="px-6 py-3 w-[20%]">
+          <td className="px-6 py-3 w-[15%]">
               {student.submitted_at ? new Date(student.submitted_at).toLocaleString("sv-SE").replace("T", " ").slice(0, 19) : "-"}
           </td>
           <td className="px-6 py-3 w-[10%]">
@@ -120,7 +126,7 @@ export default function QuizStudentListPage() {
                 onClick={() => {
                   const courseId = searchParams.get("courseId") || quizData?.course_id || "";
                   const itemType = searchParams.get("itemType") || "section";
-                  const url = `/dashboard/${user}/kelas/${searchParams.get("classroomId") || ""}/${itemType}/${assignmentId}/grade/${student.id}?courseId=${courseId}&type=${itemType}`;
+                  const url = `/dashboard/${user}/kelas/${searchParams.get("classroomId") || ""}/assignment/${assignmentId}/grade/${student.id}?courseId=${courseId}&type=${itemType}`;
                   window.location.href = url;
                 }}
                 className="text-blue-600 hover:underline text-sm"
@@ -135,7 +141,7 @@ export default function QuizStudentListPage() {
       ))
     ) : (
       <tr>
-        <td colSpan={6} className="text-center py-8 text-slate-400">
+        <td colSpan={7} className="text-center py-8 text-slate-400">
           Tidak ada data mahasiswa
         </td>
       </tr>
