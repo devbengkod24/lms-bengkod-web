@@ -492,7 +492,7 @@ export default function SubSectionFormBuilderPage() {
     // Save to tugas_builder_${itemId} so TugasFormBuilder can load it on next edit
     localStorage.setItem(
       `tugas_builder_${itemId}`,
-      JSON.stringify(data.blocks),
+      JSON.stringify({ blocks: data.blocks, title: data.title, startTime: data.startTime, deadline: data.deadline }),
     );
     localStorage.setItem(`title_${itemId}`, data.title);
     // Also save in saved_* format for preview
@@ -530,7 +530,11 @@ export default function SubSectionFormBuilderPage() {
           let endpoint = "";
           let apiFn: any = null;
           let isCreateNew = false;
-          let apiPayload: any = { title: data.title };
+          let apiPayload: any = {
+            title: data.title,
+            start_time: data.startTime || null,
+            end_time: data.deadline || null,
+          };
 
           if (isTemporaryId) {
             if (searchParams.get("parentSectionId")) {
@@ -590,6 +594,7 @@ export default function SubSectionFormBuilderPage() {
                 return {
                   type: block.type,
                   content: isFileType ? (fileConfig.content || safeContent) : safeContent,
+                  points: block.points || 0,
                   sort_order: idx + 1,
                   is_required: false,
                   is_locked: block.is_locked ?? false,
@@ -690,8 +695,12 @@ export default function SubSectionFormBuilderPage() {
             }
           }
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error("Failed to update title:", err);
+        const errorMsg = err?.data?.error || err?.message || "Gagal menyimpan tugas";
+        setSaveErrorMessage(errorMsg);
+        setShowSaveError(true);
+        return;
       }
     }
 
@@ -757,6 +766,9 @@ export default function SubSectionFormBuilderPage() {
             existingDeadline = existingParsed.deadline || "";
           } catch {}
         }
+        // Use NEW values from parsed if available, otherwise fall back to existing
+        const startTime = parsed.startTime || existingStartTime;
+        const deadline = parsed.deadline || existingDeadline;
         localStorage.setItem(
           `saved_tugas_${itemId}`,
           JSON.stringify({
@@ -765,8 +777,8 @@ export default function SubSectionFormBuilderPage() {
             soal: parsed.soal || "",
             deskripsi: parsed.deskripsi || "",
             config: parsed.config || {},
-            startTime: existingStartTime,
-            deadline: existingDeadline,
+            startTime,
+            deadline,
           }),
         );
         localStorage.setItem(`saved_title_${itemId}`, itemName);
@@ -850,10 +862,10 @@ export default function SubSectionFormBuilderPage() {
         const parsed = JSON.parse(tugasData);
         handleTugasSave({
           title: finalTitle,
-          soal: parsed.soal || "",
-          deskripsi: parsed.deskripsi || "",
           blocks: parsed.blocks || [],
           config: parsed.config || {},
+          startTime: parsed.startTime || "",
+          deadline: parsed.deadline || "",
         });
       }
     }
