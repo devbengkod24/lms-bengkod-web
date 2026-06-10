@@ -25,6 +25,7 @@ export interface Block {
   type: BlockType;
   content: string;
   order: number;
+  points: number; // points for this block (0 if is_locked is true)
   is_locked?: boolean; // true = mahasiswa tidak bisa isi (hanya baca), false = mahasiswa bisa isi
 }
 
@@ -304,6 +305,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                   type: f.type,
                   content: safeContent,
                   order: f.sort_order || idx,
+                  points: f.points ?? 0,
                   is_locked: f.is_locked ?? true, // Default true (locked/hanya baca) untuk komponen baru
                 };
               });
@@ -317,8 +319,8 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
             if (data?.start_time) {
               setStartTime(data.start_time);
             }
-            if (data?.deadline) {
-              setDeadline(data.deadline);
+            if (data?.end_time) {
+              setDeadline(data.end_time);
             }
           })
           .catch((err) =>
@@ -438,6 +440,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                 type: f.type,
                 content: safeContent,
                 order: f.sort_order || idx,
+                points: f.points ?? 0,
               };
             });
             setBlocks(loadedBlocks);
@@ -447,6 +450,12 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
           }
           if (data?.title) {
             setTitle(data.title);
+          }
+          if (data?.start_time) {
+            setStartTime(data.start_time);
+          }
+          if (data?.end_time) {
+            setDeadline(data.end_time);
           }
         })
         .catch((err) =>
@@ -504,6 +513,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
             type: f.type,
             content: safeContent,
             order: blocks.length + idx,
+            points: f.points ?? 0,
             is_locked: f.is_locked ?? false, // Default: mahasiswa bisa isi (mode edit)
           };
         });
@@ -533,6 +543,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         ? JSON.stringify({ allowedTypes: "", maxSize: "", label: "" })
         : "",
       order: blocks.length,
+      points: 0, // Default: 0, user must set points if is_locked is false
       is_locked: false, // Default: mahasiswa bisa isi (mode edit)
     };
     setBlocks([...blocks, newBlock]);
@@ -564,6 +575,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         ? JSON.stringify({ allowedTypes: "", maxSize: "", label: "" })
         : "",
       order: blocks.length,
+      points: 0, // Default: 0, user must set points if is_locked is false
       is_locked: false, // Default: mahasiswa bisa isi (mode edit)
     };
     setBlocks([...blocks, newBlock]);
@@ -593,6 +605,14 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   };
 
   const handleSave = async () => {
+    // Validate total points = 100
+    const totalPoints = blocks.reduce((sum, block) => sum + (block.points || 0), 0);
+    if (totalPoints !== 100) {
+      toast.error(`Total poin harus 100, sekarang: ${totalPoints}`);
+      setIsSaving(false);
+      return;
+    }
+
     setIsSaving(true);
     try {
       const fileUploadBlock = blocks.find((b) => b.type === "file");
@@ -695,6 +715,7 @@ return (
                   type: f.type,
                   content: safeContent,
                   order: blocks.length + idx,
+                  points: f.points ?? 0,
                 };
               });
               const newBlocks = [...blocks, ...loadedBlocks];
@@ -769,15 +790,6 @@ return (
                     className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
                   />
                 </div>
-              </div>
-              <div className="mt-3 pt-3 border-t border-gray-100">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                  />
-                  <span className="text-sm text-gray-600">Aktifkan batas waktu pengerjaan</span>
-                </label>
               </div>
             </div>
 
@@ -965,50 +977,32 @@ return (
               <div>
                 {activeBlock.type === "file" && (
                   <>
-                    <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
-                      Label / Instruksi
-                    </label>
-                    <input
-                      type="text"
-                      value={JSON.parse(activeBlock.content || "{}").label || ""}
-                      onChange={(e) => {
-                        const config = JSON.parse(activeBlock.content || "{}");
-                        config.label = e.target.value;
-                        handleUpdateBlock({ ...activeBlock, content: JSON.stringify(config) });
-                      }}
-                      placeholder="Contoh: Upload laporan praktikum"
-                      className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors mb-3"
-                    />
-
-                    <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
-                      File Types
-                    </label>
-                    <input
-                      type="text"
-                      value={JSON.parse(activeBlock.content || "{}").allowedTypes || ""}
-                      onChange={(e) => {
-                        const config = JSON.parse(activeBlock.content || "{}");
-                        config.allowedTypes = e.target.value;
-                        handleUpdateBlock({ ...activeBlock, content: JSON.stringify(config) });
-                      }}
-                      placeholder="Contoh: .pdf, .doc, .docx"
-                      className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors mb-3"
-                    />
-
-                    <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
-                      Max Size
-                    </label>
-                    <input
-                      type="text"
-                      value={JSON.parse(activeBlock.content || "{}").maxSize || ""}
-                      onChange={(e) => {
-                        const config = JSON.parse(activeBlock.content || "{}");
-                        config.maxSize = e.target.value;
-                        handleUpdateBlock({ ...activeBlock, content: JSON.stringify(config) });
-                      }}
-                      placeholder="Contoh: 5MB"
-                      className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors mb-3"
-                    />
+                    {/* Points Input */}
+                    <div className="pt-0 border-t border-gray-100">
+                      <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                        Poin
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={activeBlock.points}
+                        onChange={(e) =>
+                          handleUpdateBlock({
+                            ...activeBlock,
+                            points: parseInt(e.target.value) || 0,
+                          })
+                        }
+                        disabled={activeBlock.is_locked}
+                        placeholder={activeBlock.is_locked ? "0 (terkunci)" : "0-100"}
+                        className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors mb-1 disabled:bg-gray-100 disabled:text-gray-400"
+                      />
+                      <p className="text-[10px] text-gray-400">
+                        {activeBlock.is_locked
+                          ? "Poin otomatis 0 karena komponen terkunci"
+                          : "Masukkan poin (0-100). Total semua poin harus 100."}
+                      </p>
+                    </div>
 
                     {/* is_locked Toggle */}
                     <div className="mt-4 pt-3 border-t border-gray-100">
@@ -1023,12 +1017,14 @@ return (
                         </div>
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            const newLocked = !activeBlock.is_locked;
                             handleUpdateBlock({
                               ...activeBlock,
-                              is_locked: !activeBlock.is_locked,
-                            })
-                          }
+                              is_locked: newLocked,
+                              points: newLocked ? 0 : activeBlock.points,
+                            });
+                          }}
                           className={`relative w-11 h-6 rounded-full transition-colors ${
                             activeBlock.is_locked ? "bg-red-400" : "bg-green-400"
                           }`}
@@ -1040,11 +1036,6 @@ return (
                           />
                         </button>
                       </label>
-                      <p className="text-[10px] text-gray-400 mt-2">
-                        {activeBlock.is_locked
-                          ? "🔒 Mode terkunci – hanya ditampilkan ke mahasiswa"
-                          : "✏️ Mode edit – mahasiswa dapat mengisi komponen ini"}
-                      </p>
                     </div>
                   </>
                 )}
@@ -1064,6 +1055,33 @@ return (
                       rows={4}
                     />
 
+                    {/* Points Input */}
+                    <div className="mt-4 pt-3 border-t border-gray-100">
+                      <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                        Poin
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={activeBlock.points}
+                        onChange={(e) =>
+                          handleUpdateBlock({
+                            ...activeBlock,
+                            points: parseInt(e.target.value) || 0,
+                          })
+                        }
+                        disabled={activeBlock.is_locked}
+                        placeholder={activeBlock.is_locked ? "0 (terkunci)" : "0-100"}
+                        className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors mb-1 disabled:bg-gray-100 disabled:text-gray-400"
+                      />
+                      <p className="text-[10px] text-gray-400">
+                        {activeBlock.is_locked
+                          ? "Poin otomatis 0 karena komponen terkunci"
+                          : "Masukkan poin (0-100). Total semua poin harus 100."}
+                      </p>
+                    </div>
+
                     {/* is_locked Toggle */}
                     <div className="mt-4 pt-3 border-t border-gray-100">
                       <label className="flex items-center justify-between cursor-pointer">
@@ -1077,12 +1095,14 @@ return (
                         </div>
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            const newLocked = !activeBlock.is_locked;
                             handleUpdateBlock({
                               ...activeBlock,
-                              is_locked: !activeBlock.is_locked,
-                            })
-                          }
+                              is_locked: newLocked,
+                              points: newLocked ? 0 : activeBlock.points,
+                            });
+                          }}
                           className={`relative w-11 h-6 rounded-full transition-colors ${
                             activeBlock.is_locked ? "bg-red-400" : "bg-green-400"
                           }`}
@@ -1094,11 +1114,6 @@ return (
                           />
                         </button>
                       </label>
-                      <p className="text-[10px] text-gray-400 mt-2">
-                        {activeBlock.is_locked
-                          ? "🔒 Mode terkunci – hanya ditampilkan ke mahasiswa"
-                          : "✏️ Mode edit – mahasiswa dapat mengisi komponen ini"}
-                      </p>
                     </div>
                   </>
                 )}
