@@ -786,22 +786,33 @@ const HomeDosenAsisten = () => {
                 className="bg-white rounded-2xl border border-gray-200 overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md cursor-pointer"
                 style={{ boxShadow: "0 1px 4px rgba(30,58,110,0.08)" }}
               >
-                <div className={`h-24 bg-gradient-to-br ${isDummy ? k.grad : grad} flex items-center justify-center relative overflow-hidden`}>
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.12) 1px, transparent 1px)",
-                      backgroundSize: "18px 18px",
-                    }}
-                  />
+                <div className={`h-24 flex items-center justify-center relative overflow-hidden ${isDummy || !k.image_url ? `bg-gradient-to-br ${grad}` : ""}`}>
+                  {isDummy || !k.image_url ? (
+                    <>
+                      <div
+                        className="absolute inset-0"
+                        style={{
+                          backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.12) 1px, transparent 1px)",
+                          backgroundSize: "18px 18px",
+                        }}
+                      />
+                      <div className="relative z-10 w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                        <CourseIcon />
+                      </div>
+                    </>
+                  ) : (
+                    <Image
+                      src={k.image_url}
+                      alt={k.course_name}
+                      fill
+                      className="object-cover"
+                    />
+                  )}
                   {k.badge && (
                     <span className="absolute top-2 right-2 z-10 text-[9px] font-bold text-white border border-white/30 bg-white/20 px-2 py-0.5 rounded-full uppercase tracking-wide">
                       {k.badge}
                     </span>
                   )}
-                  <div className="relative z-10 w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
-                    <CourseIcon />
-                  </div>
                 </div>
                 <div className="p-4">
                   <p className="text-[13px] font-medium text-gray-900 leading-snug mb-1">{isDummy ? k.title : k.course_name}</p>
