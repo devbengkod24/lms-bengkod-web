@@ -225,9 +225,9 @@ const Aside = ({ open, setOpen }: asideProps) => {
                         <li key={i}>
                           <Link
                             href={nc.link}
-                            className={`flex items-center p-2 pl-11 text-neutral1 fill-neutral1 rounded-lg transition-all ease-in-out duration-200 ${
+                            className={`pl-10 text-neutral1 text-sm flex items-center p-2 rounded-lg transition-all ease-in-out duration-200 ${
                               nc.link == pathname
-                                ? "bg-primary1 text-white fill-white"
+                                ? "bg-primary1 text-white"
                                 : "hover:bg-primary5"
                             }`}
                           >
