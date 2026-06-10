@@ -242,17 +242,21 @@ const DashboardKursus = () => {
           listCourses.data.map((k, index) => (
             <div
               key={index}
-              className="max-w-[90%] lg:max-w-full mx-auto rounded-xl transition-all duration-200 ease-in-out transform hover:shadow-[rgba(7,_65,_210,_0.1)_0px_9px_30px] hover:scale-105"
+              className="max-w-[90%] lg:max-w-full mx-auto rounded-xl transition-all duration-200 ease-in-out transform hover:shadow-[rgba(7,_65,_210,_0.1)_0px_9px_30px] hover:scale-105 min-h-[420px] flex flex-col"
             >
-              <div className="h-full bg-white rounded-lg p-4">
-                <Image
-                  src={k.image}
-                  alt={k.title}
-                  width={800}
-                  height={500}
-                  className="w-full h-auto rounded-md"
-                />
-                <div className="mt-2 flex flex-col justify-between gap-1">
+              <div className="h-full bg-white rounded-lg p-4 flex flex-col">
+                <div className="relative w-full h-[200px] rounded-md overflow-hidden bg-neutral5 flex-shrink-0">
+                  <Image
+                    src={k.image}
+                    alt={k.title}
+                    fill
+                    className="object-cover rounded-md"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = "/placeholder-course.png";
+                    }}
+                  />
+                </div>
+                <div className="mt-2 flex flex-col justify-between flex-grow">
                   {/* Judul Kursus */}
                   <p className="font-semibold text-base md:text-lg">
                     {k.title}
@@ -319,7 +323,7 @@ const DashboardKursus = () => {
                 </div>
 
                 {/* Action Button */}
-                <div className="grid grid-cols-4 gap-2 mt-3">
+                <div className="grid grid-cols-4 gap-2 mt-auto pt-3">
                   <a
                     href={`/kursus/${k.id}/sub-section/${previewSubSectionIds[k.id] || k.first_article_id}`}
                     target="_blank"
