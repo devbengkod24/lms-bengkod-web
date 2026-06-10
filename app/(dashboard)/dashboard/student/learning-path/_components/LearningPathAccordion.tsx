@@ -178,8 +178,17 @@ const LearningPathAccordion = ({ allPathData }: LearningPathAccordionProps) => {
               {/* Gradient overlay */}
               <div className="absolute inset-0 bg-gradient-to-r from-[#080a12]/80 via-[#080a12]/50 to-[#080a12]/30" />
 
+              {/* Crown badge for premium paths */}
+              {pathData.type_path !== "free" && (
+                <div className="absolute top-0 left-0 w-9 h-9 bg-[#f59e0b] rounded-br-lg flex items-center justify-center z-20">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="white">
+                    <path d="M3 18h18v2H3v-2zm0-2l3.5-9L10 11l2-5 2 5 3.5-4L21 16H3z"/>
+                  </svg>
+                </div>
+              )}
+
               {/* Content */}
-              <div className="relative z-10 flex items-center justify-between w-full gap-3">
+              <div className={`relative z-10 flex items-center justify-between w-full gap-3 ${pathData.type_path !== "free" ? "pl-9" : ""}`}>
                 <div className="flex items-center gap-3 min-w-0">
                   <div>
                     <h3 className="text-base font-bold text-white mb-1 drop-shadow-md">
@@ -262,22 +271,21 @@ const LearningPathAccordion = ({ allPathData }: LearningPathAccordionProps) => {
               </div>
             </div>
 
-            {/* LP Body - Courses Grid */}
+            {/* LP Body - Courses List */}
             <div
-              className={`border-x border-b border-[#e8e8e3] bg-white ${
+              className={`border-x border-b border-[#e8e8e3] bg-white overflow-hidden ${
                 isOpen ? "block" : "hidden"
               }`}
             >
-              <div className="p-4">
+              <div
+                className="overflow-y-auto max-h-[264px] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar]:bg-[#e8e8e3] [&::-webkit-scrollbar-thumb]:rounded-full"
+              >
                 {isLoadingCourses ? (
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                  <div className="flex flex-col">
                     {[1, 2].map((i) => (
-                      <div
-                        key={i}
-                        className="border border-[#e8e8e3] rounded-xl overflow-hidden bg-white"
-                      >
-                        <div className="h-32 bg-neutral5 animate-pulse" />
-                        <div className="p-3">
+                      <div key={i} className="flex items-start gap-3 p-4 border-b border-[#f0efea]">
+                        <div className="w-[72px] h-[52px] bg-neutral5 animate-pulse rounded-lg flex-shrink-0" />
+                        <div className="flex-1">
                           <div className="h-4 bg-neutral5 animate-pulse rounded mb-2 w-3/4" />
                           <div className="h-3 bg-neutral5 animate-pulse rounded mb-2 w-full" />
                           <div className="h-3 bg-neutral5 animate-pulse rounded w-1/2" />
@@ -286,107 +294,79 @@ const LearningPathAccordion = ({ allPathData }: LearningPathAccordionProps) => {
                     ))}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                    {courses.map((course) => (
+                  <div className="flex flex-col">
+                    {courses.map((course, index) => (
                       <Link
                         key={course.id}
                         href={`/kursus/${course.id}/sub-section/${previewSubSectionIds[course.id] || course.first_article_id}`}
                         target="_blank"
-                        className="border border-[#e8e8e3] rounded-xl overflow-hidden hover:border-blue2 hover:shadow-md transition-all duration-150 bg-white"
+                        className={`flex items-start gap-3 p-4 border-b border-[#f0efea] hover:bg-[#f8f8f5] transition-colors duration-150 ${
+                          index === courses.length - 1 ? "border-b-0" : ""
+                        }`}
                       >
                         {/* Course thumbnail */}
                         <div
-                          className="h-32 bg-cover bg-center"
+                          className="w-[72px] h-[52px] rounded-lg bg-cover bg-center flex-shrink-0"
                           style={{
                             backgroundImage: course.image
                               ? `url(${course.image})`
                               : undefined,
-                            backgroundColor: course.image
-                              ? undefined
-                              : "#dbeafe",
+                            backgroundColor: course.image ? undefined : "#dbeafe",
                           }}
                         />
 
-                        {/* Course body */}
-                        <div className="p-3">
-                          <h4 className="text-sm font-semibold text-neutral1 mb-1">
+                        {/* Course info */}
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-sm font-semibold text-neutral1 mb-0.5">
                             {course.title}
                           </h4>
-                          <p className="text-xs text-neutral3 mb-2 line-clamp-2">
+                          <p className="text-xs text-neutral3 line-clamp-2 mb-2">
                             {course.description}
                           </p>
 
-                          {/* Tags */}
-                          {course.tags.length > 0 && (
-                            <div className="flex flex-wrap gap-1 mb-2">
+                          {/* Meta row */}
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2 flex-wrap">
                               {course.tags.slice(0, 3).map((tag, index) => (
                                 <span
                                   key={index}
-                                  className="text-[10px] px-2 py-0.5 rounded-full bg-[#fef3c7] text-[#92400e] font-medium"
+                                  className="text-[9px] px-1.5 py-0.5 rounded-full bg-[#fef3c7] text-[#92400e] font-medium"
                                 >
                                   {tag}
                                 </span>
                               ))}
+                              <span className="text-[10px] text-neutral3 flex items-center gap-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                  <polyline points="14 2 14 8 20 8"/>
+                                </svg>
+                                {course.article_count} artikel
+                              </span>
                             </div>
-                          )}
 
-                          {/* Footer */}
-                          <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-xs text-neutral3 flex items-center gap-1">
-                              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                                <polyline points="14 2 14 8 20 8"/>
-                                <line x1="16" y1="13" x2="8" y2="13"/>
-                                <line x1="16" y1="17" x2="8" y2="17"/>
-                                <polyline points="10 9 9 9 8 9"/>
-                              </svg>
-                              {course.article_count} artikel
-                            </span>
-                            <span
-                              className={`text-xs font-semibold ${getProgressTextColor(
-                                course.progress
-                              )}`}
-                            >
-                              {course.is_completed ? "100%" : `${course.progress}%`}
-                            </span>
-                          </div>
-
-                          {/* Progress bar */}
-                          <div className="h-1 bg-[#f0efea] rounded-full overflow-hidden mb-2">
-                            <div
-                              className={`h-full rounded-full ${getProgressBarColor(
-                                course.progress
-                              )}`}
-                              style={{ width: `${course.progress}%` }}
-                            />
-                          </div>
-
-                          {/* Certificate button for completed courses */}
-                          {course.is_completed && (
-                            <button
-                              className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue2/90 text-white border border-white/30 hover:bg-blue2 transition-colors"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                window.location.href = "/dashboard/student/sertifikat";
-                              }}
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="12"
-                                height="12"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
+                            {/* Progress */}
+                            <div className="flex items-center gap-2 flex-shrink-0">
+                              <span
+                                className={`text-xs font-semibold ${
+                                  course.progress === 100
+                                    ? "text-green2"
+                                    : course.progress === 0
+                                    ? "text-neutral3"
+                                    : "text-blue2"
+                                }`}
                               >
-                                <circle cx="12" cy="8" r="6"/>
-                                <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
-                              </svg>
-                              Lihat Sertifikat Kursus
-                            </button>
-                          )}
+                                {course.progress}%
+                              </span>
+                              <div className="w-[60px] h-0.5 bg-[#f0efea] rounded-full overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full ${getProgressBarColor(
+                                    course.progress
+                                  )}`}
+                                  style={{ width: `${course.progress}%` }}
+                                />
+                              </div>
+                            </div>
+                          </div>
                         </div>
                       </Link>
                     ))}
