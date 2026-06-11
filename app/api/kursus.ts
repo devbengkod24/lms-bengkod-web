@@ -1,50 +1,105 @@
 import { createRequest, createPostRequest } from "./request";
 
+// ==================== TYPES ====================
+
+export type SubmissionStatus = 'IN_PROGRESS' | 'SUBMITTED' | 'PENDING_GRADING' | 'GRADED';
+
+export interface SubmissionAnswer {
+  attempt_number: number;
+  is_best: boolean;
+  builder_field_id: number;
+  value_text: string | null;
+  score: number | null;
+}
+
+export interface SubmitAnswerResponse {
+  submission_id: number;
+  status: SubmissionStatus;
+  best_score: number;
+  passing_grade: number | null;
+  max_attempts: number | null;
+  attempts_used: number;
+  attempts_left: number | null;  // null = unlimited
+  is_new_best: boolean;
+  best_attempt_number: number;
+  graded_at: string | null;
+}
+
+export interface MySubmissionResponse {
+  submission_id: number;
+  status: SubmissionStatus;
+  best_score: number;
+  passing_grade: number | null;
+  max_attempts: number | null;
+  attempts_used: number;
+  attempts_left: number | null;  // null = unlimited
+  best_attempt_number: number;
+  latest_attempt_number: number;
+  is_latest_best: boolean;
+  attempted_at: string | null;
+  last_attempted_at: string | null;  // pengganti submitted_at lama
+  graded_at: string | null;
+  answers: SubmissionAnswer[];
+  score: number;        // backward compat = best_score
+  total_points: number;
+}
+
+export interface QuizConfiguration {
+  max_attempts: number | null;
+  duration_minutes: number | null;
+  start_time: string | null;
+  end_time: string | null;
+  passing_grade: number | null;
+}
+
 // ==================== QUIZ SUBMISSION (Student) ====================
+
 export const submitQuizAnswer = async (
   course_id: number,
   type: string,
   item_id: number,
   answers: { builder_field_id: number; value_text: string }[],
   classroom_id?: number
-): Promise<any> => {
+): Promise<SubmitAnswerResponse> => {
   const url = `/api/v3/courses/${course_id}/${type}/${item_id}/submit`;
   const data = {
     classroom_id: classroom_id || 1,
     answers,
   };
-  return createPostRequest(url, data);
+  const response = await createPostRequest(url, data);
+  return response.data || response;
 };
 
 // Mark Article/Material as Completed (Student Only)
 export const markContentComplete = async (
   course_id: number,
-  type: string, // "sub-section" | "sub-sub-section"
+  type: string,
   item_id: number
 ): Promise<any> => {
   const url = `/api/v3/courses/${course_id}/${type}/${item_id}/complete`;
   return createPostRequest(url, {});
 };
 
-// Get quiz submission (to check if student already submitted)
+// Get quiz submission (my-submission)
 // Works for section, sub-section, and sub-sub-section types
 export const getQuizSubmission = async (
   course_id: number,
   type: string,
   item_id: number
-): Promise<any> => {
-  return createRequest(`/api/v3/courses/${course_id}/${type}/${item_id}/my-submission`);
+): Promise<MySubmissionResponse> => {
+  const response = await createRequest(
+    `/api/v3/courses/${course_id}/${type}/${item_id}/my-submission`
+  );
+  return response.data || response;
 };
 
 // ==================== COURSE SECTIONS (3-LEVEL) ====================
-// Get course structure: sections > sub_sections > sub_sub_sections
-// Accessible by all authenticated roles (student, lecture, assistant, admin)
+
 export const getCourseSections = async (course_id: number): Promise<any> =>
   createRequest(`/api/v3/courses/${course_id}/sections?include_progress=true`);
 
 // ==================== CONTENT DETAIL ====================
-// Get detail content for any item (article, quiz, assignment)
-// type: "article" | "quiz" | "assignment" (or use section type like ARTICLE, QUIZ, ASSIGNMENT)
+
 export const getContentDetail = async (
   course_id: number,
   type: string,
@@ -52,29 +107,34 @@ export const getContentDetail = async (
 ): Promise<any> =>
   createRequest(`/api/v3/courses/${course_id}/${type}/${item_id}`);
 
-// Get sub section detail
 export const getSubSectionDetail = async (
   course_id: number,
   sub_section_id: number
 ): Promise<any> =>
   createRequest(`/api/v3/courses/${course_id}/sub-section/${sub_section_id}`);
 
-// Get sub-sub section detail (leaf content)
 export const getSubSubSectionDetail = async (
   course_id: number,
   sub_sub_section_id: number
 ): Promise<any> =>
-  createRequest(`/api/v3/courses/${course_id}/sub-sub-section/${sub_sub_section_id}`);
+  createRequest(
+    `/api/v3/courses/${course_id}/sub-sub-section/${sub_sub_section_id}`
+  );
 
 // ==================== URL HELPERS ====================
+
 export const getSubSectionUrl = (courseId: number, subSectionId: number): string =>
   `/kursus/${courseId}/sub-section/${subSectionId}`;
 
-export const getSubSubSectionUrl = (courseId: number, subSubSectionId: number): string =>
-  `/kursus/${courseId}/sub-sub-section/${subSubSectionId}`;
+export const getSubSubSectionUrl = (
+  courseId: number,
+  subSubSectionId: number
+): string => `/kursus/${courseId}/sub-sub-section/${subSubSectionId}`;
 
 export const getQuizUrl = (courseId: number, quizId: number): string =>
   `/kursus/${courseId}/quiz/${quizId}`;
 
-export const getAssignmentUrl = (courseId: number, assignmentId: number): string =>
-  `/kursus/${courseId}/assignment/${assignmentId}`;
+export const getAssignmentUrl = (
+  courseId: number,
+  assignmentId: number
+): string => `/kursus/${courseId}/assignment/${assignmentId}`;
