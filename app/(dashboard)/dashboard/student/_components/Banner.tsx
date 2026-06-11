@@ -30,12 +30,32 @@ const Banner = ({ onLoadStart, onLoadEnd }) => {
     fetchData();
   }, [onLoadStart, onLoadEnd]);
 
+  const today = new Date().toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
   return (
-    <div className="bg-blue1 w-full rounded-[16px] text-white py-4 px-4 lg:px-8 lg:py-8">
-      <h2 className="text-2xl">HALO, {profile.name}</h2>
-      <p className="text-white text-md lg:text-base font-medium mt-4">
-        Ayooo, mulai belajar lagi mengubah idemu menjadi kode.
-      </p>
+    <div
+      className="relative rounded-2xl overflow-hidden"
+      style={{
+        background: "url('/img/h6-large.png') center/cover no-repeat",
+        minHeight: 136,
+      }}
+    >
+      <div className="px-10 py-8 flex flex-col justify-center">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-white/60 mb-2">
+          {today}
+        </p>
+        <h1 className="text-2xl font-bold text-white mb-1.5 leading-tight">
+          Halo, {profile.name}! 👋
+        </h1>
+        <p className="text-[15px] text-white/70 max-w-md leading-relaxed">
+          Ayooo, mulai belajar lagi mengubah idemu menjadi kode.
+        </p>
+      </div>
     </div>
   );
 };
