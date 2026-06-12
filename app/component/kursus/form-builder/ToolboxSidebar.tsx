@@ -430,7 +430,7 @@ export default function ToolboxSidebar({
             {components.map((group, gIdx) => (
               <div key={gIdx}>
                 {group.items
-                  .filter((item) => !(isSectionLevel && item.type === "longtext"))
+                  .filter((item) => !(item.type === "longtext" && !isSectionLevel && category === "quiz"))
                   .map((item, iIdx) => (
                     <div
                       key={iIdx}
