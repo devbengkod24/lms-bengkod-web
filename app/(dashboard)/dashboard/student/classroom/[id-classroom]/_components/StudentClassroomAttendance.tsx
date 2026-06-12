@@ -71,6 +71,21 @@ const StudentClassroomAttendance = ({ classroomId }) => {
     return <p>{error}</p>;
   }
 
+  // Helper to get badge style based on attendance status
+  const getBadgeStyle = (status) => {
+    if (status === 5) return "bg-[#ECFDF5] text-[#065F46]"; // Hadir
+    if (status === 7) return "bg-[#FEF2F2] text-[#991B1B]"; // Tidak Hadir
+    if (status === 3) return "bg-[#FFFBEB] text-[#78350F]"; // Izin
+    return "bg-[#F0F5FE] text-[#1B2F6E]";
+  };
+
+  const getBadgeText = (status, label) => {
+    if (status === 5) return "Hadir";
+    if (status === 7) return "Tidak Hadir";
+    if (status === 3) return "Izin";
+    return label || "Aktif";
+  };
+
   return (
     <section className="grid grid-cols-1 lg:grid-cols-5 gap-4 animate-fadeIn">
       {/* Persentase Kehadiran */}
@@ -108,52 +123,23 @@ const StudentClassroomAttendance = ({ classroomId }) => {
         </div>
       </div>
       {/* Kehadiran List */}
-      <div className="col-span-1 order-2 lg:order-1 lg:col-span-3 flex flex-col gap-4">
-        {/* Kehadiran List item */}
+      <div className="col-span-1 order-2 lg:order-1 lg:col-span-3 flex flex-col gap-2">
         {presencesData.presences?.data.map((presence, index) => (
           <div
             key={index}
-            className="w-full flex flex-row justify-between border p-4 rounded-[12px] transition-all duration-300 hover:shadow-md hover:border-[#1E3A8A]/30 transform hover:-translate-y-1 animate-fadeIn"
-            style={{ animationDelay: `${index * 150}ms` }}
+            className="w-full flex items-center justify-between p-5 border border-gray-200 rounded-xl hover:border-[#BFCFFD] transition-colors duration-200"
           >
-            <div className="flex flex-row gap-2 w-3/4">
-              <div className="flex flex-col gap-2">
-                <div className="flex flex-row gap-2 items-center font-bold">
-                  <p>Pertemuan ke-{presence.week}</p>
-                </div>
-                <p className="text-md">
-                  {presence.presence_date_formatted} | {presence.time_start} -{" "}
-                  {presence.time_end} WIB
-                </p>
-                <div className="flex flex-row gap-1 items-center rounded-[6px] text-sm">
-                  <span
-                    className={`
-                  px-4 rounded-full text-sm 
-                  ${
-                    presence.attendance_status === 5
-                      ? "bg-[#2BAB1A]/15 text-[#2BAB1A]"
-                      : presence.attendance_status === 7
-                        ? "bg-[#ED3E3E]/15 text-[#ED3E3E]"
-                        : presence.attendance_status === 3
-                          ? "bg-[#FFC150]/15 text-[#FFC150]"
-                          : "bg-[#888888]/15 text-[#888888]"
-                  }
-                  `}
-                  >
-                    {presence.attendance_status_label}
-                  </span>
-                </div>
-              </div>
+            <div>
+              <p className="text-[13px] font-medium text-gray-800">
+                Pertemuan ke-{presence.week}
+              </p>
+              <p className="text-[12px] text-gray-400 mt-0.5">
+                {presence.presence_date_formatted} &nbsp;|&nbsp; {presence.time_start} – {presence.time_end} WIB
+              </p>
             </div>
-            <div className="w-1/4 flex flex-col justify-end items-end">
-              {presence.attendance_status === 1 &&
-                presence.presence_date ===
-                  new Date().toISOString().split("T")[0] && (
-                  <button className="py-1 px-4 bg-[#FFC150] text-white rounded-[8px] transition-transform duration-300 hover:scale-105 active:scale-95">
-                    Ajukan Izin
-                  </button>
-                )}
-            </div>
+            <span className={`text-[11.5px] font-medium px-3 py-1.5 rounded-full ${getBadgeStyle(presence.attendance_status)}`}>
+              {getBadgeText(presence.attendance_status, presence.attendance_status_label)}
+            </span>
           </div>
         ))}
       </div>
