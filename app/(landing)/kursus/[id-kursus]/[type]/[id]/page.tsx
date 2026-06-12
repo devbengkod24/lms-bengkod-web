@@ -1,6 +1,6 @@
 "use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
-import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission, markContentComplete } from "@/app/api/kursus";
+import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse } from "@/app/api/kursus";
 import { marked } from "marked";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -84,6 +84,7 @@ export default function ContentPage() {
   const [quizScore, setQuizScore] = useState<string>("");
   const [quizTotalPoints, setQuizTotalPoints] = useState<number>(0);
   const [quizStatusApi, setQuizStatusApi] = useState<string>("");
+  const [attemptState, setAttemptState] = useState<MySubmissionResponse | null>(null);
 
   // Get user role from cookie (normalize assistant/lecture to asisten/dosen)
   let userRole = Cookies.get("user_role") || "unknown";
@@ -192,17 +193,19 @@ export default function ContentPage() {
                 const submissionData = submissionRes.data || submissionRes;
                 if (submissionData.submission_id) {
                   setSubmittedAnswers(submissionData.answers || []);
-                  setSubmittedAt(submissionData.submitted_at || "");
-                  setQuizScore(submissionData.score || "0");
+                  setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
+                  setQuizScore(String(submissionData.score ?? "0"));
                   setQuizTotalPoints(submissionData.total_points || 0);
                   setQuizStatusApi(submissionData.status || "");
                   setQuizStatus("submitted");
+                  setAttemptState(submissionData);
                   setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
                   return;
                 }
               } catch {
                 // Not submitted yet - show start attempt
                 setQuizStatus("start");
+                setAttemptState(null);
                 setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
                 return;
               }
@@ -264,17 +267,19 @@ export default function ContentPage() {
                 const submissionData = submissionRes.data || submissionRes;
                 if (submissionData.submission_id) {
                   setSubmittedAnswers(submissionData.answers || []);
-                  setSubmittedAt(submissionData.submitted_at || "");
-                  setQuizScore(submissionData.score || "0");
+                  setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
+                  setQuizScore(String(submissionData.score ?? "0"));
                   setQuizTotalPoints(submissionData.total_points || 0);
                   setQuizStatusApi(submissionData.status || "");
                   setQuizStatus("submitted");
+                  setAttemptState(submissionData);
                   setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
                   return;
                 }
               } catch {
                 // Not submitted yet - show start attempt
                 setQuizStatus("start");
+                setAttemptState(null);
                 setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
                 return;
               }
@@ -423,6 +428,11 @@ export default function ContentPage() {
                 questionCount={quizQuestions.length}
                 quizQuestions={quizQuestions}
                 onStart={() => setQuizStatus("taking")}
+                isUnlimitedAttempt={contentType === "sub-section" || contentType === "sub-sub-section"}
+                attemptsUsed={attemptState?.attempts_used ?? 0}
+                attemptsLeft={attemptState?.attempts_left ?? null}
+                maxAttempts={attemptState?.max_attempts ?? null}
+                passingGrade={attemptState?.passing_grade ?? null}
               />
             )}
 
@@ -439,11 +449,16 @@ export default function ContentPage() {
                       contentId,
                       answers
                     );
-                    const submissionData = response.data || response;
-                    const newAnswers = submissionData.answers || answers;
-                    const newScore = submissionData.score || "0";
-                    const newTotalPoints = submissionData.total_points || 0;
-                    const newSubmittedAt = submissionData.submitted_at || new Date().toISOString();
+                    // Re-fetch my-submission untuk dapat answers + updated attempt state
+                    const mySubmission = await getQuizSubmission(idKursus, contentType, contentId);
+                    const submissionData = mySubmission.data || mySubmission;
+                    setAttemptState(submissionData);
+                    setSubmittedAnswers(submissionData.answers || []);
+                    setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
+                    setQuizScore(String(submissionData.score ?? "0"));
+                    setQuizTotalPoints(submissionData.total_points || 0);
+                    setQuizStatusApi(submissionData.status || "");
+                    setQuizStatus("submitted");
 
                     // Re-fetch content detail to get updated is_correct values
                     let detailResponse;
@@ -455,11 +470,6 @@ export default function ContentPage() {
                     const detailData = detailResponse.data || detailResponse;
                     setQuizQuestions(detailData.builder_fields || []);
 
-                    setSubmittedAnswers(newAnswers);
-                    setSubmittedAt(newSubmittedAt);
-                    setQuizScore(newScore);
-                    setQuizTotalPoints(newTotalPoints);
-                    setQuizStatus("submitted");
                     // Update sidebar progress
                     addCompletedItem(contentId);
                   } catch (error) {
@@ -479,6 +489,10 @@ export default function ContentPage() {
                 score={quizScore}
                 totalPoints={quizTotalPoints}
                 status={quizStatusApi}
+                onReAttempt={() => setQuizStatus("start")}
+                attemptsUsed={attemptState?.attempts_used}
+                attemptsLeft={attemptState?.attempts_left}
+                bestScore={attemptState?.best_score}
               />
             )}
           </>

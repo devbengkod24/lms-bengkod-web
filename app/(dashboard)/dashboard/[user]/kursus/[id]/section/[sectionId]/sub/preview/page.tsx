@@ -307,6 +307,11 @@ export default function SubSectionPreviewPage() {
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [startTime, setStartTime] = useState("");
   const [deadline, setDeadline] = useState("");
+  const [quizConfig, setQuizConfig] = useState<{
+    max_attempts: number | null;
+    duration_minutes: number | null;
+    passing_grade: number | null;
+  } | null>(null);
 
   useEffect(() => {
     if (!itemId) {
@@ -327,6 +332,15 @@ export default function SubSectionPreviewPage() {
           // QuizFormBuilder saves as direct array, not {questions: []}
           const loadedQuestions = Array.isArray(parsed) ? parsed : (parsed.questions || []);
           setQuestions(Array.isArray(loadedQuestions) ? loadedQuestions : []);
+        } catch {}
+      }
+      // Load quiz config
+      const configDataByItem = localStorage.getItem(`quiz_config_${itemId}`);
+      const configDataByCourse = localStorage.getItem(`quiz_config_${courseId}`);
+      const configData = configDataByItem || configDataByCourse;
+      if (configData) {
+        try {
+          setQuizConfig(JSON.parse(configData));
         } catch {}
       }
     } else if (category === "tugas") {
@@ -400,6 +414,37 @@ const renderQuizPreview = () => (
       <h1 className="text-xl font-bold text-gray-900">
         {title || "Tanpa Judul"}
       </h1>
+
+      {/* Quiz Config Info */}
+      {quizConfig && (
+        <div className="flex items-center gap-4 text-xs text-gray-500 mt-2">
+          {quizConfig.max_attempts && (
+            <span className="flex items-center gap-1">
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              Max Attempt: {quizConfig.max_attempts}x
+            </span>
+          )}
+          {quizConfig.duration_minutes && (
+            <span className="flex items-center gap-1">
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              Durasi: {quizConfig.duration_minutes} menit
+            </span>
+          )}
+          {quizConfig.passing_grade && (
+            <span className="flex items-center gap-1">
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Passing Grade: {quizConfig.passing_grade}
+            </span>
+          )}
+        </div>
+      )}
     </div>
 
     <div className="space-y-5">
