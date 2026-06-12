@@ -3,7 +3,9 @@
 interface SubmittedAnswer {
   builder_field_id: number;
   value_text: string;
-  score?: string;
+  score?: number | null;
+  attempt_number?: number;
+  is_best?: boolean;
 }
 
 interface QuizOption {
@@ -29,11 +31,29 @@ interface QuizResultProps {
   score?: string;
   totalPoints?: number;
   status?: string;
+  onReAttempt?: () => void;
+  attemptsUsed?: number;
+  attemptsLeft?: number | null;
+  bestScore?: number;
 }
 
-export default function QuizResult({ quizTitle, questions, answers, submittedAt, score, totalPoints, status }: QuizResultProps) {
+export default function QuizResult({
+  quizTitle,
+  questions,
+  answers,
+  submittedAt,
+  score,
+  totalPoints,
+  status,
+  onReAttempt,
+  attemptsUsed,
+  attemptsLeft,
+  bestScore,
+}: QuizResultProps) {
   const formatDate = (dateString: string) => {
+    if (!dateString) return "-";
     const date = new Date(dateString);
+    if (isNaN(date.getTime())) return "Invalid Date";
     return date.toLocaleDateString("id-ID", {
       day: "2-digit",
       month: "long",
@@ -44,13 +64,18 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
   };
 
   const getAnswerForQuestion = (questionId: number) => {
-    const answer = answers.find((a) => a.builder_field_id === questionId);
-    return answer?.value_text || "";
+    // Ambil jawaban dari LATEST attempt (last in array for that questionId)
+    const matches = answers.filter((a) => a.builder_field_id === questionId);
+    const latest = matches[matches.length - 1];
+    return latest?.value_text || "";
   };
 
   const getScoreForQuestion = (questionId: number) => {
-    const answer = answers.find((a) => a.builder_field_id === questionId);
-    return answer?.score || "0";
+    // Ambil score dari LATEST attempt (last in array for that questionId)
+    const matches = answers.filter((a) => a.builder_field_id === questionId);
+    const latest = matches[matches.length - 1];
+    if (latest?.score === undefined || latest?.score === null) return "0";
+    return String(latest.score);
   };
 
   const formatScore = (scoreStr: string) => {
@@ -63,23 +88,46 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
   const isNumber = (type: string) => type === "number";
   const isSingleOrMultiple = (type: string) => type === "single" || type === "multiple";
 
+  const canReAttempt = onReAttempt && attemptsLeft !== 0 && status !== "PENDING_GRADING";
+  const isPendingGrading = status === "PENDING_GRADING";
+  const hasLongTextQuestion = questions.some((q) => q.type === "longtext");
+
   return (
     <div className="max-w-6xl mx-auto px-6 py-6">
       {/* Quiz Title & Meta */}
       <div className="mb-8">
-        <h2 className="text-xl font-semibold text-neutral1 mb-1">{quizTitle}</h2>
-        <p className="text-sm text-neutral2 flex items-center gap-2 flex-wrap">
-          Terkumpul pada {formatDate(submittedAt)}
-          {questions.some((q) => q.type === "longtext") && status !== "GRADED" ? (
-            <span className="px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded-full text-xs font-medium">
-              Menunggu dinilai
-            </span>
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-semibold text-neutral1 mb-1">{quizTitle}</h2>
+            <p className="text-sm text-neutral2">Terkumpul pada {formatDate(submittedAt)}</p>
+          </div>
+
+          {/* Score Display - Right Side - hanya jika pending grading DAN ada longtext question */}
+          {isPendingGrading && hasLongTextQuestion ? (
+            <div className="text-right">
+              <div className="flex items-center justify-end gap-2 text-amber-600">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <span className="font-medium">Menunggu Dinilai</span>
+              </div>
+              <p className="text-xs text-neutral3 mt-1">
+                Skor Terbaik: {bestScore !== undefined ? bestScore : "—"}
+              </p>
+            </div>
           ) : score !== undefined && totalPoints !== undefined ? (
-            <span className="ml-3 px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-              {formatScore(score)} / {totalPoints} poin
-            </span>
+            <div className="text-right">
+              <div className="flex items-baseline justify-end gap-0.5">
+                <span className="text-3xl font-bold text-green-600">{formatScore(score)}</span>
+                <span className="text-lg text-neutral3">/ {totalPoints}</span>
+              </div>
+              {bestScore !== undefined && (
+                <p className="text-xs text-neutral3 mt-1">Skor Terbaik: {bestScore}</p>
+              )}
+            </div>
           ) : null}
-        </p>
+        </div>
       </div>
 
       {/* Results */}
@@ -243,6 +291,23 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
           );
         })}
       </div>
+
+      {/* Re-attempt Button - selalu tampil jika attemptsLeft > 0, tapi disabled saat pending grading */}
+      {attemptsLeft !== 0 && onReAttempt && (
+        <div className="mt-8 flex justify-end">
+          <button
+            onClick={onReAttempt}
+            disabled={isPendingGrading}
+            className={`px-6 py-2.5 rounded-lg font-medium transition-colors text-sm ${
+              isPendingGrading
+                ? "bg-neutral4 text-neutral2 cursor-not-allowed"
+                : "bg-primary1 hover:bg-primary2 text-white"
+            }`}
+          >
+            {isPendingGrading ? "Kerjakan Lagi" : "Kerjakan Lagi"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
