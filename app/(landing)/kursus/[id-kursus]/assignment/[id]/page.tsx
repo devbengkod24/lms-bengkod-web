@@ -17,22 +17,27 @@ export default function AssignmentPage() {
     const fetchAssignmentDetail = async () => {
       try {
         // Build navigation from sections
-        const allItems: { id: number; name: string; type: string }[] = [];
-        sections.forEach((section: any) => {
-          // Section-level QUIZ or ASSIGNMENT (no sub_sections)
-          const isSectionLevel = section.type?.toUpperCase() === "QUIZ" || section.type?.toUpperCase() === "ASSIGNMENT";
-          if (isSectionLevel && (!section.sub_sections || section.sub_sections.length === 0)) {
-            allItems.push({ id: section.id, name: section.name, type: section.type?.toUpperCase() || "ASSIGNMENT" });
-          }
-          (section.sub_sections || []).forEach((sub: any) => {
-            allItems.push({ id: sub.id, name: sub.title, type: "SUB_SECTION" });
-            (sub.sub_sub_sections || []).forEach((subSub: any) => {
-              allItems.push({ id: subSub.id, name: subSub.title, type: "SUB_SUB_SECTION" });
-            });
-          });
-        });
+const allItems: { id: number; name: string; type: string }[] = [];
+const sortedSections = [...sections].sort((a: any, b: any) => a.sort_order - b.sort_order);
+sortedSections.forEach((section: any) => {
+  const isSectionLevel = section.type?.toUpperCase() === "QUIZ" || section.type?.toUpperCase() === "ASSIGNMENT";
+  if (isSectionLevel) {
+    allItems.push({ id: section.id, name: section.title || section.name, type: section.type?.toUpperCase() || "ASSIGNMENT" });
+    return;
+  }
+  const sortedSubs = [...(section.sub_sections || [])].sort((a: any, b: any) => a.sort_order - b.sort_order);
+  sortedSubs.forEach((sub: any) => {
+    allItems.push({ id: sub.id, name: sub.title, type: "SUB_SECTION" });
+    const sortedSubSubs = [...(sub.sub_sub_sections || [])].sort((a: any, b: any) => a.sort_order - b.sort_order);
+    sortedSubSubs.forEach((subSub: any) => {
+      allItems.push({ id: subSub.id, name: subSub.title, type: "SUB_SUB_SECTION" });
+    });
+  });
+});
 
-        const currentIndex = allItems.findIndex((a) => a.id === assignmentId);
+const currentIndex = allItems.findIndex(
+  (a) => a.id === assignmentId && a.type === "ASSIGNMENT"
+);
         const prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
         const nextItem = currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
 

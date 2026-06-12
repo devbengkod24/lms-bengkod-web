@@ -9,7 +9,7 @@ export interface SubmissionAnswer {
   is_best: boolean;
   builder_field_id: number;
   value_text: string | null;
-  score: number | null;
+  score: string | null;
 }
 
 export interface SubmitAnswerResponse {

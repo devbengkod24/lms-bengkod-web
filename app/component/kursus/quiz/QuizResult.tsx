@@ -166,13 +166,9 @@ export default function QuizResult({
                       <div
                         key={opt.id}
                         className={`flex items-center gap-2 p-2 rounded-lg border ${
-                          isCorrect
-                            ? "border-blue-500 bg-blue-50"
-                            : isWrong
+                          isStudentAnswer
                             ? "border-neutral4 bg-neutral5"
-                            : isCorrectOption
-                            ? "border-neutral4"
-                            : "border-neutral4"
+                            : "border-neutral4 bg-white"
                         }`}
                       >
                         <div
@@ -197,12 +193,6 @@ export default function QuizResult({
                           )}
                         </div>
                         <span className="text-sm text-neutral1">{opt.label}</span>
-                        {isCorrect && (
-                          <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
-                        )}
-                        {isCorrectOption && !isStudentAnswer && (
-                          <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
-                        )}
                       </div>
                     );
                   })}
@@ -224,11 +214,9 @@ export default function QuizResult({
                       <div
                         key={opt.id}
                         className={`flex items-center gap-2 p-2 rounded-lg border ${
-                          isCorrect
-                            ? "border-blue-500 bg-blue-50"
-                            : isWrong
+                          isStudentAnswer
                             ? "border-neutral4 bg-neutral5"
-                            : "border-neutral4"
+                            : "border-neutral4 bg-white"
                         }`}
                       >
                         <div
@@ -253,12 +241,6 @@ export default function QuizResult({
                           )}
                         </div>
                         <span className="text-sm text-neutral1">{opt.label}</span>
-                        {isCorrect && (
-                          <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
-                        )}
-                        {isMissedCorrect && (
-                          <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
-                        )}
                       </div>
                     );
                   })}
@@ -268,23 +250,12 @@ export default function QuizResult({
               {/* Short Text / Long Text / Number - needs manual grading */}
               {(isShortText(q.type) || isLongText(q.type) || isNumber(q.type)) && (
                 <div className="space-y-3">
-                  <div className={`p-4 rounded-lg border ${Number(studentScore) > 0 ? "bg-blue-50 border-blue-200" : "bg-red-50 border-red-200"}`}>
+                  <div className="p-4 rounded-lg border border-neutral4 bg-neutral5">
                     <p className="text-sm text-neutral2 mb-1">Your Answer:</p>
                     <p className="text-base text-neutral1 font-medium">
                       {studentAnswer || "-"}
                     </p>
                   </div>
-                  {Number(studentScore) === 0 && q.correct_answer_text && (
-                    <div className="w-full inline-flex items-center gap-2 px-4 py-2 bg-gray-100 border border-gray-200 rounded-md">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400 shrink-0">
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="12" y1="16" x2="12" y2="12" />
-                        <line x1="12" y1="8" x2="12.01" y2="8" />
-                      </svg>
-                      <span className="text-sm text-gray-500 font-medium">Jawaban Benar:</span>
-                      <span className="text-sm text-gray-700 font-medium">{q.correct_answer_text}</span>
-                    </div>
-                  )}
                 </div>
               )}
             </div>
