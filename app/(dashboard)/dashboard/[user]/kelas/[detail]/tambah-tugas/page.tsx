@@ -3,8 +3,8 @@ import React, { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
-import TugasFormBuilder, { Block } from "@/app/component/kursus/form-builder/TugasFormBuilder";
-import { createAssigment, getDetailAssignment, updateAssignment } from "@/app/api/penugasan";
+import TugasFormBuilder, { Block, FileUploadConfig } from "@/app/component/kursus/form-builder/TugasFormBuilder";
+import { createAssignmentV3, getAssignmentDetailV3, updateAssignmentV3 } from "@/app/api/penugasan";
 import Cookies from "js-cookie";
 
 export default function DetailTambahKelas() {
@@ -26,12 +26,13 @@ export default function DetailTambahKelas() {
   const [initialDeskripsi, setInitialDeskripsi] = useState("");
   const [startTime, setStartTime] = useState("");
   const [deadline, setDeadline] = useState("");
+  const [initialAssignmentType, setInitialAssignmentType] = useState<"task" | "uts" | "uas">("task");
 
   // Fetch existing assignment data if editing
   useEffect(() => {
     if (idAssignment && IdClassroom) {
       setIsLoading(true);
-      getDetailAssignment(IdClassroom, idAssignment, role_user)
+      getAssignmentDetailV3(IdClassroom, idAssignment)
         .then((response: any) => {
           setInitialTitle(response.data.title || "");
           setInitialSoal(response.data.soal || response.data.description || "");
@@ -39,7 +40,13 @@ export default function DetailTambahKelas() {
 
           // Set schedule data
           if (response.data.start_time) setStartTime(response.data.start_time);
-          if (response.data.deadline) setDeadline(response.data.deadline);
+          if (response.data.end_time) setDeadline(response.data.end_time);
+
+          // Set assignment type (task/uts/uas)
+          const type = response.data.type;
+          if (type === "uts" || type === "uas") {
+            setInitialAssignmentType(type);
+          }
 
           // Convert builder_fields to blocks if available
           if (response.data.builder_fields && Array.isArray(response.data.builder_fields)) {
@@ -49,6 +56,7 @@ export default function DetailTambahKelas() {
               type: f.type,
               content: f.content || "",
               order: f.sort_order || idx,
+              points: f.points ?? 0,
               is_locked: f.is_locked ?? true,
             }));
             setInitialBlocks(blocks);
@@ -65,9 +73,10 @@ export default function DetailTambahKelas() {
   const handleSave = async (data: {
     title: string;
     blocks: Block[];
-    config: { allowedTypes: string; maxSize: string; label: string };
+    config: FileUploadConfig;
     startTime: string;
     deadline: string;
+    assignmentType?: "task" | "uts" | "uas";
   }) => {
     if (!IdClassroom) {
       toast.error("Classroom ID not found");
@@ -80,29 +89,32 @@ export default function DetailTambahKelas() {
       const builderFields = data.blocks.map((block, idx) => ({
         type: block.type,
         content: block.content,
+        points: block.points ?? 0,
         sort_order: idx + 1,
         is_required: false,
         is_locked: block.is_locked ?? true,
+        correct_answer_text: null,
+        options: [],
       }));
 
-      const payload: any = {
+      // Create JSON payload for v3 API
+      const payload = {
         title: data.title,
-        type: "task",
-        description: data.soal || "",
+        type: data.assignmentType || "task",
         builder_fields: builderFields,
         start_time: data.startTime || new Date().toISOString(),
-        deadline: data.deadline || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        end_time: data.deadline || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
       };
 
       if (idAssignment) {
-        await updateAssignment(payload, IdClassroom, idAssignment, role_user);
+        await updateAssignmentV3(IdClassroom, idAssignment, payload);
         toast.success("Tugas berhasil diperbarui");
       } else {
-        await createAssigment(payload, IdClassroom, role_user);
+        await createAssignmentV3(IdClassroom, payload);
         toast.success("Tugas berhasil ditambahkan");
       }
 
-      router.push(`../`);
+      router.back();
     } catch (error) {
       console.error("Error saving assignment:", error);
       toast.error("Gagal menyimpan tugas");
@@ -155,36 +167,18 @@ export default function DetailTambahKelas() {
         </p>
       </div>
 
-      {/* Custom Header Buttons */}
-      <div className="flex items-center justify-end mb-4 gap-2">
-        <button
-          type="button"
-          onClick={handlePreview}
-          className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="currentColor" strokeWidth={2}>
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-            <circle cx="12" cy="12" r="3"/>
-          </svg>
-          Preview
-        </button>
-        <button
-          type="button"
-          onClick={handleCancel}
-          className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
-        >
-          Batal
-        </button>
-      </div>
-
       <TugasFormBuilder
         initialTitle={initialTitle}
         initialBlocks={initialBlocks}
+        initialStartTime={startTime}
+        initialDeadline={deadline}
         category="task"
         onSave={handleSave}
         onCancel={handleCancel}
         onPreview={handlePreview}
-        showHeaderButtons={false}
+        showHeaderButtons={true}
+        showConfigPanel={true}
+        assignmentType={initialAssignmentType}
       />
 
       <ToastContainer />
