@@ -259,6 +259,7 @@ interface ToolboxSidebarProps {
   category: CategoryType;
   courseId?: string;
   subSectionId?: string;
+  isSectionLevel?: boolean;
   onDragStart: (type: string) => void;
   onAddComponent: (type: string) => void;
   onApplyTemplate?: (template: Template) => void;
@@ -271,6 +272,7 @@ export default function ToolboxSidebar({
   category,
   courseId,
   subSectionId,
+  isSectionLevel = false,
   onDragStart,
   onAddComponent,
   onApplyTemplate,
@@ -427,22 +429,24 @@ export default function ToolboxSidebar({
           <div className="py-2">
             {components.map((group, gIdx) => (
               <div key={gIdx}>
-                {group.items.map((item, iIdx) => (
-                  <div
-                    key={iIdx}
-                    draggable
-                    onDragStart={() => onDragStart(item.type)}
-                    onClick={() => onAddComponent(item.type)}
-                    className="flex items-center gap-2.5 px-4 py-2.5 cursor-grab active:cursor-grabbing hover:bg-primary5 transition-colors border-b border-[#f0f5fe]"
-                  >
-                    <div className="w-7 h-7 rounded-[6px] bg-[#f0f5fe] flex items-center justify-center flex-shrink-0 text-primary1">
-                      {item.icon}
+                {group.items
+                  .filter((item) => !(item.type === "longtext" && !isSectionLevel && category === "quiz"))
+                  .map((item, iIdx) => (
+                    <div
+                      key={iIdx}
+                      draggable
+                      onDragStart={() => onDragStart(item.type)}
+                      onClick={() => onAddComponent(item.type)}
+                      className="flex items-center gap-2.5 px-4 py-2.5 cursor-grab active:cursor-grabbing hover:bg-primary5 transition-colors border-b border-[#f0f5fe]"
+                    >
+                      <div className="w-7 h-7 rounded-[6px] bg-[#f0f5fe] flex items-center justify-center flex-shrink-0 text-primary1">
+                        {item.icon}
+                      </div>
+                      <span className="text-xs font-medium text-primary1">
+                        {item.label}
+                      </span>
                     </div>
-                    <span className="text-xs font-medium text-primary1">
-                      {item.label}
-                    </span>
-                  </div>
-                ))}
+                  ))}
               </div>
             ))}
           </div>

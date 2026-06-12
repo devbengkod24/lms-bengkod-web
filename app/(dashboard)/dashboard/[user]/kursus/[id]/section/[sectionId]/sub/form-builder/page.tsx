@@ -282,7 +282,7 @@ export default function SubSectionFormBuilderPage() {
     setShowSaveSuccess(true);
   };
 
-  const handleQuizSave = async (data: { title: string; questions: any[] }) => {
+  const handleQuizSave = async (data: { title: string; questions: any[]; config?: any }) => {
     try {
       // Save to quiz_builder_${itemId} so QuizFormBuilder can load it on next edit
       localStorage.setItem(
@@ -377,6 +377,16 @@ export default function SubSectionFormBuilderPage() {
                 return field;
               },
             );
+          }
+
+          // Add configuration if present (for section level quiz)
+          if (data.config && isFromSection) {
+            const configPayload: any = {
+              max_attempts: data.config.max_attempts ?? null,
+              duration_minutes: data.config.duration_minutes ?? null,
+              passing_grade: data.config.passing_grade ?? null,
+            };
+            apiPayload.configuration = configPayload;
           }
 
           console.log("Updating via API:", {
@@ -850,7 +860,12 @@ export default function SubSectionFormBuilderPage() {
       );
       const quizData = quizDataByItem || quizDataByCourse;
       if (quizData) {
-        handleQuizSave({ title: finalTitle, questions: JSON.parse(quizData) });
+        // Load config from localStorage
+        const configDataByItem = localStorage.getItem(`quiz_config_${itemId}`);
+        const configDataByCourse = localStorage.getItem(`quiz_config_${searchParams.get("courseId")}`);
+        const configData = configDataByItem || configDataByCourse;
+        const config = configData ? JSON.parse(configData) : undefined;
+        handleQuizSave({ title: finalTitle, questions: JSON.parse(quizData), config });
       }
     } else if (normalizedCategory === "tugas") {
       const tugasDataByItem = localStorage.getItem(`tugas_builder_${itemId}`);
