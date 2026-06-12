@@ -35,6 +35,7 @@ interface QuizResultProps {
   attemptsUsed?: number;
   attemptsLeft?: number | null;
   bestScore?: number;
+  passingGrade?: number | null;
 }
 
 export default function QuizResult({
@@ -49,6 +50,7 @@ export default function QuizResult({
   attemptsUsed,
   attemptsLeft,
   bestScore,
+  passingGrade,
 }: QuizResultProps) {
   const formatDate = (dateString: string) => {
     if (!dateString) return "-";
@@ -62,6 +64,12 @@ export default function QuizResult({
       minute: "2-digit",
     });
   };
+
+  // Tambah fungsi helper
+const getScoreColor = () => {
+  if (!passingGrade || score === undefined) return "text-green-600";
+  return Number(score) >= passingGrade ? "text-green-600" : "text-red-500";
+};
 
   const getAnswerForQuestion = (questionId: number) => {
     // Ambil jawaban dari LATEST attempt (last in array for that questionId)
@@ -119,7 +127,9 @@ export default function QuizResult({
           ) : score !== undefined && totalPoints !== undefined ? (
             <div className="text-right">
               <div className="flex items-baseline justify-end gap-0.5">
-                <span className="text-3xl font-bold text-green-600">{formatScore(score)}</span>
+                <span className={`text-3xl font-semibold ${getScoreColor()}`}>
+  {formatScore(score)}
+</span>
                 <span className="text-lg text-neutral3">/ {totalPoints}</span>
               </div>
               {bestScore !== undefined && (
