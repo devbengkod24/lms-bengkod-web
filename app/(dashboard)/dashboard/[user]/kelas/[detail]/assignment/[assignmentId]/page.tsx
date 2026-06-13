@@ -15,7 +15,7 @@ export default function QuizStudentListPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [quizData, setQuizData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [hasManualGrading] = useState(true); // assignment always has manual grading
+  const [hasManualGrading] = useState(true);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -87,7 +87,11 @@ export default function QuizStudentListPage() {
             <th className="px-6 py-2.5 font-semibold w-[25%]">Nama Mahasiswa</th>
             <th className="px-6 py-2.5 font-semibold w-[15%]">Status Submit</th>
             <th className="px-6 py-2.5 font-semibold w-[15%]">Status Penilaian</th>
+            <th className="px-6 py-2.5 font-semibold w-[25%]">Nama Mahasiswa</th>
+            <th className="px-6 py-2.5 font-semibold w-[15%]">Status Submit</th>
+            <th className="px-6 py-2.5 font-semibold w-[15%]">Status Penilaian</th>
             <th className="px-6 py-2.5 font-semibold w-[15%]">Total Skor</th>
+            <th className="px-6 py-2.5 font-semibold w-[15%]">Waktu Submit</th>
             <th className="px-6 py-2.5 font-semibold w-[15%]">Waktu Submit</th>
             <th className="px-6 py-2.5 font-semibold w-[10%]">Aksi</th>
           </tr>

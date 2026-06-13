@@ -48,34 +48,67 @@ export default function DetailTambahKelas() {
 
       fetchFn(IdClassroom, idAssignment)
         .then((response: any) => {
-          // API wraps data in response.data.data
+          console.log("[fetchAssignmentDetail] response:", response);
           const data = response.data?.data ?? response.data;
 
           setInitialTitle(data.title || "");
           setInitialSoal(data.soal || data.description || "");
           setInitialDeskripsi(data.description || "");
 
-          // Set schedule data
           if (data.start_time) setStartTime(data.start_time);
           if (data.end_time) setDeadline(data.end_time);
 
-          // Set assignment type (task/uts/uas)
           const type = data.type;
           if (type === "task" || type === "uts" || type === "uas") {
             setInitialAssignmentType(type);
           }
 
-          // Convert builder_fields to blocks if available
           if (data.builder_fields && Array.isArray(data.builder_fields)) {
-            const blocks = data.builder_fields.map((f: any, idx: number) => ({
-              id: f.id ? `block_${f.id}` : `block_${Date.now()}_${idx}`,
-              builder_field_id: f.id || null,
-              type: f.type,
-              content: f.content || "",
-              order: f.sort_order || idx,
-              points: f.points ?? 0,
-              is_locked: f.is_locked ?? true,
-            }));
+            const blocks = data.builder_fields.map((f: any, idx: number) => {
+              const isFileType = f.type === "file" || f.type === "file_upload" || f.type === "UPLOAD_FILE";
+              let content = f.content || "";
+
+              if (isFileType) {
+                let parsed: any = null;
+                try {
+                  parsed = JSON.parse(content);
+                } catch {}
+
+                if (parsed && (parsed.uploadedFileUrl || parsed.uploadedFileName)) {
+                  // Case 1: Already valid JSON format
+                  content = JSON.stringify({
+                    uploadedFileName: parsed.uploadedFileName || "",
+                    uploadedFileUrl: parsed.uploadedFileUrl || "",
+                  });
+                } else if (typeof content === "string" && content.startsWith("http")) {
+                  // Case 2: Plain URL string from backend
+                  const fileNameFromUrl = content.split("/").pop() || "Uploaded file";
+                  content = JSON.stringify({
+                    uploadedFileName: f.file_name || fileNameFromUrl,
+                    uploadedFileUrl: content,
+                  });
+                } else if (f.file_url || f.file_name) {
+                  // Case 3: Separate top-level fields
+                  content = JSON.stringify({
+                    uploadedFileName: f.file_name || "",
+                    uploadedFileUrl: f.file_url || "",
+                  });
+                } else {
+                  // Case 4: No file info - set empty JSON
+                  content = JSON.stringify({ uploadedFileName: "", uploadedFileUrl: "" });
+                }
+              }
+
+              return {
+                id: f.id ? `block_${f.id}` : `block_${Date.now()}_${idx}`,
+                builder_field_id: f.id || null,
+                type: f.type,
+                content,
+                order: f.sort_order || idx,
+                points: f.points ?? 0,
+                is_locked: f.is_locked ?? true,
+              };
+            });
             setInitialBlocks(blocks);
           }
         })
@@ -102,16 +135,59 @@ export default function DetailTambahKelas() {
 
     setIsLoading(true);
     try {
-      const builderFields = data.blocks.map((block, idx) => ({
-        type: block.type,
-        content: block.content,
-        points: block.points ?? 0,
-        sort_order: idx + 1,
-        is_required: false,
-        is_locked: block.is_locked ?? true,
-        correct_answer_text: null,
-        options: [],
-      }));
+      console.log("[handleSave] data.blocks:", JSON.stringify(data.blocks, null, 2));
+
+      const builderFields = data.blocks.map((block, idx) => {
+        const isFileType = block.type === "file" || block.type === "file_upload";
+        let rawContent = block.content ?? "";
+        let fileConfig: Record<string, any> = {};
+
+        if (isFileType && rawContent) {
+          try {
+            fileConfig = JSON.parse(rawContent);
+          } catch {
+            // If parse fails and looks like URL, treat as plain URL
+            if (rawContent.startsWith("http")) {
+              fileConfig = { uploadedFileUrl: rawContent, uploadedFileName: "" };
+            } else {
+              fileConfig = { label: rawContent };
+            }
+          }
+        }
+
+        let finalContent: string;
+        if (isFileType) {
+          // If we have a valid uploaded URL, send plain URL
+          if (fileConfig.uploadedFileUrl && fileConfig.uploadedFileUrl.startsWith("http")) {
+            finalContent = fileConfig.uploadedFileUrl;
+          }
+          // If we have filename/label but no URL, send JSON with all info
+          else if (fileConfig.uploadedFileName || fileConfig.label) {
+            finalContent = JSON.stringify({
+              uploadedFileName: fileConfig.uploadedFileName || "",
+              uploadedFileUrl: fileConfig.uploadedFileUrl || "",
+              label: fileConfig.label || "",
+            });
+          }
+          else {
+            finalContent = "-";
+          }
+        } else {
+          // Non-file types: must have content
+          finalContent = rawContent.trim() || "-";
+        }
+
+        return {
+          type: block.type,
+          content: finalContent,
+          points: block.points ?? 0,
+          sort_order: idx + 1,
+          is_required: false,
+          is_locked: block.is_locked ?? true,
+          correct_answer_text: null,
+          options: [],
+        };
+      });
 
       const payload = {
         title: data.title,
@@ -120,6 +196,8 @@ export default function DetailTambahKelas() {
         start_time: data.startTime || new Date().toISOString(),
         end_time: data.deadline || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
       };
+
+      console.log("[handleSave] payload:", JSON.stringify(payload, null, 2));
 
       if (idAssignment) {
         isAdmin
@@ -134,9 +212,10 @@ export default function DetailTambahKelas() {
       }
 
       router.back();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error saving assignment:", error);
-      toast.error("Gagal menyimpan tugas");
+      const errorMsg = error?.data?.error || error?.message || "Gagal menyimpan tugas";
+      toast.error(errorMsg);
     } finally {
       setIsLoading(false);
     }
@@ -219,4 +298,4 @@ export default function DetailTambahKelas() {
       <ToastContainer />
     </div>
   );
-} 
+}

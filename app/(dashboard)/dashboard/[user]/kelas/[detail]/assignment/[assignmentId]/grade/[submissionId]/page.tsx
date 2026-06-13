@@ -49,6 +49,7 @@ export default function QuizGradePage() {
         const initialScores: Record<number, number> = {};
         mySubmission.answers.forEach((a: any) => {
           initialScores[a.builder_field_id] = Number(a.score) || 0;
+          initialScores[a.builder_field_id] = Number(a.score) || 0;
         });
         setScores(initialScores);
       }

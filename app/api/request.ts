@@ -275,8 +275,8 @@ export const createPostRequestNoAuth = async (
   }
 };
 
-// Upload File V3 - returns { url, file_name, file_size, mime_type }
-export const uploadFileV3 = async (file: File): Promise<{ url: string; file_name: string; file_size: number; mime_type: string }> => {
+
+export const uploadFile = async (file: File): Promise<{ url: string; file_name: string; file_size: number; mime_type: string }> => {
   try {
     const access_token = Cookies.get("access_token");
     if (!access_token) {

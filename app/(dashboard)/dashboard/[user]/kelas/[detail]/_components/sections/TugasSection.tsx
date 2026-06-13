@@ -129,7 +129,6 @@ export default function TugasSection({
                   <th className="px-6 py-4 text-left font-medium">Nama Tugas</th>
                   <th className="px-6 py-4 text-center font-medium">Tanggal Mulai</th>
                   <th className="px-6 py-4 text-center font-medium">Tanggal Selesai</th>
-                  <th className="px-6 py-4 text-center font-medium">File</th>
                   <th className="px-6 py-4 text-center font-medium">Jenis</th>
                   <th className="px-6 py-4 text-center font-medium">Terkumpul</th>
                   <th className="px-6 py-4 text-center font-medium">Aksi</th>
@@ -144,7 +143,6 @@ export default function TugasSection({
                     <td className="px-6 py-4"><p className="font-semibold text-sm text-[#1E3A8A]">{tugasItem.title}</p></td>
                     <td className="px-6 py-4 text-center"><div className="bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs"><div>{tugasItem.start_time ? new Date(tugasItem.start_time).toLocaleDateString("id-ID", { weekday: "short" }) : "-"} - {tugasItem.start_time ? new Date(tugasItem.start_time).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "-"}</div><div className="font-semibold">{tugasItem.start_time ? new Date(tugasItem.start_time).toLocaleDateString("id-ID") : "-"}</div></div></td>
                     <td className="px-6 py-4 text-center"><div className="bg-red-100 text-red-700 px-2 py-1 rounded-[6px] text-xs"><div>{(tugasItem as any).end_time ? new Date((tugasItem as any).end_time).toLocaleDateString("id-ID", { weekday: "short" }) : "-"} - {(tugasItem as any).end_time ? new Date((tugasItem as any).end_time).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "-"}</div><div className="font-semibold">{(tugasItem as any).end_time ? new Date((tugasItem as any).end_time).toLocaleDateString("id-ID") : "-"}</div></div></td>
-                    <td className="px-6 py-4 text-center">{tugasItem.file === null ? <span className="text-[#888888] text-xs">Tidak ada file</span> : <a href={tugasItem.file} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 flex items-center justify-center mx-auto w-fit" title="Buka File"><svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px" fill="currentColor"><path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520h200L520-800v200Z" /></svg></a>}</td>
                     <td className="px-6 py-4 text-center"><span className={`px-3 py-1 rounded-[6px] text-xs font-medium ${getTypeBadgeColor(tugasItem.type)}`}>{tugasItem.type}</span></td>
                     <td className="px-6 py-4 text-center">
                       {(() => {
