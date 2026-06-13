@@ -18,6 +18,7 @@ import {
   getAdminDetailSection,
   getAdminDetailSubSubSection,
 } from "@/app/api/admin/course";
+import { uploadFile } from "@/app/api/kursus";
 
 export interface Block {
   id: string;
@@ -171,7 +172,7 @@ function BlockPreview({ block, onUpload }: { block: Block; onUpload?: (blockId: 
     } else {
       // Mode edit - textarea untuk jawaban mahasiswa
       return (
-        <div className="mt-2 min-h-[72px] border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-400 italic flex items-start mt-2">
+        <div className="min-h-[72px] border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-400 italic flex items-start mt-2">
           {block.content || "Ketik instruksi/tugas untuk mahasiswa..."}
         </div>
       );
@@ -593,16 +594,20 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
     toast.success("Block dihapus");
   };
 
-  const handleFileUpload = (blockId: string, file: File) => {
-    const block = blocks.find((b) => b.id === blockId);
-    if (block) {
-      const config = block.content ? JSON.parse(block.content) : {};
-      config.uploadedFileName = file.name;
-      config.uploadedFileUrl = URL.createObjectURL(file);
-      handleUpdateBlock({ ...block, content: JSON.stringify(config) });
-      toast.success(`File "${file.name}" berhasil diupload`);
-    }
-  };
+const handleFileUpload = async (blockId: string, file: File) => {
+  const block = blocks.find((b) => b.id === blockId);
+  if (!block) return;
+  try {
+    const data = await uploadFile(file);
+    const config = block.content ? JSON.parse(block.content) : {};
+    config.uploadedFileName = data.file_name;
+    config.uploadedFileUrl = data.url;
+    handleUpdateBlock({ ...block, content: JSON.stringify(config) });
+    toast.success(`File "${file.name}" berhasil diupload`);
+  } catch (err) {
+    toast.error("Gagal mengupload file");
+  }
+};
 
   const handleSave = async () => {
     // Validate total points = 100
@@ -1349,7 +1354,7 @@ return (
 
                   {/* Komentar - disabled */}
                   <div className="text-[10.5px] font-bold uppercase tracking-widest text-[#9CA3AF] mb-[6px]">
-                    Komentar untuk dosen <span className="text-[10px] font-medium uppercase tracking-normal normal-case">(opsional)</span>
+                    Komentar untuk dosen <span className="text-[10px] font-medium tracking-normal normal-case">(opsional)</span>
                   </div>
                   <textarea
                     placeholder="Catatan revisi, kendala, dsb..."

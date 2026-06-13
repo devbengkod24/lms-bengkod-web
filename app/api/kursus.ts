@@ -70,6 +70,15 @@ export const submitQuizAnswer = async (
   return response.data || response;
 };
 
+// ==================== FILE UPLOAD ====================
+
+export const uploadFile = async (file: File): Promise<{ url: string; file_name: string; file_size: number; mime_type: string }> => {
+  const formData = new FormData();
+  formData.append("file", file);
+  const response = await createPostRequest("/api/v3/courses/upload", formData);
+  return response as any;
+};
+
 // Mark Article/Material as Completed (Student Only)
 export const markContentComplete = async (
   course_id: number,

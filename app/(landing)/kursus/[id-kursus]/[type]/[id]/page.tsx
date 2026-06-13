@@ -1,7 +1,6 @@
 "use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
-import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse } from "@/app/api/kursus";
-import { marked } from "marked";
+import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse, uploadFile } from "@/app/api/kursus";import { marked } from "marked";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
@@ -85,6 +84,7 @@ export default function ContentPage() {
   const [quizTotalPoints, setQuizTotalPoints] = useState<number>(0);
   const [quizStatusApi, setQuizStatusApi] = useState<string>("");
   const [attemptState, setAttemptState] = useState<MySubmissionResponse | null>(null);
+  const [uploadedFiles, setUploadedFiles] = useState<Record<string, File | null>>({});
 
   // Get user role from cookie (normalize assistant/lecture to asisten/dosen)
   let userRole = Cookies.get("user_role") || "unknown";
@@ -109,7 +109,6 @@ export default function ContentPage() {
   useEffect(() => {
     const fetchArticleContent = async () => {
       try {
-        // Check if parent section is published via API proxy (to avoid CORS)
         let parentSectionPublished = true;
         let currentItemFound = true;
 
@@ -121,15 +120,12 @@ export default function ContentPage() {
             const checkData = await checkResponse.json();
             parentSectionPublished = checkData.parent_section_published;
             currentItemFound = checkData.sub_section_found;
-
-            // If parent section not published, redirect to first published sub-section
             if (currentItemFound && !parentSectionPublished && checkData.first_published_sub_section_id) {
               router.push(`/kursus/${idKursus}/sub-section/${checkData.first_published_sub_section_id}`);
               return;
             }
           }
         } catch (e) {
-          // If API call fails, try to check from sections context
           console.log("API check failed, falling back to context check");
           sections.forEach((section: any) => {
             (section.sub_sections || []).forEach((sub: any) => {
@@ -147,7 +143,6 @@ export default function ContentPage() {
           });
         }
 
-        // Build navigation from sections (which are already fetched in layout)
         const allItems: { id: number; name: string; type: string }[] = [];
         console.log("Building nav from sections:", JSON.stringify(sections, null, 2));
         sections.forEach((section: any) => {
@@ -161,7 +156,7 @@ export default function ContentPage() {
             });
           });
         });
-        console.log("All items for nav:", allItems.map(i => ({id: i.id, name: i.name, type: i.type})));
+        console.log("All items for nav:", allItems.map(i => ({ id: i.id, name: i.name, type: i.type })));
 
         const currentTypeFilter = contentType === "sub-section" ? "SUB_SECTION" : "SUB_SUB_SECTION";
         const currentIndex = allItems.findIndex((a) => a.id === contentId && a.type === currentTypeFilter);
@@ -182,15 +177,11 @@ export default function ContentPage() {
           const media: { type: string; content: string }[] = [];
 
           if (itemType === "QUIZ") {
-            // Quiz: builder_fields contains questions
             setQuizQuestions(detailData.builder_fields || []);
             setQuizTitle(detailData.title || "Quiz");
-
             if (isStudent) {
-              // Check if already submitted via my-submission endpoint
               try {
-                const submissionRes = await getQuizSubmission(idKursus, contentType, contentId);
-                const submissionData = submissionRes.data || submissionRes;
+                const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
                 if (submissionData.submission_id) {
                   setSubmittedAnswers(submissionData.answers || []);
                   setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
@@ -203,25 +194,20 @@ export default function ContentPage() {
                   return;
                 }
               } catch {
-                // Not submitted yet - show start attempt
                 setQuizStatus("start");
                 setAttemptState(null);
                 setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
                 return;
               }
             } else {
-              // Admin/Asisten/Dosen - show quiz directly with correct answers
               setQuizStatus("taking");
             }
-
             articleContent = "";
           } else if (itemType === "ASSIGNMENT") {
-            // Assignment: builder_fields contains blocks
             setAssignmentBlocks(detailData.builder_fields || []);
             setContentTitle(detailData.title || "Tugas");
             articleContent = "";
           } else {
-            // Article: handle richtext, video, image
             setQuizQuestions([]);
             setAssignmentBlocks([]);
             setContentTitle(detailData.title || "");
@@ -259,12 +245,9 @@ export default function ContentPage() {
           if (itemType === "QUIZ") {
             setQuizQuestions(detailData.builder_fields || []);
             setQuizTitle(detailData.title || "Quiz");
-
             if (isStudent) {
-              // Check if already submitted via my-submission endpoint
               try {
-                const submissionRes = await getQuizSubmission(idKursus, contentType, contentId);
-                const submissionData = submissionRes.data || submissionRes;
+                const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
                 if (submissionData.submission_id) {
                   setSubmittedAnswers(submissionData.answers || []);
                   setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
@@ -277,14 +260,12 @@ export default function ContentPage() {
                   return;
                 }
               } catch {
-                // Not submitted yet - show start attempt
                 setQuizStatus("start");
                 setAttemptState(null);
                 setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
                 return;
               }
             } else {
-              // Admin/Asisten/Dosen - show quiz directly with correct answers
               setQuizStatus("taking");
             }
           } else if (itemType === "ASSIGNMENT") {
@@ -322,16 +303,8 @@ export default function ContentPage() {
     fetchArticleContent();
   }, [idKursus, contentType, contentId, sections]);
 
-  // DEBUG: Auto-complete article when viewed by student
   useEffect(() => {
-    console.log("🔵 [DEBUG] useEffect fired", {
-      isStudent,
-      itemType,
-      contentType,
-      contentId,
-      idKursus,
-      url: pathname
-    });
+    console.log("🔵 [DEBUG] useEffect fired", { isStudent, itemType, contentType, contentId, idKursus, url: pathname });
     if (!isStudent) return;
     if (itemType !== "ARTICLE") return;
 
@@ -344,7 +317,6 @@ export default function ContentPage() {
         addCompletedItem(contentId);
       } catch (error) {
         console.error("❌ Error marking content complete:", error);
-        // Try to parse error response
         if (error instanceof Response) {
           const text = await error.text();
           console.error("Response body:", text);
@@ -354,6 +326,41 @@ export default function ContentPage() {
 
     markAsComplete();
   }, [isStudent, itemType, contentType, contentId, idKursus]);
+
+  const handleAssignmentSubmit = async () => {
+  try {
+    const answers: { builder_field_id: number; value_text: string }[] = [];
+
+    for (const block of assignmentBlocks) {
+      if (block.is_locked) continue;
+      const blockKey = String(block.id);
+
+      if (block.type === "file") {
+        const file = uploadedFiles[blockKey];
+        if (file) {
+          const uploadData = await uploadFile(file);
+          answers.push({ builder_field_id: block.id, value_text: uploadData.url });
+        }
+      }
+
+      if (block.type === "longtext") {
+        const textarea = document.querySelector<HTMLTextAreaElement>(
+          `textarea[data-block-id="${block.id}"]`
+        );
+        if (textarea?.value) {
+          answers.push({ builder_field_id: block.id, value_text: textarea.value });
+        }
+      }
+    }
+
+    await submitQuizAnswer(idKursus, contentType, contentId, answers);
+    alert("Jawaban berhasil dikirim!");
+    addCompletedItem(contentId);
+  } catch (error) {
+    console.error("Submit error:", error);
+    alert("Gagal mengirim jawaban. Silakan coba lagi.");
+  }
+};
 
   const html = useMemo(() => {
     if (!content) return "";
@@ -381,9 +388,7 @@ export default function ContentPage() {
           flex-shrink: 0;
           transition: all 0.15s;
         }
-        .quiz-radio.correct {
-          border-color: #185FA5;
-        }
+        .quiz-radio.correct { border-color: #185FA5; }
         .quiz-radio.correct::after {
           content: '';
           width: 10px;
@@ -413,7 +418,8 @@ export default function ContentPage() {
         }
       `}</style>
       <div className="max-w-6xl mx-auto px-6 py-6">
-        {/* Render QUIZ - Role-based rendering */}
+
+        {/* Render QUIZ */}
         {itemType === "QUIZ" && (
           <>
             {quizStatus === "loading" && (
@@ -421,7 +427,6 @@ export default function ContentPage() {
                 <div className="animate-pulse text-neutral2">Loading...</div>
               </div>
             )}
-
             {quizStatus === "start" && (
               <StartAttemptScreen
                 quizTitle={quizTitle}
@@ -435,7 +440,6 @@ export default function ContentPage() {
                 passingGrade={attemptState?.passing_grade ?? null}
               />
             )}
-
             {quizStatus === "taking" && (
               <QuizForm
                 questions={quizQuestions}
@@ -443,15 +447,8 @@ export default function ContentPage() {
                 quizTitle={quizTitle}
                 onSubmit={async (answers) => {
                   try {
-                    const response = await submitQuizAnswer(
-                      idKursus,
-                      contentType,
-                      contentId,
-                      answers
-                    );
-                    // Re-fetch my-submission untuk dapat answers + updated attempt state
-                    const mySubmission = await getQuizSubmission(idKursus, contentType, contentId);
-                    const submissionData = mySubmission.data || mySubmission;
+                    const response = await submitQuizAnswer(idKursus, contentType, contentId, answers);
+                    const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
                     setAttemptState(submissionData);
                     setSubmittedAnswers(submissionData.answers || []);
                     setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
@@ -459,8 +456,6 @@ export default function ContentPage() {
                     setQuizTotalPoints(submissionData.total_points || 0);
                     setQuizStatusApi(submissionData.status || "");
                     setQuizStatus("submitted");
-
-                    // Re-fetch content detail to get updated is_correct values
                     let detailResponse;
                     if (contentType === "sub-section") {
                       detailResponse = await getSubSectionDetail(idKursus, contentId);
@@ -469,8 +464,6 @@ export default function ContentPage() {
                     }
                     const detailData = detailResponse.data || detailResponse;
                     setQuizQuestions(detailData.builder_fields || []);
-
-                    // Update sidebar progress
                     addCompletedItem(contentId);
                   } catch (error) {
                     console.error("Error submitting quiz:", error);
@@ -479,7 +472,6 @@ export default function ContentPage() {
                 }}
               />
             )}
-
             {quizStatus === "submitted" && (
               <QuizResult
                 quizTitle={quizTitle}
@@ -502,32 +494,174 @@ export default function ContentPage() {
         {itemType === "ASSIGNMENT" && (
           <div className="space-y-6">
             <h1 className="text-xl font-semibold text-neutral1 mb-1 pt-4 pl-4">{contentTitle}</h1>
-            {assignmentBlocks.map((block, index) => (
-              <div key={block.id || index} className="border border-neutral4 rounded-lg p-4 bg-white">
-                {block.type === "longtext" && (
-                  <div className="prose prose-sm">
-                    <p className="text-sm text-neutral1">{block.content || "Tidak ada instruksi"}</p>
+
+            {assignmentBlocks.map((block, index) => {
+              if (block.type === "longtext") {
+                const isLocked = block.is_locked ?? true;
+                if (isLocked) {
+                  return (
+                    <div key={block.id || index} className="border-l-4 border-blue-500 bg-white pl-4 pr-4 py-3 rounded-r-lg">
+                      <p className="text-[11px] font-semibold tracking-widest text-blue-500 uppercase mb-1.5 m-0">
+                        Penugasan
+                      </p>
+                      <p className="text-[14px] text-gray-800 leading-relaxed m-0 whitespace-pre-wrap">{block.content || "Tidak ada instruksi"}</p>
+                    </div>
+                  );
+                } else {
+                  return (
+                    <div key={block.id || index} className="bg-white border border-gray-200 rounded-xl px-5 py-4">
+                      <div className="flex items-center mb-3">
+                        <p className="text-[11px] font-semibold tracking-widest text-gray-400 uppercase flex items-center gap-1.5 m-0">
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                          Jawaban
+                        </p>
+                        {block.points && (
+                          <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
+                            {block.points} poin
+                          </span>
+                        )}
+                      </div>
+                      {isStudent ? (
+               <textarea
+  rows={4}
+  data-block-id={block.id}
+  placeholder="Klik jawaban di sini..."
+  className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[14px] text-gray-800 outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100 resize-y bg-gray-50"
+/>
+                      ) : (
+                        <div className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[14px] text-gray-400 bg-gray-50 min-h-[96px] italic">
+                          Belum ada jawaban
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+              }
+
+              if (block.type === "file") {
+                const isLocked = block.is_locked ?? true;
+                if (isLocked) {
+                  const fileConfig = block.content ? JSON.parse(block.content) : {};
+                  const hasFile = fileConfig.uploadedFileName;
+                  return (
+                    <div key={block.id || index} className="bg-white border border-gray-200 rounded-xl px-5 py-4">
+                      <p className="text-[11px] font-semibold tracking-widest text-gray-400 uppercase mb-2.5 flex items-center gap-1.5">
+                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                        Lampiran
+                      </p>
+                      {hasFile ? (
+                        <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2">
+                          <div className="w-8 h-8 bg-blue-100 rounded-md flex items-center justify-center flex-shrink-0">
+                            <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                          </div>
+                          <span className="flex-1 text-[13px] font-medium text-gray-800 truncate">{fileConfig.uploadedFileName}</span>
+                          <a
+                            href={fileConfig.uploadedFileUrl || "#"}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[13px] text-blue-600 font-medium flex items-center gap-1 hover:underline"
+                          >
+                            Lihat
+                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/>
+                              <polyline points="15 3 21 3 21 9"/>
+                              <line x1="10" y1="14" x2="21" y2="3"/>
+                            </svg>
+                          </a>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2">
+                          <div className="w-8 h-8 bg-gray-200 rounded-md flex items-center justify-center flex-shrink-0">
+                            <svg className="w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                          </div>
+                          <span className="text-[13px] text-gray-400">Belum ada file ketentuan</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                } else {
+                  const fileInputId = `file-input-${block.id || index}`;
+                  const blockKey = String(block.id || index);
+                  const uploadedFile = uploadedFiles[blockKey] ?? null;
+                  return (
+                    <div key={block.id || index} className="bg-white border border-gray-200 rounded-xl px-5 py-4">
+                      <div className="flex items-center mb-3">
+                        <p className="text-[11px] font-semibold tracking-widest text-gray-400 uppercase flex items-center gap-1.5 m-0">
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                          Upload jawaban
+                        </p>
+                        {block.points && (
+                          <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
+                            {block.points} poin
+                          </span>
+                        )}
+                      </div>
+                      {isStudent ? (
+                        <>
+                          <input
+                            type="file"
+                            id={fileInputId}
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) setUploadedFiles(prev => ({ ...prev, [blockKey]: file }));
+                            }}
+                          />
+                          {!uploadedFile ? (
+                            <label
+                              htmlFor={fileInputId}
+                              className="border-2 border-dashed border-gray-200 rounded-lg min-h-[100px] flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors"
+                            >
+                              <svg className="w-6 h-6 text-gray-400 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>
+                              <p className="text-[13px] text-gray-500">Drag & drop file di sini</p>
+                              <span className="text-[12px] text-gray-400">atau klik untuk memilih file</span>
+                            </label>
+                          ) : (
+                            <div className="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
+                              <svg className="w-7 h-7 text-blue-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                              <span className="text-[13px] text-gray-700 truncate flex-1">{uploadedFile.name}</span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setUploadedFiles(prev => ({ ...prev, [blockKey]: null }));
+                                  const input = document.getElementById(fileInputId) as HTMLInputElement;
+                                  if (input) input.value = "";
+                                }}
+                                className="text-gray-400 hover:text-gray-600 transition-colors"
+                              >
+                                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                              </button>
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div className="border-2 border-dashed border-gray-100 rounded-lg min-h-[100px] flex flex-col items-center justify-center bg-gray-50">
+                          <svg className="w-6 h-6 text-gray-300 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>
+                          <p className="text-[13px] text-gray-300">Belum ada file jawaban</p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+              }
+
+              if (block.type === "richtext") {
+                return (
+                  <div key={block.id || index} className="prose prose-sm max-w-none px-5" dangerouslySetInnerHTML={{ __html: block.content || "" }} />
+                );
+              }
+
+              if (block.type === "image") {
+                return (
+                  <div key={block.id || index} style={{ display: "flex", justifyContent: "center" }}>
+                    <img src={block.content} alt="" style={{ maxWidth: "720px", width: "100%", borderRadius: "8px" }} />
                   </div>
-                )}
-                {block.type === "file" && (
-                  <div className="border-2 border-dashed border-neutral4 rounded-lg min-h-[120px] flex flex-col items-center justify-center bg-neutral5">
-                    <svg className="w-10 h-10 text-neutral3 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                      <polyline points="17 8 12 3 7 8" />
-                      <line x1="12" y1="3" x2="12" y2="15" />
-                    </svg>
-                    <p className="text-sm font-medium text-neutral1 mb-1">Drag & drop file di sini</p>
-                    <p className="text-xs text-neutral3">atau klik untuk memilih file</p>
-                  </div>
-                )}
-                {block.type === "richtext" && (
-                  <div className="prose prose-sm" dangerouslySetInnerHTML={{ __html: block.content || "" }} />
-                )}
-                {block.type === "image" && (
-                  <img src={block.content} alt="" style={{ maxWidth: "720px", margin: "0 auto", borderRadius: "8px" }} />
-                )}
-                {block.type === "video" && block.content && (
-                  <div style={{ display: "flex", justifyContent: "center" }}>
+                );
+              }
+
+              if (block.type === "video" && block.content) {
+                return (
+                  <div key={block.id || index} style={{ display: "flex", justifyContent: "center" }}>
                     <div style={{ width: "100%", maxWidth: "720px" }}>
                       {block.content.includes("youtube.com") || block.content.includes("youtu.be") ? (
                         <iframe
@@ -540,9 +674,24 @@ export default function ContentPage() {
                       )}
                     </div>
                   </div>
-                )}
+                );
+              }
+
+              return null;
+            })}
+
+            {/* Submit Button - only for student */}
+            {isStudent && (
+              <div className="mt-8 flex justify-end">
+                <button
+                  onClick={handleAssignmentSubmit}
+                  disabled={false}
+                  className="px-6 py-2 rounded-lg font-medium transition-colors text-sm bg-primary1 hover:bg-primary2 text-white"
+                >
+                  Kirim Jawaban
+                </button>
               </div>
-            ))}
+            )}
           </div>
         )}
 
