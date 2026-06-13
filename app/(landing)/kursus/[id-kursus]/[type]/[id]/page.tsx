@@ -1,6 +1,7 @@
 "use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
-import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse, uploadFile } from "@/app/api/kursus";import { marked } from "marked";
+import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse, uploadFile } from "@/app/api/kursus";
+import { marked } from "marked";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
@@ -48,7 +49,6 @@ const MarkdownRenderer = dynamic(() => import("@/app/component/general/MarkdownR
 export default function ContentPage() {
   const { courseId, sections, setCurrentArticle, addCompletedItem } = useKursusContext();
   const router = useRouter();
-  console.log("ContentPage render, courseId:", courseId, "sections:", sections);
   const pathname = usePathname();
   const pathParts = pathname.split("/");
   const idKursus = Number(pathParts[2]);
@@ -86,7 +86,15 @@ export default function ContentPage() {
   const [attemptState, setAttemptState] = useState<MySubmissionResponse | null>(null);
   const [uploadedFiles, setUploadedFiles] = useState<Record<string, File | null>>({});
 
-  // Get user role from cookie (normalize assistant/lecture to asisten/dosen)
+  // Assignment submission state
+  const [isAssignmentSubmitted, setIsAssignmentSubmitted] = useState(false);
+  const [assignmentSubmissionStatus, setAssignmentSubmissionStatus] = useState("");
+  const [assignmentSubmittedAt, setAssignmentSubmittedAt] = useState("");
+  const [assignmentSubmittedAnswers, setAssignmentSubmittedAnswers] = useState<{ builder_field_id: number; value_text: string; score?: string | number }[]>([]);
+  const [assignmentScore, setAssignmentScore] = useState<number>(0);
+  const [isAssignmentSubmitting, setIsAssignmentSubmitting] = useState(false);
+
+  // Get user role from cookie
   let userRole = Cookies.get("user_role") || "unknown";
   if (userRole === "assistant") userRole = "asisten";
   if (userRole === "lecture") userRole = "dosen";
@@ -126,7 +134,6 @@ export default function ContentPage() {
             }
           }
         } catch (e) {
-          console.log("API check failed, falling back to context check");
           sections.forEach((section: any) => {
             (section.sub_sections || []).forEach((sub: any) => {
               if (sub.id === contentId) {
@@ -144,37 +151,34 @@ export default function ContentPage() {
         }
 
         const allItems: { id: number; name: string; type: string }[] = [];
-        console.log("Building nav from sections:", JSON.stringify(sections, null, 2));
         sections.forEach((section: any) => {
-          console.log("Section:", section.name, "subs:", section.sub_sections?.length);
           (section.sub_sections || []).forEach((sub: any) => {
-            console.log("  Sub:", sub.id, sub.title, "subsubs:", sub.sub_sub_sections?.length);
             allItems.push({ id: sub.id, name: sub.title, type: "SUB_SECTION" });
             (sub.sub_sub_sections || []).forEach((subSub: any) => {
-              console.log("    SubSub:", subSub.id, subSub.title);
               allItems.push({ id: subSub.id, name: subSub.title, type: "SUB_SUB_SECTION" });
             });
           });
         });
-        console.log("All items for nav:", allItems.map(i => ({ id: i.id, name: i.name, type: i.type })));
 
         const currentTypeFilter = contentType === "sub-section" ? "SUB_SECTION" : "SUB_SUB_SECTION";
         const currentIndex = allItems.findIndex((a) => a.id === contentId && a.type === currentTypeFilter);
-        console.log("Current contentId:", contentId, "found at index:", currentIndex);
         const prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
         const nextItem = currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
-        console.log("Prev:", prevItem, "Next:", nextItem);
+
+        // ── helper: apply assignment submission data ──
+        const applyAssignmentSubmission = (submissionData: any) => {
+          setAssignmentSubmissionStatus(submissionData.status || "");
+          setAssignmentSubmittedAt(submissionData.last_attempted_at || "");
+          setAssignmentSubmittedAnswers(submissionData.answers || []);
+          setAssignmentScore(submissionData.score ?? 0);
+          setIsAssignmentSubmitted(true);
+        };
 
         if (contentType === "sub-section") {
-          console.log("Calling getSubSectionDetail:", { idKursus, contentId });
           const responseDetail = await getSubSectionDetail(idKursus, contentId);
-          console.log("getSubSectionDetail response:", responseDetail);
           const detailData = responseDetail.data || responseDetail;
           const itemType = detailData.item_type || "ARTICLE";
           setItemType(itemType);
-
-          let articleContent = detailData.content || "";
-          const media: { type: string; content: string }[] = [];
 
           if (itemType === "QUIZ") {
             setQuizQuestions(detailData.builder_fields || []);
@@ -202,33 +206,33 @@ export default function ContentPage() {
             } else {
               setQuizStatus("taking");
             }
-            articleContent = "";
           } else if (itemType === "ASSIGNMENT") {
             setAssignmentBlocks(detailData.builder_fields || []);
             setContentTitle(detailData.title || "Tugas");
-            articleContent = "";
+            if (isStudent) {
+              try {
+                const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
+                if (submissionData.submission_id) applyAssignmentSubmission(submissionData);
+              } catch { /* belum ada submission */ }
+            }
           } else {
             setQuizQuestions([]);
             setAssignmentBlocks([]);
             setContentTitle(detailData.title || "");
             if (detailData.builder_fields && detailData.builder_fields.length > 0) {
-              console.log("🔍 builder_fields from API:", JSON.stringify(detailData.builder_fields, null, 2));
               const blocks: { type: string; content: string; sort_order: number }[] = [];
               detailData.builder_fields.forEach((field: any) => {
                 if (field.type === "richtext" && field.content) {
                   blocks.push({ type: "richtext", content: field.content, sort_order: field.sort_order });
                 } else if (field.type === "video" && field.content) {
                   const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtu.be\/)([a-zA-Z0-9_-]{11})/)?.[1];
-                  if (videoId) {
-                    blocks.push({ type: "video", content: videoId, sort_order: field.sort_order });
-                  }
+                  if (videoId) blocks.push({ type: "video", content: videoId, sort_order: field.sort_order });
                 } else if (field.type === "image" && field.content) {
                   blocks.push({ type: "image", content: field.content, sort_order: field.sort_order });
                 }
               });
               blocks.sort((a, b) => a.sort_order - b.sort_order);
               setContentBlocks(blocks);
-              console.log("🔍 contentBlocks:", blocks.map(b => ({ type: b.type, sort: b.sort_order })));
             }
           }
           setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
@@ -238,9 +242,6 @@ export default function ContentPage() {
           const detailData = responseDetail.data || responseDetail;
           const itemType = detailData.item_type || "ARTICLE";
           setItemType(itemType);
-
-          let articleContent = "";
-          const media: { type: string; content: string }[] = [];
 
           if (itemType === "QUIZ") {
             setQuizQuestions(detailData.builder_fields || []);
@@ -271,6 +272,12 @@ export default function ContentPage() {
           } else if (itemType === "ASSIGNMENT") {
             setAssignmentBlocks(detailData.builder_fields || []);
             setContentTitle(detailData.title || "Tugas");
+            if (isStudent) {
+              try {
+                const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
+                if (submissionData.submission_id) applyAssignmentSubmission(submissionData);
+              } catch { /* belum ada submission */ }
+            }
           } else {
             setQuizQuestions([]);
             setAssignmentBlocks([]);
@@ -282,9 +289,7 @@ export default function ContentPage() {
                   blocks.push({ type: "richtext", content: field.content, sort_order: field.sort_order });
                 } else if (field.type === "video" && field.content) {
                   const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtu.be\/)([a-zA-Z0-9_-]{11})/)?.[1];
-                  if (videoId) {
-                    blocks.push({ type: "video", content: videoId, sort_order: field.sort_order });
-                  }
+                  if (videoId) blocks.push({ type: "video", content: videoId, sort_order: field.sort_order });
                 } else if (field.type === "image" && field.content) {
                   blocks.push({ type: "image", content: field.content, sort_order: field.sort_order });
                 }
@@ -304,63 +309,72 @@ export default function ContentPage() {
   }, [idKursus, contentType, contentId, sections]);
 
   useEffect(() => {
-    console.log("🔵 [DEBUG] useEffect fired", { isStudent, itemType, contentType, contentId, idKursus, url: pathname });
     if (!isStudent) return;
     if (itemType !== "ARTICLE") return;
-
     const markAsComplete = async () => {
       try {
         const apiType = contentType === "sub-section" ? "sub-section" : "sub-sub-section";
-        console.log("🚀 Calling markContentComplete:", { idKursus, apiType, contentId });
-        const response = await markContentComplete(idKursus, apiType, contentId);
-        console.log("✅ markContentComplete response:", response);
+        await markContentComplete(idKursus, apiType, contentId);
         addCompletedItem(contentId);
       } catch (error) {
         console.error("❌ Error marking content complete:", error);
-        if (error instanceof Response) {
-          const text = await error.text();
-          console.error("Response body:", text);
-        }
       }
     };
-
     markAsComplete();
   }, [isStudent, itemType, contentType, contentId, idKursus]);
 
   const handleAssignmentSubmit = async () => {
-  try {
-    const answers: { builder_field_id: number; value_text: string }[] = [];
-
-    for (const block of assignmentBlocks) {
-      if (block.is_locked) continue;
-      const blockKey = String(block.id);
-
-      if (block.type === "file") {
-        const file = uploadedFiles[blockKey];
-        if (file) {
-          const uploadData = await uploadFile(file);
-          answers.push({ builder_field_id: block.id, value_text: uploadData.url });
+    setIsAssignmentSubmitting(true);
+    try {
+      const answers: { builder_field_id: number; value_text: string }[] = [];
+      for (const block of assignmentBlocks) {
+        if (block.is_locked) continue;
+        const blockKey = String(block.id);
+        if (block.type === "file") {
+          const file = uploadedFiles[blockKey];
+          if (file) {
+            const uploadData = await uploadFile(file);
+            answers.push({ builder_field_id: block.id, value_text: uploadData.url });
+          }
+        }
+        if (block.type === "longtext") {
+          const textarea = document.querySelector<HTMLTextAreaElement>(`textarea[data-block-id="${block.id}"]`);
+          if (textarea?.value) {
+            answers.push({ builder_field_id: block.id, value_text: textarea.value });
+          }
         }
       }
-
-      if (block.type === "longtext") {
-        const textarea = document.querySelector<HTMLTextAreaElement>(
-          `textarea[data-block-id="${block.id}"]`
-        );
-        if (textarea?.value) {
-          answers.push({ builder_field_id: block.id, value_text: textarea.value });
-        }
-      }
+      await submitQuizAnswer(idKursus, contentType, contentId, answers);
+      const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
+      setAssignmentSubmissionStatus(submissionData.status || "");
+      setAssignmentSubmittedAt(submissionData.last_attempted_at || "");
+      setAssignmentSubmittedAnswers(submissionData.answers || []);
+      setAssignmentScore(submissionData.score ?? 0);
+      setIsAssignmentSubmitted(true);
+      addCompletedItem(contentId);
+      alert("Jawaban berhasil dikirim!");
+    } catch (error) {
+      console.error("Submit error:", error);
+      alert("Gagal mengirim jawaban. Silakan coba lagi.");
+    } finally {
+      setIsAssignmentSubmitting(false);
     }
+  };
 
-    await submitQuizAnswer(idKursus, contentType, contentId, answers);
-    alert("Jawaban berhasil dikirim!");
-    addCompletedItem(contentId);
-  } catch (error) {
-    console.error("Submit error:", error);
-    alert("Gagal mengirim jawaban. Silakan coba lagi.");
-  }
-};
+  const getAssignmentSubmittedAnswer = (blockId: number) =>
+    assignmentSubmittedAnswers.find((a) => a.builder_field_id === blockId)?.value_text || "";
+
+  const getAssignmentSubmittedScore = (blockId: number) =>
+    assignmentSubmittedAnswers.find((a) => a.builder_field_id === blockId)?.score ?? 0;
+
+  const isAssignmentPendingGrading = assignmentSubmissionStatus === "PENDING_GRADING";
+
+  const formatAssignmentDate = (dateString: string) => {
+    if (!dateString) return "-";
+    return new Date(dateString).toLocaleDateString("id-ID", {
+      day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
+    });
+  };
 
   const html = useMemo(() => {
     if (!content) return "";
@@ -370,56 +384,17 @@ export default function ContentPage() {
   return (
     <>
       <style>{`
-        .markdown-preview img {
-          max-width: 720px !important;
-          width: 100% !important;
-          display: block !important;
-          margin-left: auto !important;
-          margin-right: auto !important;
-        }
-        .quiz-radio {
-          width: 18px;
-          height: 18px;
-          border-radius: 50%;
-          border: 2px solid #d1d5db;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-          transition: all 0.15s;
-        }
+        .markdown-preview img { max-width: 720px !important; width: 100% !important; display: block !important; margin-left: auto !important; margin-right: auto !important; }
+        .quiz-radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #d1d5db; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
         .quiz-radio.correct { border-color: #185FA5; }
-        .quiz-radio.correct::after {
-          content: '';
-          width: 10px;
-          height: 10px;
-          border-radius: 50%;
-          background-color: #185FA5;
-        }
-        .quiz-checkbox {
-          width: 18px;
-          height: 18px;
-          border-radius: 4px;
-          border: 2px solid #d1d5db;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-          transition: all 0.15s;
-        }
-        .quiz-checkbox.correct {
-          border-color: #185FA5;
-          background-color: #185FA5;
-        }
-        .quiz-checkbox.correct::after {
-          content: '✓';
-          color: white;
-          font-size: 12px;
-        }
+        .quiz-radio.correct::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background-color: #185FA5; }
+        .quiz-checkbox { width: 18px; height: 18px; border-radius: 4px; border: 2px solid #d1d5db; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+        .quiz-checkbox.correct { border-color: #185FA5; background-color: #185FA5; }
+        .quiz-checkbox.correct::after { content: '✓'; color: white; font-size: 12px; }
       `}</style>
       <div className="max-w-6xl mx-auto px-6 py-6">
 
-        {/* Render QUIZ */}
+        {/* ── QUIZ ── */}
         {itemType === "QUIZ" && (
           <>
             {quizStatus === "loading" && (
@@ -447,7 +422,7 @@ export default function ContentPage() {
                 quizTitle={quizTitle}
                 onSubmit={async (answers) => {
                   try {
-                    const response = await submitQuizAnswer(idKursus, contentType, contentId, answers);
+                    await submitQuizAnswer(idKursus, contentType, contentId, answers);
                     const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
                     setAttemptState(submissionData);
                     setSubmittedAnswers(submissionData.answers || []);
@@ -490,20 +465,55 @@ export default function ContentPage() {
           </>
         )}
 
-        {/* Render ASSIGNMENT */}
+        {/* ── ASSIGNMENT ── */}
         {itemType === "ASSIGNMENT" && (
           <div className="space-y-6">
-            <h1 className="text-xl font-semibold text-neutral1 mb-1 pt-4 pl-4">{contentTitle}</h1>
+            {/* Header */}
+            {isAssignmentSubmitted ? (
+              <div className="bg-white border border-gray-200 rounded-xl px-5 py-5">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h2 className="text-xl font-semibold text-neutral1 mb-1">{contentTitle}</h2>
+                    <p className="text-sm text-neutral2">
+                      Terkumpul pada {formatAssignmentDate(assignmentSubmittedAt)}
+                    </p>
+                  </div>
+                  {isAssignmentPendingGrading ? (
+                    <div className="text-right flex-shrink-0">
+                      <div className="flex items-baseline justify-end gap-0.5">
+                        <span className="text-3xl font-semibold text-amber-500">{assignmentScore}</span>
+                        <span className="text-lg text-neutral3">/ 100</span>
+                      </div>
+                      <div className="flex items-center justify-end gap-1 mt-1 text-amber-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
+                        </svg>
+                        <span className="text-xs font-medium">Menunggu Dinilai</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-right flex-shrink-0">
+                      <div className="flex items-baseline justify-end gap-0.5">
+                        <span className="text-3xl font-semibold text-green-600">{assignmentScore}</span>
+                        <span className="text-lg text-neutral3">/ 100</span>
+                      </div>
+                      <p className="text-xs text-neutral3 mt-1">Sudah Dinilai</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <h1 className="text-xl font-semibold text-neutral1 mb-1 pt-4 pl-4">{contentTitle}</h1>
+            )}
 
+            {/* Blocks */}
             {assignmentBlocks.map((block, index) => {
               if (block.type === "longtext") {
                 const isLocked = block.is_locked ?? true;
                 if (isLocked) {
                   return (
                     <div key={block.id || index} className="border-l-4 border-blue-500 bg-white pl-4 pr-4 py-3 rounded-r-lg">
-                      <p className="text-[11px] font-semibold tracking-widest text-blue-500 uppercase mb-1.5 m-0">
-                        Penugasan
-                      </p>
+                      <p className="text-[11px] font-semibold tracking-widest text-blue-500 uppercase mb-1.5 m-0">Penugasan</p>
                       <p className="text-[14px] text-gray-800 leading-relaxed m-0 whitespace-pre-wrap">{block.content || "Tidak ada instruksi"}</p>
                     </div>
                   );
@@ -517,17 +527,23 @@ export default function ContentPage() {
                         </p>
                         {block.points && (
                           <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
-                            {block.points} poin
+                            {isAssignmentSubmitted ? `${Number(getAssignmentSubmittedScore(block.id))} / ${block.points} poin` : `${block.points} poin`}
                           </span>
                         )}
                       </div>
                       {isStudent ? (
-               <textarea
-  rows={4}
-  data-block-id={block.id}
-  placeholder="Klik jawaban di sini..."
-  className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[14px] text-gray-800 outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100 resize-y bg-gray-50"
-/>
+                        isAssignmentSubmitted ? (
+                          <div className="w-full border border-gray-200 px-3 py-2.5 text-[14px] text-gray-800 bg-gray-50 rounded-lg min-h-[96px] whitespace-pre-wrap">
+                            {getAssignmentSubmittedAnswer(block.id) || <span className="text-gray-400 italic">Tidak ada jawaban</span>}
+                          </div>
+                        ) : (
+                          <textarea
+                            rows={4}
+                            data-block-id={block.id}
+                            placeholder="Klik jawaban di sini..."
+                            className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[14px] text-gray-800 outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100 resize-y bg-gray-50"
+                          />
+                        )
                       ) : (
                         <div className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[14px] text-gray-400 bg-gray-50 min-h-[96px] italic">
                           Belum ada jawaban
@@ -555,18 +571,9 @@ export default function ContentPage() {
                             <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                           </div>
                           <span className="flex-1 text-[13px] font-medium text-gray-800 truncate">{fileConfig.uploadedFileName}</span>
-                          <a
-                            href={fileConfig.uploadedFileUrl || "#"}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-[13px] text-blue-600 font-medium flex items-center gap-1 hover:underline"
-                          >
+                          <a href={fileConfig.uploadedFileUrl || "#"} target="_blank" rel="noopener noreferrer" className="text-[13px] text-blue-600 font-medium flex items-center gap-1 hover:underline">
                             Lihat
-                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/>
-                              <polyline points="15 3 21 3 21 9"/>
-                              <line x1="10" y1="14" x2="21" y2="3"/>
-                            </svg>
+                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                           </a>
                         </div>
                       ) : (
@@ -592,48 +599,52 @@ export default function ContentPage() {
                         </p>
                         {block.points && (
                           <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
-                            {block.points} poin
+                            {isAssignmentSubmitted ? `${Number(getAssignmentSubmittedScore(block.id))} / ${block.points} poin` : `${block.points} poin`}
                           </span>
                         )}
                       </div>
                       {isStudent ? (
-                        <>
-                          <input
-                            type="file"
-                            id={fileInputId}
-                            className="hidden"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              if (file) setUploadedFiles(prev => ({ ...prev, [blockKey]: file }));
-                            }}
-                          />
-                          {!uploadedFile ? (
-                            <label
-                              htmlFor={fileInputId}
-                              className="border-2 border-dashed border-gray-200 rounded-lg min-h-[100px] flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors"
-                            >
-                              <svg className="w-6 h-6 text-gray-400 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>
-                              <p className="text-[13px] text-gray-500">Drag & drop file di sini</p>
-                              <span className="text-[12px] text-gray-400">atau klik untuk memilih file</span>
-                            </label>
-                          ) : (
-                            <div className="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
-                              <svg className="w-7 h-7 text-blue-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                              <span className="text-[13px] text-gray-700 truncate flex-1">{uploadedFile.name}</span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setUploadedFiles(prev => ({ ...prev, [blockKey]: null }));
-                                  const input = document.getElementById(fileInputId) as HTMLInputElement;
-                                  if (input) input.value = "";
-                                }}
-                                className="text-gray-400 hover:text-gray-600 transition-colors"
-                              >
-                                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                              </button>
-                            </div>
-                          )}
-                        </>
+                        isAssignmentSubmitted ? (
+                          (() => {
+                            const fileUrl = getAssignmentSubmittedAnswer(block.id);
+                            const fileName = fileUrl ? fileUrl.split("/").pop() || "File jawaban" : null;
+                            return fileUrl ? (
+                              <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2">
+                                <div className="w-8 h-8 bg-blue-100 rounded-md flex items-center justify-center flex-shrink-0">
+                                  <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                </div>
+                                <span className="flex-1 text-[13px] font-medium text-gray-800 truncate">{fileName}</span>
+                                <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="text-[13px] text-blue-600 font-medium flex items-center gap-1 hover:underline flex-shrink-0">
+                                  Lihat
+                                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                                </a>
+                              </div>
+                            ) : (
+                              <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2">
+                                <span className="text-[13px] text-gray-400 italic">Tidak ada file jawaban</span>
+                              </div>
+                            );
+                          })()
+                        ) : (
+                          <>
+                            <input type="file" id={fileInputId} className="hidden" onChange={(e) => { const file = e.target.files?.[0]; if (file) setUploadedFiles(prev => ({ ...prev, [blockKey]: file })); }} />
+                            {!uploadedFile ? (
+                              <label htmlFor={fileInputId} className="border-2 border-dashed border-gray-200 rounded-lg min-h-[100px] flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors">
+                                <svg className="w-6 h-6 text-gray-400 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>
+                                <p className="text-[13px] text-gray-500">Drag & drop file di sini</p>
+                                <span className="text-[12px] text-gray-400">atau klik untuk memilih file</span>
+                              </label>
+                            ) : (
+                              <div className="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
+                                <svg className="w-7 h-7 text-blue-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                <span className="text-[13px] text-gray-700 truncate flex-1">{uploadedFile.name}</span>
+                                <button type="button" onClick={() => { setUploadedFiles(prev => ({ ...prev, [blockKey]: null })); const input = document.getElementById(fileInputId) as HTMLInputElement; if (input) input.value = ""; }} className="text-gray-400 hover:text-gray-600 transition-colors">
+                                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                </button>
+                              </div>
+                            )}
+                          </>
+                        )
                       ) : (
                         <div className="border-2 border-dashed border-gray-100 rounded-lg min-h-[100px] flex flex-col items-center justify-center bg-gray-50">
                           <svg className="w-6 h-6 text-gray-300 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>
@@ -646,9 +657,7 @@ export default function ContentPage() {
               }
 
               if (block.type === "richtext") {
-                return (
-                  <div key={block.id || index} className="prose prose-sm max-w-none px-5" dangerouslySetInnerHTML={{ __html: block.content || "" }} />
-                );
+                return <div key={block.id || index} className="prose prose-sm max-w-none px-5" dangerouslySetInnerHTML={{ __html: block.content || "" }} />;
               }
 
               if (block.type === "image") {
@@ -664,11 +673,7 @@ export default function ContentPage() {
                   <div key={block.id || index} style={{ display: "flex", justifyContent: "center" }}>
                     <div style={{ width: "100%", maxWidth: "720px" }}>
                       {block.content.includes("youtube.com") || block.content.includes("youtu.be") ? (
-                        <iframe
-                          src={block.content.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")}
-                          style={{ width: "100%", aspectRatio: "16/9", borderRadius: "8px" }}
-                          allowFullScreen
-                        />
+                        <iframe src={block.content.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")} style={{ width: "100%", aspectRatio: "16/9", borderRadius: "8px" }} allowFullScreen />
                       ) : (
                         <video src={block.content} controls className="w-full rounded-lg" />
                       )}
@@ -680,22 +685,22 @@ export default function ContentPage() {
               return null;
             })}
 
-            {/* Submit Button - only for student */}
-            {isStudent && (
+            {/* Submit button */}
+            {isStudent && !isAssignmentSubmitted && (
               <div className="mt-8 flex justify-end">
                 <button
                   onClick={handleAssignmentSubmit}
-                  disabled={false}
-                  className="px-6 py-2 rounded-lg font-medium transition-colors text-sm bg-primary1 hover:bg-primary2 text-white"
+                  disabled={isAssignmentSubmitting}
+                  className={`px-6 py-2 rounded-lg font-medium transition-colors text-sm ${isAssignmentSubmitting ? "bg-neutral4 text-neutral2 cursor-not-allowed" : "bg-primary1 hover:bg-primary2 text-white"}`}
                 >
-                  Kirim Jawaban
+                  {isAssignmentSubmitting ? "Mengirim..." : "Kirim Jawaban"}
                 </button>
               </div>
             )}
           </div>
         )}
 
-        {/* Render ARTICLE */}
+        {/* ── ARTICLE ── */}
         {itemType === "ARTICLE" && (
           <>
             <h1 className="text-xl font-semibold text-neutral1 mb-6 pt-4 pl-4">{contentTitle}</h1>
@@ -703,20 +708,12 @@ export default function ContentPage() {
               {contentBlocks.map((block, index) => (
                 <div key={index}>
                   {block.type === "richtext" && (
-                    <div
-                      className="prose prose-sm max-w-none px-5"
-                      dangerouslySetInnerHTML={{ __html: marked.parse(block.content || "") as string }}
-                    />
+                    <div className="prose prose-sm max-w-none px-5" dangerouslySetInnerHTML={{ __html: marked.parse(block.content || "") as string }} />
                   )}
                   {block.type === "video" && block.content && (
                     <div style={{ display: "flex", justifyContent: "center" }}>
                       <div style={{ width: "100%", maxWidth: "720px" }}>
-                        <iframe
-                          src={`https://www.youtube.com/embed/${block.content}`}
-                          style={{ width: "100%", aspectRatio: "16/9", borderRadius: "8px", display: "block" }}
-                          frameBorder="0"
-                          allowFullScreen
-                        />
+                        <iframe src={`https://www.youtube.com/embed/${block.content}`} style={{ width: "100%", aspectRatio: "16/9", borderRadius: "8px", display: "block" }} frameBorder="0" allowFullScreen />
                       </div>
                     </div>
                   )}
@@ -726,9 +723,7 @@ export default function ContentPage() {
                   {(block.type === "file_upload" || block.type === "file") && (
                     <div className="border-2 border-dashed border-gray-200 rounded-lg min-h-[120px] flex flex-col items-center justify-center bg-neutral5">
                       <svg className="w-10 h-10 text-neutral3 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                        <polyline points="17 8 12 3 7 8" />
-                        <line x1="12" y1="3" x2="12" y2="15" />
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
                       </svg>
                       <p className="text-sm text-neutral3">File upload</p>
                     </div>

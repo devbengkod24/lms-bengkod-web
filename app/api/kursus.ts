@@ -1,4 +1,4 @@
-import { createRequest, createPostRequest } from "./request";
+import { createRequest, createPostRequest, createPutRequest } from "./request";
 
 // ==================== TYPES ====================
 
@@ -52,7 +52,7 @@ export interface QuizConfiguration {
   passing_grade: number | null;
 }
 
-// ==================== QUIZ SUBMISSION (Student) ====================
+// ==================== KURSUS SUBMISSION (Student) ====================
 
 export const submitQuizAnswer = async (
   course_id: number,
@@ -69,6 +69,28 @@ export const submitQuizAnswer = async (
   const response = await createPostRequest(url, data);
   return response.data || response;
 };
+
+// ==================== GRADING KURSUS (Assistant) ====================
+
+export async function gradeSubmission(
+  submissionId: string,
+  scores: Record<number, number>
+): Promise<number | null> {
+  let latestTotalScore: number | null = null;
+
+  for (const [builderFieldId, score] of Object.entries(scores)) {
+    const res: any = await createPutRequest(
+      `/api/v3/assistant/assistant-submissions/${submissionId}/grade`,
+      { builder_field_id: Number(builderFieldId), score }
+    );
+    const returned = res?.data?.total_score ?? res?.total_score;
+    if (typeof returned === "number") {
+      latestTotalScore = returned;
+    }
+  }
+
+  return latestTotalScore;
+}
 
 // ==================== FILE UPLOAD ====================
 
