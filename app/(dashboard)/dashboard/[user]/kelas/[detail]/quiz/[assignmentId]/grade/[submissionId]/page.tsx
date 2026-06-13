@@ -2,7 +2,8 @@
 
 import { useSearchParams, useParams } from "next/navigation";
 import React, { useState, useEffect } from "react";
-import { createRequest, createPutRequest } from "@/app/api/request";
+import { createRequest } from "@/app/api/request";
+import { gradeSubmission } from "@/app/api/kursus";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -68,38 +69,17 @@ export default function QuizGradePage() {
 
   const handleSave = async () => {
     setSaving(true);
-    let newTotalScore = Number(submissionData?.total_score) || 0;
     try {
-      // Submit score only for manual graded questions (longtext/essay)
-      for (const [builderFieldId, score] of Object.entries(scores)) {
-        const q = questions[Number(builderFieldId)];
-        if (q && isManualQuestion(q)) {
-          const res: any = await createPutRequest(
-            `/api/v3/assistant/assistant-submissions/${submissionId}/grade`,
-            { builder_field_id: Number(builderFieldId), score }
-          );
-          const returnedScore = res?.data?.total_score ?? res?.total_score;
-          if (typeof returnedScore === "number") {
-            newTotalScore = returnedScore;
-            setSubmissionData((prev: any) => {
-              const updated = { ...prev };
-              updated.total_score = returnedScore;
-              // Also update individual answer score
-              if (updated.answers) {
-                updated.answers = updated.answers.map((a: any) =>
-                  String(a.builder_field_id) === String(builderFieldId)
-                    ? { ...a, score }
-                    : a
-                );
-              }
-              return updated;
-            });
-          }
-        }
+      const latestTotalScore = await gradeSubmission(submissionId, scores);
+
+      if (latestTotalScore !== null) {
+        setSubmissionData((prev: any) => ({ ...prev, total_score: latestTotalScore }));
       }
+
       toast.success("Nilai berhasil disimpan");
-    } catch (err) {
-      console.error("Failed to save scores:", err);
+    } catch (err: any) {
+      const message = err?.data?.error || "Gagal menyimpan nilai";
+      toast.error(message);
     } finally {
       setSaving(false);
     }
@@ -208,24 +188,22 @@ export default function QuizGradePage() {
                       return (
                         <div
                           key={opt.id}
-                          className={`flex items-center gap-2 p-2 rounded-lg border ${
-                            isCorrect
+                          className={`flex items-center gap-2 p-2 rounded-lg border ${isCorrect
                               ? "border-blue-500 bg-blue-50"
                               : isWrong
-                              ? "border-neutral4 bg-neutral5"
-                              : isCorrectOption
-                              ? "border-neutral4"
-                              : "border-neutral4"
-                          }`}
+                                ? "border-neutral4 bg-neutral5"
+                                : isCorrectOption
+                                  ? "border-neutral4"
+                                  : "border-neutral4"
+                            }`}
                         >
                           <div
-                            className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
-                              isCorrect
+                            className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${isCorrect
                                 ? "bg-blue-500 text-white"
                                 : isWrong
-                                ? "bg-red-500 text-white"
-                                : "border-2 border-neutral4"
-                            }`}
+                                  ? "bg-red-500 text-white"
+                                  : "border-2 border-neutral4"
+                              }`}
                           >
                             {isCorrect && (
                               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -267,22 +245,20 @@ export default function QuizGradePage() {
                       return (
                         <div
                           key={opt.id}
-                          className={`flex items-center gap-2 p-2 rounded-lg border ${
-                            isCorrect
+                          className={`flex items-center gap-2 p-2 rounded-lg border ${isCorrect
                               ? "border-blue-500 bg-blue-50"
                               : isWrong
-                              ? "border-neutral4 bg-neutral5"
-                              : "border-neutral4"
-                          }`}
+                                ? "border-neutral4 bg-neutral5"
+                                : "border-neutral4"
+                            }`}
                         >
                           <div
-                            className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${
-                              isCorrect
+                            className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${isCorrect
                                 ? "bg-blue-500 text-white"
                                 : isWrong
-                                ? "bg-red-500 text-white"
-                                : "border-2 border-neutral4"
-                            }`}
+                                  ? "bg-red-500 text-white"
+                                  : "border-2 border-neutral4"
+                              }`}
                           >
                             {isCorrect && (
                               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -385,9 +361,9 @@ export default function QuizGradePage() {
             ) : (
               <>
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
-                  <polyline points="17 21 17 13 7 13 7 21"/>
-                  <polyline points="7 3 7 8 15 8"/>
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                  <polyline points="17 21 17 13 7 13 7 21" />
+                  <polyline points="7 3 7 8 15 8" />
                 </svg>
                 Simpan Nilai
               </>

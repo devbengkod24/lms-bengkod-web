@@ -17,6 +17,8 @@ interface ArticleBlock {
   id: string;
   type: string;
   content?: string;
+  points?: number;      // ← tambah ini
+  is_locked?: boolean;
   uploadInstruction?: string;
 }
 
