@@ -18,6 +18,8 @@ import {
   getAdminDetailSection,
   getAdminDetailSubSubSection,
 } from "@/app/api/admin/course";
+import { uploadFile } from "@/app/api/kursus";
+import { getAssignmentDetailAssistant, getAssignmentDetailAdmin } from "@/app/api/penugasan";
 
 export interface Block {
   id: string;
@@ -30,8 +32,9 @@ export interface Block {
 }
 
 export interface FileUploadConfig {
-  uploadedFileName: string;
-  uploadedFileUrl: string;
+  allowedTypes: string;
+  maxSize: string;
+  label: string;
 }
 
 interface TugasFormBuilderProps {
@@ -44,7 +47,6 @@ interface TugasFormBuilderProps {
   subSectionId?: string;
   parentSectionId?: string; // sectionId from URL params - used to determine if this is sub-sub-section
   category?: "quiz" | "article" | "task";
-  assignmentType?: "task" | "uts" | "uas"; // For kelas: type of assignment
   isSectionLevel?: boolean; // true when editing section-level assignment
   onSave: (data: {
     title: string;
@@ -52,12 +54,10 @@ interface TugasFormBuilderProps {
     config: FileUploadConfig;
     startTime: string;
     deadline: string;
-    assignmentType?: "task" | "uts" | "uas";
   }) => void;
   onCancel?: () => void;
   onPreview?: () => void; // Called when preview button is clicked (instead of showing modal)
   showHeaderButtons?: boolean;
-  showConfigPanel?: boolean; // Show right panel for type configuration (for kelas)
 }
 
 // ==================== TOOLBOX ICONS ====================
@@ -97,16 +97,9 @@ function BlockPreview({ block, onUpload }: { block: Block; onUpload?: (blockId: 
   const isLocked = block.is_locked ?? false;
 
   if (isFileUpload) {
-    // Safe JSON parse - v3 API returns plain string, older format returns JSON
-    let config = { allowedTypes: "", maxSize: "", label: "", uploadedFileName: "" };
-    if (block.content) {
-      try {
-        config = JSON.parse(block.content);
-      } catch {
-        // If parse fails, treat content as plain text (v3 API format)
-        config.label = block.content;
-      }
-    }
+    const config = block.content
+      ? JSON.parse(block.content)
+      : { allowedTypes: "", maxSize: "", label: "", uploadedFileName: "" };
 
     if (isLocked) {
       // Mode terkunci - tampilkan file ketentuan (read-only)
@@ -182,7 +175,7 @@ function BlockPreview({ block, onUpload }: { block: Block; onUpload?: (blockId: 
     } else {
       // Mode edit - textarea untuk jawaban mahasiswa
       return (
-        <div className="mt-2 min-h-[72px] border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-400 italic flex items-start mt-2">
+        <div className="min-h-[72px] border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-400 italic flex items-start mt-2">
           {block.content || "Ketik instruksi/tugas untuk mahasiswa..."}
         </div>
       );
@@ -202,17 +195,15 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   subSectionId,
   parentSectionId,
   category = "task",
-  assignmentType = "task",
   isSectionLevel = false,
   onSave,
   onCancel,
   onPreview,
   showHeaderButtons = true,
-  showConfigPanel = false,
 }) => {
   const [title, setTitle] = useState(initialTitle);
-  const [startTime, setStartTime] = useState(initialStartTime);
-  const [deadline, setDeadline] = useState(initialDeadline);
+  const [startTime, setStartTime] = useState("");
+  const [deadline, setDeadline] = useState("");
   const [blocks, setBlocks] = useState<Block[]>(initialBlocks);
   const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -220,33 +211,6 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   const [isDragOver, setIsDragOver] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
-  const [selectedType, setSelectedType] = useState<"task" | "uts" | "uas">(assignmentType as "task" | "uts" | "uas");
-
-  // Convert initial datetime props from ISO format to datetime-local format
-  useEffect(() => {
-    if (initialStartTime) {
-      const date = new Date(initialStartTime);
-      if (!isNaN(date.getTime())) {
-        const formatted = date.getFullYear() +
-          '-' + String(date.getMonth() + 1).padStart(2, '0') +
-          '-' + String(date.getDate()).padStart(2, '0') +
-          'T' + String(date.getHours()).padStart(2, '0') +
-          ':' + String(date.getMinutes()).padStart(2, '0');
-        setStartTime(formatted);
-      }
-    }
-    if (initialDeadline) {
-      const date = new Date(initialDeadline);
-      if (!isNaN(date.getTime())) {
-        const formatted = date.getFullYear() +
-          '-' + String(date.getMonth() + 1).padStart(2, '0') +
-          '-' + String(date.getDate()).padStart(2, '0') +
-          'T' + String(date.getHours()).padStart(2, '0') +
-          ':' + String(date.getMinutes()).padStart(2, '0');
-        setDeadline(formatted);
-      }
-    }
-  }, [initialStartTime, initialDeadline]);
 
   const storageKey = itemId || courseId || "";
 
@@ -301,13 +265,16 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         typeof window !== "undefined" &&
         localStorage.getItem(`preview_${itemId}`) !== null;
 
-      // Fetch from API if valid numeric itemId AND not just came back from preview
+      const hasParentData = initialBlocks.length > 0 || initialStartTime !== "";
+
+      // Fetch from API if valid numeric itemId AND not just came back from preview AND no parent data
       if (
         itemId &&
         !isTemporaryId &&
         !isNaN(numericItemId) &&
         numericItemId > 0 &&
-        !skipApiFetch
+        !skipApiFetch &&
+        !hasParentData
       ) {
         console.log(
           "[TugasFormBuilder] Fetching from API for itemId:",
@@ -357,31 +324,12 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
             if (data?.title) {
               setTitle(data.title);
             }
-            // Sync type from API response (lowercase) to selectedType state
-            if (data?.type) {
-              const normalizedType = data.type.toLowerCase();
-              if (normalizedType === "task" || normalizedType === "uts" || normalizedType === "uas") {
-                setSelectedType(normalizedType);
-              }
-            }
-            // Load startTime and end_time - convert ISO with timezone to datetime-local format (YYYY-MM-DDTHH:mm)
+            // Fix: Also load startTime and deadline from API response
             if (data?.start_time) {
-              const date = new Date(data.start_time);
-              const formatted = date.getFullYear() +
-                '-' + String(date.getMonth() + 1).padStart(2, '0') +
-                '-' + String(date.getDate()).padStart(2, '0') +
-                'T' + String(date.getHours()).padStart(2, '0') +
-                ':' + String(date.getMinutes()).padStart(2, '0');
-              setStartTime(formatted);
+              setStartTime(data.start_time);
             }
             if (data?.end_time) {
-              const date = new Date(data.end_time);
-              const formatted = date.getFullYear() +
-                '-' + String(date.getMonth() + 1).padStart(2, '0') +
-                '-' + String(date.getDate()).padStart(2, '0') +
-                'T' + String(date.getHours()).padStart(2, '0') +
-                ':' + String(date.getMinutes()).padStart(2, '0');
-              setDeadline(formatted);
+              setDeadline(data.end_time);
             }
           })
           .catch((err) =>
@@ -417,41 +365,15 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                 strContent.toLowerCase() !== "undefined"
                   ? rawContent
                   : " ";
-              return {
-                ...block,
-                content: safeContent,
-                points: block.points ?? 0, // Ensure points is always defined
-              };
+              return { ...block, content: safeContent };
             });
             setBlocks(sanitized);
             if (!Array.isArray(parsed)) {
               // Only load these if parsed is object format
               setTitle(parsed.title || initialTitle);
-              // Also load type and datetime from localStorage
-              if (parsed.type) {
-                const normalizedType = parsed.type.toLowerCase();
-                if (normalizedType === "task" || normalizedType === "uts" || normalizedType === "uas") {
-                  setSelectedType(normalizedType);
-                }
-              }
-              if (parsed.startTime) {
-                const date = new Date(parsed.startTime);
-                const formatted = date.getFullYear() +
-                  '-' + String(date.getMonth() + 1).padStart(2, '0') +
-                  '-' + String(date.getDate()).padStart(2, '0') +
-                  'T' + String(date.getHours()).padStart(2, '0') +
-                  ':' + String(date.getMinutes()).padStart(2, '0');
-                setStartTime(formatted);
-              }
-              if (parsed.deadline) {
-                const date = new Date(parsed.deadline);
-                const formatted = date.getFullYear() +
-                  '-' + String(date.getMonth() + 1).padStart(2, '0') +
-                  '-' + String(date.getDate()).padStart(2, '0') +
-                  'T' + String(date.getHours()).padStart(2, '0') +
-                  ':' + String(date.getMinutes()).padStart(2, '0');
-                setDeadline(formatted);
-              }
+              // Fix: Also load startTime and deadline from localStorage
+              if (parsed.startTime) setStartTime(parsed.startTime);
+              if (parsed.deadline) setDeadline(parsed.deadline);
             }
           } catch {
             // keep initial blocks
@@ -538,31 +460,11 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
           if (data?.title) {
             setTitle(data.title);
           }
-          // Sync type from API response
-          if (data?.type) {
-            const normalizedType = data.type.toLowerCase();
-            if (normalizedType === "task" || normalizedType === "uts" || normalizedType === "uas") {
-              setSelectedType(normalizedType);
-            }
-          }
-          // Convert datetime for datetime-local input
           if (data?.start_time) {
-            const date = new Date(data.start_time);
-            const formatted = date.getFullYear() +
-              '-' + String(date.getMonth() + 1).padStart(2, '0') +
-              '-' + String(date.getDate()).padStart(2, '0') +
-              'T' + String(date.getHours()).padStart(2, '0') +
-              ':' + String(date.getMinutes()).padStart(2, '0');
-            setStartTime(formatted);
+            setStartTime(data.start_time);
           }
           if (data?.end_time) {
-            const date = new Date(data.end_time);
-            const formatted = date.getFullYear() +
-              '-' + String(date.getMonth() + 1).padStart(2, '0') +
-              '-' + String(date.getDate()).padStart(2, '0') +
-              'T' + String(date.getHours()).padStart(2, '0') +
-              ':' + String(date.getMinutes()).padStart(2, '0');
-            setDeadline(formatted);
+            setDeadline(data.end_time);
           }
         })
         .catch((err) =>
@@ -647,7 +549,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       id: `block_${Date.now()}`,
       type: draggingType,
       content: isFileUpload
-        ? JSON.stringify({ uploadedFileName: "", uploadedFileUrl: "" })
+        ? JSON.stringify({ allowedTypes: "", maxSize: "", label: "" })
         : "",
       order: blocks.length,
       points: 0, // Default: 0, user must set points if is_locked is false
@@ -679,7 +581,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       builder_field_id: null, // New blocks don't have ID yet
       type,
       content: isFileUpload
-        ? JSON.stringify({ uploadedFileName: "", uploadedFileUrl: "" })
+        ? JSON.stringify({ allowedTypes: "", maxSize: "", label: "" })
         : "",
       order: blocks.length,
       points: 0, // Default: 0, user must set points if is_locked is false
@@ -700,16 +602,20 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
     toast.success("Block dihapus");
   };
 
-  const handleFileUpload = (blockId: string, file: File) => {
-    const block = blocks.find((b) => b.id === blockId);
-    if (block) {
-      const config = block.content ? JSON.parse(block.content) : {};
-      config.uploadedFileName = file.name;
-      config.uploadedFileUrl = URL.createObjectURL(file);
-      handleUpdateBlock({ ...block, content: JSON.stringify(config) });
-      toast.success(`File "${file.name}" berhasil diupload`);
-    }
-  };
+const handleFileUpload = async (blockId: string, file: File) => {
+  const block = blocks.find((b) => b.id === blockId);
+  if (!block) return;
+  try {
+    const data = await uploadFile(file);
+    const config = block.content ? JSON.parse(block.content) : {};
+    config.uploadedFileName = data.file_name;
+    config.uploadedFileUrl = data.url;
+    handleUpdateBlock({ ...block, content: JSON.stringify(config) });
+    toast.success(`File "${file.name}" berhasil diupload`);
+  } catch (err) {
+    toast.error("Gagal mengupload file");
+  }
+};
 
   const handleSave = async () => {
     // Validate total points = 100
@@ -725,8 +631,8 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       const fileUploadBlock = blocks.find((b) => b.type === "file");
       const config: FileUploadConfig = fileUploadBlock
         ? JSON.parse(fileUploadBlock.content)
-        : { uploadedFileName: "", uploadedFileUrl: "" };
-      await onSave({ title, blocks, config, startTime, deadline, assignmentType: selectedType });
+        : { allowedTypes: "", maxSize: "", label: "" };
+      await onSave({ title, blocks, config, startTime, deadline });
     } finally {
       setIsSaving(false);
     }
@@ -1056,22 +962,6 @@ return (
 
         {/* RIGHT: PROPERTIES PANEL */}
         <div className="w-72 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-140px)] flex flex-col overflow-hidden">
-          {/* Assignment Type Configuration - for kelas */}
-          {showConfigPanel && (
-            <div className="px-4 pt-4 pb-3 border-b border-[#e2e8f0]">
-              <p className="text-xs font-bold text-[#888888] uppercase tracking-wider">Tipe Penugasan</p>
-              <select
-                value={selectedType}
-                onChange={(e) => setSelectedType(e.target.value as "task" | "uts" | "uas")}
-                className="w-full mt-2 border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors bg-white"
-              >
-                <option value="task">Tugas</option>
-                <option value="uts">UTS</option>
-                <option value="uas">UAS</option>
-              </select>
-            </div>
-          )}
-
           <div className="px-4 pt-4 pb-3 border-b border-[#e2e8f0]">
             <p className="text-xs font-bold text-[#888888] uppercase tracking-wider">Komponen</p>
             <p className="text-sm font-medium text-primary1 mt-0.5 capitalize">
@@ -1472,7 +1362,7 @@ return (
 
                   {/* Komentar - disabled */}
                   <div className="text-[10.5px] font-bold uppercase tracking-widest text-[#9CA3AF] mb-[6px]">
-                    Komentar untuk dosen <span className="text-[10px] font-medium uppercase tracking-normal normal-case">(opsional)</span>
+                    Komentar untuk dosen <span className="text-[10px] font-medium tracking-normal normal-case">(opsional)</span>
                   </div>
                   <textarea
                     placeholder="Catatan revisi, kendala, dsb..."

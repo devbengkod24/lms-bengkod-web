@@ -5,7 +5,7 @@ import ApexCharts from "apexcharts";
 import { toast } from "react-toastify";
 import { ClassroomData, Assignment, ClassInformation, Presence, Assistant } from "@/app/interface/Kelas";
 import { Student } from "@/app/interface/DetailSesi";
-import { deleteAssignmentV3, getAssigmentV3 } from "@/app/api/penugasan";
+import { deleteAssignmentAdmin, deleteAssignmentAssistant, getAssigmentAdmin, getAssigmentAssistant } from "@/app/api/penugasan";
 import { addPresence, deletePresence, updatePresence } from "@/app/api/presensi";
 import { getDetailClassroom } from "@/app/api/detailClassroom";
 import { addStudentClassroom, deleteAssistant, deleteFinalScore, deleteStudentClassroom, exportGradesAndAttendance, getAllClassroom, postAssistant, postFinalScore, updateStudentClassroom } from "@/app/api/kelas";
@@ -59,13 +59,18 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
 
   const fetchClassrooms = useCallback(async () => {
     try {
+      const assignmentFn = role_user === "admin"
+        ? getAssigmentAdmin(classroomId, searchTerm, currentPage, ITEMS_PER_PAGE)
+        : getAssigmentAssistant(classroomId, searchTerm, currentPage, ITEMS_PER_PAGE);
+
       const [response, responseAssigment] = await Promise.all([
         getDetailClassroom(classroomId, role_user),
-        getAssigmentV3(classroomId, searchTerm, currentPage, ITEMS_PER_PAGE),
+        assignmentFn,
       ]);
 
-      // API response: axios wraps in .data, then API wraps in .data
-      // so response.data.data is the actual payload
+      // V1 response: { data: { classroom, presences, ... }, meta: ... }
+      // axios already unwraps one level, so response.data = { data: {...}, meta: {...} }
+      // rawData.classroom is at response.data.data.classroom
       const rawData = response.data?.data ?? response.data;
 
       const transformedData: ClassroomData = {
@@ -150,7 +155,20 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
 
   const handleDownloadRecap = async (date: string, classroomId: number, name: string) => { try { const response = await exportGradesAndAttendance(classroomId); const url = window.URL.createObjectURL(response.data); const link = document.createElement("a"); link.href = url; link.setAttribute("download", `${date}_${name}_Nilai dan Kehadiran.xlsx`); document.body.appendChild(link); link.click(); link.parentNode?.removeChild(link); window.URL.revokeObjectURL(url); } catch { console.error("Error exporting grades and attendance"); } };
 
-  const handleDeleteAssignment = async (classroomId: number, assignmentId: string) => { try { await deleteAssignmentV3(classroomId.toString(), assignmentId); toast.success("Tugas berhasil dihapus"); fetchClassrooms(); } catch { toast.error("Gagal menghapus tugas"); } };
+  const handleDeleteAssignment = async (classroomId: number, assignmentId: string) => {
+    try {
+      const effectiveRole = role_user === "superadmin" ? "admin" : role_user;
+      if (effectiveRole === "admin") {
+        await deleteAssignmentAdmin(classroomId.toString(), assignmentId);
+      } else {
+        await deleteAssignmentAssistant(classroomId.toString(), assignmentId);
+      }
+      toast.success("Tugas berhasil dihapus");
+      fetchClassrooms();
+    } catch {
+      toast.error("Gagal menghapus tugas");
+    }
+  };
 
   const dataInfo = kelas[0]?.class_informations ?? [];
   const filteredDataInfo = dataInfo.filter((info) => info.title.toLowerCase().includes(searchTerm.toLowerCase()));

@@ -291,11 +291,10 @@ export default function DashboardDetailKelasPage() {
                     <div className="inline-flex bg-gray-100 rounded-lg p-1 border border-gray-200 mb-6">
                       <button
                         onClick={() => setActiveSubTab("quiz")}
-                        className={`flex items-center gap-1.5 px-4 py-2 rounded-md font-medium text-sm transition-all ${
-                          activeSubTab === "quiz"
+                        className={`flex items-center gap-1.5 px-4 py-2 rounded-md font-medium text-sm transition-all ${activeSubTab === "quiz"
                             ? "bg-white text-primary1 shadow-sm"
                             : "text-gray-500 hover:text-gray-700"
-                        }`}
+                          }`}
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
@@ -308,11 +307,10 @@ export default function DashboardDetailKelasPage() {
                       </button>
                       <button
                         onClick={() => setActiveSubTab("tugas")}
-                        className={`flex items-center gap-1.5 px-4 py-2 rounded-md font-medium text-sm transition-all ${
-                          activeSubTab === "tugas"
+                        className={`flex items-center gap-1.5 px-4 py-2 rounded-md font-medium text-sm transition-all ${activeSubTab === "tugas"
                             ? "bg-white text-primary1 shadow-sm"
                             : "text-gray-500 hover:text-gray-700"
-                        }`}
+                          }`}
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -399,7 +397,7 @@ export default function DashboardDetailKelasPage() {
                                               const progress = total > 0 ? (submitted / total) * 100 : 0;
                                               const needsManualGrading = quiz.builder_fields?.some((field: any) => field.needs_manual_grading || !field.is_auto_graded);
                                               return (
-                                                <tr key={quiz.id} className="border-t border-gray-100 hover:bg-slate-50">
+                                                <tr key={`${quiz.id}-${idx}`} className="border-t border-gray-100 hover:bg-slate-50">                                                  
                                                   <td className="px-4 py-3 text-slate-600 text-center">{idx + 1}</td>
                                                   <td className="px-4 py-3 font-medium text-slate-800">{quiz.title}</td>
                                                   <td className="px-4 py-3">
@@ -418,9 +416,9 @@ export default function DashboardDetailKelasPage() {
                                                   <td className="px-4 py-3">
                                                     <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full ${needsManualGrading ? "bg-yellow-100 text-yellow-700" : "bg-green-100 text-green-700"}`}>
                                                       {needsManualGrading ? (
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
                                                       ) : (
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                                                       )}
                                                       {needsManualGrading ? "Manual" : "Auto"}
                                                     </span>
@@ -532,7 +530,7 @@ export default function DashboardDetailKelasPage() {
                                               const progress = total > 0 ? (submitted / total) * 100 : 0;
                                               const needsManualGrading = assignment.builder_fields?.some((field: any) => field.needs_manual_grading || !field.is_auto_graded);
                                               return (
-                                                <tr key={assignment.id} className="border-t border-gray-100 hover:bg-slate-50">
+                                                <tr key={`${assignment.id}-${idx}`} className="border-t border-gray-100 hover:bg-slate-50">                                                  
                                                   <td className="px-4 py-3 text-slate-600 text-center">{idx + 1}</td>
                                                   <td className="px-4 py-3 font-medium text-slate-800">{assignment.title}</td>
                                                   <td className="px-4 py-3">
@@ -551,9 +549,9 @@ export default function DashboardDetailKelasPage() {
                                                   <td className="px-4 py-3">
                                                     <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full ${needsManualGrading ? "bg-yellow-100 text-yellow-700" : "bg-green-100 text-green-700"}`}>
                                                       {needsManualGrading ? (
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
                                                       ) : (
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                                                       )}
                                                       {needsManualGrading ? "Manual" : "Auto"}
                                                     </span>

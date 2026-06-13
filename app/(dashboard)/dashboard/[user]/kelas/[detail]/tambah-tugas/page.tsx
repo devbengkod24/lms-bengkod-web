@@ -4,7 +4,16 @@ import { useSearchParams, useRouter } from "next/navigation";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import TugasFormBuilder, { Block, FileUploadConfig } from "@/app/component/kursus/form-builder/TugasFormBuilder";
-import { createAssignmentV3, getAssignmentDetailV3, updateAssignmentV3 } from "@/app/api/penugasan";
+import {
+  createAssignmentAdmin,
+  updateAssignmentAdmin,
+  deleteAssignmentAdmin,
+  getAssignmentDetailAdmin,
+  createAssignmentAssistant,
+  updateAssignmentAssistant,
+  deleteAssignmentAssistant,
+  getAssignmentDetailAssistant,
+} from "@/app/api/penugasan";
 import Cookies from "js-cookie";
 
 export default function DetailTambahKelas() {
@@ -15,6 +24,8 @@ export default function DetailTambahKelas() {
   if (role_user == "superadmin") {
     role_user = "admin";
   }
+
+  const isAdmin = role_user === "admin";
 
   const IdClassroom = searchParams.get("idClassroom");
   const idAssignment = searchParams.get("idAssignment");
@@ -32,25 +43,31 @@ export default function DetailTambahKelas() {
   useEffect(() => {
     if (idAssignment && IdClassroom) {
       setIsLoading(true);
-      getAssignmentDetailV3(IdClassroom, idAssignment)
+
+      const fetchFn = isAdmin ? getAssignmentDetailAdmin : getAssignmentDetailAssistant;
+
+      fetchFn(IdClassroom, idAssignment)
         .then((response: any) => {
-          setInitialTitle(response.data.title || "");
-          setInitialSoal(response.data.soal || response.data.description || "");
-          setInitialDeskripsi(response.data.description || "");
+          // API wraps data in response.data.data
+          const data = response.data?.data ?? response.data;
+
+          setInitialTitle(data.title || "");
+          setInitialSoal(data.soal || data.description || "");
+          setInitialDeskripsi(data.description || "");
 
           // Set schedule data
-          if (response.data.start_time) setStartTime(response.data.start_time);
-          if (response.data.end_time) setDeadline(response.data.end_time);
+          if (data.start_time) setStartTime(data.start_time);
+          if (data.end_time) setDeadline(data.end_time);
 
           // Set assignment type (task/uts/uas)
-          const type = response.data.type;
-          if (type === "uts" || type === "uas") {
+          const type = data.type;
+          if (type === "task" || type === "uts" || type === "uas") {
             setInitialAssignmentType(type);
           }
 
           // Convert builder_fields to blocks if available
-          if (response.data.builder_fields && Array.isArray(response.data.builder_fields)) {
-            const blocks = response.data.builder_fields.map((f: any, idx: number) => ({
+          if (data.builder_fields && Array.isArray(data.builder_fields)) {
+            const blocks = data.builder_fields.map((f: any, idx: number) => ({
               id: f.id ? `block_${f.id}` : `block_${Date.now()}_${idx}`,
               builder_field_id: f.id || null,
               type: f.type,
@@ -68,7 +85,7 @@ export default function DetailTambahKelas() {
         })
         .finally(() => setIsLoading(false));
     }
-  }, [idAssignment, IdClassroom, role_user]);
+  }, [idAssignment, IdClassroom, isAdmin]);
 
   const handleSave = async (data: {
     title: string;
@@ -85,7 +102,6 @@ export default function DetailTambahKelas() {
 
     setIsLoading(true);
     try {
-      // Convert blocks to builder_fields format
       const builderFields = data.blocks.map((block, idx) => ({
         type: block.type,
         content: block.content,
@@ -97,7 +113,6 @@ export default function DetailTambahKelas() {
         options: [],
       }));
 
-      // Create JSON payload for v3 API
       const payload = {
         title: data.title,
         type: data.assignmentType || "task",
@@ -107,10 +122,14 @@ export default function DetailTambahKelas() {
       };
 
       if (idAssignment) {
-        await updateAssignmentV3(IdClassroom, idAssignment, payload);
+        isAdmin
+          ? await updateAssignmentAdmin(IdClassroom, idAssignment, payload)
+          : await updateAssignmentAssistant(IdClassroom, idAssignment, payload);
         toast.success("Tugas berhasil diperbarui");
       } else {
-        await createAssignmentV3(IdClassroom, payload);
+        isAdmin
+          ? await createAssignmentAdmin(IdClassroom, payload)
+          : await createAssignmentAssistant(IdClassroom, payload);
         toast.success("Tugas berhasil ditambahkan");
       }
 
@@ -123,12 +142,29 @@ export default function DetailTambahKelas() {
     }
   };
 
+  const handleDelete = async () => {
+    if (!IdClassroom || !idAssignment) return;
+
+    setIsLoading(true);
+    try {
+      isAdmin
+        ? await deleteAssignmentAdmin(IdClassroom, idAssignment)
+        : await deleteAssignmentAssistant(IdClassroom, idAssignment);
+      toast.success("Tugas berhasil dihapus");
+      router.back();
+    } catch (error) {
+      console.error("Error deleting assignment:", error);
+      toast.error("Gagal menghapus tugas");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleCancel = () => {
     router.push(`../`);
   };
 
   const handlePreview = () => {
-    // Save current draft to localStorage for preview page to read
     const previewData = {
       title: initialTitle,
       blocks: initialBlocks,
@@ -137,10 +173,9 @@ export default function DetailTambahKelas() {
       itemId: idAssignment || `temp_${Date.now()}`,
       classroomId: IdClassroom,
     };
-    localStorage.setItem(`kelas_tugas_preview_${idAssignment || "new"}`, JSON.stringify(previewData));
-    localStorage.setItem(`kelas_tugas_preview_${idAssignment || "new"}_title`, initialTitle);
+    sessionStorage.setItem(`kelas_tugas_preview_${idAssignment || "new"}`, JSON.stringify(previewData));
+    sessionStorage.setItem(`kelas_tugas_preview_${idAssignment || "new"}_title`, initialTitle);
 
-    // Navigate to preview page
     const previewUrl = `../tugas/preview?idClassroom=${IdClassroom}&idAssignment=${idAssignment || "new"}`;
     router.push(previewUrl);
   };
@@ -184,4 +219,4 @@ export default function DetailTambahKelas() {
       <ToastContainer />
     </div>
   );
-}
+} 

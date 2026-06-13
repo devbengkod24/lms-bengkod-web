@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Assignment, ClassroomData } from "@/app/interface/Kelas";
 import Pagination from "@/app/component/general/PaginationCustom";
-import { deleteAssignmentV3 } from "@/app/api/penugasan";
+import { deleteAssignmentAssistant } from "@/app/api/penugasan";
 
 interface TugasSectionProps {
   tugas: Assignment[];
@@ -112,7 +112,7 @@ export default function TugasSection({
                 </div>
                 <div className="flex gap-2">
                   <Link href={{ pathname: `${kelasItem.classroom.id}/tambah-tugas`, query: { idClassroom: kelasItem.classroom.id, idAssignment: tugasItem.id } }} className="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white py-2 px-3 rounded-[6px] text-xs font-medium transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none text-center">Edit</Link>
-                  <button onClick={() => onOpenDeleteModal(async () => { try { await deleteAssignmentV3(kelasItem.classroom.id.toString(), tugasItem.id); fetchClassrooms(); } catch {} })} className="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 px-3 rounded-[6px] text-xs font-medium transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none">Hapus</button>
+                  <button onClick={() => onOpenDeleteModal(async () => { try { await onDeleteAssignment(kelasItem.classroom.id, tugasItem.id); fetchClassrooms(); } catch {} })} className="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 px-3 rounded-[6px] text-xs font-medium transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none">Hapus</button>
                   <Link href={{ pathname: `${kelasItem.classroom.id}/penilaian`, query: { idClassroom: kelasItem.classroom.id, idAssignment: tugasItem.id } }} className="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-3 rounded-[6px] text-xs font-medium transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-green-600/50 focus:outline-none text-center">Penilaian</Link>
                 </div>
               </div>
@@ -168,7 +168,7 @@ export default function TugasSection({
                     </td>
                     <td className="px-6 py-4"><div className="flex gap-1 justify-center">
                       <Link href={{ pathname: `${kelasItem.classroom.id}/tambah-tugas`, query: { idClassroom: kelasItem.classroom.id, idAssignment: tugasItem.id } }} className="bg-yellow-500 hover:bg-yellow-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none"><svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" className="fill-white"><path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" /></svg></Link>
-                      <button onClick={() => onOpenDeleteModal(async () => { try { await deleteAssignmentV3(kelasItem.classroom.id.toString(), tugasItem.id); fetchClassrooms(); } catch {} })} className="bg-red-500 hover:bg-red-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"><svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" className="fill-white"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" /></svg></button>
+                      <button onClick={() => onOpenDeleteModal(async () => { try { await onDeleteAssignment(kelasItem.classroom.id, tugasItem.id); fetchClassrooms(); } catch {} })} className="bg-red-500 hover:bg-red-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"><svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" className="fill-white"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" /></svg></button>
                       <Link href={{ pathname: `${kelasItem.classroom.id}/penilaian`, query: { idClassroom: kelasItem.classroom.id, idAssignment: tugasItem.id, deadlineTask: tugasItem.deadline } }} className="bg-green-600 hover:bg-green-700 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-green-600/50 focus:outline-none"><svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px" className="fill-white"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm80-160h280v-80H280v80Zm0-160h400v-80H280v80Zm0-160h400v-80H280v80Zm200-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790Z" /></svg></Link>
                     </div></td>
                   </tr>

@@ -2,7 +2,10 @@
 
 import { useSearchParams, useParams } from "next/navigation";
 import React, { useState, useEffect } from "react";
-import { createRequest, createPutRequest } from "@/app/api/request";
+import { createRequest } from "@/app/api/request";
+import { gradeSubmission } from "@/app/api/kursus";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 export default function QuizGradePage() {
   const params = useParams();
@@ -18,7 +21,6 @@ export default function QuizGradePage() {
   const [scores, setScores] = useState<Record<number, number>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [showToast, setShowToast] = useState(false);
 
   useEffect(() => {
     if (!courseId || !assignmentId) return;
@@ -55,9 +57,6 @@ export default function QuizGradePage() {
     fetchBoth().catch((err) => console.error("Failed to fetch:", err)).finally(() => setLoading(false));
   }, [courseId, itemType, assignmentId, submissionId]);
 
-  const isManualQuestion = (q: any) =>
-    q.type === "longtext" || q.type === "essay" || q.field_type === "longtext" || q.field_type === "essay";
-
   const getQuestionAnswer = (builderFieldId: number) =>
     submissionData?.answers?.find((a: any) => a.builder_field_id === builderFieldId);
 
@@ -68,16 +67,15 @@ export default function QuizGradePage() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      for (const [builderFieldId, score] of Object.entries(scores)) {
-        await createPutRequest(
-          `/api/v3/assistant/assistant-submissions/${submissionId}/grade`,
-          { builder_field_id: Number(builderFieldId), score }
-        );
+      const latestTotalScore = await gradeSubmission(submissionId, scores);
+
+      if (latestTotalScore !== null) {
+        setSubmissionData((prev: any) => ({ ...prev, total_score: latestTotalScore }));
       }
-      setShowToast(true);
-      setTimeout(() => setShowToast(false), 3000);
-    } catch (err) {
-      console.error("Failed to save scores:", err);
+      toast.success("Nilai berhasil disimpan");
+    } catch (err: any) {
+      const message = err?.data?.error || "Gagal menyimpan nilai";
+      toast.error(message);
     } finally {
       setSaving(false);
     }
@@ -120,7 +118,7 @@ export default function QuizGradePage() {
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-6 space-y-6">
-      {/* Student Info Card - compact single row */}
+      {/* Student Info Card */}
       <div className="bg-white rounded-xl border border-neutral4 p-4 flex items-center justify-between gap-4">
         {/* Left: initials avatar + name + date */}
         <div className="flex items-center gap-3">
@@ -148,200 +146,162 @@ export default function QuizGradePage() {
       </div>
 
       {/* Questions */}
-      <div className="space-y-5">
-        {questionList.map((q: any, index: number) => {
-          const answer = getQuestionAnswer(q.id);
-          const isManual = isManualQuestion(q);
-          const qType = q.type || "single";
+      {questionList.map((q: any) => {
+        const answer = getQuestionAnswer(q.id);
+        const isLocked = q.is_locked ?? true;
 
-          return (
-            <div key={q.id} className="bg-white rounded-xl p-2">
-              {/* Question header */}
-              <div className="flex items-baseline justify-between gap-2 mb-3">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-base font-medium text-neutral1">
-                    {index + 1}. {q.content || "Pertanyaan"}
-                  </span>
-                  <span className="text-xs text-neutral3">· {answer?.score || "0"} poin</span>
-                </div>
-                {(q.type === "single" || q.type === "multiple" || q.type === "shorttext" || q.type === "number") && (
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${Number(answer?.score || 0) > 0 ? "bg-blue-100 text-blue-600" : "bg-red-100 text-red-600"}`}>
-                    {Number(answer?.score || 0) > 0 ? "Benar" : "Salah"}
-                  </span>
+        // LOCKED = instruksi/soal
+        if (isLocked) {
+          // locked file = lampiran ketentuan soal
+          if (q.type === "file") {
+            const fileConfig = q.content ? JSON.parse(q.content) : {};
+            const fileName = fileConfig.uploadedFileName;
+            const fileUrl = fileConfig.uploadedFileUrl;
+            return (
+              <div key={q.id} className="bg-white border border-gray-200 rounded-xl px-5 py-4">
+                <p className="text-[11px] font-semibold tracking-widest text-gray-400 uppercase mb-2.5 flex items-center gap-1.5">
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" />
+                  </svg>
+                  Lampiran
+                </p>
+                {fileName ? (
+                  <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2">
+                    <div className="w-8 h-8 bg-blue-100 rounded-md flex items-center justify-center flex-shrink-0">
+                      <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                      </svg>
+                    </div>
+                    <span className="flex-1 text-[13px] font-medium text-gray-800 truncate">{fileName}</span>
+                    <a href={fileUrl} target="_blank" rel="noopener noreferrer"
+                      className="text-[13px] text-blue-600 font-medium flex items-center gap-1 hover:underline flex-shrink-0">
+                      Lihat
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                        <polyline points="15 3 21 3 21 9" />
+                        <line x1="10" y1="14" x2="21" y2="3" />
+                      </svg>
+                    </a>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2">
+                    <span className="text-[13px] text-gray-400">Belum ada file ketentuan</span>
+                  </div>
                 )}
               </div>
+            );
+          }
 
-              {/* Auto graded: single choice */}
-              {qType === "single" && q.options && (
-                <div className="space-y-1">
-                  {q.options
-                    .slice()
-                    .sort((a: any, b: any) => (a.sort_order || 0) - (b.sort_order || 0))
-                    .map((opt: any) => {
-                      const isStudentAnswer = answer?.value_text === opt.label;
-                      const isCorrectOption = opt.is_correct === true;
-                      const isCorrect = isStudentAnswer && isCorrectOption;
-                      const isWrong = isStudentAnswer && !isCorrectOption;
-                      return (
-                        <div
-                          key={opt.id}
-                          className={`flex items-center gap-2 p-2 rounded-lg border ${
-                            isCorrect
-                              ? "border-blue-500 bg-blue-50"
-                              : isWrong
-                              ? "border-neutral4 bg-neutral5"
-                              : isCorrectOption
-                              ? "border-neutral4"
-                              : "border-neutral4"
-                          }`}
-                        >
-                          <div
-                            className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
-                              isCorrect
-                                ? "bg-blue-500 text-white"
-                                : isWrong
-                                ? "bg-red-500 text-white"
-                                : "border-2 border-neutral4"
-                            }`}
-                          >
-                            {isCorrect && (
-                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                                <polyline points="20 6 9 17 4 12" />
-                              </svg>
-                            )}
-                            {isWrong && (
-                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                                <line x1="18" y1="6" x2="6" y2="18" />
-                                <line x1="6" y1="6" x2="18" y2="18" />
-                              </svg>
-                            )}
-                          </div>
-                          <span className="text-sm text-neutral1">{opt.label}</span>
-                          {isCorrect && (
-                            <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
-                          )}
-                          {isCorrectOption && !isStudentAnswer && (
-                            <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
-                          )}
-                        </div>
-                      );
-                    })}
-                </div>
-              )}
-
-              {/* Auto graded: multiple choice */}
-              {qType === "multiple" && q.options && (
-                <div className="space-y-1">
-                  {q.options
-                    .slice()
-                    .sort((a: any, b: any) => (a.sort_order || 0) - (b.sort_order || 0))
-                    .map((opt: any) => {
-                      const studentAnswers = answer?.value_text ? answer.value_text.split(", ").map((a: string) => a.trim()) : [];
-                      const isStudentAnswer = studentAnswers.includes(opt.label);
-                      const isCorrectOption = opt.is_correct === true;
-                      const isCorrect = isStudentAnswer && isCorrectOption;
-                      const isWrong = isStudentAnswer && !isCorrectOption;
-                      return (
-                        <div
-                          key={opt.id}
-                          className={`flex items-center gap-2 p-2 rounded-lg border ${
-                            isCorrect
-                              ? "border-blue-500 bg-blue-50"
-                              : isWrong
-                              ? "border-neutral4 bg-neutral5"
-                              : "border-neutral4"
-                          }`}
-                        >
-                          <div
-                            className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${
-                              isCorrect
-                                ? "bg-blue-500 text-white"
-                                : isWrong
-                                ? "bg-red-500 text-white"
-                                : "border-2 border-neutral4"
-                            }`}
-                          >
-                            {isCorrect && (
-                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                                <polyline points="20 6 9 17 4 12" />
-                              </svg>
-                            )}
-                            {isWrong && (
-                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                                <line x1="18" y1="6" x2="6" y2="18" />
-                                <line x1="6" y1="6" x2="18" y2="18" />
-                              </svg>
-                            )}
-                          </div>
-                          <span className="text-sm text-neutral1">{opt.label}</span>
-                          {isCorrect && (
-                            <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
-                          )}
-                          {!isStudentAnswer && isCorrectOption && (
-                            <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
-                          )}
-                        </div>
-                      );
-                    })}
-                </div>
-              )}
-
-              {/* Auto graded: shorttext / number */}
-              {(q.type === "shorttext" || q.type === "number") && (
-                <div className="space-y-3">
-                  <div className={`p-4 rounded-lg border ${Number(answer?.score || 0) > 0 ? "bg-blue-50 border-blue-200" : "bg-red-50 border-red-200"}`}>
-                    <p className="text-sm text-neutral2 mb-1">Your Answer:</p>
-                    <p className="text-base text-neutral1 font-medium">
-                      {answer?.value_text || "-"}
-                    </p>
-                  </div>
-                  {Number(answer?.score || 0) === 0 && (
-                    q.correct_answer_text ? (
-                      <div className="w-full inline-flex items-center gap-2 px-4 py-2 bg-gray-100 border border-gray-200 rounded-md">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400 shrink-0">
-                          <circle cx="12" cy="12" r="10" />
-                          <line x1="12" y1="16" x2="12" y2="12" />
-                          <line x1="12" y1="8" x2="12.01" y2="8" />
-                        </svg>
-                        <span className="text-sm text-gray-500 font-medium">Jawaban Benar:</span>
-                        <span className="text-sm text-gray-700 font-medium">{q.correct_answer_text}</span>
-                      </div>
-                    ) : (
-                      <div className="w-full inline-flex items-center gap-2 px-4 py-2 bg-blue-50 border border-blue-200 rounded-md">
-                        <span className="text-sm text-blue-700 font-medium">Menunggu dinilai oleh Asisten</span>
-                      </div>
-                    )
-                  )}
-                </div>
-              )}
-
-              {/* Manual graded: essay / long text */}
-              {isManual && (
-                <div className="space-y-3">
-                  <div className="p-4 bg-neutral5 rounded-lg border border-neutral4">
-                    <p className="text-sm text-neutral2 mb-1">Your Answer:</p>
-                    <p className="text-base text-neutral1 font-medium">
-                      {answer?.value_text || "-"}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-medium text-neutral2">Nilai:</span>
-                    <input
-                      type="number"
-                      min="0"
-                      max={q.points || 0}
-                      value={scores[q.id] || 0}
-                      onChange={(e) => handleScoreChange(q.id, parseInt(e.target.value) || 0)}
-                      className="w-16 px-2 py-1.5 border-2 border-blue-400 rounded-lg text-sm font-bold text-blue-700 text-center focus:outline-none focus:border-blue-500"
-                    />
-                    <span className="text-sm text-neutral3">/ {q.points || 0} poin</span>
-                  </div>
-                </div>
-              )}
+          // locked longtext / default = penugasan / instruksi
+          return (
+            <div key={q.id} className="border-l-4 border-blue-500 bg-white pl-4 pr-4 py-3 rounded-r-lg">
+              <p className="text-[11px] font-semibold tracking-widest text-blue-500 uppercase mb-1.5 m-0">
+                Penugasan
+              </p>
+              <p className="text-[14px] text-gray-800 leading-relaxed m-0 whitespace-pre-wrap">
+                {q.content || "Tidak ada instruksi"}
+              </p>
             </div>
           );
-        })}
-      </div>
+        }
+
+        // UNLOCKED longtext = jawaban essay siswa → tampil + input nilai
+        if (q.type === "longtext") {
+          return (
+            <div key={q.id} className="bg-white border border-gray-200 rounded-xl px-5 py-4">
+              <div className="flex items-center mb-3">
+                <p className="text-[11px] font-semibold tracking-widest text-gray-400 uppercase flex items-center gap-1.5 m-0">
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                  </svg>
+                  Jawaban
+                </p>
+                <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
+                  {scores[q.id] ?? 0} / {q.points || 0} poin
+                </span>
+              </div>
+              <div className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[14px] text-gray-800 bg-gray-50 min-h-[96px] whitespace-pre-wrap mb-3">
+                {answer?.value_text || <span className="text-gray-400 italic">Tidak ada jawaban</span>}
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-medium text-neutral2">Nilai:</span>
+                <input
+                  type="number"
+                  min="0"
+                  max={q.points || 0}
+                  value={scores[q.id] || 0}
+                  onChange={(e) => handleScoreChange(q.id, parseInt(e.target.value) || 0)}
+                  className="w-16 px-2 py-1.5 border-2 border-blue-400 rounded-lg text-sm font-bold text-blue-700 text-center focus:outline-none focus:border-blue-500"
+                />
+                <span className="text-sm text-neutral3">/ {q.points || 0} poin</span>
+              </div>
+            </div>
+          );
+        }
+
+        // UNLOCKED file = upload jawaban siswa → tampil file + input nilai
+        if (q.type === "file") {
+          const fileUrl = answer?.value_text || "";
+          const fileName = fileUrl ? fileUrl.split("/").pop() || "File jawaban" : null;
+          return (
+            <div key={q.id} className="bg-white border border-gray-200 rounded-xl px-5 py-4">
+              <div className="flex items-center mb-3">
+                <p className="text-[11px] font-semibold tracking-widest text-gray-400 uppercase flex items-center gap-1.5 m-0">
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                  Upload Jawaban
+                </p>
+                <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
+                  {scores[q.id] ?? 0} / {q.points || 0} poin
+                </span>
+              </div>
+              {fileName ? (
+                <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2 mb-3">
+                  <div className="w-8 h-8 bg-blue-100 rounded-md flex items-center justify-center flex-shrink-0">
+                    <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                  </div>
+                  <span className="flex-1 text-[13px] font-medium text-gray-800 truncate">{fileName}</span>
+                  <a href={fileUrl} target="_blank" rel="noopener noreferrer"
+                    className="text-[13px] text-blue-600 font-medium flex items-center gap-1 hover:underline flex-shrink-0">
+                    Lihat
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                      <polyline points="15 3 21 3 21 9" />
+                      <line x1="10" y1="14" x2="21" y2="3" />
+                    </svg>
+                  </a>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2 mb-3">
+                  <span className="text-[13px] text-gray-400 italic">Tidak ada file jawaban</span>
+                </div>
+              )}
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-medium text-neutral2">Nilai:</span>
+                <input
+                  type="number"
+                  min="0"
+                  max={q.points || 0}
+                  value={scores[q.id] || 0}
+                  onChange={(e) => handleScoreChange(q.id, parseInt(e.target.value) || 0)}
+                  className="w-16 px-2 py-1.5 border-2 border-blue-400 rounded-lg text-sm font-bold text-blue-700 text-center focus:outline-none focus:border-blue-500"
+                />
+                <span className="text-sm text-neutral3">/ {q.points || 0} poin</span>
+              </div>
+            </div>
+          );
+        }
+
+        return null;
+      })}
 
       {/* Save Button */}
       <div className="flex justify-end">
@@ -360,10 +320,10 @@ export default function QuizGradePage() {
             </>
           ) : (
             <>
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
-                <polyline points="17 21 17 13 7 13 7 21"/>
-                <polyline points="7 3 7 8 15 8"/>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                <polyline points="17 21 17 13 7 13 7 21" />
+                <polyline points="7 3 7 8 15 8" />
               </svg>
               Simpan Nilai
             </>
@@ -372,11 +332,7 @@ export default function QuizGradePage() {
       </div>
 
       {/* Success Toast */}
-      {showToast && (
-        <div className="fixed bottom-6 right-6 bg-green-600 text-white px-5 py-3 rounded-lg text-sm font-semibold shadow-lg flex items-center gap-2">
-          ✓ Nilai berhasil disimpan
-        </div>
-      )}
+      <ToastContainer />
     </div>
   );
 }

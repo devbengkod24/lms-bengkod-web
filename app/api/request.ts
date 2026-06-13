@@ -274,3 +274,46 @@ export const createPostRequestNoAuth = async (
     }
   }
 };
+
+// Upload File V3 - returns { url, file_name, file_size, mime_type }
+export const uploadFileV3 = async (file: File): Promise<{ url: string; file_name: string; file_size: number; mime_type: string }> => {
+  try {
+    const access_token = Cookies.get("access_token");
+    if (!access_token) {
+      throw new Error("Access token not found");
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response: AxiosResponse = await Axios.post(
+      `${API_URL}/api/v3/courses/upload`,
+      formData,
+      {
+        headers: {
+          Authorization: `Bearer ${access_token}`,
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+
+    return response.data;
+  } catch (error) {
+    if (error.response) {
+      throw {
+        message: `File upload failed with status ${error.response.status}`,
+        status: error.response.status,
+        data: error.response.data.meta,
+      };
+    } else if (error.request) {
+      throw {
+        message: `No response received for file upload`,
+        request: error.request,
+      };
+    } else {
+      throw {
+        message: `Error setting up file upload: ${error.message}`,
+      };
+    }
+  }
+};

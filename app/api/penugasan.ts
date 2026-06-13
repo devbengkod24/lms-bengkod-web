@@ -18,23 +18,6 @@ export const getDownloadAllFile = async (
 // ==========================================
 // ADMIN - Assignments
 // ==========================================
-export const getAssigmentAdmin = async (
-  search: string,
-  page: number,
-  limit: number,
-  id: string
-): Promise<AxiosResponse> =>
-  createRequest(
-    `/api/v1/admin/classrooms/${id}/assignments?search=${search}&page=${page}&limit=${limit}`
-  );
-
-export const getAssignmentDetailAdmin = async (
-  classroomId: string,
-  assignmentId: string
-): Promise<AxiosResponse> =>
-  createRequest(
-    `/api/v2/classrooms/${classroomId}/assignments/${assignmentId}/detail`
-  );
 
 export const getSubmissionAdmin = async (
   idClassroom: number,
@@ -58,32 +41,57 @@ export const postGradeAdmin = async (
     { score: inpuScore }
   );
 
-export const createAssignmentAdmin = async (
-  data: FormData | Record<string, any>,
-  id: string
+// ==========================================
+// ADMIN - Assignments V3
+// ==========================================
+export const getAssigmentAdmin = async (
+  classroomId: string,
+  search: string = "",
+  page: number = 1,
+  limit: number = 10
 ): Promise<AxiosResponse> =>
-  createPostRequest(`/api/v2/classrooms/${id}/assignments`, data);
+  createRequest(
+    `/api/v3/admin/classrooms/${classroomId}/assignments?search=${search}&page=${page}&per_page=${limit}`
+  );
 
-export const updateAssignmentAdmin = async (
-  data: FormData | Record<string, any>,
+export const getAssignmentDetailAdmin = async (
   classroomId: string,
   assignmentId: string
 ): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v3/admin/classrooms/${classroomId}/assignments/${assignmentId}`
+  );
+
+export const createAssignmentAdmin = async (
+  classroomId: string,
+  data: FormData | Record<string, any>
+): Promise<AxiosResponse> =>
   createPostRequest(
-    `/api/v2/classrooms/${classroomId}/assignments/${assignmentId}?_method=PUT`,
+    `/api/v3/admin/classrooms/${classroomId}/assignments`,
+    data
+  );
+
+export const updateAssignmentAdmin = async (
+  classroomId: string,
+  assignmentId: string,
+  data: FormData | Record<string, any>
+): Promise<AxiosResponse> =>
+  createPostRequest(
+    `/api/v3/admin/classrooms/${classroomId}/assignments/${assignmentId}?_method=PUT`,
     data
   );
 
 export const deleteAssignmentAdmin = async (
-  idClassroom: string,
-  idAssignment: string
+  classroomId: string,
+  assignmentId: string
 ): Promise<AxiosResponse> =>
-  deleteRequest(`/api/v2/classrooms/${idClassroom}/assignments/${idAssignment}`);
+  deleteRequest(`/api/v3/admin/classrooms/${classroomId}/assignments/${assignmentId}`);
+
 
 // ==========================================
 // ASSISTANT - Assignments V3
 // ==========================================
-export const getAssigmentV3 = async (
+export const getAssigmentAssistant = async (
   classroomId: string,
   search: string = "",
   page: number = 1,
@@ -93,26 +101,7 @@ export const getAssigmentV3 = async (
     `/api/v3/assistant/classrooms/${classroomId}/assignments?search=${search}&page=${page}&per_page=${limit}`
   );
 
-export const getAssignmentDetailV3 = async (
-  classroomId: string,
-  assignmentId: string
-): Promise<AxiosResponse> =>
-  createRequest(
-    `/api/v3/assistant/classrooms/${classroomId}/assignments/${assignmentId}`
-  );
-
-export const getSubmissionTasksV3 = async (
-  classroomId: string,
-  assignmentId: string,
-  search: string = "",
-  page: number = 1,
-  limit: number = 10
-): Promise<AxiosResponse> =>
-  createRequest(
-    `/api/v3/assistant/classrooms/${classroomId}/assignments/${assignmentId}/tasks?search=${search}&page=${page}&per_page=${limit}`
-  );
-
-export const createAssignmentV3 = async (
+export const createAssignmentAssistant = async (
   classroomId: string,
   data: FormData | Record<string, any>
 ): Promise<AxiosResponse> =>
@@ -121,7 +110,15 @@ export const createAssignmentV3 = async (
     data
   );
 
-export const updateAssignmentV3 = async (
+export const getAssignmentDetailAssistant = async (
+  classroomId: string,
+  assignmentId: string
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v3/assistant/classrooms/${classroomId}/assignments/${assignmentId}`
+  );
+
+export const updateAssignmentAssistant = async (
   classroomId: string,
   assignmentId: string,
   data: FormData | Record<string, any>
@@ -131,11 +128,22 @@ export const updateAssignmentV3 = async (
     data
   );
 
-export const deleteAssignmentV3 = async (
+export const deleteAssignmentAssistant = async (
   classroomId: string,
   assignmentId: string
 ): Promise<AxiosResponse> =>
   deleteRequest(`/api/v3/assistant/classrooms/${classroomId}/assignments/${assignmentId}`);
+
+export const getSubmissionTasksAssistant = async (
+  classroomId: string,
+  assignmentId: string,
+  search: string = "",
+  page: number = 1,
+  limit: number = 10
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v3/assistant/classrooms/${classroomId}/assignments/${assignmentId}/tasks?search=${search}&page=${page}&per_page=${limit}`
+  );
 
 // ==========================================
 // LECTURE - Assignments
@@ -295,13 +303,13 @@ export const postChangeStatusTask = async (
     { task_status: status }
   );
 
-// Legacy - assistant (same as admin)
-export const getAssigmentAssistant = async (
-  search: string,
-  page: number,
-  limit: number,
-  id: string
-): Promise<AxiosResponse> =>
-  createRequest(
-    `/api/v1/admin/classrooms/${id}/assignments?search=${search}&page=${page}&limit=${limit}`
-  );
+// // Legacy - assistant (same as admin)
+// export const getAssigmentAssistant = async (
+//   search: string,
+//   page: number,
+//   limit: number,
+//   id: string
+// ): Promise<AxiosResponse> =>
+//   createRequest(
+//     `/api/v1/admin/classrooms/${id}/assignments?search=${search}&page=${page}&limit=${limit}`
+//   );
