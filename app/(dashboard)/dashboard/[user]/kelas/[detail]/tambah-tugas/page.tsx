@@ -3,8 +3,17 @@ import React, { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
-import TugasFormBuilder, { Block } from "@/app/component/kursus/form-builder/TugasFormBuilder";
-import { createAssigment, getDetailAssignment, updateAssignment } from "@/app/api/penugasan";
+import TugasFormBuilder, { Block, FileUploadConfig } from "@/app/component/kursus/form-builder/TugasFormBuilder";
+import {
+  createAssignmentAdmin,
+  updateAssignmentAdmin,
+  deleteAssignmentAdmin,
+  getAssignmentDetailAdmin,
+  createAssignmentAssistant,
+  updateAssignmentAssistant,
+  deleteAssignmentAssistant,
+  getAssignmentDetailAssistant,
+} from "@/app/api/penugasan";
 import Cookies from "js-cookie";
 
 export default function DetailTambahKelas() {
@@ -16,6 +25,8 @@ export default function DetailTambahKelas() {
     role_user = "admin";
   }
 
+  const isAdmin = role_user === "admin";
+
   const IdClassroom = searchParams.get("idClassroom");
   const idAssignment = searchParams.get("idAssignment");
 
@@ -26,31 +37,78 @@ export default function DetailTambahKelas() {
   const [initialDeskripsi, setInitialDeskripsi] = useState("");
   const [startTime, setStartTime] = useState("");
   const [deadline, setDeadline] = useState("");
+  const [initialAssignmentType, setInitialAssignmentType] = useState<"task" | "uts" | "uas">("task");
 
   // Fetch existing assignment data if editing
   useEffect(() => {
     if (idAssignment && IdClassroom) {
       setIsLoading(true);
-      getDetailAssignment(IdClassroom, idAssignment, role_user)
+
+      const fetchFn = isAdmin ? getAssignmentDetailAdmin : getAssignmentDetailAssistant;
+
+      fetchFn(IdClassroom, idAssignment)
         .then((response: any) => {
-          setInitialTitle(response.data.title || "");
-          setInitialSoal(response.data.soal || response.data.description || "");
-          setInitialDeskripsi(response.data.description || "");
+          console.log("[fetchAssignmentDetail] response:", response);
+          const data = response.data?.data ?? response.data;
 
-          // Set schedule data
-          if (response.data.start_time) setStartTime(response.data.start_time);
-          if (response.data.deadline) setDeadline(response.data.deadline);
+          setInitialTitle(data.title || "");
+          setInitialSoal(data.soal || data.description || "");
+          setInitialDeskripsi(data.description || "");
 
-          // Convert builder_fields to blocks if available
-          if (response.data.builder_fields && Array.isArray(response.data.builder_fields)) {
-            const blocks = response.data.builder_fields.map((f: any, idx: number) => ({
-              id: f.id ? `block_${f.id}` : `block_${Date.now()}_${idx}`,
-              builder_field_id: f.id || null,
-              type: f.type,
-              content: f.content || "",
-              order: f.sort_order || idx,
-              is_locked: f.is_locked ?? true,
-            }));
+          if (data.start_time) setStartTime(data.start_time);
+          if (data.end_time) setDeadline(data.end_time);
+
+          const type = data.type;
+          if (type === "task" || type === "uts" || type === "uas") {
+            setInitialAssignmentType(type);
+          }
+
+          if (data.builder_fields && Array.isArray(data.builder_fields)) {
+            const blocks = data.builder_fields.map((f: any, idx: number) => {
+              const isFileType = f.type === "file" || f.type === "file_upload" || f.type === "UPLOAD_FILE";
+              let content = f.content || "";
+
+              if (isFileType) {
+                let parsed: any = null;
+                try {
+                  parsed = JSON.parse(content);
+                } catch {}
+
+                if (parsed && (parsed.uploadedFileUrl || parsed.uploadedFileName)) {
+                  // Case 1: Already valid JSON format
+                  content = JSON.stringify({
+                    uploadedFileName: parsed.uploadedFileName || "",
+                    uploadedFileUrl: parsed.uploadedFileUrl || "",
+                  });
+                } else if (typeof content === "string" && content.startsWith("http")) {
+                  // Case 2: Plain URL string from backend
+                  const fileNameFromUrl = content.split("/").pop() || "Uploaded file";
+                  content = JSON.stringify({
+                    uploadedFileName: f.file_name || fileNameFromUrl,
+                    uploadedFileUrl: content,
+                  });
+                } else if (f.file_url || f.file_name) {
+                  // Case 3: Separate top-level fields
+                  content = JSON.stringify({
+                    uploadedFileName: f.file_name || "",
+                    uploadedFileUrl: f.file_url || "",
+                  });
+                } else {
+                  // Case 4: No file info - set empty JSON
+                  content = JSON.stringify({ uploadedFileName: "", uploadedFileUrl: "" });
+                }
+              }
+
+              return {
+                id: f.id ? `block_${f.id}` : `block_${Date.now()}_${idx}`,
+                builder_field_id: f.id || null,
+                type: f.type,
+                content,
+                order: f.sort_order || idx,
+                points: f.points ?? 0,
+                is_locked: f.is_locked ?? true,
+              };
+            });
             setInitialBlocks(blocks);
           }
         })
@@ -60,14 +118,15 @@ export default function DetailTambahKelas() {
         })
         .finally(() => setIsLoading(false));
     }
-  }, [idAssignment, IdClassroom, role_user]);
+  }, [idAssignment, IdClassroom, isAdmin]);
 
   const handleSave = async (data: {
     title: string;
     blocks: Block[];
-    config: { allowedTypes: string; maxSize: string; label: string };
+    config: FileUploadConfig;
     startTime: string;
     deadline: string;
+    assignmentType?: "task" | "uts" | "uas";
   }) => {
     if (!IdClassroom) {
       toast.error("Classroom ID not found");
@@ -76,36 +135,105 @@ export default function DetailTambahKelas() {
 
     setIsLoading(true);
     try {
-      // Convert blocks to builder_fields format
-      const builderFields = data.blocks.map((block, idx) => ({
-        type: block.type,
-        content: block.content,
-        sort_order: idx + 1,
-        is_required: false,
-        is_locked: block.is_locked ?? true,
-      }));
+      console.log("[handleSave] data.blocks:", JSON.stringify(data.blocks, null, 2));
 
-      const payload: any = {
+      const builderFields = data.blocks.map((block, idx) => {
+        const isFileType = block.type === "file" || block.type === "file_upload";
+        let rawContent = block.content ?? "";
+        let fileConfig: Record<string, any> = {};
+
+        if (isFileType && rawContent) {
+          try {
+            fileConfig = JSON.parse(rawContent);
+          } catch {
+            // If parse fails and looks like URL, treat as plain URL
+            if (rawContent.startsWith("http")) {
+              fileConfig = { uploadedFileUrl: rawContent, uploadedFileName: "" };
+            } else {
+              fileConfig = { label: rawContent };
+            }
+          }
+        }
+
+        let finalContent: string;
+        if (isFileType) {
+          // If we have a valid uploaded URL, send plain URL
+          if (fileConfig.uploadedFileUrl && fileConfig.uploadedFileUrl.startsWith("http")) {
+            finalContent = fileConfig.uploadedFileUrl;
+          }
+          // If we have filename/label but no URL, send JSON with all info
+          else if (fileConfig.uploadedFileName || fileConfig.label) {
+            finalContent = JSON.stringify({
+              uploadedFileName: fileConfig.uploadedFileName || "",
+              uploadedFileUrl: fileConfig.uploadedFileUrl || "",
+              label: fileConfig.label || "",
+            });
+          }
+          else {
+            finalContent = "-";
+          }
+        } else {
+          // Non-file types: must have content
+          finalContent = rawContent.trim() || "-";
+        }
+
+        return {
+          type: block.type,
+          content: finalContent,
+          points: block.points ?? 0,
+          sort_order: idx + 1,
+          is_required: false,
+          is_locked: block.is_locked ?? true,
+          correct_answer_text: null,
+          options: [],
+        };
+      });
+
+      const payload = {
         title: data.title,
-        type: "task",
-        description: data.soal || "",
+        type: data.assignmentType || "task",
         builder_fields: builderFields,
         start_time: data.startTime || new Date().toISOString(),
-        deadline: data.deadline || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        end_time: data.deadline || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
       };
 
+      console.log("[handleSave] payload:", JSON.stringify(payload, null, 2));
+
       if (idAssignment) {
-        await updateAssignment(payload, IdClassroom, idAssignment, role_user);
+        isAdmin
+          ? await updateAssignmentAdmin(IdClassroom, idAssignment, payload)
+          : await updateAssignmentAssistant(IdClassroom, idAssignment, payload);
         toast.success("Tugas berhasil diperbarui");
       } else {
-        await createAssigment(payload, IdClassroom, role_user);
+        isAdmin
+          ? await createAssignmentAdmin(IdClassroom, payload)
+          : await createAssignmentAssistant(IdClassroom, payload);
         toast.success("Tugas berhasil ditambahkan");
       }
 
-      router.push(`../`);
-    } catch (error) {
+      router.back();
+    } catch (error: any) {
       console.error("Error saving assignment:", error);
-      toast.error("Gagal menyimpan tugas");
+      const errorMsg = error?.data?.error || error?.message || "Gagal menyimpan tugas";
+      toast.error(errorMsg);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!IdClassroom || !idAssignment) return;
+
+    setIsLoading(true);
+    try {
+      isAdmin
+        ? await deleteAssignmentAdmin(IdClassroom, idAssignment)
+        : await deleteAssignmentAssistant(IdClassroom, idAssignment);
+      toast.success("Tugas berhasil dihapus");
+      router.back();
+    } catch (error) {
+      console.error("Error deleting assignment:", error);
+      toast.error("Gagal menghapus tugas");
     } finally {
       setIsLoading(false);
     }
@@ -116,7 +244,6 @@ export default function DetailTambahKelas() {
   };
 
   const handlePreview = () => {
-    // Save current draft to localStorage for preview page to read
     const previewData = {
       title: initialTitle,
       blocks: initialBlocks,
@@ -125,10 +252,9 @@ export default function DetailTambahKelas() {
       itemId: idAssignment || `temp_${Date.now()}`,
       classroomId: IdClassroom,
     };
-    localStorage.setItem(`kelas_tugas_preview_${idAssignment || "new"}`, JSON.stringify(previewData));
-    localStorage.setItem(`kelas_tugas_preview_${idAssignment || "new"}_title`, initialTitle);
+    sessionStorage.setItem(`kelas_tugas_preview_${idAssignment || "new"}`, JSON.stringify(previewData));
+    sessionStorage.setItem(`kelas_tugas_preview_${idAssignment || "new"}_title`, initialTitle);
 
-    // Navigate to preview page
     const previewUrl = `../tugas/preview?idClassroom=${IdClassroom}&idAssignment=${idAssignment || "new"}`;
     router.push(previewUrl);
   };
@@ -155,36 +281,18 @@ export default function DetailTambahKelas() {
         </p>
       </div>
 
-      {/* Custom Header Buttons */}
-      <div className="flex items-center justify-end mb-4 gap-2">
-        <button
-          type="button"
-          onClick={handlePreview}
-          className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="none" stroke="currentColor" strokeWidth={2}>
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-            <circle cx="12" cy="12" r="3"/>
-          </svg>
-          Preview
-        </button>
-        <button
-          type="button"
-          onClick={handleCancel}
-          className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
-        >
-          Batal
-        </button>
-      </div>
-
       <TugasFormBuilder
         initialTitle={initialTitle}
         initialBlocks={initialBlocks}
+        initialStartTime={startTime}
+        initialDeadline={deadline}
         category="task"
         onSave={handleSave}
         onCancel={handleCancel}
         onPreview={handlePreview}
-        showHeaderButtons={false}
+        showHeaderButtons={true}
+        showConfigPanel={true}
+        assignmentType={initialAssignmentType}
       />
 
       <ToastContainer />

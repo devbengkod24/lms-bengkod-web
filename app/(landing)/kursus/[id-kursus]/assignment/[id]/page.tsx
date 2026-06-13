@@ -1,6 +1,7 @@
 "use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
-import { getContentDetail, uploadFile, submitQuizAnswer, getQuizSubmission } from "@/app/api/kursus";
+import { getContentDetail, submitQuizAnswer, getQuizSubmission } from "@/app/api/kursus";
+import { uploadFile } from "@/app/api/request";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Cookies from "js-cookie";

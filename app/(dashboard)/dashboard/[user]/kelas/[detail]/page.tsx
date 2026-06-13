@@ -104,6 +104,7 @@ export default function DashboardDetailKelasPage() {
     handleAddStudentToClassroom,
     handleSearchStudentChange,
     handleDownloadRecap,
+    handleDeleteAssignment,
     fetchClassrooms,
   } = useClassroom({ classroomId, role_user, access });
 
@@ -423,18 +424,20 @@ export default function DashboardDetailKelasPage() {
                                                     </span>
                                                   </td>
                                                   <td className="px-4 py-3">
-                                                    <button
-                                                      onClick={() => {
-                                                        const itemType = quiz.type || "section";
-                                                        const url = `/dashboard/${getRolePath(role_user || "")}/kelas/${classroomId}/quiz/${quiz.id}?assignmentId=${quiz.id}&itemType=${itemType}&classroomId=${classroomId}`;
-                                                        window.location.href = url;
-                                                      }}
+                                                    {role_user !== "admin" && (
+                                                      <button
+                                                        onClick={() => {
+                                                          const itemType = quiz.type || "section";
+                                                          const url = `/dashboard/${getRolePath(role_user ||"")}/kelas/${classroomId}/quiz/${quiz.id}?assignmentId=${quiz.id}&itemType=${itemType}&classroomId=${classroomId}`;
+                                                          window.location.href = url;
+                                                        }}
                                                       className="bg-green-600 hover:bg-green-700 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-green-600/50 focus:outline-none"
                                                     >
                                                       <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px" className="fill-white">
                                                         <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm80-160h280v-80H280v80Zm0-160h400v-80H280v80Zm0-160h400v-80H280v80Zm200-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790Z" />
                                                       </svg>
                                                     </button>
+                                                    )}
                                                   </td>
                                                 </tr>
                                               );
@@ -554,18 +557,20 @@ export default function DashboardDetailKelasPage() {
                                                     </span>
                                                   </td>
                                                   <td className="px-4 py-3">
-                                                    <button
-                                                      onClick={() => {
-                                                        const itemType = assignment.type || "section";
-                                                        const url = `/dashboard/${getRolePath(role_user || "")}/kelas/${classroomId}/assignment/${assignment.id}?assignmentId=${assignment.id}&itemType=${itemType}&classroomId=${classroomId}`;
-                                                        window.location.href = url;
-                                                      }}
+                                                    {role_user !== "admin" && (
+                                                      <button
+                                                        onClick={() => {
+                                                          const itemType = assignment.type || "section";
+                                                          const url = `/dashboard/${getRolePath(role_user ||"")}/kelas/${classroomId}/assignment/${assignment.id}?assignmentId=${assignment.id}&itemType=${itemType}&classroomId=${classroomId}`;
+                                                          window.location.href = url;
+                                                        }}
                                                       className="bg-green-600 hover:bg-green-700 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-green-600/50 focus:outline-none"
                                                     >
                                                       <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px" className="fill-white">
                                                         <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm80-160h280v-80H280v80Zm0-160h400v-80H280v80Zm0-160h400v-80H280v80Zm200-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790Z" />
                                                       </svg>
                                                     </button>
+                                                    )}
                                                   </td>
                                                 </tr>
                                               );
@@ -600,15 +605,9 @@ export default function DashboardDetailKelasPage() {
                     setCurrentPage={setCurrentPage}
                     totalPages={totalPages}
                     onOpenDeleteModal={handleOpenDeleteModal}
+                    onDeleteAssignment={handleDeleteAssignment}
                     fetchClassrooms={fetchClassrooms}
                     role_user={role_user}
-                    deleteAssignment={function (
-                      classroomId: number,
-                      assignmentId: string,
-                      role_user: string,
-                    ): Promise<void> {
-                      throw new Error("Function not implemented.");
-                    }}
                   />
                 )}
 

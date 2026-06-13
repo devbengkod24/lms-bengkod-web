@@ -5,7 +5,7 @@ import ApexCharts from "apexcharts";
 import { toast } from "react-toastify";
 import { ClassroomData, Assignment, ClassInformation, Presence, Assistant } from "@/app/interface/Kelas";
 import { Student } from "@/app/interface/DetailSesi";
-import { deleteAssignment, getAssigment2 } from "@/app/api/penugasan";
+import { deleteAssignmentAdmin, deleteAssignmentAssistant, getAssigmentAdmin, getAssigmentAssistant } from "@/app/api/penugasan";
 import { addPresence, deletePresence, updatePresence } from "@/app/api/presensi";
 import { getDetailClassroom } from "@/app/api/detailClassroom";
 import { addStudentClassroom, deleteAssistant, deleteFinalScore, deleteStudentClassroom, exportGradesAndAttendance, getAllClassroom, postAssistant, postFinalScore, updateStudentClassroom } from "@/app/api/kelas";
@@ -59,27 +59,44 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
 
   const fetchClassrooms = useCallback(async () => {
     try {
+      const assignmentFn = role_user === "admin"
+        ? getAssigmentAdmin(classroomId, searchTerm, currentPage, ITEMS_PER_PAGE)
+        : getAssigmentAssistant(classroomId, searchTerm, currentPage, ITEMS_PER_PAGE);
+
       const [response, responseAssigment] = await Promise.all([
         getDetailClassroom(classroomId, role_user),
-        getAssigment2(searchTerm, currentPage, ITEMS_PER_PAGE, classroomId, role_user),
+        assignmentFn,
       ]);
-      const toArray = (data: any) => Array.isArray(data) ? data : data ? [data] : (() => { throw new Error("Unexpected format"); })();
 
-      // Transform API response: lecture is inside classroom as string, convert to Lecturer object
-      const rawData = response.data;
-      const transformedData = {
-        ...rawData,
+      // V1 response: { data: { classroom, presences, ... }, meta: ... }
+      // axios already unwraps one level, so response.data = { data: {...}, meta: {...} }
+      // rawData.classroom is at response.data.data.classroom
+      const rawData = response.data?.data ?? response.data;
+
+      const transformedData: ClassroomData = {
         classroom: rawData.classroom,
-        lecture: typeof rawData.classroom?.lecture === "string"
-          ? { name: rawData.classroom.lecture, npp: "", image: "" }
-          : rawData.classroom?.lecture || { name: "", npp: "", image: "" },
+        lecture: rawData.classroom?.lecture || { name: "", npp: "", image: "" },
         assistants: rawData.assistants || [],
+        presences: rawData.presences || [],
+        students: rawData.students || [],
+        courses: rawData.courses || [],
+        class_informations: rawData.class_informations || [],
+        assignments: rawData.assignments || [],
       };
 
-      setKelas(toArray(transformedData));
-      setTugas(toArray(responseAssigment.data));
+      setKelas([transformedData]);
+
+      // v3 assignments: response.data.data is array, response.data.meta has pagination
+      const assignmentRaw = responseAssigment.data?.data ?? responseAssigment.data;
+      setTugas(Array.isArray(assignmentRaw) ? assignmentRaw : []);
       setTotalPages(responseAssigment.data?.meta?.pagination?.total_pages ?? 1);
-    } catch { setError("Failed to fetch classrooms"); } finally { setLoading(false); }
+
+    } catch (err) {
+      console.error("fetchClassrooms error:", err);
+      setError("Failed to fetch classrooms");
+    } finally {
+      setLoading(false);
+    }
   }, [classroomId, role_user, searchTerm, currentPage]);
 
   useEffect(() => { fetchClassrooms(); }, [fetchClassrooms, currentPageInfo]);
@@ -138,6 +155,21 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
 
   const handleDownloadRecap = async (date: string, classroomId: number, name: string) => { try { const response = await exportGradesAndAttendance(classroomId); const url = window.URL.createObjectURL(response.data); const link = document.createElement("a"); link.href = url; link.setAttribute("download", `${date}_${name}_Nilai dan Kehadiran.xlsx`); document.body.appendChild(link); link.click(); link.parentNode?.removeChild(link); window.URL.revokeObjectURL(url); } catch { console.error("Error exporting grades and attendance"); } };
 
+  const handleDeleteAssignment = async (classroomId: number, assignmentId: string) => {
+    try {
+      const effectiveRole = role_user === "superadmin" ? "admin" : role_user;
+      if (effectiveRole === "admin") {
+        await deleteAssignmentAdmin(classroomId.toString(), assignmentId);
+      } else {
+        await deleteAssignmentAssistant(classroomId.toString(), assignmentId);
+      }
+      toast.success("Tugas berhasil dihapus");
+      fetchClassrooms();
+    } catch {
+      toast.error("Gagal menghapus tugas");
+    }
+  };
+
   const dataInfo = kelas[0]?.class_informations ?? [];
   const filteredDataInfo = dataInfo.filter((info) => info.title.toLowerCase().includes(searchTerm.toLowerCase()));
   const totalPagesInfo = Math.ceil(filteredDataInfo.length / ITEMS_PER_PAGE);
@@ -150,6 +182,6 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
     isDeleteModalOpen, setIsDeleteModalOpen, deleteAction, handleOpenDeleteModal, handleConfirmDelete,
     handleSaveAssist, handleDeleteAssist,
     isAddStudentModalOpen, setIsAddStudentModalOpen, isDeleteStudentModalOpen, setIsDeleteStudentModalOpen, studentToDelete, setStudentToDelete, isMoveStudentModalOpen, setIsMoveStudentModalOpen, studentToMove, setStudentToMove, classroomList, setClassroomList, selectedClassroomId, setSelectedClassroomId, searchStudentTerm, setSearchStudentTerm, studentSearchResults, setStudentSearchResults, selectedStudent, setSelectedStudent, handleScoreConfirmation, handleConfirmDeleteStudent, handleConfirmMoveStudent, handleAddStudentToClassroom, handleSearchStudentChange,
-    handleDownloadRecap,
+    handleDownloadRecap, handleDeleteAssignment,
   };
 }

@@ -199,6 +199,14 @@ const DetailKelasPageSesi = () => {
   }, [sesi, role_user]);
 
   useEffect(() => {
+    // Guard: if sesi is "preview", redirect to tugas/preview
+    if (sesi === "preview") {
+      const searchParams = new URLSearchParams(window.location.search);
+      const idClassroom = searchParams.get("idClassroom") || "";
+      const idAssignment = searchParams.get("idAssignment") || "new";
+      window.location.href = `/dashboard/${role_user}/kelas/${idClassroom}/tugas/preview?idClassroom=${idClassroom}&idAssignment=${idAssignment}`;
+      return;
+    }
     if (sesi && sesi.length > 0) {
       fetchDetailSession();
     }

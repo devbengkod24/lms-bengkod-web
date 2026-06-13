@@ -1,6 +1,7 @@
 "use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
-import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse, uploadFile } from "@/app/api/kursus";
+import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse } from "@/app/api/kursus";
+import { uploadFile } from "@/app/api/request";
 import { marked } from "marked";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -196,6 +197,7 @@ export default function ContentPage() {
                   setQuizScore(String(submissionData.score ?? "0"));
                   setQuizTotalPoints(submissionData.total_points || 0);
                   setQuizStatusApi(submissionData.status || "");
+                  setQuizStatusApi(submissionData.status || "");
                   setQuizStatus("submitted");
                   setAttemptState(submissionData);
                   setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
@@ -258,6 +260,7 @@ export default function ContentPage() {
                   setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
                   setQuizScore(String(submissionData.score ?? "0"));
                   setQuizTotalPoints(submissionData.total_points || 0);
+                  setQuizStatusApi(submissionData.status || "");
                   setQuizStatusApi(submissionData.status || "");
                   setQuizStatus("submitted");
                   setAttemptState(submissionData);
