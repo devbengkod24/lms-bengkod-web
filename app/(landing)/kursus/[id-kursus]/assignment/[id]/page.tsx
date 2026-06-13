@@ -4,6 +4,9 @@ import { getContentDetail, uploadFile, submitQuizAnswer, getQuizSubmission } fro
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Cookies from "js-cookie";
+import Modal from "@/app/component/general/Modal";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 export default function AssignmentPage() {
   const { courseId, sections, setCurrentArticle } = useKursusContext();
@@ -12,6 +15,7 @@ export default function AssignmentPage() {
   const idKursus = Number(pathParts[2]);
   const assignmentId = Number(pathParts[4]);
 
+  const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [assignmentData, setAssignmentData] = useState<any>(null);
   const [uploadedFiles, setUploadedFiles] = useState<Record<string, File | null>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -120,10 +124,10 @@ export default function AssignmentPage() {
       setSubmittedAt(submissionData.last_attempted_at || "");
       setSubmittedAnswers(submissionData.answers || []);
       setIsSubmitted(true);
-      alert("Jawaban berhasil dikirim!");
+      toast.success("Jawaban berhasil dikirim!");
     } catch (error) {
       console.error("Submit error:", error);
-      alert("Gagal mengirim jawaban. Silakan coba lagi.");
+      toast.error("Gagal mengirim jawaban. Silakan coba lagi.");
     } finally {
       setIsSubmitting(false);
     }
@@ -474,7 +478,7 @@ export default function AssignmentPage() {
         {isStudent && !isSubmitted && (
           <div className="mt-8 flex justify-end">
             <button
-              onClick={handleSubmit}
+              onClick={() => setShowSubmitModal(true)}
               disabled={isSubmitting}
               className={`px-6 py-2 rounded-lg font-medium transition-colors text-sm ${isSubmitting
                 ? "bg-neutral4 text-neutral2 cursor-not-allowed"
@@ -485,7 +489,36 @@ export default function AssignmentPage() {
             </button>
           </div>
         )}
+        <Modal
+          isOpen={showSubmitModal}
+          onClose={() => setShowSubmitModal(false)}
+          title="Konfirmasi Pengiriman"
+        >
+          <div className="py-4">
+            <p className="text-sm text-gray-600 mb-1">Pastikan jawabanmu sudah benar sebelum mengirim.</p>
+            <p className="text-sm text-amber-600 font-medium">Jawaban yang sudah dikirim tidak dapat diubah.</p>
+          </div>
+          <div className="flex justify-end gap-3 pt-2 border-t">
+            <button
+              onClick={() => setShowSubmitModal(false)}
+              className="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              Periksa Lagi
+            </button>
+            <button
+              onClick={() => {
+                setShowSubmitModal(false);
+                handleSubmit();
+              }}
+              disabled={isSubmitting}
+              className="px-4 py-2 text-sm font-medium text-white bg-primary1 hover:bg-primary2 rounded-lg transition-colors disabled:bg-neutral4"
+            >
+              Ya, Kirim Sekarang
+            </button>
+          </div>
+        </Modal>
       </div>
+      <ToastContainer />
     </div>
   );
 }

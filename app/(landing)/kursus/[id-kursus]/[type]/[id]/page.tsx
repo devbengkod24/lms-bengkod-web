@@ -11,6 +11,9 @@ import Cookies from "js-cookie";
 import StartAttemptScreen from "@/app/component/kursus/quiz/StartAttemptScreen";
 import QuizForm from "@/app/component/kursus/quiz/QuizForm";
 import QuizResult from "@/app/component/kursus/quiz/QuizResult";
+import Modal from "@/app/component/general/Modal";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const copyIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
 
@@ -93,6 +96,7 @@ export default function ContentPage() {
   const [assignmentSubmittedAnswers, setAssignmentSubmittedAnswers] = useState<{ builder_field_id: number; value_text: string; score?: string | number }[]>([]);
   const [assignmentScore, setAssignmentScore] = useState<number>(0);
   const [isAssignmentSubmitting, setIsAssignmentSubmitting] = useState(false);
+  const [showSubmitModal, setShowSubmitModal] = useState(false);
 
   // Get user role from cookie
   let userRole = Cookies.get("user_role") || "unknown";
@@ -352,10 +356,10 @@ export default function ContentPage() {
       setAssignmentScore(submissionData.score ?? 0);
       setIsAssignmentSubmitted(true);
       addCompletedItem(contentId);
-      alert("Jawaban berhasil dikirim!");
+      toast.success("Jawaban berhasil dikirim!");
     } catch (error) {
       console.error("Submit error:", error);
-      alert("Gagal mengirim jawaban. Silakan coba lagi.");
+      toast.error("Gagal mengirim jawaban. Silakan coba lagi.");
     } finally {
       setIsAssignmentSubmitting(false);
     }
@@ -470,7 +474,7 @@ export default function ContentPage() {
           <div className="space-y-6">
             {/* Header */}
             {isAssignmentSubmitted ? (
-              <div className="bg-white border border-gray-200 rounded-xl px-5 py-5">
+              <div className=" px-5 py-5">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <h2 className="text-xl font-semibold text-neutral1 mb-1">{contentTitle}</h2>
@@ -480,16 +484,14 @@ export default function ContentPage() {
                   </div>
                   {isAssignmentPendingGrading ? (
                     <div className="text-right flex-shrink-0">
-                      <div className="flex items-baseline justify-end gap-0.5">
-                        <span className="text-3xl font-semibold text-amber-500">{assignmentScore}</span>
-                        <span className="text-lg text-neutral3">/ 100</span>
-                      </div>
-                      <div className="flex items-center justify-end gap-1 mt-1 text-amber-600">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
+                      <div className="flex items-center justify-end gap-2 text-amber-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <polyline points="12 6 12 12 16 14" />
                         </svg>
-                        <span className="text-xs font-medium">Menunggu Dinilai</span>
+                        <span className="font-medium text-sm">Menunggu Dinilai</span>
                       </div>
+                      <p className="text-xs text-neutral3 mt-1">Asisten akan segera menilai</p>
                     </div>
                   ) : (
                     <div className="text-right flex-shrink-0">
@@ -503,7 +505,7 @@ export default function ContentPage() {
                 </div>
               </div>
             ) : (
-              <h1 className="text-xl font-semibold text-neutral1 mb-1 pt-4 pl-4">{contentTitle}</h1>
+              <h2 className="text-xl font-semibold text-neutral1 mb-1 pt-4 pl-4">{contentTitle}</h2>
             )}
 
             {/* Blocks */}
@@ -522,7 +524,7 @@ export default function ContentPage() {
                     <div key={block.id || index} className="bg-white border border-gray-200 rounded-xl px-5 py-4">
                       <div className="flex items-center mb-3">
                         <p className="text-[11px] font-semibold tracking-widest text-gray-400 uppercase flex items-center gap-1.5 m-0">
-                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
                           Jawaban
                         </p>
                         {block.points && (
@@ -562,24 +564,24 @@ export default function ContentPage() {
                   return (
                     <div key={block.id || index} className="bg-white border border-gray-200 rounded-xl px-5 py-4">
                       <p className="text-[11px] font-semibold tracking-widest text-gray-400 uppercase mb-2.5 flex items-center gap-1.5">
-                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" /></svg>
                         Lampiran
                       </p>
                       {hasFile ? (
                         <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2">
                           <div className="w-8 h-8 bg-blue-100 rounded-md flex items-center justify-center flex-shrink-0">
-                            <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
                           </div>
                           <span className="flex-1 text-[13px] font-medium text-gray-800 truncate">{fileConfig.uploadedFileName}</span>
                           <a href={fileConfig.uploadedFileUrl || "#"} target="_blank" rel="noopener noreferrer" className="text-[13px] text-blue-600 font-medium flex items-center gap-1 hover:underline">
                             Lihat
-                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
                           </a>
                         </div>
                       ) : (
                         <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2">
                           <div className="w-8 h-8 bg-gray-200 rounded-md flex items-center justify-center flex-shrink-0">
-                            <svg className="w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            <svg className="w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
                           </div>
                           <span className="text-[13px] text-gray-400">Belum ada file ketentuan</span>
                         </div>
@@ -594,7 +596,7 @@ export default function ContentPage() {
                     <div key={block.id || index} className="bg-white border border-gray-200 rounded-xl px-5 py-4">
                       <div className="flex items-center mb-3">
                         <p className="text-[11px] font-semibold tracking-widest text-gray-400 uppercase flex items-center gap-1.5 m-0">
-                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
                           Upload jawaban
                         </p>
                         {block.points && (
@@ -611,12 +613,12 @@ export default function ContentPage() {
                             return fileUrl ? (
                               <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2">
                                 <div className="w-8 h-8 bg-blue-100 rounded-md flex items-center justify-center flex-shrink-0">
-                                  <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                  <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
                                 </div>
                                 <span className="flex-1 text-[13px] font-medium text-gray-800 truncate">{fileName}</span>
                                 <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="text-[13px] text-blue-600 font-medium flex items-center gap-1 hover:underline flex-shrink-0">
                                   Lihat
-                                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
                                 </a>
                               </div>
                             ) : (
@@ -630,16 +632,16 @@ export default function ContentPage() {
                             <input type="file" id={fileInputId} className="hidden" onChange={(e) => { const file = e.target.files?.[0]; if (file) setUploadedFiles(prev => ({ ...prev, [blockKey]: file })); }} />
                             {!uploadedFile ? (
                               <label htmlFor={fileInputId} className="border-2 border-dashed border-gray-200 rounded-lg min-h-[100px] flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors">
-                                <svg className="w-6 h-6 text-gray-400 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>
+                                <svg className="w-6 h-6 text-gray-400 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" /><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3" /></svg>
                                 <p className="text-[13px] text-gray-500">Drag & drop file di sini</p>
                                 <span className="text-[12px] text-gray-400">atau klik untuk memilih file</span>
                               </label>
                             ) : (
                               <div className="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
-                                <svg className="w-7 h-7 text-blue-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                <svg className="w-7 h-7 text-blue-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
                                 <span className="text-[13px] text-gray-700 truncate flex-1">{uploadedFile.name}</span>
                                 <button type="button" onClick={() => { setUploadedFiles(prev => ({ ...prev, [blockKey]: null })); const input = document.getElementById(fileInputId) as HTMLInputElement; if (input) input.value = ""; }} className="text-gray-400 hover:text-gray-600 transition-colors">
-                                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
                                 </button>
                               </div>
                             )}
@@ -647,7 +649,7 @@ export default function ContentPage() {
                         )
                       ) : (
                         <div className="border-2 border-dashed border-gray-100 rounded-lg min-h-[100px] flex flex-col items-center justify-center bg-gray-50">
-                          <svg className="w-6 h-6 text-gray-300 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>
+                          <svg className="w-6 h-6 text-gray-300 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" /><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3" /></svg>
                           <p className="text-[13px] text-gray-300">Belum ada file jawaban</p>
                         </div>
                       )}
@@ -685,18 +687,50 @@ export default function ContentPage() {
               return null;
             })}
 
-            {/* Submit button */}
+            {/* Submit Button - only for student and not yet submitted */}
             {isStudent && !isAssignmentSubmitted && (
               <div className="mt-8 flex justify-end">
                 <button
-                  onClick={handleAssignmentSubmit}
+                  onClick={() => setShowSubmitModal(true)}
                   disabled={isAssignmentSubmitting}
-                  className={`px-6 py-2 rounded-lg font-medium transition-colors text-sm ${isAssignmentSubmitting ? "bg-neutral4 text-neutral2 cursor-not-allowed" : "bg-primary1 hover:bg-primary2 text-white"}`}
+                  className={`px-6 py-2 rounded-lg font-medium transition-colors text-sm ${isAssignmentSubmitting
+                    ? "bg-neutral4 text-neutral2 cursor-not-allowed"
+                    : "bg-primary1 hover:bg-primary2 text-white"
+                    }`}
                 >
                   {isAssignmentSubmitting ? "Mengirim..." : "Kirim Jawaban"}
                 </button>
               </div>
             )}
+            <Modal
+              isOpen={showSubmitModal}
+              onClose={() => setShowSubmitModal(false)}
+              title="Konfirmasi Pengiriman"
+            >
+              <div className="py-4">
+                <p className="text-sm text-gray-600 mb-1">Pastikan jawabanmu sudah benar sebelum mengirim.</p>
+                <p className="text-sm text-amber-600 font-medium">Jawaban yang sudah dikirim tidak dapat diubah.</p>
+              </div>
+              <div className="flex justify-end gap-3 pt-2 border-t">
+                <button
+                  onClick={() => setShowSubmitModal(false)}
+                  className="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                >
+                  Periksa Lagi
+                </button>
+                <button
+                  onClick={() => {
+                    setShowSubmitModal(false);
+                    handleAssignmentSubmit();
+                  }}
+                  disabled={isAssignmentSubmitting}
+                  className="px-4 py-2 text-sm font-medium text-white bg-primary1 hover:bg-primary2 rounded-lg transition-colors disabled:bg-neutral4"
+                >
+                  Ya, Kirim Sekarang
+                </button>
+              </div>
+            </Modal>
+
           </div>
         )}
 
@@ -734,6 +768,7 @@ export default function ContentPage() {
           </>
         )}
       </div>
+      <ToastContainer />
     </>
   );
 }
