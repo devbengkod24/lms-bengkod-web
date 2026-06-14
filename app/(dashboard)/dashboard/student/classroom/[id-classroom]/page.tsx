@@ -3,6 +3,7 @@ import { useParams } from "next/navigation";
 import React, { useEffect, useState, useCallback } from "react";
 import Cookies from "js-cookie";
 import { getClassroomDetail2 } from "@/app/api/student/course";
+import { getAssignmentsStudent, getMySubmissionStudent } from "@/app/api/penugasan";
 import StudentClassroomAssignment from "./_components/StudentClassroomAssignment";
 import StudentClassroomAttendance from "./_components/StudentClassroomAttendance";
 import StudentClassroomAnnouncement from "./_components/StudentClassroomAnnouncement";
@@ -24,6 +25,7 @@ const StudentClassroomPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeSection, setActiveSection] = useState("Tugas");
+  const [assignments, setAssignments] = useState<any[]>([]);
 
   const [classroomData, setClassroomData] = useState({
     id: 0,
@@ -41,7 +43,6 @@ const StudentClassroomPage = () => {
     lecture: { name: "", npp: "", image: "" },
     class_informations: [],
     courses: [{ id: 0, first_article_id: 0, title: "", image: "", author: "", brief_description: "" }],
-    assignments: [{ id: 0, title: "", description: "", start_time: "", deadline: "", is_uploaded: false, tasks: { id: 0, score: null, is_submitted: false } }],
     assistants: [{ id: 0, name: "", nim: "", image: "" }],
     students: [{ id: 0, name: "", nim: "", image: "" }],
   });
@@ -49,7 +50,71 @@ const StudentClassroomPage = () => {
   const fetchData = useCallback(async () => {
     try {
       const res = await getClassroomDetail2(Number(classroomId));
-      setClassroomData(res.data);
+      const data = res.data;
+      setClassroomData(data);
+
+      // Fetch assignments V3 API terpisah
+      try {
+        const assignmentsRes = await getAssignmentsStudent(String(classroomId));
+        let assignmentsData =
+          assignmentsRes.data?.data ??
+          assignmentsRes.data?.assignments ??
+          assignmentsRes.data ??
+          [];
+
+        // Fetch submission status for each assignment
+        if (Array.isArray(assignmentsData) && assignmentsData.length > 0) {
+          const assignmentsWithStatus = await Promise.all(
+            assignmentsData.map(async (assignment: any) => {
+              // Check sessionStorage cache first for persisted submission status
+              const cacheKey = `submission_${classroomId}_${assignment.id}`;
+              const cachedSubmission = sessionStorage.getItem(cacheKey);
+
+              // Try API call for fresh data
+              try {
+                const submissionRes = await getMySubmissionStudent(String(classroomId), String(assignment.id));
+                const submissionData = (submissionRes as any).data?.data ?? (submissionRes as any).data;
+                if (submissionData && submissionData.submission_id) {
+                  // Cache the submission status for persistence
+                  sessionStorage.setItem(cacheKey, JSON.stringify({
+                    submission_id: submissionData.submission_id,
+                    status: submissionData.status,
+                    is_uploaded: true,
+                  }));
+                  return {
+                    ...assignment,
+                    submission_id: submissionData.submission_id,
+                    status: submissionData.status,
+                    is_uploaded: true,
+                  };
+                }
+              } catch (apiError) {
+                // If API fails, try to use cached data
+                if (cachedSubmission) {
+                  try {
+                    const cachedData = JSON.parse(cachedSubmission);
+                    return {
+                      ...assignment,
+                      submission_id: cachedData.submission_id,
+                      status: cachedData.status,
+                      is_uploaded: cachedData.is_uploaded,
+                    };
+                  } catch {}
+                }
+              }
+              // If no API data and no cache, return original (might not be submitted yet)
+              return assignment;
+            })
+          );
+          setAssignments(assignmentsWithStatus);
+        } else {
+          setAssignments(Array.isArray(assignmentsData) ? assignmentsData : []);
+        }
+      } catch (assignmentError) {
+        console.log("V3 assignments fetch failed:", assignmentError);
+        // Fallback ke assignments dari classroom detail jika ada
+        setAssignments(data.assignments ?? []);
+      }
     } catch (err) {
       setError(err.message);
     }
@@ -77,13 +142,13 @@ const StudentClassroomPage = () => {
     <div className="flex flex-col gap-4">
 
       {/* ── BARIS 1: Hero Banner ── */}
-      <div className="relative overflow-hidden rounded-[14px] px-8 py-6 flex items-center gap-6"
-        style={{ background: "linear-gradient(110deg, #1B2F6E 0%, #2A4FC0 60%, #3B63E0 100%)" }}>
-        {/* decorative circles */}
+      <div
+        className="relative overflow-hidden rounded-[14px] px-8 py-6 flex items-center gap-6"
+        style={{ background: "linear-gradient(110deg, #1B2F6E 0%, #2A4FC0 60%, #3B63E0 100%)" }}
+      >
         <div className="pointer-events-none absolute -top-10 -right-10 w-48 h-48 rounded-full bg-white/5" />
         <div className="pointer-events-none absolute bottom-[-60px] right-20 w-36 h-36 rounded-full bg-white/[0.04]" />
 
-        {/* Icon */}
         <div className="flex-shrink-0 w-[75px] h-[75px] rounded-[10px] flex items-center justify-center bg-white/15">
           <svg width="26" height="26" fill="none" stroke="white" strokeWidth="1.8" viewBox="0 0 24 24">
             <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
@@ -91,7 +156,6 @@ const StudentClassroomPage = () => {
           </svg>
         </div>
 
-        {/* Text */}
         <div className="flex-1 min-w-0">
           <h2 className="text-2xl font-bold text-white mb-2">{classroomData.name}</h2>
           <div className="flex items-center gap-3 flex-wrap text-[15px] text-white/90">
@@ -115,21 +179,17 @@ const StudentClassroomPage = () => {
           <p className="text-[15px] text-white/70 mt-2">{classroomData.description}</p>
         </div>
 
-        {/* Nilai Akhir box — inline di hero, bukan komponen penuh */}
         <StudentClassroomGrades classroomId={Number(classroomId)} />
       </div>
 
       {/* ── BARIS 2: Informasi Pengajar + Kursus Tersedia ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
-        {/* Card Informasi Pengajar */}
-        <StudentClassroomTeacher 
-        lecture={classroomData.lecture} 
-        assistants={classroomData.assistants} 
+        <StudentClassroomTeacher
+          lecture={classroomData.lecture}
+          assistants={classroomData.assistants}
         />
 
-
-        {/* Card Kursus Tersedia */}
         <div className="bg-white border border-gray-200 rounded-[14px] overflow-hidden">
           <div className="px-4 py-3 border-b border-gray-200">
             <span className="inline-flex items-center gap-1.5 bg-[#1B2F6E] text-white text-sm font-medium px-3 py-[5px] rounded-md">
@@ -175,29 +235,21 @@ const StudentClassroomPage = () => {
           ))}
         </div>
         <div className="p-5">
-          {activeSection === "Tugas" && <StudentClassroomAssignment classroomId={classroomId} classroomData={classroomData} />}
-          {activeSection === "Kehadiran" && <StudentClassroomAttendance classroomId={Number(classroomId)} />}
-          {activeSection === "Pengumuman" && <StudentClassroomAnnouncement announcement={classroomData.class_informations} />}
+          {activeSection === "Tugas" && (
+            <StudentClassroomAssignment
+              classroomId={classroomId}
+              assignments={assignments}
+            />
+          )}
+          {activeSection === "Kehadiran" && (
+            <StudentClassroomAttendance classroomId={Number(classroomId)} />
+          )}
+          {activeSection === "Pengumuman" && (
+            <StudentClassroomAnnouncement announcement={classroomData.class_informations} />
+          )}
         </div>
       </div>
 
-    </div>
-  );
-};
-
-// Sub-komponen kecil untuk item pengajar
-const PengajarItem = ({ name, id, role, isLast }) => {
-  const initials = name?.split(" ").slice(0, 2).map((n) => n[0]).join("").toUpperCase() || "?";
-  return (
-    <div className={`flex items-center gap-2.5 py-2.5 ${!isLast ? "border-b border-gray-100" : ""}`}>
-      <div className="w-9 h-9 rounded-full bg-[#EEF3FF] flex items-center justify-center text-[11.5px] font-semibold text-[#1B2F6E] flex-shrink-0">
-        {initials}
-      </div>
-      <div className="flex flex-col gap-0.5">
-        <p className="text-[13px] font-medium text-gray-900">{name}</p>
-        <p className="text-[11px] text-gray-400">{id}</p>
-        <p className="text-[11px] font-medium text-[#4A7CF7]">{role}</p>
-      </div>
     </div>
   );
 };
