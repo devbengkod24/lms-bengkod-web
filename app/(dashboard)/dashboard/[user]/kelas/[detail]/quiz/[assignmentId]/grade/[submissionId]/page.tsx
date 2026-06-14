@@ -87,7 +87,7 @@ export default function QuizGradePage() {
 
   const formatSubmittedAt = (dateStr: string) => {
     if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+    return new Date(dateStr).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" });
   };
 
   if (loading) {
