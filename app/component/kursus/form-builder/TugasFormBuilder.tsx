@@ -57,7 +57,7 @@ interface TugasFormBuilderProps {
     assignmentType?: "task" | "uts" | "uas";
   }) => void;
   onCancel?: () => void;
-  onPreview?: () => void; // Called when preview button is clicked (instead of showing modal)
+  onPreview?: (data: { title: string; blocks: Block[]; startTime: string; deadline: string }) => void; // Called when preview button is clicked (instead of showing modal)
   showHeaderButtons?: boolean;
   showConfigPanel?: boolean; // Show right panel for type configuration (for kelas)
 }
@@ -796,7 +796,7 @@ return (
         <div className="flex items-center justify-end mb-4 gap-2">
           <button
             type="button"
-            onClick={() => onPreview ? onPreview() : setShowPreview(true)}
+            onClick={() => onPreview ? onPreview({ title, blocks, startTime, deadline }) : setShowPreview(true)}
             className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
           >
             <svg
