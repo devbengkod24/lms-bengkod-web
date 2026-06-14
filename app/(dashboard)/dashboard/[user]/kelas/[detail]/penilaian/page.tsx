@@ -1,27 +1,18 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import Cookies from "js-cookie";
 
 import { SubmissionResponse } from "@/app/interface/Submission";
-import InputBasic from "@/app/component/general/InputBasic";
 
 import {
-  getDownloadAllFile,
-  getSubmissionAdmin,
-  getSubmissionAssistant,
-  getSubmissionLecture,
+  getSubmissionsAssistant,
   postChangeStatusTask,
   postForceSubmit,
-  postForceSubmitLecture,
-  postGradeAdmin,
-  postGradeAssistant,
-  postGradeLecture,
 } from "@/app/api/penugasan";
-import { stringify } from "querystring";
 import Pagination from "@/app/component/general/PaginationCustom";
 import { getRolePath } from "@/app/lib/getRolePath";
 import Button from "@/app/component/general/Button";
@@ -29,6 +20,7 @@ import { createRequestDownload } from "@/app/api/request";
 
 export default function PenilaianTugas() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   let role_user = Cookies.get("user_role");
 
   if (role_user == "superadmin") {
@@ -36,16 +28,14 @@ export default function PenilaianTugas() {
   }
   const IdClassroom = searchParams.get("idClassroom");
   const IdAssignment = searchParams.get("idAssignment");
-
   const deadlineTask = searchParams.get("deadlineTask");
 
   const [submission, setSubmission] = useState<SubmissionResponse | null>(null);
-
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
-
   const [isDownloading, setIsDownloading] = useState(false);
+  const [submissionSummary, setSubmissionSummary] = useState<any>(null);
   const itemsPerPage = 10;
 
   const [statuses, setStatuses] = useState<{ [key: number]: number }>({});
@@ -59,8 +49,7 @@ export default function PenilaianTugas() {
 
   useEffect(() => {
     if (!submission) return;
-
-    submission.data.forEach((item) => {
+    submission.data.forEach((item: any) => {
       setStatuses((prev) => ({
         ...prev,
         [item.id]: Number(item.status),
@@ -68,220 +57,86 @@ export default function PenilaianTugas() {
     });
   }, [submission]);
 
-  useEffect(() => {
-    const updateStatuses = async () => {
-      for (const [id, status] of Object.entries(statuses)) {
-        const numericId = parseInt(id); // Konversi id menjadi number
-        const submissionItem = submission?.data.find(
-          (item) => item.id === numericId
-        );
-
-        if (submissionItem && Number(submissionItem.status) !== status) {
-          try {
-            await postChangeStatusTask(
-              IdClassroom,
-              IdAssignment,
-              submissionItem.task_id,
-              role_user,
-              status // Sertakan status
-            );
-            toast.success(`Status untuk ID ${numericId} berhasil diperbarui.`);
-          } catch (error) {
-            console.error(
-              `Gagal memperbarui status untuk ID ${numericId}:`,
-              error
-            );
-            toast.error(`Gagal memperbarui status untuk ID ${numericId}.`);
-          }
-        }
-      }
-    };
-
-    updateStatuses();
-  }, [statuses]);
-
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
     setCurrentPage(1);
   };
 
-  const [grades, setGrades] = useState<{ [key: number]: number | null }>({});
-
-  const handleGradeChange = (id: number, inputScore: number) => {
-    setGrades((prevGrades) => ({
-      ...prevGrades,
-      [id]: inputScore, // Simpan nilai berdasarkan id submission
-    }));
-  };
-
   const handleDownloadAllFile = async () => {
-    setIsDownloading(true); // Menunjukkan proses download sedang berjalan
+    setIsDownloading(true);
     try {
-      // Panggil API menggunakan fungsi `createRequestDownload`
       const response = await createRequestDownload(
         `/api/v1/${role_user}/classrooms/${IdClassroom}/assignments/${IdAssignment}/tasks/download-zip`
       );
-
-      // Membuat Blob dari arraybuffer respons
       const blob = new Blob([response.data], { type: "application/zip" });
-
-      // Membuat URL objek untuk Blob
       const url = window.URL.createObjectURL(blob);
-
-      // Membuat elemen <a> untuk mendownload file
       const a = document.createElement("a");
       a.href = url;
-      a.download = "all-files.zip"; // Nama file ZIP
-      document.body.appendChild(a); // Tambahkan elemen <a> ke dokumen
-      a.click(); // Klik otomatis untuk memulai download
-      document.body.removeChild(a); // Hapus elemen <a> setelah digunakan
-
-      // Membersihkan URL Blob dari memori
+      a.download = "all-files.zip";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
-
-      toast.success("Semua file berhasil didownload!"); // Notifikasi sukses
+      toast.success("Semua file berhasil didownload!");
     } catch (error) {
       console.error("Error saat mendownload file:", error);
-      toast.error("Gagal mendownload file."); // Notifikasi error
+      toast.error("Gagal mendownload file.");
     } finally {
-      setIsDownloading(false); // Reset indikator download
+      setIsDownloading(false);
     }
   };
 
   const fetchDataSubmission = useCallback(async () => {
     try {
-      let response;
-      if (role_user === "superadmin" || role_user === "admin") {
-        response = await getSubmissionAdmin(
-          parseInt(IdClassroom),
-          parseInt(IdAssignment),
-          searchTerm,
-          currentPage,
-          itemsPerPage
-        );
-      } else if (role_user === "lecture") {
-        response = await getSubmissionLecture(
-          parseInt(IdClassroom),
-          parseInt(IdAssignment),
-          searchTerm,
-          currentPage,
-          itemsPerPage
-        );
-      } else if (role_user === "assistant") {
-        response = await getSubmissionAssistant(
-          parseInt(IdClassroom),
-          parseInt(IdAssignment),
-          searchTerm,
-          currentPage,
-          itemsPerPage
-        );
-      }
+      const response: any = await getSubmissionsAssistant(
+        IdClassroom,
+        IdAssignment,
+        searchTerm,
+        currentPage,
+        itemsPerPage
+      );
 
       if (response) {
-        setSubmission(response);
+        // V3 API returns { data: { students: [...], submission_summary: {...} }, meta: {...} }
+        const students = Array.isArray(response.data?.students)
+          ? response.data.students
+          : Array.isArray(response.data?.data?.students)
+          ? response.data.data.students
+          : [];
+        setSubmission({ data: students } as any);
 
-        setTotalPages(response.meta.pagination.total_pages);
-        // Inisialisasi grades dari data response
-        const initialGrades = response.data.reduce(
-          (acc: any, submission: any) => {
-            acc[submission.id] =
-              submission.grade !== null ? submission.grade : ""; // Set nilai grade
-            return acc;
-          },
-          {}
-        );
+        // Set submission summary
+        const summary = response.data?.submission_summary ?? response.data?.data?.submission_summary ?? null;
+        setSubmissionSummary(summary);
 
-        setGrades(initialGrades); // Simpan nilai grades ke state
+        const meta = response.data?.meta ?? response.meta;
+        if (meta?.pagination?.total_pages) {
+          setTotalPages(meta.pagination.total_pages);
+        }
       }
     } catch (error) {
       console.error("Error fetching submission:", error);
     }
   }, [searchTerm, currentPage, itemsPerPage]);
 
-  const handleGrade = async (inputScore: number, taskId: number) => {
-    try {
-      let response;
-      if (role_user === "superadmin" || role_user === "admin") {
-        response = await postGradeAdmin(
-          IdClassroom,
-          IdAssignment,
-          taskId,
-          inputScore
-        );
-        toast.success("Berhasil Menilai Mahasiswa 😁");
-      }
+  const hasAutoForceSubmitted = useRef(false);
 
-      if (role_user === "lecture") {
-        response = await postGradeLecture(
-          IdClassroom,
-          IdAssignment,
-          taskId,
-          inputScore
-        );
-        toast.success("Berhasil Menilai Mahasiswa 😁");
-      }
-
-      if (role_user === "assistant") {
-        response = await postGradeAssistant(
-          IdClassroom,
-          IdAssignment,
-          taskId,
-          inputScore
-        );
-        toast.success("Berhasil Menilai Mahasiswa 😁");
-      }
-
-      fetchDataSubmission();
-
-      // Jika penilaian berhasil, ubah status menjadi 2 (Sudah Dinilai dan Tervalidasi)
-      // setStatuses((prev) => ({
-      //   ...prev,
-      //   [taskId]: 2,
-      // }));
-    } catch (error) {
-      console.error("Error submit score:", error);
-      toast.error("Gagal Menilai Mahasiswa 😔");
-    }
-  };
-
-  const hasAutoForceSubmitted = useRef(false); // Untuk mencegah eksekusi berulang
-
-  // Fungsi untuk memfilter mahasiswa yang memenuhi kriteria
-  const filterLateAndNullTaskSubmissions = (submissions) => {
+  const filterLateAndNullTaskSubmissions = (submissions: any[]) => {
     const deadlineDate = new Date(deadlineTask);
     const now = new Date();
-
-    // console.log("Menjalankan filter...");
     return submissions.filter((submission) => {
       const isTaskIdNull = submission.task_id === null;
       const isSubmitDateNull = submission.submit_date === null;
       const isAfterDeadline = now > deadlineDate;
-
-      // console.log(
-      //   `Mahasiswa ID: ${submission.id} -> Task ID Null: ${isTaskIdNull}, Submit Date Null: ${isSubmitDateNull}, Setelah Deadline: ${isAfterDeadline}`
-      // );
-
-      // console.log("hasil dari hari ini adalah ", now);
-
       return isTaskIdNull && isSubmitDateNull && isAfterDeadline;
     });
   };
 
-  // Auto force submit untuk mahasiswa yang memenuhi kriteria
   useEffect(() => {
     const autoForceSubmitLateTasks = async () => {
-      if (!submission?.data || !deadlineTask || hasAutoForceSubmitted.current)
-        return;
-
-      const lateAndNullTaskSubmissions = filterLateAndNullTaskSubmissions(
-        submission.data
-      );
-
-      if (lateAndNullTaskSubmissions.length === 0) {
-        // console.log("Tidak ada mahasiswa untuk force submit.");
-        return;
-      }
-
+      if (!submission?.data || !deadlineTask || hasAutoForceSubmitted.current) return;
+      const lateAndNullTaskSubmissions = filterLateAndNullTaskSubmissions(submission.data);
+      if (lateAndNullTaskSubmissions.length === 0) return;
       for (const lateSubmission of lateAndNullTaskSubmissions) {
         try {
           await postForceSubmit(
@@ -291,29 +146,50 @@ export default function PenilaianTugas() {
             getRolePath(role_user)
           );
         } catch (error) {
-          console.error(
-            `Gagal force submit untuk ID: ${lateSubmission.id}`,
-            error
-          );
+          console.error(`Gagal force submit untuk ID: ${lateSubmission.id}`, error);
         }
       }
-
       hasAutoForceSubmitted.current = true;
-      fetchDataSubmission(); // Refresh data setelah selesai
+      fetchDataSubmission();
     };
-
     autoForceSubmitLateTasks();
-  }, [
-    submission,
-    deadlineTask,
-    IdClassroom,
-    IdAssignment,
-    fetchDataSubmission,
-  ]);
+  }, [submission, deadlineTask, IdClassroom, IdAssignment, fetchDataSubmission]);
 
   useEffect(() => {
     fetchDataSubmission();
   }, [currentPage, IdClassroom, IdAssignment, searchTerm]);
+
+  const handleDetailClick = (submissionId: number) => {
+    router.push(`penilaian/${submissionId}?idClassroom=${IdClassroom}&idAssignment=${IdAssignment}`);
+  };
+
+  const getStatusBadge = (status: string | undefined | null) => {
+    if (!status || status === "NOT_SUBMITTED") {
+      return <span className="text-gray-400">-</span>;
+    }
+    if (status === "PENDING_GRADING") {
+      return (
+        <span className="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700">
+          Perlu Dinilai
+        </span>
+      );
+    }
+    if (status === "GRADED") {
+      return (
+        <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
+          Selesai
+        </span>
+      );
+    }
+    if (status === "SUBMITTED") {
+      return (
+        <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+          Submitted
+        </span>
+      );
+    }
+    return <span className="text-gray-400">-</span>;
+  };
 
   return (
     <div className="overflow-auto">
@@ -329,10 +205,10 @@ export default function PenilaianTugas() {
               xmlns="http://www.w3.org/2000/svg"
             >
               <path
-                fill-rule="evenodd"
+                fillRule="evenodd"
                 d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
                 clipRule="evenodd"
-              ></path>
+              />
             </svg>
           </div>
           <input
@@ -360,158 +236,69 @@ export default function PenilaianTugas() {
           )}
         </div>
       </div>
+
       <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
         <thead className="text-sm text-neutral2 bg-gray-100">
           <tr>
-            <th scope="col" className="p-4">
-              <div className="flex items-center">No</div>
-            </th>
-            <th scope="col" className="px-6 py-3">
-              Nama
-            </th>
-            <th scope="col" className="px-6 py-3">
-              Status
-            </th>
-            <th scope="col" className="px-6 py-3">
-              Komentar
-            </th>
-            <th scope="col" className="px-6 py-3">
-              Tanggal Submit
-            </th>
-            <th scope="col" className="px-6 py-3">
-              File
-            </th>
-            <th scope="col" className="px-6 py-3">
-              Nilai
-            </th>
-
-            <th scope="col" className="px-6 py-3">
-              Aksi
-            </th>
+            <th scope="col" className="px-6 py-3">No</th>
+            <th scope="col" className="px-6 py-3">Nama Mahasiswa</th>
+            <th scope="col" className="px-6 py-3">Status</th>
+            <th scope="col" className="px-6 py-3">Tanggal Submit</th>
+            <th scope="col" className="px-6 py-3">Nilai</th>
+            <th scope="col" className="px-6 py-3">Aksi</th>
           </tr>
         </thead>
         <tbody>
-          {submission?.data.length > 0 ? (
-            submission?.data.map((submission, index) => (
-              <tr
-                key={submission.id}
-                className="bg-white border-b hover:bg-gray-50"
-              >
-                <td className="w-4 p-4">
-                  <div className="flex items-center">{index + 1}</div>
+          {submission?.data && submission.data.length > 0 ? (
+            submission.data.map((sub: any, index: number) => (
+              <tr key={sub.student_id} className="bg-white border-b hover:bg-gray-50">
+                <td className="px-6 py-4 text-neutral2">
+                  {(currentPage - 1) * itemsPerPage + index + 1}
                 </td>
                 <td className="px-6 py-4">
-                  <p className="font-medium text-sm text-neutral2">
-                    {submission.name}
-                  </p>
+                  <div className="font-medium text-neutral1">{sub.student_name || "-"}</div>
                 </td>
                 <td className="px-6 py-4">
-                  {submission.task_id == null ? (
-                    <select className="border rounded px-2 py-1">
-                      <option value={-1}>Belum Upload Tugas</option>
-                    </select>
-                  ) : (
-                    <select
-                      className="border rounded px-2 py-1"
-                      value={statuses[submission.id] || -1}
-                      onChange={(e) =>
-                        handleStatusChange(
-                          submission.id,
-                          parseInt(e.target.value)
-                        )
-                      }
-                    >
-                      <option value={-1}>Belum Upload Tugas</option>
-                      <option value={0}>Belum Submit Tugas</option>
-                      <option value={1}>Sudah submit tugas</option>
-                      <option value={2}>Tugas telah di finalisasi</option>
-                    </select>
-                  )}
+                  {getStatusBadge(sub.status)}
                 </td>
-                <td className="px-6 py-4">
-                  {submission.comment !== null ? submission.comment : "-"}
-                </td>
-                <td className="px-6 py-4">
-                  {submission.submit_date !== null
-                    ? submission.submit_date
+                <td className="px-6 py-4 text-neutral2">
+                  {sub.submitted_at
+                    ? new Date(sub.submitted_at).toLocaleString("id-ID", {
+                        day: "2-digit",
+                        month: "long",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })
                     : "-"}
                 </td>
                 <td className="px-6 py-4">
-                  {submission.file_url ? (
-                    <a
-                      href={submission.file_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-500 hover:underline"
-                    >
-                      Download File
-                    </a>
+                  {sub.total_score != null ? (
+                    <span className="font-semibold text-neutral1">
+                      {Number(sub.total_score)} / 100
+                    </span>
                   ) : (
-                    "Tidak ada file"
+                    <span className="text-gray-400">-</span>
                   )}
                 </td>
                 <td className="px-6 py-4">
-                  <InputBasic
-                    label=""
-                    name={`grade-${submission.id}`}
-                    type="number"
-                    className="w-14 text-center font-semibold border ..."
-                    value={
-                      grades && grades[submission.id] !== undefined
-                        ? grades[submission.id]
-                        : ""
-                    }
-                    onChange={(e) => {
-                      let value = e.target.value;
-
-                      // Hapus tanda minus jika ada
-                      if (value.includes("-")) {
-                        value = value.replace("-", "");
-                        toast.error("Nilai tidak boleh negatif");
-                      }
-
-                      // Jika input kosong, perbarui nilai menjadi kosong
-                      if (value === "") {
-                        handleGradeChange(submission.id, null); // Atur null atau "" untuk menandakan kosong
-                        return;
-                      }
-
-                      // Menghapus awalan nol kecuali jika hanya "0"
-                      if (value.length > 1 && value.startsWith("0")) {
-                        value = value.replace(/^0+/, "");
-                      }
-
-                      const numericValue = parseInt(value);
-                      if (numericValue >= 0 && numericValue <= 100) {
-                        handleGradeChange(submission.id, numericValue);
-                      } else {
-                        toast.error("Hanya diperbolehkan nilai 0 hingga 100");
-                      }
-
-                      // Update nilai input
-                      e.target.value = value;
-                    }}
-                    required
-                  />
-                </td>
-
-                <td className="px-6 py-4">
-                  <button
-                    className="ml-2 px-4 py-2 bg-primary1 text-white rounded-md"
-                    onClick={() => {
-                      const inputScore = grades[submission.id] || 0; // Ambil nilai dari state grades
-                      handleGrade(inputScore, submission.task_id); // Panggil handleGrade dengan nilai yang diinput
-                    }}
-                  >
-                    Submit
-                  </button>
+                  {sub.id ? (
+                    <button
+                      onClick={() => handleDetailClick(sub.id)}
+                      className="px-3 py-1.5 bg-primary1 text-white rounded-md text-sm hover:bg-primary2 transition-all"
+                    >
+                      Detail
+                    </button>
+                  ) : (
+                    <span className="text-gray-400 text-sm">-</span>
+                  )}
                 </td>
               </tr>
             ))
           ) : (
             <tr>
-              <td colSpan={7} className="text-center py-4">
-                Loading
+              <td colSpan={6} className="text-center py-8 text-neutral3">
+                Belum ada data mahasiswa
               </td>
             </tr>
           )}
