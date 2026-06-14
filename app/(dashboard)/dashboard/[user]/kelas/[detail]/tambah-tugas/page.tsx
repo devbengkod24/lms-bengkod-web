@@ -15,6 +15,7 @@ import {
   getAssignmentDetailAssistant,
 } from "@/app/api/penugasan";
 import Cookies from "js-cookie";
+import { getRolePath } from "@/app/lib/getRolePath";
 
 export default function DetailTambahKelas() {
   const searchParams = useSearchParams();
@@ -243,19 +244,21 @@ export default function DetailTambahKelas() {
     router.push(`../`);
   };
 
-  const handlePreview = () => {
+  const handlePreview = (data: { title: string; blocks: any[]; startTime: string; deadline: string }) => {
     const previewData = {
-      title: initialTitle,
-      blocks: initialBlocks,
-      startTime: startTime,
-      deadline: deadline,
+      title: data.title,
+      blocks: data.blocks,
+      startTime: data.startTime,
+      deadline: data.deadline,
       itemId: idAssignment || `temp_${Date.now()}`,
       classroomId: IdClassroom,
     };
     sessionStorage.setItem(`kelas_tugas_preview_${idAssignment || "new"}`, JSON.stringify(previewData));
-    sessionStorage.setItem(`kelas_tugas_preview_${idAssignment || "new"}_title`, initialTitle);
+    sessionStorage.setItem(`kelas_tugas_preview_${idAssignment || "new"}_title`, data.title);
 
-    const previewUrl = `../tugas/preview?idClassroom=${IdClassroom}&idAssignment=${idAssignment || "new"}`;
+    // Use absolute path with role_user to ensure correct routing for all roles
+    const rolePath = getRolePath(role_user || "admin");
+    const previewUrl = `/dashboard/${rolePath}/kelas/${IdClassroom}/tugas/preview?idClassroom=${IdClassroom}&idAssignment=${idAssignment || "new"}`;
     router.push(previewUrl);
   };
 
