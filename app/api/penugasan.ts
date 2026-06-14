@@ -145,6 +145,53 @@ export const getSubmissionTasksAssistant = async (
     `/api/v3/assistant/classrooms/${classroomId}/assignments/${assignmentId}/tasks?search=${search}&page=${page}&per_page=${limit}`
   );
 
+export const gradeSubmissionByFieldsAssistant = async (
+  classroomId: string,
+  assignmentId: string,
+  submissionId: string,
+  scores: { builder_field_id: number; score: number }[]
+): Promise<AxiosResponse> =>
+  createPostRequest(
+    `/api/v3/assistant/classrooms/${classroomId}/assignments/${assignmentId}/submissions/${submissionId}/grade`,
+    { scores }
+  );
+
+// ==========================================
+// ASSISTANT - Submissions & Grading V3
+// ==========================================
+export const getSubmissionsAssistant = async (
+  classroomId: string,
+  assignmentId: string,
+  search: string = "",
+  page: number = 1,
+  limit: number = 10
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v3/assistant/classrooms/${classroomId}/assignments/${assignmentId}/submissions?search=${search}&page=${page}&per_page=${limit}`
+  );
+
+export const gradeSubmissionAssistant = async (
+  classroomId: string,
+  assignmentId: string,
+  submissionId: string,
+  scores: Record<number, number>
+): Promise<number | null> => {
+  let latestTotalScore: number | null = null;
+
+  for (const [builderFieldId, score] of Object.entries(scores)) {
+    const res: any = await createPostRequest(
+      `/api/v3/assistant/classrooms/${classroomId}/assignments/${assignmentId}/submissions/${submissionId}/grade`,
+      { builder_field_id: Number(builderFieldId), score }
+    );
+    const returned = res?.data?.data?.total_score ?? res?.data?.total_score;
+    if (returned != null) {
+      latestTotalScore = Number(returned);
+    }
+  }
+
+  return latestTotalScore;
+};
+
 // ==========================================
 // LECTURE - Assignments
 // ==========================================
@@ -303,13 +350,43 @@ export const postChangeStatusTask = async (
     { task_status: status }
   );
 
-// // Legacy - assistant (same as admin)
-// export const getAssigmentAssistant = async (
-//   search: string,
-//   page: number,
-//   limit: number,
-//   id: string
-// ): Promise<AxiosResponse> =>
-//   createRequest(
-//     `/api/v1/admin/classrooms/${id}/assignments?search=${search}&page=${page}&limit=${limit}`
-//   );
+
+// ==========================================
+// STUDENT - Assignments V3
+// ==========================================
+
+export const getAssignmentsStudent = async (
+  classroomId: string,
+  search: string = "",
+  page: number = 1,
+  limit: number = 10
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v3/student/classrooms/${classroomId}/assignments?search=${search}&page=${page}&per_page=${limit}`
+  );
+
+export const getAssignmentDetailStudent = async (
+  classroomId: string,
+  assignmentId: string
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v3/student/classrooms/${classroomId}/assignments/${assignmentId}`
+  );
+
+export const submitAssignmentStudent = async (
+  classroomId: string,
+  assignmentId: string,
+  data: FormData | Record<string, any>
+): Promise<AxiosResponse> =>
+  createPostRequest(
+    `/api/v3/student/classrooms/${classroomId}/assignments/${assignmentId}/submit`,
+    data
+  );
+
+export const getMySubmissionStudent = async (
+  classroomId: string,
+  assignmentId: string
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v3/student/classrooms/${classroomId}/assignments/${assignmentId}/my-submission`
+  );
