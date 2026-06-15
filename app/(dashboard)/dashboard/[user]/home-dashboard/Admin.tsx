@@ -4,16 +4,17 @@ import React, { useState, useEffect } from "react";
 import {
   BarChart,
   Bar,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   Tooltip,
   ResponsiveContainer,
+  CartesianGrid,
   Cell,
-  AreaChart,
-  Area,
+  LabelList,
 } from "recharts";
 import { getAdminDashboardV3 } from "@/app/api/admin/dashboard";
-import Pagination from "@/app/component/general/PaginationCustom";
 
 const Skeleton = ({ className }: { className: string }) => (
   <div className={`animate-pulse bg-gray-200 rounded ${className}`} />
@@ -47,26 +48,7 @@ interface DashboardData {
     name: string;
     kelas_count: number;
   }>;
-  active_assistants: {
-    data: Array<{
-      learning_path: { id: number; name: string };
-      asisten: Array<{
-        id: number;
-        name: string;
-        photo_url: string;
-        kelas: string[];
-      }>;
-    }>;
-    total_asisten: number;
-  };
 }
-
-// const DUMMY_PATHS = [
-//   { id: 1, name: "Web Developer",    steps: 2, updatedAt: "3 hari lalu" },
-//   { id: 2, name: "Data Science",     steps: 3, updatedAt: "1 minggu lalu" },
-//   { id: 3, name: "Mobile Developer", steps: 2, updatedAt: "2 minggu lalu" },
-// ];
-
 
 // ─── Greeting Banner ───────────────────────────────────────────────────────────
 const GreetingBanner = () => {
@@ -136,61 +118,6 @@ const StatCard = ({ label, sub, value, gradient, labelColor, href, icon }: StatC
   </Link>
 );
 
-// ─── Bar Chart (Recharts) ───────────────────────────────────────────────────────
-const COLORS = ["#1e40af", "#2563eb", "#3b82f6", "#60a5fa", "#93c5fd"];
-
-const StatsBarChart = ({ courses }: { courses: DashboardData["top_5_popular_courses"] }) => {
-  const data = (courses || []).slice(0, 5).map((d, i) => ({
-    name: d.title.length > 15 ? d.title.substring(0, 15) + "..." : d.title,
-    value: d.student_count,
-    color: COLORS[i % COLORS.length],
-  }));
-
-const CustomTooltip = ({ active, payload, label }: any) => {
-  if (active && payload && payload.length) {
-    return (
-      <div
-        style={{
-          background: "#fff",
-          border: "1px solid #e2e8f0",
-          borderRadius: "8px",
-          padding: "8px 12px",
-          boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
-        }}
-      >
-        <p style={{ color: "#64748b", fontSize: 11, margin: "0 0 2px" }}>{label}</p>
-        <p style={{ color: "#0f172a", fontSize: 14, fontWeight: 600, margin: 0 }}>
-          {payload[0].value.toLocaleString("id-ID")} mahasiswa
-        </p>
-      </div>
-    );
-  }
-  return null;
-};
-
-  return (
-    <ResponsiveContainer width="100%" height="100%">
-      <BarChart data={data} margin={{ right: 20, left: 10, bottom: 0 }}>
-        <XAxis
-          dataKey="name"
-          axisLine={false}
-          tickLine={false}
-          tick={{ fontSize: 9, fill: "#94a3b8" }}
-          angle={-8}
-          interval={0}
-        />
-        <YAxis hide />
-        <Tooltip content={<CustomTooltip />} cursor={{ fill: "transparent" }} />
-        <Bar dataKey="value" radius={[4, 4, 0, 0]} maxBarSize={50}>
-          {data.map((entry, index) => (
-            <Cell key={`cell-${index}`} fill={entry.color} />
-          ))}
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
-  );
-};
-
 // ─── Card Shell ────────────────────────────────────────────────────────────────
 const Card = ({
   title, subtitle, icon, children,
@@ -217,92 +144,284 @@ const Card = ({
   </div>
 );
 
+// ─── Shared chart config ─────────────────────────────────────────────────────
+const PLOT_H = 220; // tinggi area chart (sesuai komposisi yang sudah pas)
+const BAR_W = 44;
+const BAR_GAP = 16;
+
+// Helper: bulatkan maxVal ke kelipatan 5 di atas rawMax,
+// memberi ~20% headroom agar label angka di atas bar tidak nempel border
+const getNiceMax = (rawMax: number) => {
+  const withHeadroom = rawMax * 1.2;
+  return Math.ceil(withHeadroom / 5) * 5;
+};
+
+// Custom tooltip untuk bar chart Popularitas & Penyelesaian
+const VBarTooltip = ({
+  active,
+  payload,
+  valueSuffix,
+  extraKey,
+  extraLabel,
+  tooltipValueKey,
+}: any) => {
+  if (active && payload && payload.length) {
+    const d = payload[0].payload;
+    const displayValue = tooltipValueKey ? d[tooltipValueKey] : payload[0].value;
+    return (
+      <div
+        style={{
+          background: "#1e293b",
+          color: "#fff",
+          fontSize: "11px",
+          padding: "7px 11px",
+          borderRadius: "7px",
+          lineHeight: 1.7,
+          minWidth: "130px",
+          boxShadow: "0 4px 12px rgba(0,0,0,.2)",
+        }}
+      >
+        <b>{d.namaFull}</b><br />
+        {displayValue}{valueSuffix}
+        {extraKey && d[extraKey] ? <><br />{extraLabel}: {d[extraKey]}</> : null}
+      </div>
+    );
+  }
+  return null;
+};
+
+// Custom Y-axis label (rotated text) matching previous design
+const RotatedYAxisLabel = ({ viewBox, text }: any) => {
+  const { x, y, height } = viewBox;
+  return (
+    <text
+      x={x - 28}
+      y={y + height / 2}
+      textAnchor="middle"
+      fontSize="9"
+      fill="#64748b"
+      transform={`rotate(-90, ${x - 28}, ${y + height / 2})`}
+    >
+      {text}
+    </text>
+  );
+};
+
+// ─── Vertical Bar Chart (Recharts) — Popularitas & Penyelesaian ──────────────
+interface VBarDatum {
+  nama: string;
+  namaFull: string;
+  value: number;
+  color: string;
+  [key: string]: any;
+}
+
+const VerticalBarChart = ({
+  data,
+  yAxisLabel,
+  maxVal,
+  valueSuffix,
+  labelSuffix,
+  extraKey,
+  extraLabel,
+  tooltipValueKey,
+}: {
+  data: VBarDatum[];
+  yAxisLabel: string;
+  maxVal: number;
+  valueSuffix: string;
+  labelSuffix?: string;
+  extraKey?: string;
+  extraLabel?: string;
+  tooltipValueKey?: string;
+}) => {
+  // Sort descending by value
+  const sortedData = [...data].sort((a, b) => b.value - a.value);
+  const plotW = sortedData.length * (BAR_W + BAR_GAP) - BAR_GAP + 16;
+  const padL = 46;
+  const padT = 28;
+  const padB = 28;
+  const chartBottom = padT + (PLOT_H - padB - padT);
+  const barY = (v: number) => chartBottom - (v / maxVal) * (PLOT_H - padB - padT);
+
+  return (
+    <div>
+      <div className="flex items-end">
+        {/* Sticky Y-axis */}
+        <div style={{ width: `${padL}px`, flexShrink: 0, position: 'relative', height: `${PLOT_H}px` }}>
+          <svg viewBox={`0 0 ${padL} ${PLOT_H}`} width={padL} height={PLOT_H} style={{ position: 'absolute', left: 0, top: 0 }}>
+            {/* Rotated Y-axis label */}
+            <text x="10" y={PLOT_H / 2} textAnchor="middle" fontSize="9" fill="#64748b" transform={`rotate(-90,10,${PLOT_H / 2})`}>{yAxisLabel}</text>
+            {/* Y-axis ticks */}
+            {[0, 0.25, 0.5, 0.75, 1].map((r) => {
+              const gv = Math.round(maxVal * r);
+              const y = barY(maxVal * r);
+              return <text key={r} x={padL - 5} y={y} fontSize="8.5" fill="#94a3b8" textAnchor="end" dominantBaseline="middle">{gv}</text>;
+            })}
+            {/* Y-axis vertical line */}
+            <line x1={padL - 1} y1={padT} x2={padL - 1} y2={chartBottom} stroke="#e2e8f0" strokeWidth="1.5" />
+          </svg>
+        </div>
+        {/* Scrollable chart area */}
+        <div style={{ flex: 1, overflowX: 'auto', overflowY: 'hidden' }} className="scrollbar-hide">
+          <div style={{ width: `${plotW}px`, height: `${PLOT_H}px` }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={sortedData}
+                margin={{ top: 28, right: 16, left: 0, bottom: 0 }}
+                barCategoryGap={BAR_GAP}
+              >
+                <CartesianGrid vertical={false} stroke="#f1f5f9" />
+                <XAxis
+                  dataKey="nama"
+                  axisLine={{ stroke: "#e2e8f0" }}
+                  tickLine={false}
+                  tick={{ fontSize: 8.5, fill: "#64748b" }}
+                  interval={0}
+                />
+                <YAxis
+                  domain={[0, maxVal]}
+                  hide
+                />
+                <Tooltip
+                  content={<VBarTooltip valueSuffix={valueSuffix} extraKey={extraKey} extraLabel={extraLabel} tooltipValueKey={tooltipValueKey} />}
+                  cursor={{ fill: "transparent" }}
+                />
+                <Bar dataKey="value" radius={[4, 4, 0, 0]} maxBarSize={BAR_W}>
+                  {sortedData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                  <LabelList
+                    dataKey="value"
+                    position="top"
+                    formatter={(v: number) => `${v}${labelSuffix ?? valueSuffix}`}
+                    style={{ fontSize: 10, fontWeight: 700 }}
+                  />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+      <div style={{ display: 'flex' }}>
+        <div style={{ width: `${padL}px`, flexShrink: 0 }} />
+        <div style={{ flex: 1, textAlign: 'center', fontSize: '9.5px', color: '#94a3b8' }}>Learning Path</div>
+      </div>
+    </div>
+  );
+};
+
+// ─── Line Chart (Recharts) — Perkembangan Mahasiswa ──────────────────────────
+const PerkembanganChart = ({
+  data,
+  lps,
+  lpColors,
+}: {
+  data: Array<Record<string, any>>;
+  lps: string[];
+  lpColors: Record<string, string>;
+}) => {
+  const PerkembanganTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+      const sorted = [...payload].sort((a, b) => b.value - a.value);
+      return (
+        <div
+          style={{
+            background: "#1e293b",
+            color: "#fff",
+            fontSize: "11px",
+            padding: "7px 11px",
+            borderRadius: "7px",
+            lineHeight: 1.7,
+            minWidth: "160px",
+            boxShadow: "0 4px 12px rgba(0,0,0,.2)",
+          }}
+        >
+          <span style={{ fontSize: "10px", color: "#94a3b8", display: "block", marginBottom: "3px" }}>
+            {label}
+          </span>
+          {sorted.map((p) => (
+            <div key={p.dataKey}>
+              <span
+                style={{
+                  display: "inline-block",
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "50%",
+                  background: p.color,
+                  marginRight: "4px",
+                }}
+              />
+              <b>{p.dataKey}</b>: {p.value} mhs
+            </div>
+          ))}
+        </div>
+      );
+    }
+    return null;
+  };
+
+  return (
+    <div>
+      <div style={{ height: `${PLOT_H}px` }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={data} margin={{ top: 16, right: 8, left: 14, bottom: 0 }}>
+            <CartesianGrid vertical={false} stroke="#f1f5f9" />
+            <XAxis
+              dataKey="tahun"
+              axisLine={{ stroke: "#e2e8f0" }}
+              tickLine={false}
+              tick={{ fontSize: 9.5, fill: "#94a3b8" }}
+            />
+            <YAxis
+              axisLine={{ stroke: "#e2e8f0" }}
+              tickLine={false}
+              tick={{ fontSize: 8.5, fill: "#94a3b8" }}
+              width={28}
+              label={<RotatedYAxisLabel text="Mahasiswa" />}
+            />
+            <Tooltip content={<PerkembanganTooltip />} />
+            {lps.map((lp) => (
+              <Line
+                key={lp}
+                type="linear"
+                dataKey={lp}
+                stroke={lpColors[lp]}
+                strokeWidth={2}
+                dot={{ r: 3.5, fill: "#fff", stroke: lpColors[lp], strokeWidth: 2 }}
+                activeDot={{ r: 5 }}
+              />
+            ))}
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+      {/* Legend */}
+      <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 justify-center">
+        {lps.map((lp) => (
+          <span key={lp} className="flex items-center gap-1 text-[10px] text-gray-500">
+            <span className="w-2 h-2 rounded-full" style={{ background: lpColors[lp] }} />
+            {lp}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 // ─── Main Component ────────────────────────────────────────────────────────────
 const HomeDashboardAdmin = () => {
   const [loading, setLoading] = useState(true);
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
   const [contentTab, setContentTab] = useState<"course" | "learning_path">("course");
   const [chartTab, setChartTab] = useState(0);
-  const [asistenPage, setAsistenPage] = useState(1);
-  const [hoveredBar, setHoveredBar] = useState<number | null>(null);
-  const asistenPerPage = 5;
 
-  // Build flat list for pagination from API data
-  const apiAsistenData = dashboardData?.active_assistants?.data || [];
-
-  const flatAsisten = apiAsistenData.flatMap((g) =>
-    g.asisten.map((a) => ({ ...a, lp: g.learning_path.name }))
-  );
-  const totalAsistenPages = Math.ceil(flatAsisten.length / asistenPerPage);
-
-  // Get paginated flat data
-  const pageStart = (asistenPage - 1) * asistenPerPage;
-  const pageEnd = asistenPage * asistenPerPage;
-  const paginatedFlat = flatAsisten.slice(pageStart, pageEnd);
-
-  // Check if first item was cut from previous page (was part of previous LP group)
-  const firstItemWasCut = pageStart > 0;
-
-  // Find which LP the first item belongs to (for showing/hiding LP header)
-  const getLPOwner = (asistenId: number) => {
-    for (const group of apiAsistenData) {
-      if (group.asisten.some((d) => d.id === asistenId)) return group;
-    }
-    return null;
-  };
-
-  // Build grouped display for current page
-  const displayGroups: { lp: string; data: { id: number; name: string; photo_url?: string; kelas: string[] }[]; showHeader: boolean }[] = [];
-
-  if (paginatedFlat.length === 0) {
-    // No data on this page
-  } else {
-    // Check if first item was cut from a LP that was on the previous page
-    let previousPageLastItem: typeof flatAsisten[0] | null = null;
-    let firstItemContinuesPrevLP = false;
-
-    if (firstItemWasCut && pageStart > 0) {
-      previousPageLastItem = flatAsisten[pageStart - 1];
-      const prevLPGroup = previousPageLastItem ? getLPOwner(previousPageLastItem.id) : null;
-      const firstItemLPGroup = getLPOwner(paginatedFlat[0]?.id);
-      firstItemContinuesPrevLP = prevLPGroup?.learning_path.name === firstItemLPGroup?.learning_path.name;
-    }
-
-    let currentLPOwner = firstItemContinuesPrevLP ? getLPOwner(paginatedFlat[0]?.id) : null;
-
-    for (const item of paginatedFlat) {
-      const lpGroup = getLPOwner(item.id);
-      if (!lpGroup) continue;
-
-      // If we're seeing a new LP group
-      if (!currentLPOwner || lpGroup.learning_path.name !== currentLPOwner.learning_path.name) {
-        // Start new group
-        displayGroups.push({
-          lp: lpGroup.learning_path.name,
-          data: [{ id: item.id, name: item.name, photo_url: item.photo_url, kelas: item.kelas }],
-          showHeader: true,
-        });
-        currentLPOwner = lpGroup;
-      } else {
-        // Same LP, add to existing group
-        if (displayGroups.length > 0) {
-          displayGroups[displayGroups.length - 1].data.push({ id: item.id, name: item.name, photo_url: item.photo_url, kelas: item.kelas });
-        } else {
-          // Edge case: first item was cut but displayGroups is empty - create new group
-          displayGroups.push({
-            lp: lpGroup.learning_path.name,
-            data: [{ id: item.id, name: item.name, photo_url: item.photo_url, kelas: item.kelas }],
-            showHeader: true,
-          });
-        }
-      }
-    }
-
-    // If first item continues previous page's LP, hide header for first group
-    if (firstItemContinuesPrevLP && displayGroups.length > 0) {
-      displayGroups[0].showHeader = false;
-    }
-  }
+  useEffect(() => {
+    // Inject scrollbar hide styles
+    const style = document.createElement('style');
+    style.textContent = `.scrollbar-hide::-webkit-scrollbar { height: 0px; } .scrollbar-hide::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; } .scrollbar-hide::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }`;
+    document.head.appendChild(style);
+    return () => { document.head.removeChild(style); };
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -334,6 +453,75 @@ const HomeDashboardAdmin = () => {
       </div>
     );
   }
+
+  // Truncate label helper (same behavior as before: max 9 chars + …)
+  const truncate = (s: string) => (s.length > 9 ? s.slice(0, 8) + "…" : s);
+
+  // ─── Data Popularitas (sorted by value, blue gradient colors) ──────
+  const blueColors = ["#1E3A8A", "#1D4ED8", "#3B82F6", "#60A5FA", "#93C5FD"];
+  const popularitasRaw = [
+    { nama: "Data Science", kelas: 15, color: blueColors[0] },
+    { nama: "Web Developer", kelas: 11, color: blueColors[1] },
+    { nama: "Mobile Developer", kelas: 7, color: blueColors[2] },
+    { nama: "UI/UX Design", kelas: 5, color: blueColors[3] },
+    { nama: "Data Engineering", kelas: 3, color: blueColors[4] },
+    { nama: "Cybersecurity", kelas: 8, color: blueColors[0] },
+    { nama: "Cloud Computing", kelas: 6, color: blueColors[1] },
+    { nama: "Game Developer", kelas: 4, color: blueColors[2] },
+    { nama: "DevOps", kelas: 9, color: blueColors[3] },
+    { nama: "Machine Learning", kelas: 12, color: blueColors[4] },
+  ];
+  const popularitasData: VBarDatum[] = popularitasRaw.map((d) => ({
+    nama: truncate(d.nama),
+    namaFull: d.nama,
+    value: d.kelas,
+    color: d.color,
+  }));
+  const popularitasMax = getNiceMax(Math.max(...popularitasRaw.map((d) => d.kelas)));
+
+  // ─── Data Penyelesaian ─────────────────────────────────────────────
+  const penyelesaianRaw = [
+    { nama: "Data Science", pct: 82, tahun: "2023–2026", total: 22, color: "#16a34a" },
+    { nama: "Web Developer", pct: 67, tahun: "2024–2026", total: 17, color: "#d97706" },
+    { nama: "Mobile Developer", pct: 54, tahun: "2024–2026", total: 10, color: "#d97706" },
+    { nama: "UI/UX Design", pct: 43, tahun: "2025–2026", total: 7, color: "#dc2626" },
+    { nama: "Data Engineering", pct: 29, tahun: "2025–2026", total: 6, color: "#dc2626" },
+    { nama: "Cybersecurity", pct: 71, tahun: "2024–2026", total: 13, color: "#16a34a" },
+    { nama: "Cloud Computing", pct: 58, tahun: "2024–2026", total: 9, color: "#d97706" },
+    { nama: "Game Developer", pct: 37, tahun: "2025–2026", total: 5, color: "#dc2626" },
+    { nama: "DevOps", pct: 65, tahun: "2024–2026", total: 14, color: "#d97706" },
+    { nama: "Machine Learning", pct: 79, tahun: "2023–2026", total: 16, color: "#16a34a" },
+  ];
+  const penyelesaianData: VBarDatum[] = penyelesaianRaw.map((d) => ({
+    nama: truncate(d.nama),
+    namaFull: d.nama,
+    value: d.pct,
+    color: d.color,
+    tahun: d.tahun,
+    total: d.total,
+  }));
+
+  // ─── Data Perkembangan ──────────────────────────────────────────────
+  const lpColors: Record<string, string> = {
+  'Data Science':       '#2563EB', 
+  'Web Developer':      '#DC2626', 
+  'Mobile Developer':   '#16A34A', 
+  'UI/UX Design':       '#D97706', 
+  'Data Engineering':   '#7C3AED', 
+  'Cybersecurity':      '#EC4899', 
+  'Cloud Computing':    '#0EA5E9', 
+  'Game Developer':     '#84CC16', 
+  'DevOps':             '#F97316', 
+  'Machine Learning':   '#6B7280', 
+};
+  const perkembanganData = [
+    { tahun: 2022, "Data Science": 4, "Web Developer": 2, "Mobile Developer": 0, "UI/UX Design": 0, "Data Engineering": 0, "Cybersecurity": 0, "Cloud Computing": 0, "Game Developer": 0, "DevOps": 1, "Machine Learning": 0 },
+    { tahun: 2023, "Data Science": 8, "Web Developer": 5, "Mobile Developer": 2, "UI/UX Design": 1, "Data Engineering": 0, "Cybersecurity": 1, "Cloud Computing": 0, "Game Developer": 0, "DevOps": 3, "Machine Learning": 2 },
+    { tahun: 2024, "Data Science": 14, "Web Developer": 9, "Mobile Developer": 4, "UI/UX Design": 3, "Data Engineering": 2, "Cybersecurity": 5, "Cloud Computing": 3, "Game Developer": 1, "DevOps": 6, "Machine Learning": 7 },
+    { tahun: 2025, "Data Science": 18, "Web Developer": 13, "Mobile Developer": 7, "UI/UX Design": 5, "Data Engineering": 4, "Cybersecurity": 9, "Cloud Computing": 6, "Game Developer": 3, "DevOps": 10, "Machine Learning": 12 },
+    { tahun: 2026, "Data Science": 22, "Web Developer": 17, "Mobile Developer": 10, "UI/UX Design": 7, "Data Engineering": 6, "Cybersecurity": 13, "Cloud Computing": 9, "Game Developer": 5, "DevOps": 14, "Machine Learning": 16 },
+  ];
+  const lps = Object.keys(lpColors);
 
   return (
     <div className="space-y-6">
@@ -422,229 +610,76 @@ const HomeDashboardAdmin = () => {
           </div>
         </Card>
 
-        {/* Asisten Aktif */}
+        {/* Statistik Learning Path */}
         <Card
-          title="Asisten Aktif"
-          subtitle="Daftar asisten dalam kelas aktif semester ini"
+          title="Statistik Learning Path"
+          subtitle="Analisis popularitas, penyelesaian & perkembangan mahasiswa"
           icon={
             <svg className="w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
             </svg>
           }
         >
-          {/* Grouped List: Dynamic based on page */}
-          <div className="flex flex-col flex-1 justify-between">
-            <div className="flex flex-col">
-              {displayGroups.map((group, gi) => (
-                <div key={gi} className="border-b border-gray-100">
-                  {group.showHeader && (
-                    <div className="flex items-center gap-2 px-4 py-2 bg-gray-50">
-                      <span className="w-2 h-2 rounded-full bg-blue-600 flex-shrink-0" />
-                      <span className="text-[12px] font-semibold text-gray-600">{group.lp}</span>
-                      <span className="text-[11px]  font-semibold text-gray-600 ml-auto">{group.data.length} asisten</span>
-                    </div>
-                  )}
-                  {group.data.map((a, ai) => (
-                    <div key={ai} className={`flex items-center gap-3 px-4 py-2.5 ${ai < group.data.length - 1 ? "border-b border-gray-50" : ""}`}>
-                      {a.photo_url ? (
-                        <img src={a.photo_url} alt={a.name} className="w-9 h-9 rounded-full object-cover flex-shrink-0" />
-                      ) : (
-                        <div className="w-9 h-9 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-[10px] font-bold flex-shrink-0">
-                          {a.name.split(" ").map((n: string) => n[0]).slice(0, 2).join("").toUpperCase()}
-                        </div>
-                      )}
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[12px] font-medium text-gray-900">{a.name}</p>
-                      </div>
-                      <div className="flex flex-wrap gap-1">
-                        {Array.isArray(a.kelas) ? (
-                          a.kelas.map((kelasItem, idx) => (
-                            <span key={idx} className="text-[10px] px-1.5 py-0.5 rounded border border-gray-200 text-gray-500 bg-white">{kelasItem}</span>
-                          ))
-                        ) : (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded border border-gray-200 text-gray-500 bg-white">{a.kelas}</span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
+          {/* Chart Tabs */}
+          <div className="flex border-b border-gray-200 mt-2">
+            {["Popularitas", "Penyelesaian", "Perkembangan"].map((tab, idx) => (
+              <button
+                key={tab}
+                onClick={() => setChartTab(idx)}
+                className={`px-4 py-2 text-xs font-medium border-b-2 transition-colors ${
+                  chartTab === idx
+                    ? "border-blue-600 text-blue-600"
+                    : "border-transparent text-gray-400 hover:text-gray-600"
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
 
-            {/* Pagination */}
-            <div className="px-4 py-2 border-t border-gray-100">
-              <Pagination
-                totalPages={totalAsistenPages}
-                currentPage={asistenPage}
-                setCurrentPage={setAsistenPage}
-              />
-            </div>
+          {/* Chart Bodies */}
+          <div className="pt-4">
+            {chartTab === 0 && (
+              <div>
+                <p className="text-[14px] font-semibold text-gray-900">Popularitas Learning Path</p>
+                <p className="text-[12px] text-gray-400 mb-4">Berdasarkan jumlah kelas aktif per learning path</p>
+                <VerticalBarChart
+                  data={popularitasData}
+                  yAxisLabel="Jumlah Kelas"
+                  maxVal={popularitasMax}
+                  valueSuffix=""
+                />
+              </div>
+            )}
+            {chartTab === 1 && (
+              <div>
+                <p className="text-[14px] font-semibold text-gray-900"> Tingkat Penyelesaian Learning Path</p>
+                <p className="text-[12px] text-gray-400 mb-4">Rata-rata persentase penyelesaian</p>
+                <VerticalBarChart
+                  data={penyelesaianData}
+                  yAxisLabel="Penyelesaian (%)"
+                  maxVal={100}
+                  valueSuffix=" mhs"
+                  labelSuffix="%"
+                  extraKey="tahun"
+                  extraLabel="Range tahun"
+                  tooltipValueKey="total"
+                />
+              </div>
+            )}
+            {chartTab === 2 && (
+              <div>
+                <p className="text-[14px] font-semibold text-gray-900">Perkembangan Mahasiswa</p>
+                <p className="text-[12px] text-gray-400 mb-4">Tren mahasiswa aktif per learning path per tahun</p>
+                <PerkembanganChart data={perkembanganData} lps={lps} lpColors={lpColors} />
+              </div>
+            )}
           </div>
         </Card>
 
       </div>
-
-      {/* Statistik & Grafik */}
-      <Card
-        title="Statistik & Insight"
-        subtitle="Pantau performa dan aktivitas platform secara real-time"
-        icon={
-          <svg className="w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
-            <line x1="18" y1="20" x2="18" y2="10" />
-            <line x1="12" y1="20" x2="12" y2="4" />
-            <line x1="6" y1="20" x2="6" y2="14" />
-          </svg>
-        }
-      >
-        {/* Chart Tabs */}
-        <div className="flex border-b border-gray-200 mt-2">
-          {["Kursus", "Learning Path", "Aktivitas", "Penyelesaian"].map((tab, idx) => (
-            <button
-              key={tab}
-              onClick={() => setChartTab(idx)}
-              className={`px-4 py-2 text-xs font-medium border-b-2 transition-colors ${
-                chartTab === idx
-                  ? "border-blue-600 text-blue-600"
-                  : "border-transparent text-gray-400 hover:text-gray-600"
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-
-        {/* Chart Bodies */}
-        <div className="pt-4">
-          {chartTab === 0 && (
-            <div>
-              <p className="text-[14px] font-semibold text-gray-900">Kursus Terpopuler</p>
-              <p className="text-[12px] text-gray-400 mb-6">Berdasarkan jumlah mahasiswa terdaftar</p>
-              {/* Bar area with border bottom as baseline */}
-              <div className="relative flex items-end gap-4 h-[280px] border-b border-gray-100 pb-2">
-                {(dashboardData?.top_5_popular_courses || []).map((item, idx) => (
-                  <div
-                    key={item.id}
-                    className="flex flex-col items-center flex-1 relative"
-                    onMouseEnter={() => setHoveredBar(idx)}
-                    onMouseLeave={() => setHoveredBar(null)}
-                  >
-                    <div
-                        className={`absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-md whitespace-nowrap z-10 transition-all duration-200 ${
-                          hoveredBar === idx ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1 pointer-events-none"
-                        }`}
-                        style={{ minWidth: "100px" }}
-                      >
-                        <p className="text-[11px] text-gray-500 mb-0.5">{item.title}</p>
-                        <p className="text-[14px] font-semibold text-gray-900">{item.student_count} mahasiswa</p>
-                      </div>
-                    <div
-                      className="w-10 rounded-t-md cursor-pointer hover:opacity-80 transition-opacity"
-                      style={{ height: `${Math.max(item.student_count * 40, 8)}px`, background: COLORS[idx % COLORS.length] }}
-                    />
-                  </div>
-                ))}
-              </div>
-              {/* Labels row */}
-              <div className="flex items-center gap-3 mt-2">
-                {(dashboardData?.top_5_popular_courses || []).map((item) => (
-                  <div key={item.id} className="flex-1 flex justify-center">
-                    <span className="text-[9px] text-gray-400 text-center">{item.title.length > 10 ? item.title.substring(0, 10) + "..." : item.title}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-          {chartTab === 1 && (
-            <div className="pt-2">
-              <p className="text-[14px] font-semibold text-gray-900">Learning Path Terpopuler</p>
-              <p className="text-[12px] text-gray-400 mb-8">Berdasarkan jumlah kelas yang mengambil</p>
-              <div className="space-y-4">
-                {(dashboardData?.learning_paths || []).map((item, idx) => {
-                  const maxVal = Math.max(...(dashboardData?.learning_paths?.map(p => p.kelas_count) || [1]));
-                  return (
-                    <div key={item.id} className="flex items-center gap-3">
-                      <span className="text-[11px] text-gray-500 w-[130px] text-right flex-shrink-0 truncate">{item.name}</span>
-                      <div className="flex-1 bg-gray-100 rounded-md cursor-pointer group relative overflow-visible">
-                        <div
-                          className="h-[28px] rounded-md transition-all duration-200 group-hover:opacity-80"
-                          style={{ width: `${maxVal > 0 ? (item.kelas_count / maxVal) * 100 : 0}%`, background: COLORS[idx % COLORS.length] }}
-                        />
-                        <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-md whitespace-nowrap z-10 transition-all duration-200 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 pointer-events-none">
-                          <p className="text-[11px] text-gray-500 mb-0.5">{item.name}</p>
-                          <p className="text-[14px] font-semibold text-gray-900">{item.kelas_count} kelas</p>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-          {chartTab === 2 && (
-            <div>
-              <p className="text-[14px] font-semibold text-gray-900">Aktivitas Mahasiswa</p>
-              <p className="text-[12px] text-gray-400 mb-4">Jumlah submission 7 minggu terakhir</p>
-              <div className="h-[180px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={[
-                    { week: "Mg 1", value: 4 },
-                    { week: "Mg 2", value: 7 },
-                    { week: "Mg 3", value: 12 },
-                    { week: "Mg 4", value: 9 },
-                    { week: "Mg 5", value: 15 },
-                    { week: "Mg 6", value: 11 },
-                    { week: "Mg 7", value: 13 },
-                  ]}>
-                    <defs>
-                      <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#2a3fc1" stopOpacity={0.2} />
-                        <stop offset="100%" stopColor="#2a3fc1" stopOpacity={0.01} />
-                      </linearGradient>
-                    </defs>
-                    <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "#94a3b8" }} />
-                    <YAxis hide />
-                    <Tooltip />
-                    <Area type="monotone" dataKey="value" stroke="#2a3fc1" strokeWidth={2.5} fill="url(#areaGrad)" />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          )}
-          {chartTab === 3 && (
-            <div className="pt-2">
-              <p className="text-[14px] font-semibold text-gray-900">Tingkat Penyelesaian Kursus</p>
-              <p className="text-[12px] text-gray-400 mb-8">Rata-rata persentase penyelesaian per kursus</p>
-              <div className="space-y-4">
-                {[
-                  { name: "DS Pemula", value: 90, color: "#16a34a" },
-                  { name: "DS Intermediate", value: 70, color: "#d97706" },
-                  { name: "Web Dev Pemula", value: 50, color: "#d97706" },
-                  { name: "Mobile Inter", value: 35, color: "#dc2626" },
-                  { name: "Web Dev Intermediate", value: 30, color: "#dc2626" },
-                  { name: "Web Dev Expert", value: 10, color: "#991b1b" },
-                ].map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-3">
-                    <span className="text-[11px] text-gray-500 w-[130px] text-right flex-shrink-0 truncate">{item.name}</span>
-                    <div className="flex-1 bg-gray-100 rounded-md cursor-pointer group relative overflow-visible">
-                      <div
-                        className="h-[28px] rounded-md transition-all duration-200 group-hover:opacity-80"
-                        style={{ width: `${item.value}%`, background: item.color }}
-                      />
-                      <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-md whitespace-nowrap z-10 transition-all duration-200 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 pointer-events-none">
-                        <p className="text-[11px] text-gray-500 mb-0.5">{item.name}</p>
-                        <p className="text-[14px] font-semibold text-gray-900">{item.value}%</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </Card>
 
     </div>
   );
