@@ -11,7 +11,7 @@ const Pagination: React.FC<PaginationProps> = ({
   currentPage,
   setCurrentPage,
 }) => {
-  const pageNumbersToShow = 5; // Number of pages to display at once
+  const pageNumbersToShow = 3; // Number of pages to display at once
 
   const getPaginationArray = () => {
     const pages = [];
@@ -63,10 +63,12 @@ const Pagination: React.FC<PaginationProps> = ({
             <li>
               <button
                 onClick={() => setCurrentPage(Math.max(currentPage - 1, 1))}
-                className="flex items-center justify-center px-2 h-7 ms-0 leading-tight text-neutral3 bg-white border border-gray-300 rounded-s-lg hover:bg-gray-100 hover:text-neutral2 text-xs"
+                className="flex items-center justify-center w-7 h-7 ms-0 leading-tight text-neutral3 bg-white border border-gray-300 rounded-s-lg hover:bg-gray-100 hover:text-neutral2 text-xs"
                 disabled={currentPage === 1}
               >
-                Sebelumnya
+                <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
               </button>
             </li>
 
@@ -96,10 +98,12 @@ const Pagination: React.FC<PaginationProps> = ({
                 onClick={() =>
                   setCurrentPage(Math.min(currentPage + 1, totalPages))
                 }
-                className="flex items-center justify-center px-2 h-7 leading-tight text-neutral3 bg-white border border-gray-300 rounded-e-lg hover:bg-gray-100 hover:text-neutral2 text-xs"
+                className="flex items-center justify-center w-7 h-7 leading-tight text-neutral3 bg-white border border-gray-300 rounded-e-lg hover:bg-gray-100 hover:text-neutral2 text-xs"
                 disabled={currentPage === totalPages}
               >
-                Selanjutnya
+                <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
               </button>
             </li>
           </ul>

@@ -15,6 +15,10 @@ const nextConfig = {
         hostname: 'mahasiswa.dinus.ac.id',
       },
       {
+        protocol: 'https',
+        hostname: 'simpeg.dinus.ac.id',
+      },
+      {
         protocol: 'http',
         hostname: 'localhost',
       },

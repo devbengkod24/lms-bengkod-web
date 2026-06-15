@@ -46,9 +46,16 @@ export interface Assistant {
   image?: string;
 }
 
+export interface Lecturer {
+  name: string;
+  npp?: string;
+  image?: string;
+}
+
 export interface ClassroomData {
   students: Student[];
   assistants: Assistant[];
+  lecture: Lecturer;
   classroom: Kelas;
   presences: Presence[];
   courses: Courses[];
@@ -119,6 +126,7 @@ export interface Assignment {
   type: string;
   description: string;
   start_time: string;
+  end_time?: string; // v3 API uses end_time instead of deadline
   file: string | null;
   deadline: string;
   student: {

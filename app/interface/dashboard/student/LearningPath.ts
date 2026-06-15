@@ -6,4 +6,5 @@ export interface LearningPathResponse {
   description: string;
   type_path: string;
   image: string;
+  learning_status: string;
 }

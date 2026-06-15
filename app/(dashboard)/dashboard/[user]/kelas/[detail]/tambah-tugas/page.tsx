@@ -1,342 +1,304 @@
 "use client";
-import React, {
-  useState,
-  DragEvent,
-  ChangeEvent,
-  useRef,
-  useEffect,
-} from "react";
-import { useSearchParams } from "next/navigation";
-import Input from "@/app/component/general/Input";
-import Button from "@/app/component/general/Button";
-import { AssignmentData } from "@/app/interface/Assigment";
-
-import axios from "axios";
+import React, { useState, useEffect } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
-import InputBasic from "@/app/component/general/InputBasic";
+import TugasFormBuilder, { Block, FileUploadConfig } from "@/app/component/kursus/form-builder/TugasFormBuilder";
 import {
-  createAssigment,
-  getDetailAssignment,
-  updateAssignment,
+  createAssignmentAdmin,
+  updateAssignmentAdmin,
+  deleteAssignmentAdmin,
+  getAssignmentDetailAdmin,
+  createAssignmentAssistant,
+  updateAssignmentAssistant,
+  deleteAssignmentAssistant,
+  getAssignmentDetailAssistant,
 } from "@/app/api/penugasan";
-
 import Cookies from "js-cookie";
+import { getRolePath } from "@/app/lib/getRolePath";
 
 export default function DetailTambahKelas() {
   const searchParams = useSearchParams();
+  const router = useRouter();
 
   let role_user = Cookies.get("user_role");
-
   if (role_user == "superadmin") {
     role_user = "admin";
   }
 
+  const isAdmin = role_user === "admin";
+
   const IdClassroom = searchParams.get("idClassroom");
-  const idAssignment = searchParams.get("idAssignment"); // Cek apakah ada idAssignment
-  // State untuk input
-  const [judul, setJudul] = useState<string>("");
-  const [jenis, setJenis] = useState<string>("task");
-  const [description, setDescription] = useState<string>("");
-  const [descriptionCharCount, setDescriptionCharCount] = useState<number>(0);
-  const [start_time, setStartTime] = useState<string>("");
-  const [deadline, setDeadline] = useState<string>("");
-  const [file, setFile] = useState<File | null>(null);
+  const idAssignment = searchParams.get("idAssignment");
 
-  // file logic
-  const [isDragging, setIsDragging] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [initialBlocks, setInitialBlocks] = useState<Block[]>([]);
+  const [initialTitle, setInitialTitle] = useState("");
+  const [initialSoal, setInitialSoal] = useState("");
+  const [initialDeskripsi, setInitialDeskripsi] = useState("");
+  const [startTime, setStartTime] = useState("");
+  const [deadline, setDeadline] = useState("");
+  const [initialAssignmentType, setInitialAssignmentType] = useState<"task" | "uts" | "uas">("task");
 
-  // date
-  const [formattedStartDateTime, setFormattedStartDateTime] =
-    useState<string>("");
-  const [formattedEndDateTime, setFormattedEndDateTime] = useState<string>("");
-
-  // status upload data
-  const [isStatus, setIsStatus] = useState(false);
-
-  const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = () => {
-    setIsDragging(false);
-  };
-
-  const handleFileClick = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const selectedFile = e.target.files[0];
-      const maxSize = 10 * 1024 * 1024; // 10MB in bytes
-
-      // Validasi ukuran file
-      if (selectedFile.size > maxSize) {
-        toast.error(`File lebih dari 10mb, Ubah segera!`);
-        return;
-      }
-
-      setFile(selectedFile);
-    }
-  };
-
-  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const selectedFile = e.dataTransfer.files[0];
-      const maxSize = 10 * 1024 * 1024; // 10MB in bytes
-
-      if (selectedFile.size > maxSize) {
-        toast.error(`File lebih dari 10mb, Ubah segera!`);
-        return;
-      }
-
-      setFile(selectedFile);
-      e.dataTransfer.clearData();
-    }
-  };
-
-  const maxDescriptionLength = 255;
-
-  // const formatDateTime = (dateString: string) => {
-  //   // Pastikan format sesuai dengan yang diharapkan input datetime-local
-  //   const date = new Date(dateString);
-  //   return date.toISOString().slice(0, 16); // Format YYYY-MM-DDTHH:MM
-  // };
-
-  const formatDateTime = (dateString: string) => {
-    const date = new Date(dateString);
-    const offset = date.getTimezoneOffset() * 60000; // Konversi offset menit ke milidetik
-    const localDate = new Date(date.getTime() - offset); // Sesuaikan ke waktu lokal
-    return localDate.toISOString().slice(0, 16); // Format untuk input datetime-local
-  };
-
-  const convertToUTC = (localDateTime: string) => {
-    const localDate = new Date(localDateTime);
-    const utcDate = new Date(
-      localDate.getTime() + localDate.getTimezoneOffset() * 60000
-    );
-    return utcDate.toISOString(); // Format lengkap ISO untuk API
-  };
-
-  const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
-  ) => {
-    const { name, value } = e.target;
-    setDescription(e.target.value);
-    if (name === "description") {
-      setDescriptionCharCount(value.length);
-    }
-  };
+  // Fetch existing assignment data if editing
   useEffect(() => {
     if (idAssignment && IdClassroom) {
-      getDetailAssignment(IdClassroom, idAssignment, role_user)
-        .then((response) => {
-          setJudul(response.data.title);
-          setJenis(response.data.type);
-          setDescription(response.data.description);
-          const formattedStartTime = formatDateTime(response.data.start_time);
-          const formattedDeadline = formatDateTime(response.data.deadline);
+      setIsLoading(true);
 
-          setStartTime(formattedStartTime);
-          setDeadline(formattedDeadline);
+      const fetchFn = isAdmin ? getAssignmentDetailAdmin : getAssignmentDetailAssistant;
+
+      fetchFn(IdClassroom, idAssignment)
+        .then((response: any) => {
+          console.log("[fetchAssignmentDetail] response:", response);
+          const data = response.data?.data ?? response.data;
+
+          setInitialTitle(data.title || "");
+          setInitialSoal(data.soal || data.description || "");
+          setInitialDeskripsi(data.description || "");
+
+          if (data.start_time) setStartTime(data.start_time);
+          if (data.end_time) setDeadline(data.end_time);
+
+          const type = data.type;
+          if (type === "task" || type === "uts" || type === "uas") {
+            setInitialAssignmentType(type);
+          }
+
+          if (data.builder_fields && Array.isArray(data.builder_fields)) {
+            const blocks = data.builder_fields.map((f: any, idx: number) => {
+              const isFileType = f.type === "file" || f.type === "file_upload" || f.type === "UPLOAD_FILE";
+              let content = f.content || "";
+
+              if (isFileType) {
+                let parsed: any = null;
+                try {
+                  parsed = JSON.parse(content);
+                } catch {}
+
+                if (parsed && (parsed.uploadedFileUrl || parsed.uploadedFileName)) {
+                  // Case 1: Already valid JSON format
+                  content = JSON.stringify({
+                    uploadedFileName: parsed.uploadedFileName || "",
+                    uploadedFileUrl: parsed.uploadedFileUrl || "",
+                  });
+                } else if (typeof content === "string" && content.startsWith("http")) {
+                  // Case 2: Plain URL string from backend
+                  const fileNameFromUrl = content.split("/").pop() || "Uploaded file";
+                  content = JSON.stringify({
+                    uploadedFileName: f.file_name || fileNameFromUrl,
+                    uploadedFileUrl: content,
+                  });
+                } else if (f.file_url || f.file_name) {
+                  // Case 3: Separate top-level fields
+                  content = JSON.stringify({
+                    uploadedFileName: f.file_name || "",
+                    uploadedFileUrl: f.file_url || "",
+                  });
+                } else {
+                  // Case 4: No file info - set empty JSON
+                  content = JSON.stringify({ uploadedFileName: "", uploadedFileUrl: "" });
+                }
+              }
+
+              return {
+                id: f.id ? `block_${f.id}` : `block_${Date.now()}_${idx}`,
+                builder_field_id: f.id || null,
+                type: f.type,
+                content,
+                order: f.sort_order || idx,
+                points: f.points ?? 0,
+                is_locked: f.is_locked ?? true,
+              };
+            });
+            setInitialBlocks(blocks);
+          }
         })
         .catch((error) => {
           console.error("Error fetching assignment details:", error);
-          toast.error("Gagal memuat detail tugas", error);
-        });
+          toast.error("Gagal memuat detail tugas");
+        })
+        .finally(() => setIsLoading(false));
     }
-  }, [idAssignment, IdClassroom]);
+  }, [idAssignment, IdClassroom, isAdmin]);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
+  const handleSave = async (data: {
+    title: string;
+    blocks: Block[];
+    config: FileUploadConfig;
+    startTime: string;
+    deadline: string;
+    assignmentType?: "task" | "uts" | "uas";
+  }) => {
     if (!IdClassroom) {
-      console.error("Classroom ID not found");
+      toast.error("Classroom ID not found");
       return;
     }
 
-    const formData = new FormData();
-    formData.append("title", judul);
-    formData.append("type", jenis);
-    formData.append("description", description);
-    if (file) {
-      formData.append("file", file);
-    }
-    formData.append("start_time", start_time);
-    formData.append("deadline", deadline);
-    setIsStatus(true);
+    setIsLoading(true);
     try {
+      console.log("[handleSave] data.blocks:", JSON.stringify(data.blocks, null, 2));
+
+      const builderFields = data.blocks.map((block, idx) => {
+        const isFileType = block.type === "file" || block.type === "file_upload";
+        let rawContent = block.content ?? "";
+        let fileConfig: Record<string, any> = {};
+
+        if (isFileType && rawContent) {
+          try {
+            fileConfig = JSON.parse(rawContent);
+          } catch {
+            // If parse fails and looks like URL, treat as plain URL
+            if (rawContent.startsWith("http")) {
+              fileConfig = { uploadedFileUrl: rawContent, uploadedFileName: "" };
+            } else {
+              fileConfig = { label: rawContent };
+            }
+          }
+        }
+
+        let finalContent: string;
+        if (isFileType) {
+          // If we have a valid uploaded URL, send plain URL
+          if (fileConfig.uploadedFileUrl && fileConfig.uploadedFileUrl.startsWith("http")) {
+            finalContent = fileConfig.uploadedFileUrl;
+          }
+          // If we have filename/label but no URL, send JSON with all info
+          else if (fileConfig.uploadedFileName || fileConfig.label) {
+            finalContent = JSON.stringify({
+              uploadedFileName: fileConfig.uploadedFileName || "",
+              uploadedFileUrl: fileConfig.uploadedFileUrl || "",
+              label: fileConfig.label || "",
+            });
+          }
+          else {
+            finalContent = "-";
+          }
+        } else {
+          // Non-file types: must have content
+          finalContent = rawContent.trim() || "-";
+        }
+
+        return {
+          type: block.type,
+          content: finalContent,
+          points: block.points ?? 0,
+          sort_order: idx + 1,
+          is_required: false,
+          is_locked: block.is_locked ?? true,
+          correct_answer_text: null,
+          options: [],
+        };
+      });
+
+      const payload = {
+        title: data.title,
+        type: data.assignmentType || "task",
+        builder_fields: builderFields,
+        start_time: data.startTime || new Date().toISOString(),
+        end_time: data.deadline || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+      };
+
+      console.log("[handleSave] payload:", JSON.stringify(payload, null, 2));
+
       if (idAssignment) {
-        await updateAssignment(formData, IdClassroom, idAssignment, role_user);
+        isAdmin
+          ? await updateAssignmentAdmin(IdClassroom, idAssignment, payload)
+          : await updateAssignmentAssistant(IdClassroom, idAssignment, payload);
         toast.success("Tugas berhasil diperbarui");
       } else {
-        // Tambah tugas baru jika tidak dalam mode edit
-        await createAssigment(formData, IdClassroom, role_user);
+        isAdmin
+          ? await createAssignmentAdmin(IdClassroom, payload)
+          : await createAssignmentAssistant(IdClassroom, payload);
         toast.success("Tugas berhasil ditambahkan");
       }
-      window.location.href = `./`;
-    } catch (error) {
-      if (axios.isAxiosError(error) && error.response) {
-        console.error("Error response data:", error.response.data);
-        toast.error("Gagal menyimpan tugas");
-      } else {
-        console.error("Failed to save assignment:", error);
-        toast.error("Gagal menyimpan tugas");
-      }
+
+      router.back();
+    } catch (error: any) {
+      console.error("Error saving assignment:", error);
+      const errorMsg = error?.data?.error || error?.message || "Gagal menyimpan tugas";
+      toast.error(errorMsg);
     } finally {
-      setIsStatus(false);
+      setIsLoading(false);
     }
   };
 
+  const handleDelete = async () => {
+    if (!IdClassroom || !idAssignment) return;
+
+    setIsLoading(true);
+    try {
+      isAdmin
+        ? await deleteAssignmentAdmin(IdClassroom, idAssignment)
+        : await deleteAssignmentAssistant(IdClassroom, idAssignment);
+      toast.success("Tugas berhasil dihapus");
+      router.back();
+    } catch (error) {
+      console.error("Error deleting assignment:", error);
+      toast.error("Gagal menghapus tugas");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleCancel = () => {
+    router.push(`../`);
+  };
+
+  const handlePreview = (data: { title: string; blocks: any[]; startTime: string; deadline: string }) => {
+    const previewData = {
+      title: data.title,
+      blocks: data.blocks,
+      startTime: data.startTime,
+      deadline: data.deadline,
+      itemId: idAssignment || `temp_${Date.now()}`,
+      classroomId: IdClassroom,
+    };
+    sessionStorage.setItem(`kelas_tugas_preview_${idAssignment || "new"}`, JSON.stringify(previewData));
+    sessionStorage.setItem(`kelas_tugas_preview_${idAssignment || "new"}_title`, data.title);
+
+    // Use absolute path with role_user to ensure correct routing for all roles
+    const rolePath = getRolePath(role_user || "admin");
+    const previewUrl = `/dashboard/${rolePath}/kelas/${IdClassroom}/tugas/preview?idClassroom=${IdClassroom}&idAssignment=${idAssignment || "new"}`;
+    router.push(previewUrl);
+  };
+
+  if (isLoading && idAssignment) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-sm text-gray-500">Memuat...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <>
-      <form
-        className="max-w-5xl flex flex-col gap-4"
-        onSubmit={handleSubmit}
-        encType="multipart/form-data"
-      >
-        <div>
-          <p className="font-semibold text-neutral2">
-            {" "}
-            {idAssignment ? "Edit Tugas" : "Tambah Tugas"}
-          </p>
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-4 mt-2">
-          {/* judul tugas  */}
-          <div className="kiri">
-            <InputBasic
-              type="text"
-              label="Judul"
-              name="judul"
-              value={judul}
-              onChange={(e) => setJudul(e.target.value)}
-              required
-            />
-            <div className="flex w-full flex-col md:flex-row md:justify-between lg:flex-wrap gap-2 ">
-              {/* Tanggal mulai */}
-              <InputBasic
-                type="datetime-local"
-                label="Waktu Mulai"
-                name="Waktu Mulai"
-                value={start_time}
-                onChange={(e) => setStartTime(e.target.value)}
-                // onChange={(e) => handleDateTimeChange(e, "start")}
-                required
-              />
-              {/* Tanggal selesai */}
-              <InputBasic
-                type="datetime-local"
-                label="Waktu Selesai"
-                name="Waktu Selesai"
-                value={deadline}
-                onChange={(e) => setDeadline(e.target.value)}
-                // onChange={(e) => handleDateTimeChange(e, "end")}
-                required
-              />
-            </div>
-            {/* jenis */}
+    <div className="max-w-7xl mx-auto">
+      <div className="mb-4">
+        <h1 className="text-2xl font-bold text-primary1">
+          {idAssignment ? "Edit Tugas" : "Tambah Tugas"}
+        </h1>
+        <p className="text-sm text-gray-500 mt-1">
+          Gunakan form builder untuk membuat tugas dengan komponen drag & drop
+        </p>
+      </div>
 
-            <select
-              name="path_id"
-              id="path_id"
-              className="mt-1 block w-full md:w-1/2 px-3 py-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-              value={jenis}
-              onChange={(e) => setJenis(e.target.value)}
-              required
-            >
-              <option value="task">task</option>
-              <option value="uts">uts</option>
-              <option value="uas">uas</option>
-            </select>
-          </div>
-          <div className="kanan">
-            {/* Deskripsi */}
-            <div className="h-full">
-              <div className="flex gap-5">
-                <label htmlFor="description" className="block text-neutral2">
-                  Deskripsi
-                </label>
-                <div
-                  className={`text-sm mt-1 ${
-                    descriptionCharCount == maxDescriptionLength
-                      ? "text-red-500"
-                      : "text-neutral2"
-                  }`}
-                >
-                  {descriptionCharCount}/{maxDescriptionLength} karakter
-                </div>
-              </div>
-              <textarea
-                name="description"
-                id="description"
-                className="h-[82%] mt-1  shadow-sm block w-full px-3 py-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-                onChange={handleChange}
-                maxLength={maxDescriptionLength}
-                value={description}
-                required
-              ></textarea>
-            </div>
-          </div>
-        </div>
-        {/* file */}
-        <div className="file-container w-full">
-          <label htmlFor="description" className="block text-neutral2">
-            Upload File
-          </label>
-          <div
-            className={`w-full mt-5 p-14 border-2 border-dashed rounded-md ${
-              isDragging ? "border-blue-500 bg-blue-50" : "border-gray-300"
-            } flex flex-col items-center justify-center cursor-pointer`}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-            onClick={handleFileClick}
-          >
-            <p className="text-gray-500">
-              {file ? (
-                `File: ${file.name}`
-              ) : (
-                <>
-                  Drag & Drop your file here or click to upload.{" "}
-                  <strong className="text-red-500">Max 10MB</strong>
-                </>
-              )}
-            </p>
+      <TugasFormBuilder
+        initialTitle={initialTitle}
+        initialBlocks={initialBlocks}
+        initialStartTime={startTime}
+        initialDeadline={deadline}
+        category="task"
+        onSave={handleSave}
+        onCancel={handleCancel}
+        onPreview={handlePreview}
+        showHeaderButtons={true}
+        showConfigPanel={true}
+        assignmentType={initialAssignmentType}
+      />
 
-            <input
-              type="file"
-              ref={fileInputRef}
-              className="hidden"
-              onChange={handleFileChange}
-            />
-          </div>
-        </div>
-        <div className="text-start flex gap-12">
-          <Button
-            text={idAssignment ? "Update Tugas" : "Tambah Tugas"}
-            type="submit"
-            disabled={isStatus}
-          />
-          {isStatus ? (
-            <div className="flex space-x-2 justify-center items-center">
-              <span className="sr-only">Loading...</span>
-              <div className="h-4 w-4 bg-blue-700 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
-              <div className="h-4 w-4 bg-blue-700 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
-              <div className="h-4 w-4 bg-blue-700 rounded-full animate-bounce"></div>
-            </div>
-          ) : (
-            <></>
-          )}
-        </div>
-      </form>
       <ToastContainer />
-    </>
+    </div>
   );
 }

@@ -15,6 +15,7 @@ interface QuizQuestion {
   content: string;
   points: number;
   options?: QuizOption[];
+  correct_answer_text?: string;
 }
 
 interface QuizFormProps {
@@ -69,7 +70,7 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
       {/* Questions */}
       <div className="space-y-6">
         {questions.map((q, index) => (
-          <div key={q.id} className="bg-white rounded-xl border border-neutral4 p-6">
+          <div key={q.id} className="bg-white rounded-xl p-2">
             {/* Question header */}
             <div className="flex items-baseline gap-2 mb-3">
               <span className="text-base font-medium text-neutral1">
@@ -141,31 +142,39 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
               <input
                 type="text"
                 placeholder="Ketik jawaban singkat..."
-                value={(answers[q.id] as string) || ""}
-                onChange={(e) => handleTextAnswer(q.id, e.target.value)}
-                className="w-full border border-neutral4 rounded-lg px-4 py-3 text-base outline-none focus:border-primary1 transition-colors"
+                value={isAdminOrAsisten ? (q.correct_answer_text || "") : ((answers[q.id] as string) || "")}
+                readOnly={isAdminOrAsisten}
+                onChange={(e) => !isAdminOrAsisten && handleTextAnswer(q.id, e.target.value)}
+                className={`w-full border rounded-lg px-4 py-3 text-base outline-none transition-colors ${isAdminOrAsisten ? "border-blue-500 bg-blue-50 cursor-default" : "border-neutral4 focus:border-primary1"}`}
               />
             )}
 
-            {/* Question type: Long Text */}
-            {q.type === "longtext" && (
-              <textarea
-                placeholder="Ketik jawaban panjang..."
-                rows={4}
-                value={(answers[q.id] as string) || ""}
-                onChange={(e) => handleTextAnswer(q.id, e.target.value)}
-                className="w-full border border-neutral4 rounded-lg px-4 py-3 text-base outline-none focus:border-primary1 transition-colors resize-none"
-              />
-            )}
+        {/* Question type: Long Text */}
+{q.type === "longtext" && (
+  <textarea
+    placeholder={isAdminOrAsisten ? "Tidak ada kunci jawaban — penilaian manual" : "Ketik jawaban panjang..."}
+    rows={4}
+    value={(answers[q.id] as string) || ""}
+    readOnly={isAdminOrAsisten}
+    disabled={isAdminOrAsisten}
+    onChange={(e) => !isAdminOrAsisten && handleTextAnswer(q.id, e.target.value)}
+    className={`w-full border rounded-lg px-4 py-3 text-base outline-none transition-colors resize-none ${
+      isAdminOrAsisten
+        ? "border-neutral4 bg-neutral5 text-neutral3 cursor-not-allowed"
+        : "border-neutral4 focus:border-primary1"
+    }`}
+  />
+)}
 
             {/* Question type: Number */}
             {q.type === "number" && (
               <input
                 type="number"
                 placeholder="0"
-                value={(answers[q.id] as string) || ""}
-                onChange={(e) => handleTextAnswer(q.id, e.target.value)}
-                className="w-full border border-neutral4 rounded-lg px-4 py-3 text-base outline-none focus:border-primary1 transition-colors"
+                value={isAdminOrAsisten ? (q.correct_answer_text || "") : ((answers[q.id] as string) || "")}
+                readOnly={isAdminOrAsisten}
+                onChange={(e) => !isAdminOrAsisten && handleTextAnswer(q.id, e.target.value)}
+                className={`w-full border rounded-lg px-4 py-3 text-base outline-none transition-colors ${isAdminOrAsisten ? "border-blue-500 bg-blue-50 cursor-default" : "border-neutral4 focus:border-primary1"}`}
               />
             )}
           </div>

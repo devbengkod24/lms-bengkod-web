@@ -45,8 +45,11 @@ interface QuizFormBuilderProps {
   onSave: (data: {
     title: string;
     questions: QuizQuestion[];
-    retryAttempts?: number | null;
-    timeLimit?: number | null;
+    config?: {
+      max_attempts: number | null;
+      duration_minutes: number | null;
+      passing_grade: number | null;
+    };
   }) => void;
   onCancel?: () => void;
   showHeaderButtons?: boolean;
@@ -158,31 +161,39 @@ const TYPE_CONFIG: Record<
 function QuestionPreview({ question }: { question: QuizQuestion }) {
   if (question.type === "single" || question.type === "multiple") {
     const isMultiple = question.type === "multiple";
+    const correctAnswer = question.correctAnswer;
+    const correctIds = Array.isArray(correctAnswer) ? correctAnswer : correctAnswer ? [correctAnswer] : [];
     return (
       <div className="flex flex-col gap-2 mt-2 min-h-[72px]">
-        {(question.options || []).map((o, i) => (
-          <div
-            key={i}
-            className="flex items-center gap-2 text-sm text-gray-400"
-          >
+        {(question.options || []).map((o, i) => {
+          const isCorrect = correctIds.includes(o.id);
+          return (
             <div
-              className={`w-3.5 h-3.5 border border-gray-300 ${isMultiple ? "rounded" : "rounded-full"}`}
-            />
-            <span>{o.text || `Opsi ${i + 1}`}</span>
-          </div>
-        ))}
+              key={i}
+              className={`flex items-center gap-2 text-sm ${isCorrect ? "text-primary1 font-medium" : "text-gray-400"}`}
+            >
+              <div
+                className={`w-3.5 h-3.5 border-2 ${isMultiple ? "rounded" : "rounded-full"} ${
+                  isCorrect ? "border-blue-500 bg-blue-500" : "border-gray-300"
+                } flex items-center justify-center`}
+              >
+                {isCorrect && (
+                  <div className={`w-1.5 h-1.5 ${isMultiple ? "rounded-sm" : "rounded-full"} bg-white`} />
+                )}
+              </div>
+              <span>{o.text || `Opsi ${i + 1}`}</span>
+            </div>
+          );
+        })}
       </div>
     );
   }
   if (question.type === "shorttext") {
     return (
-      <div className="h-8 border border-gray-300 rounded-lg px-3 flex items-center mt-2">
-        <input
-          type="text"
-          readOnly
-          placeholder="Jawaban singkat..."
-          className="w-full bg-transparent text-xs text-gray-400 outline-none placeholder:text-xs"
-        />
+      <div className="h-8 border border-gray-300 rounded-lg px-3 flex items-center mt-2 bg-blue-50 border-blue-200">
+        <span className="text-xs text-primary1 font-medium">
+          {question.correctAnswer || "Jawaban singkat..."}
+        </span>
       </div>
     );
   }
@@ -195,13 +206,10 @@ function QuestionPreview({ question }: { question: QuizQuestion }) {
   }
   if (question.type === "number") {
     return (
-      <div className="h-8 border border-gray-300 rounded-lg px-3 mt-2 flex items-center">
-        <input
-          type="number"
-          readOnly
-          placeholder="Jawaban dengan angka"
-          className="w-full bg-transparent text-xs text-gray-400 outline-none"
-        />
+      <div className="h-8 border border-gray-300 rounded-lg px-3 mt-2 flex items-center bg-blue-50 border-blue-200">
+        <span className="text-xs text-primary1 font-medium">
+          {question.correctAnswer || "Jawaban angka..."}
+        </span>
       </div>
     );
   }
@@ -270,8 +278,15 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
   const [isDragOver, setIsDragOver] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
-  const [retryAttempts, setRetryAttempts] = useState<number | null>(null);
-  const [timeLimit, setTimeLimit] = useState<number | null>(null);
+  const [config, setConfig] = useState<{
+    max_attempts: number | null;
+    duration_minutes: number | null;
+    passing_grade: number | null;
+  }>({
+    max_attempts: null,
+    duration_minutes: null,
+    passing_grade: null,
+  });
 
   const storageKey = itemId || courseId || "";
 
@@ -381,6 +396,14 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
             if (data?.title) {
               setQuizTitle(data.title);
             }
+            // Load configuration from API for section level
+            if (isSectionLevel && data?.configuration) {
+              setConfig({
+                max_attempts: data.configuration.max_attempts ?? null,
+                duration_minutes: data.configuration.duration_minutes ?? null,
+                passing_grade: data.configuration.passing_grade ?? null,
+              });
+            }
           })
           .catch((err) =>
             console.error("[QuizFormBuilder] Failed to load sub-section:", err),
@@ -402,6 +425,17 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
             /* keep initial questions */
           }
         }
+        // Load config from localStorage for section level
+        if (isSectionLevel) {
+          const savedConfig = localStorage.getItem(`quiz_config_${storageKey}`);
+          if (savedConfig) {
+            try {
+              setConfig(JSON.parse(savedConfig));
+            } catch {
+              /* keep default config */
+            }
+          }
+        }
       }
 
       // Always load title from localStorage
@@ -420,9 +454,13 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
         JSON.stringify(questions),
       );
       localStorage.setItem(`title_${storageKey}`, quizTitle);
+      // Save config to localStorage for section level
+      if (isSectionLevel) {
+        localStorage.setItem(`quiz_config_${storageKey}`, JSON.stringify(config));
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [questions, quizTitle, storageKey, isHydrated]);
+  }, [questions, quizTitle, config, storageKey, isHydrated, isSectionLevel]);
 
   const activeQuestion = questions.find((q) => q.id === activeQuestionId);
   const totalPoints = questions.reduce((sum, q) => sum + q.points, 0);
@@ -474,6 +512,14 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
           }
           if (data?.title) {
             setQuizTitle(data.title);
+          }
+          // Load configuration from API for section level
+          if (isSectionLevel && data?.configuration) {
+            setConfig({
+              max_attempts: data.configuration.max_attempts ?? null,
+              duration_minutes: data.configuration.duration_minutes ?? null,
+              passing_grade: data.configuration.passing_grade ?? null,
+            });
           }
         })
         .catch((err) =>
@@ -611,9 +657,18 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
   };
 
   const handleSave = async () => {
+    const currentTotalPoints = questions.reduce((sum, q) => sum + (q.points || 0), 0);
+    if (currentTotalPoints !== 100) {
+      toast.error(`Total poin harus 100 (sekarang: ${currentTotalPoints})`);
+      return;
+    }
     setIsSaving(true);
     try {
-      await onSave({ title: quizTitle, questions, retryAttempts, timeLimit });
+      await onSave({
+        title: quizTitle,
+        questions,
+        config: isSectionLevel ? config : undefined,
+      });
     } finally {
       setIsSaving(false);
     }
@@ -682,6 +737,7 @@ return (
           category={category}
           courseId={courseId}
           subSectionId={subSectionId}
+          isSectionLevel={isSectionLevel}
           onDragStart={(type) => setDraggingType(type as QuestionType)}
           onAddComponent={(type) => handleAddQuestion(type as QuestionType)}
           onApplyTemplate={(template) => {
@@ -919,7 +975,7 @@ return (
           </div>
 
           <div className="flex-1 overflow-y-auto p-4">
-            {!activeQuestion ? (
+            {!activeQuestion && !isSectionLevel ? (
               <div className="flex flex-col items-center text-center pt-6">
                 <svg
                   className="w-10 h-10 text-[#e2e8f0] mb-3"
@@ -935,6 +991,67 @@ return (
                 <p className="text-xs text-[#888888] leading-relaxed">
                   Klik soal di canvas untuk mengedit propertinya
                 </p>
+              </div>
+            ) : !activeQuestion && isSectionLevel ? (
+              <div className="space-y-3">
+                <p className="text-xs font-bold text-[#888888] uppercase tracking-wider mb-3">
+                  Konfigurasi Quiz
+                </p>
+                <div>
+                  <label className="text-xs text-[#6b7280] block mb-1">
+                    Maks. Percobaan
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={config.max_attempts ?? ""}
+                    onChange={(e) =>
+                      setConfig((c) => ({
+                        ...c,
+                        max_attempts: e.target.value ? Number(e.target.value) : null,
+                      }))
+                    }
+                    placeholder="Tak terbatas"
+                    className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-xs outline-none focus:border-primary1"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-[#6b7280] block mb-1">
+                    Durasi (menit)
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={config.duration_minutes ?? ""}
+                    onChange={(e) =>
+                      setConfig((c) => ({
+                        ...c,
+                        duration_minutes: e.target.value ? Number(e.target.value) : null,
+                      }))
+                    }
+                    placeholder="Tanpa batas waktu"
+                    className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-xs outline-none focus:border-primary1"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-[#6b7280] block mb-1">
+                    Passing Grade
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={config.passing_grade ?? ""}
+                    onChange={(e) =>
+                      setConfig((c) => ({
+                        ...c,
+                        passing_grade: e.target.value ? Number(e.target.value) : null,
+                      }))
+                    }
+                    placeholder="Contoh: 70"
+                    className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-xs outline-none focus:border-primary1"
+                  />
+                </div>
               </div>
             ) : (
               <div>
@@ -1143,6 +1260,26 @@ return (
                         })
                       }
                       placeholder="Ketik jawaban benar"
+                      className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-xs text-primary1 outline-none focus:border-primary1 transition-colors"
+                    />
+                  </>
+                )}
+
+                {activeQuestion.type === "number" && (
+                  <>
+                    <label className="text-xs font-medium text-[#6b7280] uppercase tracking-wider block mb-1.5">
+                      Jawaban Benar
+                    </label>
+                    <input
+                      type="number"
+                      value={(activeQuestion.correctAnswer as string) || ""}
+                      onChange={(e) =>
+                        handleUpdateQuestion({
+                          ...activeQuestion,
+                          correctAnswer: e.target.value,
+                        })
+                      }
+                      placeholder="Ketik jawaban angka"
                       className="w-full border border-[#e2e8f0] rounded-[8px] px-3 py-2 text-xs text-primary1 outline-none focus:border-primary1 transition-colors"
                     />
                   </>

@@ -58,6 +58,8 @@ export default function SubSectionFormBuilderPage() {
   const [title, setTitle] = useState(itemName);
   const [isEditingTitle, setIsEditingTitle] = useState(isFromSection); // Auto-focus edit if from section
   const [showSaveSuccess, setShowSaveSuccess] = useState(false);
+  const [showSaveError, setShowSaveError] = useState(false);
+  const [saveErrorMessage, setSaveErrorMessage] = useState("");
 
   const getBackUrl = () => {
     const courseId = searchParams.get("courseId") || "";
@@ -280,7 +282,7 @@ export default function SubSectionFormBuilderPage() {
     setShowSaveSuccess(true);
   };
 
-  const handleQuizSave = async (data: { title: string; questions: any[] }) => {
+  const handleQuizSave = async (data: { title: string; questions: any[]; config?: any }) => {
     try {
       // Save to quiz_builder_${itemId} so QuizFormBuilder can load it on next edit
       localStorage.setItem(
@@ -369,9 +371,22 @@ export default function SubSectionFormBuilderPage() {
                     };
                   });
                 }
+                if ((q.type === "shorttext" || q.type === "number") && q.correctAnswer) {
+                  field.correct_answer_text = q.correctAnswer;
+                }
                 return field;
               },
             );
+          }
+
+          // Add configuration if present (for section level quiz)
+          if (data.config && isFromSection) {
+            const configPayload: any = {
+              max_attempts: data.config.max_attempts ?? null,
+              duration_minutes: data.config.duration_minutes ?? null,
+              passing_grade: data.config.passing_grade ?? null,
+            };
+            apiPayload.configuration = configPayload;
           }
 
           console.log("Updating via API:", {
@@ -471,21 +486,23 @@ export default function SubSectionFormBuilderPage() {
       setShowSaveSuccess(true);
     } catch (err) {
       console.error("Failed to save quiz:", err);
-      toast.error("Gagal menyimpan quiz");
+      const errorMsg = err?.data?.error || err?.message || "Gagal menyimpan quiz";
+      setSaveErrorMessage(errorMsg);
+      setShowSaveError(true);
     }
   };
 
   const handleTugasSave = async (data: {
     title: string;
-    soal: string;
-    deskripsi: string;
     blocks: any[];
     config: any;
+    startTime: string;
+    deadline: string;
   }) => {
     // Save to tugas_builder_${itemId} so TugasFormBuilder can load it on next edit
     localStorage.setItem(
       `tugas_builder_${itemId}`,
-      JSON.stringify(data.blocks),
+      JSON.stringify({ blocks: data.blocks, title: data.title, startTime: data.startTime, deadline: data.deadline }),
     );
     localStorage.setItem(`title_${itemId}`, data.title);
     // Also save in saved_* format for preview
@@ -493,10 +510,10 @@ export default function SubSectionFormBuilderPage() {
       `saved_tugas_${itemId}`,
       JSON.stringify({
         title: data.title,
-        soal: data.soal,
-        deskripsi: data.deskripsi,
         blocks: data.blocks,
         config: data.config,
+        startTime: data.startTime,
+        deadline: data.deadline,
       }),
     );
     localStorage.setItem(`saved_title_${itemId}`, data.title);
@@ -523,7 +540,11 @@ export default function SubSectionFormBuilderPage() {
           let endpoint = "";
           let apiFn: any = null;
           let isCreateNew = false;
-          let apiPayload: any = { title: data.title };
+          let apiPayload: any = {
+            title: data.title,
+            start_time: data.startTime || null,
+            end_time: data.deadline || null,
+          };
 
           if (isTemporaryId) {
             if (searchParams.get("parentSectionId")) {
@@ -555,7 +576,7 @@ export default function SubSectionFormBuilderPage() {
             apiFn = putAdminSubSection;
           }
 
-          // Convert blocks to builder_fields format for article
+          // Convert blocks to builder_fields format for tugas - INCLUDE all fields
           if (data.blocks && data.blocks.length > 0) {
             apiPayload.builder_fields = data.blocks.map(
               (block: any, idx: number) => {
@@ -570,17 +591,37 @@ export default function SubSectionFormBuilderPage() {
                   strContent.toLowerCase() !== "undefined"
                     ? rawContent
                     : " ";
+
+                // Parse content JSON for file type to extract top-level fields
+                const isFileType = block.type === "file" || block.type === "file_upload";
+                let fileConfig: any = {};
+                if (isFileType && safeContent && safeContent !== " ") {
+                  try {
+                    fileConfig = JSON.parse(safeContent);
+                  } catch {}
+                }
+
                 return {
                   type: block.type,
-                  content: safeContent,
+                  content: isFileType ? (fileConfig.content || safeContent) : safeContent,
+                  points: block.points || 0,
                   sort_order: idx + 1,
                   is_required: false,
+                  is_locked: block.is_locked ?? false,
+                  // File-specific fields (only for file type)
+                  ...(isFileType ? {
+                    file_url: fileConfig.uploadedFileUrl || null,
+                    file_name: fileConfig.uploadedFileName || null,
+                    label: fileConfig.label || null,
+                    allowed_types: fileConfig.allowedTypes || null,
+                    max_size: fileConfig.maxSize || null,
+                  } : {}),
                 };
               },
             );
           }
 
-          console.log("Updating article via API:", {
+          console.log("Updating tugas via API:", {
             itemId,
             isFromSection,
             isTemporaryId,
@@ -664,8 +705,12 @@ export default function SubSectionFormBuilderPage() {
             }
           }
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error("Failed to update title:", err);
+        const errorMsg = err?.data?.error || err?.message || "Gagal menyimpan tugas";
+        setSaveErrorMessage(errorMsg);
+        setShowSaveError(true);
+        return;
       }
     }
 
@@ -720,6 +765,20 @@ export default function SubSectionFormBuilderPage() {
         const parsed = JSON.parse(tugasData);
         // Handle both array format and object format
         const blocks = Array.isArray(parsed) ? parsed : parsed.blocks || [];
+        // Preserve existing startTime and deadline if they exist
+        const existingSaved = localStorage.getItem(`saved_tugas_${itemId}`);
+        let existingStartTime = "";
+        let existingDeadline = "";
+        if (existingSaved) {
+          try {
+            const existingParsed = JSON.parse(existingSaved);
+            existingStartTime = existingParsed.startTime || "";
+            existingDeadline = existingParsed.deadline || "";
+          } catch {}
+        }
+        // Use NEW values from parsed if available, otherwise fall back to existing
+        const startTime = parsed.startTime || existingStartTime;
+        const deadline = parsed.deadline || existingDeadline;
         localStorage.setItem(
           `saved_tugas_${itemId}`,
           JSON.stringify({
@@ -728,6 +787,8 @@ export default function SubSectionFormBuilderPage() {
             soal: parsed.soal || "",
             deskripsi: parsed.deskripsi || "",
             config: parsed.config || {},
+            startTime,
+            deadline,
           }),
         );
         localStorage.setItem(`saved_title_${itemId}`, itemName);
@@ -799,7 +860,12 @@ export default function SubSectionFormBuilderPage() {
       );
       const quizData = quizDataByItem || quizDataByCourse;
       if (quizData) {
-        handleQuizSave({ title: finalTitle, questions: JSON.parse(quizData) });
+        // Load config from localStorage
+        const configDataByItem = localStorage.getItem(`quiz_config_${itemId}`);
+        const configDataByCourse = localStorage.getItem(`quiz_config_${searchParams.get("courseId")}`);
+        const configData = configDataByItem || configDataByCourse;
+        const config = configData ? JSON.parse(configData) : undefined;
+        handleQuizSave({ title: finalTitle, questions: JSON.parse(quizData), config });
       }
     } else if (normalizedCategory === "tugas") {
       const tugasDataByItem = localStorage.getItem(`tugas_builder_${itemId}`);
@@ -811,10 +877,10 @@ export default function SubSectionFormBuilderPage() {
         const parsed = JSON.parse(tugasData);
         handleTugasSave({
           title: finalTitle,
-          soal: parsed.soal || "",
-          deskripsi: parsed.deskripsi || "",
           blocks: parsed.blocks || [],
           config: parsed.config || {},
+          startTime: parsed.startTime || "",
+          deadline: parsed.deadline || "",
         });
       }
     }
@@ -959,6 +1025,45 @@ export default function SubSectionFormBuilderPage() {
               <button
                 onClick={() => setShowSaveSuccess(false)}
                 className="w-full px-4 py-2.5 bg-primary1 hover:bg-primary2 text-white rounded-lg text-sm font-medium transition-colors"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Save Error Modal */}
+      {showSaveError && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100]">
+          <div className="bg-white rounded-xl w-full max-w-sm mx-4 overflow-hidden shadow-2xl">
+            <div className="p-6">
+              <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-red-100 rounded-full">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  height="24"
+                  width="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#ef4444"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="15" y1="9" x2="9" y2="15" />
+                  <line x1="9" y1="9" x2="15" y2="15" />
+                </svg>
+              </div>
+              <h3 className="text-lg font-semibold text-center text-gray-900 mb-2">
+                Gagal Menyimpan
+              </h3>
+              <p className="text-sm text-center text-gray-500 mb-6">
+                {saveErrorMessage}
+              </p>
+              <button
+                onClick={() => setShowSaveError(false)}
+                className="w-full px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm font-medium transition-colors"
               >
                 OK
               </button>

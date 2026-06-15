@@ -3,7 +3,9 @@
 interface SubmittedAnswer {
   builder_field_id: number;
   value_text: string;
-  score?: string;
+  score?: number | null;
+  attempt_number?: number;
+  is_best?: boolean;
 }
 
 interface QuizOption {
@@ -18,6 +20,7 @@ interface QuizQuestion {
   content: string;
   points: number;
   options?: QuizOption[];
+  correct_answer_text?: string;
 }
 
 interface QuizResultProps {
@@ -27,11 +30,32 @@ interface QuizResultProps {
   submittedAt: string;
   score?: string;
   totalPoints?: number;
+  status?: string;
+  onReAttempt?: () => void;
+  attemptsUsed?: number;
+  attemptsLeft?: number | null;
+  bestScore?: number;
+  passingGrade?: number | null;
 }
 
-export default function QuizResult({ quizTitle, questions, answers, submittedAt, score, totalPoints }: QuizResultProps) {
+export default function QuizResult({
+  quizTitle,
+  questions,
+  answers,
+  submittedAt,
+  score,
+  totalPoints,
+  status,
+  onReAttempt,
+  attemptsUsed,
+  attemptsLeft,
+  bestScore,
+  passingGrade,
+}: QuizResultProps) {
   const formatDate = (dateString: string) => {
+    if (!dateString) return "-";
     const date = new Date(dateString);
+    if (isNaN(date.getTime())) return "Invalid Date";
     return date.toLocaleDateString("id-ID", {
       day: "2-digit",
       month: "long",
@@ -41,14 +65,25 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
     });
   };
 
+  // Tambah fungsi helper
+const getScoreColor = () => {
+  if (!passingGrade || score === undefined) return "text-green-600";
+  return Number(score) >= passingGrade ? "text-green-600" : "text-red-500";
+};
+
   const getAnswerForQuestion = (questionId: number) => {
-    const answer = answers.find((a) => a.builder_field_id === questionId);
-    return answer?.value_text || "";
+    // Ambil jawaban dari LATEST attempt (last in array for that questionId)
+    const matches = answers.filter((a) => a.builder_field_id === questionId);
+    const latest = matches[matches.length - 1];
+    return latest?.value_text || "";
   };
 
   const getScoreForQuestion = (questionId: number) => {
-    const answer = answers.find((a) => a.builder_field_id === questionId);
-    return answer?.score || "0";
+    // Ambil score dari LATEST attempt (last in array for that questionId)
+    const matches = answers.filter((a) => a.builder_field_id === questionId);
+    const latest = matches[matches.length - 1];
+    if (latest?.score === undefined || latest?.score === null) return "0";
+    return String(latest.score);
   };
 
   const formatScore = (scoreStr: string) => {
@@ -61,19 +96,48 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
   const isNumber = (type: string) => type === "number";
   const isSingleOrMultiple = (type: string) => type === "single" || type === "multiple";
 
+  const canReAttempt = onReAttempt && attemptsLeft !== 0 && status !== "PENDING_GRADING";
+  const isPendingGrading = status === "PENDING_GRADING";
+  const hasLongTextQuestion = questions.some((q) => q.type === "longtext");
+
   return (
     <div className="max-w-6xl mx-auto px-6 py-6">
       {/* Quiz Title & Meta */}
       <div className="mb-8">
-        <h2 className="text-xl font-semibold text-neutral1 mb-1">{quizTitle}</h2>
-        <p className="text-sm text-neutral2">
-          Terkumpul pada {formatDate(submittedAt)}
-          {score !== undefined && totalPoints !== undefined && (
-            <span className="ml-3 px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-              {formatScore(score)} / {totalPoints} poin
-            </span>
-          )}
-        </p>
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-semibold text-neutral1 mb-1">{quizTitle}</h2>
+            <p className="text-sm text-neutral2">Terkumpul pada {formatDate(submittedAt)}</p>
+          </div>
+
+          {/* Score Display - Right Side - hanya jika pending grading DAN ada longtext question */}
+          {isPendingGrading && hasLongTextQuestion ? (
+            <div className="text-right">
+              <div className="flex items-center justify-end gap-2 text-amber-600">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <span className="font-medium">Menunggu Dinilai</span>
+              </div>
+              <p className="text-xs text-neutral3 mt-1">
+                Skor Terbaik: {bestScore !== undefined ? bestScore : "—"}
+              </p>
+            </div>
+          ) : score !== undefined && totalPoints !== undefined ? (
+            <div className="text-right">
+              <div className="flex items-baseline justify-end gap-0.5">
+                <span className={`text-3xl font-semibold ${getScoreColor()}`}>
+  {formatScore(score)}
+</span>
+                <span className="text-lg text-neutral3">/ {totalPoints}</span>
+              </div>
+              {bestScore !== undefined && (
+                <p className="text-xs text-neutral3 mt-1">Skor Terbaik: {bestScore}</p>
+              )}
+            </div>
+          ) : null}
+        </div>
       </div>
 
       {/* Results */}
@@ -83,13 +147,20 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
           const studentScore = getScoreForQuestion(q.id);
 
           return (
-            <div key={q.id} className="bg-white rounded-xl border border-neutral4 p-6">
+            <div key={q.id} className="bg-white rounded-xl p-2">
               {/* Question header */}
-              <div className="flex items-baseline gap-2 mb-3">
-                <span className="text-base font-medium text-neutral1">
-                  {index + 1}. {q.content || "Pertanyaan"}
-                </span>
-                <span className="text-xs text-neutral3">· {formatScore(studentScore)} poin</span>
+              <div className="flex items-baseline justify-between gap-2 mb-3">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-base font-medium text-neutral1">
+                    {index + 1}. {q.content || "Pertanyaan"}
+                  </span>
+                  <span className="text-xs text-neutral3">· {formatScore(studentScore)} poin</span>
+                </div>
+                {(q.type === "single" || q.type === "multiple" || isShortText(q.type) || isNumber(q.type)) && (
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${Number(studentScore) > 0 ? "bg-blue-100 text-blue-600" : "bg-red-100 text-red-600"}`}>
+                    {Number(studentScore) > 0 ? "Benar" : "Salah"}
+                  </span>
+                )}
               </div>
 
               {/* Answer based on type */}
@@ -105,13 +176,9 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
                       <div
                         key={opt.id}
                         className={`flex items-center gap-2 p-2 rounded-lg border ${
-                          isCorrect
-                            ? "border-blue-500 bg-blue-50"
-                            : isWrong
+                          isStudentAnswer
                             ? "border-neutral4 bg-neutral5"
-                            : isCorrectOption
-                            ? "border-neutral4"
-                            : "border-neutral4"
+                            : "border-neutral4 bg-white"
                         }`}
                       >
                         <div
@@ -136,12 +203,6 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
                           )}
                         </div>
                         <span className="text-sm text-neutral1">{opt.label}</span>
-                        {isCorrect && (
-                          <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
-                        )}
-                        {isCorrectOption && !isStudentAnswer && (
-                          <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
-                        )}
                       </div>
                     );
                   })}
@@ -163,11 +224,9 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
                       <div
                         key={opt.id}
                         className={`flex items-center gap-2 p-2 rounded-lg border ${
-                          isCorrect
-                            ? "border-blue-500 bg-blue-50"
-                            : isWrong
+                          isStudentAnswer
                             ? "border-neutral4 bg-neutral5"
-                            : "border-neutral4"
+                            : "border-neutral4 bg-white"
                         }`}
                       >
                         <div
@@ -192,12 +251,6 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
                           )}
                         </div>
                         <span className="text-sm text-neutral1">{opt.label}</span>
-                        {isCorrect && (
-                          <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
-                        )}
-                        {isMissedCorrect && (
-                          <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
-                        )}
                       </div>
                     );
                   })}
@@ -207,31 +260,11 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
               {/* Short Text / Long Text / Number - needs manual grading */}
               {(isShortText(q.type) || isLongText(q.type) || isNumber(q.type)) && (
                 <div className="space-y-3">
-                  <div className="p-4 bg-neutral5 rounded-lg border border-neutral4">
+                  <div className="p-4 rounded-lg border border-neutral4 bg-neutral5">
                     <p className="text-sm text-neutral2 mb-1">Your Answer:</p>
                     <p className="text-base text-neutral1 font-medium">
                       {studentAnswer || "-"}
                     </p>
-                  </div>
-                  <div className="flex items-center gap-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="text-yellow-600"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <polyline points="12 6 12 12 16 14" />
-                    </svg>
-                    <span className="text-sm text-yellow-700 font-medium">
-                      Menunggu dinilai oleh Asisten
-                    </span>
                   </div>
                 </div>
               )}
@@ -239,6 +272,23 @@ export default function QuizResult({ quizTitle, questions, answers, submittedAt,
           );
         })}
       </div>
+
+      {/* Re-attempt Button - selalu tampil jika attemptsLeft > 0, tapi disabled saat pending grading */}
+      {attemptsLeft !== 0 && onReAttempt && (
+        <div className="mt-8 flex justify-end">
+          <button
+            onClick={onReAttempt}
+            disabled={isPendingGrading}
+            className={`px-6 py-2.5 rounded-lg font-medium transition-colors text-sm ${
+              isPendingGrading
+                ? "bg-neutral4 text-neutral2 cursor-not-allowed"
+                : "bg-primary1 hover:bg-primary2 text-white"
+            }`}
+          >
+            {isPendingGrading ? "Kerjakan Lagi" : "Kerjakan Lagi"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
