@@ -584,7 +584,7 @@ const HomeDosenAsisten = () => {
                 ))
               )}
             </div>
-            <div className="flex items-center justify-center py-3 border-t border-gray-100 bg-gray-50/60">
+            <div className="px-4 py-2 border-t border-gray-100">
               <Pagination
                 totalPages={totalPagesLaporan}
                 currentPage={currentPageLaporan}
