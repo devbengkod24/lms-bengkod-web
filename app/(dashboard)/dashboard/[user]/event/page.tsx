@@ -205,14 +205,20 @@ const HomeDashboardEventPage = () => {
                       {index + 1}
                     </td>
                     <td className="px-6 py-4 min-w-[120px]">
-                      <Image
-                        src={`${event.images[0].image}`}
-                        alt="Event Image"
-                        width={96}
-                        height={64}
-                        className="w-24 h-16 object-cover rounded-[6px] transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-lg cursor-pointer"
-                        onClick={() => handleImageClick(event.id)}
-                      />
+                      {event.images && event.images[0] ? (
+                        <Image
+                          src={`${event.images[0].image}`}
+                          alt="Event Image"
+                          width={96}
+                          height={64}
+                          className="w-24 h-16 object-cover rounded-[6px] transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-lg cursor-pointer"
+                          onClick={() => handleImageClick(event.id)}
+                        />
+                      ) : (
+                        <div className="w-24 h-16 bg-gray-200 rounded-[6px] flex items-center justify-center text-gray-400 text-xs">
+                          No Image
+                        </div>
+                      )}
                     </td>
                     <td className="px-6 py-4 min-w-[250px]">
                       <div className="text-xs flex flex-col gap-1">
