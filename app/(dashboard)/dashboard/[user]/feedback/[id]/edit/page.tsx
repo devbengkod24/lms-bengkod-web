@@ -142,7 +142,7 @@ const DashboardEditFeedbackPage = () => {
         <p className="text-neutral3 text-sm">Feedback</p>
       </div>
       {/* form */}
-      <form onSubmit={handlePutFeedback} className="max-w-5xl">
+      <form onSubmit={handlePutFeedback} className="w-full">
         <div className="grid grid-cols-3 gap-x-4">
           {/* student */}
           <div className="block" ref={dropdownRef}>
