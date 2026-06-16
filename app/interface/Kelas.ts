@@ -129,9 +129,15 @@ export interface Assignment {
   end_time?: string; // v3 API uses end_time instead of deadline
   file: string | null;
   deadline: string;
-  student: {
+  student?: {
     total_submitted: number;
     student_need_to_submit: number;
+  };
+  submission_summary?: {
+    total_students: number;
+    submitted: number;
+    pending_grading: number;
+    graded: number;
   };
 }
 

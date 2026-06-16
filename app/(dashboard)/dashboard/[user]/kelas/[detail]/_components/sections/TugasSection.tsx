@@ -55,7 +55,7 @@ export default function TugasSection({
         </div>
         <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
           <input type="text" value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }} className="px-4 py-2 border border-gray-200 rounded-[8px] text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/50 focus:border-[#1E3A8A] transition-all duration-300" placeholder="Cari Tugas" />
-          <Link href={{ pathname: `${kelasItem.classroom.id}/tambah-tugas`, query: { idClassroom: `${kelasItem.classroom.id}` } }} className="flex items-center gap-2 text-white text-[13px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none">
+          <Link href={{ pathname: `${kelasItem.classroom.id}/tambah-tugas`, query: { idClassroom: `${kelasItem.classroom.id}` } }} className="flex items-center gap-2 text-white text-[15px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none">
             + Tambah Tugas
           </Link>
         </div>
@@ -91,20 +91,30 @@ export default function TugasSection({
                   {role_user !== "admin" && (
                     <div className="flex-1 py-2 px-3 rounded-[6px] text-center">
                       {(() => {
-                        const submitted = tugasItem.student?.total_submitted ?? 0;
-                        const total = tugasItem.student?.student_need_to_submit ?? 0;
+                        const submitted = tugasItem.submission_summary?.submitted ?? tugasItem.student?.total_submitted ?? 0;
+                        const total = tugasItem.submission_summary?.total_students ?? tugasItem.student?.student_need_to_submit ?? 0;
+                        const pending = tugasItem.submission_summary?.pending_grading ?? 0;
+                        const graded = tugasItem.submission_summary?.graded ?? 0;
                         const progress = total > 0 ? (submitted / total) * 100 : 0;
                         return (
-                          <div className="flex items-center gap-2">
-                            <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                              <div
-                                className={`h-full rounded-full ${progress === 100 ? "bg-green-500" : progress > 0 ? "bg-yellow-500" : "bg-gray-300"}`}
-                                style={{ width: `${progress}%` }}
-                              />
+                          <div className="flex flex-col gap-1">
+                            <div className="flex items-center gap-2">
+                              <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full ${progress === 100 ? "bg-green-500" : progress > 0 ? "bg-yellow-500" : "bg-gray-300"}`}
+                                  style={{ width: `${progress}%` }}
+                                />
+                              </div>
+                              <span className="text-xs text-[#1E3A8A] font-medium whitespace-nowrap">
+                                {submitted}/{total}
+                              </span>
                             </div>
-                            <span className="text-xs text-[#1E3A8A] font-medium whitespace-nowrap">
-                              {submitted}/{total}
-                            </span>
+                            {(pending > 0 || graded > 0) && (
+                              <div className="flex items-center justify-center gap-2 text-[10px] text-gray-500">
+                                {pending > 0 && <span className="text-yellow-600">⏳ {pending} belum dinilai</span>}
+                                {graded > 0 && <span className="text-green-600">✓ {graded} dinilai</span>}
+                              </div>
+                            )}
                           </div>
                         );
                       })()}
@@ -153,20 +163,30 @@ export default function TugasSection({
                     {role_user !== "admin" && (
                       <td className="px-6 py-4 text-center">
                         {(() => {
-                          const submitted = tugasItem.student?.total_submitted ?? 0;
-                          const total = tugasItem.student?.student_need_to_submit ?? 0;
+                          const submitted = tugasItem.submission_summary?.submitted ?? tugasItem.student?.total_submitted ?? 0;
+                          const total = tugasItem.submission_summary?.total_students ?? tugasItem.student?.student_need_to_submit ?? 0;
+                          const pending = tugasItem.submission_summary?.pending_grading ?? 0;
+                          const graded = tugasItem.submission_summary?.graded ?? 0;
                           const progress = total > 0 ? (submitted / total) * 100 : 0;
                           return (
-                            <div className="flex items-center gap-2">
-                              <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden max-w-[80px]">
-                                <div
-                                  className={`h-full rounded-full ${progress === 100 ? "bg-green-500" : progress > 0 ? "bg-yellow-500" : "bg-gray-300"}`}
-                                  style={{ width: `${progress}%` }}
-                                />
+                            <div className="flex flex-col items-center gap-1">
+                              <div className="flex items-center gap-2">
+                                <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden max-w-[80px]">
+                                  <div
+                                    className={`h-full rounded-full ${progress === 100 ? "bg-green-500" : progress > 0 ? "bg-yellow-500" : "bg-gray-300"}`}
+                                    style={{ width: `${progress}%` }}
+                                  />
+                                </div>
+                                <span className="text-xs text-slate-600 whitespace-nowrap">
+                                  {submitted} / {total}
+                                </span>
                               </div>
-                              <span className="text-xs text-slate-600 whitespace-nowrap">
-                                {submitted} / {total}
-                              </span>
+                              {(pending > 0 || graded > 0) && (
+                                <div className="flex items-center gap-2 text-[10px] text-gray-500">
+                                  {pending > 0 && <span className="text-yellow-600">⏳ {pending}</span>}
+                                  {graded > 0 && <span className="text-green-600">✓ {graded}</span>}
+                                </div>
+                              )}
                             </div>
                           );
                         })()}
