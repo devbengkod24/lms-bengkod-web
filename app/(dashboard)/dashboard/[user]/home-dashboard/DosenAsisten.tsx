@@ -578,7 +578,7 @@ const HomeDosenAsisten = () => {
                     </div>
                     <div className="text-center flex-shrink-0">
                       <p className="text-[14px] font-bold text-red-500">{profile.role === "assistant" ? `${m.alpha_count}×` : `${m.submitted} / ${m.total}`}</p>
-                      <p className="text-[10px] text-gray-400">{profile.role === "assistant" ? "Alpha" : "Tugas"}</p>
+                      <p className="text-[10px] text-gray-400">{profile.role === "assistant" ? "tidak kumpul" : "Tugas"}</p>
                     </div>
                   </div>
                 ))
