@@ -242,7 +242,7 @@ const DashboardKursus = () => {
           listCourses.data.map((k, index) => (
             <div
               key={index}
-              className="max-w-[90%] lg:max-w-full mx-auto rounded-xl transition-all duration-200 ease-in-out transform hover:shadow-[rgba(7,_65,_210,_0.1)_0px_9px_30px] hover:scale-105 min-h-[420px] flex flex-col"
+                className="w-full rounded-xl transition-all duration-200 ease-in-out transform hover:shadow-[rgba(7,_65,_210,_0.1)_0px_9px_30px] hover:scale-105 min-h-[420px] flex flex-col"
             >
               <div className="h-full bg-white rounded-lg p-4 flex flex-col">
                 <div className="relative w-full h-[200px] rounded-md overflow-hidden bg-neutral5 flex-shrink-0">
@@ -344,7 +344,7 @@ const DashboardKursus = () => {
                     </span>
                   </a>
                   <Link
-                    href={`kursus/${k.id}`}
+                    href={`kursus/${k.id}/section`}
                     className="relative group flex gap-1 items-center justify-center py-1 rounded-md hover:bg-blue-100 border-2 hover:border-blue-300 hover:text-blue-600 hover:fill-blue-600 font-medium transition-all ease-in-out duration-150"
                   >
                     <svg
@@ -355,7 +355,7 @@ const DashboardKursus = () => {
                       <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm120-80h200q17 0 28.5-11.5T560-320q0-17-11.5-28.5T520-360H320q-17 0-28.5 11.5T280-320q0 17 11.5 28.5T320-280Zm0-160h320q17 0 28.5-11.5T680-480q0-17-11.5-28.5T640-520H320q-17 0-28.5 11.5T280-480q0 17 11.5 28.5T320-440Zm0-160h320q17 0 28.5-11.5T680-640q0-17-11.5-28.5T640-680H320q-17 0-28.5 11.5T280-640q0 17 11.5 28.5T320-600Zm160-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790ZM200-200v-560 560Z" />
                     </svg>
                     <span className="absolute bottom-full mb-1 hidden px-2 py-1 text-xs text-white bg-black rounded-md shadow-lg opacity-0 group-hover:opacity-100 group-hover:block transition-opacity duration-150">
-                      Detail
+                      List Section
                     </span>
                   </Link>
                   <Link

@@ -26,65 +26,27 @@ export const getAdminListCourses = async (
 };
 
 // Create Courses
-export const postAdminCourses = async (
-  image: string,
-  background_image: string,
-  title: string,
-  author: string,
-  url_trailer: string,
-  description: string,
-  brief_description: string,
-  tools: string,
-  teaching_method: string,
-  level: string,
-  category: string,
-  lecture_id: number
-): Promise<AxiosResponse> =>
-  createPostRequest(`/api/v2/courses`, {
-    image,
-    background_image,
-    title,
-    author,
-    url_trailer,
-    description,
-    brief_description,
-    tools,
-    teaching_method,
-    level,
-    category,
-    lecture_id,
-  });
+export const postAdminCourses = async (data: {
+  title: string;
+  description: string;
+  image: string;
+  tools: string;
+  level: string;
+  lecture_id: number;
+}): Promise<AxiosResponse> => createPostRequest(`/api/v2/courses`, data);
 
 // Update Courses
 export const putAdminCourses = async (
   course_id: string,
-  image: string,
-  background_image: string,
-  title: string,
-  author: string,
-  url_trailer: string,
-  description: string,
-  brief_description: string,
-  tools: string,
-  teaching_method: string,
-  level: string,
-  category: string,
-  lecture_id: number
-): Promise<AxiosResponse> =>
-  createPutRequest(`/api/v2/courses/${course_id}`, {
-    image,
-    background_image,
-    title,
-    author,
-    url_trailer,
-    description,
-    brief_description,
-    tools,
-    teaching_method,
-    level,
-    category,
-    lecture_id,
-  });
+  data: {
+    title: string;
+    description: string;
+    image: string;
+    tools: string;
+    level: string;
+    lecture_id: number;
+  }
+): Promise<AxiosResponse> => createPutRequest(`/api/v2/courses/${course_id}`, data);
 
 // Delete Course
 export const deleteAdminCourse = async (

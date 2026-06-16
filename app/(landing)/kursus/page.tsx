@@ -142,16 +142,18 @@ const KelasPage = () => {
               <Link
                 href={`/kursus/${k.id}`}
                 key={index}
-                className="max-w-[90%] lg:max-w-full mx-auto rounded-xl transition-all duration-200 ease-in-out transform hover:shadow-[rgba(7,_65,_210,_0.1)_0px_9px_30px] hover:scale-105"
+                className="w-full rounded-xl transition-all duration-200 ease-in-out transform hover:shadow-[rgba(7,_65,_210,_0.1)_0px_9px_30px] hover:scale-105"
               >
                 <div className="h-full bg-white rounded-lg p-4">
-                  <Image
-                    src={k.image}
-                    alt={k.title}
-                    width={800}
-                    height={500}
-                    className="w-full h-auto rounded-md"
-                  />
+                  <div className="relative w-full h-[180px] rounded-md overflow-hidden bg-neutral5">
+                    <Image
+                      src={k.image}
+                      alt={k.title}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 30vw"
+                    />
+                  </div>
                   <div className="mt-2 flex flex-col justify-between gap-1">
                     {/* Judul Kursus */}
                     <p className="font-semibold text-base md:text-lg">
