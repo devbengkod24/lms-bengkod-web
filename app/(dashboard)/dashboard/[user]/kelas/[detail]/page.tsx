@@ -26,7 +26,7 @@ import { getRolePath } from "@/app/lib/getRolePath";
 const SECTIONS = [
   { id: "pertemuan", label: "Pertemuan" },
   { id: "mahasiswa", label: "Mahasiswa" },
-  { id: "penilaian", label: "Penilaian" },
+  { id: "penilaian", label: "Penilaian", roles: ["dosen", "asisten"] },
   { id: "tugas", label: "Tugas" },
   { id: "informasi", label: "Informasi" },
 ];
@@ -231,7 +231,9 @@ export default function DashboardDetailKelasPage() {
 
           <div className="p-4 lg:p-6 gap-x-4 gap-y-6 mt-2 border rounded-[8px] flex flex-col gap-2">
             <SectionTabs
-              sections={SECTIONS}
+              sections={SECTIONS.filter(
+                (s) => !s.roles || s.roles.includes(role_user as string)
+              )}
               activeSection={activeSection}
               onSectionChange={setActiveSection}
             />
@@ -285,7 +287,7 @@ export default function DashboardDetailKelasPage() {
                   />
                 )}
 
-                {activeSection === "penilaian" && (
+                {activeSection === "penilaian" && role_user !== "admin" && (
                   <div className="mt-2">
                     {/* Sub-tabs - Segmented Control */}
                     <div className="inline-flex bg-gray-100 rounded-lg p-1 border border-gray-200 mb-6">
