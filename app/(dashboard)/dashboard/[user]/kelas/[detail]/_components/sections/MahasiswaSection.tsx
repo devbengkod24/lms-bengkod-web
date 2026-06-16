@@ -53,7 +53,7 @@ export default function MahasiswaSection({
                   kelasItem.classroom.name,
                 );
               }}
-              className="flex items-center gap-2 text-white text-[13px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
+              className="flex items-center gap-2 text-white text-[15px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
             >
               <svg
                 fill="none"
@@ -207,7 +207,7 @@ export default function MahasiswaSection({
                     kelasItem.classroom.name,
                   );
                 }}
-                className="flex items-center gap-2 text-white text-[13px] text-md font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
+                className="flex items-center gap-2 text-white text-[15px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
               >
                 <svg
                   fill="none"
@@ -221,7 +221,7 @@ export default function MahasiswaSection({
                 <span>Download Rekap Nilai & Absensi</span>
               </button>
               <button
-                className={`flex items-center gap-2 text-white text-[13px] text-md font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none ${
+                className={`flex items-center gap-2 text-white text-[15px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none ${
                   role_user === "lecture" ||
                   role_user === "assistant"
                     ? "hidden"
