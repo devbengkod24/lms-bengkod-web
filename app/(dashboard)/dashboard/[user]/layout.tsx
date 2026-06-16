@@ -23,18 +23,15 @@ const Layout = ({ children }: LayoutProps) => {
   const validRoles = ["superadmin", "admin", "dosen", "asisten"];
   const accessed = validRoles.includes(userRole);
 
-  // Initial state: read from localStorage for desktop. If stored = "false" → collapsed, else → open (default)
   const [sidebarIsOpen, setSidebarIsOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
 
-  // After hydration, read localStorage and set correct state
   useEffect(() => {
     const checkMobile = () => {
       const mobile = window.innerWidth < 1024;
       setIsMobile(mobile);
 
-      // Mobile: always collapsed. Desktop: use localStorage or default open
       if (mobile) {
         setSidebarIsOpen(false);
       } else {
@@ -42,7 +39,7 @@ const Layout = ({ children }: LayoutProps) => {
         if (stored === "false") {
           setSidebarIsOpen(false);
         } else {
-          setSidebarIsOpen(true); // default open
+          setSidebarIsOpen(true);
         }
       }
       setIsHydrated(true);
@@ -55,7 +52,6 @@ const Layout = ({ children }: LayoutProps) => {
   }, [url]);
 
   useEffect(() => {
-    // Desktop only: persist sidebar state after hydration
     if (isHydrated && !isMobile) {
       localStorage.setItem("sidebar_open", String(sidebarIsOpen));
     }
@@ -115,10 +111,8 @@ const Layout = ({ children }: LayoutProps) => {
       <div className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300 ease-in-out ${sidebarIsOpen ? "pl-64" : "pl-0"}`}>
         <Nav open={sidebarIsOpen} setOpen={toggleSidebar} breadcrumbItems={modifiedData} />
 
-        <div className="flex-1 px-2 py-4 lg:p-4 pt-[3px]">
-          <div className="px-2 py-4 lg:p-4">
-            <main className="mt-2 lg:mt-2">{children}</main>
-          </div>
+        <div className="flex-1 px-6 py-6">
+          <main>{children}</main>
         </div>
 
         <Footer />
