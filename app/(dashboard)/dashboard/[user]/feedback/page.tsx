@@ -87,7 +87,7 @@ const HomeDashboardFeedbackPage = () => {
 
   return (
     <>
-      <div className="overflow-x-auto max-w-7xl">
+      <div className="overflow-x-auto w-full">
         {/* Searching + Button */}
         <div className="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center justify-between pb-4">
           {/* Search */}
