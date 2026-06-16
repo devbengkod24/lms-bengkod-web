@@ -103,7 +103,7 @@ const DashboardTambahFeedbackPage = () => {
         <p className="text-neutral3 text-sm">Feedback</p>
       </div>
       {/* form */}
-      <form onSubmit={handlePostFeedback} className="max-w-5xl">
+      <form onSubmit={handlePostFeedback} className="w-full">
         <div className="grid grid-cols-3 gap-x-4">
           {/* student */}
           <div className="block" ref={dropdownRef}>
