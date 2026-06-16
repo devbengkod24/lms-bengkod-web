@@ -38,13 +38,23 @@ export const postAdminLearningPath = async (
   name: string,
   description: string,
   image: string,
-  typePath: string
+  typePath: string | null,
+  shortDescription: string | null,
+  backgroundImage: string | null,
+  author: string | null,
+  urlTrailer: string | null,
+  category: string | null
 ): Promise<AxiosResponse> =>
   createPostRequest(`/api/v1/admin/learning-paths`, {
     name: name,
     description: description,
     image: image,
     type_path: typePath,
+    short_description: shortDescription,
+    background_image: backgroundImage,
+    author: author,
+    url_trailer: urlTrailer,
+    category: category,
   });
 
 // Update Learning Path
@@ -53,13 +63,23 @@ export const putAdminLearningPath = async (
   name: string,
   description: string,
   image: string,
-  typePath: string
+  typePath: string | null,
+  shortDescription: string | null,
+  backgroundImage: string | null,
+  author: string | null,
+  urlTrailer: string | null,
+  category: string | null
 ): Promise<AxiosResponse> =>
   createPutRequest(`/api/v1/admin/learning-paths/${learning_path_id}`, {
     name: name,
     description: description,
     image: image,
     type_path: typePath,
+    short_description: shortDescription,
+    background_image: backgroundImage,
+    author: author,
+    url_trailer: urlTrailer,
+    category: category,
   });
 
 // Create Learning Path

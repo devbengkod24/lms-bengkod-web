@@ -84,7 +84,7 @@ const DashboardTambahLearningPathItemPage = () => {
         <p className="text-neutral3 text-sm">Learning Item</p>
       </div>
       {/* form */}
-      <form onSubmit={handlePostLearningItem} className="max-w-5xl">
+      <form onSubmit={handlePostLearningItem}>
         <div className="grid grid-cols-2 gap-x-4">
           <Input
             label="Judul"
