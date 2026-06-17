@@ -260,7 +260,7 @@ const LearningPathCard = ({ path, index = 0 }: LearningPathCardProps) => {
         {path.name}
       </p>
       <p className="text-xs text-neutral3 leading-[1.5] line-clamp-2 mt-0.5 m-0">
-        {path.description}
+        {path.short_description}
       </p>
 
       <div className="mt-3 flex items-center gap-1.5 text-[11px] text-neutral3">
