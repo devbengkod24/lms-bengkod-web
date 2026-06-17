@@ -145,6 +145,26 @@ export const getClassroomDetail2 = async (
 ): Promise<AxiosResponse> =>
   createRequest(`/api/v2/classroom/${course_id}/detail`);
 
+// V3 endpoint untuk student classroom detail.
+// V3 primary, fallback ke V2 kalau V3 return 500 (sesuai pola getAllPathTaken).
+export const getClassroomDetail3 = async (
+  classroom_id: number
+): Promise<AxiosResponse> => {
+  try {
+    return await createRequest(
+      `/api/v3/student/classrooms/${classroom_id}/detail`
+    );
+  } catch (error: any) {
+    if (error?.status === 500) {
+      console.warn(
+        "[getClassroomDetail3] V3 endpoint 500 — fallback ke V2. Cek BE V3 bug."
+      );
+      return await createRequest(`/api/v2/classroom/${classroom_id}/detail`);
+    }
+    throw error;
+  }
+};
+
 export const getGradesByClassroom2 = async (
   classroom_id: number
 ): Promise<AxiosResponse> =>
