@@ -1,38 +1,39 @@
 "use client";
 
-import { Kelas } from "@/app/interface/Kelas";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import Modal from "@/app/component/general/Modal";
-import EditFormKelas from "@/app/component/general/EditFormKelas";
 
 import Cookies from "js-cookie";
 import SkletonListKelas from "@/app/component/skleton/SkletonListKelas";
-import { deleteClassroom, getAllClassroom ,getSelectPeriods } from "@/app/api/kelas";
+import {
+  deleteClassroomV3,
+  getAllClassroomV3,
+} from "@/app/api/kelas";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getRole } from "@/app/api/general";
-import { access } from "fs";
 import Pagination from "@/app/component/general/PaginationCustom";
+import { KelasV3 } from "@/app/interface/Kelas";
 
 const HomeDashboardKelasPage = () => {
   // token
   const role_user = Cookies.get("user_role");
   const access_token = Cookies.get("access_token");
 
-  const [kelas, setKelas] = useState<Kelas[]>([]);
+  const [kelas, setKelas] = useState<KelasV3[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isTypeModalOpen, setIsTypeModalOpen] = useState(false);
 
   // search feature
   const [searchTerm, setSearchTerm] = useState<string>("");
 
-    // filter and sorting
+  // filter
   const [statusFilter, setStatusFilter] = useState("all");
-  const [periodFilter, setPeriodFilter] = useState("all");
+  const [kategoriFilter, setKategoriFilter] = useState("all");
   const [sortOrder, setSortOrder] = useState("latest");
-  const [periods, setPeriods] = useState<any[]>([]);
   // pagination
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
@@ -44,7 +45,6 @@ const HomeDashboardKelasPage = () => {
   // mobile size
   const [isMobile, setIsMobile] = useState<boolean>(false);
 
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleteAction, setDeleteAction] = useState<
     (() => Promise<void>) | null
   >(null);
@@ -67,65 +67,62 @@ const HomeDashboardKelasPage = () => {
     fetchRole();
   }, []);
 
-  // ---------- end
-  useEffect(() => {
-  const fetchPeriods = async () => {
-    try {
-      const response = await getSelectPeriods();
-      setPeriods(response.data);
-    } catch (error) {
-      console.error("Error fetching periods:", error);
-    }
-  };
-
-  fetchPeriods();
-}, []);
-
   const fetchData = useCallback(async () => {
     if (!user.role) return;
 
     try {
-      let response;
-
-      // karena api getAllClassroom di superadmin ga ada jd turun level ke admin
-      if (user.role == "superadmin") {
-        user.role = "admin";
+      let roleForApi = user.role;
+      if (roleForApi == "superadmin") {
+        roleForApi = "admin";
       }
 
-      response = await getAllClassroom(
+      const response: any = await getAllClassroomV3(
         searchTerm,
         currentPage,
         itemsPerPage,
-        user.role,
+        roleForApi,
         statusFilter,
         sortOrder,
-        periodFilter
+        kategoriFilter
       );
 
-      if (response) {
-        setKelas(response.data);
-        setTotalPages(response.meta.pagination.total_pages);
-        setLoading(false);
-      }
+      console.log("[kelas] getAllClassroomV3 response:", response);
+
+      const dataArr = Array.isArray(response?.data) ? response.data : [];
+      const totalPagesVal =
+        response?.meta?.pagination?.total_pages ?? 1;
+
+      setKelas(dataArr);
+      setTotalPages(totalPagesVal);
+      setLoading(false);
     } catch (error) {
       console.error("Error fetching data:", error);
       setError("Gagal mengambil data kelas");
     }
-  }, [user, searchTerm, access_token, currentPage, itemsPerPage,statusFilter, sortOrder , periodFilter]);
+  }, [
+    user,
+    searchTerm,
+    access_token,
+    currentPage,
+    itemsPerPage,
+    statusFilter,
+    sortOrder,
+    kategoriFilter,
+  ]);
 
   const handleOpenDeleteModal = (deleteFunction: () => Promise<void>) => {
-    setDeleteAction(() => deleteFunction); // Store the delete function
-    setIsDeleteModalOpen(true); // Open the modal
+    setDeleteAction(() => deleteFunction);
+    setIsDeleteModalOpen(true);
   };
 
   const handleCloseDeleteModal = () => {
-    setIsDeleteModalOpen(false); // Close the modal
-    setDeleteAction(null); // Clear the delete function
+    setIsDeleteModalOpen(false);
+    setDeleteAction(null);
   };
 
   const handleConfirmDelete = async () => {
     if (deleteAction) {
-      await deleteAction(); // Call the stored delete function
+      await deleteAction();
       setIsDeleteModalOpen(false);
     }
   };
@@ -143,35 +140,17 @@ const HomeDashboardKelasPage = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, [fetchData]);
 
-  const handleOpenModal = () => {
-    setIsModalOpen(true);
-  };
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-  };
-
   const handleDelete = async (idClass: number, nameClassroom: string) => {
     try {
-      await deleteClassroom(idClass);
+      await deleteClassroomV3(idClass);
       toast.success(`Berhasil Menghapus Kelas ${nameClassroom} 😁`);
       setTimeout(() => {
         window.location.reload();
       }, 1000);
     } catch (error) {
       console.error("Failed to delete classroom", error);
-      toast.error(`Gagal Menghapus Kelas 😔: ${error.message}`);
-      if (error instanceof Error) {
-        console.error("Error message:", error.message);
-      }
+      toast.error(`Gagal Menghapus Kelas 😔: ${(error as Error).message}`);
     }
-  };
-
-  const [isSearching, setIsSearching] = useState(false);
-
-  const handleInputChange = (e) => {
-    const value = e.target.value;
-    setSearchTerm(value);
   };
 
   if (loading) return SkletonListKelas();
@@ -214,7 +193,10 @@ const HomeDashboardKelasPage = () => {
             {/* Filter Status */}
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setCurrentPage(1);
+              }}
               className="border border-neutral4 rounded-md p-2 text-sm 
               hover:border-primary1 hover:bg-gray-50 
               focus:outline-none focus:ring-2 focus:ring-primary5 
@@ -239,29 +221,27 @@ const HomeDashboardKelasPage = () => {
             </select> */}
 
             <select
-              value={periodFilter}
-              onChange={(e) => setPeriodFilter(e.target.value)}
-              className="border border-neutral4 rounded-md p-2 text-sm 
-                hover:border-primary1 hover:bg-gray-50 
-                focus:outline-none focus:ring-2 focus:ring-primary5 
+              value={kategoriFilter}
+              onChange={(e) => {
+                setKategoriFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="border border-neutral4 rounded-md p-2 text-sm
+                hover:border-primary1 hover:bg-gray-50
+                focus:outline-none focus:ring-2 focus:ring-primary5
                 transition-all duration-200 cursor-pointer"
             >
-              <option value="all">Semua Periode</option>
-
-              {periods.map((period) => (
-                <option key={period.id} value={period.id}>
-                  {period.period}
-                </option>
-              ))}
-
+              <option value="all">Semua Kategori</option>
+              <option value="free">Free</option>
+              <option value="premium">Premium</option>
             </select>
 
           </div>
           )}
           </div>
           {role_user == "superadmin" || role_user == "admin" ? (
-            <Link
-              href={"kelas/tambah"}
+            <button
+              onClick={() => setIsTypeModalOpen(true)}
               className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
             >
               <svg
@@ -274,7 +254,7 @@ const HomeDashboardKelasPage = () => {
                 <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
               </svg>
               <p>Tambah Kelas</p>
-            </Link>
+            </button>
           ) : (
             <></>
           )}
@@ -330,16 +310,36 @@ const HomeDashboardKelasPage = () => {
                               {classroom.name}
                             </p>
                             <p className="text-sm text-[#888888]">
-                              {classroom.lecture}
+                              {classroom.lecture_name || classroom.lecture?.name}
                             </p>
                           </div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            {classroom.day_label ? (
+                              <span className="inline-block bg-blue-100 text-blue-700 px-2 py-1 rounded-[6px] text-xs font-medium w-fit">
+                                {classroom.day_label}
+                              </span>
+                            ) : (
+                              <span className="text-xs text-[#888888]">-</span>
+                            )}
+                            {classroom.time_start && classroom.time_end ? (
+                              <span className="text-xs text-[#888888]">
+                                {classroom.time_start} - {classroom.time_end}
+                              </span>
+                            ) : (
+                              <span className="text-xs text-[#888888]">-</span>
+                            )}
+                          </div>
                           <div className="flex items-center gap-2">
-                            <span className="inline-block bg-blue-100 text-blue-700 px-2 py-1 rounded-[6px] text-xs font-medium w-fit">
-                              {classroom.day}
-                            </span>
-                            <span className="text-xs text-[#888888]">
-                              {classroom.time_start} - {classroom.time_end}
-                            </span>
+                            <span className="text-xs text-[#888888] font-medium">Kategori:</span>
+                            {classroom.is_free ? (
+                              <span className="inline-block bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs font-medium w-fit">
+                                Free
+                              </span>
+                            ) : (
+                              <span className="inline-block bg-purple-100 text-purple-700 px-2 py-1 rounded-[6px] text-xs font-medium w-fit">
+                                Premium
+                              </span>
+                            )}
                           </div>
                           <p className="text-xs text-[#888888]">
                             Ruang: {classroom.room}
@@ -350,15 +350,15 @@ const HomeDashboardKelasPage = () => {
                       <div className="flex flex-col gap-3">
                         <div className="flex justify-between text-xs">
                           <div className="flex items-center gap-2 text-blue-700 bg-blue-100 px-3 py-2 rounded-[6px]">
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              height="16px"
-                              viewBox="0 -960 960 960"
-                              width="16px"
-                              className="fill-current"
-                            >
-                              <path d="M0-240v-63q0-43 44-70t116-27q13 0 25 .5t23 2.5q-14 21-21 44t-7 48v65H0Zm240 0v-65q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v65H240Zm540 0v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5q72 0 116 26.5t44 70.5v63H780ZM160-440q-33 0-56.5-23.5T80-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T160-440Zm640 0q-33 0-56.5-23.5T720-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T800-440Zm-320-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Z" />
-                            </svg>
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    height="14px"
+                                    viewBox="0 0 24 24"
+                                    width="14px"
+                                    className="fill-white"
+                                  >
+                                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
+                                  </svg>
                             <div>
                               <div>Mahasiswa</div>
                               <div className="font-semibold">
@@ -474,7 +474,7 @@ const HomeDashboardKelasPage = () => {
                                 </p>
                               </td>
                               <td className="px-6 py-4 text-[#888888]">
-                                {classroom.lecture}
+                                {classroom.lecture_name || classroom.lecture?.name || "-"}
                               </td>
                               <td className="px-6 py-4 text-center">
                                 <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-[6px] text-xs font-medium">
@@ -495,16 +495,16 @@ const HomeDashboardKelasPage = () => {
                                 </span>
                               </td>
                               <td className="px-6 py-4">
-                                <div className="flex gap-1 justify-center">
+                                <div className="flex gap-1.5 justify-center items-center whitespace-nowrap">
                                   <Link
                                     href={`kelas/${classroom.id}`}
-                                    className="bg-[#1E3A8A] hover:bg-[#152A66] p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
+                                    className="bg-[#1E3A8A] hover:bg-[#152A66] p-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
                                   >
                                     <svg
                                       xmlns="http://www.w3.org/2000/svg"
-                                      height="16px"
+                                      height="14px"
                                       viewBox="0 0 24 24"
-                                      width="16px"
+                                      width="14px"
                                       className="fill-white"
                                     >
                                       <path d="M0 0h24v24H0V0z" fill="none" />
@@ -516,19 +516,21 @@ const HomeDashboardKelasPage = () => {
                                     <>
                                       <Link
                                         href={{
-                                          pathname: `kelas/tambah`,
+                                          pathname: classroom.is_free
+                                      ? `kelas/tambah/free`
+                                      : `kelas/tambah/premium`,
                                           query: {
                                             idClassroom: classroom.id,
                                             status: "edit",
                                           },
                                         }}
-                                        className="bg-yellow-500 hover:bg-yellow-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none"
+                                        className="bg-yellow-500 hover:bg-yellow-600 p-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none"
                                       >
                                         <svg
                                           xmlns="http://www.w3.org/2000/svg"
-                                          height="16px"
+                                          height="14px"
                                           viewBox="0 0 24 24"
-                                          width="16px"
+                                          width="14px"
                                           className="fill-white"
                                         >
                                           <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
@@ -544,13 +546,13 @@ const HomeDashboardKelasPage = () => {
                                             )
                                           )
                                         }
-                                        className="bg-red-500 hover:bg-red-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"
+                                        className="bg-red-500 hover:bg-red-600 p-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"
                                       >
                                         <svg
                                           xmlns="http://www.w3.org/2000/svg"
-                                          height="16px"
+                                          height="14px"
                                           viewBox="0 0 24 24"
-                                          width="16px"
+                                          width="14px"
                                           className="fill-white"
                                         >
                                           <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
@@ -578,11 +580,14 @@ const HomeDashboardKelasPage = () => {
                 <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
                   <tr className="text-center">
                     <th className="px-6 py-4 text-left font-medium w-16">No</th>
-                    <th className="px-6 py-4 text-left font-medium min-w-[250px]">
+                    <th className="px-6 py-4 text-left font-medium min-w-[200px]">
                       Nama Kelas
                     </th>
                     <th className="px-6 py-4 text-left font-medium min-w-[150px]">
                       Dosen
+                    </th>
+                    <th className="px-6 py-4 text-center font-medium w-24">
+                      Kategori
                     </th>
                     <th className="px-6 py-4 text-center font-medium w-20">
                       Hari
@@ -611,7 +616,7 @@ const HomeDashboardKelasPage = () => {
                   {kelas.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={10}
+                        colSpan={11}
                         className="px-6 py-8 text-center text-[#888888]"
                       >
                         <div className="flex flex-col items-center gap-2">
@@ -643,25 +648,44 @@ const HomeDashboardKelasPage = () => {
                               {classroom.name}
                             </p>
                             <p className="text-[#888888] whitespace-normal">
-                              ({classroom.class_category || "-"})
+                              ({classroom.classroom_category_name || classroom.classroom_category?.name || "-"})
                             </p>
                             <p className="text-[#888888] whitespace-normal">
-                              {classroom.period}
+                              {classroom.period_label || "-"}
                             </p>
                           </div>
                         </td>
                         <td className="px-6 py-4 text-[#888888] min-w-[150px] whitespace-normal break-words">
-                          {classroom.lecture}
+                          {classroom.lecture_name || classroom.lecture?.name}
+                        </td>
+                        <td className="px-6 py-4 text-center w-24">
+                          {classroom.is_free ? (
+                            <span className="inline-block bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs font-medium">
+                              Free
+                            </span>
+                          ) : (
+                            <span className="inline-block bg-purple-100 text-purple-700 px-2 py-1 rounded-[6px] text-xs font-medium">
+                              Premium
+                            </span>
+                          )}
                         </td>
                         <td className="px-6 py-4 text-center w-20">
-                          <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-[6px] text-xs font-medium whitespace-nowrap">
-                            {classroom.day}
-                          </span>
+                          {classroom.day_label ? (
+                            <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-[6px] text-xs font-medium whitespace-nowrap">
+                              {classroom.day_label}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-[#888888]">-</span>
+                          )}
                         </td>
                         <td className="px-6 py-4 text-center min-w-[120px]">
-                          <div className="bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs whitespace-nowrap">
-                            {classroom.time_start} - {classroom.time_end}
-                          </div>
+                          {classroom.time_start && classroom.time_end ? (
+                            <div className="bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs whitespace-nowrap inline-block">
+                              {classroom.time_start} - {classroom.time_end}
+                            </div>
+                          ) : (
+                            <span className="text-xs text-[#888888]">-</span>
+                          )}
                         </td>
                         <td className="px-6 py-4 text-center text-[#888888] w-20">
                           {classroom.room}
@@ -684,10 +708,10 @@ const HomeDashboardKelasPage = () => {
                           )}
                         </td>
                         <td className="px-6 py-4 min-w-[120px]">
-                          <div className="flex gap-1 justify-center flex-wrap">
+                           <div className="flex gap-1.5 justify-center items-center whitespace-nowrap">
                             <Link
                               href={`kelas/${classroom.id}`}
-                              className="bg-[#1E3A8A] hover:bg-[#152A66] p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
+                               className="bg-[#1E3A8A] hover:bg-[#152A66] p-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -705,13 +729,15 @@ const HomeDashboardKelasPage = () => {
                               <>
                                 <Link
                                   href={{
-                                    pathname: `kelas/tambah`,
+                                    pathname: classroom.is_free
+                                      ? `kelas/tambah/free`
+                                      : `kelas/tambah/premium`,
                                     query: {
                                       idClassroom: classroom.id,
                                       status: "edit",
                                     },
                                   }}
-                                  className="bg-yellow-500 hover:bg-yellow-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none"
+                                  className="bg-yellow-500 hover:bg-yellow-600 p-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none"
                                 >
                                   <svg
                                     xmlns="http://www.w3.org/2000/svg"
@@ -730,7 +756,7 @@ const HomeDashboardKelasPage = () => {
                                       handleDelete(classroom.id, classroom.name)
                                     )
                                   }
-                                  className="bg-red-500 hover:bg-red-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"
+                                  className="bg-red-500 hover:bg-red-600 p-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"
                                 >
                                   <svg
                                     xmlns="http://www.w3.org/2000/svg"
@@ -746,26 +772,49 @@ const HomeDashboardKelasPage = () => {
                             )}
 
                             {role_user == "admin" && (
-                              <Link
-                                href={{
-                                  pathname: `kelas/tambah`,
-                                  query: {
-                                    idClassroom: classroom.id,
-                                    status: "edit",
-                                  },
-                                }}
-                                className="bg-yellow-500 hover:bg-yellow-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none"
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  height="16px"
-                                  viewBox="0 0 24 24"
-                                  width="16px"
-                                  className="fill-white"
+                              <>
+                                <Link
+                                  href={{
+                                    pathname: classroom.is_free
+                                      ? `kelas/tambah/free`
+                                      : `kelas/tambah/premium`,
+                                    query: {
+                                      idClassroom: classroom.id,
+                                      status: "edit",
+                                    },
+                                  }}
+                                  className="bg-yellow-500 hover:bg-yellow-600 p-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none"
                                 >
-                                  <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                                </svg>
-                              </Link>
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    height="16px"
+                                    viewBox="0 0 24 24"
+                                    width="16px"
+                                    className="fill-white"
+                                  >
+                                    <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                                  </svg>
+                                </Link>
+                                <button
+                                  onClick={() =>
+                                    handleOpenDeleteModal(() =>
+                                      handleDelete(classroom.id, classroom.name)
+                                    )
+                                  }
+                                  className="bg-red-500 hover:bg-red-600 p-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"
+                                  title="Hapus"
+                                >
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    height="16px"
+                                    viewBox="0 0 24 24"
+                                    width="16px"
+                                    className="fill-white"
+                                  >
+                                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
+                                  </svg>
+                                </button>
+                              </>
                             )}
                           </div>
                         </td>
@@ -785,6 +834,58 @@ const HomeDashboardKelasPage = () => {
         currentPage={currentPage}
         setCurrentPage={setCurrentPage}
       />
+
+      {/* Pilih Tipe Kelas (Free / Premium) */}
+      <Modal
+        isOpen={isTypeModalOpen}
+        onClose={() => setIsTypeModalOpen(false)}
+        title="Pilih Tipe Kelas"
+      >
+        <div className="p-2 sm:p-4">
+          <p className="text-sm text-gray-600 mb-4 text-center">
+            Silakan pilih tipe kelas yang sesuai dengan kebutuhan Anda.
+          </p>
+          <div className="grid grid-cols-2 gap-3 max-w-xs mx-auto">
+            <Link
+              href={`/dashboard/${role_user}/kelas/tambah/free`}
+              onClick={() => setIsTypeModalOpen(false)}
+              className="group flex flex-col items-center justify-center gap-2 p-3 border-2 border-green-200 bg-green-50 rounded-[12px] hover:border-green-500 hover:bg-green-100 transition-all duration-200"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                className="fill-green-700 group-hover:scale-110 transition-transform"
+              >
+                <path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 0 0-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z" />
+              </svg>
+              <h3 className="font-semibold text-sm text-green-900 group-hover:text-green-700">
+                Kelas Free
+              </h3>
+            </Link>
+
+            <Link
+              href={`/dashboard/${role_user}/kelas/tambah/premium`}
+              onClick={() => setIsTypeModalOpen(false)}
+              className="group flex flex-col items-center justify-center gap-2 p-3 border-2 border-blue-200 bg-blue-50 rounded-[12px] hover:border-blue-500 hover:bg-blue-100 transition-all duration-200"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                className="fill-[#1E3A8A] group-hover:scale-110 transition-transform"
+              >
+                <path d="M2 19l1-10 4 4 5-9 5 9 4-4 1 10H2zm20 2H2v2h20v-2z" />
+              </svg>
+              <h3 className="font-semibold text-sm text-[#1E3A8A] group-hover:text-blue-900">
+                Kelas Premium
+              </h3>
+            </Link>
+          </div>
+        </div>
+      </Modal>
 
       <Modal
         isOpen={isDeleteModalOpen}
