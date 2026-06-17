@@ -7,7 +7,7 @@ import { ClassroomData, Assignment, ClassInformation, Presence, Assistant } from
 import { Student } from "@/app/interface/DetailSesi";
 import { deleteAssignmentAdmin, deleteAssignmentAssistant, getAssigmentAdmin, getAssigmentAssistant } from "@/app/api/penugasan";
 import { addPresence, deletePresence, updatePresence } from "@/app/api/presensi";
-import { getDetailClassroom } from "@/app/api/detailClassroom";
+import { getDetailClassroom, getDetailClassroomV3 } from "@/app/api/detailClassroom";
 import { addStudentClassroom, deleteAssistant, deleteFinalScore, deleteStudentClassroom, exportGradesAndAttendance, getAllClassroom, postAssistant, postFinalScore, updateStudentClassroom } from "@/app/api/kelas";
 import { deleteInformation, postInformation, updateInformation } from "@/app/api/information";
 import { getAllStudentData } from "@/app/api/manageUser";
@@ -19,6 +19,31 @@ interface UseClassroomOptions {
 }
 
 const ITEMS_PER_PAGE = 5;
+
+// Extract message dari response BE.
+// BE response shape: { data: {...}, meta: { message: "..." } }
+// Untuk Axios: response.data.meta.message (success) atau error.response.data.meta.message (error)
+const getApiMessage = (response: any, fallback: string): string => {
+  return (
+    response?.data?.meta?.message ||
+    response?.data?.message ||
+    response?.meta?.message ||
+    fallback
+  );
+};
+
+const getErrorMessage = (error: any, fallback: string): string => {
+  return (
+    error?.response?.data?.meta?.message ||
+    error?.response?.data?.message ||
+    error?.data?.meta?.message ||
+    error?.data?.message ||
+    fallback
+  );
+};
+
+// Shared toast options: disable default icon (sesuai request: "jangan ada icon")
+const TOAST_OPTS = { icon: false } as const;
 
 export function useClassroom({ classroomId, role_user, access }: UseClassroomOptions) {
   const [kelas, setKelas] = useState<ClassroomData[]>([]);
@@ -63,19 +88,27 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
         ? getAssigmentAdmin(classroomId, searchTerm, currentPage, ITEMS_PER_PAGE)
         : getAssigmentAssistant(classroomId, searchTerm, currentPage, ITEMS_PER_PAGE);
 
+      // Admin & superadmin pakai endpoint v3 baru; role lain (dosen/asisten) tetap v1
+      const isV3Role = role_user === "admin" || role_user === "superadmin";
+      const detailFn = isV3Role
+        ? getDetailClassroomV3(classroomId)
+        : getDetailClassroom(classroomId, role_user as string);
+
       const [response, responseAssigment] = await Promise.all([
-        getDetailClassroom(classroomId, role_user),
+        detailFn,
         assignmentFn,
       ]);
 
       // V1 response: { data: { classroom, presences, ... }, meta: ... }
-      // axios already unwraps one level, so response.data = { data: {...}, meta: {...} }
-      // rawData.classroom is at response.data.data.classroom
+      // V3 response: { data: { name, lecture, presences, ... }, meta: ... }  ← classroom fields langsung di data (TIDAK ada .classroom)
       const rawData = response.data?.data ?? response.data;
 
+      // Normalize: v1 punya rawData.classroom, v3 TIDAK — jadi fallback ke rawData itu sendiri
+      const classroom = rawData.classroom ?? rawData;
+
       const transformedData: ClassroomData = {
-        classroom: rawData.classroom,
-        lecture: rawData.classroom?.lecture || { name: "", npp: "", image: "" },
+        classroom: classroom,
+        lecture: classroom.lecture || { name: "", npp: "", image: "" },
         assistants: rawData.assistants || [],
         presences: rawData.presences || [],
         students: rawData.students || [],
@@ -86,7 +119,6 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
 
       setKelas([transformedData]);
 
-      // v3 assignments: response.data.data is array, response.data.meta has pagination
       const assignmentRaw = responseAssigment.data?.data ?? responseAssigment.data;
       setTugas(Array.isArray(assignmentRaw) ? assignmentRaw : []);
       setTotalPages(responseAssigment.data?.meta?.pagination?.total_pages ?? 1);
@@ -118,38 +150,149 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
   const handleSaveMeeting = async (updatedMeeting: Presence) => {
     const presences = kelas.flatMap((item) => item.presences);
     const duplicate = presences.find((p) => p.presence_date === updatedMeeting.presence_date && p.id !== updatedMeeting.id);
-    if (duplicate) { toast.error(`Tanggal digunakan pada pertemuan week ${duplicate.week}`); return; }
-    try { await updatePresence(updatedMeeting.id, updatedMeeting.presence_date, role_user); handleCloseModal(); fetchClassrooms(); toast.success("Tanggal berhasil dirubah 😁"); } catch { toast.error("Tanggal gagal dirubah"); }
+    if (duplicate) { toast.error(`Tanggal digunakan pada pertemuan week ${duplicate.week}`, TOAST_OPTS); return; }
+    try {
+      const response = await updatePresence(updatedMeeting.id, updatedMeeting.presence_date, role_user);
+      handleCloseModal();
+      fetchClassrooms();
+      toast.success(getApiMessage(response, "Tanggal berhasil dirubah"), TOAST_OPTS);
+    } catch (error: any) {
+      toast.error(getErrorMessage(error, "Tanggal gagal dirubah"), TOAST_OPTS);
+    }
   };
 
   const handleAddPresence = async (classroomId: number, date: string) => {
     const presences = kelas.flatMap((item) => item.presences);
     const duplicate = presences.find((p) => p.presence_date === date);
-    if (duplicate) { toast.error(`Tanggal digunakan pada pertemuan week ${duplicate.week}`); return; }
-    try { await addPresence(classroomId, date, role_user); handleCloseModal(); fetchClassrooms(); toast.success("Tanggal berhasil ditambah 😁"); } catch { toast.error("Tanggal gagal ditambah 😢"); }
+    if (duplicate) { toast.error(`Tanggal digunakan pada pertemuan week ${duplicate.week}`, TOAST_OPTS); return; }
+    try {
+      const response = await addPresence(classroomId, date, role_user);
+      handleCloseModal();
+      fetchClassrooms();
+      toast.success(getApiMessage(response, "Tanggal berhasil ditambah"), TOAST_OPTS);
+    } catch (error: any) {
+      toast.error(getErrorMessage(error, "Tanggal gagal ditambah"), TOAST_OPTS);
+    }
   };
 
-  const handleDeletePresence = async (presenceId: string) => { try { await deletePresence(presenceId, role_user); toast.success("Pertemuan berhasil dihapus"); fetchClassrooms(); } catch { toast.error("Gagal menghapus pertemuan"); } };
+  const handleDeletePresence = async (presenceId: string) => {
+    try {
+      const response = await deletePresence(presenceId, role_user);
+      toast.success(getApiMessage(response, "Pertemuan berhasil dihapus"), TOAST_OPTS);
+      fetchClassrooms();
+    } catch (error: any) {
+      toast.error(getErrorMessage(error, "Gagal menghapus pertemuan"), TOAST_OPTS);
+    }
+  };
 
   const handleOpenDeleteModal = (fn: () => Promise<void>) => { setDeleteAction(() => fn); setIsDeleteModalOpen(true); };
   const handleConfirmDelete = async () => { if (deleteAction) { await deleteAction(); setIsDeleteModalOpen(false); setDeleteAction(null); } };
 
   const handleOpenModalInfo = (information?: ClassInformation) => { setSelectedInformation(information ?? { title: "", description: "", id: null }); setIsModalOpen(true); };
   const handleCloseModalInfo = () => { setIsModalOpen(false); setSelectedInformation(null); };
-  const handleSaveInfo = async (info: ClassInformation, classroomId: number) => { try { await postInformation(classroomId, info.title, info.description, role_user); handleCloseModalInfo(); fetchClassrooms(); toast.success("Informasi berhasil ditambahkan 😁"); } catch { toast.error("Gagal menambahkan informasi"); } };
-  const handleUpdateInfo = async (info: ClassInformation, classroomId: number, infoId: number) => { try { await updateInformation(classroomId, infoId, info.title, info.description, access, role_user); handleCloseModalInfo(); fetchClassrooms(); toast.success("Informasi berhasil diperbarui 😁"); } catch { toast.error("Gagal memperbarui informasi"); } };
-  const handleDeleteInfo = async (classroomId: number, infoId: number) => { try { await deleteInformation(classroomId, infoId, role_user); toast.success("Berhasil menghapus Informasi 😁"); fetchClassrooms(); } catch { toast.error("Gagal menghapus Informasi"); } };
+  const handleSaveInfo = async (info: ClassInformation, classroomId: number) => {
+    try {
+      const response = await postInformation(classroomId, info.title, info.description, role_user);
+      handleCloseModalInfo();
+      fetchClassrooms();
+      toast.success(getApiMessage(response, "Informasi berhasil ditambahkan"), TOAST_OPTS);
+    } catch (error: any) {
+      toast.error(getErrorMessage(error, "Gagal menambahkan informasi"), TOAST_OPTS);
+    }
+  };
+  const handleUpdateInfo = async (info: ClassInformation, classroomId: number, infoId: number) => {
+    try {
+      const response = await updateInformation(classroomId, infoId, info.title, info.description, access, role_user);
+      handleCloseModalInfo();
+      fetchClassrooms();
+      toast.success(getApiMessage(response, "Informasi berhasil diperbarui"), TOAST_OPTS);
+    } catch (error: any) {
+      toast.error(getErrorMessage(error, "Gagal memperbarui informasi"), TOAST_OPTS);
+    }
+  };
+  const handleDeleteInfo = async (classroomId: number, infoId: number) => {
+    try {
+      const response = await deleteInformation(classroomId, infoId, role_user);
+      toast.success(getApiMessage(response, "Berhasil menghapus Informasi"), TOAST_OPTS);
+      fetchClassrooms();
+    } catch (error: any) {
+      toast.error(getErrorMessage(error, "Gagal menghapus Informasi"), TOAST_OPTS);
+    }
+  };
 
-  const handleSaveAssist = async (postedUser: Assistant, classroomId: number) => { if (!postedUser.id) { toast.error("Gagal menyimpan, assistant ID tidak valid"); return; } try { await postAssistant(classroomId, postedUser.id.toString()); toast.success("Asisten berhasil ditambahkan"); fetchClassrooms(); } catch { toast.error("Gagal menambahkan Asisten"); } };
-  const handleDeleteAssist = async (classroomId: number, assistantId: string) => { try { await deleteAssistant(classroomId, assistantId); toast.success("Asisten berhasil dihapus"); fetchClassrooms(); } catch { toast.error("Gagal menghapus Asisten"); } };
+  const handleSaveAssist = async (postedUser: Assistant, classroomId: number) => {
+    if (!postedUser.id) { toast.error("Gagal menyimpan, assistant ID tidak valid", TOAST_OPTS); return; }
+    try {
+      const response = await postAssistant(classroomId, postedUser.id.toString());
+      toast.success(getApiMessage(response, "Asisten berhasil ditambahkan"), TOAST_OPTS);
+      fetchClassrooms();
+    } catch (error: any) {
+      toast.error(getErrorMessage(error, "Gagal menambahkan Asisten"), TOAST_OPTS);
+    }
+  };
+  const handleDeleteAssist = async (classroomId: number, assistantId: string) => {
+    try {
+      const response = await deleteAssistant(classroomId, assistantId);
+      toast.success(getApiMessage(response, "Asisten berhasil dihapus"), TOAST_OPTS);
+      fetchClassrooms();
+    } catch (error: any) {
+      toast.error(getErrorMessage(error, "Gagal menghapus Asisten"), TOAST_OPTS);
+    }
+  };
 
-  const handleScoreConfirmation = async (classroomId: number, studentId: number, savedScore: number | null) => { try { if (savedScore) { await deleteFinalScore(classroomId, studentId, role_user); } else { await postFinalScore(classroomId, studentId, role_user, access); } fetchClassrooms(); toast.success("Data berhasil diperbarui 😁"); } catch { toast.error("Gagal memperbarui data"); } };
+  const handleScoreConfirmation = async (classroomId: number, studentId: number, savedScore: number | null) => {
+    try {
+      const response = savedScore
+        ? await deleteFinalScore(classroomId, studentId, role_user)
+        : await postFinalScore(classroomId, studentId, role_user, access);
+      fetchClassrooms();
+      toast.success(getApiMessage(response, "Data berhasil diperbarui"), TOAST_OPTS);
+    } catch (error: any) {
+      toast.error(getErrorMessage(error, "Gagal memperbarui data"), TOAST_OPTS);
+    }
+  };
 
-  const handleConfirmDeleteStudent = async () => { if (!studentToDelete) return; try { await deleteStudentClassroom(studentToDelete.classroomId, studentToDelete.student.id); toast.success("Mahasiswa berhasil dihapus dari kelas"); fetchClassrooms(); } catch { toast.error("Gagal menghapus mahasiswa"); } setIsDeleteStudentModalOpen(false); setStudentToDelete(null); };
+  const handleConfirmDeleteStudent = async () => {
+    if (!studentToDelete) return;
+    try {
+      const response = await deleteStudentClassroom(studentToDelete.classroomId, studentToDelete.student.id);
+      toast.success(getApiMessage(response, "Mahasiswa berhasil dihapus dari kelas"), TOAST_OPTS);
+      fetchClassrooms();
+    } catch (error: any) {
+      toast.error(getErrorMessage(error, "Gagal menghapus mahasiswa"), TOAST_OPTS);
+    }
+    setIsDeleteStudentModalOpen(false);
+    setStudentToDelete(null);
+  };
 
-  const handleConfirmMoveStudent = async () => { if (!studentToMove || !selectedClassroomId) return; try { await updateStudentClassroom(studentToMove.classroomId, studentToMove.student.id, selectedClassroomId); toast.success("Mahasiswa berhasil dipindahkan"); fetchClassrooms(); } catch { toast.error("Gagal memindahkan mahasiswa"); } setIsMoveStudentModalOpen(false); setStudentToMove(null); setSelectedClassroomId(null); setSearchTerm(""); };
+  const handleConfirmMoveStudent = async () => {
+    if (!studentToMove || !selectedClassroomId) return;
+    try {
+      const response = await updateStudentClassroom(studentToMove.classroomId, studentToMove.student.id, selectedClassroomId);
+      toast.success(getApiMessage(response, "Mahasiswa berhasil dipindahkan"), TOAST_OPTS);
+      fetchClassrooms();
+    } catch (error: any) {
+      toast.error(getErrorMessage(error, "Gagal memindahkan mahasiswa"), TOAST_OPTS);
+    }
+    setIsMoveStudentModalOpen(false);
+    setStudentToMove(null);
+    setSelectedClassroomId(null);
+    setSearchTerm("");
+  };
 
-  const handleAddStudentToClassroom = async () => { if (!selectedStudent || !kelas[0]) return; try { await addStudentClassroom(kelas[0].classroom.id, selectedStudent.id); toast.success("Mahasiswa berhasil ditambahkan"); fetchClassrooms(); } catch { toast.error("Gagal menambahkan mahasiswa"); } setIsAddStudentModalOpen(false); setSelectedStudent(null); setSearchStudentTerm(""); };
+  const handleAddStudentToClassroom = async () => {
+    if (!selectedStudent || !kelas[0]) return;
+    try {
+      const response = await addStudentClassroom(kelas[0].classroom.id, selectedStudent.id);
+      toast.success(getApiMessage(response, "Mahasiswa berhasil ditambahkan"), TOAST_OPTS);
+      fetchClassrooms();
+    } catch (error: any) {
+      toast.error(getErrorMessage(error, "Gagal menambahkan mahasiswa"), TOAST_OPTS);
+    }
+    setIsAddStudentModalOpen(false);
+    setSelectedStudent(null);
+    setSearchStudentTerm("");
+  };
 
   const handleSearchStudentChange = async (e: React.ChangeEvent<HTMLInputElement>) => { setSearchStudentTerm(e.target.value); setSelectedStudent(null); if (e.target.value.length > 2) { try { const response = await getAllStudentData(e.target.value, 1, 5); setStudentSearchResults(Array.isArray(response.data) ? response.data : []); } catch { setStudentSearchResults([]); } } else { setStudentSearchResults([]); } };
 
@@ -158,15 +301,13 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
   const handleDeleteAssignment = async (classroomId: number, assignmentId: string) => {
     try {
       const effectiveRole = role_user === "superadmin" ? "admin" : role_user;
-      if (effectiveRole === "admin") {
-        await deleteAssignmentAdmin(classroomId.toString(), assignmentId);
-      } else {
-        await deleteAssignmentAssistant(classroomId.toString(), assignmentId);
-      }
-      toast.success("Tugas berhasil dihapus");
+      const response = effectiveRole === "admin"
+        ? await deleteAssignmentAdmin(classroomId.toString(), assignmentId)
+        : await deleteAssignmentAssistant(classroomId.toString(), assignmentId);
+      toast.success(getApiMessage(response, "Tugas berhasil dihapus"), TOAST_OPTS);
       fetchClassrooms();
-    } catch {
-      toast.error("Gagal menghapus tugas");
+    } catch (error: any) {
+      toast.error(getErrorMessage(error, "Gagal menghapus tugas"), TOAST_OPTS);
     }
   };
 
