@@ -8,6 +8,7 @@ import StudentClassroomAssignment from "./_components/StudentClassroomAssignment
 import StudentClassroomAttendance from "./_components/StudentClassroomAttendance";
 import StudentClassroomAnnouncement from "./_components/StudentClassroomAnnouncement";
 import StudentClassroomGrades from "./_components/StudentClassroomGrades";
+import StudentClassroomGradeDetail from "./_components/StudentClassroomGradeDetail";
 import StudentClassroomTeacher from "./_components/StudentClassroomTeacher";
 
 const StudentClassroomPage = () => {
@@ -18,6 +19,7 @@ const StudentClassroomPage = () => {
     { id: "Tugas", label: "Tugas" },
     { id: "Kehadiran", label: "Kehadiran" },
     { id: "Pengumuman", label: "Pengumuman" },
+    { id: "DetailNilai", label: "Detail Nilai" },
   ];
 
   Cookies.set("current_classroom_id", classroomId);
@@ -261,6 +263,9 @@ const StudentClassroomPage = () => {
           )}
           {activeSection === "Pengumuman" && (
             <StudentClassroomAnnouncement announcement={classroomData.class_informations} />
+          )}
+          {activeSection === "DetailNilai" && (
+            <StudentClassroomGradeDetail classroomId={Number(classroomId)} />
           )}
         </div>
       </div>
