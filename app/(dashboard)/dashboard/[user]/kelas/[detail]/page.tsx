@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
-import SkeletonDetailKelas from "@/app/component/skleton/SkeletonDetailKelas";
+import SkeletonFreeDetail from "@/app/component/skleton/SkeletonFreeDetail";
 
 import ClassHeader from "./ClassHeader";
 import PengajarCard from "./PengajarCard";
@@ -203,7 +203,7 @@ export default function DashboardDetailKelasPage() {
 
   const router = useRouter();
 
-  if (loading) return <SkeletonDetailKelas />;
+  if (loading) return <SkeletonFreeDetail />;
   if (error) return <p>Kelas Tidak ditemukan</p>;
 
   const firstKelas = kelas[0];
