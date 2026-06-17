@@ -22,6 +22,7 @@ import AddStudentModal from "./_components/modals/AddStudentModal";
 import { useClassroom } from "./hooks/useClassroom";
 import { getQuizListByCourse } from "@/app/api/penugasan";
 import { getRolePath } from "@/app/lib/getRolePath";
+import FreeClassDetailView from "./_components/FreeClassDetailView";
 
 const SECTIONS = [
   { id: "pertemuan", label: "Pertemuan" },
@@ -205,6 +206,77 @@ export default function DashboardDetailKelasPage() {
   if (loading) return <SkeletonDetailKelas />;
   if (error) return <p>Kelas Tidak ditemukan</p>;
 
+  const firstKelas = kelas[0];
+  const isFreeClass = (firstKelas?.classroom as any)?.is_free === true;
+
+  if (isFreeClass && firstKelas) {
+    return (
+      <FreeClassDetailView
+        kelasItem={firstKelas}
+        role_user={role_user}
+        isMobile={isMobile}
+        today={today}
+        activeSection={activeSection}
+        setActiveSection={setActiveSection}
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        currentPageInfo={currentPageInfo}
+        setCurrentPageInfo={setCurrentPageInfo}
+        totalPages={totalPages}
+        totalPagesInfo={totalPagesInfo}
+        currentDataInfo={currentDataInfo}
+        isModalOpen={isModalOpen}
+        modalMode={modalMode}
+        selectedMeeting={selectedMeeting}
+        selectedInformation={selectedInformation}
+        onOpenModal={handleOpenModal}
+        onCloseModal={handleCloseModal}
+        onSaveMeeting={handleSaveMeeting}
+        onAddPresence={handleAddPresence}
+        onDeletePresence={handleDeletePresence}
+        onOpenModalInfo={handleOpenModalInfo}
+        onCloseModalInfo={handleCloseModalInfo}
+        onSaveInfo={handleSaveInfo}
+        onUpdateInfo={handleUpdateInfo}
+        onDeleteInfo={handleDeleteInfo}
+        chartOptions={chartOptions}
+        isDeleteModalOpen={isDeleteModalOpen}
+        setIsDeleteModalOpen={setIsDeleteModalOpen}
+        handleOpenDeleteModal={handleOpenDeleteModal}
+        handleConfirmDelete={handleConfirmDelete}
+        isAddStudentModalOpen={isAddStudentModalOpen}
+        setIsAddStudentModalOpen={setIsAddStudentModalOpen}
+        isDeleteStudentModalOpen={isDeleteStudentModalOpen}
+        setIsDeleteStudentModalOpen={setIsDeleteStudentModalOpen}
+        studentToDelete={studentToDelete}
+        setStudentToDelete={setStudentToDelete}
+        isMoveStudentModalOpen={isMoveStudentModalOpen}
+        setIsMoveStudentModalOpen={setIsMoveStudentModalOpen}
+        studentToMove={studentToMove}
+        setStudentToMove={setStudentToMove}
+        classroomList={classroomList}
+        setClassroomList={setClassroomList}
+        selectedClassroomId={selectedClassroomId}
+        setSelectedClassroomId={setSelectedClassroomId}
+        searchStudentTerm={searchStudentTerm}
+        setSearchStudentTerm={setSearchStudentTerm}
+        studentSearchResults={studentSearchResults}
+        selectedStudent={selectedStudent}
+        setSelectedStudent={setSelectedStudent}
+        handleScoreConfirmation={handleScoreConfirmation}
+        handleConfirmDeleteStudent={handleConfirmDeleteStudent}
+        handleConfirmMoveStudent={handleConfirmMoveStudent}
+        handleAddStudentToClassroom={handleAddStudentToClassroom}
+        handleSearchStudentChange={handleSearchStudentChange}
+        handleDownloadRecap={handleDownloadRecap}
+        handleDeleteAssignment={handleDeleteAssignment}
+        fetchClassrooms={fetchClassrooms}
+      />
+    );
+  }
+
   return (
     <>
       {kelas.map((kelasItem, index) => (
@@ -267,6 +339,7 @@ export default function DashboardDetailKelasPage() {
                     kelasItem={kelasItem}
                     role_user={role_user}
                     isMobile={isMobile}
+                    isFreeClass={false}
                     today={today}
                     onDownloadRecap={handleDownloadRecap}
                     onScoreConfirmation={handleScoreConfirmation}
