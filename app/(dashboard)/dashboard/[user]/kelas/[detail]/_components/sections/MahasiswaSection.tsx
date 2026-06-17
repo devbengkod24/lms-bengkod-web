@@ -6,6 +6,7 @@ interface Props {
   kelasItem: ClassroomData;
   role_user: string | undefined;
   isMobile: boolean;
+  isFreeClass?: boolean;
   today: string;
   onDownloadRecap: (today: string, id: number, name: string) => void;
   onScoreConfirmation: (
@@ -22,6 +23,7 @@ export default function MahasiswaSection({
   kelasItem,
   role_user,
   isMobile,
+  isFreeClass = false,
   today,
   onDownloadRecap,
   onScoreConfirmation,
@@ -125,34 +127,36 @@ export default function MahasiswaSection({
 
                 <div className="bg-[#FFC150]/10 p-4 rounded-[8px]">
                   <p className="font-semibold text-sm mb-3 text-[#1E3A8A]">
-                    Penilaian:
+                    {isFreeClass ? "Nilai:" : "Penilaian:"}
                   </p>
-                  <div className="grid grid-cols-3 gap-2 mb-4">
-                    <div className="bg-green-100 text-green-700 p-2 rounded-[6px] text-center">
-                      <div className="text-xs font-medium">
-                        Tugas
+                  {!isFreeClass && (
+                    <div className="grid grid-cols-3 gap-2 mb-4">
+                      <div className="bg-green-100 text-green-700 p-2 rounded-[6px] text-center">
+                        <div className="text-xs font-medium">
+                          Tugas
+                        </div>
+                        <div className="font-semibold">
+                          {student.task_score ?? "-"}
+                        </div>
                       </div>
-                      <div className="font-semibold">
-                        {student.task_score ?? "-"}
+                      <div className="bg-red-100 text-red-700 p-2 rounded-[6px] text-center">
+                        <div className="text-xs font-medium">
+                          UTS
+                        </div>
+                        <div className="font-semibold">
+                          {student.uts_score ?? "-"}
+                        </div>
+                      </div>
+                      <div className="bg-blue-100 text-blue-700 p-2 rounded-[6px] text-center">
+                        <div className="text-xs font-medium">
+                          UAS
+                        </div>
+                        <div className="font-semibold">
+                          {student.uas_score ?? "-"}
+                        </div>
                       </div>
                     </div>
-                    <div className="bg-red-100 text-red-700 p-2 rounded-[6px] text-center">
-                      <div className="text-xs font-medium">
-                        UTS
-                      </div>
-                      <div className="font-semibold">
-                        {student.uts_score ?? "-"}
-                      </div>
-                    </div>
-                    <div className="bg-blue-100 text-blue-700 p-2 rounded-[6px] text-center">
-                      <div className="text-xs font-medium">
-                        UAS
-                      </div>
-                      <div className="font-semibold">
-                        {student.uas_score ?? "-"}
-                      </div>
-                    </div>
-                  </div>
+                  )}
                   <div className="text-center mb-4">
                     <p className="text-xs text-[#888888] mb-1">
                       Nilai Akhir:
@@ -256,15 +260,19 @@ export default function MahasiswaSection({
                   <th className="px-6 py-4 text-left font-medium">
                     NIM
                   </th>
-                  <th className="px-6 py-4 text-center font-medium">
-                    Nilai Tugas
-                  </th>
-                  <th className="px-6 py-4 text-center font-medium">
-                    Nilai UTS
-                  </th>
-                  <th className="px-6 py-4 text-center font-medium">
-                    Nilai UAS
-                  </th>
+                  {!isFreeClass && (
+                    <>
+                      <th className="px-6 py-4 text-center font-medium">
+                        Nilai Tugas
+                      </th>
+                      <th className="px-6 py-4 text-center font-medium">
+                        Nilai UTS
+                      </th>
+                      <th className="px-6 py-4 text-center font-medium">
+                        Nilai UAS
+                      </th>
+                    </>
+                  )}
                   <th className="px-6 py-4 text-center font-medium">
                     Nilai Akhir
                   </th>
@@ -299,21 +307,25 @@ export default function MahasiswaSection({
                     <td className="px-6 py-4 text-[#888888]">
                       {student.identity_code}
                     </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="inline-block bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs font-medium">
-                        {student.task_score ?? "-"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="inline-block bg-red-100 text-red-700 px-2 py-1 rounded-[6px] text-xs font-medium">
-                        {student.uts_score ?? "-"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="inline-block bg-blue-100 text-blue-700 px-2 py-1 rounded-[6px] text-xs font-medium">
-                        {student.uas_score ?? "-"}
-                      </span>
-                    </td>
+                    {!isFreeClass && (
+                      <>
+                        <td className="px-6 py-4 text-center">
+                          <span className="inline-block bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs font-medium">
+                            {student.task_score ?? "-"}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-center">
+                          <span className="inline-block bg-red-100 text-red-700 px-2 py-1 rounded-[6px] text-xs font-medium">
+                            {student.uts_score ?? "-"}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-center">
+                          <span className="inline-block bg-blue-100 text-blue-700 px-2 py-1 rounded-[6px] text-xs font-medium">
+                            {student.uas_score ?? "-"}
+                          </span>
+                        </td>
+                      </>
+                    )}
                     <td className="px-6 py-4 text-center">
                       <span className="text-lg font-bold text-[#1E3A8A]">
                         {student.calculated_score ?? "-"}
