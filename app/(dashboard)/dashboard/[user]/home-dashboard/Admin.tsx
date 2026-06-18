@@ -436,7 +436,16 @@ const HomeDashboardAdmin = () => {
                 )}
                 <div className="flex-1 min-w-0">
                   <p className="text-[12px] font-semibold text-gray-800 truncate">{c.title}</p>
-                  <p className="text-[10px] text-gray-400">{new Date(c.updated_at).toLocaleDateString("id-ID")} · {c.author}</p>
+                  <p className="text-[10px] text-gray-400">
+                    Diperbarui{" "}
+                    {new Date(c.updated_at).toLocaleString("id-ID", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </p>
                 </div>
               </Link>
             ))}
