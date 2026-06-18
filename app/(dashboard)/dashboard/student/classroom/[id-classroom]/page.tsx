@@ -2,12 +2,13 @@
 import { useParams } from "next/navigation";
 import React, { useEffect, useState, useCallback } from "react";
 import Cookies from "js-cookie";
-import { getClassroomDetail2 } from "@/app/api/student/course";
+import { getClassroomDetail3 } from "@/app/api/student/course";
 import { getAssignmentsStudent, getMySubmissionStudent } from "@/app/api/penugasan";
 import StudentClassroomAssignment from "./_components/StudentClassroomAssignment";
 import StudentClassroomAttendance from "./_components/StudentClassroomAttendance";
 import StudentClassroomAnnouncement from "./_components/StudentClassroomAnnouncement";
 import StudentClassroomGrades from "./_components/StudentClassroomGrades";
+import StudentClassroomGradeDetail from "./_components/StudentClassroomGradeDetail";
 import StudentClassroomTeacher from "./_components/StudentClassroomTeacher";
 
 const StudentClassroomPage = () => {
@@ -18,6 +19,7 @@ const StudentClassroomPage = () => {
     { id: "Tugas", label: "Tugas" },
     { id: "Kehadiran", label: "Kehadiran" },
     { id: "Pengumuman", label: "Pengumuman" },
+    { id: "DetailNilai", label: "Detail Nilai" },
   ];
 
   Cookies.set("current_classroom_id", classroomId);
@@ -33,13 +35,14 @@ const StudentClassroomPage = () => {
     description: "",
     time_start: "",
     time_end: "",
-    day: "",
+    day_label: "",
     room: "",
     task_percent: "",
     uts_percent: "",
     uas_percent: "",
     start_date: "",
-    period: "",
+    period_label: "",
+    is_free: false,
     lecture: { name: "", npp: "", image: "" },
     class_informations: [],
     courses: [{ id: 0, first_article_id: 0, title: "", image: "", author: "", brief_description: "" }],
@@ -49,7 +52,7 @@ const StudentClassroomPage = () => {
 
   const fetchData = useCallback(async () => {
     try {
-      const res = await getClassroomDetail2(Number(classroomId));
+      const res = await getClassroomDetail3(Number(classroomId));
       const data = res.data;
       setClassroomData(data);
 
@@ -146,6 +149,11 @@ const StudentClassroomPage = () => {
         className="relative overflow-hidden rounded-[14px] px-8 py-6 flex items-center gap-6"
         style={{ background: "linear-gradient(110deg, #1B2F6E 0%, #2A4FC0 60%, #3B63E0 100%)" }}
       >
+        {classroomData.is_free && (
+          <span className="absolute top-4 right-4 bg-blue-500/95 text-white text-xs font-semibold px-2.5 py-1 rounded-md shadow-sm z-10">
+            Kelas Gratis
+          </span>
+        )}
         <div className="pointer-events-none absolute -top-10 -right-10 w-48 h-48 rounded-full bg-white/5" />
         <div className="pointer-events-none absolute bottom-[-60px] right-20 w-36 h-36 rounded-full bg-white/[0.04]" />
 
@@ -173,7 +181,7 @@ const StudentClassroomPage = () => {
             </svg>
             <span>{classroomData.room}</span>
             <span className="w-[3px] h-[3px] rounded-full bg-white/40" />
-            <span>{classroomData.day}</span>
+            <span>{classroomData.day_label}</span>
             <span className="w-[3px] h-[3px] rounded-full bg-white/40" />
             <span>
               {classroomData.start_date
@@ -182,7 +190,7 @@ const StudentClassroomPage = () => {
             </span>
             <span className="w-[3px] h-[3px] rounded-full bg-white/40" />
             <span className="bg-white/15 border border-white/25 rounded-full px-2.5 py-0.5 text-[11.5px] text-white/90">
-              {classroomData.period}
+              {classroomData.period_label}
             </span>
           </div>
           <p className="text-[15px] text-white/70 mt-2">{classroomData.description}</p>
@@ -255,6 +263,9 @@ const StudentClassroomPage = () => {
           )}
           {activeSection === "Pengumuman" && (
             <StudentClassroomAnnouncement announcement={classroomData.class_informations} />
+          )}
+          {activeSection === "DetailNilai" && (
+            <StudentClassroomGradeDetail classroomId={Number(classroomId)} />
           )}
         </div>
       </div>
