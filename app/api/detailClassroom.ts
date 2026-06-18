@@ -9,11 +9,11 @@ export const getDetailClassroom = async (
 ): Promise<AxiosResponse> =>
   createRequest(`/api/v1/${user}/classrooms/${id}/detail`);
 
-// V3 - Admin specific
+// V3 - Admin specific (GET /v3/admin/classrooms/:id/detail)
 export const getDetailClassroomV3 = async (
-  id: string
+  id: string | number
 ): Promise<AxiosResponse> =>
-  createRequest(`/api/v3/admin/classrooms/${id}`);
+  createRequest(`/api/v3/admin/classrooms/${id}/detail`);
 
 // find detail for edit - Only superadmin and admin.
 export const findDetailClassroom = async (
