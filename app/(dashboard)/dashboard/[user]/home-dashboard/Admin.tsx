@@ -426,7 +426,15 @@ const HomeDashboardAdmin = () => {
           </div>
           <div className="flex flex-col gap-1.5">
             {(dashboardData?.recent_contents || []).filter((c) => c.type === contentTab).slice(0, 5).map((c) => (
-              <Link key={c.id} href={`/dashboard/admin/kursus/${c.id}`} className="flex items-center gap-3 px-3 py-2 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer">
+              <Link
+                key={c.id}
+                href={
+                  c.type === "learning_path"
+                    ? `/dashboard/admin/learning-path/${c.id}`
+                    : `/dashboard/admin/kursus/${c.id}`
+                }
+                className="flex items-center gap-3 px-3 py-2 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
+              >
                 {c.image ? (
                   <img src={c.image} alt={c.title} className="w-8 h-8 rounded-lg flex-shrink-0 object-cover" />
                 ) : (

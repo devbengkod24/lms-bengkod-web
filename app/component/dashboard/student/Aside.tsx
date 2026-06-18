@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React, { useEffect, useState } from "react";
-import { getStudentClassroomsV2 } from "@/app/api/student/dashboard";
+import React from "react";
 import { logout as apiLogout } from "@/app/api/auth";
 import { toast } from "react-toastify";
+import { useClassroom } from "@/app/component/dashboard/student/ClassroomContext";
 
 interface asideProps {
   user: string;
@@ -109,8 +109,7 @@ const rawNavigations = [
 ];
 
 const Aside = ({ open, setOpen }: asideProps) => {
-  const [listClassroom, setListClassroom] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { classrooms: listClassroom, isLoading } = useClassroom();
   const pathname = usePathname();
   let userNavigations;
 
@@ -131,7 +130,7 @@ const Aside = ({ open, setOpen }: asideProps) => {
 
   userNavigations = updatedNavigations;
 
-  const [childrenIsOpen, setChildrenIsOpen] = useState(false);
+  const [childrenIsOpen, setChildrenIsOpen] = React.useState(false);
 
   const toggleChildren = () => {
     setChildrenIsOpen(!childrenIsOpen);
@@ -149,19 +148,6 @@ const Aside = ({ open, setOpen }: asideProps) => {
       toast.error("Logout failed");
     }
   };
-
-  useEffect(() => {
-    const fetchListClassroom = async () => {
-      try {
-        const responseListClassroom = await getStudentClassroomsV2();
-        setListClassroom(responseListClassroom.data);
-      } catch (error) {
-        toast.error("Gagal memuat daftar kelas. Silakan coba lagi.");
-      }
-      setIsLoading(false);
-    };
-    fetchListClassroom();
-  }, []);
 
   if (!open) {
     return (

@@ -230,7 +230,7 @@ const SummaryCard = ({ label, weight, average, contribution }) => (
   </div>
 );
 
-const FinalSummarySection = ({ summary, weights }) => {
+const FinalSummarySection = ({ summary, weights, isFree = false }) => {
   if (!summary) return null;
   const coursePct = weights?.course?.course_pct ?? 0;
   const assignmentPct = weights?.assignment?.assignment_pct ?? 0;
@@ -253,18 +253,20 @@ const FinalSummarySection = ({ summary, weights }) => {
               : "-"}
           </span>
         </div>
-        <div className="px-4 py-2.5 flex items-center justify-between">
-          <span className="text-sm text-gray-600">
-            Tugas <span className="text-gray-400">({assignmentPct}%)</span>
-          </span>
-          <span
-            className={`text-sm font-medium ${scoreColor(summary.assignment_score)}`}
-          >
-            {summary.assignment_score != null
-              ? Number(summary.assignment_score).toFixed(1)
-              : "-"}
-          </span>
-        </div>
+        {!isFree && (
+          <div className="px-4 py-2.5 flex items-center justify-between">
+            <span className="text-sm text-gray-600">
+              Tugas <span className="text-gray-400">({assignmentPct}%)</span>
+            </span>
+            <span
+              className={`text-sm font-medium ${scoreColor(summary.assignment_score)}`}
+            >
+              {summary.assignment_score != null
+                ? Number(summary.assignment_score).toFixed(1)
+                : "-"}
+            </span>
+          </div>
+        )}
         <div className="px-4 py-3 flex items-center justify-between bg-blue-50">
           <span className="text-sm font-semibold text-gray-900">
             Nilai Akhir
@@ -280,7 +282,7 @@ const FinalSummarySection = ({ summary, weights }) => {
   );
 };
 
-const StudentClassroomGradeDetail = ({ classroomId }) => {
+const StudentClassroomGradeDetail = ({ classroomId, isFree = false }) => {
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -301,13 +303,40 @@ const StudentClassroomGradeDetail = ({ classroomId }) => {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-3 animate-pulse">
-        <div className="grid grid-cols-2 gap-2.5">
-          <div className="h-20 bg-gray-100 rounded-lg" />
-          <div className="h-20 bg-gray-100 rounded-lg" />
+        <div className="h-3 w-32 bg-gray-200 rounded" />
+
+        <div className="border border-gray-200 rounded-lg overflow-hidden">
+          <div className="h-14 bg-gray-100" />
+          <div className="h-10 bg-gray-50 border-t border-gray-200" />
         </div>
-        <div className="h-16 bg-gray-100 rounded-lg" />
-        <div className="h-16 bg-gray-100 rounded-lg" />
-        <div className="h-16 bg-gray-100 rounded-lg" />
+        <div className="border border-gray-200 rounded-lg overflow-hidden">
+          <div className="h-14 bg-gray-100" />
+          <div className="h-10 bg-gray-50 border-t border-gray-200" />
+        </div>
+
+        {!isFree && (
+          <>
+            <div className="h-3 w-36 bg-gray-200 rounded" />
+
+            <div className="border border-gray-200 rounded-lg overflow-hidden">
+              <div className="h-14 bg-gray-100" />
+              <div className="h-10 bg-gray-50 border-t border-gray-200" />
+            </div>
+            <div className="border border-gray-200 rounded-lg overflow-hidden">
+              <div className="h-14 bg-gray-100" />
+            </div>
+            <div className="border border-gray-200 rounded-lg overflow-hidden">
+              <div className="h-14 bg-gray-100" />
+            </div>
+          </>
+        )}
+
+        <div className="border border-gray-200 rounded-lg overflow-hidden">
+          <div className="h-8 bg-gray-100 border-b border-gray-200" />
+          <div className="h-10 bg-white" />
+          {!isFree && <div className="h-10 bg-white border-t border-gray-200" />}
+          <div className="h-12 bg-blue-50 border-t border-gray-200" />
+        </div>
       </div>
     );
   }
@@ -350,25 +379,10 @@ const StudentClassroomGradeDetail = ({ classroomId }) => {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-2.5">
-        <SummaryCard
-          label="Kursus"
-          weight={courseComp?.weight}
-          average={courseComp?.average}
-          contribution={courseComp?.contribution}
-        />
-        <SummaryCard
-          label="Tugas"
-          weight={assignComp?.weight}
-          average={assignComp?.average}
-          contribution={assignComp?.contribution}
-        />
-      </div>
-
       {courseComp && (
         <div className="flex flex-col gap-2">
           <h3 className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 px-1">
-            Komponen Kursus
+            {isFree ? "Nilai Kursus" : "Komponen Kursus"}
           </h3>
           <ComponentBreakdown
             label="Quiz Reguler"
@@ -383,7 +397,7 @@ const StudentClassroomGradeDetail = ({ classroomId }) => {
         </div>
       )}
 
-      {assignComp && (
+      {!isFree && assignComp && (
         <div className="flex flex-col gap-2">
           <h3 className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 px-1">
             Komponen Penugasan
@@ -406,7 +420,7 @@ const StudentClassroomGradeDetail = ({ classroomId }) => {
         </div>
       )}
 
-      <FinalSummarySection summary={data.summary} weights={data.weights} />
+      <FinalSummarySection summary={data.summary} weights={data.weights} isFree={isFree} />
     </div>
   );
 };

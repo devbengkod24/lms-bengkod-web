@@ -196,11 +196,11 @@ const getEnrollmentBadge = (
         icon: <UnlockIcon />,
         bgClass: "bg-blue-500",
       };
-    case "available_mixed":
-      return {
-        icon: <CrownHalfIcon gradientId={crownHalfGradientId} />,
-        bgClass: "bg-gradient-to-br from-[#f59e0b] to-[#6b7280]",
-      };
+  case "available_mixed":
+    return {
+      icon: <CrownIcon />,
+      bgClass: "bg-[linear-gradient(to_right,#f59e0b_50%,#6b7280_50%)]",
+    };
     case "available_premium":
       return {
         icon: <CrownIcon />,
