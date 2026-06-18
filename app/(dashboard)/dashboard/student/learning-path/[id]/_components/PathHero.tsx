@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { DetailPathResponse, PivotCourseResponse } from "@/app/interface/LearningPath";
 import { enrollPath } from "@/app/api/student/path";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useState, ReactNode } from "react";
 import Modal from "@/app/component/general/Modal";
+import { useClassroom } from "@/app/component/dashboard/student/ClassroomContext";
 
 interface PathHeroProps {
   detail: DetailPathResponse | null;
@@ -58,6 +60,8 @@ const PathHero = ({ detail, pivotCourses, idPath, onEnrollSuccess, children }: P
   const [isEnrolling, setIsEnrolling] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const router = useRouter();
+  const { refresh: refreshClassrooms } = useClassroom();
 
   const firstPivot = pivotCourses?.[0];
   const courseCount = pivotCourses?.length ?? 0;
@@ -84,11 +88,18 @@ const PathHero = ({ detail, pivotCourses, idPath, onEnrollSuccess, children }: P
     // Priority 1: Already enrolled
     if (detail.is_enrolled === true || firstPivot?.is_enrolled_by_path) {
       const firstCourse = firstPivot?.course;
+      if (!firstCourse) {
+        return [
+          {
+            text: "Kelas belum tersedia",
+            disabled: true,
+            variant: "primary",
+          },
+        ];
+      }
       const href = firstCourse?.last_article_id
         ? `/kursus/${firstCourse.id}/sub-section/${firstCourse.last_article_id}`
-        : firstCourse
-        ? `/kursus/${firstCourse.id}`
-        : "#";
+        : `/kursus/${firstCourse.id}`;
       return [{ text: "Lanjutkan Belajar", href, variant: "primary" }];
     }
 
@@ -138,16 +149,24 @@ const PathHero = ({ detail, pivotCourses, idPath, onEnrollSuccess, children }: P
     setIsEnrolling(true);
     try {
       const response = await enrollPath(idPath);
-      const classroom = response?.data?.classroom;
-      toast.success(`Berhasil enroll di ${classroom?.name ?? "kelas"}!`);
+      const classroomName = response?.data?.classroom?.name ?? detail?.name;
+      const classroomId = response?.data?.classroom?.id;
+      toast.success(`Berhasil enroll di ${classroomName ?? "kelas"}!`);
+      await refreshClassrooms();
       if (onEnrollSuccess) onEnrollSuccess();
+      if (classroomId) {
+        router.push(`/dashboard/student/classroom/${classroomId}`);
+      }
     } catch (e: any) {
-      if (e?.status === 422) {
+      if (e?.status === 409) {
+        toast.info(e?.data?.error ?? "Anda sudah terdaftar di path ini.");
+        if (onEnrollSuccess) onEnrollSuccess();
+      } else if (e?.status === 422) {
         toast.error("Tidak ada kelas gratis. Hubungi admin.");
       } else if (e?.status === 401) {
         toast.error("Sesi habis. Silakan login ulang.");
       } else {
-        toast.error("Gagal enroll. Coba lagi.");
+        toast.error(e?.data?.error ?? "Gagal enroll. Coba lagi.");
       }
     } finally {
       setIsEnrolling(false);

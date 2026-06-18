@@ -1,4 +1,25 @@
 const StudentClassroomAnnouncement = ({ announcement }) => {
+  if (!announcement || announcement.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-10 text-center">
+        <svg
+          className="w-12 h-12 text-gray-300 mb-3"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
+          />
+        </svg>
+        <p className="text-sm text-gray-400">Belum ada pengumuman</p>
+      </div>
+    );
+  }
+
   return (
     <section>
       {/* List Pengumuman */}
@@ -24,13 +45,6 @@ const StudentClassroomAnnouncement = ({ announcement }) => {
                 )
               )}
             </p>
-            {/* <div className="flex flex-row text-sm text-[#888888] gap-4">
-              <span className="flex flex-row gap-2">
-                Oleh
-                <span className="font-bold">Adhitya Nugraha S.Kom, M.CS</span>
-              </span>
-              <span>25 Februari 2025 13:45 WIB</span>
-            </div> */}
           </div>
         ))}
       </div>
