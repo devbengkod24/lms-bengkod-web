@@ -197,7 +197,7 @@ const ComponentBreakdown = ({ label, iconKey, data }) => {
             <ScoreItem
               key={item.id ?? i}
               title={item.title}
-              score={item.score}
+              score={item.score ?? item.best_score}
             />
           ))}
         </div>

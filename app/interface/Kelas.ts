@@ -181,6 +181,22 @@ export interface Presence {
   qr_expired_at: string;
 }
 
+export interface StudentAttendanceStatistic {
+  totalPresence: number;
+  attended: number;
+  attended_percentage: number;
+  absent: number;
+  absent_percentage: number;
+  unattended: number;
+  unattended_percentage: number;
+}
+
+export interface StudentPresence extends Presence {
+  attendance_status?: number;
+  attendance_status_label?: string;
+  non_attendance_count?: number;
+}
+
 export interface pagination {
   total: number;
   count: number;

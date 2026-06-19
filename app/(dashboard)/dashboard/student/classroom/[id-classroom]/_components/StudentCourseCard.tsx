@@ -9,9 +9,10 @@ interface StudentCourseCardProps {
     image: string;
     first_article_id: number | null;
   }>;
+  previewSubSectionIds?: Record<number, number>;
 }
 
-export default function StudentCourseCard({ courses }: StudentCourseCardProps) {
+export default function StudentCourseCard({ courses, previewSubSectionIds }: StudentCourseCardProps) {
   return (
     <div>
       <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px]">
@@ -32,8 +33,9 @@ export default function StudentCourseCard({ courses }: StudentCourseCardProps) {
         {courses.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
             {courses.map((k) => {
-              const href = k.first_article_id
-                ? `/kursus/${k.id}/sub-section/${k.first_article_id}`
+              const subId = previewSubSectionIds?.[k.id] || k.first_article_id;
+              const href = subId
+                ? `/kursus/${k.id}/sub-section/${subId}`
                 : `/kursus/${k.id}`;
               return (
                 <Link

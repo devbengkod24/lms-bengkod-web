@@ -274,7 +274,13 @@ const PathHero = ({ detail, pivotCourses, idPath, onEnrollSuccess, children }: P
               );
 
               return btn.href ? (
-                <Link key={idx} href={btn.href} className={className}>
+                <Link
+                  key={idx}
+                  href={btn.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={className}
+                >
                   {content}
                 </Link>
               ) : (

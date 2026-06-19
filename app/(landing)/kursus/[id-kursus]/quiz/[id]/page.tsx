@@ -68,7 +68,8 @@ export default function QuizPage() {
       return;
     }
     try {
-      await submitQuizAnswer(idKursus, "section", quizId, pendingAnswers);
+      const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
+      await submitQuizAnswer(idKursus, "section", quizId, pendingAnswers, classroomId);
 
       // Re-fetch my-submission untuk data lengkap
       const submissionData = await getQuizSubmission(idKursus, "section", quizId);
@@ -288,7 +289,8 @@ export default function QuizPage() {
               setPendingAnswers(answers);
               try {
                 // [FIX 4] Submit lalu re-fetch my-submission untuk data lengkap
-                await submitQuizAnswer(idKursus, "section", quizId, answers);
+                const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
+                    await submitQuizAnswer(idKursus, "section", quizId, answers, classroomId);
 
                 // Re-fetch content detail untuk is_correct values
                 const detailResponse = await getContentDetail(idKursus, "section", quizId);
