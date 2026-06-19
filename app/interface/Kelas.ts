@@ -85,7 +85,6 @@ export interface ClassFormData {
   // V3 free class fields
   is_free?: boolean;
   start_class?: string;
-  end_class?: string;
   course_percent?: number;
   assignment_percent?: number;
   // V3 premium class fields
