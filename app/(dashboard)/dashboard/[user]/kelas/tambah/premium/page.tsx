@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Input from "@/app/component/general/Input";
 import Button from "@/app/component/general/Button";
 import { toast, ToastContainer } from "react-toastify";
@@ -40,6 +40,34 @@ const parsePercent = (val: any): number | undefined => {
     return isNaN(num) ? undefined : num;
   }
   return undefined;
+};
+
+// Normalisasi time string agar cocok dengan <input type="time"> DAN validasi BE "H:i"
+// Mendukung: "08:00", "08:00:00", "08:00:00.000", "2024-04-22T08:00:00.000000Z",
+//             "08.00" (titik — format BE), "10.20", dll.
+// Output: "HH:mm" (5 char) — JANGAN ikut detik, BE tolak dengan 422 kalau ada ":ss".
+const normalizeTime = (val: any): string => {
+  if (val === null || val === undefined) return "";
+  let s = String(val).trim();
+  if (!s) return "";
+  // Handle ISO datetime: ambil bagian waktu setelah 'T'
+  const tIdx = s.indexOf("T");
+  if (tIdx !== -1) {
+    s = s.substring(tIdx + 1);
+  }
+  // Strip zona waktu (Z, +07:00, dll)
+  s = s.replace(/([zZ]|[+-]\d{2}:?\d{2})$/, "").trim();
+  // BE kadang kirim separator titik ("08.00") — konversi ke colon DULU
+  // sebelum strip sub-second, supaya regex \.\d+ tidak salah men-strip menit
+  s = s.replace(".", ":");
+  // Strip sub-second setelah konversi (mis. "08:00:00.000" → "08:00:00")
+  s = s.replace(/\.\d+/, "");
+  // Ambil hanya HH:mm (abaikan detik — BE validasi pakai "H:i")
+  const match = s.match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return "";
+  const hh = match[1].padStart(2, "0");
+  const mm = match[2];
+  return `${hh}:${mm}`;
 };
 
 interface AssistantItem {
@@ -113,6 +141,8 @@ const TambahKelasPremiumPage = () => {
   >([]);
   const [assistantList, setAssistantList] = useState<AssistantItem[]>([]);
   const [lectureSearch, setLectureSearch] = useState("");
+  const [showLectureDropdown, setShowLectureDropdown] = useState(false);
+  const lectureRef = useRef<HTMLDivElement>(null);
   const [assistantSearch, setAssistantSearch] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(isEdit);
@@ -150,8 +180,8 @@ const TambahKelasPremiumPage = () => {
         class_category_id: classroom.class_category_id ?? undefined,
         lecture_id: classroom.lecture_id ?? undefined,
         day: classroom.day ?? 1,
-        time_start: (classroom.time_start || "").replace(/\.\d+$/, ""), // strip milliseconds if HH:mm:ss.SSS
-        time_end: (classroom.time_end || "").replace(/\.\d+$/, ""),
+        time_start: normalizeTime(classroom.time_start),
+        time_end: normalizeTime(classroom.time_end),
         room: classroom.room || "",
         quota: classroom.quota ?? 30,
         start_date: classroom.start_date || "",
@@ -188,6 +218,19 @@ const TambahKelasPremiumPage = () => {
     }
   }, []);
 
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        lectureRef.current &&
+        !lectureRef.current.contains(event.target as Node)
+      ) {
+        setShowLectureDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   const toggleAssistant = (id: number) => {
     setFormData((p) => {
       const exists = p.assistants.includes(id);
@@ -214,16 +257,23 @@ const TambahKelasPremiumPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (
-      !formData.name ||
-      !formData.path_id ||
-      !formData.class_category_id ||
-      !formData.lecture_id ||
-      !formData.start_class ||
-      !formData.end_class ||
-      formData.assistants.length === 0
-    ) {
-      toast.error("Mohon lengkapi semua field wajib (termasuk minimal 1 asisten)");
+    // Saat edit, BE menolak perubahan start_class (422), jadi field ini
+    // tidak wajib diisi di UI dan tidak ikut dikirim. Skip validasinya.
+    const requiredFields: (keyof PremiumClassForm)[] = [
+      "name",
+      "path_id",
+      "class_category_id",
+      "lecture_id",
+      "end_class",
+    ];
+    if (!isEdit) {
+      requiredFields.push("start_class");
+    }
+    const missing = requiredFields.filter((f) => !formData[f]);
+    if (missing.length > 0 || formData.assistants.length === 0) {
+      toast.error(
+        "Mohon lengkapi semua field wajib (termasuk minimal 1 asisten)"
+      );
       return;
     }
 
@@ -363,7 +413,7 @@ const TambahKelasPremiumPage = () => {
             required
           />
 
-          <div className="block relative">
+          <div className="block relative" ref={lectureRef}>
             <label htmlFor="lecture_search" className="block text-sm font-medium text-gray-700 mb-1">
               Dosen Pengampu <span className="text-red-500">*</span>
             </label>
@@ -371,11 +421,15 @@ const TambahKelasPremiumPage = () => {
               id="lecture_search"
               type="text"
               value={lectureSearch}
-              onChange={(e) => setLectureSearch(e.target.value)}
+              onChange={(e) => {
+                setLectureSearch(e.target.value);
+                setShowLectureDropdown(true);
+              }}
+              onFocus={() => setShowLectureDropdown(true)}
               placeholder="Cari dosen..."
               className="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none"
             />
-            {lectureSearch && filteredLectures.length > 0 && (
+            {showLectureDropdown && lectureSearch && filteredLectures.length > 0 && (
               <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-48 overflow-y-auto">
                 {filteredLectures.map((l) => (
                   <div
@@ -384,6 +438,7 @@ const TambahKelasPremiumPage = () => {
                     onClick={() => {
                       setFormData((p) => ({ ...p, lecture_id: l.id }));
                       setLectureSearch(l.name);
+                      setShowLectureDropdown(false);
                     }}
                   >
                     {l.name}
@@ -451,6 +506,7 @@ const TambahKelasPremiumPage = () => {
           <Input
             name="max_absent"
             label="Max Absen"
+
             type="number"
             value={formData.max_absent || ""}
             onChange={(e) => setFormData((p) => ({ ...p, max_absent: Number(e.target.value) }))}
