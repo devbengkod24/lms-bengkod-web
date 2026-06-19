@@ -199,12 +199,12 @@ const getEnrollmentBadge = (
   case "available_mixed":
     return {
       icon: <CrownIcon />,
-      bgClass: "bg-[linear-gradient(to_right,#f59e0b_50%,#6b7280_50%)]",
+      bgClass: "bg-[linear-gradient(to_right,#eab308_50%,#6b7280_50%)]",
     };
     case "available_premium":
       return {
         icon: <CrownIcon />,
-        bgClass: "bg-[#f59e0b]",
+        bgClass: "bg-[#eab308]",
       };
     case "not_eligible":
       return {
