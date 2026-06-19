@@ -79,12 +79,12 @@ export interface ClassFormData {
   uts_percent?: number;
   uas_percent?: number;
   start_date: string;
+  end_class?: string;
   max_absent?: number;
   total_class_session?: number;
   // V3 free class fields
   is_free?: boolean;
   start_class?: string;
-  end_class?: string;
   course_percent?: number;
   assignment_percent?: number;
   // V3 premium class fields
@@ -303,6 +303,7 @@ export interface EditFormClassroom {
   uas_percent: number;
   max_absent: number;
   start_date: string;
+  end_class?: string;
 }
 
 export interface EditFormClassroomResponse {

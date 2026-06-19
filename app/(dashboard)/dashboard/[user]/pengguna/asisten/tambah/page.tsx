@@ -77,40 +77,53 @@ const DashboardTambahPenggunaAdminPage = () => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    // Cek apakah password valid
-    if (!isPasswordValid) {
+    // Cek apakah password valid (hanya untuk mode tambah, edit mode opsional)
+    if (!StatusForm && !isPasswordValid) {
       toast.error("Password harus minimal 8 karakter");
       return;
     }
 
     // Cek apakah password dan konfirmasi password cocok
-    if (!passwordMatch) {
+    if (confirmPassword && !passwordMatch) {
       toast.error("Konfirmasi password tidak sesuai");
       return;
     }
-    let response;
 
     if (StatusForm) {
       // Logika untuk mode edit
-      const { name, identity_code, email, password, is_active } = formDataEdit;
+      const { name, identity_code, email, is_active } = formDataEdit ?? {};
       if (name && identity_code && email) {
         try {
-          // Panggil API untuk menambahkan asisten baru
+          // Hanya kirim password jika user benar-benar mengisi field password baru.
+          // Password dari API biasanya sudah di-hash dan tidak boleh di-roundtrip
+          // (akan di-hash ulang & bikin password jadi tidak valid).
+          const updatePayload: Partial<UpAsistenData> = {
+            identity_code,
+            name,
+            email,
+            is_active,
+          };
+          if (formDataEdit?.password && formDataEdit.password.length >= 8) {
+            updatePayload.password = formDataEdit.password;
+          }
+          if (formDataEdit?.id !== undefined) {
+            updatePayload.id = formDataEdit.id;
+          }
+
           await updateAssistant(
-            {
-              id: undefined,
-              identity_code,
-              name,
-              email,
-              password,
-              is_active,
-            },
+            updatePayload as UpAsistenData,
             parseInt(IdAssistant)
           );
-          toast.success("Berhasil menambahkan asisten!");
+          toast.success("Berhasil mengubah asisten!");
           window.location.href = "./";
-        } catch (error) {
-          toast.error(`Gagal menambahkan asisten: ${error.message}`);
+        } catch (error: any) {
+          // Tampilkan pesan error spesifik dari backend jika ada
+          const backendMsg =
+            error?.data?.error ||
+            error?.data?.message ||
+            error?.message ||
+            "Terjadi kesalahan";
+          toast.error(`Gagal mengubah asisten: ${backendMsg}`);
         }
       } else {
         toast.error("Form belum lengkap");
@@ -131,8 +144,13 @@ const DashboardTambahPenggunaAdminPage = () => {
           });
           toast.success("Berhasil menambahkan asisten!");
           window.location.href = "./";
-        } catch (error) {
-          toast.error(`Gagal menambahkan asisten: ${error.message}`);
+        } catch (error: any) {
+          const backendMsg =
+            error?.data?.error ||
+            error?.data?.message ||
+            error?.message ||
+            "Terjadi kesalahan";
+          toast.error(`Gagal menambahkan asisten: ${backendMsg}`);
         }
       } else {
         toast.error("Form belum lengkap");
@@ -239,11 +257,11 @@ const DashboardTambahPenggunaAdminPage = () => {
           <div className="grid grid-cols-2 gap-x-4 mt-2">
             <InputBasic
               type="password"
-              label="Password"
+              label={StatusForm ? "Password (kosongkan jika tidak diubah)" : "Password"}
               name="password"
               value={StatusForm ? formDataEdit?.password : formData.password}
               onChange={handleChange}
-              required
+              required={!StatusForm}
             />
 
             <InputBasic
@@ -259,7 +277,7 @@ const DashboardTambahPenggunaAdminPage = () => {
                     : e.target.value === formData.password
                 );
               }}
-              required
+              required={!StatusForm}
             />
             {!isPasswordValid && (
               <p className="text-red-600 text-sm">
