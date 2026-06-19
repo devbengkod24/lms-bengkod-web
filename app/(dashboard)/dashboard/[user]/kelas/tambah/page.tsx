@@ -158,7 +158,13 @@ const DashboardTambahKelasPage: React.FC = () => {
   };
 
   const changeFormatTime = (time: string) => {
-    return time.slice(0, 5);
+    if (!time) return "";
+    // Backend bisa mengirim "10.00" (titik) atau "10:00:00" (colon).
+    // <input type="time"> WAJIB format "HH:MM" dengan colon. Normalisasi ke colon.
+    const trimmed = String(time).slice(0, 5).replace(".", ":");
+    // Validasi sederhana: HH:MM
+    if (/^\d{1,2}:\d{2}$/.test(trimmed)) return trimmed;
+    return "";
   };
 
   // Fungsi untuk menangani perubahan pada input pencarian dosen
