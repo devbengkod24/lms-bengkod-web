@@ -868,18 +868,18 @@ const HomeDashboardKelasPage = () => {
             <Link
               href={`/dashboard/${role_user}/kelas/tambah/premium`}
               onClick={() => setIsTypeModalOpen(false)}
-              className="group flex flex-col items-center justify-center gap-2 p-3 border-2 border-blue-200 bg-blue-50 rounded-[12px] hover:border-blue-500 hover:bg-blue-100 transition-all duration-200"
+              className="group flex flex-col items-center justify-center gap-2 p-3 border-2 border-amber-300 bg-amber-50 rounded-[12px] hover:border-amber-500 hover:bg-amber-100 transition-all duration-200"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
                 width="28"
                 height="28"
-                className="fill-[#1E3A8A] group-hover:scale-110 transition-transform"
+                className="fill-amber-600 group-hover:scale-110 transition-transform"
               >
                 <path d="M2 19l1-10 4 4 5-9 5 9 4-4 1 10H2zm20 2H2v2h20v-2z" />
               </svg>
-              <h3 className="font-semibold text-sm text-[#1E3A8A] group-hover:text-blue-900">
+              <h3 className="font-semibold text-sm text-amber-900 group-hover:text-amber-700">
                 Kelas Premium
               </h3>
             </Link>
