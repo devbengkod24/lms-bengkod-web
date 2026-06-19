@@ -60,6 +60,7 @@ const DashboardTambahKelasPage: React.FC = () => {
     uts_percent: undefined,
     uas_percent: undefined,
     start_date: "",
+    end_class: "",
     max_absent: undefined,
     total_class_session: undefined,
   });
@@ -260,6 +261,11 @@ const DashboardTambahKelasPage: React.FC = () => {
       return;
     }
 
+    if (StatusForm === "edit" ? !(formDataEdit as any)?.end_class : !formData.end_class) {
+      toast.error("Tanggal selesai kelas wajib diisi.");
+      return;
+    }
+
     try {
       if (StatusForm === "edit") {
         await updateClassroom(formDataEdit, parseInt(IdClassroom));
@@ -397,6 +403,7 @@ useEffect(() => {
             uts_percent: classroomData.uts_percent,
             uas_percent: classroomData.uas_percent,
             start_date: classroomData.start_date,
+            end_class: (classroomData as any).end_class || "",
             max_absent: classroomData.max_absent,
           });
 
@@ -862,6 +869,19 @@ useEffect(() => {
                   onChange={handleChange}
                   required
                 />
+
+                <InputBasic
+                  type="date"
+                  label="Tanggal Selesai Kelas"
+                  name="end_class"
+                  value={
+                    StatusForm === "edit"
+                      ? (formDataEdit as any)?.end_class || ""
+                      : formData.end_class
+                  }
+                  onChange={handleChange}
+                  required
+                />
               </div>
             </div>
           </div>
@@ -976,6 +996,9 @@ useEffect(() => {
                     (StatusForm === "edit"
                       ? formDataEdit?.start_date
                       : formData.start_date) &&
+                    (StatusForm === "edit"
+                      ? (formDataEdit as any)?.end_class
+                      : formData.end_class) &&
                     (StatusForm === "edit" ||
                       (formData.total_class_session !== undefined &&
                         formData.total_class_session !== null &&
@@ -1001,6 +1024,9 @@ useEffect(() => {
                     (StatusForm === "edit"
                       ? formDataEdit?.start_date
                       : formData.start_date) &&
+                    (StatusForm === "edit"
+                      ? (formDataEdit as any)?.end_class
+                      : formData.end_class) &&
                     (StatusForm === "edit" ||
                       (formData.total_class_session !== undefined &&
                         formData.total_class_session !== null &&

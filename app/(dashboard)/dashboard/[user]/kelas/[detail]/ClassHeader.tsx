@@ -39,13 +39,13 @@ export default function ClassHeader({
     periodStr || cr.period_label || periodFromObj.trim() || "-";
 
   return (
-    <div className="rounded-[12px] border border-gray-200 overflow-hidden mt-2 shadow-[0_2px_16px_rgba(0,0,0,0.10)]">
+    <div className="rounded-[14px] border border-gray-200 overflow-hidden mt-2 shadow-[0_2px_16px_rgba(0,0,0,0.10)]">
       {/* TOP: Banner biru */}
       <div
-        className="px-6 py-7 flex items-center justify-between gap-4"
+        className="px-8 py-10 flex items-center justify-between gap-4"
         style={{
           background:
-            "linear-gradient(135deg, #1e3a8a 0%, #2B4EBF 60%, #3B5FC0 100%)",
+            "linear-gradient(110deg, #1B2F6E 0%, #2A4FC0 60%, #3B63E0 100%)",
           position: "relative",
           overflow: "hidden",
         }}
@@ -96,7 +96,7 @@ export default function ClassHeader({
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  d="M21 11.25v8.25a1.5 1.5 0 0 1-1.5 1.5H5.25a1.5 1.5 0 0 1-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 1 0 9.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1 1 14.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z"
+                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
                 />
               </svg>
             ) : (
@@ -116,88 +116,157 @@ export default function ClassHeader({
             )}
           </div>
           <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-white text-[17px] font-bold leading-tight">
-                {kelasItem.classroom.name}
-              </h2>
-              <span
-                className={`text-[10px] font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-full ${isFree
-                  ? "bg-white text-green-700"
-                  : "bg-white/20 text-white border border-white/30"
-                  }`}
-              >
-                {isFree ? "Free" : "Premium"}
-              </span>
-            </div>
+            <h2 className="text-white text-2xl font-bold leading-tight mb-2">
+              {kelasItem.classroom.name}
+            </h2>
 
             {/* FREE: path + window aktivasi */}
             {isFree ? (
-              <div className="flex items-center flex-wrap gap-x-1.5 gap-y-1 text-green-50/90 text-[13px] mt-1">
-                {cr.path?.name && (
-                  <>
+              <>
+                <div className="flex items-center gap-3 flex-wrap text-[14px] text-white/90 mt-1">
+                  {cr.path?.name && (
+                    <>
+                      <svg
+                        className="w-4 h-4 shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        viewBox="0 0 24 24"
+                      >
+                        <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                        <path d="M2 17l10 5 10-5" />
+                        <path d="M2 12l10 5 10-5" />
+                      </svg>
+                      <span>Path: {cr.path.name}</span>
+                    </>
+                  )}
+                </div>
+                <div className="flex items-center gap-3 flex-wrap text-[14px] text-white/90 mt-1">
+                  <svg
+                    className="w-4 h-4 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                  <span>
+                    Periode Akses:{" "}
+                    {(kelasItem.classroom as any).start_class
+                      ? new Date((kelasItem.classroom as any).start_class).toLocaleDateString(
+                          "id-ID",
+                          { day: "2-digit", month: "long", year: "numeric" },
+                        )
+                      : "-"}
+                    {" → "}
+                    {(kelasItem.classroom as any).end_class
+                      ? new Date((kelasItem.classroom as any).end_class).toLocaleDateString(
+                          "id-ID",
+                          { day: "2-digit", month: "long", year: "numeric" },
+                        )
+                      : "-"}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-3 flex-wrap text-[14px] text-white/90 mt-1">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <span>{kelasItem.classroom.room || "-"}</span>
+                  <span className="w-[3px] h-[3px] rounded-full bg-white/40" />
+                  <span>{kelasItem.classroom.day || (kelasItem.classroom as any).day_label || "-"}</span>
+                  {kelasItem.classroom.time_start && kelasItem.classroom.time_end && (
+                    <>
+                      <span className="w-[3px] h-[3px] rounded-full bg-white/40" />
+                      <svg
+                        className="w-4 h-4 shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                      <span>
+                        {kelasItem.classroom.time_start} - {kelasItem.classroom.time_end}
+                      </span>
+                    </>
+                  )}
+                  {kelasItem.classroom.start_date && (
+                    <>
+                      <span className="w-[3px] h-[3px] rounded-full bg-white/40" />
+                      <svg
+                        className="w-4 h-4 shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        viewBox="0 0 24 24"
+                      >
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                      </svg>
+                      <span>
+                        Mulai:{" "}
+                        {new Date(kelasItem.classroom.start_date).toLocaleDateString(
+                          "id-ID",
+                          { day: "2-digit", month: "long", year: "numeric" },
+                        )}
+                      </span>
+                    </>
+                  )}
+                  {periodDisplay && periodDisplay !== "-" && (
+                    <>
+                      <span className="w-[3px] h-[3px] rounded-full bg-white/40" />
+                      <span className="bg-white/15 border border-white/25 rounded-full px-2.5 py-0.5 text-[11.5px] text-white/90">
+                        {periodDisplay}
+                      </span>
+                    </>
+                  )}
+                </div>
+                {((kelasItem.classroom as any).start_class ||
+                  (kelasItem.classroom as any).end_class) && (
+                  <div className="flex items-center gap-2 flex-wrap text-[14px] text-white/90 mt-1">
                     <svg
-                      className="w-3.5 h-3.5 shrink-0"
+                      className="w-4 h-4 shrink-0"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="2"
                       viewBox="0 0 24 24"
                     >
-                      <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                      <path d="M2 17l10 5 10-5" />
-                      <path d="M2 12l10 5 10-5" />
+                      <path d="M5 22h14" />
+                      <path d="M5 2h14" />
+                      <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" />
+                      <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
                     </svg>
-                    <span>Path: {cr.path.name}</span>
-                    <span className="text-white/50">•</span>
-                  </>
+                    <span>
+                      Periode:{" "}
+                      {(kelasItem.classroom as any).start_class
+                        ? new Date((kelasItem.classroom as any).start_class).toLocaleDateString(
+                            "id-ID",
+                            { day: "2-digit", month: "long", year: "numeric" },
+                          )
+                        : "-"}
+                      {" s.d "}
+                      {(kelasItem.classroom as any).end_class
+                        ? new Date((kelasItem.classroom as any).end_class).toLocaleDateString(
+                            "id-ID",
+                            { day: "2-digit", month: "long", year: "numeric" },
+                          )
+                        : "-"}
+                    </span>
+                  </div>
                 )}
-                <svg
-                  className="w-3.5 h-3.5 shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                  <line x1="16" y1="2" x2="16" y2="6" />
-                  <line x1="8" y1="2" x2="8" y2="6" />
-                  <line x1="3" y1="10" x2="21" y2="10" />
-                </svg>
-                <span>
-                  Window: {formatDate(cr.start_class)}
-                  <span className="mx-1">→</span>
-                  {formatDate(cr.end_class)}
-                </span>
-              </div>
-            ) : (
-              /* PREMIUM: room • day • start_date • period */
-              <div className="flex items-center flex-wrap gap-x-1.5 gap-y-1 text-blue-200/80 text-[13px] mt-1">
-                <svg
-                  className="w-3.5 h-3.5 shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                <span>{kelasItem.classroom.room || "-"}</span>
-                <span className="text-blue-300/50">•</span>
-                <span>{kelasItem.classroom.day || "-"}</span>
-                <span className="text-blue-300/50">•</span>
-                <span>
-                  {kelasItem.classroom.start_date
-                    ? new Date(kelasItem.classroom.start_date).toLocaleDateString(
-                      "id-ID",
-                      { day: "2-digit", month: "long", year: "numeric" },
-                    )
-                    : "-"}
-                </span>
-                <span className="text-blue-300/50">•</span>
-                <span className="bg-white/10 border border-white/20 text-white/90 text-[11px] font-semibold px-3 py-0.5 rounded-full">
-                  {periodDisplay}
-                </span>
-              </div>
+              </>
             )}
           </div>
         </div>

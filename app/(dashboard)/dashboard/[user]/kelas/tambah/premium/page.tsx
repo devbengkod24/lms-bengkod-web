@@ -284,7 +284,7 @@ const TambahKelasPremiumPage = () => {
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white border border-gray-200 rounded-[12px] p-4 sm:p-6 shadow-sm"
+        className="bg-white border border-gray-200 rounded-[11px] p-4 sm:p-6 shadow-sm"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 [&>div]:mb-0">
           <Input
@@ -363,15 +363,6 @@ const TambahKelasPremiumPage = () => {
             required
           />
 
-          <Input
-            name="end_class"
-            label="End Class (Aktivasi Selesai)"
-            type="date"
-            value={formData.end_class}
-            onChange={(e) => setFormData((p) => ({ ...p, end_class: e.target.value }))}
-            required
-          />
-
           <div className="block relative">
             <label htmlFor="lecture_search" className="block text-sm font-medium text-gray-700 mb-1">
               Dosen Pengampu <span className="text-red-500">*</span>
@@ -382,16 +373,14 @@ const TambahKelasPremiumPage = () => {
               value={lectureSearch}
               onChange={(e) => setLectureSearch(e.target.value)}
               placeholder="Cari dosen..."
-              className="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/50 focus:border-[#1E3A8A]"
+              className="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none"
             />
             {lectureSearch && filteredLectures.length > 0 && (
               <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-48 overflow-y-auto">
                 {filteredLectures.map((l) => (
                   <div
                     key={l.id}
-                    className={`cursor-pointer p-2 text-sm hover:bg-gray-100 ${
-                      formData.lecture_id === l.id ? "bg-blue-50" : ""
-                    }`}
+                    className="cursor-pointer p-2 text-sm hover:bg-gray-100"
                     onClick={() => {
                       setFormData((p) => ({ ...p, lecture_id: l.id }));
                       setLectureSearch(l.name);
@@ -403,6 +392,15 @@ const TambahKelasPremiumPage = () => {
               </div>
             )}
           </div>
+
+          <Input
+            name="end_class"
+            label="End Class (Aktivasi Selesai)"
+            type="date"
+            value={formData.end_class}
+            onChange={(e) => setFormData((p) => ({ ...p, end_class: e.target.value }))}
+            required
+          />
 
           <div>
             <label htmlFor="day" className="block text-sm font-medium text-gray-700 mb-1">
@@ -424,11 +422,11 @@ const TambahKelasPremiumPage = () => {
           </div>
 
           <Input
-            name="room"
-            label="Ruang"
-            type="text"
-            value={formData.room}
-            onChange={(e) => setFormData((p) => ({ ...p, room: e.target.value }))}
+            name="start_date"
+            label="Tanggal Mulai"
+            type="date"
+            value={formData.start_date}
+            onChange={(e) => setFormData((p) => ({ ...p, start_date: e.target.value }))}
             required
           />
 
@@ -442,17 +440,17 @@ const TambahKelasPremiumPage = () => {
           />
 
           <Input
-            name="start_date"
-            label="Tanggal Mulai"
-            type="date"
-            value={formData.start_date}
-            onChange={(e) => setFormData((p) => ({ ...p, start_date: e.target.value }))}
+            name="room"
+            label="Ruang"
+            type="text"
+            value={formData.room}
+            onChange={(e) => setFormData((p) => ({ ...p, room: e.target.value }))}
             required
           />
 
           <Input
             name="max_absent"
-            label="Max Absent"
+            label="Max Absen"
             type="number"
             value={formData.max_absent || ""}
             onChange={(e) => setFormData((p) => ({ ...p, max_absent: Number(e.target.value) }))}
