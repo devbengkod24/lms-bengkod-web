@@ -75,7 +75,7 @@ const StudentClassroomGrades = ({ classroomId }) => {
             {gradeLetter}
           </div>
           <div className="text-lg font-semibold text-gray-700 leading-none">
-            {gradesData.score ?? "-"}      
+            {gradesData.score ?? "-"}
           </div>
         </div>
       </div>
