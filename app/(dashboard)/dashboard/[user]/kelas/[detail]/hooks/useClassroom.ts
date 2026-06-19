@@ -10,7 +10,7 @@ import { addPresence, deletePresence, updatePresence } from "@/app/api/presensi"
 import { getDetailClassroom, getDetailClassroomV3 } from "@/app/api/detailClassroom";
 import { addStudentClassroom, deleteAssistant, deleteFinalScore, deleteStudentClassroom, exportGradesAndAttendance, getAllClassroom, postAssistant, postFinalScore, updateStudentClassroom } from "@/app/api/kelas";
 import { deleteInformation, postInformation, updateInformation } from "@/app/api/information";
-import { getAllStudentData } from "@/app/api/manageUser";
+import { getAllStudentData, findAssistantData } from "@/app/api/manageUser";
 
 interface UseClassroomOptions {
   classroomId: string;
@@ -106,10 +106,50 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
       // Normalize: v1 punya rawData.classroom, v3 TIDAK — jadi fallback ke rawData itu sendiri
       const classroom = rawData.classroom ?? rawData;
 
+      // Resolve assistants: kalau backend hanya kirim array ID (number),
+      // fetch detail tiap ID via findAssistantData supaya dapat name/nim/image.
+      const rawAssistants: any[] = rawData.assistants || [];
+      const isIdsOnly =
+        rawAssistants.length > 0 &&
+        typeof rawAssistants[0] !== "object";
+
+      let assistants: Assistant[] = [];
+
+      if (isIdsOnly) {
+        const fetched = await Promise.all(
+          rawAssistants.map(async (id: number | string) => {
+            try {
+              const res = await findAssistantData(String(id));
+              const d = res?.data?.data ?? res?.data ?? res;
+              if (!d) return null;
+              return {
+                id: String(d.id ?? id),
+                name: d.name ?? "",
+                nim: d.nim ?? "",
+                image: d.image,
+              } as Assistant;
+            } catch (e) {
+              console.error(`Failed to fetch assistant ${id}:`, e);
+              return null;
+            }
+          }),
+        );
+        assistants = fetched.filter(
+          (a): a is Assistant => a !== null && !!a.name,
+        );
+      } else {
+        assistants = rawAssistants.map((a: any) => ({
+          id: a.id !== undefined ? String(a.id) : undefined,
+          name: a.name ?? "",
+          nim: a.nim ?? "",
+          image: a.image,
+        }));
+      }
+
       const transformedData: ClassroomData = {
         classroom: classroom,
         lecture: classroom.lecture || { name: "", npp: "", image: "" },
-        assistants: rawData.assistants || [],
+        assistants: assistants,
         presences: rawData.presences || [],
         students: rawData.students || [],
         courses: rawData.courses || [],
