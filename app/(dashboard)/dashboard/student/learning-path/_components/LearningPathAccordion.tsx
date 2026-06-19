@@ -180,7 +180,7 @@ const LearningPathAccordion = ({ allPathData }: LearningPathAccordionProps) => {
 
               {/* Crown badge for premium paths */}
               {pathData.type_path !== "free" && (
-                <div className="absolute top-0 left-0 w-9 h-9 bg-[#f59e0b] rounded-br-lg flex items-center justify-center z-20">
+                <div className="absolute top-0 left-0 w-9 h-9 bg-[#eab308] rounded-br-lg flex items-center justify-center z-20">
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="white">
                     <path d="M3 18h18v2H3v-2zm0-2l3.5-9L10 11l2-5 2 5 3.5-4L21 16H3z"/>
                   </svg>
