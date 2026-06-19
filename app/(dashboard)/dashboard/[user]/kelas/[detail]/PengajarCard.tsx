@@ -4,7 +4,7 @@ import Image from "next/image";
 
 interface PengajarCardProps {
   lecture?: { name: string; npp?: string; image?: string } | string;
-  assistants: { id: number; name: string; nim?: string; image?: string }[];
+  assistants: { id?: number | string; name: string; nim?: string; image?: string }[];
 }
 
 const TeacherItem = ({
