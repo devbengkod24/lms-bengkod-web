@@ -1,4 +1,5 @@
 import { createRequest, createPostRequest, createPutRequest } from "./request";
+import Cookies from "js-cookie";
 
 // ==================== TYPES ====================
 
@@ -61,11 +62,17 @@ export const submitQuizAnswer = async (
   answers: { builder_field_id: number; value_text: string }[],
   classroom_id?: number
 ): Promise<SubmitAnswerResponse> => {
+  const resolvedClassroomId =
+    classroom_id ?? Number(Cookies.get("current_classroom_id") ?? 0);
+
+  if (!resolvedClassroomId || Number.isNaN(resolvedClassroomId)) {
+    throw new Error(
+      "[submitQuizAnswer] classroom_id wajib diisi. Caller harus pass param atau resolve dari cookie 'current_classroom_id'."
+    );
+  }
+
   const url = `/api/v3/courses/${course_id}/${type}/${item_id}/submit`;
-  const data = {
-    classroom_id: classroom_id || 1,
-    answers,
-  };
+  const data = { classroom_id: resolvedClassroomId, answers };
   const response = await createPostRequest(url, data);
   return response.data || response;
 };

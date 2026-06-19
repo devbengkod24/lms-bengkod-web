@@ -117,7 +117,8 @@ export default function AssignmentPage() {
         }
       }
 
-      await submitQuizAnswer(idKursus, "section", assignmentId, answers);
+      const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
+      await submitQuizAnswer(idKursus, "section", assignmentId, answers, classroomId);
 
       // Re-fetch my-submission untuk data lengkap
       const submissionData = await getQuizSubmission(idKursus, "section", assignmentId);

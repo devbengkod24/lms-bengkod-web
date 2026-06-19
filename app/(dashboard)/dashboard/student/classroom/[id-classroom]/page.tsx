@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import React, { useEffect, useState, useCallback } from "react";
 import Cookies from "js-cookie";
 import { getClassroomDetail3 } from "@/app/api/student/course";
+import { getCourseSections } from "@/app/api/kursus";
 import { getAssignmentsStudent, getMySubmissionStudent } from "@/app/api/penugasan";
 import StudentClassroomAssignment from "./_components/StudentClassroomAssignment";
 import StudentClassroomAttendance from "./_components/StudentClassroomAttendance";
@@ -24,6 +25,9 @@ const StudentClassroomPage = () => {
   const [error, setError] = useState(null);
   const [activeSection, setActiveSection] = useState("Pengumuman");
   const [assignments, setAssignments] = useState<any[]>([]);
+  const [previewSubSectionIds, setPreviewSubSectionIds] = useState<
+    Record<number, number>
+  >({});
 
   const [classroomData, setClassroomData] = useState({
     id: 0,
@@ -47,6 +51,14 @@ const StudentClassroomPage = () => {
     courses: [{ id: 0, first_article_id: 0, title: "", image: "", author: "", brief_description: "" }],
     assistants: [{ id: 0, name: "", nim: "", image: "" }],
     students: [{ id: 0, name: "", nim: "", image: "" }],
+    presences: [] as Array<any>,
+    total_attendance_count: 0,
+    total_absence_count: 0,
+    total_non_attendance_count: 0,
+    presences_count: 0,
+    total_session: 0,
+    class_managements_count: 0,
+    statistic: null as any,
   });
 
   const sections = classroomData.is_free
@@ -65,7 +77,7 @@ const StudentClassroomPage = () => {
     try {
       const res = await getClassroomDetail3(Number(classroomId));
       const data = res.data;
-      setClassroomData(data);
+      setClassroomData({ ...data, statistic: res.statistic ?? null });
 
       // Fetch assignments V3 API terpisah
       try {
@@ -136,6 +148,29 @@ const StudentClassroomPage = () => {
   }, [classroomId]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
+
+  useEffect(() => {
+    const fetchPreviewIds = async () => {
+      if (!classroomData.courses?.length) return;
+      const map: Record<number, number> = {};
+      for (const c of classroomData.courses) {
+        try {
+          const res = await getCourseSections(c.id);
+          const sections = res?.sections || [];
+          for (const section of sections) {
+            if (section.sub_sections?.length > 0) {
+              map[c.id] = section.sub_sections[0].id;
+              break;
+            }
+          }
+        } catch (e) {
+          console.log("Failed to fetch first sub-section for course", c.id, e);
+        }
+      }
+      setPreviewSubSectionIds(map);
+    };
+    fetchPreviewIds();
+  }, [classroomData.courses]);
 
   if (isLoading) {
     return (
@@ -236,24 +271,68 @@ const StudentClassroomPage = () => {
                 </span>
               </div>
             ) : (
-              <div className="flex items-center gap-3 flex-wrap text-[14px] text-white/90 mt-1">
-                <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" />
-                </svg>
-                <span>{classroomData.room}</span>
-                <span className="w-[3px] h-[3px] rounded-full bg-white/40" />
-                <span>{classroomData.day_label}</span>
-                <span className="w-[3px] h-[3px] rounded-full bg-white/40" />
-                <span>
-                  {classroomData.start_date
-                    ? new Date(classroomData.start_date).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })
-                    : ""}
-                </span>
-                <span className="w-[3px] h-[3px] rounded-full bg-white/40" />
-                <span className="bg-white/15 border border-white/25 rounded-full px-2.5 py-0.5 text-[11.5px] text-white/90">
-                  {classroomData.period_label}
-                </span>
-              </div>
+              <>
+                <div className="flex items-center gap-3 flex-wrap text-[14px] text-white/90 mt-1">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <span>{classroomData.room}</span>
+                  <span className="w-[3px] h-[3px] rounded-full bg-white/40" />
+                  <span>{classroomData.day_label}</span>
+                  {classroomData.time_start && classroomData.time_end && (
+                    <>
+                      <span className="w-[3px] h-[3px] rounded-full bg-white/40" />
+                      <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                      <span>{classroomData.time_start} - {classroomData.time_end}</span>
+                    </>
+                  )}
+                  {classroomData.start_date && (
+                    <>
+                      <span className="w-[3px] h-[3px] rounded-full bg-white/40" />
+                      <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                      </svg>
+                      <span>
+                        Mulai: {new Date(classroomData.start_date).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })}
+                      </span>
+                    </>
+                  )}
+                  {classroomData.period_label && (
+                    <>
+                      <span className="w-[3px] h-[3px] rounded-full bg-white/40" />
+                      <span className="bg-white/15 border border-white/25 rounded-full px-2.5 py-0.5 text-[11.5px] text-white/90">
+                        {classroomData.period_label}
+                      </span>
+                    </>
+                  )}
+                </div>
+                {(classroomData.start_class || classroomData.end_class) && (
+                  <div className="flex items-center gap-2 flex-wrap text-[14px] text-white/90 mt-1">
+                    <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <path d="M5 22h14" />
+                      <path d="M5 2h14" />
+                      <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" />
+                      <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
+                    </svg>
+                    <span>
+                      Periode:{" "}
+                      {classroomData.start_class
+                        ? new Date(classroomData.start_class).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })
+                        : "-"}
+                      {" s.d "}
+                      {classroomData.end_class
+                        ? new Date(classroomData.end_class).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })
+                        : "-"}
+                    </span>
+                  </div>
+                )}
+              </>
             )}
           </div>
 
@@ -270,7 +349,10 @@ const StudentClassroomPage = () => {
       {/* ── BARIS 2: Informasi Pengajar + Kursus Tersedia ── */}
       <div className="mt-1">
         {classroomData.is_free ? (
-          <StudentCourseCard courses={classroomData.courses} />
+          <StudentCourseCard
+            courses={classroomData.courses}
+            previewSubSectionIds={previewSubSectionIds}
+          />
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <StudentClassroomTeacher
@@ -288,8 +370,9 @@ const StudentClassroomPage = () => {
               <div className="flex-1 pt-3 px-2 pb-2 border rounded-b-[12px] rounded-tr-[12px]">
                 <div className="grid grid-cols-3 gap-2.5">
                   {classroomData.courses?.map((course) => {
-                    const href = course.first_article_id
-                      ? `/kursus/${course.id}/sub-section/${course.first_article_id}`
+                    const subId = previewSubSectionIds[course.id] || course.first_article_id;
+                    const href = subId
+                      ? `/kursus/${course.id}/sub-section/${subId}`
                       : `/kursus/${course.id}`;
                     return (
                       <Link
@@ -345,7 +428,10 @@ const StudentClassroomPage = () => {
             />
           )}
           {activeSection === "Kehadiran" && (
-            <StudentClassroomAttendance classroomId={Number(classroomId)} />
+            <StudentClassroomAttendance
+              presences={classroomData.presences ?? []}
+              statistic={classroomData.statistic ?? null}
+            />
           )}
           {activeSection === "Pengumuman" && (
             <StudentClassroomAnnouncement announcement={classroomData.class_informations} />
