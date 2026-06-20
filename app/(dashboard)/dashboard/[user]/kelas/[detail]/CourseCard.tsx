@@ -14,32 +14,30 @@ type CourseCardProps = {
 
 export default function CourseCard({ courses }: CourseCardProps) {
   return (
-    <div className="bg-white border border-gray-200 rounded-[14px] overflow-hidden">
-      <div className="px-4 py-3 border-b border-gray-200">
-        <span className="inline-flex items-center gap-1.5 bg-[#1E3A8A] text-white text-sm font-medium px-3 py-[5px] rounded-md">
-          <svg
-            width="13"
-            height="13"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
-          >
-            <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-          Kursus Tersedia
-        </span>
-      </div>
-
-      <div className="px-4 py-4">
+    <div className="h-full flex flex-col">
+      <h3 className="self-start inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px]">
+        <svg
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          viewBox="0 0 24 24"
+        >
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+        Kursus Tersedia
+      </h3>
+      <div className="flex-1 pt-3 px-2 pb-2 border rounded-b-[12px] rounded-tr-[12px]">
         {courses.length > 0 ? (
-          <div className="flex gap-4 overflow-x-auto pb-3 scrollbar-hide">
-            {courses.map((k, index) => (
+          <div className="grid grid-cols-3 gap-2.5">
+            {courses.map((k) => (
               <Link
                 href={`/kursus/${k.id}/sub-section/${k.first_article_id}`}
-                key={index}
+                key={k.id}
                 target="_blank"
-                className="flex flex-col items-center gap-2.5 flex-shrink-0 w-[100px] group"
+                className="flex flex-col items-center gap-2.5 group"
               >
                 <div className="w-[100px] h-[100px] rounded-[14px] overflow-hidden shadow-[0_4px_14px_rgba(0,0,0,0.18)] group-hover:shadow-[0_6px_20px_rgba(0,0,0,0.25)] transition-all duration-300 group-hover:-translate-y-1">
                   <Image
@@ -74,7 +72,7 @@ export default function CourseCard({ courses }: CourseCardProps) {
             </p>
           </div>
         )}
-      </div> {/* ← ini yang hilang */}
+      </div>
     </div>
   );
 }

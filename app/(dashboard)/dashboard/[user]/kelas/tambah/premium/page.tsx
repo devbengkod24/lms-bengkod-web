@@ -4,22 +4,16 @@ import Input from "@/app/component/general/Input";
 import Button from "@/app/component/general/Button";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import {
-  SelectLecture,
-  SelectPath,
-} from "@/app/interface/SelectData";
+import { SelectLecture, SelectPath } from "@/app/interface/SelectData";
 import {
   getSelectPaths,
   getSelectLecture,
   createClassroomV3,
-  putClassroomV3,
 } from "@/app/api/kelas";
 import { getAllClassroomCategory } from "@/app/api/clasroomCategory";
 import { ClassroomCategoryResponse } from "@/app/interface/ClasroomCategory";
 import { getAllAssistantData } from "@/app/api/manageUser";
-import { getDetailClassroomV3 } from "@/app/api/detailClassroom";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
-import SkeletonEditPremium from "@/app/component/skleton/SkeletonEditPremium";
+import { useParams, useRouter } from "next/navigation";
 
 const DAYS = [
   { value: 1, label: "Senin" },
@@ -30,45 +24,6 @@ const DAYS = [
   { value: 6, label: "Sabtu" },
   { value: 7, label: "Minggu" },
 ];
-
-// Parse "30%" atau "30" atau number → number
-const parsePercent = (val: any): number | undefined => {
-  if (val === null || val === undefined) return undefined;
-  if (typeof val === "number") return val;
-  if (typeof val === "string") {
-    const num = parseInt(val.replace("%", "").trim(), 10);
-    return isNaN(num) ? undefined : num;
-  }
-  return undefined;
-};
-
-// Normalisasi time string agar cocok dengan <input type="time"> DAN validasi BE "H:i"
-// Mendukung: "08:00", "08:00:00", "08:00:00.000", "2024-04-22T08:00:00.000000Z",
-//             "08.00" (titik — format BE), "10.20", dll.
-// Output: "HH:mm" (5 char) — JANGAN ikut detik, BE tolak dengan 422 kalau ada ":ss".
-const normalizeTime = (val: any): string => {
-  if (val === null || val === undefined) return "";
-  let s = String(val).trim();
-  if (!s) return "";
-  // Handle ISO datetime: ambil bagian waktu setelah 'T'
-  const tIdx = s.indexOf("T");
-  if (tIdx !== -1) {
-    s = s.substring(tIdx + 1);
-  }
-  // Strip zona waktu (Z, +07:00, dll)
-  s = s.replace(/([zZ]|[+-]\d{2}:?\d{2})$/, "").trim();
-  // BE kadang kirim separator titik ("08.00") — konversi ke colon DULU
-  // sebelum strip sub-second, supaya regex \.\d+ tidak salah men-strip menit
-  s = s.replace(".", ":");
-  // Strip sub-second setelah konversi (mis. "08:00:00.000" → "08:00:00")
-  s = s.replace(/\.\d+/, "");
-  // Ambil hanya HH:mm (abaikan detik — BE validasi pakai "H:i")
-  const match = s.match(/^(\d{1,2}):(\d{2})/);
-  if (!match) return "";
-  const hh = match[1].padStart(2, "0");
-  const mm = match[2];
-  return `${hh}:${mm}`;
-};
 
 interface AssistantItem {
   id: number;
@@ -104,10 +59,7 @@ interface PremiumClassForm {
 const TambahKelasPremiumPage = () => {
   const params = useParams();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const userRole = String(params["user"]);
-  const editId = searchParams.get("idClassroom");
-  const isEdit = !!editId;
 
   const [formData, setFormData] = useState<PremiumClassForm>({
     name: "",
@@ -145,7 +97,6 @@ const TambahKelasPremiumPage = () => {
   const lectureRef = useRef<HTMLDivElement>(null);
   const [assistantSearch, setAssistantSearch] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [isFetching, setIsFetching] = useState(isEdit);
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -165,57 +116,6 @@ const TambahKelasPremiumPage = () => {
       }
     };
     fetchAll();
-  }, []);
-
-  const fetchDetail = async (id: string) => {
-    try {
-      const response: any = await getDetailClassroomV3(id);
-      // V3 response: { data: { name, path_id, lecture_id, assistants, day, time_start, ... }, meta }
-      const data = response.data?.data ?? response.data;
-      const classroom = data.classroom ?? data;
-      setFormData({
-        name: classroom.name || "",
-        is_free: false,
-        path_id: classroom.path_id ?? undefined,
-        class_category_id: classroom.class_category_id ?? undefined,
-        lecture_id: classroom.lecture_id ?? undefined,
-        day: classroom.day ?? 1,
-        time_start: normalizeTime(classroom.time_start),
-        time_end: normalizeTime(classroom.time_end),
-        room: classroom.room || "",
-        quota: classroom.quota ?? 30,
-        start_date: classroom.start_date || "",
-        start_class: classroom.start_class || "",
-        end_class: classroom.end_class || "",
-        max_absent: classroom.max_absent ?? undefined,
-        task_percent: parsePercent(classroom.task_percent),
-        uts_percent: parsePercent(classroom.uts_percent),
-        uas_percent: parsePercent(classroom.uas_percent),
-        description: classroom.description || "",
-        assistants: Array.isArray(classroom.assistants)
-          ? classroom.assistants.map((a: any) => (typeof a === "number" ? a : a.id)).filter(Boolean)
-          : [],
-        course_percent: classroom.course_percent ?? 60,
-        assignment_percent: classroom.assignment_percent ?? 40,
-        total_class_session: classroom.total_class_session ?? undefined,
-      });
-      // Prefill lecture search text for the UI
-      if (classroom.lecture?.name) {
-        setLectureSearch(classroom.lecture.name);
-      }
-    } catch (error) {
-      console.error("Gagal mengambil detail kelas:", error);
-      toast.error("Gagal memuat data kelas. Silakan coba lagi.");
-      router.back();
-    } finally {
-      setIsFetching(false);
-    }
-  };
-
-  useEffect(() => {
-    if (isEdit && editId) {
-      fetchDetail(editId);
-    }
   }, []);
 
   useEffect(() => {
@@ -257,18 +157,14 @@ const TambahKelasPremiumPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Saat edit, BE menolak perubahan start_class (422), jadi field ini
-    // tidak wajib diisi di UI dan tidak ikut dikirim. Skip validasinya.
     const requiredFields: (keyof PremiumClassForm)[] = [
       "name",
       "path_id",
       "class_category_id",
       "lecture_id",
+      "start_class",
       "end_class",
     ];
-    if (!isEdit) {
-      requiredFields.push("start_class");
-    }
     const missing = requiredFields.filter((f) => !formData[f]);
     if (missing.length > 0 || formData.assistants.length === 0) {
       toast.error(
@@ -279,23 +175,11 @@ const TambahKelasPremiumPage = () => {
 
     setIsLoading(true);
     try {
-      if (isEdit && editId) {
-        // BE tidak izinkan ubah is_free & start_class saat edit (422)
-        // Hanya field lain (termasuk end_class) yang boleh dikirim
-        const {
-          is_free: _isFree,
-          start_class: _startClass,
-          ...editableData
-        } = formData;
-        await putClassroomV3(editId, editableData as any);
-        toast.success("Berhasil update kelas premium");
-      } else {
-        await createClassroomV3({
-          ...formData,
-          is_free: false,
-        } as any);
-        toast.success("Berhasil tambah kelas premium");
-      }
+      await createClassroomV3({
+        ...formData,
+        is_free: false,
+      } as any);
+      toast.success("Berhasil tambah kelas premium");
       router.push(`/dashboard/${userRole}/kelas`);
     } catch (error: any) {
       const errorData = error?.data?.meta?.error || error?.data?.error;
@@ -305,21 +189,19 @@ const TambahKelasPremiumPage = () => {
       } else if (typeof errorData === "string") {
         toast.error(errorData);
       } else {
-        toast.error(isEdit ? "Gagal update kelas. Silakan coba lagi." : "Gagal menambah kelas. Silakan coba lagi.");
+        toast.error("Gagal menambah kelas. Silakan coba lagi.");
       }
     } finally {
       setIsLoading(false);
     }
   };
 
-  if (isFetching) return <SkeletonEditPremium />;
-
   return (
     <div className="w-full">
       <div className="mb-6">
-        <div className="flex items-center justify-between w-full gap-3">
+        <div className="flex items-center gap-3 w-full">
           <h1 className="text-xl sm:text-2xl font-bold text-[#1E3A8A]">
-            {isEdit ? "Edit Kelas Premium" : "Tambah Kelas Premium"}
+            Tambah Kelas Premium
           </h1>
           <span className="bg-blue-100 text-[#1E3A8A] px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide">
             Premium
@@ -506,7 +388,6 @@ const TambahKelasPremiumPage = () => {
           <Input
             name="max_absent"
             label="Max Absen"
-
             type="number"
             value={formData.max_absent || ""}
             onChange={(e) => setFormData((p) => ({ ...p, max_absent: Number(e.target.value) }))}
@@ -571,7 +452,6 @@ const TambahKelasPremiumPage = () => {
               Asisten <span className="text-red-500">*</span>
             </label>
 
-            {/* Search input */}
             <div className="relative">
               <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="currentColor" className="text-gray-400">
@@ -588,7 +468,6 @@ const TambahKelasPremiumPage = () => {
               />
             </div>
 
-            {/* Selected asisten chips */}
             {formData.assistants.length > 0 && (
               <div className="flex flex-wrap gap-2 mt-2">
                 {formData.assistants.map((id) => {
@@ -624,7 +503,6 @@ const TambahKelasPremiumPage = () => {
               </div>
             )}
 
-            {/* Search results dropdown */}
             {assistantSearch && filteredAssistants.length > 0 && (
               <div className="mt-2 border border-gray-300 rounded-md bg-white shadow-sm max-h-48 overflow-y-auto">
                 {filteredAssistants
@@ -685,7 +563,7 @@ const TambahKelasPremiumPage = () => {
             className="!bg-gray-200 !text-gray-700 hover:!bg-gray-300 w-full sm:w-auto"
           />
           <Button
-            text={isLoading ? "Menyimpan..." : isEdit ? "Simpan Perubahan" : "Tambah Kelas Premium"}
+            text={isLoading ? "Menyimpan..." : "Tambah Kelas Premium"}
             type="submit"
             disabled={isLoading}
             className="w-full sm:w-auto"

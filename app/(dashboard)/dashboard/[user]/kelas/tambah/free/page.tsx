@@ -5,11 +5,8 @@ import Button from "@/app/component/general/Button";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { SelectPath } from "@/app/interface/SelectData";
-import { getSelectPaths } from "@/app/api/kelas";
-import { createClassroomV3, putClassroomV3 } from "@/app/api/kelas";
-import { getDetailClassroomV3 } from "@/app/api/detailClassroom";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
-import SkeletonEditFree from "@/app/component/skleton/SkeletonEditFree";
+import { getSelectPaths, createClassroomV3 } from "@/app/api/kelas";
+import { useParams, useRouter } from "next/navigation";
 
 interface FreeClassForm {
   name: string;
@@ -25,10 +22,7 @@ interface FreeClassForm {
 const TambahKelasFreePage = () => {
   const params = useParams();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const userRole = String(params["user"]);
-  const editId = searchParams.get("idClassroom");
-  const isEdit = !!editId;
 
   const [formData, setFormData] = useState<FreeClassForm>({
     name: "",
@@ -42,46 +36,17 @@ const TambahKelasFreePage = () => {
   });
   const [selectPathApi, setSelectPathApi] = useState<SelectPath[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [isFetching, setIsFetching] = useState(isEdit);
-
-  const fetchPaths = async () => {
-    try {
-      const response = await getSelectPaths();
-      setSelectPathApi(response.data);
-    } catch (error) {
-      console.error("Gagal mengambil data path:", error);
-    }
-  };
-
-  const fetchDetail = async (id: string) => {
-    try {
-      const response: any = await getDetailClassroomV3(id);
-      // Response shape: { data: { name, path_id, start_class, end_class, description, course_percent, assignment_percent, ... } }
-      const data = response.data?.data ?? response.data;
-      setFormData({
-        name: data.name || "",
-        is_free: true,
-        path_id: data.path_id ?? undefined,
-        start_class: data.start_class || "",
-        end_class: data.end_class || "",
-        description: data.description || "",
-        course_percent: data.course_percent ?? 100,
-        assignment_percent: data.assignment_percent ?? 0,
-      });
-    } catch (error) {
-      console.error("Gagal mengambil detail kelas:", error);
-      toast.error("Gagal memuat data kelas. Silakan coba lagi.");
-      router.back();
-    } finally {
-      setIsFetching(false);
-    }
-  };
 
   useEffect(() => {
+    const fetchPaths = async () => {
+      try {
+        const response = await getSelectPaths();
+        setSelectPathApi(response.data);
+      } catch (error) {
+        console.error("Gagal mengambil data path:", error);
+      }
+    };
     fetchPaths();
-    if (isEdit && editId) {
-      fetchDetail(editId);
-    }
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -94,19 +59,11 @@ const TambahKelasFreePage = () => {
 
     setIsLoading(true);
     try {
-      if (isEdit && editId) {
-        // BE tidak izinkan ubah is_free & start_class saat edit (422)
-        // Hanya field lain yang boleh dikirim
-        const { is_free: _isFree, start_class: _startClass, ...editableData } = formData;
-        await putClassroomV3(editId, editableData as any);
-        toast.success("Berhasil update kelas free");
-      } else {
-        await createClassroomV3({
-          ...formData,
-          is_free: true,
-        } as any);
-        toast.success("Berhasil tambah kelas free");
-      }
+      await createClassroomV3({
+        ...formData,
+        is_free: true,
+      } as any);
+      toast.success("Berhasil tambah kelas free");
       router.push(`/dashboard/${userRole}/kelas`);
     } catch (error: any) {
       const errorData = error?.data?.meta?.error || error?.data?.error;
@@ -116,21 +73,19 @@ const TambahKelasFreePage = () => {
       } else if (typeof errorData === "string") {
         toast.error(errorData);
       } else {
-        toast.error(isEdit ? "Gagal update kelas. Silakan coba lagi." : "Gagal menambah kelas. Silakan coba lagi.");
+        toast.error("Gagal menambah kelas. Silakan coba lagi.");
       }
     } finally {
       setIsLoading(false);
     }
   };
 
-  if (isFetching) return <SkeletonEditFree />;
-
   return (
     <div className="w-full">
       <div className="mb-6">
-        <div className="flex items-center justify-between w-full gap-3">
+        <div className="flex items-center gap-3 w-full">
           <h1 className="text-xl sm:text-2xl font-bold text-[#1E3A8A]">
-            {isEdit ? "Edit Kelas Free" : "Tambah Kelas Free"}
+            Tambah Kelas Free
           </h1>
           <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide">
             Free
@@ -143,7 +98,6 @@ const TambahKelasFreePage = () => {
       </div>
 
       <form onSubmit={handleSubmit} className="bg-white border border-gray-200 rounded-[12px] p-4 sm:p-6 shadow-sm">
-        {/* Grid untuk field-field utama */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 [&>div]:mb-0">
           <Input
             name="name"
@@ -191,10 +145,8 @@ const TambahKelasFreePage = () => {
             onChange={(e) => setFormData((p) => ({ ...p, end_class: e.target.value }))}
             required
           />
-
         </div>
 
-        {/* Section Assignment — di bawah end_class, full-width */}
         <div className="mt-4 pt-4 border-t border-gray-200">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 [&>div]:mb-0">
             <Input
@@ -216,7 +168,6 @@ const TambahKelasFreePage = () => {
           </div>
         </div>
 
-        {/* Description — di bawah assignment */}
         <div className="mt-4">
           <label
             htmlFor="description"
@@ -238,7 +189,6 @@ const TambahKelasFreePage = () => {
           </p>
         </div>
 
-        {/* Submit buttons */}
         <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 mt-6 pt-4 border-t border-gray-100">
           <Button
             text="Batal"
@@ -247,7 +197,7 @@ const TambahKelasFreePage = () => {
             className="!bg-gray-200 !text-gray-700 hover:!bg-gray-300 w-full sm:w-auto"
           />
           <Button
-            text={isLoading ? "Menyimpan..." : isEdit ? "Simpan Perubahan" : "Tambah Kelas Free"}
+            text={isLoading ? "Menyimpan..." : "Tambah Kelas Free"}
             type="submit"
             disabled={isLoading}
             className="w-full sm:w-auto"
