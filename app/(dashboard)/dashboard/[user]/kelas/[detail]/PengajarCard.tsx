@@ -55,25 +55,22 @@ export default function PengajarCard({ lecture, assistants }: PengajarCardProps)
   const lectureImage = typeof lecture === "string" ? undefined : lecture?.image;
 
   return (
-    <div className="bg-white border border-gray-200 rounded-[14px] overflow-hidden">
-      <div className="px-4 py-3 border-b border-gray-200">
-        <span className="inline-flex items-center gap-1.5 bg-[#1E3A8A] text-white text-sm font-medium px-3 py-[5px] rounded-md">
-          <svg
-            width="13"
-            height="13"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
-          >
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-            <circle cx="9" cy="7" r="4" />
-          </svg>
-          Informasi Pengajar
-        </span>
-      </div>
-
-      <div className="px-4">
+    <div className="h-full flex flex-col">
+      <h3 className="self-start inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px]">
+        <svg
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          viewBox="0 0 24 24"
+        >
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+        </svg>
+        Informasi Pengajar
+      </h3>
+      <div className="flex-1 pt-3 px-2 pb-2 border rounded-b-[12px] rounded-tr-[12px]">
         {lectureName && (
           <TeacherItem
             name={lectureName}
