@@ -35,6 +35,7 @@ interface Student {
   task_score: number;
   uts_score: number;
   uas_score: number;
+  course_score?: number | null;
   calculated_score: number;
   saved_score: number | null;
 }
