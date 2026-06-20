@@ -929,7 +929,12 @@ return (
                   <line x1="8" y1="2" x2="8" y2="6" />
                   <line x1="3" y1="10" x2="21" y2="10" />
                 </svg>
-                <h4 className="text-sm font-semibold text-gray-700">Jadwal Pengerjaan</h4>
+                <h4 className="text-sm font-semibold text-gray-700">
+                  Jadwal Pengerjaan
+                  <span className="ml-2 text-xs font-normal text-gray-500">
+                    (Opsional)
+                  </span>
+                </h4>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
