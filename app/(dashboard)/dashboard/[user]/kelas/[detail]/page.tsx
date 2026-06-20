@@ -27,7 +27,7 @@ import FreeClassDetailView from "./_components/FreeClassDetailView";
 const SECTIONS = [
   { id: "pertemuan", label: "Pertemuan" },
   { id: "mahasiswa", label: "Mahasiswa" },
-  { id: "penilaian", label: "Penilaian", roles: ["dosen", "asisten"] },
+  { id: "penilaian", label: "Penilaian", roles: ["dosen", "asisten", "assistant"] },
   { id: "tugas", label: "Tugas" },
   { id: "informasi", label: "Informasi" },
 ];
