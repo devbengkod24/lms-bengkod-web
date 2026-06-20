@@ -77,7 +77,7 @@ const StudentClassroomPage = () => {
     try {
       const res = await getClassroomDetail3(Number(classroomId));
       const data = res.data;
-      setClassroomData({ ...data, statistic: res.statistic ?? null });
+      setClassroomData({ ...data, statistic: (res as any).statistic ?? null });
 
       // Fetch assignments V3 API terpisah
       try {
@@ -441,6 +441,8 @@ const StudentClassroomPage = () => {
               classroomId={Number(classroomId)}
               isFree={classroomData.is_free}
               onSwitchToTugas={() => setActiveSection("Tugas")}
+              pathId={classroomData.path?.id}
+              pathName={classroomData.path?.name}
             />
           )}
         </div>

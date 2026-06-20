@@ -202,6 +202,31 @@ export const getAllCertificate = async (
   return createRequest(`/api/v2/certificates${query}`);
 };
 
+export const getAllCertificateV3 = async (
+  search_path?: string,
+  page: number = 1,
+  per_page: number = 10
+): Promise<AxiosResponse> => {
+  const params = new URLSearchParams({
+    page: String(page),
+    per_page: String(per_page),
+  });
+  if (search_path) params.append("search_path", search_path);
+  return createRequest(`/api/v3/student/certificates?${params.toString()}`);
+};
+
+export const getCertificateEligibilityV3 = async (
+  pathId: number
+): Promise<AxiosResponse> => {
+  return createRequest(`/api/v3/student/paths/${pathId}/certificate/eligibility`);
+};
+
+export const getCertificateV3 = async (
+  pathId: number
+): Promise<AxiosResponse> => {
+  return createRequest(`/api/v3/student/paths/${pathId}/certificate`);
+};
+
 export const getCertificate = async (
   course_id: number
 ): Promise<AxiosResponse> =>

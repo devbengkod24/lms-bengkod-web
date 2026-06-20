@@ -40,6 +40,8 @@ async function getSectionsData(courseId: number) {
     type: section.type,
     sort_order: section.sort_order,
     is_published: section.is_published !== 0,
+    passing_grade: section.passing_grade ?? null,
+    configuration: section.configuration ?? null,
     sub_sections: (section.sub_sections || []).map((sub: any) => ({
       id: sub.id,
       title: sub.title,

@@ -29,7 +29,11 @@ interface SubSection {
 interface Section {
   id: number;
   name: string;
+  type?: string;
   sort_order: number;
+  is_published?: boolean;
+  passing_grade?: number | null;
+  configuration?: any;
   sub_sections: SubSection[];
 }
 
