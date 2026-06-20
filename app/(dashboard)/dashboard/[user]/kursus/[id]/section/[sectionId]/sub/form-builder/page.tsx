@@ -153,6 +153,9 @@ export default function SubSectionFormBuilderPage() {
               isCreateNew = true;
               apiPayload.course_id = Number(searchParams.get("courseId"));
               apiPayload.type = normalizedCategory.toUpperCase();
+              if (normalizedCategory === "quiz") {
+                apiPayload.is_final_quiz = true;
+              }
             }
           } else if (searchParams.get("parentSectionId")) {
             // Has parentSectionId = sub-sub-section level
@@ -334,6 +337,9 @@ export default function SubSectionFormBuilderPage() {
               isCreateNew = true;
               apiPayload.course_id = Number(searchParams.get("courseId"));
               apiPayload.type = normalizedCategory.toUpperCase();
+              if (normalizedCategory === "quiz") {
+                apiPayload.is_final_quiz = true;
+              }
             }
           } else if (isFromSection) {
             endpoint = `/api/v3/admin/sections/${itemId}`;
@@ -562,6 +568,9 @@ export default function SubSectionFormBuilderPage() {
               isCreateNew = true;
               apiPayload.course_id = Number(searchParams.get("courseId"));
               apiPayload.type = normalizedCategory.toUpperCase();
+              if (normalizedCategory === "quiz") {
+                apiPayload.is_final_quiz = true;
+              }
             }
           } else if (isFromSection) {
             endpoint = `/api/v3/admin/sections/${itemId}`;

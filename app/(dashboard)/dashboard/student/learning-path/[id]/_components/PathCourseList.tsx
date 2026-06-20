@@ -3,9 +3,10 @@ import PathCourseItem from "./PathCourseItem";
 
 interface PathCourseListProps {
   courses: PivotCourseResponse[] | null;
+  pathId: number;
 }
 
-const PathCourseList = ({ courses }: PathCourseListProps) => {
+const PathCourseList = ({ courses, pathId }: PathCourseListProps) => {
   const list = courses ?? [];
 
   return (
@@ -21,7 +22,12 @@ const PathCourseList = ({ courses }: PathCourseListProps) => {
       ) : (
         <ol className="flex flex-col gap-3 list-none p-0 m-0">
           {list.map((pivot, i) => (
-            <PathCourseItem key={pivot.id} course={pivot.course} index={i} />
+            <PathCourseItem
+              key={pivot.id}
+              course={pivot.course}
+              index={i}
+              pathId={pathId}
+            />
           ))}
         </ol>
       )}

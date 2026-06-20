@@ -386,6 +386,9 @@ const SectionKursusPage = () => {
   const [titleSection, setTitleSection] = useState("");
   const [sectionId, setSectionId] = useState("");
   const [sectionType, setSectionType] = useState<CategoryType>("article");
+  const [finalQuizSectionId, setFinalQuizSectionId] = useState<number | null>(
+    null,
+  );
 
   const [titleArticle, setTitleArticle] = useState("");
   const [articleId, setArticleId] = useState("");
@@ -429,7 +432,10 @@ const SectionKursusPage = () => {
     // Always fetch from API - backend returns data ordered by sort_order
     try {
       const responseCourse = await getAdminSectionCourse(courseId);
-      const apiData: ApiSection[] = responseCourse.data;
+      setFinalQuizSectionId(
+        responseCourse.data?.final_quiz_section_id ?? null,
+      );
+      const apiData: ApiSection[] = responseCourse.data.sections;
 
       if (!apiData || !Array.isArray(apiData)) {
         throw new Error("Invalid API response");
@@ -581,11 +587,15 @@ const SectionKursusPage = () => {
             : "SECTION";
 
     try {
-      const response = await postAdminSectionCourses({
+      const payload: { course_id: number; title: string; type: string; is_final_quiz?: boolean } = {
         course_id: Number(courseId),
         title: titleSection,
         type: apiType,
-      });
+      };
+      if (apiType === "QUIZ") {
+        payload.is_final_quiz = true;
+      }
+      const response = await postAdminSectionCourses(payload);
       console.log("POST response:", JSON.stringify(response));
       toast.success("Successfully add section");
       handleCloseModal();
@@ -1836,12 +1846,15 @@ const SectionKursusPage = () => {
 
               <button
                 type="button"
-                onClick={() => setSectionType("quiz")}
+                onClick={() =>
+                  finalQuizSectionId === null && setSectionType("quiz")
+                }
+                disabled={finalQuizSectionId !== null}
                 className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
                   sectionType === "quiz"
                     ? "border-purple-500 bg-purple-50"
                     : "border-gray-200 hover:border-purple-300"
-                }`}
+                } ${finalQuizSectionId !== null ? "opacity-40 cursor-not-allowed" : ""}`}
               >
                 <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
                   <svg
@@ -1860,10 +1873,15 @@ const SectionKursusPage = () => {
                   </svg>
                 </div>
                 <span className="text-sm font-medium text-purple-700">
-                  Kuis
+                  Kuis Akhir
                 </span>
               </button>
             </div>
+            {finalQuizSectionId !== null && (
+              <p className="text-xs text-amber-600 mt-2">
+                Kursus ini sudah memiliki Final Quiz.
+              </p>
+            )}
           </div>
 
           <Button

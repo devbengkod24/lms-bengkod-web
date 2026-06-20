@@ -154,7 +154,7 @@ const StudentPathDetailPage = () => {
 
       {detailPath?.is_enrolled ? (
         activeTab === "items" ? (
-          <PathCourseList courses={pivotCourses} />
+          <PathCourseList courses={pivotCourses} pathId={idPath} />
         ) : (
           <div className="flex flex-col gap-4">
             <div className="max-w-[360px] mx-auto w-full">
