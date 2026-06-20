@@ -284,6 +284,7 @@ export default function DashboardDetailKelasPage() {
           <ClassHeader
             kelasItem={kelasItem}
             today={""}
+            role_user={role_user}
             onDownloadRecap={function (
               today: string,
               id: number,
