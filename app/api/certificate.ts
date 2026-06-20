@@ -1,4 +1,4 @@
 import { createRequestNoAuth } from "./request";
 
-export const checkCertificate = async (certificate_code: string) =>
-  createRequestNoAuth(`/api/v1/public/certificate/${certificate_code}`);
+export const checkCertificateV3 = async (certificate_code: string) =>
+  createRequestNoAuth(`/api/v3/public/certificates/verify/${certificate_code}`);

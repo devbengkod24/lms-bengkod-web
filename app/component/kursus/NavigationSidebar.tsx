@@ -199,7 +199,29 @@ const NavigationSidebar = ({
   };
 
   const calculateProgress = () => {
-    return courseProgress;
+    let total = 0;
+    let completed = 0;
+
+    for (const section of sections) {
+      if (section.type === "QUIZ" || section.type === "ASSIGNMENT") {
+        total += 1;
+        if (completedItems.includes(section.id)) {
+          completed += 1;
+        }
+      } else {
+        for (const sub of section.sub_sections || []) {
+          const subSubs = sub.sub_sub_sections || [];
+          if (subSubs.length === 0) {
+            total += 1;
+            if (completedItems.includes(sub.id) || sub.completed) {
+              completed += 1;
+            }
+          }
+        }
+      }
+    }
+
+    return total > 0 ? Math.round((completed / total) * 100) : 0;
   };
 
   const progress = calculateProgress();

@@ -9,7 +9,6 @@ import dynamic from "next/dynamic";
 import hljs from "highlight.js";
 import "highlight.js/styles/github-dark.css";
 import Cookies from "js-cookie";
-import { isQuizPassed } from "@/app/lib/quiz";
 import StartAttemptScreen from "@/app/component/kursus/quiz/StartAttemptScreen";
 import QuizForm from "@/app/component/kursus/quiz/QuizForm";
 import QuizResult from "@/app/component/kursus/quiz/QuizResult";
@@ -449,8 +448,10 @@ export default function ContentPage() {
                     }
                     const detailData = detailResponse.data || detailResponse;
                     setQuizQuestions(detailData.builder_fields || []);
-                    const passingGrade = submissionData?.passing_grade ?? null;
-                    if (isQuizPassed(submissionData, passingGrade)) {
+                    if (
+                      contentType === "sub-section" ||
+                      contentType === "sub-sub-section"
+                    ) {
                       addCompletedItem(contentId);
                     }
                   } catch (error) {

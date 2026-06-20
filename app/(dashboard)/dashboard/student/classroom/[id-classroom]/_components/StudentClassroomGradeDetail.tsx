@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getGradesByClassroom3 } from "@/app/api/student/course";
+import { getCertificateEligibilityV3, getGradesByClassroom3 } from "@/app/api/student/course";
 import { useEffect, useState } from "react";
 
 const SOURCE_LABELS = {
@@ -187,6 +187,58 @@ const ProgressSection = ({ statusCourse }) => {
         <div className="text-[11px] text-gray-500 mt-1.5 tabular-nums">
           {completion_percent}% selesai ({scored_items} dari {total_items} quiz)
         </div>
+      </div>
+    </div>
+  );
+};
+
+const CertificateEligibilityBanner = ({ eligibility, pathName }) => {
+  if (!eligibility) return null;
+
+  if (eligibility.is_eligible) {
+    return (
+      <div className="border border-green-200 bg-green-50 rounded-lg p-4 flex items-start gap-3">
+        <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center shrink-0 text-green-700">
+          <Icon name="trophy" size={20} />
+        </div>
+        <div className="flex-1 min-w-0">
+          <h3 className="text-sm font-semibold text-green-900">
+            Selamat! Kamu eligible mendapat sertifikat 🎉
+          </h3>
+          <p className="text-xs text-green-700 mt-1">
+            Semua course di {pathName ? `path "${pathName}"` : "learning path ini"} sudah 100% selesai dan lulus KKM.
+          </p>
+          <Link
+            href="/dashboard/student/sertifikat"
+            className="inline-block mt-2 text-xs font-medium text-green-700 underline hover:text-green-800"
+          >
+            Lihat Sertifikat
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="border border-amber-200 bg-amber-50 rounded-lg p-4 flex items-start gap-3 mb-4">
+      <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0 text-amber-700">
+        <Icon name="info" size={20} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <h3 className="text-sm font-semibold text-amber-900">
+          Selesaikan beberapa materi lagi untuk mendapat sertifikat
+        </h3>
+        {eligibility.missing_requirements?.length > 0 ? (
+          <ul className="text-xs text-amber-700 mt-2 space-y-1 list-disc pl-4">
+            {eligibility.missing_requirements.map((req, i) => (
+              <li key={i}>{req}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-xs text-amber-700 mt-1">
+            Masih ada course yang belum 100% di {pathName ? `path "${pathName}"` : "learning path ini"}.
+          </p>
+        )}
       </div>
     </div>
   );
@@ -505,11 +557,12 @@ const FinalSummarySection = ({ summary, weights, isFree = false }) => {
   );
 };
 
-const StudentClassroomGradeDetail = ({ classroomId, isFree = false, onSwitchToTugas }) => {
+const StudentClassroomGradeDetail = ({ classroomId, isFree = false, onSwitchToTugas, pathId, pathName }) => {
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [expandedCourses, setExpandedCourses] = useState(new Set());
+  const [eligibility, setEligibility] = useState(null);
 
   const toggleCourse = (courseId) => {
     setExpandedCourses((prev) => {
@@ -535,6 +588,19 @@ const StudentClassroomGradeDetail = ({ classroomId, isFree = false, onSwitchToTu
     };
     fetchData();
   }, [classroomId]);
+
+  useEffect(() => {
+    const fetchEligibility = async () => {
+      if (!pathId) return;
+      try {
+        const res = await getCertificateEligibilityV3(pathId);
+        setEligibility(res.data ?? null);
+      } catch {
+        setEligibility(null);
+      }
+    };
+    fetchEligibility();
+  }, [pathId]);
 
   if (isLoading) {
     return (
@@ -625,6 +691,8 @@ const StudentClassroomGradeDetail = ({ classroomId, isFree = false, onSwitchToTu
 
   return (
     <div className="flex flex-col gap-3">
+      <CertificateEligibilityBanner eligibility={eligibility} pathName={pathName} />
+
       {courseComp && (
         <div className="flex flex-col gap-2">
           <h3 className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 px-1">
