@@ -370,19 +370,36 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
               const loadedQuestions = data.builder_fields.map(
                 (f: any, idx: number) => {
                   const isChoiceType = ["single", "multiple"].includes(f.type);
+                  const newOptions = isChoiceType
+                    ? (f.options || []).map((opt: any, optIdx: number) => ({
+                        id: `opt_${Date.now()}_${idx}_${optIdx}`,
+                        text: opt.label || "",
+                      }))
+                    : undefined;
+                  // Tentukan correctAnswer berdasarkan LABEL option yang is_correct,
+                  // lalu cocokkan dengan id FE yang baru di-generate.
+                  // (id BE tidak bisa dipakai karena FE regenerate id baru.)
+                  const correctLabels = isChoiceType
+                    ? (f.options || [])
+                        .filter((opt: any) => opt.is_correct)
+                        .map((opt: any) => opt.label)
+                    : [];
+                  const correctAnswer = isChoiceType
+                    ? newOptions && newOptions.length > 0
+                      ? f.type === "multiple"
+                        ? newOptions
+                            .filter((o) => correctLabels.includes(o.text))
+                            .map((o) => o.id)
+                        : newOptions.find((o) => correctLabels.includes(o.text))
+                            ?.id
+                      : undefined
+                    : undefined;
                   return {
                     id: `q_${Date.now()}_${idx}`,
                     type: f.type,
                     question: f.content || "",
-                    options: isChoiceType
-                      ? (f.options || []).map((opt: any, optIdx: number) => ({
-                          id: `opt_${Date.now()}_${idx}_${optIdx}`,
-                          text: opt.label || "",
-                        }))
-                      : undefined,
-                    correctAnswer: isChoiceType
-                      ? (f.options || []).find((opt: any) => opt.is_correct)?.id
-                      : undefined,
+                    options: newOptions,
+                    correctAnswer,
                     points: f.points || 2,
                   };
                 },
@@ -493,17 +510,38 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
             Array.isArray(data.builder_fields)
           ) {
             const loadedQuestions = data.builder_fields.map(
-              (f: any, idx: number) => ({
-                id: `q_${Date.now()}_${idx}`,
-                type: f.type,
-                question: f.content || "",
-                points: f.points || 1,
-                options:
-                  f.options?.map((o: any, oIdx: number) => ({
-                    id: `o_${Date.now()}_${idx}_${oIdx}`,
-                    text: o.label || "",
-                  })) || [],
-              }),
+              (f: any, idx: number) => {
+                const isChoiceType = ["single", "multiple"].includes(f.type);
+                const newOptions = isChoiceType
+                  ? (f.options || []).map((o: any, oIdx: number) => ({
+                      id: `o_${Date.now()}_${idx}_${oIdx}`,
+                      text: o.label || "",
+                    }))
+                  : undefined;
+                const correctLabels = isChoiceType
+                  ? (f.options || [])
+                      .filter((o: any) => o.is_correct)
+                      .map((o: any) => o.label)
+                  : [];
+                const correctAnswer = isChoiceType
+                  ? newOptions && newOptions.length > 0
+                    ? f.type === "multiple"
+                      ? newOptions
+                          .filter((o) => correctLabels.includes(o.text))
+                          .map((o) => o.id)
+                      : newOptions.find((o) => correctLabels.includes(o.text))
+                          ?.id
+                    : undefined
+                  : undefined;
+                return {
+                  id: `q_${Date.now()}_${idx}`,
+                  type: f.type,
+                  question: f.content || "",
+                  points: f.points || 1,
+                  options: newOptions,
+                  correctAnswer,
+                };
+              },
             );
             setQuestions(loadedQuestions);
             if (loadedQuestions.length > 0) {
@@ -748,17 +786,34 @@ return (
               const loadedQuestions = template.builder_fields.map(
                 (f: any, idx: number) => {
                   const isChoiceType = ["single", "multiple"].includes(f.type);
+                  const newOptions = isChoiceType
+                    ? (f.options || []).map((o: any, oIdx: number) => ({
+                        id: `o_${Date.now()}_${idx}_${oIdx}`,
+                        text: o.label || "",
+                      }))
+                    : undefined;
+                  const correctLabels = isChoiceType
+                    ? (f.options || [])
+                        .filter((o: any) => o.is_correct)
+                        .map((o: any) => o.label)
+                    : [];
+                  const correctAnswer = isChoiceType
+                    ? newOptions && newOptions.length > 0
+                      ? f.type === "multiple"
+                        ? newOptions
+                            .filter((o) => correctLabels.includes(o.text))
+                            .map((o) => o.id)
+                        : newOptions.find((o) => correctLabels.includes(o.text))
+                            ?.id
+                      : undefined
+                    : undefined;
                   return {
                     id: `q_${Date.now()}_${idx}`,
                     type: f.type,
                     question: f.content || "",
                     points: f.points || 1,
-                    options: isChoiceType
-                      ? f.options?.map((o: any, oIdx: number) => ({
-                          id: `o_${Date.now()}_${idx}_${oIdx}`,
-                          text: o.label || "",
-                        })) || []
-                      : undefined,
+                    options: newOptions,
+                    correctAnswer,
                   };
                 },
               );
