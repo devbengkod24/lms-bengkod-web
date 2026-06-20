@@ -4,6 +4,7 @@ import { getContentDetail, submitQuizAnswer, getQuizSubmission } from "@/app/api
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
 import Cookies from "js-cookie";
+import { isQuizPassed } from "@/app/lib/quiz";
 import StartAttemptScreen from "@/app/component/kursus/quiz/StartAttemptScreen";
 import QuizForm from "@/app/component/kursus/quiz/QuizForm";
 import QuizResult from "@/app/component/kursus/quiz/QuizResult";
@@ -81,13 +82,15 @@ export default function QuizPage() {
       setAttemptsLeft(submissionData.attempts_left ?? null);
       setBestScore(submissionData.best_score ?? undefined);
       setQuizStatus("submitted");
-      addCompletedItem(quizId);
+      if (isQuizPassed(submissionData, quizConfig.passingGrade)) {
+        addCompletedItem(quizId);
+      }
     } catch (error) {
       console.error("Error auto-submitting quiz:", error);
       setQuizStatus("submitted");
       sessionStorage.removeItem(`quiz_timer_${quizId}`);
     }
-  }, [pendingAnswers, idKursus, quizId, addCompletedItem]);
+  }, [pendingAnswers, idKursus, quizId, addCompletedItem, quizConfig.passingGrade]);
 
   useEffect(() => {
     if (quizStatus !== "taking" || !quizConfig.durationMinutes || isAdminOrAsisten) return;
@@ -308,7 +311,9 @@ export default function QuizPage() {
                 setBestScore(submissionData.best_score ?? undefined);
                 setQuizStatus("submitted");
                 sessionStorage.removeItem(`quiz_timer_${quizId}`);
-                addCompletedItem(quizId);
+                if (isQuizPassed(submissionData, quizConfig.passingGrade)) {
+                  addCompletedItem(quizId);
+                }
               } catch (error) {
                 console.error("Error submitting quiz:", error);
                 alert("Gagal submitting quiz. Silakan coba lagi.");

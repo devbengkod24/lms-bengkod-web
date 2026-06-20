@@ -440,6 +440,7 @@ const StudentClassroomPage = () => {
             <StudentClassroomGradeDetail
               classroomId={Number(classroomId)}
               isFree={classroomData.is_free}
+              onSwitchToTugas={() => setActiveSection("Tugas")}
             />
           )}
         </div>
