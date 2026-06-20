@@ -1,11 +1,14 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import Cookies from "js-cookie";
+import { getStudentClassroomsV2 } from "@/app/api/student/dashboard";
 import { CourseDetails } from "@/app/interface/LearningPath";
 
 interface PathCourseItemProps {
   course: CourseDetails;
   index: number;
+  pathId: number;
 }
 
 const CircularProgress = ({ progress }: { progress: number }) => {
@@ -66,7 +69,7 @@ const CircularProgress = ({ progress }: { progress: number }) => {
   );
 };
 
-const PathCourseItem = ({ course, index }: PathCourseItemProps) => {
+const PathCourseItem = ({ course, index, pathId }: PathCourseItemProps) => {
   const [imgError, setImgError] = useState(false);
   const showImage = !!course.image && !imgError;
 
@@ -74,12 +77,37 @@ const PathCourseItem = ({ course, index }: PathCourseItemProps) => {
     ? course.tools.split(",").map((t) => t.trim()).filter(Boolean).slice(0, 3)
     : [];
 
-  const href = `/kursus/${course.id}/sub-section/${course.last_article_id ?? 1}`;
+  const href = `/kursus/${course.id}/sub-section/${course.last_article_id ?? 1}?path_id=${pathId}`;
   const progress = course.course_progress ?? 0;
+
+  const handleCourseClick = async (
+    e: React.MouseEvent<HTMLAnchorElement>,
+  ) => {
+    e.preventDefault();
+
+    try {
+      const response = await getStudentClassroomsV2();
+      const categories = (response?.data ?? []) as any[];
+
+      for (const cat of categories) {
+        const rooms = Array.isArray(cat?.classrooms) ? cat.classrooms : [];
+        const match = rooms.find((c: any) => c?.path_id === pathId);
+        if (match?.id) {
+          Cookies.set("current_classroom_id", String(match.id), { path: "/" });
+          break;
+        }
+      }
+    } catch (err) {
+      console.error("[PathCourseItem] resolve classroom_id failed:", err);
+    }
+
+    window.open(href, "_blank", "noopener,noreferrer");
+  };
 
   return (
     <Link
       href={href}
+      onClick={handleCourseClick}
       target="_blank"
       rel="noopener noreferrer"
       className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-blue-300 hover:shadow-sm transition-all bg-white no-underline text-inherit"

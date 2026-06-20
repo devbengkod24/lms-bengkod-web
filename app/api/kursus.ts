@@ -67,7 +67,8 @@ export const submitQuizAnswer = async (
 
   if (!resolvedClassroomId || Number.isNaN(resolvedClassroomId)) {
     throw new Error(
-      "[submitQuizAnswer] classroom_id wajib diisi. Caller harus pass param atau resolve dari cookie 'current_classroom_id'."
+      "[submitQuizAnswer] classroom_id tidak bisa di-resolve. " +
+        "Pastikan Anda membuka course dari halaman Kelas atau Learning Path yang sudah di-enroll.",
     );
   }
 

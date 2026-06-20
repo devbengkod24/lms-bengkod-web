@@ -1,5 +1,14 @@
 "use client";
-import { createContext, useContext, useState, ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  ReactNode,
+} from "react";
+import { useSearchParams } from "next/navigation";
+import Cookies from "js-cookie";
+import { getStudentClassroomsV2 } from "@/app/api/student/dashboard";
 
 interface SubSubSection {
   id: number;
@@ -73,10 +82,51 @@ export function KursusProvider({
   const [completedItems, setCompletedItems] = useState<number[]>(initialCompletedItems);
   const [currentArticle, setCurrentArticle] = useState<CurrentArticle | null>(null);
   const [isSidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const searchParams = useSearchParams();
+  const pathIdFromUrl = searchParams.get("path_id");
 
   const addCompletedItem = (itemId: number) => {
     setCompletedItems((prev) => (prev.includes(itemId) ? prev : [...prev, itemId]));
   };
+
+  useEffect(() => {
+    const resolveClassroomId = async () => {
+      const existing = Cookies.get("current_classroom_id");
+      if (existing && Number(existing) > 0) return;
+
+      try {
+        const response = await getStudentClassroomsV2();
+        const categories = (response?.data ?? []) as any[];
+        const numericCourseId = Number(courseId);
+        const numericPathId = pathIdFromUrl ? Number(pathIdFromUrl) : null;
+        let matchFound: any = null;
+
+        for (const cat of categories) {
+          const rooms = Array.isArray(cat?.classrooms) ? cat.classrooms : [];
+          const match = rooms.find((c: any) => {
+            if (numericPathId && c?.path_id === numericPathId) return true;
+            if (c?.course_id === numericCourseId) return true;
+            if (c?.course?.id === numericCourseId) return true;
+            return false;
+          });
+          if (match?.id) {
+            matchFound = match;
+            break;
+          }
+        }
+
+        if (matchFound?.id) {
+          Cookies.set("current_classroom_id", String(matchFound.id), {
+            path: "/",
+          });
+        }
+      } catch (err) {
+        console.error("[KursusContext] error:", err);
+      }
+    };
+
+    resolveClassroomId();
+  }, [courseId, pathIdFromUrl]);
 
   return (
     <KursusContext.Provider value={{ courseId, sections: initialSections, courseTitle, courseProgress, completedItems, currentArticle, setCurrentArticle, addCompletedItem, isSidebarCollapsed, setSidebarCollapsed }}>
