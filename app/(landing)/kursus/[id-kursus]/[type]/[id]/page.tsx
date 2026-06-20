@@ -9,6 +9,7 @@ import dynamic from "next/dynamic";
 import hljs from "highlight.js";
 import "highlight.js/styles/github-dark.css";
 import Cookies from "js-cookie";
+import { isQuizPassed } from "@/app/lib/quiz";
 import StartAttemptScreen from "@/app/component/kursus/quiz/StartAttemptScreen";
 import QuizForm from "@/app/component/kursus/quiz/QuizForm";
 import QuizResult from "@/app/component/kursus/quiz/QuizResult";
@@ -448,7 +449,10 @@ export default function ContentPage() {
                     }
                     const detailData = detailResponse.data || detailResponse;
                     setQuizQuestions(detailData.builder_fields || []);
-                    addCompletedItem(contentId);
+                    const passingGrade = submissionData?.passing_grade ?? null;
+                    if (isQuizPassed(submissionData, passingGrade)) {
+                      addCompletedItem(contentId);
+                    }
                   } catch (error) {
                     console.error("Error submitting quiz:", error);
                     alert("Gagal submitting quiz. Silakan coba lagi.");

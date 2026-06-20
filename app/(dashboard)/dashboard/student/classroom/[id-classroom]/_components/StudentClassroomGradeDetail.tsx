@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getGradesByClassroom3 } from "@/app/api/student/course";
 import { useEffect, useState } from "react";
 
@@ -7,9 +8,8 @@ const SOURCE_LABELS = {
 };
 
 const STATUS_BADGES = {
-  GRADED: { label: "Dinilai", className: "bg-green-100 text-green-700" },
-  PENDING: { label: "Menunggu dinilai", className: "bg-amber-100 text-amber-700" },
-  NOT_SUBMITTED: { label: "Belum submit", className: "bg-gray-200 text-gray-600" },
+  PENDING_GRADING: { label: "Pending", className: "bg-amber-100 text-amber-700" },
+  LOCKED: { label: "Terkunci", className: "bg-gray-300 text-gray-700" },
 };
 
 const COMP_ICONS = {
@@ -95,6 +95,36 @@ const Icon = ({ name, size = 15 }) => {
           <line x1="12" y1="8" x2="12" y2="8" />
         </svg>
       );
+    case "lock":
+      return (
+        <svg {...props}>
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+      );
+    case "trophy":
+      return (
+        <svg {...props}>
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+          <path d="M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+        </svg>
+      );
+    case "trend-up":
+      return (
+        <svg {...props}>
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+          <polyline points="16 7 22 7 22 13" />
+        </svg>
+      );
+    case "book":
+      return (
+        <svg {...props}>
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+      );
     default:
       return null;
   }
@@ -105,18 +135,81 @@ const scoreColor = (value) => {
   return value > 0 ? "text-green-700" : "text-gray-500";
 };
 
-const getItemStatus = (score) => {
-  if (score != null) return STATUS_BADGES.GRADED;
-  return STATUS_BADGES.NOT_SUBMITTED;
+const getItemStatus = (item) => {
+  if (!item) return null;
+  if (item.is_locked) return STATUS_BADGES.LOCKED;
+  if (item.status === "PENDING_GRADING") return STATUS_BADGES.PENDING_GRADING;
+  return null;
 };
 
-const ScoreItem = ({ title, score }) => {
-  const status = getItemStatus(score);
+const getQuizUrl = (item) => {
+  if (!item) return "#";
+  const base = `/kursus/${item.course_id}`;
+  const type = item.submissionable_type;
+
+  if (type === "SubSection") return `${base}/sub-section/${item.id}`;
+  if (type === "SubSubSection") return `${base}/sub-sub-section/${item.id}`;
+
+  return `${base}/quiz/${item.id}`;
+};
+
+const computeAverage = (items) => {
+  const scored = (items || [])
+    .map((i) => i?.best_score ?? i?.score)
+    .filter((s) => s != null);
+  if (scored.length === 0) return null;
+  return scored.reduce((sum, s) => sum + Number(s), 0) / scored.length;
+};
+
+const ProgressSection = ({ statusCourse }) => {
+  if (!statusCourse) return null;
+  const {
+    completion_percent = 0,
+    scored_items = 0,
+    total_items = 0,
+  } = statusCourse;
+
+  return (
+    <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
+      <div className="px-4 py-3 flex items-center gap-2">
+        <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-blue-100 text-blue-700">
+          <Icon name="trend-up" size={15} />
+        </div>
+        <h3 className="text-sm font-medium text-gray-900">Progress Kursus</h3>
+      </div>
+      <div className="px-4 pb-3">
+        <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
+          <div
+            className="h-full bg-blue-600 rounded-full transition-all"
+            style={{ width: `${completion_percent}%` }}
+          />
+        </div>
+        <div className="text-[11px] text-gray-500 mt-1.5 tabular-nums">
+          {completion_percent}% selesai ({scored_items} dari {total_items} quiz)
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ScoreItem = ({ item, onSwitchToTugas }) => {
+  const status = getItemStatus(item);
+  const score = item?.best_score ?? item?.score;
+  const isAssignmentType = ["task", "uts", "uas"].includes(item?.type);
+  const isNotSubmitted = isAssignmentType
+    ? item?.score == null
+    : item?.status === "NOT_SUBMITTED";
+  const showKerjakan = isNotSubmitted && !item?.is_locked;
 
   return (
     <div className="flex items-center justify-between py-2.5 px-4 border-t border-gray-200 gap-2">
       <div className="flex items-center gap-2 min-w-0 flex-1">
-        <span className="text-sm text-gray-800 truncate">{title}</span>
+        <span className="text-sm text-gray-800 truncate">{item?.title}</span>
+        {item?.is_locked && (
+          <span className="flex-shrink-0 text-gray-400">
+            <Icon name="lock" size={12} />
+          </span>
+        )}
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
         <span
@@ -124,23 +217,44 @@ const ScoreItem = ({ title, score }) => {
         >
           {score != null ? score : "-"}
         </span>
-        <span
-          className={`text-[11px] px-2 py-0.5 rounded font-medium whitespace-nowrap ${status.className}`}
-        >
-          {status.label}
-        </span>
+        {status && (
+          <span
+            className={`text-[11px] px-2 py-0.5 rounded font-medium whitespace-nowrap ${status.className}`}
+          >
+            {status.label}
+          </span>
+        )}
+        {showKerjakan && isAssignmentType && onSwitchToTugas && (
+          <button
+            type="button"
+            onClick={onSwitchToTugas}
+            className="text-[11px] text-blue-600 underline whitespace-nowrap hover:text-blue-700"
+          >
+            Kerjakan
+          </button>
+        )}
+        {showKerjakan && !isAssignmentType && (
+          <Link
+            href={getQuizUrl(item)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] text-blue-600 underline whitespace-nowrap hover:text-blue-700"
+          >
+            Kerjakan
+          </Link>
+        )}
       </div>
     </div>
   );
 };
 
-const ComponentBreakdown = ({ label, iconKey, data }) => {
+const ComponentBreakdown = ({ label, iconKey, data, showContribution = true, onSwitchToTugas = null }) => {
   if (!data) return null;
 
   const {
     count = 0,
     weight = 0,
-    contribution = 0,
+    contribution = null,
     average = null,
     source = null,
     items = [],
@@ -174,9 +288,11 @@ const ComponentBreakdown = ({ label, iconKey, data }) => {
           >
             {average != null ? average.toFixed(1) : "-"}
           </div>
-          <div className="text-[11px] text-gray-500">
-            Kontribusi {contribution != null ? contribution.toFixed(1) : "-"}
-          </div>
+          {showContribution && (
+            <div className="text-[11px] text-gray-500">
+              Kontribusi {contribution != null ? contribution.toFixed(1) : "-"}
+            </div>
+          )}
         </div>
       </div>
 
@@ -194,12 +310,119 @@ const ComponentBreakdown = ({ label, iconKey, data }) => {
       {items.length > 0 && (
         <div>
           {items.map((item, i) => (
-            <ScoreItem
-              key={item.id ?? i}
-              title={item.title}
-              score={item.score ?? item.best_score}
-            />
+            <ScoreItem key={item.id ?? i} item={item} onSwitchToTugas={onSwitchToTugas} />
           ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const ChevronIcon = ({ expanded }) => (
+  <svg
+    className={`w-4 h-4 text-slate-400 transition-transform ${expanded ? "rotate-180" : ""}`}
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M19 9l-7 7-7-7"
+    />
+  </svg>
+);
+
+const CourseAccordionItem = ({
+  course,
+  regularItems,
+  finalItems,
+  isExpanded,
+  onToggle,
+  onSwitchToTugas,
+}) => {
+  const filteredRegular =
+    regularItems?.filter((i) => i.course_id === course.course_id) ?? [];
+  const filteredFinal =
+    finalItems?.filter((i) => i.course_id === course.course_id) ?? [];
+
+  const regularAvg = computeAverage(filteredRegular);
+  const finalAvg = computeAverage(filteredFinal);
+
+  const regularData = {
+    count: filteredRegular.length,
+    weight: 60,
+    average: regularAvg,
+    source: filteredRegular.length === 0 ? "no_submission" : null,
+    items: filteredRegular,
+  };
+
+  const finalData = {
+    count: filteredFinal.length,
+    weight: 40,
+    average: finalAvg,
+    source: filteredFinal.length === 0 ? "no_submission" : null,
+    items: filteredFinal,
+  };
+
+  const completionPct = course.completion_percent ?? 0;
+
+  return (
+    <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
+      <button
+        onClick={onToggle}
+        className="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50 transition-colors text-left"
+        type="button"
+      >
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-indigo-100 text-indigo-700">
+            <Icon name="book" size={15} />
+          </div>
+          <div className="min-w-0">
+            <div className="text-sm font-medium text-gray-900 truncate">
+              {course.course_title}
+            </div>
+            <div className="text-[11px] text-gray-500 mt-0.5 tabular-nums">
+              {course.scored_items}/{course.total_items} selesai ({completionPct}%)
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 flex-shrink-0">
+          <span
+            className={`text-sm font-semibold tabular-nums ${scoreColor(course.course_avg)}`}
+          >
+            {course.course_avg != null ? Number(course.course_avg).toFixed(1) : "-"}
+          </span>
+          <ChevronIcon expanded={isExpanded} />
+        </div>
+      </button>
+
+      {isExpanded && (
+        <div className="border-t border-gray-200 p-3 flex flex-col gap-2">
+          {filteredRegular.length > 0 && (
+            <ComponentBreakdown
+              label="Quiz Reguler"
+              iconKey="quiz_reguler"
+              data={regularData}
+              showContribution={false}
+              onSwitchToTugas={onSwitchToTugas}
+            />
+          )}
+          {filteredFinal.length > 0 && (
+            <ComponentBreakdown
+              label="Final Quiz"
+              iconKey="final_quiz"
+              data={finalData}
+              showContribution={false}
+              onSwitchToTugas={onSwitchToTugas}
+            />
+          )}
+          {filteredRegular.length === 0 && filteredFinal.length === 0 && (
+            <div className="text-center py-4 text-sm text-gray-400">
+              Tidak ada quiz di kursus ini
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -282,10 +505,23 @@ const FinalSummarySection = ({ summary, weights, isFree = false }) => {
   );
 };
 
-const StudentClassroomGradeDetail = ({ classroomId, isFree = false }) => {
+const StudentClassroomGradeDetail = ({ classroomId, isFree = false, onSwitchToTugas }) => {
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [expandedCourses, setExpandedCourses] = useState(new Set());
+
+  const toggleCourse = (courseId) => {
+    setExpandedCourses((prev) => {
+      const next = new Set(prev);
+      if (next.has(courseId)) {
+        next.delete(courseId);
+      } else {
+        next.add(courseId);
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -305,17 +541,23 @@ const StudentClassroomGradeDetail = ({ classroomId, isFree = false }) => {
       <div className="flex flex-col gap-3 animate-pulse">
         <div className="h-3 w-32 bg-gray-200 rounded" />
 
+        <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
+          <div className="h-12 bg-gray-100" />
+          <div className="h-2 mx-4 mt-3 bg-gray-100 rounded-full" />
+          <div className="h-3 w-44 mt-2 mb-3 mx-4 bg-gray-100 rounded" />
+        </div>
+
         <div className="border border-gray-200 rounded-lg overflow-hidden">
           <div className="h-14 bg-gray-100" />
-          <div className="h-10 bg-gray-50 border-t border-gray-200" />
         </div>
         <div className="border border-gray-200 rounded-lg overflow-hidden">
           <div className="h-14 bg-gray-100" />
-          <div className="h-10 bg-gray-50 border-t border-gray-200" />
         </div>
 
         {!isFree && (
           <>
+            <div className="h-px bg-gray-200" />
+
             <div className="h-3 w-36 bg-gray-200 rounded" />
 
             <div className="border border-gray-200 rounded-lg overflow-hidden">
@@ -377,6 +619,10 @@ const StudentClassroomGradeDetail = ({ classroomId, isFree = false }) => {
     );
   }
 
+  const byCourse = data.status?.course?.by_course ?? [];
+  const regularItems = courseComp?.breakdown?.regular_items?.items ?? [];
+  const finalItems = courseComp?.breakdown?.final_quiz?.items ?? [];
+
   return (
     <div className="flex flex-col gap-3">
       {courseComp && (
@@ -384,40 +630,63 @@ const StudentClassroomGradeDetail = ({ classroomId, isFree = false }) => {
           <h3 className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 px-1">
             {isFree ? "Nilai Kursus" : "Komponen Kursus"}
           </h3>
-          <ComponentBreakdown
-            label="Quiz Reguler"
-            iconKey="quiz_reguler"
-            data={courseComp.breakdown?.regular_items}
-          />
-          <ComponentBreakdown
-            label="Final Quiz"
-            iconKey="final_quiz"
-            data={courseComp.breakdown?.final_quiz}
-          />
+          <ProgressSection statusCourse={data.status?.course} />
+          {byCourse.length > 0 ? (
+            byCourse.map((course) => (
+              <CourseAccordionItem
+                key={course.course_id}
+                course={course}
+                regularItems={regularItems}
+                finalItems={finalItems}
+                isExpanded={expandedCourses.has(course.course_id)}
+                onToggle={() => toggleCourse(course.course_id)}
+                onSwitchToTugas={onSwitchToTugas}
+              />
+            ))
+          ) : (
+            <>
+              <ComponentBreakdown
+                label="Quiz Reguler"
+                iconKey="quiz_reguler"
+                data={courseComp.breakdown?.regular_items}
+              />
+              <ComponentBreakdown
+                label="Final Quiz"
+                iconKey="final_quiz"
+                data={courseComp.breakdown?.final_quiz}
+              />
+            </>
+          )}
         </div>
       )}
 
-      {!isFree && assignComp && (
-        <div className="flex flex-col gap-2">
-          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 px-1">
-            Komponen Penugasan
-          </h3>
-          <ComponentBreakdown
-            label="Task"
-            iconKey="tugas"
-            data={assignComp.breakdown?.task}
-          />
-          <ComponentBreakdown
-            label="UTS"
-            iconKey="uts"
-            data={assignComp.breakdown?.uts}
-          />
-          <ComponentBreakdown
-            label="UAS"
-            iconKey="uas"
-            data={assignComp.breakdown?.uas}
-          />
-        </div>
+{!isFree && assignComp && (
+        <>
+          <div className="border-t border-gray-200 py-3" />
+          <div className="flex flex-col gap-2">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 px-1">
+              Komponen Penugasan
+            </h3>
+            <ComponentBreakdown
+              label="Task"
+              iconKey="tugas"
+              data={assignComp.breakdown?.task}
+              onSwitchToTugas={onSwitchToTugas}
+            />
+            <ComponentBreakdown
+              label="UTS"
+              iconKey="uts"
+              data={assignComp.breakdown?.uts}
+              onSwitchToTugas={onSwitchToTugas}
+            />
+            <ComponentBreakdown
+              label="UAS"
+              iconKey="uas"
+              data={assignComp.breakdown?.uas}
+              onSwitchToTugas={onSwitchToTugas}
+            />
+          </div>
+        </>
       )}
 
       <FinalSummarySection summary={data.summary} weights={data.weights} isFree={isFree} />
