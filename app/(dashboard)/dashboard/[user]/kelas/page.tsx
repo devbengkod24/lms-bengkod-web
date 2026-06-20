@@ -517,12 +517,8 @@ const HomeDashboardKelasPage = () => {
                                       <Link
                                         href={{
                                           pathname: classroom.is_free
-                                      ? `kelas/tambah/free`
-                                      : `kelas/tambah/premium`,
-                                          query: {
-                                            idClassroom: classroom.id,
-                                            status: "edit",
-                                          },
+                                      ? `kelas/${classroom.id}/edit/free`
+                                      : `kelas/${classroom.id}/edit/premium`,
                                         }}
                                         className="bg-yellow-500 hover:bg-yellow-600 p-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none"
                                       >
@@ -730,12 +726,8 @@ const HomeDashboardKelasPage = () => {
                                 <Link
                                   href={{
                                     pathname: classroom.is_free
-                                      ? `kelas/tambah/free`
-                                      : `kelas/tambah/premium`,
-                                    query: {
-                                      idClassroom: classroom.id,
-                                      status: "edit",
-                                    },
+                                      ? `kelas/${classroom.id}/edit/free`
+                                      : `kelas/${classroom.id}/edit/premium`,
                                   }}
                                   className="bg-yellow-500 hover:bg-yellow-600 p-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none"
                                 >
@@ -776,12 +768,8 @@ const HomeDashboardKelasPage = () => {
                                 <Link
                                   href={{
                                     pathname: classroom.is_free
-                                      ? `kelas/tambah/free`
-                                      : `kelas/tambah/premium`,
-                                    query: {
-                                      idClassroom: classroom.id,
-                                      status: "edit",
-                                    },
+                                      ? `kelas/${classroom.id}/edit/free`
+                                      : `kelas/${classroom.id}/edit/premium`,
                                   }}
                                   className="bg-yellow-500 hover:bg-yellow-600 p-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none"
                                 >
