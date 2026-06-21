@@ -472,9 +472,30 @@ const HomeDosenAsisten = () => {
                         <p className="text-[11px] text-gray-400">{formatDateTime(task.deadline).split(" ").slice(1).join(" ")}</p>
                       </td>
                       <td className="px-3 py-4 text-center">
-                        <span className="inline-block bg-emerald-50 text-emerald-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
-                          {task.student.total_submitted} / {task.student.student_need_to_submit}
-                        </span>
+                        {(() => {
+                          const submitted = task.student.total_submitted ?? 0;
+                          const total = task.student.student_need_to_submit ?? 0;
+                          const progress = total > 0 ? (submitted / total) * 100 : 0;
+                          return (
+                            <div className="flex items-center gap-2 min-w-[120px]">
+                              <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full transition-all ${
+                                    progress === 100
+                                      ? "bg-green-500"
+                                      : progress > 0
+                                      ? "bg-yellow-500"
+                                      : "bg-gray-300"
+                                  }`}
+                                  style={{ width: `${progress}%` }}
+                                />
+                              </div>
+                              <span className="text-[11px] text-gray-600 font-medium whitespace-nowrap">
+                                {submitted} / {total}
+                              </span>
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td className="px-3 py-4 text-center">
                         <Link
