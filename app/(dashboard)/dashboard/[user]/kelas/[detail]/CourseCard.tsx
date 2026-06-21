@@ -31,24 +31,24 @@ export default function CourseCard({ courses }: CourseCardProps) {
       </h3>
       <div className="flex-1 pt-3 px-2 pb-2 border rounded-b-[12px] rounded-tr-[12px]">
         {courses.length > 0 ? (
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
             {courses.map((k) => (
               <Link
                 href={`/kursus/${k.id}/sub-section/${k.first_article_id}`}
                 key={k.id}
                 target="_blank"
-                className="flex flex-col items-center gap-2.5 group"
+                className="group flex flex-col rounded-[12px] overflow-hidden shadow-sm hover:shadow-lg border border-gray-200 transition-all duration-300 hover:-translate-y-1"
               >
-                <div className="w-[100px] h-[100px] rounded-[14px] overflow-hidden shadow-[0_4px_14px_rgba(0,0,0,0.18)] group-hover:shadow-[0_6px_20px_rgba(0,0,0,0.25)] transition-all duration-300 group-hover:-translate-y-1">
+                <div className="aspect-video w-full overflow-hidden">
                   <Image
                     src={k.image}
                     alt={k.title}
-                    width={200}
-                    height={200}
+                    width={400}
+                    height={225}
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
-                <p className="text-xs text-center font-semibold leading-tight text-[#1E3A8A] w-full">
+                <p className="text-xs font-semibold text-center leading-tight text-[#1E3A8A] p-2.5">
                   {k.title}
                 </p>
               </Link>
