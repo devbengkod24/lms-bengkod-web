@@ -323,7 +323,10 @@ export default function QuizPage() {
                   sectionData?.passing_grade ?? sectionData?.configuration?.passing_grade ?? null;
                 const effectivePassingGrade =
                   quizConfig.passingGrade ?? fallbackPassingGrade ?? null;
-                if (isQuizPassed(submissionData, effectivePassingGrade)) {
+                const hasPassed =
+                  detailData?.is_passed === true ||
+                  isQuizPassed(submissionData, effectivePassingGrade);
+                if (hasPassed) {
                   addCompletedItem(quizId);
                   router.refresh();
                 }
