@@ -193,7 +193,7 @@ export default function ClassHeader({
                     <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
                   </svg>
                   <span>
-                    Periode Akses:{" "}
+                    Periode Akses : {" "}
                     {(kelasItem.classroom as any).start_class
                       ? new Date((kelasItem.classroom as any).start_class).toLocaleDateString(
                           "id-ID",
@@ -219,7 +219,7 @@ export default function ClassHeader({
                   </svg>
                   <span>{kelasItem.classroom.room || "-"}</span>
                   <span className="w-[3px] h-[3px] rounded-full bg-white/40" />
-                  <span>{kelasItem.classroom.day || (kelasItem.classroom as any).day_label || "-"}</span>
+                  <span>{(kelasItem.classroom as any).day_label || kelasItem.classroom.day || "-"}</span>
                   {kelasItem.classroom.time_start && kelasItem.classroom.time_end && (
                     <>
                       <span className="w-[3px] h-[3px] rounded-full bg-white/40" />
@@ -254,7 +254,7 @@ export default function ClassHeader({
                         <line x1="3" y1="10" x2="21" y2="10" />
                       </svg>
                       <span>
-                        Mulai:{" "}
+                        Mulai : {" "}
                         {new Date(kelasItem.classroom.start_date).toLocaleDateString(
                           "id-ID",
                           { day: "2-digit", month: "long", year: "numeric" },
@@ -271,6 +271,38 @@ export default function ClassHeader({
                     </>
                   )}
                 </div>
+                {((kelasItem.classroom as any).start_class || (kelasItem.classroom as any).end_class) && (
+                  <div className="flex items-center gap-2 flex-wrap text-[14px] text-white/90 mt-1">
+                    <svg
+                      className="w-4 h-4 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M5 22h14" />
+                      <path d="M5 2h14" />
+                      <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" />
+                      <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
+                    </svg>
+                    <span>
+                      Periode Akses : {" "}
+                      {(kelasItem.classroom as any).start_class
+                        ? new Date((kelasItem.classroom as any).start_class).toLocaleDateString(
+                            "id-ID",
+                            { day: "2-digit", month: "long", year: "numeric" },
+                          )
+                        : "-"}
+                      {" → "}
+                      {(kelasItem.classroom as any).end_class
+                        ? new Date((kelasItem.classroom as any).end_class).toLocaleDateString(
+                            "id-ID",
+                            { day: "2-digit", month: "long", year: "numeric" },
+                          )
+                        : "-"}
+                    </span>
+                  </div>
+                )}
               </>
             )}
           </div>

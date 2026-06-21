@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Input from "@/app/component/general/Input";
 import Button from "@/app/component/general/Button";
 import MarkdownEditor from "@uiw/react-markdown-editor";
@@ -46,6 +46,8 @@ const EditKursusPage = () => {
 
   const [selectLectureApi, setSelectLectureApi] = useState<SelectLecture[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const defaultImage = "/img/default-kursus/gambar-kosong.png";
   const errorImage = "/img/default-kursus/gambar-rusak.png";
@@ -73,11 +75,13 @@ const EditKursusPage = () => {
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
+    setIsDropdownOpen(true);
   };
 
   const handleSelectDosen = (dosenId: number, dosenName: string) => {
     setFormData((prev) => ({ ...prev, lecture_id: dosenId }));
     setSearchTerm(dosenName);
+    setIsDropdownOpen(false);
   };
 
   const filteredDosenOptions = selectLectureApi.filter((option) =>
@@ -147,6 +151,19 @@ const EditKursusPage = () => {
     }
   }, [courseId]);
 
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -160,7 +177,7 @@ const EditKursusPage = () => {
       <form onSubmit={handlePutKursus} className="w-full">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 mb-4 items-stretch">
           {/* Left column: Title, Tools, Level, Lecture, Description */}
-          <div className="flex flex-col gap-2 [&>div]:mb-0 min-w-0">
+          <div className="flex flex-col gap-4 [&>div]:mb-0 min-w-0">
             <Input
               name="title"
               label="Title"
@@ -202,15 +219,16 @@ const EditKursusPage = () => {
             </div>
 
             {role_user !== "lecture" && (
-              <div className="block relative">
+              <div className="block relative" ref={dropdownRef}>
                 <InputBasic
                   type="text"
                   label="Cari Dosen (Lecture)"
                   name="searchDosen"
                   value={searchTerm}
                   onChange={handleSearchChange}
+                  onFocus={() => setIsDropdownOpen(true)}
                 />
-                {searchTerm && filteredDosenOptions.length > 0 && (
+                {isDropdownOpen && searchTerm && filteredDosenOptions.length > 0 && (
                   <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
                     {filteredDosenOptions.map((option) => (
                       <div
@@ -235,7 +253,7 @@ const EditKursusPage = () => {
                 onChange={(value) =>
                   setFormData((prev) => ({ ...prev, description: value }))
                 }
-                className="mt-1 flex-1 min-h-[200px]"
+                className="mt-1 flex-1 min-h-[150px]"
               />
             </div>
           </div>
@@ -260,7 +278,7 @@ const EditKursusPage = () => {
                 onClick={() => setIsModalOpen(true)}
               />
             </div>
-            <div className="border rounded-md relative overflow-hidden flex-1 min-h-[300px] bg-gray-50">
+            <div className="border rounded-md relative overflow-hidden w-full aspect-video bg-gray-50">
               {formData.image === "" ? (
                 <Image
                   src={defaultImage}
