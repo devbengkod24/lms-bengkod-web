@@ -1,6 +1,15 @@
 "use client";
+import { useEffect, useMemo, useState } from "react";
 import { ClassroomData } from "@/app/interface/Kelas";
 import { Student } from "@/app/interface/DetailSesi";
+import WeightsConfig from "./WeightsConfig";
+import {
+  AssistantStudentGrade,
+  ClassroomWeights,
+  getAssistantClassroomGrades,
+  getClassroomWeights,
+} from "@/app/api/weights";
+import { calculateFinalScore, formatScore } from "@/app/lib/weightsCalculator";
 
 interface Props {
   kelasItem: ClassroomData;
@@ -32,6 +41,88 @@ export default function MahasiswaSection({
   onOpenAddStudentModal,
 }: Props) {
   const students = kelasItem?.students ?? [];
+  const [weights, setWeights] = useState<ClassroomWeights | null>(null);
+  const [grades, setGrades] = useState<AssistantStudentGrade[] | null>(null);
+  const classroomIdNum = kelasItem?.classroom?.id;
+
+  // Map studentId -> grade untuk lookup cepat.
+  // Bobot ambil dari endpoint /weights, nilai per-siswa ambil dari endpoint /grades.
+  // Field student.* (V1 detail) hanya fallback kalau endpoint grades tidak tersedia.
+  const gradesByStudentId = useMemo(() => {
+    const map = new Map<number, AssistantStudentGrade>();
+    if (!grades) return map;
+    for (const g of grades) {
+      if (g?.student_id != null) map.set(g.student_id, g);
+    }
+    return map;
+  }, [grades]);
+
+  useEffect(() => {
+    const fetchWeights = async () => {
+      if (!classroomIdNum) return;
+      try {
+        const res = await getClassroomWeights(classroomIdNum);
+        if (res?.data) {
+          setWeights(res.data);
+        }
+      } catch (error) {
+        console.error("Gagal memuat bobot nilai (MahasiswaSection):", error);
+      }
+    };
+    fetchWeights();
+  }, [classroomIdNum]);
+
+  useEffect(() => {
+    const fetchGrades = async () => {
+      if (!classroomIdNum) return;
+      try {
+        const res = await getAssistantClassroomGrades(classroomIdNum);
+        // BE shape: { data: { classroom_id, students: [...], weights, meta } }
+        const students = res?.data?.students;
+        if (Array.isArray(students)) {
+          setGrades(students);
+        } else {
+          setGrades([]);
+        }
+      } catch (error) {
+        console.warn(
+          "[MahasiswaSection] Gagal memuat grades V3 asisten — fallback ke field V1:",
+          error
+        );
+        setGrades([]);
+      }
+    };
+    fetchGrades();
+  }, [classroomIdNum]);
+
+  // Ambil course_score & task_score dengan urutan prioritas:
+  //   1) V3 grades endpoint (jika tersedia)
+  //   2) V1 student.* dari detail endpoint (fallback)
+  const getStudentScores = (
+    student: Student
+  ): { course: number | null | undefined; task: number | null | undefined } => {
+    const g = gradesByStudentId.get(student.id);
+    if (g?.summary) {
+      return {
+        course: g.summary.course_score ?? student.course_score ?? null,
+        task: g.summary.assignment_score ?? student.task_score ?? null,
+      };
+    }
+    return { course: student.course_score, task: student.task_score };
+  };
+
+  const getFinalScore = (student: Student): number | null => {
+    const { course, task } = getStudentScores(student);
+    const local = calculateFinalScore(course, task, weights);
+    if (local !== null) return local;
+    // Prioritaskan final_score dari endpoint V3 grades (paling akurat)
+    const g = gradesByStudentId.get(student.id);
+    if (g?.summary && typeof g.summary.final_score === "number") {
+      return g.summary.final_score;
+    }
+    if (typeof student.calculated_score === "number") return student.calculated_score;
+    return null;
+  };
 
   return (
     <div id="mahasiswa" className="mx-auto">
@@ -88,6 +179,15 @@ export default function MahasiswaSection({
               ))}
           </div>
 
+          {role_user === "assistant" && classroomIdNum != null && (
+            <div className="mb-6">
+              <WeightsConfig
+                classroomId={classroomIdNum}
+                onWeightsUpdated={(w) => setWeights(w)}
+              />
+            </div>
+          )}
+
           <section className="flex flex-col gap-4">
             {students.map((student, index) => (
               <div
@@ -134,13 +234,13 @@ export default function MahasiswaSection({
                       <div className="bg-purple-100 text-purple-700 px-2.5 py-1 rounded-[6px] inline-flex items-center gap-1.5">
                         <span className="text-xs font-medium">Kursus</span>
                         <span className="text-sm font-semibold">
-                          {student.course_score ?? "-"}
+                          {formatScore(getStudentScores(student).course)}
                         </span>
                       </div>
                       <div className="bg-green-100 text-green-700 px-2.5 py-1 rounded-[6px] inline-flex items-center gap-1.5">
                         <span className="text-xs font-medium">Tugas</span>
                         <span className="text-sm font-semibold">
-                          {student.task_score ?? "-"}
+                          {formatScore(getStudentScores(student).task)}
                         </span>
                       </div>
                     </div>
@@ -150,7 +250,7 @@ export default function MahasiswaSection({
                       Nilai Akhir:
                     </p>
                     <p className="text-xl font-bold text-[#1E3A8A]">
-                      {student.calculated_score ?? "-"}
+                      {formatScore(getFinalScore(student))}
                     </p>
                   </div>
                   {role_user !== "assistant" && (
@@ -235,6 +335,15 @@ export default function MahasiswaSection({
             </div>
           </div>
 
+          {role_user === "assistant" && classroomIdNum != null && (
+            <div className="mb-6">
+              <WeightsConfig
+                classroomId={classroomIdNum}
+                onWeightsUpdated={(w) => setWeights(w)}
+              />
+            </div>
+          )}
+
           <div className="bg-white rounded-[12px] shadow-sm border border-gray-200 overflow-hidden">
             <table className="w-full text-sm">
               <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
@@ -258,7 +367,7 @@ export default function MahasiswaSection({
                       Nilai Tugas
                     </th>
                   )}
-                  <th className="px-6 py-4 text-center font-medium">
+                  <th className="px-6 py-4 text-center font-medium bg-blue-50">
                     Nilai Akhir
                   </th>
                   <th
@@ -296,19 +405,19 @@ export default function MahasiswaSection({
                     <>
                       <td className="px-6 py-4 text-center">
                         <span className="inline-block bg-purple-100 text-purple-700 px-2 py-1 rounded-[6px] text-xs font-medium">
-                          {student.course_score ?? "-"}
+                          {formatScore(getStudentScores(student).course)}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-center">
                         <span className="inline-block bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs font-medium">
-                          {student.task_score ?? "-"}
+                          {formatScore(getStudentScores(student).task)}
                         </span>
                       </td>
                     </>
                   )}
                     <td className="px-6 py-4 text-center">
                       <span className="text-lg font-bold text-[#1E3A8A]">
-                        {student.calculated_score ?? "-"}
+                        {formatScore(getFinalScore(student))}
                       </span>
                     </td>
                     <td className="px-6 py-4">

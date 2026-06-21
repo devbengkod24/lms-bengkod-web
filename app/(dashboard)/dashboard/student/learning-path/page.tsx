@@ -14,11 +14,13 @@ const StudentClassroomPage = () => {
     { id: "belum dipelajari", label: "Belum Dipelajari" },
     { id: "selesai", label: "Selesai" },
   ];
-  const [activeSection, setActiveSection] = useState(sections[0].id);
+  const [activeSection, setActiveSection] = useState<
+    "belum dipelajari" | "dipelajari" | "selesai" | ""
+  >(sections[0].id as "belum dipelajari" | "dipelajari" | "selesai" | "");
 
   const [allPathData, setAllPathData] = useState<LearningPathResponse[]>();
 
-  const fetchData = async (status?: string) => {
+  const fetchData = async (status?: "belum dipelajari" | "dipelajari" | "selesai" | "") => {
     try {
       const responsePathData = await getAllPathTaken(status);
       setAllPathData(responsePathData.data);
