@@ -422,7 +422,7 @@ export default function MahasiswaSection({
                     </td>
                     <td className="px-6 py-4">
                       <div
-                        className={`flex flex-col gap-2 ${
+                        className={`flex flex-row items-center justify-center gap-1 ${
                           role_user === "assistant"
                             ? "hidden"
                             : ""
@@ -436,18 +436,38 @@ export default function MahasiswaSection({
                               student.saved_score,
                             )
                           }
-                          className={`px-3 py-1.5 rounded-[6px] text-xs font-medium transition-all duration-300 hover:scale-105 focus:ring-2 focus:outline-none ${
+                          className={`p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:outline-none flex items-center justify-center ${
                             student.saved_score
                               ? "bg-red-500 hover:bg-red-600 text-white focus:ring-red-500/50"
-                              : "bg-green-600 hover:bg-green-700 text-white focus:ring-green-600/50"
+                              : "bg-green-500 hover:bg-green-600 text-white focus:ring-green-600/50"
                           }`}
+                          title={
+                            student.saved_score
+                              ? "Batalkan Nilai"
+                              : "Konfirmasi Nilai"
+                          }
                         >
-                          {student.saved_score
-                            ? "Batalkan Nilai"
-                            : "Konfirmasi Nilai"}
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            height="16px"
+                            viewBox="0 0 24 24"
+                            width="16px"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="text-white"
+                          >
+                            {student.saved_score ? (
+                              <path d="M18 6L6 18M6 6l12 12" />
+                            ) : (
+                              <path d="M5 13l4 4L19 7" />
+                            )}
+                          </svg>
                         </button>
                         {role_user !== "lecture" && (
-                          <div className="flex gap-2">
+                          <>
                             <button
                               onClick={() =>
                                 onOpenDeleteStudentModal(
@@ -455,7 +475,7 @@ export default function MahasiswaSection({
                                   kelasItem.classroom.id,
                                 )
                               }
-                              className="flex-1 bg-red-600 hover:bg-red-700 text-white py-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-600/50 focus:outline-none flex items-center justify-center"
+                              className="p-2 bg-red-500 hover:bg-red-600 text-white rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-600/50 focus:outline-none flex items-center justify-center"
                               title="Hapus Mahasiswa"
                             >
                               <svg
@@ -475,7 +495,7 @@ export default function MahasiswaSection({
                                   kelasItem.classroom.id,
                                 )
                               }
-                              className="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white py-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-600/50 focus:outline-none flex items-center justify-center"
+                              className="p-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-600/50 focus:outline-none flex items-center justify-center"
                               title="Pindahkan Mahasiswa"
                             >
                               <svg
@@ -488,7 +508,7 @@ export default function MahasiswaSection({
                                 <path d="M19 10v2h-1v1h-1v1h-1v1h-1v1h-2v-2h1v-1h1v-1H7v1h1v1h1v2H7v-1H6v-1H5v-1H4v-1H3v-2h1V9h1V8h1V7h1V6h2v2H8v1H7v1h8V9h-1V8h-1V6h2v1h1v1h1v1h1v1" />
                               </svg>
                             </button>
-                          </div>
+                          </>
                         )}
                       </div>
                     </td>
