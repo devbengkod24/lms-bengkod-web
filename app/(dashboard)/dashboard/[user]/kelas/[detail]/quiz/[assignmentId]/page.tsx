@@ -106,7 +106,7 @@ export default function QuizStudentListPage() {
         <tr key={`${student.student_id}-${student.classroom_id}`} className="border-b hover:bg-gray-50">
           <td className="px-4 py-3 w-[5%]">{index + 1}</td>
           <td className="px-6 py-3 w-[25%]">{student.student_name}</td>
-          <td className="px-6 py-3 w-[20%]">
+          <td className="px-6 py-3 w-[15%]">
             {student.status === "SUBMITTED" || student.status === "GRADED" || student.status === "PENDING_GRADING" ? (
               <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700 flex items-center gap-1 w-fit">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

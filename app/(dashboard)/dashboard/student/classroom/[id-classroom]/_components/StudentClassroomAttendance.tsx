@@ -3,7 +3,7 @@ import AttendanceChart from "@/app/component/general/AttendanceChart";
 import type {
   StudentPresence,
   StudentAttendanceStatistic,
-} from "@/interface/Kelas";
+} from "@/app/interface/Kelas";
 
 interface StudentClassroomAttendanceProps {
   presences: StudentPresence[];

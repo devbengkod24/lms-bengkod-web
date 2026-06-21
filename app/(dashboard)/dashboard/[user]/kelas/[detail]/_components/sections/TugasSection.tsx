@@ -104,23 +104,17 @@ export default function TugasSection({
                         const progress = total > 0 ? (submitted / total) * 100 : 0;
                         return (
                           <div className="flex flex-col gap-1">
-                            <div className="flex items-center gap-2">
-                              <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                            <div className="flex items-center gap-2 min-w-[120px]">
+                              <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
                                 <div
-                                  className={`h-full rounded-full ${progress === 100 ? "bg-green-500" : progress > 0 ? "bg-yellow-500" : "bg-gray-300"}`}
+                                  className={`h-full rounded-full transition-all ${progress > 0 ? "bg-yellow-500" : "bg-gray-300"}`}
                                   style={{ width: `${progress}%` }}
                                 />
                               </div>
-                              <span className="text-xs text-[#1E3A8A] font-medium whitespace-nowrap">
-                                {submitted}/{total}
+                              <span className="text-[11px] text-gray-600 font-medium whitespace-nowrap">
+                                {submitted} / {total}
                               </span>
                             </div>
-                            {(pending > 0 || graded > 0) && (
-                              <div className="flex items-center justify-center gap-2 text-[10px] text-gray-500">
-                                {pending > 0 && <span className="text-yellow-600">⏳ {pending} belum dinilai</span>}
-                                {graded > 0 && <span className="text-green-600">✓ {graded} dinilai</span>}
-                              </div>
-                            )}
                           </div>
                         );
                       })()}
@@ -167,7 +161,7 @@ export default function TugasSection({
                     <td className="px-6 py-4 text-center"><span className="inline-flex items-center gap-1.5 bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-xs whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" height="12px" viewBox="0 -960 960 960" width="12px" className="fill-current"><path d="M480-516q65 0 110.5-45.5T636-672v-120H324v120q0 65 45.5 110.5T480-516ZM192-96v-72h60v-120q0-59 28-109.5t78-82.5q-49-32-77.5-82.5T252-672v-120h-60v-72h576v72h-60v120q0 59-28.5 109.5T602-480q50 32 78 82.5T708-288v120h60v72H192Z" /></svg><span className="font-semibold">{(tugasItem as any).end_time ? new Date((tugasItem as any).end_time).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-"}</span><span className="opacity-60">•</span><span>{(tugasItem as any).end_time ? new Date((tugasItem as any).end_time).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "-"}</span></span></td>
                     <td className="px-6 py-4 text-center"><span className={`px-3 py-1 rounded-[6px] text-xs font-medium ${getTypeBadgeColor(tugasItem.type)}`}>{tugasItem.type}</span></td>
                     {role_user !== "admin" && (
-                      <td className="px-6 py-4 text-center">
+                      <td className="px-6 py-4">
                         {(() => {
                           const submitted = tugasItem.submission_summary?.submitted ?? tugasItem.student?.total_submitted ?? 0;
                           const total = tugasItem.submission_summary?.total_students ?? tugasItem.student?.student_need_to_submit ?? 0;
@@ -176,23 +170,17 @@ export default function TugasSection({
                           const progress = total > 0 ? (submitted / total) * 100 : 0;
                           return (
                             <div className="flex flex-col items-center gap-1">
-                              <div className="flex items-center gap-2">
-                                <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden max-w-[80px]">
+                              <div className="flex items-center gap-2 min-w-[120px] w-full">
+                                <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
                                   <div
-                                    className={`h-full rounded-full ${progress === 100 ? "bg-green-500" : progress > 0 ? "bg-yellow-500" : "bg-gray-300"}`}
+                                    className={`h-full rounded-full transition-all ${progress > 0 ? "bg-green-500" : "bg-gray-300"}`}
                                     style={{ width: `${progress}%` }}
                                   />
                                 </div>
-                                <span className="text-xs text-slate-600 whitespace-nowrap">
+                                <span className="text-[11px] text-gray-600 font-medium whitespace-nowrap">
                                   {submitted} / {total}
                                 </span>
                               </div>
-                              {(pending > 0 || graded > 0) && (
-                                <div className="flex items-center gap-2 text-[10px] text-gray-500">
-                                  {pending > 0 && <span className="text-yellow-600">⏳ {pending}</span>}
-                                  {graded > 0 && <span className="text-green-600">✓ {graded}</span>}
-                                </div>
-                              )}
                             </div>
                           );
                         })()}
