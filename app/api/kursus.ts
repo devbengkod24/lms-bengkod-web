@@ -30,6 +30,7 @@ export interface MySubmissionResponse {
   submission_id: number;
   status: SubmissionStatus;
   best_score: number;
+  latest_score?: number;
   passing_grade: number | null;
   max_attempts: number | null;
   attempts_used: number;
@@ -41,6 +42,7 @@ export interface MySubmissionResponse {
   last_attempted_at: string | null;  // pengganti submitted_at lama
   graded_at: string | null;
   answers: SubmissionAnswer[];
+  is_passed?: boolean;
   score: number;        // backward compat = best_score
   total_points: number;
 }
