@@ -1,5 +1,4 @@
 import { getStudentInformations } from "@/app/api/student/dashboard";
-import { on } from "events";
 import { useEffect, useRef, useState } from "react";
 
 const Informations = ({ onLoadStart, onLoadEnd }) => {
@@ -32,8 +31,8 @@ const Informations = ({ onLoadStart, onLoadEnd }) => {
   }, [onLoadStart, onLoadEnd]);
 
   return (
-    <div className="lg:w-auto">
-      <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px]">
+    <div className="w-full">
+      <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px] w-fit">
         <svg
           width="18"
           height="18"
@@ -59,11 +58,11 @@ const Informations = ({ onLoadStart, onLoadEnd }) => {
               key={index}
               className="flex flex-col gap-2 p-3 mb-3 border rounded-lg hover:shadow-md transition-all duration-300 bg-white"
             >
-              <div className="flex justify-between items-start">
-                <span className="text-sm text-blue1 font-medium px-2 py-1 bg-blue-50 rounded-md">
+              <div className="flex justify-between items-start gap-2">
+                <span className="text-xs text-blue1 font-medium px-2 py-1 bg-blue-50 rounded-md">
                   {information.name_classroom}
                 </span>
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-gray-500 whitespace-nowrap">
                   {new Date(information.created_at).toLocaleDateString(
                     "id-ID",
                     {
@@ -74,10 +73,10 @@ const Informations = ({ onLoadStart, onLoadEnd }) => {
                   )}
                 </span>
               </div>
-              <h4 className="font-semibold text-md text-gray-800">
+              <p className="font-semibold text-sm text-gray-800">
                 {information.title}
-              </h4>
-              <p className="text-sm text-gray-600 leading-relaxed">
+              </p>
+              <p className="text-sm text-gray-600 leading-relaxed break-words">
                 {information.description
                   .split(/(\bhttps?:\/\/\S+\b|\bwww\.\S+\b)/)
                   .map((part, i) => {
@@ -92,7 +91,7 @@ const Informations = ({ onLoadStart, onLoadEnd }) => {
                           href={url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1"
+                          className="text-blue-600 hover:text-blue-800 text-xs hover:underline inline-flex items-center gap-1 break-all"
                         >
                           {part}
                           <svg

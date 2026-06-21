@@ -1,4 +1,16 @@
-const LearningPathFilter = ({ sections, activeSection, setActiveSection }) => {
+import { LearningStatus } from "@/app/interface/dashboard/student/LearningPath";
+
+type Section = { id: LearningStatus; label: string };
+
+const LearningPathFilter = ({
+  sections,
+  activeSection,
+  setActiveSection,
+}: {
+  sections: Section[];
+  activeSection: LearningStatus;
+  setActiveSection: (value: LearningStatus) => void;
+}) => {
   return (
     <div className="flex flex-wrap justify-between lg:justify-normal gap-2 bg-[#DEDFE1]/40 rounded-[8px] w-fit overflow-x-auto">
       {sections.map((section) => (
