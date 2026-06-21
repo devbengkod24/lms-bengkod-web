@@ -1,9 +1,9 @@
 "use client";
-import Breadcrumb from "@/app/component/general/Breadcrumb";
 import React, { useEffect, useState } from "react";
 import { timeNow } from "@/app/lib/timeNow";
 import { getAllCertificateV3 } from "@/app/api/student/course";
 import Link from "next/link";
+import Pagination from "@/app/component/general/PaginationCustom";
 
 const StudentSertifikatPage = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -19,6 +19,7 @@ const StudentSertifikatPage = () => {
     last_page: 1,
   });
   const [copiedId, setCopiedId] = useState(null);
+  const [hasFetched, setHasFetched] = useState(false);
 
   const fetchData = async (page = 1, search = "") => {
     setIsLoading(true);
@@ -35,6 +36,7 @@ const StudentSertifikatPage = () => {
         }
       );
       setError(null);
+      setHasFetched(true);
     } catch (err) {
       setError("Gagal memuat data sertifikat");
     }
@@ -66,15 +68,29 @@ const StudentSertifikatPage = () => {
   const today = timeNow();
   const dataBreadcrumb = [{ text: "Sertifikat" }];
 
-  if (isLoading && allCertificate.length === 0) {
+  if (isLoading && !hasFetched) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-2 lg:gap-x-4 gap-y-2 md:gap-y-4 lg:gap-y-6">
-        <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg md:col-span-2" />
-        <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
-        <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
-        <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
-        <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
-        <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
+      <div className="px-4 lg:px-6 gap-x-4 gap-y-6 flex flex-col gap-2">
+        {/* Title & description skeleton */}
+        <div className="flex flex-col gap-2">
+          <div className="h-6 w-40 bg-neutral5 animate-pulse rounded" />
+          <div className="h-4 w-[28rem] bg-neutral5 animate-pulse rounded" />
+        </div>
+
+        {/* Search bar skeleton */}
+        <div className="flex justify-between items-center mb-4">
+          <div className="h-10 w-full bg-neutral5 animate-pulse rounded-lg" />
+        </div>
+
+        {/* Card grid skeleton */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-2 lg:gap-x-4 gap-y-2 md:gap-y-4 lg:gap-y-6">
+          <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg md:col-span-2" />
+          <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
+          <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
+          <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
+          <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
+          <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg" />
+        </div>
       </div>
     );
   }
@@ -85,7 +101,7 @@ const StudentSertifikatPage = () => {
 
   return (
     <>
-      <div className="p-4 lg:p-6 gap-x-4 gap-y-6 mt-2 flex flex-col gap-2">
+      <div className="px-4 lg:px-6 gap-x-4 gap-y-6 flex flex-col gap-2">
         <div className="flex flex-col gap-2">
           <h1 className="text-lg font-semibold">Sertifikat</h1>
           <p className="text-md text-neutral3">
@@ -95,7 +111,7 @@ const StudentSertifikatPage = () => {
         </div>
 
         <div className="flex justify-between items-center mb-4">
-          <div className="relative w-full">
+          <div className="relative w-full md:w-96">
             <input
               type="text"
               placeholder="Cari sertifikat..."
@@ -243,38 +259,11 @@ const StudentSertifikatPage = () => {
           </div>
         )}
 
-        {pagination.last_page > 1 && (
-          <div className="flex items-center justify-between mt-6 pt-4 border-t">
-            <p className="text-sm text-neutral3">
-              Menampilkan {allCertificate.length} dari {pagination.total} sertifikat
-            </p>
-            <div className="flex gap-2 items-center">
-              <button
-                type="button"
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
-                className="px-3 py-1.5 rounded border border-neutral4 text-sm disabled:opacity-50 hover:bg-neutral5 transition-colors"
-              >
-                ← Sebelumnya
-              </button>
-              <span className="px-3 py-1.5 text-sm text-neutral2">
-                Halaman {currentPage} / {pagination.last_page}
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  setCurrentPage((p) =>
-                    Math.min(pagination.last_page, p + 1)
-                  )
-                }
-                disabled={currentPage === pagination.last_page}
-                className="px-3 py-1.5 rounded border border-neutral4 text-sm disabled:opacity-50 hover:bg-neutral5 transition-colors"
-              >
-                Selanjutnya →
-              </button>
-            </div>
-          </div>
-        )}
+        <Pagination
+          totalPages={pagination.last_page}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+        />
       </div>
     </>
   );

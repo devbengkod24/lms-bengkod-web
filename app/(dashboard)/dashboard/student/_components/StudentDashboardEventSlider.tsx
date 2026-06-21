@@ -117,7 +117,7 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
   const handleMouseLeave = () => setIsAutoPlaying(true);
 
   return (
-    <div className="mt-4">
+    <div className="w-full">
       <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px]">
         <svg
           width="18"

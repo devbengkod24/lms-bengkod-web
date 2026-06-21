@@ -45,8 +45,8 @@ const Assignments = ({ onLoadStart, onLoadEnd }) => {
   const today = new Date();
 
   return (
-    <div className="lg:w-[900px]">
-      <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px]">
+    <div className="w-full">
+      <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px] w-fit">
         <svg
           width="18"
           height="18"
@@ -68,13 +68,14 @@ const Assignments = ({ onLoadStart, onLoadEnd }) => {
         {/* Tugas Item */}
         {assignments?.length ? (
           assignments?.map((assignment, index) => (
-            <div
+            <Link
               key={index}
+              href={`/dashboard/student/classroom/${assignment.classroom.id}/assignment/${assignment.id}`}
               className="w-full flex flex-col gap-2 justify-between border p-4 rounded-[12px] transition-all duration-300 hover:shadow-md hover:border-[#1E3A8A]/30 transform hover:-translate-y-1 animate-fadeIn"
               style={{ animationDelay: `${index * 150}ms` }}
             >
-              <div className="flex flex-row gap-2 w-full">
-                <div className="bg-[#F0F5FE] p-4 aspect-square flex justify-center items-center transition-transform duration-300 hover:rotate-3 hover:scale-105 min-w-[60px]">
+              <div className="flex flex-row gap-4 w-full">
+                <div className="bg-[#F0F5FE] p-4 aspect-square flex justify-center items-center transition-transform duration-300 hover:rotate-3 hover:scale-105 min-w-[80px]">
                   <svg
                     width="36"
                     height="46"
@@ -91,28 +92,16 @@ const Assignments = ({ onLoadStart, onLoadEnd }) => {
                     />
                   </svg>
                 </div>
-                <div className="flex flex-col gap-2 flex-1">
-                  <div className="flex flex-row justify-between gap-1 items-start sm:items-center">
-                    <p className="transition-colors duration-300 hover:text-[#1E3A8A] font-medium">
-                      {assignment.title}
-                    </p>
-                    <span className="text-sm sm:text-md text-[#888888] animate-pulse">
-                      {new Date(assignment.start_time).toLocaleDateString(
-                        "id-ID",
-                        {
-                          day: "2-digit",
-                          month: "long",
-                          year: "numeric",
-                        },
-                      )}
-                    </span>
-                  </div>
-                  <p className="text-sm transition-opacity duration-300 hover:opacity-80">
+                <div className="flex flex-col gap-2 flex-1 min-w-0">
+                  <p className="transition-colors duration-300 hover:text-[#1E3A8A] text-sm font-medium">
+                    {assignment.title}
+                  </p>
+                  <p className="text-xs transition-opacity duration-300 hover:opacity-80">
                     {assignment.description.split(" ").slice(0, 20).join(" ")}
                     {assignment.description.split(" ").length > 20 && " ..."}
                   </p>
-                  <div className="flex flex-col lg:flex-row gap-1 items-start bg-[#FFC150]/25 py-1 px-4 rounded-[6px] text-sm text-[#1E3A8A] max-w-full group transition duration-300 hover:bg-[#FFC150]/40">
-                    <div className="flex flex-row">
+                  <div className="flex flex-col lg:flex-row gap-1 items-start bg-[#FFC150]/25 py-1 px-4 rounded-[6px] text-sm text-[#1E3A8A] w-fit group transition duration-300 hover:bg-[#FFC150]/40">
+                    <div className="flex flex-row gap-2 items-center">
                       <svg
                         width="15"
                         height="15"
@@ -126,9 +115,9 @@ const Assignments = ({ onLoadStart, onLoadEnd }) => {
                           fill="#1E3A8A"
                         />
                       </svg>
-                      <span className="text-sm">Deadline:</span>
+                      <span className="text-xs">Deadline:</span>
                     </div>
-                    <span className="group-hover:font-semibold transition-all duration-300">
+                    <span className="group-hover:font-semibold transition-all duration-300 text-xs">
                       {new Date(assignment.deadline).toLocaleDateString(
                         "id-ID",
                         {
@@ -149,33 +138,39 @@ const Assignments = ({ onLoadStart, onLoadEnd }) => {
                   </div>
                 </div>
               </div>
-              <div className="w-full flex flex-row justify-between items-center gap-2 mt-2">
+<div className="mt-2">
                 {assignment.is_uploaded ? (
-                  <span className="text-sm bg-[#327B1E]/15 text-[#327B1E] px-2 py-1 transition-all duration-300 hover:bg-[#327B1E]/25 hover:font-medium">
+                  <span className="text-sm bg-[#327B1E]/15 text-[#327B1E] px-2 py-1 rounded-md transition-all duration-300 hover:bg-[#327B1E]/25 hover:font-medium">
                     Sudah Dikumpulkan
                   </span>
                 ) : (
-                  <span className="text-sm bg-[#ED3E3E]/15 text-[#ED3E3E] px-2 py-1 transition-all duration-300 hover:bg-[#ED3E3E]/25 hover:font-medium">
+                  <span className="text-sm bg-[#ED3E3E]/15 text-[#ED3E3E] px-2 py-1 rounded-md transition-all duration-300 hover:bg-[#ED3E3E]/25 hover:font-medium">
                     Belum Dikumpulkan
                   </span>
                 )}
-
-                {new Date(assignment.deadline) >= today && (
-                  <Link
-                    href={`/dashboard/student/classroom/${assignment.classroom.id}/assignment/${assignment.id}`}
-                    className="flex py-1 px-4 bg-[#1E3A8A] text-white rounded-[8px] transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
-                  >
-                    Buka{" "}
-                    <span className="transition-transform duration-300 inline-block group-hover:translate-x-1">
-                      &gt;
-                    </span>
-                  </Link>
-                )}
               </div>
-            </div>
+            </Link>
           ))
         ) : (
-          <div className="text-gray-500 italic">Belum ada tugas.</div>
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <svg
+              width="64"
+              height="64"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#9CA3AF"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <polyline points="9 14 11 16 15 12" />
+            </svg>
+            <p className="text-sm text-gray-500 mt-3">
+              Belum ada tugas yang perlu dikumpulkan
+            </p>
+          </div>
         )}
       </div>
     </div>

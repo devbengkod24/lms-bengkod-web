@@ -265,7 +265,7 @@ const ScoreItem = ({ item, onSwitchToTugas }) => {
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
         <span
-          className={`text-sm font-semibold tabular-nums w-10 text-right ${scoreColor(score)}`}
+          className={`text-sm font-medium tabular-nums w-10 text-right text-gray-500`}
         >
           {score != null ? score : "-"}
         </span>
@@ -340,9 +340,9 @@ const ComponentBreakdown = ({ label, iconKey, data, showContribution = true, onS
           >
             {average != null ? average.toFixed(1) : "-"}
           </div>
-          {showContribution && (
-            <div className="text-[11px] text-gray-500">
-              Kontribusi {contribution != null ? contribution.toFixed(1) : "-"}
+          {showContribution && average != null && weight != null && (
+            <div className="text-[11px] text-gray-500 mt-0.5 tabular-nums">
+              {(Number(average) * Number(weight) / 100).toFixed(1)} dari {weight} poin
             </div>
           )}
         </div>
@@ -442,9 +442,9 @@ const CourseAccordionItem = ({
         </div>
         <div className="flex items-center gap-3 flex-shrink-0">
           <span
-            className={`text-sm font-semibold tabular-nums ${scoreColor(course.course_avg)}`}
+            className={`text-sm font-semibold tabular-nums ${scoreColor(course.course_score)}`}
           >
-            {course.course_avg != null ? Number(course.course_avg).toFixed(1) : "-"}
+            {course.course_score != null ? Number(course.course_score).toFixed(1) : "-"}
           </span>
           <ChevronIcon expanded={isExpanded} />
         </div>
@@ -457,7 +457,6 @@ const CourseAccordionItem = ({
               label="Quiz Reguler"
               iconKey="quiz_reguler"
               data={regularData}
-              showContribution={false}
               onSwitchToTugas={onSwitchToTugas}
             />
           )}
@@ -466,7 +465,6 @@ const CourseAccordionItem = ({
               label="Final Quiz"
               iconKey="final_quiz"
               data={finalData}
-              showContribution={false}
               onSwitchToTugas={onSwitchToTugas}
             />
           )}
