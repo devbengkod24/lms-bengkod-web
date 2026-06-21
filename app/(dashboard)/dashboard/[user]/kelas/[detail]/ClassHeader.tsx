@@ -193,7 +193,7 @@ export default function ClassHeader({
                     <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
                   </svg>
                   <span>
-                    Periode Akses:{" "}
+                    Periode Akses : {" "}
                     {(kelasItem.classroom as any).start_class
                       ? new Date((kelasItem.classroom as any).start_class).toLocaleDateString(
                           "id-ID",
@@ -254,7 +254,7 @@ export default function ClassHeader({
                         <line x1="3" y1="10" x2="21" y2="10" />
                       </svg>
                       <span>
-                        Mulai:{" "}
+                        Mulai : {" "}
                         {new Date(kelasItem.classroom.start_date).toLocaleDateString(
                           "id-ID",
                           { day: "2-digit", month: "long", year: "numeric" },
@@ -286,7 +286,7 @@ export default function ClassHeader({
                       <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
                     </svg>
                     <span>
-                      Periode Akses:{" "}
+                      Periode Akses : {" "}
                       {(kelasItem.classroom as any).start_class
                         ? new Date((kelasItem.classroom as any).start_class).toLocaleDateString(
                             "id-ID",
