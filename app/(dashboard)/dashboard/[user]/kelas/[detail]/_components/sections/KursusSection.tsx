@@ -71,7 +71,7 @@ export default function KursusSection({ courses }: KursusSectionProps) {
               key={course.id}
               href={`/kursus/${course.id}/sub-section/${course.first_article_id}`}
               target="_blank"
-              className="flex flex-col items-center gap-2.5 flex-shrink-0 w-[100px] group"
+              className="flex flex-col items-center gap-1 flex-shrink-0 w-[100px] group"
             >
               <div className="w-[100px] h-[100px] rounded-[14px] overflow-hidden shadow-[0_4px_14px_rgba(0,0,0,0.18)] group-hover:shadow-[0_6px_20px_rgba(0,0,0,0.25)] transition-all duration-300 group-hover:-translate-y-1">
                 <Image
