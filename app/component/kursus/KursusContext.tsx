@@ -94,6 +94,13 @@ export function KursusProvider({
   };
 
   useEffect(() => {
+    setCompletedItems((prev) => {
+      const merged = Array.from(new Set([...prev, ...initialCompletedItems]));
+      return merged;
+    });
+  }, [initialCompletedItems]);
+
+  useEffect(() => {
     const resolveClassroomId = async () => {
       const existing = Cookies.get("current_classroom_id");
       if (existing && Number(existing) > 0) return;
