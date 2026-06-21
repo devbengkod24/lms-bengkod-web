@@ -2,7 +2,6 @@ import { getLastStudys } from "@/app/api/student/dashboard";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { on } from "events";
 
 const LastStudy = ({ onLoadStart, onLoadEnd }) => {
   const hasFetched = useRef(false);
@@ -38,8 +37,8 @@ const LastStudy = ({ onLoadStart, onLoadEnd }) => {
   }, [onLoadStart, onLoadEnd]);
 
   return (
-    <div className="lg:w-2/5">
-      <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px]">
+    <div className="w-full">
+      <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px] w-fit">
         <svg
           width="18"
           height="18"
@@ -73,18 +72,17 @@ const LastStudy = ({ onLoadStart, onLoadEnd }) => {
             <Image
               width={400}
               height={400}
-              // src={lastStudy.image}
               src={
                 lastStudy.image?.includes("hehe")
                   ? "/default.png"
                   : lastStudy.image || "/default.png"
               }
-              className="bg-cover w-16 h-16 aspect-square object-cover rounded"
+              className="bg-cover w-16 h-16 aspect-square object-cover rounded flex-shrink-0"
               alt=""
             />
-            <div className="flex flex-col">
-              <span className="text-md font-semibold">{lastStudy.title}</span>
-              <p className="text-sm font-semibold text-blue1">
+            <div className="flex flex-col min-w-0">
+              <span className="text-md font-semibold truncate">{lastStudy.title}</span>
+              <p className="text-sm font-semibold text-blue1 truncate">
                 {lastStudy.last_article?.title}
               </p>
               <div className="flex flex-row gap-1 items-center">

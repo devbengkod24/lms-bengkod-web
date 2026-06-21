@@ -1,6 +1,6 @@
 "use client";
 import StudentDashboardEventSlider from "@/app/(dashboard)/dashboard/student/_components/StudentDashboardEventSlider";
-import React, { useCallback, useState } from "react";
+import React, { useState } from "react";
 import Stats from "./_components/Stats";
 import LastStudy from "./_components/LastStudy";
 import Assignments from "./_components/Assignments";
@@ -38,23 +38,26 @@ const StudentPage = () => {
         <div className="flex flex-col gap-4">
           {/* Banner - full width */}
           <div className="w-full h-48 bg-neutral5 animate-pulse rounded-lg" />
-          {/* Stats + EventSlider (left) | LastStudy (right) */}
-          <div className="flex flex-col lg:flex-row gap-4">
-            <div className="w-full lg:w-2/3 flex flex-col gap-2">
+
+          {/* Dua kolom independen */}
+          <div className="flex flex-col lg:flex-row gap-4 lg:items-start">
+            {/* Kolom kiri 2/3: Stats -> Assignments -> EventSlider */}
+            <div className="w-full lg:w-2/3 flex flex-col gap-4">
               <div className="w-full grid grid-cols-2 lg:grid-cols-4 gap-2">
-                <div className="bg-neutral5 animate-pulse rounded-lg" style={{height: '144px'}} />
-                <div className="bg-neutral5 animate-pulse rounded-lg" style={{height: '144px'}} />
-                <div className="bg-neutral5 animate-pulse rounded-lg" style={{height: '144px'}} />
-                <div className="bg-neutral5 animate-pulse rounded-lg" style={{height: '144px'}} />
+                <div className="bg-neutral5 animate-pulse rounded-lg" style={{ height: "144px" }} />
+                <div className="bg-neutral5 animate-pulse rounded-lg" style={{ height: "144px" }} />
+                <div className="bg-neutral5 animate-pulse rounded-lg" style={{ height: "144px" }} />
+                <div className="bg-neutral5 animate-pulse rounded-lg" style={{ height: "144px" }} />
               </div>
-              <div className="w-full bg-neutral5 animate-pulse rounded-lg" style={{height: '192px'}} />
+              <div className="w-full bg-neutral5 animate-pulse rounded-lg" style={{ height: "192px" }} />
+              <div className="w-full bg-neutral5 animate-pulse rounded-lg" style={{ height: "192px" }} />
             </div>
-            <div className="w-full lg:w-1/3 h-[336px] bg-neutral5 animate-pulse rounded-lg" />
-          </div>
-          {/* Assignments (left) | Informations (right) */}
-          <div className="flex flex-col lg:flex-row gap-4">
-            <div className="w-full lg:w-2/3 bg-neutral5 animate-pulse rounded-lg" style={{height: '192px'}} />
-            <div className="w-full lg:w-1/3 bg-neutral5 animate-pulse rounded-lg" style={{height: '192px'}} />
+
+            {/* Kolom kanan 1/3: LastStudy -> Informations */}
+            <div className="w-full lg:w-1/3 flex flex-col gap-4">
+              <div className="w-full bg-neutral5 animate-pulse rounded-lg" style={{ height: "300px" }} />
+              <div className="w-full bg-neutral5 animate-pulse rounded-lg" style={{ height: "400px" }} />
+            </div>
           </div>
         </div>
       )}
@@ -67,10 +70,16 @@ const StudentPage = () => {
           onLoadStart={onComponentLoadingStart}
           onLoadEnd={onComponentLoadingEnd}
         />
-        {/* Stats and Events Section */}
-        <div className="flex flex-col lg:flex-row gap-4">
-          <div className="w-full flex flex-col gap-2">
+
+        {/* Dua kolom independen - lg:items-start supaya kolom kanan tidak ikut menyesuaikan tinggi kolom kiri atau sebaliknya */}
+        <div className="flex flex-col lg:flex-row gap-4 lg:items-start">
+          {/* Kolom kiri 2/3: Stats -> Assignments -> EventSlider */}
+          <div className="w-full lg:w-2/3 flex flex-col gap-4">
             <Stats
+              onLoadStart={onComponentLoadingStart}
+              onLoadEnd={onComponentLoadingEnd}
+            />
+            <Assignments
               onLoadStart={onComponentLoadingStart}
               onLoadEnd={onComponentLoadingEnd}
             />
@@ -79,21 +88,18 @@ const StudentPage = () => {
               onLoadEnd={onComponentLoadingEnd}
             />
           </div>
-          <LastStudy
-            onLoadStart={onComponentLoadingStart}
-            onLoadEnd={onComponentLoadingEnd}
-          />
-        </div>
-        {/* Assignment and Informations */}
-        <div className="flex flex-col lg:flex-row gap-4">
-          <Assignments
-            onLoadStart={onComponentLoadingStart}
-            onLoadEnd={onComponentLoadingEnd}
-          />
-          <Informations
-            onLoadStart={onComponentLoadingStart}
-            onLoadEnd={onComponentLoadingEnd}
-          />
+
+          {/* Kolom kanan 1/3: LastStudy -> Informations */}
+          <div className="w-full lg:w-1/3 flex flex-col gap-4">
+            <LastStudy
+              onLoadStart={onComponentLoadingStart}
+              onLoadEnd={onComponentLoadingEnd}
+            />
+            <Informations
+              onLoadStart={onComponentLoadingStart}
+              onLoadEnd={onComponentLoadingEnd}
+            />
+          </div>
         </div>
       </div>
     </>

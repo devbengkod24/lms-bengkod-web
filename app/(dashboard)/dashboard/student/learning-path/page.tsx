@@ -2,23 +2,26 @@
 import { useEffect, useState } from "react";
 import { getAllPathTaken } from "@/app/api/student/path";
 import LearningPathList from "./_components/LearningPathList";
-import { LearningPathResponse } from "@/app/interface/dashboard/student/LearningPath";
+import {
+  LearningPathResponse,
+  LearningStatus,
+} from "@/app/interface/dashboard/student/LearningPath";
 import LearningPathFilter from "./_components/LearningPathFilter";
 
 const StudentClassroomPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const sections = [
+  const sections: { id: LearningStatus; label: string }[] = [
     { id: "dipelajari", label: "Dipelajari" },
     { id: "belum dipelajari", label: "Belum Dipelajari" },
     { id: "selesai", label: "Selesai" },
   ];
-  const [activeSection, setActiveSection] = useState(sections[0].id);
+  const [activeSection, setActiveSection] = useState<LearningStatus>(sections[0].id);
 
   const [allPathData, setAllPathData] = useState<LearningPathResponse[]>();
 
-  const fetchData = async (status?: string) => {
+  const fetchData = async (status?: LearningStatus) => {
     try {
       const responsePathData = await getAllPathTaken(status);
       setAllPathData(responsePathData.data);
@@ -34,11 +37,9 @@ const StudentClassroomPage = () => {
     console.log("activeSection", activeSection);
   }, [activeSection]);
 
-  const dataBreadcrumb = [{ text: "Learning Path", href: "" }];
-
   if (isLoading) {
     return (
-      <div className="p-3 md:p-4 lg:p-6 gap-x-4 gap-y-4 md:gap-y-6 mt-2 flex flex-col gap-4 min-h-[460px]">
+      <div className="px-3 md:px-4 lg:px-6 gap-x-4 gap-y-4 md:gap-y-6 flex flex-col gap-4 min-h-[460px]">
         {/* Title & description skeleton */}
         <div className="flex flex-col gap-2">
           <div className="h-6 w-48 bg-neutral5 animate-pulse rounded" />
@@ -85,7 +86,7 @@ const StudentClassroomPage = () => {
 
   return (
     <>
-      <div className="p-3 md:p-4 lg:p-6 gap-x-4 gap-y-4 md:gap-y-6 mt-2 flex flex-col gap-2 min-h-[460px]">
+      <div className="px-3 md:px-4 lg:px-6 gap-x-4 gap-y-4 md:gap-y-6 flex flex-col gap-2 min-h-[460px]">
         <div className="flex flex-col gap-4">
           {/* Pilihan Learning Path */}
           <div className="flex flex-col gap-4">
