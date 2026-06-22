@@ -60,6 +60,8 @@ export interface AlphaAnomaly {
 }
 
 export interface LastCourse {
+  id: number;
+  first_article_id: number;
   course_name: string;
-  classroom_name: string;
+  classroom_name: string[];
 }

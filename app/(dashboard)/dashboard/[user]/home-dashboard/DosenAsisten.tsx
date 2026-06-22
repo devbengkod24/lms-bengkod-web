@@ -2,10 +2,11 @@
 import { getDataDashboard } from "@/app/api/dashboardDosenAsisten";
 import { getAssistantDashboard } from "@/app/api/assistant/dashboard";
 import { getProfile } from "@/app/api/general";
+import { getCourseSections } from "@/app/api/kursus";
 import Pagination from "@/app/component/general/PaginationCustom";
 import { DashboardData } from "@/app/interface/DashBoardDosenAsisten";
 import { AssistantDashboardData } from "@/app/interface/AssistantDashboard";
-import { formatDateTime, formatTimeRange, formatPresenceDate } from "@/app/lib/formatDate";
+import { formatDateTime, formatTimeRange, formatPresenceDate, formatPresenceDateLong } from "@/app/lib/formatDate";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
@@ -124,6 +125,7 @@ const HomeDosenAsisten = () => {
   const [currentPageLaporan, setCurrentPageLaporan] = useState(1);
   const [currentPageAlpha, setCurrentPageAlpha] = useState(1);
   const [currentPageIzin, setCurrentPageIzin] = useState(1);
+  const [previewSubSectionIds, setPreviewSubSectionIds] = useState<Record<number, number>>({});
 
   /* ── clock tick ── */
   useEffect(() => {
@@ -167,12 +169,35 @@ const HomeDosenAsisten = () => {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    const fetchPreviewIds = async () => {
+      if (profile.role !== "assistant" || !assistantDashboardData?.last_courses?.length) return;
+      const map: Record<number, number> = {};
+      for (const c of assistantDashboardData.last_courses) {
+        try {
+          const res = await getCourseSections(c.id);
+          const sections = res?.sections || [];
+          for (const section of sections) {
+            if (section.sub_sections?.length > 0) {
+              map[c.id] = section.sub_sections[0].id;
+              break;
+            }
+          }
+        } catch (e) {
+          console.log("Failed to fetch first sub-section for course", c.id, e);
+        }
+      }
+      setPreviewSubSectionIds(map);
+    };
+    fetchPreviewIds();
+  }, [assistantDashboardData?.last_courses, profile.role]);
+
   const dataPertemuan = profile.role === "assistant"
     ? (assistantDashboardData?.this_week_meetings?.length > 0
         ? assistantDashboardData.this_week_meetings.map(m => ({
             id: m.presence_id,
             classroom: m.classroom_name,
-            day: formatPresenceDate(m.presence_date),
+            day: formatPresenceDateLong(m.presence_date),
             time: `${m.time_start.slice(0, 5)} - ${m.time_end.slice(0, 5)}`,
             room: m.room,
             meet: 1,
@@ -346,15 +371,15 @@ const HomeDosenAsisten = () => {
 
         {/* Pertemuan Minggu Ini */}
         <div
-          className="bg-white rounded-2xl border border-gray-200 p-5 flex flex-col gap-4"
+          className="bg-white min-h-[340px] rounded-2xl border border-gray-200 overflow-hidden flex flex-col"
           style={{ boxShadow: "0 1px 4px rgba(30,58,110,0.08)" }}
         >
-          <div>
+          <div className="p-5 pb-4">
             <p className="text-[15px] font-semibold text-gray-900">Pertemuan Minggu Ini</p>
             <p className="text-[12px] text-gray-400 mt-0.5">Lihat pertemuan minggu ini</p>
           </div>
 
-          <div className="overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+          <div className="px-5 flex-1 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             <table className="w-full text-sm text-left text-gray-500 rounded-md overflow-hidden">
               <thead>
                 <tr className="bg-gray-50 text-xs text-gray-500 uppercase tracking-wide">
@@ -387,7 +412,7 @@ const HomeDosenAsisten = () => {
                       <th scope="row" className="px-3 py-4 text-start whitespace-nowrap">
                         <p className="text-[13px] font-semibold text-gray-800">{item.classroom}</p>
                         <p className="text-[11px] text-gray-400 mt-0.5 font-normal">
-                          {item.day}, {formatTimeRange(item.time)}
+                          {item.day} jam {formatTimeRange(item.time)}
                         </p>
                       </th>
                       <td className="px-3 py-4">
@@ -414,7 +439,7 @@ const HomeDosenAsisten = () => {
             </table>
           </div>
 
-          <div className="flex items-center justify-end mt-auto pt-1">
+          <div className="px-4 py-2 border-t border-gray-100 mt-auto">
             <Pagination
               totalPages={totalPages}
               currentPage={currentPage}
@@ -425,15 +450,15 @@ const HomeDosenAsisten = () => {
 
         {/* List Penugasan Terdekat */}
         <div
-          className="bg-white rounded-2xl border border-gray-200 p-5 flex flex-col gap-4"
+          className="bg-white min-h-[340px] rounded-2xl border border-gray-200 overflow-hidden flex flex-col"
           style={{ boxShadow: "0 1px 4px rgba(30,58,110,0.08)" }}
         >
-          <div>
+          <div className="p-5 pb-4">
             <p className="text-[15px] font-semibold text-gray-900">List Penugasan Terdekat</p>
             <p className="text-[12px] text-gray-400 mt-0.5">Lihat penugasan terdekat</p>
           </div>
 
-          <div className="overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+          <div className="px-5 flex-1 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             <table className="w-full text-sm text-left text-gray-500 rounded-md overflow-hidden">
               <thead>
                 <tr className="bg-gray-50 text-xs text-gray-500 uppercase tracking-wide">
@@ -520,7 +545,7 @@ const HomeDosenAsisten = () => {
             </table>
           </div>
 
-          <div className="px-4 py-2 border-t border-gray-100">
+          <div className="px-4 py-2 border-t border-gray-100 mt-auto">
             <Pagination
               totalPages={totalPagesTask}
               currentPage={currentPageTask}
@@ -773,23 +798,21 @@ const HomeDosenAsisten = () => {
       <div>
         <div className="flex items-baseline justify-between mb-3">
           <div>
-            <p className="text-[15px] font-semibold text-gray-900">Kursus Terakhir Diakses</p>
-            <p className="text-[12px] text-gray-400 mt-0.5">Lanjutkan dari sesi terakhir pembelajaran</p>
+            <p className="text-[15px] font-semibold text-gray-900">Kursus Tersedia</p>
+            <p className="text-[12px] text-gray-400 mt-0.5">Dari kelas yang kamu dampingi</p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {loading ? (
             <>
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="bg-white rounded-2xl border border-gray-200 overflow-hidden animate-pulse">
-                  <Skeleton className="h-24" />
-                  <div className="p-4 space-y-2">
-                    <Skeleton className="h-4 w-3/4" />
-                    <Skeleton className="h-3 w-full" />
-                    <Skeleton className="h-3 w-2/4" />
-                    <Skeleton className="h-4 w-1/3 mt-3" />
-                    <Skeleton className="h-1.5 w-full mt-2" />
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="bg-white rounded-2xl overflow-hidden shadow-md animate-pulse">
+                  <Skeleton className="h-[136px]" />
+                  <div className="p-[14px] space-y-1">
+                    <Skeleton className="h-3.5 w-3/4" />
+                    <Skeleton className="h-3 w-full mt-0.5" />
+                    <Skeleton className="h-2.5 w-1/3 mt-3" />
                   </div>
                 </div>
               ))}
@@ -801,49 +824,75 @@ const HomeDosenAsisten = () => {
               const grad = gradColors[i % gradColors.length];
               const tagColor = tagColors[i % tagColors.length];
               const isDummy = !profile.role || profile.role !== "assistant";
-              return (
-              <div
-                key={i}
-                className="bg-white rounded-2xl border border-gray-200 overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md cursor-pointer"
-                style={{ boxShadow: "0 1px 4px rgba(30,58,110,0.08)" }}
-              >
-                <div className={`h-24 flex items-center justify-center relative overflow-hidden ${isDummy || !k.image_url ? `bg-gradient-to-br ${grad}` : ""}`}>
-                  {isDummy || !k.image_url ? (
-                    <>
-                      <div
-                        className="absolute inset-0"
-                        style={{
-                          backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.12) 1px, transparent 1px)",
-                          backgroundSize: "18px 18px",
-                        }}
+
+              const classroomLabel = isDummy
+                ? k.desc
+                : Array.isArray(k.classroom_name)
+                  ? k.classroom_name.join(" · ")
+                  : k.classroom_name;
+
+              const subId = !isDummy && k.id != null
+                ? previewSubSectionIds[k.id] ?? k.first_article_id
+                : null;
+              const href = k.id != null
+                ? (subId ? `/kursus/${k.id}/sub-section/${subId}` : `/kursus/${k.id}`)
+                : null;
+
+              const cardInner = (
+                <>
+                  <div className={`relative w-full h-[136px] flex items-center justify-center overflow-hidden ${isDummy || !k.image_url ? `bg-gradient-to-br ${grad}` : ""}`}>
+                    {isDummy || !k.image_url ? (
+                      <>
+                        <div
+                          className="absolute inset-0"
+                          style={{
+                            backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.12) 1px, transparent 1px)",
+                            backgroundSize: "18px 18px",
+                          }}
+                        />
+                        <div className="relative z-10 w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center">
+                          <CourseIcon />
+                        </div>
+                      </>
+                    ) : (
+                      <Image
+                        src={k.image_url}
+                        alt={k.course_name}
+                        fill
+                        className="object-cover"
                       />
-                      <div className="relative z-10 w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
-                        <CourseIcon />
-                      </div>
-                    </>
-                  ) : (
-                    <Image
-                      src={k.image_url}
-                      alt={k.course_name}
-                      fill
-                      className="object-cover"
-                    />
-                  )}
-                  {k.badge && (
-                    <span className="absolute top-2 right-2 z-10 text-[9px] font-bold text-white border border-white/30 bg-white/20 px-2 py-0.5 rounded-full uppercase tracking-wide">
-                      {k.badge}
-                    </span>
-                  )}
-                </div>
-                <div className="p-4">
-                  <p className="text-[13px] font-medium text-gray-900 leading-snug mb-1">{isDummy ? k.title : k.course_name}</p>
-                  <p className="text-[11px] text-gray-400 leading-snug mb-3 line-clamp-2">{isDummy ? k.desc : k.classroom_name}</p>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isDummy ? k.tagColor : tagColor}`}>{isDummy ? k.tag : k.classroom_name}</span>
-                    {k.date && <span className="text-[10px] text-gray-400">{k.date}</span>}
+                    )}
+                    {k.badge && (
+                      <span className="absolute top-2 right-2 z-10 text-[9px] font-bold text-white border border-white/30 bg-white/20 px-2 py-0.5 rounded-full uppercase tracking-wide">
+                        {k.badge}
+                      </span>
+                    )}
                   </div>
+                  <div className="p-[14px] flex flex-col gap-1">
+                    <p className="text-sm leading-[1.35] line-clamp-2 font-medium text-gray-900">{isDummy ? k.title : k.course_name}</p>
+                    <p className="text-[11px] text-gray-400 leading-snug mb-3 line-clamp-2">{classroomLabel}</p>
+                    {k.date && <span className="text-[11px] text-gray-400 mt-3">{k.date}</span>}
+                  </div>
+                </>
+              );
+
+              return href ? (
+                <Link
+                  key={k.id}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-white rounded-2xl overflow-hidden shadow-md transition-all duration-200 hover:-translate-y-1 hover:shadow-lg cursor-pointer block"
+                >
+                  {cardInner}
+                </Link>
+              ) : (
+                <div
+                  key={i}
+                  className="bg-white rounded-2xl overflow-hidden shadow-md transition-all duration-200 hover:-translate-y-1 hover:shadow-lg cursor-pointer"
+                >
+                  {cardInner}
                 </div>
-              </div>
               );
             })
           )}
