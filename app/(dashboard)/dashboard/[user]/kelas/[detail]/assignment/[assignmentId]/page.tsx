@@ -31,7 +31,7 @@ export default function QuizStudentListPage() {
     const itemType = searchParams.get("itemType") || "section";
     const fetchData = async () => {
       try {
-        const response = await getQuizStudentList(assignmentId, itemType) as any;
+        const response = await getQuizStudentList(assignmentId, itemType, searchParams.get("classroomId") || undefined) as any;
         setQuizData(response);
       } catch (err) {
         console.error("Failed to fetch quiz data:", err);
@@ -103,7 +103,19 @@ export default function QuizStudentListPage() {
             quizData.students.map((student: any, index: number) => (
               <tr key={`${student.student_id}-${student.classroom_id}`} className="border-b hover:bg-gray-50">
                 <td className="px-4 py-3 w-[5%]">{index + 1}</td>
-                <td className="px-6 py-3 w-[25%]">{student.student_name}</td>
+                <td className="px-6 py-3 w-[25%]">
+                  <div className="flex items-center gap-2">
+                    <span>{student.student_name}</span>
+                    {student.is_cross_classroom && (
+                      <span
+                        className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700 whitespace-nowrap"
+                        title={`Submission ini dari kelas "${student.classroom_name ?? "lain"}"`}
+                      >
+                        📝 Pernah di-submit di kelas lain
+                      </span>
+                    )}
+                  </div>
+                </td>
                 <td className="px-6 py-3 w-[15%]">
                   {student.status === "SUBMITTED" || student.status === "GRADED" || student.status === "PENDING_GRADING" ? (
                     <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700 flex items-center gap-1 w-fit">

@@ -25,109 +25,17 @@ interface DashboardData {
   top_5_popular_courses: Array<{
     id: number; title: string; author: string; image: string; student_count: number;
   }>;
-  learning_paths: Array<{ id: number; name: string; kelas_count: number }>;
+  popularitas: Array<{ id: number; name: string; image: string | null; class_count: number }>;
+  tren: Array<{ id: number; name: string; image: string | null; student_count: number }>;
+  sertifikasi: Array<{ id: number; name: string; image: string | null; student_count: number }>;
+  submission_activity: Array<{ week: string; submission_count: number }>;
 }
 
-// ─── Data dummy per tahun ────────────────────────────────────────────────────
 const TAHUN_LIST = [2022, 2023, 2024, 2025, 2026];
 
-// Popularitas: jumlah kelas per LP per tahun
-const popularitasPerTahun: Record<number, { nama: string; kelas: number }[]> = {
-  2022: [
-    { nama: "Data Science", kelas: 4 }, { nama: "Web Developer", kelas: 2 },
-    { nama: "Machine Learning", kelas: 1 }, { nama: "DevOps", kelas: 1 },
-    { nama: "Mobile Developer", kelas: 0 }, { nama: "UI/UX Design", kelas: 0 },
-    { nama: "Data Engineering", kelas: 0 }, { nama: "Cybersecurity", kelas: 0 },
-    { nama: "Cloud Computing", kelas: 0 }, { nama: "Game Developer", kelas: 0 },
-  ],
-  2023: [
-    { nama: "Data Science", kelas: 7 }, { nama: "Web Developer", kelas: 5 },
-    { nama: "Machine Learning", kelas: 4 }, { nama: "DevOps", kelas: 3 },
-    { nama: "Cybersecurity", kelas: 2 }, { nama: "Mobile Developer", kelas: 2 },
-    { nama: "Cloud Computing", kelas: 1 }, { nama: "UI/UX Design", kelas: 1 },
-    { nama: "Data Engineering", kelas: 0 }, { nama: "Game Developer", kelas: 0 },
-  ],
-  2024: [
-    { nama: "Data Science", kelas: 11 }, { nama: "Machine Learning", kelas: 9 },
-    { nama: "Web Developer", kelas: 8 }, { nama: "DevOps", kelas: 6 },
-    { nama: "Cybersecurity", kelas: 6 }, { nama: "Mobile Developer", kelas: 5 },
-    { nama: "Cloud Computing", kelas: 4 }, { nama: "UI/UX Design", kelas: 3 },
-    { nama: "Data Engineering", kelas: 2 }, { nama: "Game Developer", kelas: 1 },
-  ],
-  2025: [
-    { nama: "Data Science", kelas: 13 }, { nama: "Machine Learning", kelas: 11 },
-    { nama: "Web Developer", kelas: 10 }, { nama: "DevOps", kelas: 8 },
-    { nama: "Cybersecurity", kelas: 7 }, { nama: "Mobile Developer", kelas: 6 },
-    { nama: "Cloud Computing", kelas: 5 }, { nama: "UI/UX Design", kelas: 4 },
-    { nama: "Data Engineering", kelas: 2 }, { nama: "Game Developer", kelas: 3 },
-  ],
-  2026: [
-    { nama: "Data Science", kelas: 15 }, { nama: "Machine Learning", kelas: 12 },
-    { nama: "Web Developer", kelas: 11 }, { nama: "DevOps", kelas: 9 },
-    { nama: "Cybersecurity", kelas: 8 }, { nama: "Mobile Developer", kelas: 7 },
-    { nama: "Cloud Computing", kelas: 6 }, { nama: "UI/UX Design", kelas: 5 },
-    { nama: "Game Developer", kelas: 4 }, { nama: "Data Engineering", kelas: 3 },
-  ],
-};
+const BLUE_GRADIENT = ["#1E3A8A", "#1D4ED8", "#3B82F6", "#60A5FA", "#93C5FD", "#BFDBFE", "#DBEAFE", "#EFF6FF"];
+const RANK_GRADIENT = ["#16a34a", "#16a34a", "#16a34a", "#d97706", "#d97706", "#d97706", "#dc2626", "#dc2626", "#dc2626", "#dc2626"];
 
-// Sertifikasi: jumlah mahasiswa bersertifikat per LP per tahun
-const sertifikasiPerTahun: Record<number, { nama: string; total: number }[]> = {
-  2022: [
-    { nama: "Data Science", total: 3 }, { nama: "Web Developer", total: 1 },
-    { nama: "DevOps", total: 1 }, { nama: "Machine Learning", total: 0 },
-    { nama: "Mobile Developer", total: 0 }, { nama: "UI/UX Design", total: 0 },
-    { nama: "Data Engineering", total: 0 }, { nama: "Cybersecurity", total: 0 },
-    { nama: "Cloud Computing", total: 0 }, { nama: "Game Developer", total: 0 },
-  ],
-  2023: [
-    { nama: "Data Science", total: 7 }, { nama: "Web Developer", total: 4 },
-    { nama: "Machine Learning", total: 3 }, { nama: "DevOps", total: 3 },
-    { nama: "Cybersecurity", total: 2 }, { nama: "Mobile Developer", total: 1 },
-    { nama: "Cloud Computing", total: 1 }, { nama: "UI/UX Design", total: 0 },
-    { nama: "Data Engineering", total: 0 }, { nama: "Game Developer", total: 0 },
-  ],
-  2024: [
-    { nama: "Data Science", total: 13 }, { nama: "Web Developer", total: 10 },
-    { nama: "Machine Learning", total: 9 }, { nama: "DevOps", total: 8 },
-    { nama: "Cybersecurity", total: 7 }, { nama: "Mobile Developer", total: 5 },
-    { nama: "Cloud Computing", total: 4 }, { nama: "UI/UX Design", total: 3 },
-    { nama: "Data Engineering", total: 2 }, { nama: "Game Developer", total: 1 },
-  ],
-  2025: [
-    { nama: "Data Science", total: 18 }, { nama: "Web Developer", total: 14 },
-    { nama: "Machine Learning", total: 13 }, { nama: "DevOps", total: 11 },
-    { nama: "Cybersecurity", total: 10 }, { nama: "Mobile Developer", total: 7 },
-    { nama: "Cloud Computing", total: 6 }, { nama: "UI/UX Design", total: 5 },
-    { nama: "Data Engineering", total: 4 }, { nama: "Game Developer", total: 3 },
-  ],
-  2026: [
-    { nama: "Data Science", total: 22 }, { nama: "Web Developer", total: 17 },
-    { nama: "Machine Learning", total: 16 }, { nama: "DevOps", total: 14 },
-    { nama: "Cybersecurity", total: 13 }, { nama: "Mobile Developer", total: 10 },
-    { nama: "Cloud Computing", total: 9 }, { nama: "UI/UX Design", total: 7 },
-    { nama: "Data Engineering", total: 6 }, { nama: "Game Developer", total: 5 },
-  ],
-};
-
-// Tren: data line chart per tahun (semua tahun s/d tahun dipilih)
-const trenAllData = [
-  { tahun: 2022, "Data Science": 4, "Web Developer": 2, "Machine Learning": 0, "DevOps": 1, "Cybersecurity": 0, "Mobile Developer": 0, "Cloud Computing": 0, "UI/UX Design": 0, "Data Engineering": 0, "Game Developer": 0 },
-  { tahun: 2023, "Data Science": 8, "Web Developer": 5, "Machine Learning": 2, "DevOps": 3, "Cybersecurity": 1, "Mobile Developer": 2, "Cloud Computing": 0, "UI/UX Design": 1, "Data Engineering": 0, "Game Developer": 0 },
-  { tahun: 2024, "Data Science": 14, "Web Developer": 9, "Machine Learning": 7, "DevOps": 6, "Cybersecurity": 5, "Mobile Developer": 4, "Cloud Computing": 3, "UI/UX Design": 3, "Data Engineering": 2, "Game Developer": 1 },
-  { tahun: 2025, "Data Science": 18, "Web Developer": 13, "Machine Learning": 12, "DevOps": 10, "Cybersecurity": 9, "Mobile Developer": 7, "Cloud Computing": 6, "UI/UX Design": 5, "Data Engineering": 4, "Game Developer": 3 },
-  { tahun: 2026, "Data Science": 22, "Web Developer": 17, "Machine Learning": 16, "DevOps": 14, "Cybersecurity": 13, "Mobile Developer": 10, "Cloud Computing": 9, "UI/UX Design": 7, "Data Engineering": 6, "Game Developer": 5 },
-];
-
-const lpColors: Record<string, string> = {
-  'Data Science': '#2563EB', 'Web Developer': '#DC2626', 'Machine Learning': '#6B7280',
-  'DevOps': '#F97316', 'Cybersecurity': '#EC4899', 'Mobile Developer': '#16A34A',
-  'Cloud Computing': '#0EA5E9', 'UI/UX Design': '#D97706', 'Data Engineering': '#7C3AED',
-  'Game Developer': '#84CC16',
-};
-
-const blueColors = ["#1E3A8A", "#1D4ED8", "#3B82F6", "#60A5FA", "#93C5FD", "#1E3A8A", "#1D4ED8", "#3B82F6", "#60A5FA", "#93C5FD"];
-
-// ─── Greeting Banner ──────────────────────────────────────────────────────────
 const GreetingBanner = () => {
   const today = new Date().toLocaleDateString("id-ID", {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
@@ -145,7 +53,6 @@ const GreetingBanner = () => {
   );
 };
 
-// ─── Stat Card ────────────────────────────────────────────────────────────────
 interface StatCardProps {
   label: string; sub: string; value: string; gradient: string;
   labelColor: string; href: string; icon: React.ReactNode;
@@ -163,7 +70,6 @@ const StatCard = ({ label, sub, value, gradient, labelColor, href, icon }: StatC
   </Link>
 );
 
-// ─── Card Shell ───────────────────────────────────────────────────────────────
 const Card = ({ title, subtitle, icon, action, children }: {
   title: string; subtitle: string; icon: React.ReactNode;
   action?: React.ReactNode; children: React.ReactNode;
@@ -181,7 +87,6 @@ const Card = ({ title, subtitle, icon, action, children }: {
   </div>
 );
 
-// ─── Year Dropdown ────────────────────────────────────────────────────────────
 const YearDropdown = ({ value, onChange }: { value: number; onChange: (y: number) => void }) => (
   <div className="relative">
     <select
@@ -201,14 +106,12 @@ const YearDropdown = ({ value, onChange }: { value: number; onChange: (y: number
   </div>
 );
 
-// ─── Chart config ─────────────────────────────────────────────────────────────
 const PLOT_H = 200;
 const BAR_W = 40;
 const BAR_GAP = 14;
 
 const getNiceMax = (rawMax: number) => Math.ceil((rawMax * 1.2) / 5) * 5;
 
-// Tooltip bar chart — hanya nama LP + nilai
 const VBarTooltip = ({ active, payload, valueSuffix }: any) => {
   if (active && payload && payload.length) {
     const d = payload[0].payload;
@@ -221,12 +124,6 @@ const VBarTooltip = ({ active, payload, valueSuffix }: any) => {
   return null;
 };
 
-const RotatedYAxisLabel = ({ viewBox, text }: any) => {
-  const { x, y, height } = viewBox;
-  return <text x={x - 28} y={y + height / 2} textAnchor="middle" fontSize="9" fill="#64748b" transform={`rotate(-90, ${x - 28}, ${y + height / 2})`}>{text}</text>;
-};
-
-// ─── Vertical Bar Chart ───────────────────────────────────────────────────────
 interface VBarDatum { nama: string; namaFull: string; value: number; color: string; }
 
 const VerticalBarChart = ({ data, yAxisLabel, maxVal, valueSuffix }: {
@@ -237,6 +134,10 @@ const VerticalBarChart = ({ data, yAxisLabel, maxVal, valueSuffix }: {
   const padL = 42; const padT = 24; const padB = 24;
   const chartBottom = padT + (PLOT_H - padB - padT);
   const barY = (v: number) => chartBottom - (v / maxVal) * (PLOT_H - padB - padT);
+
+  // Kalau jumlah bar dikit, biarin chart mengisi lebar penuh & center.
+  // Threshold ~7 dipilih karena di atas itu bar mulai sempit kalau dipaksa full-width.
+  const SHOULD_FILL_WIDTH = sortedData.length <= 7;
 
   return (
     <div>
@@ -252,10 +153,24 @@ const VerticalBarChart = ({ data, yAxisLabel, maxVal, valueSuffix }: {
             <line x1={padL - 1} y1={padT} x2={padL - 1} y2={chartBottom} stroke="#e2e8f0" strokeWidth="1.5" />
           </svg>
         </div>
-        <div style={{ flex: 1, overflowX: 'auto', overflowY: 'hidden' }} className="scrollbar-hide">
-          <div style={{ width: `${plotW}px`, height: `${PLOT_H}px` }}>
+        <div
+          style={{ flex: 1, overflowX: SHOULD_FILL_WIDTH ? 'hidden' : 'auto', overflowY: 'hidden' }}
+          className="scrollbar-hide"
+        >
+          <div
+            style={
+              SHOULD_FILL_WIDTH
+                ? { width: '100%', height: `${PLOT_H}px` }
+                : { width: `${plotW}px`, height: `${PLOT_H}px` }
+            }
+          >
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={sortedData} margin={{ top: 24, right: 16, left: 0, bottom: 8 }} barCategoryGap={BAR_GAP}>
+              <BarChart
+                data={sortedData}
+                margin={{ top: 24, right: 16, left: 0, bottom: 8 }}
+                barCategoryGap={BAR_GAP}
+                barSize={SHOULD_FILL_WIDTH ? undefined : BAR_W}
+              >
                 <CartesianGrid vertical={false} stroke="#f1f5f9" />
                 <XAxis dataKey="nama" axisLine={{ stroke: "#e2e8f0" }} tickLine={false} tick={{ fontSize: 8, fill: "#64748b" }} interval={0} />
                 <YAxis domain={[0, maxVal]} hide />
@@ -273,22 +188,12 @@ const VerticalBarChart = ({ data, yAxisLabel, maxVal, valueSuffix }: {
   );
 };
 
-// ─── Tren Chart (Line) — Top 5 LP berdasarkan nilai di tahun terpilih ─────────
-const TrenChart = ({ selectedYear, allData, lpColors }: {
-  selectedYear: number; allData: typeof trenAllData; lpColors: Record<string, string>;
-}) => {
-  // Ambil data s/d tahun terpilih
-  const filteredData = allData.filter((d) => d.tahun <= selectedYear);
+const RotatedYAxisLabel = ({ viewBox, text }: any) => {
+  const { x, y, height } = viewBox;
+  return <text x={x - 28} y={y + height / 2} textAnchor="middle" fontSize="9" fill="#64748b" transform={`rotate(-90, ${x - 28}, ${y + height / 2})`}>{text}</text>;
+};
 
-  // Hitung top 5 LP berdasarkan nilai di tahun terpilih
-  const yearRow = allData.find((d) => d.tahun === selectedYear);
-  const allLps = Object.keys(lpColors);
-  const top5 = allLps
-    .map((lp) => ({ lp, val: yearRow ? (yearRow[lp as keyof typeof yearRow] as number) || 0 : 0 }))
-    .sort((a, b) => b.val - a.val)
-    .slice(0, 5)
-    .map((x) => x.lp);
-
+const TrenChart = ({ rows, top5Lps }: { rows: Array<Record<string, number | string>>; top5Lps: string[] }) => {
   const TrenTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       const sorted = [...payload].sort((a, b) => b.value - a.value);
@@ -311,22 +216,22 @@ const TrenChart = ({ selectedYear, allData, lpColors }: {
     <div>
       <div style={{ height: `${PLOT_H}px` }}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={filteredData} margin={{ top: 12, right: 8, left: 14, bottom: 0 }}>
+          <LineChart data={rows} margin={{ top: 12, right: 8, left: 14, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke="#f1f5f9" />
             <XAxis dataKey="tahun" axisLine={{ stroke: "#e2e8f0" }} tickLine={false} tick={{ fontSize: 9, fill: "#94a3b8" }} />
             <YAxis axisLine={{ stroke: "#e2e8f0" }} tickLine={false} tick={{ fontSize: 8, fill: "#94a3b8" }} width={28} label={<RotatedYAxisLabel text="Mahasiswa" />} />
             <Tooltip content={<TrenTooltip />} />
-            {top5.map((lp) => (
-              <Line key={lp} type="linear" dataKey={lp} stroke={lpColors[lp]} strokeWidth={2}
-                dot={{ r: 3, fill: "#fff", stroke: lpColors[lp], strokeWidth: 2 }} activeDot={{ r: 4 }} />
+            {top5Lps.map((lp, i) => (
+              <Line key={lp} type="linear" dataKey={lp} stroke={BLUE_GRADIENT[i % BLUE_GRADIENT.length]} strokeWidth={2}
+                dot={{ r: 3, fill: "#fff", stroke: BLUE_GRADIENT[i % BLUE_GRADIENT.length], strokeWidth: 2 }} activeDot={{ r: 4 }} />
             ))}
           </LineChart>
         </ResponsiveContainer>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 mt-2">
-        {top5.map((lp) => (
+        {top5Lps.map((lp, i) => (
           <span key={lp} className="flex items-center gap-1 text-[9px] text-gray-500">
-            <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: lpColors[lp] }} />{lp}
+            <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: BLUE_GRADIENT[i % BLUE_GRADIENT.length] }} />{lp}
           </span>
         ))}
       </div>
@@ -334,13 +239,23 @@ const TrenChart = ({ selectedYear, allData, lpColors }: {
   );
 };
 
-// ─── Main Component ───────────────────────────────────────────────────────────
+const EmptyState = ({ msg }: { msg: string }) => (
+  <div className="h-[200px] flex items-center justify-center text-[11px] text-gray-400">{msg}</div>
+);
+
 const HomeDashboardAdmin = () => {
   const [loading, setLoading] = useState(true);
+  const [loadingChart, setLoadingChart] = useState(false);
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
   const [contentTab, setContentTab] = useState<"course" | "learning_path">("course");
   const [chartTab, setChartTab] = useState(0);
   const [selectedYear, setSelectedYear] = useState(2026);
+
+  const [trenTimeseries, setTrenTimeseries] = useState<{
+    rows: Array<Record<string, number | string>>;
+    top5Lps: string[];
+  } | null>(null);
+  const [loadingTren, setLoadingTren] = useState(false);
 
   useEffect(() => {
     const style = document.createElement('style');
@@ -352,16 +267,56 @@ const HomeDashboardAdmin = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await getAdminDashboardV3();
+        if (dashboardData) setLoadingChart(true);
+        const response = await getAdminDashboardV3(selectedYear);
         setDashboardData(response.data);
       } catch (error) {
         console.error("Error fetching dashboard data:", error);
       } finally {
         setLoading(false);
+        setLoadingChart(false);
       }
     };
     fetchData();
-  }, []);
+  }, [selectedYear]);
+
+  useEffect(() => {
+    const fetchTrenTimeseries = async () => {
+      setLoadingTren(true);
+      try {
+        const years = TAHUN_LIST.filter((y) => y <= selectedYear);
+        const responses = await Promise.all(years.map((y) => getAdminDashboardV3(y)));
+        const lpSet = new Set<string>();
+        const yearMap: Record<number, Record<string, number>> = {};
+        responses.forEach((r, i) => {
+          const y = years[i];
+          yearMap[y] = {};
+          (r.data.tren || []).forEach((lp: { name: string; student_count: number }) => {
+            yearMap[y][lp.name] = lp.student_count;
+            lpSet.add(lp.name);
+          });
+        });
+        const lastYear = yearMap[selectedYear] || {};
+        const top5Lps = [...lpSet]
+          .sort((a, b) => (lastYear[b] || 0) - (lastYear[a] || 0))
+          .slice(0, 5);
+        const rows = years.map((y) => {
+          const row: Record<string, number | string> = { tahun: y };
+          top5Lps.forEach((lp) => {
+            row[lp] = yearMap[y][lp] || 0;
+          });
+          return row;
+        });
+        setTrenTimeseries({ rows, top5Lps });
+      } catch (error) {
+        console.error("Error fetching tren timeseries:", error);
+        setTrenTimeseries({ rows: [], top5Lps: [] });
+      } finally {
+        setLoadingTren(false);
+      }
+    };
+    fetchTrenTimeseries();
+  }, [selectedYear]);
 
   if (loading) {
     return (
@@ -379,29 +334,26 @@ const HomeDashboardAdmin = () => {
 
   const truncate = (s: string) => (s.length > 9 ? s.slice(0, 8) + "…" : s);
 
-  // ── Popularitas data untuk tahun terpilih ──
-  const popRaw = popularitasPerTahun[selectedYear] || [];
-  const popularitasData: VBarDatum[] = popRaw.map((d, i) => ({
-    nama: truncate(d.nama), namaFull: d.nama, value: d.kelas, color: blueColors[i % blueColors.length],
-  }));
-  const popularitasMax = getNiceMax(Math.max(...popRaw.map((d) => d.kelas), 1));
-
-  // ── Sertifikasi data untuk tahun terpilih ──
-  const sertRaw = sertifikasiPerTahun[selectedYear] || [];
-  const sertifikasiColors = ["#16a34a", "#16a34a", "#16a34a", "#d97706", "#d97706", "#d97706", "#dc2626", "#dc2626", "#dc2626", "#dc2626"];
-  const sertifikasiData: VBarDatum[] = sertRaw
-    .slice()
-    .sort((a, b) => b.total - a.total)
+  const popularitasRaw = dashboardData?.popularitas || [];
+  const popularitasData: VBarDatum[] = [...popularitasRaw]
+    .sort((a, b) => b.class_count - a.class_count)
     .map((d, i) => ({
-      nama: truncate(d.nama), namaFull: d.nama, value: d.total, color: sertifikasiColors[i] || "#dc2626",
+      nama: truncate(d.name), namaFull: d.name, value: d.class_count, color: BLUE_GRADIENT[i % BLUE_GRADIENT.length],
     }));
-  const sertifikasiMax = getNiceMax(Math.max(...sertRaw.map((d) => d.total), 1));
+  const popularitasMax = getNiceMax(Math.max(...popularitasRaw.map((d) => d.class_count), 1));
+
+  const sertifikasiRaw = dashboardData?.sertifikasi || [];
+  const sertifikasiData: VBarDatum[] = [...sertifikasiRaw]
+    .sort((a, b) => b.student_count - a.student_count)
+    .map((d, i) => ({
+      nama: truncate(d.name), namaFull: d.name, value: d.student_count, color: RANK_GRADIENT[i % RANK_GRADIENT.length],
+    }));
+  const sertifikasiMax = getNiceMax(Math.max(...sertifikasiRaw.map((d) => d.student_count), 1));
 
   return (
     <div className="space-y-3">
       <GreetingBanner />
 
-      {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <StatCard label="Total Mahasiswa" sub="Terdaftar aktif" value={dashboardData?.cards.total_students?.toString() || "0"} gradient="linear-gradient(135deg,#5b21b6 0%,#7c3aed 100%)" labelColor="#C4B5FD" href="/dashboard/admin/pengguna/mahasiswa" icon={<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>} />
         <StatCard label="Total Kursus" sub="Konten tersedia" value={dashboardData?.cards.total_courses?.toString() || "0"} gradient="linear-gradient(135deg,#0f766e 0%,#0d9488 100%)" labelColor="#99F6E4" href="/dashboard/admin/kursus" icon={<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>} />
@@ -409,10 +361,8 @@ const HomeDashboardAdmin = () => {
         <StatCard label="Kelas Aktif" sub="Semester ini" value={dashboardData?.cards.active_classes?.toString() || "0"} gradient="linear-gradient(135deg,#9f1239 0%,#e11d48 100%)" labelColor="#FECDD3" href="/dashboard/admin/kelas" icon={<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg>} />
       </div>
 
-      {/* Bottom Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
 
-        {/* Konten Terbaru */}
         <Card
           title="Konten Terbaru"
           subtitle="Kursus & learning path yang baru ditambahkan"
@@ -460,14 +410,12 @@ const HomeDashboardAdmin = () => {
           </div>
         </Card>
 
-        {/* Statistik Learning Path */}
         <Card
           title="Statistik Learning Path"
           subtitle="Analisis popularitas, sertifikasi & tren mahasiswa"
           icon={<svg className="w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>}
           action={<YearDropdown value={selectedYear} onChange={setSelectedYear} />}
         >
-          {/* Tabs */}
           <div className="flex border-b border-gray-200">
             {["Popularitas", "Sertifikasi", "Tren"].map((tab, idx) => (
               <button key={tab} onClick={() => setChartTab(idx)}
@@ -477,28 +425,47 @@ const HomeDashboardAdmin = () => {
             ))}
           </div>
 
-          {/* Chart Bodies */}
           <div className="pt-2">
-            {chartTab === 0 && (
-              <div>
-                <p className="text-[13px] font-semibold text-gray-900">Popularitas Learning Path</p>
-                <p className="text-[11px] text-gray-400 mb-2">Jumlah kelas terbentuk tiap learning path</p>
-                <VerticalBarChart data={popularitasData} yAxisLabel="Jumlah Kelas" maxVal={popularitasMax} valueSuffix="" />
-              </div>
-            )}
-            {chartTab === 1 && (
-              <div>
-                <p className="text-[13px] font-semibold text-gray-900">Mahasiswa Bersertifikat</p>
-                <p className="text-[11px] text-gray-400 mb-2">Jumlah mahasiswa bersertifikat tiap learning path</p>
-                <VerticalBarChart data={sertifikasiData} yAxisLabel="Jumlah Mahasiswa" maxVal={sertifikasiMax} valueSuffix=" mhs" />
-              </div>
-            )}
-            {chartTab === 2 && (
-              <div>
-                <p className="text-[13px] font-semibold text-gray-900">Tren Mahasiswa</p>
-                <p className="text-[11px] text-gray-400 mb-2">Top 5 jumlah mahasiswa tergabung dalam learning path</p>
-                <TrenChart selectedYear={selectedYear} allData={trenAllData} lpColors={lpColors} />
-              </div>
+            {loadingChart ? (
+              <Skeleton className="h-[200px] w-full" />
+            ) : (
+              <>
+                {chartTab === 0 && (
+                  <div>
+                    <p className="text-[13px] font-semibold text-gray-900">Popularitas Learning Path</p>
+                    <p className="text-[11px] text-gray-400 mb-2">Top 5 jumlah kelas terbentuk tiap learning path</p>
+                    {popularitasRaw.length === 0 ? (
+                      <EmptyState msg="Belum ada kelas di tahun ini" />
+                    ) : (
+                      <VerticalBarChart data={popularitasData} yAxisLabel="Jumlah Kelas" maxVal={popularitasMax} valueSuffix="" />
+                    )}
+                  </div>
+                )}
+                {chartTab === 1 && (
+                  <div>
+                    <p className="text-[13px] font-semibold text-gray-900">Mahasiswa Bersertifikat</p>
+                    <p className="text-[11px] text-gray-400 mb-2">Top 5 jumlah mahasiswa bersertifikat tiap learning path</p>
+                    {sertifikasiRaw.length === 0 ? (
+                      <EmptyState msg="Belum ada mahasiswa lulus" />
+                    ) : (
+                      <VerticalBarChart data={sertifikasiData} yAxisLabel="Jumlah Mahasiswa" maxVal={sertifikasiMax} valueSuffix=" mhs" />
+                    )}
+                  </div>
+                )}
+                {chartTab === 2 && (
+                  <div>
+                    <p className="text-[13px] font-semibold text-gray-900">Tren Mahasiswa</p>
+                    <p className="text-[11px] text-gray-400 mb-2">Top 5 jumlah mahasiswa tergabung dalam learning path</p>
+                    {loadingTren ? (
+                      <Skeleton className="h-[200px] w-full" />
+                    ) : !trenTimeseries || trenTimeseries.top5Lps.length === 0 ? (
+                      <EmptyState msg="Belum ada data" />
+                    ) : (
+                      <TrenChart rows={trenTimeseries.rows} top5Lps={trenTimeseries.top5Lps} />
+                    )}
+                  </div>
+                )}
+              </>
             )}
           </div>
         </Card>
