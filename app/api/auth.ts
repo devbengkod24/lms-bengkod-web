@@ -75,3 +75,27 @@ export const postChangePassword = async (
     password: password,
     password_confirmation: password_confirmation,
   });
+
+// Public Register (orang luar, role student)
+// Secret dibaca dari env var NEXT_PUBLIC_REGISTER_SECRET di FE.
+// BE mengatur role = "student" otomatis; response berisi JWT (sama seperti login).
+export const postPublicRegister = async (
+  payload: {
+    identity_code: string;
+    name: string;
+    email: string;
+    password: string;
+    password_confirmation: string;
+  }
+): Promise<AxiosResponse> => {
+  const registerSecret = process.env.NEXT_PUBLIC_REGISTER_SECRET;
+  if (!registerSecret) {
+    throw new Error(
+      "NEXT_PUBLIC_REGISTER_SECRET belum dikonfigurasi. Hubungi admin."
+    );
+  }
+  return createPostRequestNoAuth(
+    `/api/v3/auth/${registerSecret}/register`,
+    payload
+  );
+};

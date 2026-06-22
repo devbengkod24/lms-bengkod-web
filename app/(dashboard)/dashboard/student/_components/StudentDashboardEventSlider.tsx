@@ -154,8 +154,8 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
                       // src={event.images[0].image}
                       src={
                         event.images?.[0]?.image?.includes("hehe")
-                          ? "/default.png"
-                          : event.images?.[0]?.image || "/default.png"
+                          ? "/img/kursus-image-1.png"
+                          : event.images?.[0]?.image || "/img/kursus-image-1.png"
                       }
                       alt={event.title}
                       fill

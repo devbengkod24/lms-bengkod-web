@@ -115,10 +115,19 @@ const MasukPage = () => {
               />
               <Link
                 href={"/lupa-password"}
-                className="block -mt-3 mb-8 lg:mb-10 text-neutral3 hover:underline"
+                className="block -mt-3 mb-2 text-neutral3 hover:underline"
               >
                 <p>Lupa password?</p>
               </Link>
+              <p className="text-sm text-neutral3 mb-8 lg:mb-10">
+                Belum punya akun?{" "}
+                <Link
+                  href="/daftar"
+                  className="text-primary1 font-medium hover:underline"
+                >
+                  Daftar di sini
+                </Link>
+              </p>
               <Button
                 type="submit"
                 text={isBtnLoading ? "Loading..." : "Masuk"}
