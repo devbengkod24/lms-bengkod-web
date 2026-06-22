@@ -1,6 +1,6 @@
 import { logout } from "@/app/api/auth";
 import { getProfile } from "@/app/api/general";
-import Image from "next/image";
+import Avatar from "@/app/component/general/Avatar";
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import Cookies from "js-cookie";
@@ -149,55 +149,74 @@ const Nav = ({ open, setOpen, breadcrumbItems = [] }: NavProps) => {
                     onClick={toggleProfile}
                   >
                     <span className="sr-only">Open user menu</span>
-                    <div className="w-8 h-8 overflow-hidden rounded-full mx-auto">
-                      {profile.image ? (
-                        <Image
-                          src={profile.image}
-                          alt="Image Profile"
-                          className="w-full scale-110"
-                          width={100}
-                          height={100}
-                        />
-                      ) : (
-                        <Image
-                          src="/img/user.png"
-                          alt="Image Profile"
-                          className="w-full"
-                          width={100}
-                          height={100}
-                        />
-                      )}
+                    <div className="mx-auto">
+                      <Avatar
+                        src={profile.image}
+                        name={profile.name}
+                        alt="Image Profile"
+                        size="w-8 h-8"
+                        textSize="text-xs"
+                      />
                     </div>
                   </button>
                 )}
               </div>
               {profileIsOpen && !isLoading && (
                 <div
-                  className="absolute top-8 right-0 z-50 my-4 text-base list-none bg-white divide-y divide-gray-100 rounded shadow"
+                  className="absolute top-2 right-0 z-50 w-64 origin-top-right rounded-xl bg-white border border-neutral4/70 shadow-xl shadow-neutral1/10 overflow-hidden"
                   id="dropdown-profile"
                 >
-                  <div className="px-4 py-3 text-sm text-gray-900 flex flex-col gap-1">
-                    <p className="text-xs md:text-sm font-medium">
-                      {profile.name}
-                    </p>
-                    <p className="text-xs md:text-sm">{profile.email}</p>
-                    <p className="text-xs md:text-sm">
-                      {profile.identity_code}
-                    </p>
+                  <div className="px-4 pt-3.5 pb-3 bg-gradient-to-br from-primary1 via-primary2 to-primary3">
+                    <div className="flex items-center gap-2.5">
+                      <Avatar
+                        src={profile.image}
+                        name={profile.name}
+                        alt="Image Profile"
+                        size="w-9 h-9"
+                        textSize="text-xs"
+                        className="border-2 border-white shadow-sm shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-white truncate">
+                          {profile.name}
+                        </p>
+                        <p className="text-[11px] text-white/80 truncate">
+                          {profile.email}
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                  <ul
-                    className="py-2 text-sm text-gray-700"
-                    aria-labelledby="avatarButton"
-                  >
+                  <ul className="py-1.5 text-sm text-neutral1" aria-labelledby="avatarButton">
                     <li>
                       <a
-                        href={`/dashboard/${user_role}/setting`}
-                        className="text-xs md:text-sm block px-4 py-2 hover:bg-gray-100"
+                        href={`/dashboard/${user_role}/profile`}
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs md:text-sm hover:bg-primary5 transition-colors group"
                       >
-                        Pengaturan
+                        <span className="w-7 h-7 rounded-lg bg-primary5 text-primary2 flex items-center justify-center group-hover:bg-primary2 group-hover:text-white transition-colors">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="12" cy="12" r="3" />
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                          </svg>
+                        </span>
+                        <span>Pengaturan</span>
                       </a>
                     </li>
                   </ul>
+                  <div className="border-t border-neutral4/70" />
+                  {/* <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-2.5 px-4 py-2 text-xs md:text-sm text-red2 hover:bg-red3/40 transition-colors group"
+                  >
+                    <span className="w-7 h-7 rounded-lg bg-red3/60 text-red1 flex items-center justify-center group-hover:bg-red1 group-hover:text-white transition-colors">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                      </svg>
+                    </span>
+                    <span className="font-medium">Keluar</span>
+                  </button> */}
                 </div>
               )}
             </div>
