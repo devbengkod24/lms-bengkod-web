@@ -74,8 +74,8 @@ const LastStudy = ({ onLoadStart, onLoadEnd }) => {
               height={400}
               src={
                 lastStudy.image?.includes("hehe")
-                  ? "/default.png"
-                  : lastStudy.image || "/default.png"
+                  ? "/img/kursus-image-1.png"
+                  : lastStudy.image || "/img/kursus-image-1.png"
               }
               className="bg-cover w-16 h-16 aspect-square object-cover rounded flex-shrink-0"
               alt=""
