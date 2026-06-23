@@ -137,6 +137,9 @@ export interface KelasV3 {
   total_session?: number;
   created_at?: string;
   updated_at?: string;
+  // V3 Classroom History (Phase V3-History)
+  is_history?: boolean;
+  end_class_status?: "active" | "expired" | "unknown";
 }
 
 export interface KelasV3Response {
