@@ -86,6 +86,22 @@ export const deleteClassroomV3 = async (
 ): Promise<AxiosResponse> =>
   deleteRequest(`/api/v3/admin/classrooms/${classroomId}`);
 
+// V3: Selesaikan kelas lebih awal (POST /v3/admin/classrooms/:id/finish)
+export const finishClassroomV3 = async (
+  classroomId: number | string
+): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v3/admin/classrooms/${classroomId}/finish`, {});
+
+// V3: Buka kembali kelas yang di-finish (POST /v3/admin/classrooms/:id/reopen)
+// Body: { end_class: "YYYY-MM-DD" }
+export const reopenClassroomV3 = async (
+  classroomId: number | string,
+  endClass: string
+): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v3/admin/classrooms/${classroomId}/reopen`, {
+    end_class: endClass,
+  });
+
 // Get Active Classes for Asisten (for sidebar menu)
 export const getAsistenActiveClasses = async (): Promise<AxiosResponse> => {
   return createRequest(`/api/v1/assistant/classrooms?status=active&limit=100`);

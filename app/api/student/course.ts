@@ -165,6 +165,17 @@ export const getClassroomDetail3 = async (
   }
 };
 
+// V3: Student — list kelas history (kelas yang sudah lewat end_class atau period non-aktif).
+// Endpoint: GET /api/v3/student/classrooms/history
+export const getStudentClassroomsHistoryV3 = async (): Promise<AxiosResponse> =>
+  createRequest(`/api/v3/student/classrooms/history`);
+
+// V1: Student — list kelas aktif (untuk tab "Aktif" di halaman Kelas Saya).
+// Per spec V3-Classroom-History: tab Aktif pakai V1 dashboard classrooms.
+// Endpoint: GET /api/v1/dashboards/classrooms
+export const getStudentActiveClassroomsV1 = async (): Promise<AxiosResponse> =>
+  createRequest(`/api/v1/dashboards/classrooms`);
+
 export const getGradesByClassroom2 = async (
   classroom_id: number
 ): Promise<AxiosResponse> =>

@@ -59,6 +59,8 @@ const StudentClassroomPage = () => {
     total_session: 0,
     class_managements_count: 0,
     statistic: null as any,
+    is_history: false,
+    end_class_status: "active" as "active" | "expired" | "unknown",
   });
 
   const sections = classroomData.is_free
@@ -186,6 +188,37 @@ const StudentClassroomPage = () => {
 
   return (
     <div className="flex flex-col gap-4">
+
+      {/* V3 Classroom History — read-only banner */}
+      {classroomData.is_history && (
+        <div className="flex items-start gap-3 px-4 py-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-900">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="shrink-0 mt-0.5"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <div>
+            <p className="text-sm font-semibold">
+              Kelas ini sudah selesai
+            </p>
+            {/* <p className="text-xs mt-0.5">
+              Aksi seperti mengumpulkan tugas, mengerjakan quiz, dan
+              menandai materi selesai sudah tidak tersedia.
+            </p> */}
+          </div>
+        </div>
+      )}
 
       {/* ── BARIS 1: Hero Banner ── */}
       <div className="rounded-[12px] border border-gray-200 overflow-hidden shadow-[0_2px_16px_rgba(0,0,0,0.10)]">
