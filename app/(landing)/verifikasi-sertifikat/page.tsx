@@ -1,6 +1,6 @@
 "use client";
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Header from "../../component/general/Header";
 import Footer from "../../component/general/Footer";
@@ -14,7 +14,7 @@ interface V3VerifyResult {
   expires_at: string | null;
 }
 
-const CertificateVerificationPage = () => {
+const CertificateVerificationContent = () => {
   const searchParams = useSearchParams();
   const initialCode = searchParams.get("code") || "";
 
@@ -199,6 +199,14 @@ const CertificateVerificationPage = () => {
 
       <Footer />
     </div>
+  );
+};
+
+const CertificateVerificationPage = () => {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#f7f9fa]"><div className="animate-pulse p-8 text-center">Memuat...</div></div>}>
+      <CertificateVerificationContent />
+    </Suspense>
   );
 };
 
