@@ -351,7 +351,8 @@ export default function ContentPage() {
           }
         }
       }
-      await submitQuizAnswer(idKursus, contentType, contentId, answers);
+      const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
+      await submitQuizAnswer(idKursus, contentType, contentId, answers, classroomId);
       const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
       setAssignmentSubmissionStatus(submissionData.status || "");
       setAssignmentSubmittedAt(submissionData.last_attempted_at || "");
@@ -429,7 +430,8 @@ export default function ContentPage() {
                 quizTitle={quizTitle}
                 onSubmit={async (answers) => {
                   try {
-                    await submitQuizAnswer(idKursus, contentType, contentId, answers);
+                    const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
+                    await submitQuizAnswer(idKursus, contentType, contentId, answers, classroomId);
                     const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
                     setAttemptState(submissionData);
                     setSubmittedAnswers(submissionData.answers || []);
@@ -446,7 +448,12 @@ export default function ContentPage() {
                     }
                     const detailData = detailResponse.data || detailResponse;
                     setQuizQuestions(detailData.builder_fields || []);
-                    addCompletedItem(contentId);
+                    if (
+                      contentType === "sub-section" ||
+                      contentType === "sub-sub-section"
+                    ) {
+                      addCompletedItem(contentId);
+                    }
                   } catch (error) {
                     console.error("Error submitting quiz:", error);
                     alert("Gagal submitting quiz. Silakan coba lagi.");

@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
-import SkeletonDetailKelas from "@/app/component/skleton/SkeletonDetailKelas";
+import SkeletonFreeDetail from "@/app/component/skleton/SkeletonFreeDetail";
 
 import ClassHeader from "./ClassHeader";
 import PengajarCard from "./PengajarCard";
@@ -22,11 +22,12 @@ import AddStudentModal from "./_components/modals/AddStudentModal";
 import { useClassroom } from "./hooks/useClassroom";
 import { getQuizListByCourse } from "@/app/api/penugasan";
 import { getRolePath } from "@/app/lib/getRolePath";
+import FreeClassDetailView from "./_components/FreeClassDetailView";
 
 const SECTIONS = [
   { id: "pertemuan", label: "Pertemuan" },
   { id: "mahasiswa", label: "Mahasiswa" },
-  { id: "penilaian", label: "Penilaian" },
+  { id: "penilaian", label: "Penilaian", roles: ["dosen", "asisten", "assistant"] },
   { id: "tugas", label: "Tugas" },
   { id: "informasi", label: "Informasi" },
 ];
@@ -202,8 +203,79 @@ export default function DashboardDetailKelasPage() {
 
   const router = useRouter();
 
-  if (loading) return <SkeletonDetailKelas />;
+  if (loading) return <SkeletonFreeDetail />;
   if (error) return <p>Kelas Tidak ditemukan</p>;
+
+  const firstKelas = kelas[0];
+  const isFreeClass = (firstKelas?.classroom as any)?.is_free === true;
+
+  if (isFreeClass && firstKelas) {
+    return (
+      <FreeClassDetailView
+        kelasItem={firstKelas}
+        role_user={role_user}
+        isMobile={isMobile}
+        today={today}
+        activeSection={activeSection}
+        setActiveSection={setActiveSection}
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        currentPageInfo={currentPageInfo}
+        setCurrentPageInfo={setCurrentPageInfo}
+        totalPages={totalPages}
+        totalPagesInfo={totalPagesInfo}
+        currentDataInfo={currentDataInfo}
+        isModalOpen={isModalOpen}
+        modalMode={modalMode}
+        selectedMeeting={selectedMeeting}
+        selectedInformation={selectedInformation}
+        onOpenModal={handleOpenModal}
+        onCloseModal={handleCloseModal}
+        onSaveMeeting={handleSaveMeeting}
+        onAddPresence={handleAddPresence}
+        onDeletePresence={handleDeletePresence}
+        onOpenModalInfo={handleOpenModalInfo}
+        onCloseModalInfo={handleCloseModalInfo}
+        onSaveInfo={handleSaveInfo}
+        onUpdateInfo={handleUpdateInfo}
+        onDeleteInfo={handleDeleteInfo}
+        chartOptions={chartOptions}
+        isDeleteModalOpen={isDeleteModalOpen}
+        setIsDeleteModalOpen={setIsDeleteModalOpen}
+        handleOpenDeleteModal={handleOpenDeleteModal}
+        handleConfirmDelete={handleConfirmDelete}
+        isAddStudentModalOpen={isAddStudentModalOpen}
+        setIsAddStudentModalOpen={setIsAddStudentModalOpen}
+        isDeleteStudentModalOpen={isDeleteStudentModalOpen}
+        setIsDeleteStudentModalOpen={setIsDeleteStudentModalOpen}
+        studentToDelete={studentToDelete}
+        setStudentToDelete={setStudentToDelete}
+        isMoveStudentModalOpen={isMoveStudentModalOpen}
+        setIsMoveStudentModalOpen={setIsMoveStudentModalOpen}
+        studentToMove={studentToMove}
+        setStudentToMove={setStudentToMove}
+        classroomList={classroomList}
+        setClassroomList={setClassroomList}
+        selectedClassroomId={selectedClassroomId}
+        setSelectedClassroomId={setSelectedClassroomId}
+        searchStudentTerm={searchStudentTerm}
+        setSearchStudentTerm={setSearchStudentTerm}
+        studentSearchResults={studentSearchResults}
+        selectedStudent={selectedStudent}
+        setSelectedStudent={setSelectedStudent}
+        handleScoreConfirmation={handleScoreConfirmation}
+        handleConfirmDeleteStudent={handleConfirmDeleteStudent}
+        handleConfirmMoveStudent={handleConfirmMoveStudent}
+        handleAddStudentToClassroom={handleAddStudentToClassroom}
+        handleSearchStudentChange={handleSearchStudentChange}
+        handleDownloadRecap={handleDownloadRecap}
+        handleDeleteAssignment={handleDeleteAssignment}
+        fetchClassrooms={fetchClassrooms}
+      />
+    );
+  }
 
   return (
     <>
@@ -212,6 +284,7 @@ export default function DashboardDetailKelasPage() {
           <ClassHeader
             kelasItem={kelasItem}
             today={""}
+            role_user={role_user}
             onDownloadRecap={function (
               today: string,
               id: number,
@@ -231,7 +304,9 @@ export default function DashboardDetailKelasPage() {
 
           <div className="p-4 lg:p-6 gap-x-4 gap-y-6 mt-2 border rounded-[8px] flex flex-col gap-2">
             <SectionTabs
-              sections={SECTIONS}
+              sections={SECTIONS.filter(
+                (s) => !s.roles || s.roles.includes(role_user as string)
+              )}
               activeSection={activeSection}
               onSectionChange={setActiveSection}
             />
@@ -265,6 +340,7 @@ export default function DashboardDetailKelasPage() {
                     kelasItem={kelasItem}
                     role_user={role_user}
                     isMobile={isMobile}
+                    isFreeClass={false}
                     today={today}
                     onDownloadRecap={handleDownloadRecap}
                     onScoreConfirmation={handleScoreConfirmation}
@@ -285,7 +361,7 @@ export default function DashboardDetailKelasPage() {
                   />
                 )}
 
-                {activeSection === "penilaian" && (
+                {activeSection === "penilaian" && role_user !== "admin" && (
                   <div className="mt-2">
                     {/* Sub-tabs - Segmented Control */}
                     <div className="inline-flex bg-gray-100 rounded-lg p-1 border border-gray-200 mb-6">

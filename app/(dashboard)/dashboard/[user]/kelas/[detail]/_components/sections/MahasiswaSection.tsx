@@ -1,11 +1,21 @@
 "use client";
+import { useEffect, useMemo, useState } from "react";
 import { ClassroomData } from "@/app/interface/Kelas";
 import { Student } from "@/app/interface/DetailSesi";
+import WeightsConfig from "./WeightsConfig";
+import {
+  AssistantStudentGrade,
+  ClassroomWeights,
+  getAssistantClassroomGrades,
+  getClassroomWeights,
+} from "@/app/api/weights";
+import { calculateFinalScore, formatScore } from "@/app/lib/weightsCalculator";
 
 interface Props {
   kelasItem: ClassroomData;
   role_user: string | undefined;
   isMobile: boolean;
+  isFreeClass?: boolean;
   today: string;
   onDownloadRecap: (today: string, id: number, name: string) => void;
   onScoreConfirmation: (
@@ -22,6 +32,7 @@ export default function MahasiswaSection({
   kelasItem,
   role_user,
   isMobile,
+  isFreeClass = false,
   today,
   onDownloadRecap,
   onScoreConfirmation,
@@ -30,6 +41,88 @@ export default function MahasiswaSection({
   onOpenAddStudentModal,
 }: Props) {
   const students = kelasItem?.students ?? [];
+  const [weights, setWeights] = useState<ClassroomWeights | null>(null);
+  const [grades, setGrades] = useState<AssistantStudentGrade[] | null>(null);
+  const classroomIdNum = kelasItem?.classroom?.id;
+
+  // Map studentId -> grade untuk lookup cepat.
+  // Bobot ambil dari endpoint /weights, nilai per-siswa ambil dari endpoint /grades.
+  // Field student.* (V1 detail) hanya fallback kalau endpoint grades tidak tersedia.
+  const gradesByStudentId = useMemo(() => {
+    const map = new Map<number, AssistantStudentGrade>();
+    if (!grades) return map;
+    for (const g of grades) {
+      if (g?.student_id != null) map.set(g.student_id, g);
+    }
+    return map;
+  }, [grades]);
+
+  useEffect(() => {
+    const fetchWeights = async () => {
+      if (!classroomIdNum) return;
+      try {
+        const res = await getClassroomWeights(classroomIdNum);
+        if (res?.data) {
+          setWeights(res.data);
+        }
+      } catch (error) {
+        console.error("Gagal memuat bobot nilai (MahasiswaSection):", error);
+      }
+    };
+    fetchWeights();
+  }, [classroomIdNum]);
+
+  useEffect(() => {
+    const fetchGrades = async () => {
+      if (!classroomIdNum) return;
+      try {
+        const res = await getAssistantClassroomGrades(classroomIdNum);
+        // BE shape: { data: { classroom_id, students: [...], weights, meta } }
+        const students = res?.data?.students;
+        if (Array.isArray(students)) {
+          setGrades(students);
+        } else {
+          setGrades([]);
+        }
+      } catch (error) {
+        console.warn(
+          "[MahasiswaSection] Gagal memuat grades V3 asisten — fallback ke field V1:",
+          error
+        );
+        setGrades([]);
+      }
+    };
+    fetchGrades();
+  }, [classroomIdNum]);
+
+  // Ambil course_score & task_score dengan urutan prioritas:
+  //   1) V3 grades endpoint (jika tersedia)
+  //   2) V1 student.* dari detail endpoint (fallback)
+  const getStudentScores = (
+    student: Student
+  ): { course: number | null | undefined; task: number | null | undefined } => {
+    const g = gradesByStudentId.get(student.id);
+    if (g?.summary) {
+      return {
+        course: g.summary.course_score ?? student.course_score ?? null,
+        task: g.summary.assignment_score ?? student.task_score ?? null,
+      };
+    }
+    return { course: student.course_score, task: student.task_score };
+  };
+
+  const getFinalScore = (student: Student): number | null => {
+    const { course, task } = getStudentScores(student);
+    const local = calculateFinalScore(course, task, weights);
+    if (local !== null) return local;
+    // Prioritaskan final_score dari endpoint V3 grades (paling akurat)
+    const g = gradesByStudentId.get(student.id);
+    if (g?.summary && typeof g.summary.final_score === "number") {
+      return g.summary.final_score;
+    }
+    if (typeof student.calculated_score === "number") return student.calculated_score;
+    return null;
+  };
 
   return (
     <div id="mahasiswa" className="mx-auto">
@@ -53,7 +146,7 @@ export default function MahasiswaSection({
                   kelasItem.classroom.name,
                 );
               }}
-              className="flex items-center gap-2 text-white text-[13px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
+              className="flex items-center gap-2 text-white text-[15px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
             >
               <svg
                 fill="none"
@@ -85,6 +178,15 @@ export default function MahasiswaSection({
                 </button>
               ))}
           </div>
+
+          {role_user === "assistant" && classroomIdNum != null && (
+            <div className="mb-6">
+              <WeightsConfig
+                classroomId={classroomIdNum}
+                onWeightsUpdated={(w) => setWeights(w)}
+              />
+            </div>
+          )}
 
           <section className="flex flex-col gap-4">
             {students.map((student, index) => (
@@ -125,40 +227,30 @@ export default function MahasiswaSection({
 
                 <div className="bg-[#FFC150]/10 p-4 rounded-[8px]">
                   <p className="font-semibold text-sm mb-3 text-[#1E3A8A]">
-                    Penilaian:
+                    {isFreeClass ? "Nilai:" : "Penilaian:"}
                   </p>
-                  <div className="grid grid-cols-3 gap-2 mb-4">
-                    <div className="bg-green-100 text-green-700 p-2 rounded-[6px] text-center">
-                      <div className="text-xs font-medium">
-                        Tugas
+                  {!isFreeClass && (
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      <div className="bg-purple-100 text-purple-700 px-2.5 py-1 rounded-[6px] inline-flex items-center gap-1.5">
+                        <span className="text-xs font-medium">Kursus</span>
+                        <span className="text-sm font-semibold">
+                          {formatScore(getStudentScores(student).course)}
+                        </span>
                       </div>
-                      <div className="font-semibold">
-                        {student.task_score ?? "-"}
-                      </div>
-                    </div>
-                    <div className="bg-red-100 text-red-700 p-2 rounded-[6px] text-center">
-                      <div className="text-xs font-medium">
-                        UTS
-                      </div>
-                      <div className="font-semibold">
-                        {student.uts_score ?? "-"}
+                      <div className="bg-green-100 text-green-700 px-2.5 py-1 rounded-[6px] inline-flex items-center gap-1.5">
+                        <span className="text-xs font-medium">Tugas</span>
+                        <span className="text-sm font-semibold">
+                          {formatScore(getStudentScores(student).task)}
+                        </span>
                       </div>
                     </div>
-                    <div className="bg-blue-100 text-blue-700 p-2 rounded-[6px] text-center">
-                      <div className="text-xs font-medium">
-                        UAS
-                      </div>
-                      <div className="font-semibold">
-                        {student.uas_score ?? "-"}
-                      </div>
-                    </div>
-                  </div>
+                  )}
                   <div className="text-center mb-4">
                     <p className="text-xs text-[#888888] mb-1">
                       Nilai Akhir:
                     </p>
                     <p className="text-xl font-bold text-[#1E3A8A]">
-                      {student.calculated_score ?? "-"}
+                      {formatScore(getFinalScore(student))}
                     </p>
                   </div>
                   {role_user !== "assistant" && (
@@ -207,7 +299,7 @@ export default function MahasiswaSection({
                     kelasItem.classroom.name,
                   );
                 }}
-                className="flex items-center gap-2 text-white text-[13px] text-md font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
+                className="flex items-center gap-2 text-white text-[15px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
               >
                 <svg
                   fill="none"
@@ -221,7 +313,7 @@ export default function MahasiswaSection({
                 <span>Download Rekap Nilai & Absensi</span>
               </button>
               <button
-                className={`flex items-center gap-2 text-white text-[13px] text-md font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none ${
+                className={`flex items-center gap-2 text-white text-[15px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none ${
                   role_user === "lecture" ||
                   role_user === "assistant"
                     ? "hidden"
@@ -243,6 +335,15 @@ export default function MahasiswaSection({
             </div>
           </div>
 
+          {role_user === "assistant" && classroomIdNum != null && (
+            <div className="mb-6">
+              <WeightsConfig
+                classroomId={classroomIdNum}
+                onWeightsUpdated={(w) => setWeights(w)}
+              />
+            </div>
+          )}
+
           <div className="bg-white rounded-[12px] shadow-sm border border-gray-200 overflow-hidden">
             <table className="w-full text-sm">
               <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
@@ -256,16 +357,17 @@ export default function MahasiswaSection({
                   <th className="px-6 py-4 text-left font-medium">
                     NIM
                   </th>
-                  <th className="px-6 py-4 text-center font-medium">
-                    Nilai Tugas
-                  </th>
-                  <th className="px-6 py-4 text-center font-medium">
-                    Nilai UTS
-                  </th>
-                  <th className="px-6 py-4 text-center font-medium">
-                    Nilai UAS
-                  </th>
-                  <th className="px-6 py-4 text-center font-medium">
+                  {!isFreeClass && (
+                    <th className="px-6 py-4 text-center font-medium">
+                      Nilai Kursus
+                    </th>
+                  )}
+                  {!isFreeClass && (
+                    <th className="px-6 py-4 text-center font-medium">
+                      Nilai Tugas
+                    </th>
+                  )}
+                  <th className="px-6 py-4 text-center font-medium bg-blue-50">
                     Nilai Akhir
                   </th>
                   <th
@@ -299,29 +401,28 @@ export default function MahasiswaSection({
                     <td className="px-6 py-4 text-[#888888]">
                       {student.identity_code}
                     </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="inline-block bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs font-medium">
-                        {student.task_score ?? "-"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="inline-block bg-red-100 text-red-700 px-2 py-1 rounded-[6px] text-xs font-medium">
-                        {student.uts_score ?? "-"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="inline-block bg-blue-100 text-blue-700 px-2 py-1 rounded-[6px] text-xs font-medium">
-                        {student.uas_score ?? "-"}
-                      </span>
-                    </td>
+{!isFreeClass && (
+                    <>
+                      <td className="px-6 py-4 text-center">
+                        <span className="inline-block bg-purple-100 text-purple-700 px-2 py-1 rounded-[6px] text-xs font-medium">
+                          {formatScore(getStudentScores(student).course)}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <span className="inline-block bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs font-medium">
+                          {formatScore(getStudentScores(student).task)}
+                        </span>
+                      </td>
+                    </>
+                  )}
                     <td className="px-6 py-4 text-center">
                       <span className="text-lg font-bold text-[#1E3A8A]">
-                        {student.calculated_score ?? "-"}
+                        {formatScore(getFinalScore(student))}
                       </span>
                     </td>
                     <td className="px-6 py-4">
                       <div
-                        className={`flex flex-col gap-2 ${
+                        className={`flex flex-row items-center justify-center gap-1 ${
                           role_user === "assistant"
                             ? "hidden"
                             : ""
@@ -335,18 +436,38 @@ export default function MahasiswaSection({
                               student.saved_score,
                             )
                           }
-                          className={`px-3 py-1.5 rounded-[6px] text-xs font-medium transition-all duration-300 hover:scale-105 focus:ring-2 focus:outline-none ${
+                          className={`p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:outline-none flex items-center justify-center ${
                             student.saved_score
                               ? "bg-red-500 hover:bg-red-600 text-white focus:ring-red-500/50"
-                              : "bg-green-600 hover:bg-green-700 text-white focus:ring-green-600/50"
+                              : "bg-green-500 hover:bg-green-600 text-white focus:ring-green-600/50"
                           }`}
+                          title={
+                            student.saved_score
+                              ? "Batalkan Nilai"
+                              : "Konfirmasi Nilai"
+                          }
                         >
-                          {student.saved_score
-                            ? "Batalkan Nilai"
-                            : "Konfirmasi Nilai"}
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            height="16px"
+                            viewBox="0 0 24 24"
+                            width="16px"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="text-white"
+                          >
+                            {student.saved_score ? (
+                              <path d="M18 6L6 18M6 6l12 12" />
+                            ) : (
+                              <path d="M5 13l4 4L19 7" />
+                            )}
+                          </svg>
                         </button>
                         {role_user !== "lecture" && (
-                          <div className="flex gap-2">
+                          <>
                             <button
                               onClick={() =>
                                 onOpenDeleteStudentModal(
@@ -354,7 +475,7 @@ export default function MahasiswaSection({
                                   kelasItem.classroom.id,
                                 )
                               }
-                              className="flex-1 bg-red-600 hover:bg-red-700 text-white py-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-600/50 focus:outline-none flex items-center justify-center"
+                              className="p-2 bg-red-500 hover:bg-red-600 text-white rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-600/50 focus:outline-none flex items-center justify-center"
                               title="Hapus Mahasiswa"
                             >
                               <svg
@@ -374,7 +495,7 @@ export default function MahasiswaSection({
                                   kelasItem.classroom.id,
                                 )
                               }
-                              className="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white py-1.5 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-600/50 focus:outline-none flex items-center justify-center"
+                              className="p-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-600/50 focus:outline-none flex items-center justify-center"
                               title="Pindahkan Mahasiswa"
                             >
                               <svg
@@ -387,7 +508,7 @@ export default function MahasiswaSection({
                                 <path d="M19 10v2h-1v1h-1v1h-1v1h-1v1h-2v-2h1v-1h1v-1H7v1h1v1h1v2H7v-1H6v-1H5v-1H4v-1H3v-2h1V9h1V8h1V7h1V6h2v2H8v1H7v1h8V9h-1V8h-1V6h2v1h1v1h1v1h1v1" />
                               </svg>
                             </button>
-                          </div>
+                          </>
                         )}
                       </div>
                     </td>

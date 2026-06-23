@@ -1,5 +1,6 @@
 import { logout } from "@/app/api/auth";
 import { getProfile } from "@/app/api/general";
+import Avatar from "@/app/component/general/Avatar";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useState, useEffect, useRef } from "react";
@@ -76,16 +77,14 @@ const StudentHeader = () => {
         </Link>
         {/* Avatar Dropdown */}
         <div className="relative" ref={dropdownRef}>
-          {/* Image */}
-          <div
-            className="w-10 h-10 rounded-full overflow-hidden cursor-pointer"
-            onClick={toggleDropdown}
-          >
-            <Image
+          {/* Avatar (image atau inisial fallback) */}
+          <div onClick={toggleDropdown} className="cursor-pointer">
+            <Avatar
               src={profile.image}
+              name={profile.name}
               alt="Photo Profile"
-              width={100}
-              height={100}
+              size="w-10 h-10"
+              textSize="text-sm"
             />
           </div>
           {/* Dropdown Menu */}

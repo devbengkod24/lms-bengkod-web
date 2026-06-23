@@ -1,16 +1,22 @@
 "use client";
 import Link from "next/link";
-import ReactApexChart from "react-apexcharts";
-import ApexCharts from "apexcharts";
+import dynamic from "next/dynamic";
 import Modal from "@/app/component/general/Modal";
 import EditForm from "@/app/component/general/EditForm";
 import PostFormPresence from "@/app/component/general/PostFormPresence";
 import { ClassroomData, Presence } from "@/app/interface/Kelas";
+import type { ApexOptions } from "apexcharts";
+
+// Lazy-load ApexChart — package ini akses `window` saat import, jadi harus di-ssr: false
+const ReactApexChart = dynamic(
+  () => import("react-apexcharts").then((mod) => mod.default),
+  { ssr: false }
+);
 
 interface PertemuanSectionProps {
   kelasItem: ClassroomData;
   presences: Presence[];
-  chartOptions: ApexCharts.ApexOptions;
+  chartOptions: ApexOptions;
   role_user: string | undefined;
   isMobile: boolean;
   isModalOpen: boolean;

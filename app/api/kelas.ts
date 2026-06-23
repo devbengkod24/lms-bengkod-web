@@ -1,5 +1,5 @@
 import axios, { AxiosResponse } from "axios";
-import { EditFormClassroom } from "@/app/interface/Kelas";
+import { EditFormClassroom, KelasV3, KelasV3Response } from "@/app/interface/Kelas";
 import { ClassFormData } from "@/app/interface/Kelas";
 import Cookies from "js-cookie";
 import {
@@ -39,6 +39,52 @@ const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 
     return createRequest(url);
   };
+
+// V3: Get List Classroom (GET /v3/admin/classrooms)
+export const getAllClassroomV3 = async (
+  search: string,
+  page: number,
+  limit: number,
+  user: string,
+  status: string,
+  sort: string,
+  kategori: string
+): Promise<KelasV3Response> => {
+  let url = `/api/v3/${user}/classrooms?search=${search}&page=${page}&limit=${limit}`;
+
+  if (status && status !== "all") {
+    url += `&status=${status}`;
+  }
+  if (kategori === "free") {
+    url += `&is_free=true`;
+  } else if (kategori === "premium") {
+    url += `&is_free=false`;
+  }
+  if (sort) {
+    url += `&sort=${sort}`;
+  }
+
+  return createRequest(url) as unknown as Promise<KelasV3Response>;
+};
+
+// V3: Create Classroom Free / Premium (POST /v3/admin/classrooms/store)
+export const createClassroomV3 = async (
+  data: ClassFormData
+): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v3/admin/classrooms/store`, data);
+
+// V3: Update Classroom Free / Premium (PUT /v3/admin/classrooms/:id/update)
+export const putClassroomV3 = async (
+  classroomId: number | string,
+  data: ClassFormData
+): Promise<AxiosResponse> =>
+  createPutRequest(`/api/v3/admin/classrooms/${classroomId}/update`, data);
+
+// V3: Delete Classroom (DELETE /v3/admin/classrooms/:id)
+export const deleteClassroomV3 = async (
+  classroomId: number | string
+): Promise<AxiosResponse> =>
+  deleteRequest(`/api/v3/admin/classrooms/${classroomId}`);
 
 // Get Active Classes for Asisten (for sidebar menu)
 export const getAsistenActiveClasses = async (): Promise<AxiosResponse> => {

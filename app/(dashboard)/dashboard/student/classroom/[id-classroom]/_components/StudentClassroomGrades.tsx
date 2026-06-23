@@ -1,25 +1,34 @@
-import { getGradesByClassroom2 } from "@/app/api/student/course";
+import { getGradesByClassroom3 } from "@/app/api/student/course";
 import { useEffect, useState } from "react";
+
+const getGradeLetter = (score) => {
+  if (score == null) return "-";
+  if (score >= 85) return "A";
+  if (score >= 80) return "AB";
+  if (score >= 70) return "B";
+  if (score >= 65) return "BC";
+  if (score >= 55) return "C";
+  if (score >= 45) return "D";
+  return "E";
+};
 
 const StudentClassroomGrades = ({ classroomId }) => {
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const [gradesData, setGradesData] = useState({
-    task_score: null,
-    uts_score: null,
-    uas_score: null,
-    final_score: null,
-    grade_info: {
-      grade: "E",
-      description: "Sangat Kurang",
+    score: null,
+    summary: {
+      course_score: null,
+      assignment_score: null,
+      final_score: null,
     },
   });
 
   useEffect(() => {
     const fetchGrades = async () => {
       try {
-        const responseClassroomGrades = await getGradesByClassroom2(
+        const responseClassroomGrades = await getGradesByClassroom3(
           Number(classroomId)
         );
         setGradesData(responseClassroomGrades.data);
@@ -33,13 +42,12 @@ const StudentClassroomGrades = ({ classroomId }) => {
 
   if (isLoading) {
     return (
-      <div className="w-[110px]">
+      <div className="w-[130px]">
         <div className="overflow-hidden rounded-lg border border-white/20 bg-white/10 animate-pulse">
           <div className="py-2 h-[28px]" />
-          <div className="flex flex-col items-center justify-center py-3 gap-2">
-            <div className="w-8 h-8 bg-white/20 rounded" />
-            <div className="w-6 h-5 bg-white/20 rounded" />
-            <div className="w-16 h-4 bg-white/20 rounded" />
+          <div className="flex flex-col items-center justify-center py-3">
+            <div className="w-8 h-6 bg-white/20 rounded mb-1" />
+            <div className="w-7 h-[18px] bg-white/20 rounded" />
           </div>
         </div>
       </div>
@@ -50,26 +58,24 @@ const StudentClassroomGrades = ({ classroomId }) => {
     return <p>{error}</p>;
   }
 
+  const gradeLetter = getGradeLetter(gradesData.score);
+
   return (
-    <div className="flex flex-col lg:flex-row">
-      <div className="w-[110px]">
-        <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-          <div className="bg-blue-900 text-white py-2 text-center font-medium text-xs">
-            Nilai Akhir
+    <div className="flex flex-col gap-1 min-w-[130px]">
+      <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+        <div className="bg-blue-900 text-white py-2 text-center font-medium text-[10px] tracking-wide uppercase">
+          Nilai Akhir
+        </div>
+        <div className="py-3 px-2 text-center">
+          <div
+            className={`text-2xl font-bold leading-none mb-1 ${
+              gradeLetter === "E" ? "text-red-600" : "text-blue-900"
+            }`}
+          >
+            {gradeLetter}
           </div>
-
-          <div className="flex flex-col items-center justify-center py-3">
-            <div className="text-3xl font-bold text-blue-900 leading-none">
-              {gradesData.grade_info.grade ?? "-"}
-            </div>
-
-            <div className="text-lg font-medium text-gray-700 mt-1">
-              {gradesData.final_score ?? "-"}
-            </div>
-
-            <div className="text-[14px] text-blue-700 mt-1 text-center px-1">
-              {gradesData.grade_info.description}
-            </div>
+          <div className="text-lg font-semibold text-gray-700 leading-none">
+            {gradesData.score ?? "-"}
           </div>
         </div>
       </div>

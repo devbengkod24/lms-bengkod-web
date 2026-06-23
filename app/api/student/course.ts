@@ -145,10 +145,50 @@ export const getClassroomDetail2 = async (
 ): Promise<AxiosResponse> =>
   createRequest(`/api/v2/classroom/${course_id}/detail`);
 
+// V3 endpoint untuk student classroom detail.
+// V3 primary, fallback ke V2 kalau V3 return 500 (sesuai pola getAllPathTaken).
+export const getClassroomDetail3 = async (
+  classroom_id: number
+): Promise<AxiosResponse> => {
+  try {
+    return await createRequest(
+      `/api/v3/student/classrooms/${classroom_id}/detail`
+    );
+  } catch (error: any) {
+    if (error?.status === 500) {
+      console.warn(
+        "[getClassroomDetail3] V3 endpoint 500 — fallback ke V2. Cek BE V3 bug."
+      );
+      return await createRequest(`/api/v2/classroom/${classroom_id}/detail`);
+    }
+    throw error;
+  }
+};
+
 export const getGradesByClassroom2 = async (
   classroom_id: number
 ): Promise<AxiosResponse> =>
   createRequest(`/api/v2/classroom/${classroom_id}/grades`);
+
+// V3 endpoint untuk student classroom grade (Phase 8+ — BREAKING shape).
+// V3 primary, fallback ke V2 kalau V3 return 500.
+export const getGradesByClassroom3 = async (
+  classroom_id: number
+): Promise<AxiosResponse> => {
+  try {
+    return await createRequest(
+      `/api/v3/student/classrooms/${classroom_id}/grade`
+    );
+  } catch (error: any) {
+    if (error?.status === 500) {
+      console.warn(
+        "[getGradesByClassroom3] V3 endpoint 500 — fallback ke V2. Cek BE V3 bug."
+      );
+      return await createRequest(`/api/v2/classroom/${classroom_id}/grades`);
+    }
+    throw error;
+  }
+};
 
 export const getClassroomPresence2 = async (
   classroom_id: number
@@ -160,6 +200,31 @@ export const getAllCertificate = async (
 ): Promise<AxiosResponse> => {
   const query = search_course ? `?search_course=${search_course}` : "";
   return createRequest(`/api/v2/certificates${query}`);
+};
+
+export const getAllCertificateV3 = async (
+  search_path?: string,
+  page: number = 1,
+  per_page: number = 10
+): Promise<AxiosResponse> => {
+  const params = new URLSearchParams({
+    page: String(page),
+    per_page: String(per_page),
+  });
+  if (search_path) params.append("search_path", search_path);
+  return createRequest(`/api/v3/student/certificates?${params.toString()}`);
+};
+
+export const getCertificateEligibilityV3 = async (
+  pathId: number
+): Promise<AxiosResponse> => {
+  return createRequest(`/api/v3/student/paths/${pathId}/certificate/eligibility`);
+};
+
+export const getCertificateV3 = async (
+  pathId: number
+): Promise<AxiosResponse> => {
+  return createRequest(`/api/v3/student/paths/${pathId}/certificate`);
 };
 
 export const getCertificate = async (

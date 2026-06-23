@@ -74,7 +74,7 @@ const DashboardEditLearningPathItemPage = () => {
         <p className="text-neutral3 text-sm">Learning Item</p>
       </div>
       {/* form */}
-      <form onSubmit={handlePutLearningItem} className="max-w-5xl">
+      <form onSubmit={handlePutLearningItem}>
         <div className="grid grid-cols-2 gap-x-4">
           <Input
             label="Judul"

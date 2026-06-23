@@ -11,59 +11,49 @@ import InputBasic from "@/app/component/general/InputBasic";
 import { SelectLecture } from "@/app/interface/SelectData";
 import { getSelectLecture } from "@/app/api/kelas";
 import ImageSelector from "@/app/component/general/ImageSelector";
-import { Step, Stepper } from "@/app/component/general/Stepper";
 import Cookies from "js-cookie";
 import { getProfile } from "@/app/api/general";
 
+interface KursusForm {
+  title: string;
+  description: string;
+  image: string;
+  tools: string;
+  level: string;
+  lecture_id: number;
+}
+
 const TambahKursusPage = () => {
   const role_user = Cookies.get("user_role");
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<KursusForm>({
     title: "",
-    image: "",
-    background_image: "",
-    author: "",
-    url_trailer: "",
     description: "",
-    brief_description: "",
+    image: "",
     tools: "",
-    teaching_method: "",
-    level: "",
-    category: "",
-    lecture_name: "",
+    level: "Pemula",
     lecture_id: 0,
   });
   const [isValidDomainImage, setIsValidDomainImage] = useState(true);
   const [errorLoadingImage, setErrorLoadingImage] = useState(false);
-  const [isValidDomainBackground, setIsValidDomainBackground] = useState(true);
-  const [errorLoadingBackground, setErrorLoadingBackground] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedImageTarget, setSelectedImageTarget] = useState<
-    "image" | "background" | null
-  >(null);
   const [selectLectureApi, setSelectLectureApi] = useState<SelectLecture[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const dropdownRef = useRef(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const defaultImage = "/img/default-kursus/gambar-kosong.png";
   const errorImage = "/img/default-kursus/gambar-rusak.png";
   const urlNotValidImage = "/img/default-kursus/gambar-url-tidak-valid.png";
 
-  // Allowed domains from environment variable
   const allowedDomains = process.env.NEXT_PUBLIC_IMAGE_DOMAINS.split(",");
 
-  const steps: Step[] = [
-    { title: "Informasi Umum", description: "Informasi dasar kursus" },
-    { title: "Detail Kursus", description: "Rincian teknsis dalam kursus" },
-    { title: "Gambar Kursus", description: "Gambar utama dan latar belakang" },
-    { title: "Deskripsi Kursus", description: "Ringkasan dan penjelasan" },
-  ];
-  const [currentStep, setCurrentStep] = useState(1);
-  const handleNextStep = () => {
-    setCurrentStep(currentStep + 1);
-  };
-  const handlePrevStep = () => {
-    setCurrentStep(currentStep - 1);
+  const validateDomain = (url: string) => {
+    try {
+      const domain = new URL(url).hostname;
+      return allowedDomains.includes(domain);
+    } catch {
+      return false;
+    }
   };
 
   const fetchSelectLecture = async () => {
@@ -75,84 +65,45 @@ const TambahKursusPage = () => {
     }
   };
 
-  const validateDomain = (url) => {
-    try {
-      const domain = new URL(url).hostname;
-      return allowedDomains.includes(domain);
-    } catch {
-      return false;
-    }
-  };
-
-  // Fungsi untuk menangani perubahan pada input pencarian dosen
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { value } = e.target;
-    console.log("Search Term:", value);
-    setSearchTerm(value);
+    setSearchTerm(e.target.value);
     setIsDropdownOpen(true);
   };
 
   const handleSelectDosen = (dosenId: number, dosenName: string) => {
-    // Jika dalam mode tambah, perbarui formData
     setFormData((prev) => ({ ...prev, lecture_id: dosenId }));
-    setSearchTerm(dosenName); // Mengubah nama dosen pada input pencarian
-    setIsDropdownOpen(false); // Tutup dropdown setelah dipilih
+    setSearchTerm(dosenName);
+    setIsDropdownOpen(false);
   };
 
-  // Filter dosen berdasarkan pencarian
   const filteredDosenOptions = selectLectureApi.filter((option) =>
     option.name.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
-  const handleImageChange = (e) => {
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const url = e.target.value;
-    setFormData({ ...formData, image: url });
+    setFormData((prev) => ({ ...prev, image: url }));
     setIsValidDomainImage(validateDomain(url));
     setErrorLoadingImage(false);
   };
 
-  const handleBackgroundImageChange = (e) => {
-    const url = e.target.value;
-    setFormData({ ...formData, background_image: url });
-    setIsValidDomainBackground(validateDomain(url));
-    setErrorLoadingBackground(false);
-  };
-
-  const handlePostKursus = async (e) => {
+  const handlePostKursus = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Validation: check that both images are from allowed domains
-    if (!isValidDomainImage || !isValidDomainBackground) {
-      toast.error(
-        "Invalid image URL or background URL. Please use allowed domains.",
-      );
+    if (!isValidDomainImage) {
+      toast.error("Invalid image URL. Please use allowed domains.");
       return;
     }
 
     try {
-      await postAdminCourses(
-        formData.image,
-        formData.background_image,
-        formData.title,
-        formData.author,
-        formData.url_trailer,
-        formData.description,
-        formData.brief_description,
-        formData.tools,
-        formData.teaching_method,
-        formData.level,
-        formData.category,
-        formData.lecture_id,
-      );
+      await postAdminCourses(formData);
       toast.success("Berhasil tambah kursus");
       window.location.href = "./";
-    } catch (error) {
-      if (typeof error.data.error === "object" && error.data.error !== null) {
-        const requiredbuilder_fields = Object.keys(error.data.error);
-        toast.error(
-          `Field berikut wajib diisi: ${requiredbuilder_fields.join(", ")}`,
-        );
-      } else if (typeof error.data.error === "string") {
+    } catch (error: any) {
+      if (typeof error?.data?.error === "object" && error.data.error !== null) {
+        const requiredFields = Object.keys(error.data.error);
+        toast.error(`Field berikut wajib diisi: ${requiredFields.join(", ")}`);
+      } else if (typeof error?.data?.error === "string") {
         toast.error(error.data.error);
       }
     }
@@ -164,8 +115,8 @@ const TambahKursusPage = () => {
       setFormData((prev) => ({
         ...prev,
         lecture_id: response.data.id,
-        lecture_name: response.data.name,
       }));
+      setSearchTerm(response.data.name);
     } catch (error) {
       console.error("Gagal mengambil data profile:", error);
     }
@@ -179,97 +130,46 @@ const TambahKursusPage = () => {
     }
   }, []);
 
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   return (
     <>
-      <Stepper
-        steps={steps}
-        currentStep={currentStep}
-        className="flex justify-center w-full"
-      />
+      <form onSubmit={handlePostKursus} className="w-full">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 mb-4 items-stretch">
+          {/* Left column: Title, Tools, Level, Lecture, Description */}
+          <div className="flex flex-col gap-4 [&>div]:mb-0 min-w-0">
+            <Input
+              name="title"
+              label="Title"
+              type="text"
+              value={formData.title}
+              onChange={(e) =>
+                setFormData((prev) => ({ ...prev, title: e.target.value }))
+              }
+              required
+            />
 
-      <form onSubmit={handlePostKursus} className="max-w-7xl mt-6">
-        {currentStep == 1 && (
-          <>
-            <div className="grid grid-cols-2 gap-x-4">
-              <Input
-                name="title"
-                label="Title"
-                type="text"
-                value={formData.title}
-                onChange={(e) =>
-                  setFormData({ ...formData, title: e.target.value })
-                }
-                required
-              />
-              <Input
-                name="author"
-                label="Author"
-                type="text"
-                value={formData.author}
-                onChange={(e) =>
-                  setFormData({ ...formData, author: e.target.value })
-                }
-                required
-              />
-              {role_user != "lecture" && (
-                <div className="block">
-                  <InputBasic
-                    type="text"
-                    label="Cari Dosen"
-                    name="searchDosen"
-                    value={searchTerm}
-                    onChange={handleSearchChange}
-                    onFocus={() => setIsDropdownOpen(true)}
-                  />
-
-                  {isDropdownOpen && (
-                    <div className="absolute z-10 w-[90%] sm:w-[40%] mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
-                      {filteredDosenOptions.length > 0 ? (
-                        filteredDosenOptions.map((option) => (
-                          <div
-                            key={option.id}
-                            className="cursor-pointer p-2 hover:bg-gray-100"
-                            onClick={() =>
-                              handleSelectDosen(option.id, option.name)
-                            }
-                          >
-                            {option.name}
-                          </div>
-                        ))
-                      ) : (
-                        <div className="p-2 text-gray-500">
-                          Tidak ada dosen yang cocok
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <Input
-                name="url-trailer"
-                label="Trailer URL"
-                type="text"
-                value={formData.url_trailer}
-                onChange={(e) =>
-                  setFormData({ ...formData, url_trailer: e.target.value })
-                }
-              />
-            </div>
-          </>
-        )}
-
-        {currentStep == 2 && (
-          <div className="grid grid-cols-2 gap-x-4">
             <Input
               name="tools"
               label="Tools (comma-separated)"
               type="text"
               value={formData.tools}
               onChange={(e) =>
-                setFormData({ ...formData, tools: e.target.value })
+                setFormData((prev) => ({ ...prev, tools: e.target.value }))
               }
             />
+
             <div>
               <label htmlFor="level" className="block text-neutral2">
                 Level
@@ -278,235 +178,134 @@ const TambahKursusPage = () => {
                 id="level"
                 value={formData.level}
                 onChange={(e) =>
-                  setFormData({ ...formData, level: e.target.value })
+                  setFormData((prev) => ({ ...prev, level: e.target.value }))
                 }
-                className="bg-white px-3 py-2 border rounded-md w-full"
+                className="mt-1 bg-white px-3 py-2 border rounded-md w-full"
+                required
               >
                 <option value="Pemula">Pemula</option>
                 <option value="Menengah">Menengah</option>
                 <option value="Mahir">Mahir</option>
               </select>
             </div>
-            <Input
-              name="category"
-              label="Category"
-              type="text"
-              value={formData.category}
-              onChange={(e) =>
-                setFormData({ ...formData, category: e.target.value })
-              }
-              required
-            />
-            <Input
-              name="teaching-method"
-              label="Teaching Method"
-              type="text"
-              value={formData.teaching_method}
-              onChange={(e) =>
-                setFormData({ ...formData, teaching_method: e.target.value })
-              }
-              required
-            />
-          </div>
-        )}
 
-        {currentStep == 3 && (
-          <div className="grid grid-cols-2 gap-x-4 mb-4">
-            <div>
-              <div className="flex flex-col lg:flex-row items-end gap-2 mb-2">
-                <div className="w-full">
-                  <Input
-                    name="image"
-                    label="Image URL"
-                    type="text"
-                    value={formData.image}
-                    onChange={handleImageChange}
-                    required
-                  />
-                </div>
-                <Button
-                  className="mb-4 !py-[7px] w-full lg:w-1/2"
-                  text="Choose Image"
-                  type="button"
-                  onClick={() => {
-                    setIsModalOpen(true);
-                    setSelectedImageTarget("image");
-                  }}
+            {role_user !== "lecture" && (
+              <div className="block relative" ref={dropdownRef}>
+                <InputBasic
+                  type="text"
+                  label="Cari Dosen (Lecture)"
+                  name="searchDosen"
+                  value={searchTerm}
+                  onChange={handleSearchChange}
+                  onFocus={() => setIsDropdownOpen(true)}
                 />
-              </div>
-              <div className="border p-4 rounded-md">
-                {formData.image === "" ? (
-                  <Image
-                    src={defaultImage}
-                    alt="Default preview"
-                    width={800}
-                    height={500}
-                  />
-                ) : !isValidDomainImage ? (
-                  <Image
-                    src={urlNotValidImage}
-                    alt="URL Not Valid"
-                    width={800}
-                    height={500}
-                  />
-                ) : errorLoadingImage ? (
-                  <Image
-                    src={errorImage}
-                    alt="Error preview"
-                    width={800}
-                    height={500}
-                  />
-                ) : (
-                  <Image
-                    src={formData.image}
-                    alt="Preview"
-                    width={800}
-                    height={500}
-                    onError={() => setErrorLoadingImage(true)}
-                  />
+                {isDropdownOpen && searchTerm && filteredDosenOptions.length > 0 && (
+                  <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                    {filteredDosenOptions.map((option) => (
+                      <div
+                        key={option.id}
+                        className="cursor-pointer p-2 hover:bg-gray-100"
+                        onClick={() =>
+                          handleSelectDosen(option.id, option.name)
+                        }
+                      >
+                        {option.name}
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
-            </div>
+            )}
 
-            <div>
-              <div className="flex flex-col lg:flex-row items-end gap-2 mb-2">
-                <div className="w-full">
-                  <Input
-                    name="background-image"
-                    label="Background Image URL"
-                    type="text"
-                    value={formData.background_image}
-                    onChange={handleBackgroundImageChange}
-                    required
-                  />
-                </div>
-                <Button
-                  className="mb-4 !py-[7px] w-full lg:w-1/2"
-                  text="Choose Image"
-                  type="button"
-                  onClick={() => {
-                    setIsModalOpen(true);
-                    setSelectedImageTarget("background");
-                  }}
-                />
-              </div>
-              <div className="border p-4 rounded-md">
-                {formData.background_image === "" ? (
-                  <Image
-                    src={defaultImage}
-                    alt="Default preview"
-                    width={800}
-                    height={500}
-                  />
-                ) : !isValidDomainBackground ? (
-                  <Image
-                    src={urlNotValidImage}
-                    alt="URL Not Valid"
-                    width={800}
-                    height={500}
-                  />
-                ) : errorLoadingBackground ? (
-                  <Image
-                    src={errorImage}
-                    alt="Error preview"
-                    width={800}
-                    height={500}
-                  />
-                ) : (
-                  <Image
-                    src={formData.background_image}
-                    alt="Preview"
-                    width={800}
-                    height={500}
-                    onError={() => setErrorLoadingBackground(true)}
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {currentStep == 4 && (
-          <>
-            <label className="block mb-4">
-              <span className="text-gray-700">Brief Description</span>
-              <textarea
-                value={formData.brief_description}
-                onChange={(e) => {
-                  const briefDescription = e.target.value.slice(0, 255);
-                  setFormData((prev) => ({
-                    ...prev,
-                    brief_description: briefDescription,
-                  }));
-                }}
-                maxLength={255}
-                required
-                className="block w-full px-3 py-2 border rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm border-neutral4"
-              />
-              <div className="text-sm text-gray-500 mt-1 text-end">
-                {255 - formData.brief_description.length} characters remaining
-              </div>
-            </label>
-
-            <div className="mb-4">
-              <span className="text-gray-700">Description</span>
+            <div className="flex-1 flex flex-col min-w-0">
+              <span className="text-gray-700 mb-1">Deskripsi</span>
               <MarkdownEditor
                 value={formData.description}
                 onChange={(value) =>
                   setFormData((prev) => ({ ...prev, description: value }))
                 }
-                className="h-60 w-full mt-1"
+                className="mt-1 flex-1 min-h-[150px]"
               />
             </div>
-          </>
-        )}
+          </div>
 
-        <div className="flex justify-between mt-4">
-          {currentStep > 1 && (
-            <Button text="Kembali" type="button" onClick={handlePrevStep} />
-          )}
-          {currentStep < steps.length && (
-            <>
-              <div></div>
+          {/* Right column: Image URL + Button + Preview */}
+          <div className="flex flex-col min-w-0">
+            <div className="flex flex-col lg:flex-row items-end gap-2 mb-2">
+              <div className="w-full lg:flex-1 min-w-0">
+                <Input
+                  name="image"
+                  label="Image URL"
+                  type="text"
+                  value={formData.image}
+                  onChange={handleImageChange}
+                  required
+                />
+              </div>
               <Button
-                text="Selanjutnya"
+                className="mb-4 !py-[7px] w-full lg:w-auto"
+                text="Choose Image"
                 type="button"
-                onClick={handleNextStep}
-                // Optional: add validation per step if needed
+                onClick={() => setIsModalOpen(true)}
               />
-            </>
-          )}
-          {currentStep === steps.length && (
-            <Button
-              text="Tambah Kursus"
-              type="submit"
-              // Optional: add disabled state if needed
-            />
-          )}
+            </div>
+            <div className="border rounded-md relative overflow-hidden w-full aspect-video bg-gray-50">
+              {formData.image === "" ? (
+                <Image
+                  src={defaultImage}
+                  alt="Default preview"
+                  fill
+                  className="object-cover object-center"
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                />
+              ) : !isValidDomainImage ? (
+                <Image
+                  src={urlNotValidImage}
+                  alt="URL Not Valid"
+                  fill
+                  className="object-cover object-center"
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                />
+              ) : errorLoadingImage ? (
+                <Image
+                  src={errorImage}
+                  alt="Error preview"
+                  fill
+                  className="object-cover object-center"
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                />
+              ) : (
+                <Image
+                  src={formData.image}
+                  alt="Preview"
+                  fill
+                  className="object-cover object-center"
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  onError={() => setErrorLoadingImage(true)}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="text-end">
+          <Button text="Tambah Kursus" type="submit" />
         </div>
       </form>
 
       {isModalOpen && (
         <ImageSelector
-          onClose={function (): void {
-            setIsModalOpen(false);
-          }}
-          onSelect={function (img: {
+          onClose={() => setIsModalOpen(false)}
+          onSelect={(img: {
             title: string;
             file: string;
             path_name: string;
             full_url: string;
-          }): void {
+          }) => {
             const url = img.full_url;
-            if (selectedImageTarget === "image") {
-              setFormData({ ...formData, image: url });
-              setIsValidDomainImage(validateDomain(url));
-              setErrorLoadingImage(false);
-            } else {
-              setFormData({ ...formData, background_image: url });
-              setIsValidDomainBackground(validateDomain(url));
-              setErrorLoadingBackground(false);
-            }
+            setFormData((prev) => ({ ...prev, image: url }));
+            setIsValidDomainImage(validateDomain(url));
+            setErrorLoadingImage(false);
             setIsModalOpen(false);
           }}
         />

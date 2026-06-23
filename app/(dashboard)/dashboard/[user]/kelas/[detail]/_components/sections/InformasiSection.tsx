@@ -66,7 +66,7 @@ export default function InformasiSection({
               e.preventDefault();
               onOpenModalInfo();
             }}
-            className="flex items-center gap-2 text-white text-[13px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
+            className="flex items-center gap-2 text-white text-[15px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
           >
             <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 0 24 24" width="14px" className="fill-white">
               <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
@@ -89,10 +89,12 @@ export default function InformasiSection({
                   <path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 520q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z" />
                 </svg>
               </div>
-              <div className="flex flex-col gap-2 flex-1">
-                <h4 className="font-semibold text-[#1E3A8A]">{informasi.title}</h4>
+              <div className="flex flex-col gap-2 flex-1 min-w-0">
+                <h4 className=" text-[#1E3A8A] text-sm font-semibold break-words">
+                  {informasi.title}
+                </h4>
                 {informasi.description && (
-                  <div className="text-sm text-[#888888] break-words">
+                  <div className="text-xs sm:text-sm text-[#888888] break-words">
                     {splitTextByURL(informasi.description)}
                   </div>
                 )}

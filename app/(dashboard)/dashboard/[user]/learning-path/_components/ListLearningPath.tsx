@@ -9,13 +9,13 @@ const ListLearningPath = ({ allLearningPath, onClickDelete }) => {
           <tr className="text-center">
             <th className="px-6 py-4 text-left font-medium w-16">No</th>
             <th className="px-6 py-4 text-left font-medium min-w-[120px]">
-              Image
+              Gambar
             </th>
             <th className="px-6 py-4 text-left font-medium min-w-[200px]">
-              Nama Admin
+              Learning Path
             </th>
             <th className="px-6 py-4 text-left font-medium min-w-[300px]">
-              Description
+              Deskripsi
             </th>
             <th className="px-6 py-4 text-center font-medium min-w-[120px]">
               Aksi
@@ -47,7 +47,7 @@ const ListLearningPath = ({ allLearningPath, onClickDelete }) => {
                   </div>
                 </td>
                 <td className="px-6 py-4 text-[#888888] min-w-[300px] whitespace-normal break-words">
-                  {learningPath.description}
+                  {learningPath.short_description}
                 </td>
                 <td className="px-6 py-4 min-w-[120px]">
                   <div className="flex gap-1 justify-center flex-row">

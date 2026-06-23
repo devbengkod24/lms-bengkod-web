@@ -60,6 +60,7 @@ const DashboardTambahKelasPage: React.FC = () => {
     uts_percent: undefined,
     uas_percent: undefined,
     start_date: "",
+    end_class: "",
     max_absent: undefined,
     total_class_session: undefined,
   });
@@ -157,7 +158,13 @@ const DashboardTambahKelasPage: React.FC = () => {
   };
 
   const changeFormatTime = (time: string) => {
-    return time.slice(0, 5);
+    if (!time) return "";
+    // Backend bisa mengirim "10.00" (titik) atau "10:00:00" (colon).
+    // <input type="time"> WAJIB format "HH:MM" dengan colon. Normalisasi ke colon.
+    const trimmed = String(time).slice(0, 5).replace(".", ":");
+    // Validasi sederhana: HH:MM
+    if (/^\d{1,2}:\d{2}$/.test(trimmed)) return trimmed;
+    return "";
   };
 
   // Fungsi untuk menangani perubahan pada input pencarian dosen
@@ -257,6 +264,11 @@ const DashboardTambahKelasPage: React.FC = () => {
     if (!formData.lecture_id) {
       console.error("ID dosen tidak boleh kosong");
       toast.error("Pilih dosen sebelum menyimpan.");
+      return;
+    }
+
+    if (StatusForm === "edit" ? !(formDataEdit as any)?.end_class : !formData.end_class) {
+      toast.error("Tanggal selesai kelas wajib diisi.");
       return;
     }
 
@@ -397,6 +409,7 @@ useEffect(() => {
             uts_percent: classroomData.uts_percent,
             uas_percent: classroomData.uas_percent,
             start_date: classroomData.start_date,
+            end_class: (classroomData as any).end_class || "",
             max_absent: classroomData.max_absent,
           });
 
@@ -862,6 +875,19 @@ useEffect(() => {
                   onChange={handleChange}
                   required
                 />
+
+                <InputBasic
+                  type="date"
+                  label="Tanggal Selesai Kelas"
+                  name="end_class"
+                  value={
+                    StatusForm === "edit"
+                      ? (formDataEdit as any)?.end_class || ""
+                      : formData.end_class
+                  }
+                  onChange={handleChange}
+                  required
+                />
               </div>
             </div>
           </div>
@@ -976,6 +1002,9 @@ useEffect(() => {
                     (StatusForm === "edit"
                       ? formDataEdit?.start_date
                       : formData.start_date) &&
+                    (StatusForm === "edit"
+                      ? (formDataEdit as any)?.end_class
+                      : formData.end_class) &&
                     (StatusForm === "edit" ||
                       (formData.total_class_session !== undefined &&
                         formData.total_class_session !== null &&
@@ -1001,6 +1030,9 @@ useEffect(() => {
                     (StatusForm === "edit"
                       ? formDataEdit?.start_date
                       : formData.start_date) &&
+                    (StatusForm === "edit"
+                      ? (formDataEdit as any)?.end_class
+                      : formData.end_class) &&
                     (StatusForm === "edit" ||
                       (formData.total_class_session !== undefined &&
                         formData.total_class_session !== null &&

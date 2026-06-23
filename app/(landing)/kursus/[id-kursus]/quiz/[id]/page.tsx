@@ -1,9 +1,10 @@
 "use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
 import { getContentDetail, submitQuizAnswer, getQuizSubmission } from "@/app/api/kursus";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
 import Cookies from "js-cookie";
+import { isQuizPassed } from "@/app/lib/quiz";
 import StartAttemptScreen from "@/app/component/kursus/quiz/StartAttemptScreen";
 import QuizForm from "@/app/component/kursus/quiz/QuizForm";
 import QuizResult from "@/app/component/kursus/quiz/QuizResult";
@@ -11,6 +12,7 @@ import QuizResult from "@/app/component/kursus/quiz/QuizResult";
 export default function QuizPage() {
   const { courseId, sections, setCurrentArticle, addCompletedItem } = useKursusContext();
   const pathname = usePathname();
+  const router = useRouter();
   const pathParts = pathname.split("/");
   const idKursus = Number(pathParts[2]);
   const quizId = Number(pathParts[4]);
@@ -68,7 +70,8 @@ export default function QuizPage() {
       return;
     }
     try {
-      await submitQuizAnswer(idKursus, "section", quizId, pendingAnswers);
+      const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
+      await submitQuizAnswer(idKursus, "section", quizId, pendingAnswers, classroomId);
 
       // Re-fetch my-submission untuk data lengkap
       const submissionData = await getQuizSubmission(idKursus, "section", quizId);
@@ -80,13 +83,21 @@ export default function QuizPage() {
       setAttemptsLeft(submissionData.attempts_left ?? null);
       setBestScore(submissionData.best_score ?? undefined);
       setQuizStatus("submitted");
-      addCompletedItem(quizId);
+      const sectionData = sections.find((s) => s.id === quizId);
+      const fallbackPassingGrade =
+        sectionData?.passing_grade ?? sectionData?.configuration?.passing_grade ?? null;
+      const effectivePassingGrade =
+        quizConfig.passingGrade ?? fallbackPassingGrade ?? null;
+      if (isQuizPassed(submissionData, effectivePassingGrade)) {
+        addCompletedItem(quizId);
+        router.refresh();
+      }
     } catch (error) {
       console.error("Error auto-submitting quiz:", error);
       setQuizStatus("submitted");
       sessionStorage.removeItem(`quiz_timer_${quizId}`);
     }
-  }, [pendingAnswers, idKursus, quizId, addCompletedItem]);
+  }, [pendingAnswers, idKursus, quizId, addCompletedItem, quizConfig.passingGrade, router, sections]);
 
   useEffect(() => {
     if (quizStatus !== "taking" || !quizConfig.durationMinutes || isAdminOrAsisten) return;
@@ -288,7 +299,8 @@ export default function QuizPage() {
               setPendingAnswers(answers);
               try {
                 // [FIX 4] Submit lalu re-fetch my-submission untuk data lengkap
-                await submitQuizAnswer(idKursus, "section", quizId, answers);
+                const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
+                    await submitQuizAnswer(idKursus, "section", quizId, answers, classroomId);
 
                 // Re-fetch content detail untuk is_correct values
                 const detailResponse = await getContentDetail(idKursus, "section", quizId);
@@ -306,7 +318,18 @@ export default function QuizPage() {
                 setBestScore(submissionData.best_score ?? undefined);
                 setQuizStatus("submitted");
                 sessionStorage.removeItem(`quiz_timer_${quizId}`);
-                addCompletedItem(quizId);
+                const sectionData = sections.find((s) => s.id === quizId);
+                const fallbackPassingGrade =
+                  sectionData?.passing_grade ?? sectionData?.configuration?.passing_grade ?? null;
+                const effectivePassingGrade =
+                  quizConfig.passingGrade ?? fallbackPassingGrade ?? null;
+                const hasPassed =
+                  detailData?.is_passed === true ||
+                  isQuizPassed(submissionData, effectivePassingGrade);
+                if (hasPassed) {
+                  addCompletedItem(quizId);
+                  router.refresh();
+                }
               } catch (error) {
                 console.error("Error submitting quiz:", error);
                 alert("Gagal submitting quiz. Silakan coba lagi.");

@@ -281,9 +281,15 @@ export const getQuizListByCourse = async (classroomId: string, type?: string) =>
     `/api/v3/assistant/assistant-submissions?classroom_id=${classroomId}${type ? `&type=${type}` : ""}`
   );
 
-export const getQuizStudentList = async (itemId: string, itemType: string) =>
+export const getQuizStudentList = async (
+  itemId: string,
+  itemType: string,
+  classroomId?: string
+) =>
   createRequest(
-    `/api/v3/assistant/assistant-submissions/${itemId}/${itemType}/students`
+    `/api/v3/assistant/assistant-submissions/${itemId}/${itemType}/students${
+      classroomId ? `?classroom_id=${classroomId}` : ""
+    }`
   );
 
 export const getQuizSubmissionDetail = async (courseId: string, type: string, itemId: string) =>

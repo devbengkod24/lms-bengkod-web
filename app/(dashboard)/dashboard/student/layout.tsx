@@ -1,6 +1,7 @@
 "use client";
 import StudentFooter from "@/app/component/dashboard/student/Footer";
 import Aside from "@/app/component/dashboard/student/Aside";
+import { ClassroomProvider } from "@/app/component/dashboard/student/ClassroomContext";
 import React, { Suspense, useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Nav from "@/app/component/dashboard/admin/Nav";
@@ -86,22 +87,22 @@ const Layout = ({ children }: LayoutProps) => {
   const modifiedData = modifyBreadcrumb(items);
 
   return (
-    <div className="flex min-h-screen [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]">
-      <Aside user={userRole} open={sidebarIsOpen} setOpen={toggleSidebar} />
-      <div className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300 ease-in-out ${sidebarIsOpen ? "pl-64" : "pl-0"}`}>
+    <ClassroomProvider>
+      <div className="flex min-h-screen [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]">
+        <Aside user={userRole} open={sidebarIsOpen} setOpen={toggleSidebar} />
+<div className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300 ease-in-out ${sidebarIsOpen ? "pl-64" : "pl-0"}`}>
         <Nav open={sidebarIsOpen} setOpen={toggleSidebar} breadcrumbItems={modifiedData} />
-        <div className="flex-1 px-2 py-4 lg:p-4 pt-[3px]">
-          <div className="px-2 py-4 lg:p-4">
-            <main className="mt-2 lg:mt-2 max-w-6xl mx-auto">
-              <Suspense fallback={<div className="text-center">Loading...</div>}>
-                {children}
-              </Suspense>
-            </main>
-          </div>
+        <div className="flex-1 px-6 py-6">
+          <main>
+            <Suspense fallback={<div className="text-center">Loading...</div>}>
+              {children}
+            </Suspense>
+          </main>
         </div>
         <StudentFooter />
       </div>
-    </div>
+      </div>
+    </ClassroomProvider>
   );
 };
 

@@ -1,45 +1,20 @@
-import { getLastStudys } from "@/app/api/student/dashboard";
-import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { on } from "events";
 
-const LastStudy = ({ onLoadStart, onLoadEnd }) => {
-  const hasFetched = useRef(false);
+interface LastStudyItem {
+  id: number;
+  title: string;
+  image: string | null;
+  read_count: number;
+  total_articles: number;
+  last_sub_section_id: number | null;
+  last_sub_section_title: string | null;
+}
 
-  const [lastStudys, setLastStudys] = useState([
-    {
-      id: 0,
-      title: "",
-      image: "",
-      progress: "",
-      last_article: {
-        id: 0,
-        title: "",
-      },
-    },
-  ]);
-
-  useEffect(() => {
-    if (hasFetched.current) return;
-    hasFetched.current = true;
-
-    const fetchData = async () => {
-      onLoadStart();
-      try {
-        const responseLastStudys = await getLastStudys();
-        setLastStudys(responseLastStudys.data);
-      } catch (error) {
-        console.error("Error fetching last study sessions:", error);
-      }
-      onLoadEnd();
-    };
-    fetchData();
-  }, [onLoadStart, onLoadEnd]);
-
+const LastStudy = ({ lastStudys }: { lastStudys: LastStudyItem[] }) => {
   return (
-    <div className="lg:w-2/5">
-      <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px]">
+    <div className="w-full">
+      <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px] w-fit">
         <svg
           width="18"
           height="18"
@@ -55,37 +30,34 @@ const LastStudy = ({ onLoadStart, onLoadEnd }) => {
             strokeLinejoin="round"
           />
         </svg>
-        Lanjutkan Belajar
+        Lanjutkan Kursus
       </h3>
       <div className="p-2 border rounded-b-[12px] rounded-tr-[12px]">
-        {/* Lanjut Belajar Item */}
         {lastStudys.slice(0, 4).map((lastStudy, index) => (
           <Link
             key={index}
             className="flex flex-row gap-2 m-2 p-1 border-b"
             href={
-              "/kursus/" +
-              lastStudy.id +
-              "/artikel/" +
-              lastStudy.last_article?.id
+              lastStudy.last_sub_section_id
+                ? `/kursus/${lastStudy.id}/artikel/${lastStudy.last_sub_section_id}`
+                : `/kursus/${lastStudy.id}`
             }
           >
             <Image
               width={400}
               height={400}
-              // src={lastStudy.image}
               src={
                 lastStudy.image?.includes("hehe")
-                  ? "/default.png"
-                  : lastStudy.image || "/default.png"
+                  ? "/img/kursus-image-1.png"
+                  : lastStudy.image || "/img/kursus-image-1.png"
               }
-              className="bg-cover w-16 h-16 aspect-square object-cover rounded"
+              className="bg-cover w-16 h-16 aspect-square object-cover rounded flex-shrink-0"
               alt=""
             />
-            <div className="flex flex-col">
-              <span className="text-md font-semibold">{lastStudy.title}</span>
-              <p className="text-sm font-semibold text-blue1">
-                {lastStudy.last_article?.title}
+            <div className="flex flex-col min-w-0">
+              <span className="text-md font-semibold truncate">{lastStudy.title}</span>
+              <p className="text-sm font-semibold text-blue1 truncate">
+                {lastStudy.last_sub_section_title || "Mulai pelajari kursus"}
               </p>
               <div className="flex flex-row gap-1 items-center">
                 <svg
@@ -103,11 +75,18 @@ const LastStudy = ({ onLoadStart, onLoadEnd }) => {
                     strokeLinejoin="round"
                   />
                 </svg>
-                <span className="text-sm">{lastStudy.progress}</span>
+                <span className="text-sm">
+                  {lastStudy.read_count} / {lastStudy.total_articles} artikel
+                </span>
               </div>
             </div>
           </Link>
         ))}
+        {lastStudys.length === 0 && (
+          <div className="text-gray-500 italic p-4 text-sm text-center">
+            Belum ada course yang sedang dipelajari
+          </div>
+        )}
       </div>
     </div>
   );

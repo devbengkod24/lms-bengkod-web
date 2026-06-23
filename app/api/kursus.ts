@@ -1,4 +1,5 @@
 import { createRequest, createPostRequest, createPutRequest } from "./request";
+import Cookies from "js-cookie";
 
 // ==================== TYPES ====================
 
@@ -29,6 +30,7 @@ export interface MySubmissionResponse {
   submission_id: number;
   status: SubmissionStatus;
   best_score: number;
+  latest_score?: number;
   passing_grade: number | null;
   max_attempts: number | null;
   attempts_used: number;
@@ -40,6 +42,7 @@ export interface MySubmissionResponse {
   last_attempted_at: string | null;  // pengganti submitted_at lama
   graded_at: string | null;
   answers: SubmissionAnswer[];
+  is_passed?: boolean;
   score: number;        // backward compat = best_score
   total_points: number;
 }
@@ -61,11 +64,18 @@ export const submitQuizAnswer = async (
   answers: { builder_field_id: number; value_text: string }[],
   classroom_id?: number
 ): Promise<SubmitAnswerResponse> => {
+  const resolvedClassroomId =
+    classroom_id ?? Number(Cookies.get("current_classroom_id") ?? 0);
+
+  if (!resolvedClassroomId || Number.isNaN(resolvedClassroomId)) {
+    throw new Error(
+      "[submitQuizAnswer] classroom_id tidak bisa di-resolve. " +
+        "Pastikan Anda membuka course dari halaman Kelas atau Learning Path yang sudah di-enroll.",
+    );
+  }
+
   const url = `/api/v3/courses/${course_id}/${type}/${item_id}/submit`;
-  const data = {
-    classroom_id: classroom_id || 1,
-    answers,
-  };
+  const data = { classroom_id: resolvedClassroomId, answers };
   const response = await createPostRequest(url, data);
   return response.data || response;
 };

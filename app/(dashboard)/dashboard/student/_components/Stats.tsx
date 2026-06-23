@@ -1,43 +1,18 @@
-import { getStudentStatistics2 } from "@/app/api/student/dashboard";
-import { on } from "events";  
+import { getStudentDashboardV3 } from "@/app/api/student/dashboard";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
 
-const Stats = ({ onLoadStart, onLoadEnd }) => {
-  const hasFetched = useRef(false);
+interface Statistics {
+  classroom_count: number;
+  certificate_count: number;
+  assignment_count: number;
+  learning_path_count: number;
+}
 
-  const [statistik, setStatistik] = useState({
-    name: "",
-    nim: "",
-    image: "",
-    classroom_count: 0,
-    learning_path_count: 0,
-    assignment_count: 0,
-    certificate_count: 0,
-  });
-
-  useEffect(() => {
-    if (hasFetched.current) return;
-    hasFetched.current = true;
-
-    const fetchData = async () => {
-      onLoadStart();
-      try {
-        const responseStatistics = await getStudentStatistics2();
-        setStatistik(responseStatistics.data);
-      } catch (error) {
-        console.error("Error fetching statistics:", error);
-      }
-      onLoadEnd();
-    };
-
-    fetchData();
-  }, [onLoadStart, onLoadEnd]);
-
+const Stats = ({ statistics }: { statistics: Statistics | null }) => {
   const cards = [
     {
       label: "Kelas",
-      value: statistik.classroom_count,
+      value: statistics?.classroom_count ?? 0,
       sub: "Ikut serta",
       gradient: "linear-gradient(135deg,#5b21b6 0%,#7c3aed 100%)",
       labelColor: "#C4B5FD",
@@ -51,7 +26,7 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
     },
     {
       label: "Learning Path",
-      value: statistik.learning_path_count,
+      value: statistics?.learning_path_count ?? 0,
       sub: "Path aktif",
       gradient: "linear-gradient(135deg,#0f766e 0%,#0d9488 100%)",
       labelColor: "#99F6E4",
@@ -64,7 +39,7 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
     },
     {
       label: "Tugas",
-      value: statistik.assignment_count,
+      value: statistics?.assignment_count ?? 0,
       sub: "Aktif dikerjakan",
       gradient: "linear-gradient(135deg,#c2410c 0%,#f59e0b 100%)",
       labelColor: "#FED7AA",
@@ -78,7 +53,7 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
     },
     {
       label: "Sertifikat",
-      value: statistik.certificate_count,
+      value: statistics?.certificate_count ?? 0,
       sub: "Sudah diperoleh",
       gradient: "linear-gradient(135deg,#4338ca 0%,#6366f1 100%)",
       labelColor: "#C7D2FE",

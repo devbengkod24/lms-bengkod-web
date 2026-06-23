@@ -117,7 +117,7 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
   const handleMouseLeave = () => setIsAutoPlaying(true);
 
   return (
-    <div className="mt-4">
+    <div className="w-full">
       <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px]">
         <svg
           width="18"
@@ -154,8 +154,8 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
                       // src={event.images[0].image}
                       src={
                         event.images?.[0]?.image?.includes("hehe")
-                          ? "/default.png"
-                          : event.images?.[0]?.image || "/default.png"
+                          ? "/img/kursus-image-1.png"
+                          : event.images?.[0]?.image || "/img/kursus-image-1.png"
                       }
                       alt={event.title}
                       fill

@@ -7,7 +7,7 @@ interface TeacherCardProps {
     name: string;
     npp: string;
     image: string;
-  };
+  } | null;
   assistants: {
     id: number;
     name: string;
@@ -67,32 +67,39 @@ const StudentClassroomTeacher = ({
   assistants,
 }: TeacherCardProps) => {
   return (
-    <div className="bg-white border border-gray-200 rounded-[14px] overflow-hidden">
-      <div className="px-4 py-3 border-b border-gray-200">
-        <span className="inline-flex items-center gap-1.5 bg-[#1B2F6E] text-white text-sm font-medium px-3 py-[5px] rounded-md">
-          <svg
-            width="13"
-            height="13"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
-          >
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-            <circle cx="9" cy="7" r="4" />
-          </svg>
-          Informasi Pengajar
-        </span>
-      </div>
-
-      <div className="px-4">
-        <TeacherItem
-          name={lecture.name}
-          id={lecture.npp}
-          image={lecture.image}
-          role="Dosen Pengampu"
-          isLast={!assistants?.length}
-        />
+    <div>
+      <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px]">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 22 22"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M11 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"
+            stroke="white"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M3 21a8 8 0 0 1 16 0"
+            stroke="white"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
+        Informasi Pengajar
+      </h3>
+      <div className="p-2 border rounded-b-[12px] rounded-tr-[12px]">
+        {lecture && (
+          <TeacherItem
+            name={lecture.name}
+            id={lecture.npp}
+            image={lecture.image}
+            role="Dosen Pengampu"
+            isLast={!assistants?.length}
+          />
+        )}
 
         {assistants?.map((assistant, index) => (
           <TeacherItem
@@ -104,6 +111,12 @@ const StudentClassroomTeacher = ({
             isLast={index === assistants.length - 1}
           />
         ))}
+
+        {!lecture && !assistants?.length && (
+          <p className="text-sm text-gray-400 italic py-4 text-center">
+            Belum ada pengajar yang ditetapkan.
+          </p>
+        )}
       </div>
     </div>
   );
