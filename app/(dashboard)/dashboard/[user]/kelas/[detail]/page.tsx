@@ -3,7 +3,7 @@ import React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
 import SkeletonFreeDetail from "@/app/component/skleton/SkeletonFreeDetail";
 
 import ClassHeader from "./ClassHeader";
@@ -22,6 +22,7 @@ import AddStudentModal from "./_components/modals/AddStudentModal";
 import { useClassroom } from "./hooks/useClassroom";
 import { getQuizListByCourse } from "@/app/api/penugasan";
 import { getRolePath } from "@/app/lib/getRolePath";
+import { finishClassroomV3, reopenClassroomV3 } from "@/app/api/kelas";
 import FreeClassDetailView from "./_components/FreeClassDetailView";
 
 const SECTIONS = [
@@ -203,6 +204,90 @@ export default function DashboardDetailKelasPage() {
 
   const router = useRouter();
 
+  // V3 Classroom History — finish/reopen state & handlers
+  const [isFinishLoading, setIsFinishLoading] = React.useState(false);
+  const [isReopenOpen, setIsReopenOpen] = React.useState(false);
+  const [reopenEndDate, setReopenEndDate] = React.useState<string>("");
+  const [isReopenLoading, setIsReopenLoading] = React.useState(false);
+  const [isFinishConfirmOpen, setIsFinishConfirmOpen] = React.useState(false);
+
+  const isAdmin = role_user === "admin";
+  const firstKelasForHistory = kelas[0];
+  const historyClassroom = firstKelasForHistory?.classroom as any;
+  const historyIsHistory = historyClassroom?.is_history === true;
+  const historyEndClass = historyClassroom?.end_class ?? null;
+  const historyStartClass = historyClassroom?.start_class ?? null;
+  const historyIsFree = historyClassroom?.is_free === true;
+  const isPeriodBased = !historyEndClass;
+
+  const todayISO = React.useMemo(() => {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  }, []);
+
+  const minReopenDate = React.useMemo(() => {
+    if (historyStartClass) {
+      const startDate = new Date(historyStartClass);
+      const today = new Date(todayISO);
+      const candidate = startDate > today ? startDate : today;
+      const yyyy = candidate.getFullYear();
+      const mm = String(candidate.getMonth() + 1).padStart(2, "0");
+      const dd = String(candidate.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+    return todayISO;
+  }, [historyStartClass, todayISO]);
+
+  const handleFinish = async () => {
+    if (!classroomId) return;
+    setIsFinishLoading(true);
+    try {
+      await finishClassroomV3(classroomId);
+      toast.success("Kelas berhasil diselesaikan", { icon: false });
+      setIsFinishConfirmOpen(false);
+      if (typeof window !== "undefined") window.location.reload();
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.meta?.message ||
+        err?.response?.data?.message ||
+        err?.data?.meta?.message ||
+        "Gagal menyelesaikan kelas";
+      toast.error(msg, { icon: false });
+    }
+    setIsFinishLoading(false);
+  };
+
+  const handleOpenReopen = () => {
+    setReopenEndDate(minReopenDate);
+    setIsReopenOpen(true);
+  };
+
+  const handleReopen = async () => {
+    if (!classroomId) return;
+    if (!reopenEndDate) {
+      toast.error("Tanggal end_class wajib diisi", { icon: false });
+      return;
+    }
+    setIsReopenLoading(true);
+    try {
+      await reopenClassroomV3(classroomId, reopenEndDate);
+      toast.success("Kelas berhasil dibuka kembali", { icon: false });
+      setIsReopenOpen(false);
+      if (typeof window !== "undefined") window.location.reload();
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.meta?.message ||
+        err?.response?.data?.message ||
+        err?.data?.meta?.message ||
+        "Gagal membuka kembali kelas";
+      toast.error(msg, { icon: false });
+    }
+    setIsReopenLoading(false);
+  };
+
   if (loading) return <SkeletonFreeDetail />;
   if (error) return <p>Kelas Tidak ditemukan</p>;
 
@@ -293,6 +378,97 @@ export default function DashboardDetailKelasPage() {
               throw new Error("Function not implemented.");
             }}
           />
+
+          {/* V3 Classroom History — admin only action bar (premium classes only) */}
+          {isAdmin && !historyIsFree && (
+            <div className="mt-4 rounded-[10px] border border-neutral4/70 bg-white px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-2 text-sm text-neutral2">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <span>
+                  Status kelas:{" "}
+                  {historyIsHistory ? (
+                    <span className="font-semibold text-red2">
+                      Selesai (History)
+                    </span>
+                  ) : (
+                    <span className="font-semibold text-green2">Aktif</span>
+                  )}
+                </span>
+                {historyEndClass && (
+                  <span className="text-neutral3 hidden md:inline">
+                    · Selesai pada{" "}
+                    {new Date(historyEndClass).toLocaleDateString("id-ID", {
+                      day: "2-digit",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                {!historyIsHistory && !isPeriodBased && (
+                  <button
+                    type="button"
+                    onClick={() => setIsFinishConfirmOpen(true)}
+                    disabled={isFinishLoading}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg border border-red2 text-red2 hover:bg-red3/30 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    Selesaikan Kelas
+                  </button>
+                )}
+                {historyIsHistory && (
+                  <button
+                    type="button"
+                    onClick={handleOpenReopen}
+                    disabled={isReopenLoading}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg bg-primary2 text-white hover:bg-primary1 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                      <path d="M3 3v5h5" />
+                    </svg>
+                    Buka Kembali
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
             <PengajarCard
@@ -764,6 +940,140 @@ export default function DashboardDetailKelasPage() {
           <ToastContainer />
         </div>
       ))}
+
+      {/* V3 Classroom History — finish confirmation modal */}
+      {isFinishConfirmOpen && (
+        <div
+          className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => !isFinishLoading && setIsFinishConfirmOpen(false)}
+        >
+          <div
+            className="bg-white w-full max-w-md rounded-xl shadow-xl p-6 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b">
+              <h3 className="text-lg font-semibold text-neutral1">
+                Selesaikan Kelas?
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsFinishConfirmOpen(false)}
+                disabled={isFinishLoading}
+                className="text-neutral3 hover:text-neutral1 disabled:opacity-50"
+              >
+                ×
+              </button>
+            </div>
+            <div className="mt-4">
+              <p className="text-sm text-neutral2">
+                Kelas akan ditandai selesai dan dipindahkan ke tab{" "}
+                <span className="font-medium">Riwayat</span> untuk seluruh
+                student. Aksi ini dapat dibuka kembali dengan tombol{" "}
+                <span className="font-medium">Buka Kembali</span>.
+              </p>
+              <div className="flex gap-2 mt-5 justify-end">
+                <button
+                  type="button"
+                  onClick={() => setIsFinishConfirmOpen(false)}
+                  disabled={isFinishLoading}
+                  className="px-4 py-2 text-sm font-medium rounded-lg border border-neutral4 text-neutral2 hover:bg-neutral5 disabled:opacity-50"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  onClick={handleFinish}
+                  disabled={isFinishLoading}
+                  className="px-4 py-2 text-sm font-medium rounded-lg bg-red2 text-white hover:bg-red1 disabled:opacity-50"
+                >
+                  {isFinishLoading ? "Memproses..." : "Ya, Selesaikan"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* V3 Classroom History — reopen modal with date input */}
+      {isReopenOpen && (
+        <div
+          className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => !isReopenLoading && setIsReopenOpen(false)}
+        >
+          <div
+            className="bg-white w-full max-w-md rounded-xl shadow-xl p-6 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b">
+              <h3 className="text-lg font-semibold text-neutral1">
+                Buka Kembali Kelas
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsReopenOpen(false)}
+                disabled={isReopenLoading}
+                className="text-neutral3 hover:text-neutral1 disabled:opacity-50"
+              >
+                ×
+              </button>
+            </div>
+            <div className="mt-4 space-y-3">
+              <p className="text-sm text-neutral2">
+                Masukkan tanggal <span className="font-medium">end_class</span>{" "}
+                baru. Kelas akan kembali aktif dan berpindah dari tab Riwayat ke
+                tab Aktif untuk seluruh student.
+              </p>
+              <div>
+                <label className="block text-xs font-medium text-neutral2 mb-1">
+                  Tanggal end_class baru
+                </label>
+                <input
+                  type="date"
+                  value={reopenEndDate}
+                  min={minReopenDate}
+                  onChange={(e) => setReopenEndDate(e.target.value)}
+                  disabled={isReopenLoading}
+                  className="w-full border border-neutral4 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary5 focus:border-primary3 disabled:opacity-50"
+                />
+                <p className="text-[11px] text-neutral3 mt-1">
+                  Minimal tanggal hari ini
+                  {historyStartClass && (
+                    <>
+                      {" "}
+                      atau{" "}
+                      {new Date(historyStartClass).toLocaleDateString("id-ID", {
+                        day: "2-digit",
+                        month: "long",
+                        year: "numeric",
+                      })}{" "}
+                      (start_class)
+                    </>
+                  )}
+                  .
+                </p>
+              </div>
+              <div className="flex gap-2 mt-2 justify-end">
+                <button
+                  type="button"
+                  onClick={() => setIsReopenOpen(false)}
+                  disabled={isReopenLoading}
+                  className="px-4 py-2 text-sm font-medium rounded-lg border border-neutral4 text-neutral2 hover:bg-neutral5 disabled:opacity-50"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  onClick={handleReopen}
+                  disabled={isReopenLoading || !reopenEndDate}
+                  className="px-4 py-2 text-sm font-medium rounded-lg bg-primary2 text-white hover:bg-primary1 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isReopenLoading ? "Memproses..." : "Buka Kembali"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
