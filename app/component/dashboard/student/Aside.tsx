@@ -106,10 +106,52 @@ const rawNavigations = [
     link: "/dashboard/student/sertifikat",
     child: false,
   },
+  // Riwayat Kelas
+  {
+    icon: (
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M3 12a9 9 0 1 0 3-6.7L3 8"
+          stroke="#1E3A8A"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+        <path
+          d="M3 3v5h5"
+          stroke="#1E3A8A"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+        <path
+          d="M12 7v5l3 2"
+          stroke="#1E3A8A"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+      </svg>
+    ),
+    title: "Riwayat Kelas",
+    link: "/dashboard/student/kelas",
+    child: true,
+    children: [],
+  },
 ];
 
 const Aside = ({ open, setOpen }: asideProps) => {
-  const { classrooms: listClassroom, isLoading } = useClassroom();
+  const { classrooms: listClassroom, historyClassrooms, isLoading } =
+    useClassroom();
   const pathname = usePathname();
   let userNavigations;
 
@@ -125,15 +167,31 @@ const Aside = ({ open, setOpen }: asideProps) => {
         ),
       };
     }
+    if (nav.title === "Riwayat Kelas") {
+      return {
+        ...nav,
+        children: historyClassrooms.flatMap((categoryClassrooms) =>
+          categoryClassrooms.classrooms.map((classroom) => ({
+            title: classroom.name,
+            link: `/dashboard/student/classroom/${classroom.id}`,
+          })),
+        ),
+      };
+    }
     return nav;
   });
 
   userNavigations = updatedNavigations;
 
   const [childrenIsOpen, setChildrenIsOpen] = React.useState(false);
+  const [riwayatIsOpen, setRiwayatIsOpen] = React.useState(false);
 
   const toggleChildren = () => {
     setChildrenIsOpen(!childrenIsOpen);
+  };
+
+  const toggleRiwayat = () => {
+    setRiwayatIsOpen(!riwayatIsOpen);
   };
 
   const setOpenFalse = () => {
@@ -187,9 +245,15 @@ const Aside = ({ open, setOpen }: asideProps) => {
                   <button
                     type="button"
                     className="flex items-center w-full p-2 text-primary1 fill-primary1 rounded-lg hover:bg-primary5 transition-all ease-in-out duration-200"
-                    aria-controls="dropdown-example"
-                    data-collapse-toggle="dropdown-example"
-                    onClick={toggleChildren}
+                    aria-controls={`dropdown-${index}`}
+                    data-collapse-toggle={`dropdown-${index}`}
+                    onClick={
+                      nav.title === "Kelas"
+                        ? toggleChildren
+                        : nav.title === "Riwayat Kelas"
+                        ? toggleRiwayat
+                        : toggleChildren
+                    }
                   >
                     {nav.icon}
                     <span className="flex-1 ms-3 text-left whitespace-nowrap text-neutral1 text-sm">
@@ -200,13 +264,22 @@ const Aside = ({ open, setOpen }: asideProps) => {
                       height="24px"
                       viewBox="0 0 24 24"
                       width="24px"
-                      className={`${childrenIsOpen ? "rotate-180" : ""}`}
+                      className={`${
+                        (nav.title === "Kelas" && childrenIsOpen) ||
+                        (nav.title === "Riwayat Kelas" && riwayatIsOpen)
+                          ? "rotate-180"
+                          : ""
+                      }`}
                     >
                       <path d="M8.71 11.71l2.59 2.59c.39.39 1.02.39 1.41 0l2.59-2.59c.63-.63.18-1.71-.71-1.71H9.41c-.89 0-1.33 1.08-.7 1.71z" />
                     </svg>
                   </button>
-                  {childrenIsOpen && (
-                    <ul id="dropdown-example" className="py-2 space-y-2">
+                  {((nav.title === "Kelas" && childrenIsOpen) ||
+                    (nav.title === "Riwayat Kelas" && riwayatIsOpen)) && (
+                    <ul
+                      id={`dropdown-${index}`}
+                      className="py-2 space-y-2"
+                    >
                       {nav.children?.map((nc, i) => (
                         <li key={i}>
                           <Link
