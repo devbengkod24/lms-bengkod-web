@@ -8,104 +8,89 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 
-const keuntungan = [
+const keuntunganCards = [
   {
     icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-        <path d="m480-483-68 52q-6 5-12 .5t-4-11.5l26-84-70-56q-5-5-3-11.5t9-6.5h86l26-82q2-7 10-7t10 7l26 82h85q7 0 9.5 6.5T608-582l-71 56 26 84q2 7-4 11.5t-12-.5l-67-52Zm0 363L293-58q-20 7-36.5-5T240-95v-254q-38-42-59-96t-21-115q0-134 93-227t227-93q134 0 227 93t93 227q0 61-21 115t-59 96v254q0 20-16.5 32T667-58l-187-62Zm0-200q100 0 170-70t70-170q0-100-70-170t-170-70q-100 0-170 70t-70 170q0 100 70 170t170 70ZM320-159l160-41 160 41v-124q-35 20-75.5 31.5T480-240q-44 0-84.5-11.5T320-283v124Zm160-62Z" />
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
       </svg>
     ),
     title: "1on1 Asistensi",
-    description:
-      "Tatap muka langsung dengan Asisten berpengalaman untuk membantu pembelajaran Anda.",
+    description: "Tatap muka langsung dengan Asisten berpengalaman untuk membantu pembelajaran Anda.",
   },
   {
     icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-        <path d="m480-483-68 52q-6 5-12 .5t-4-11.5l26-84-70-56q-5-5-3-11.5t9-6.5h86l26-82q2-7 10-7t10 7l26 82h85q7 0 9.5 6.5T608-582l-71 56 26 84q2 7-4 11.5t-12-.5l-67-52Zm0 363L293-58q-20 7-36.5-5T240-95v-254q-38-42-59-96t-21-115q0-134 93-227t227-93q134 0 227 93t93 227q0 61-21 115t-59 96v254q0 20-16.5 32T667-58l-187-62Zm0-200q100 0 170-70t70-170q0-100-70-170t-170-70q-100 0-170 70t-70 170q0 100 70 170t170 70ZM320-159l160-41 160 41v-124q-35 20-75.5 31.5T480-240q-44 0-84.5-11.5T320-283v124Zm160-62Z" />
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
       </svg>
     ),
     title: "Sertifikat",
-    description:
-      "Dapatkan sertifikat resmi setelah berhasil menyelesaikan kelas ini.",
+    description: "Dapatkan sertifikat resmi setelah berhasil menyelesaikan kelas ini.",
   },
   {
     icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-        <path d="m354-480 58-58q12-12 11.5-28T412-594q-12-12-28.5-12.5T355-595l-87 87q-12 12-12 28t12 28l87 87q12 12 28.5 11.5T412-366q11-12 11.5-28T412-422l-58-58Zm252 0-58 58q-12 12-11.5 28t11.5 28q12 12 28.5 12.5T605-365l87-87q12-12 12-28t-12-28l-87-87q-12-12-28.5-11.5T548-594q-11 12-11.5 28t11.5 28l58 58ZM200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm280-590q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790ZM200-200v-560 560Z" />
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
       </svg>
     ),
     title: "Code Review",
-    description:
-      "Kode yang Anda buat akan diperiksa secara mendalam oleh Asisten.",
+    description: "Kode yang Anda buat akan diperiksa secara mendalam oleh Asisten.",
   },
   {
     icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-        <path d="M280-240q-17 0-28.5-11.5T240-280v-80h520v-360h80q17 0 28.5 11.5T880-680v503q0 27-24.5 37.5T812-148l-92-92H280Zm-40-200-92 92q-19 19-43.5 8.5T80-377v-463q0-17 11.5-28.5T120-880h520q17 0 28.5 11.5T680-840v360q0 17-11.5 28.5T640-440H240Zm360-80v-280H160v280h440Zm-440 0v-280 280Z" />
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
       </svg>
     ),
     title: "Forum Diskusi",
-    description:
-      "Diskusikan materi pembelajaran dengan sesama mahasiswa untuk memperdalam pemahaman.",
+    description: "Diskusikan materi pembelajaran dengan sesama mahasiswa untuk memperdalam pemahaman.",
   },
   {
     icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-        <path d="M240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h480q33 0 56.5 23.5T800-800v640q0 33-23.5 56.5T720-80H240Zm0-80h480v-640h-80v245q0 12-10 17.5t-20-.5l-49-30q-10-6-20.5-6t-20.5 6l-49 30q-10 6-20.5.5T440-555v-245H240v640Zm0 0v-640 640Zm200-395q0 12 10.5 17.5t20.5-.5l49-30q10-6 20.5-6t20.5 6l49 30q10 6 20 .5t10-17.5q0 12-10 17.5t-20-.5l-49-30q-10-6-20.5-6t-20.5 6l-49 30q-10 6-20.5.5T440-555Z" />
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
       </svg>
     ),
     title: "Modul Tutorial",
-    description:
-      "Materi bacaan elektronik disajikan dengan bahasa yang sederhana dan mudah dipahami.",
+    description: "Materi bacaan elektronik disajikan dengan bahasa yang sederhana dan mudah dipahami.",
   },
   {
     icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-        <path d="m437-355-56-56q-6-6-13-9t-14.5-3q-7.5 0-15 3t-13.5 9q-12 12-12 28.5t12 28.5l85 86q6 6 13 8.5t15 2.5q8 0 15-2.5t13-8.5l169-169q12-12 12-29t-12-29q-12-12-29-12t-29 12L437-355ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h287q16 0 30.5 6t25.5 17l194 194q11 11 17 25.5t6 30.5v447q0 33-23.5 56.5T720-80H240Zm280-560v-160H240v640h480v-440H560q-17 0-28.5-11.5T520-640ZM240-800v200-200 640-640Z" />
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
       </svg>
     ),
     title: "Submission",
-    description:
-      "Uji kemampuan teknis Anda dengan mengerjakan tugas-tugas submission.",
+    description: "Uji kemampuan teknis Anda dengan mengerjakan tugas-tugas submission.",
   },
   {
     icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-        <path d="m193-479 155 155q11 11 11 28t-11 28q-11 11-28 11t-28-11L108-452q-6-6-8.5-13T97-480q0-8 2.5-15t8.5-13l184-184q12-12 28.5-12t28.5 12q12 12 12 28.5T349-635L193-479Zm574-2L612-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L668-268q-12 12-28 11.5T612-269q-12-12-12-28.5t12-28.5l155-155Z" />
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
       </svg>
     ),
     title: "Kode Interaktif",
-    description:
-      "Modul belajar interaktif berupa video, lengkap dengan latihan-latihan untuk menguji pemahaman.",
+    description: "Modul belajar interaktif berupa video, lengkap dengan latihan-latihan untuk menguji pemahaman.",
   },
   {
     icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-        <path d="M720-120q8 0 14-6t6-14q0-8-6-14t-14-6q-8 0-14 6t-6 14q0 8 6 14t14 6Zm0-80q8 0 14-6t6-14v-120q0-8-6-14t-14-6q-8 0-14 6t-6 14v120q0 8 6 14t14 6Zm-560 0v-15 15-440 440Zm0 80q-33 0-56.5-23.5T80-200v-440q0-33 23.5-56.5T160-720h160v-80q0-33 23.5-56.5T400-880h160q33 0 56.5 23.5T640-800v80h160q33 0 56.5 23.5T880-640v120q0 17-11.5 28T840-481q-17 0-28.5-11.5T800-521v-119H160v440h260q17 0 28.5 11.5T460-160q0 17-11.5 28.5T420-120H160Zm240-600h160v-80H400v80ZM720-40q-83 0-141.5-58.5T520-240q0-83 58.5-141.5T720-440q83 0 141.5 58.5T920-240q0 83-58.5 141.5T720-40Z" />
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
       </svg>
     ),
     title: "Studi Kasus",
-    description:
-      "Tingkatkan keterampilan Anda dengan menyelesaikan studi kasus nyata.",
+    description: "Tingkatkan keterampilan Anda dengan menyelesaikan studi kasus nyata.",
   },
   {
     icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-        <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm120-80h200q17 0 28.5-11.5T560-320q0-17-11.5-28.5T520-360H320q-17 0-28.5 11.5T280-320q0 17 11.5 28.5T320-280Zm0-160h320q17 0 28.5-11.5T680-480q0-17-11.5-28.5T640-520H320q-17 0-28.5 11.5T280-480q0 17 11.5 28.5T320-440Zm0-160h320q17 0 28.5-11.5T680-640q0-17-11.5-28.5T640-680H320q-17 0-28.5 11.5T280-640q0 17 11.5 28.5T320-600Zm160-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790ZM200-200v-560 560Z" />
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
       </svg>
     ),
     title: "Ujian",
-    description:
-      "Validasi pengetahuan Anda melalui serangkaian soal-soal ujian.",
+    description: "Validasi pengetahuan Anda melalui serangkaian soal-soal ujian.",
   },
-];
-
-const sections = [
-  { id: "deskripsi", label: "Deskripsi" },
-  // { id: "kurikulum", label: "Kurikulum" },
-  { id: "asisten", label: "Asisten" },
-  { id: "testimoni", label: "Testimoni" },
 ];
 
 const DetailKursusPage = () => {
@@ -113,7 +98,7 @@ const DetailKursusPage = () => {
   const pathParts = url.split("/");
   const idKursus = Number(pathParts[2]);
 
-  const [activeSection, setActiveSection] = useState("deskripsi");
+  const keuntunganRef = useRef<HTMLDivElement>(null);
 
   const [detailKursus, setDetailKursus] = useState({
     id: 0,
@@ -148,427 +133,277 @@ const DetailKursusPage = () => {
   const toolsArray = (tools: string) => {
     const data = tools?.split(", ");
     return data?.map((d, index) => (
-      <p
+      <span
         key={index}
-        className="text-xs bg-primary5 text-primary1 px-2 py-0.5 rounded-sm"
+        className="text-xs bg-sky-50 text-blue-600 px-3 py-1 rounded-full font-semibold border border-sky-100"
       >
         {d}
-      </p>
+      </span>
     ));
   };
 
   useEffect(() => {
     const fetchData = async () => {
-      // Response ListCourses
       const responseDetailCourse = await getDetailCourse(idKursus);
       setDetailKursus(responseDetailCourse.data);
     };
     fetchData();
   }, [idKursus]);
 
-  const keuntunganNavRef = useRef<HTMLDivElement>(null);
+  // Hanya drag manual (klik + geser mouse) untuk scroll, tanpa auto-scroll.
+  useEffect(() => {
+    const el = keuntunganRef.current;
+    if (!el) return;
 
-  const keuntunganNavScrollLeft = () => {
-    if (keuntunganNavRef.current) {
-      keuntunganNavRef.current.scrollBy({
-        left: -335,
-        behavior: "smooth",
-      });
-    }
-  };
+    let isDown = false;
+    let startX = 0;
+    let scrollLeftStart = 0;
 
-  const keuntunganNavScrollRight = () => {
-    if (keuntunganNavRef.current) {
-      keuntunganNavRef.current.scrollBy({
-        left: 335,
-        behavior: "smooth",
-      });
-    }
+    const onDown = (e: MouseEvent) => {
+      isDown = true;
+      startX = e.pageX - el.offsetLeft;
+      scrollLeftStart = el.scrollLeft;
+    };
+    const onUp = () => {
+      isDown = false;
+    };
+    const onMove = (e: MouseEvent) => {
+      if (!isDown) return;
+      e.preventDefault();
+      el.scrollLeft = scrollLeftStart - (e.pageX - el.offsetLeft - startX) * 1.2;
+    };
+
+    el.addEventListener("mousedown", onDown);
+    el.addEventListener("mouseleave", onUp);
+    el.addEventListener("mouseup", onUp);
+    el.addEventListener("mousemove", onMove);
+
+    return () => {
+      el.removeEventListener("mousedown", onDown);
+      el.removeEventListener("mouseleave", onUp);
+      el.removeEventListener("mouseup", onUp);
+      el.removeEventListener("mousemove", onMove);
+    };
+  }, []);
+
+  const renderStars = (n: number) => {
+    return [1, 2, 3, 4, 5].map((i) => (
+      <svg key={i} width="13" height="13" viewBox="0 0 24 24" fill={i <= n ? "#FFC93C" : "rgba(255,255,255,0.2)"}>
+        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+      </svg>
+    ));
   };
 
   return (
-    <div className="scroll-smooth">
+    <div className="bg-[#F8FAFF] min-h-screen">
       <Header />
-      <main className="w-full mx-auto">
-        <section
-          className="relative px-2 lg:px-4 py-10 lg:py-20 bg-no-repeat bg-cover"
-          style={{ backgroundImage: `url("/img/bg-detail-kelas.png")` }}
+
+      {/* HERO */}
+      <section
+        className="relative px-16 py-12 bg-cover bg-no-repeat border-b border-slate-100"
+        style={{
+          backgroundImage: "url('/img/bg-detail-kelas.png')",
+        }}
+      >
+        {/* Overlay */}
+        <div className="absolute inset-0 bg-black opacity-[0.03] pointer-events-none" />
+
+        {/* Back Button */}
+        <Link
+          href="/kursus"
+          className="absolute top-6 left-6 flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors z-10"
         >
-          <div className="absolute inset-0 bg-black opacity-[0.03]" />
-          <div className="relative max-w-5xl mx-auto flex flex-col md:flex-row justify-between gap-6 lg:gap-10">
-            <div className="lg:w-[70%] flex gap-6">
-              <Image
-                src={detailKursus.image}
-                alt="Kursus 1"
-                width={800}
-                height={500}
-                className="hidden lg:block max-w-64 h-max rounded-lg"
-              />
-              <div className="text-black flex flex-col gap-2 md:gap-3 lg:gap-4">
-                {/* Informasi Jumlah Mahasiswa dan Rating */}
-                <div className="flex gap-4">
-                  <div className="flex items-center gap-1 text-sm">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      height="18px"
-                      viewBox="0 0 24 24"
-                      width="18px"
-                      className="fill-blue-500"
-                    >
-                      <path d="M0 0h24v24H0V0z" fill="none" />
-                      <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V18c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05.02.01.03.03.04.04 1.14.83 1.93 1.94 1.93 3.41V18c0 .35-.07.69-.18 1H22c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5z" />
-                    </svg>
-                    <p className="text-black font-semibold">
-                      {detailKursus.student_count}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1 text-sm">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      enable-background="new 0 0 24 24"
-                      height="18px"
-                      viewBox="0 0 24 24"
-                      width="18px"
-                      className="fill-yellow-500"
-                    >
-                      <g>
-                        <path d="M0 0h24v24H0V0z" fill="none" />
-                        <path d="M0 0h24v24H0V0z" fill="none" />
-                      </g>
-                      <g>
-                        <path d="m12 17.27 4.15 2.51c.76.46 1.69-.22 1.49-1.08l-1.1-4.72 3.67-3.18c.67-.58.31-1.68-.57-1.75l-4.83-.41-1.89-4.46c-.34-.81-1.5-.81-1.84 0L9.19 8.63l-4.83.41c-.88.07-1.24 1.17-.57 1.75l3.67 3.18-1.1 4.72c-.2.86.73 1.54 1.49 1.08l4.15-2.5z" />
-                      </g>
-                    </svg>
-                    <p className="text-black font-semibold">
-                      {detailKursus.rating}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1 text-sm">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      height="18px"
-                      viewBox="0 -960 960 960"
-                      width="18px"
-                      className="fill-green-500"
-                    >
-                      <path d="M120-200q-17 0-28.5-11.5T80-240q0-17 11.5-28.5T120-280h200v-200q0-17 11.5-28.5T360-520h200v-200q0-17 11.5-28.5T600-760h240q17 0 28.5 11.5T880-720q0 17-11.5 28.5T840-680H640v200q0 17-11.5 28.5T600-440H400v200q0 17-11.5 28.5T360-200H120Z" />
-                    </svg>
-                    <p className="text-black font-semibold">
-                      {detailKursus.level}
-                    </p>
-                  </div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+          Kembali
+        </Link>
+
+        <div className="max-w-7xl mx-auto mt-8">
+          <div className="grid grid-cols-[200px_1fr_auto] gap-9 items-start">
+            {/* Thumbnail */}
+            <div className="w-[200px] h-[140px] rounded-2xl overflow-hidden flex-shrink-0">
+              {detailKursus.image ? (
+                <Image
+                  src={detailKursus.image}
+                  alt={detailKursus.title}
+                  width={200}
+                  height={140}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div
+                  className="w-full h-full flex items-center justify-center"
+                  style={{ background: "linear-gradient(135deg, #6B21A8, #4F46E5, #2563EB)" }}
+                >
+                  <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+                  </svg>
                 </div>
+              )}
+            </div>
 
-                {/* Judul Kursus */}
-                <h1 className="text-2xl font-semibold">{detailKursus.title}</h1>
+            {/* Meta */}
+            <div className="pt-1">
+              <div className="flex flex-wrap items-center gap-4 mb-3">
+                <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-500">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5B6478" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                  </svg>
+                  {detailKursus.student_count} Mahasiswa
+                </span>
+                <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-500">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="#FFC93C">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                  </svg>
+                  {detailKursus.rating.toFixed(1)}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-green-50 text-green-600 border border-green-100">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                  </svg>
+                  {detailKursus.level}
+                </span>
+              </div>
 
-                {/* Tools yang digunakan */}
-                <div className="flex flex-wrap gap-1">
-                  {toolsArray(detailKursus.tools)}
-                </div>
+              <h1 className="font-bold text-3xl text-slate-900 leading-tight tracking-tight mb-3">
+                {detailKursus.title}
+              </h1>
 
-                {/* Deskripsi singkat */}
-                <p>{detailKursus.brief_description}</p>
+              <div className="flex flex-wrap gap-2">
+                {toolsArray(detailKursus.tools)}
               </div>
             </div>
 
-            {/* Navigasi untuk konten */}
-            <nav className="w-full mx-auto lg:w-[25%] h-max p-4 rounded-lg bg-white/50 backdrop-blur-md text-center flex flex-col gap-2">
+            {/* CTA */}
+            <div className="flex flex-col gap-2.5 min-w-[200px] pt-10">
               <Link
-                href={"/learning-path"}
-                className="block bg-primary1 text-white hover:bg-primary2 focus:ring-primary5 px-5 py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+                href="/masuk"
+                className="block bg-primary1 text-white font-semibold text-sm px-6 py-3.5 rounded-xl text-center shadow-lg shadow-primary1/30 hover:-translate-y-0.5 hover:shadow-xl transition-all"
               >
                 Belajar Sekarang
               </Link>
-              <Link
-                href={"#deskripsi"}
-                onClick={() => setActiveSection("deskripsi")}
-                className="block text-black border border-neutral4 hover:text-black hover:bg-neutral5 focus:ring-neutral4 px-5 py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
-              >
-                Informasi Kursus
-              </Link>
-              <Link
-                href={"#testimoni"}
-                onClick={() => setActiveSection("testimoni")}
-                className="block text-black border border-neutral4 hover:text-black hover:bg-neutral5 focus:ring-neutral4 px-5 py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
-              >
-                Lihat Testimoni
-              </Link>
-            </nav>
-          </div>
-        </section>
-        <section className="px-2 lg:px-4 py-4 w-full bg-white">
-          <div className="max-w-5xl mx-auto py-6">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-xl">Keuntungan yang akan Anda dapatkan</h2>
-              {/* Next Prev */}
-              <div className="hidden lg:block">
-                <button
-                  className="fill-neutral3 hover:fill-neutral1"
-                  onClick={keuntunganNavScrollLeft}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    height="32px"
-                    viewBox="0 -960 960 960"
-                    width="32px"
-                  >
-                    <path d="M472-440h128q17 0 28.5-11.5T640-480q0-17-11.5-28.5T600-520H472l36-36q11-11 11-28t-11-28q-11-11-28-11t-28 11L348-508q-12 12-12 28t12 28l104 104q11 11 28 11t28-11q11-11 11-28t-11-28l-36-36Zm8 360q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z" />
-                  </svg>
-                </button>
-                <button
-                  className="fill-neutral3 hover:fill-neutral1"
-                  onClick={keuntunganNavScrollRight}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    height="32px"
-                    viewBox="0 -960 960 960"
-                    width="32px"
-                  >
-                    <path d="m488-440-36 36q-11 11-11 28t11 28q11 11 28 11t28-11l104-104q12-12 12-28t-12-28L508-612q-11-11-28-11t-28 11q-11 11-11 28t11 28l36 36H360q-17 0-28.5 11.5T320-480q0 17 11.5 28.5T360-440h128Zm-8 360q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-            <div className="w-full overflow-hidden">
-              <div
-                ref={keuntunganNavRef}
-                className="fill-primary1 flex gap-4 overflow-x-scroll no-scrollbar"
-              >
-                {keuntungan.map((k, index) => (
-                  <div
-                    key={index}
-                    className="min-w-80 p-4 border border-neutral4 rounded-lg"
-                  >
-                    <div className="flex gap-2 items-center mb-3">
-                      <div className="w-8 h-8">{k.icon}</div>
-                      <p className="font-medium text-lg">{k.title}</p>
-                    </div>
-                    <p className="text-neutral2 text-sm">{k.description}</p>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Navigasi untuk management active section */}
-        <nav className="sticky top-0 left-0 z-50 w-full bg-white py-4 border-y border-neutral4 px-2 lg:px-4">
-          <div className="max-w-5xl mx-auto flex gap-4">
-            {sections.map((section) => (
-              <button
-                key={section.id}
-                onClick={() => setActiveSection(section.id)}
-                className={`w-max px-4 py-2 font-medium rounded-md transition-all ease-in-out duration-200 ${
-                  activeSection === section.id
-                    ? "bg-primary5 text-primary1"
-                    : "hover:bg-slate-100"
-                }`}
+      {/* KEUNTUNGAN */}
+      <section className="bg-white border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-16 py-14">
+          <h2 className="font-bold text-xl text-slate-900 mb-7">
+            Keuntungan yang akan Anda dapatkan
+          </h2>
+          <div
+            ref={keuntunganRef}
+            className="flex flex-nowrap gap-4 overflow-x-auto pb-2 scroll-smooth no-scrollbar min-w-0"
+            style={{ scrollSnapType: "x mandatory" }}
+          >
+            {keuntunganCards.map((k, index) => (
+              <div
+                key={index}
+                className="flex-none w-[280px] p-6 rounded-2xl border border-sky-100 hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
+                style={{ scrollSnapAlign: "start" }}
               >
-                {section.label}
-              </button>
+                <div className="w-11 h-11 bg-sky-50 rounded-xl flex items-center justify-center flex-shrink-0 mb-4">
+                  {k.icon}
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm text-slate-900 mb-1.5">{k.title}</h4>
+                  <p className="text-xs text-slate-500 leading-relaxed">{k.description}</p>
+                </div>
+              </div>
             ))}
           </div>
-        </nav>
+        </div>
+      </section>
 
+      {/* TESTIMONI */}
+      {detailKursus.testimonials && detailKursus.testimonials.length > 0 && (
         <section
-          id="group-content"
-          className="px-2 lg:px-4 py-4 w-full bg-white"
+          className="relative px-16 py-20 overflow-hidden"
+          style={{
+            background: "linear-gradient(135deg, #1E40AF 0%, #2563EB 50%, #3B82F6 100%)",
+          }}
         >
-          {/* Deskripsi */}
-          {activeSection === "deskripsi" && (
-            <div id="deskripsi" className="max-w-5xl mx-auto">
-              <div className="flex flex-col md:flex-row gap-10">
-                {/* Deskripsi Utama */}
-                <div id="deskripsi-utama" className="md:w-[60%] lg:w-[80%]">
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: marked.parse(detailKursus.description) as string,
-                    }}
-                    className="prose prose-slate"
-                  />
-                </div>
+          <div
+            className="absolute rounded-full pointer-events-none"
+            style={{
+              width: "500px",
+              height: "500px",
+              background: "radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%)",
+              top: "-200px",
+              right: "-100px",
+            }}
+          />
 
-                {/* Deskripsi Pelengkap */}
-                <div id="deskripsi-pelengkap" className="md:w-[30%] xl:w-[40%]">
-                  {/* Metode Ajar */}
-                  <div className="py-4 text-neutral1">
-                    <h4 className="mb-1 font-semibold">Metode Ajar</h4>
-                    <div>
-                      <h5 className="text-sm font-medium">
-                        Online Self Learning
-                      </h5>
-                      <p className="text-sm mt-0.5 mb-2">
-                        Anda tentukan sendiri berapa lama waktu yang akan
-                        digunakan untuk belajar materi kelas ini selama masih
-                        aktif terdaftar pada kelas.
-                      </p>
-                      <h5 className="text-sm font-medium">1on1 Asistensi</h5>
-                      <p className="text-sm mt-0.5 mb-2">
-                        Datang langsung ke H.6 sesuai dengan jadwal yang telah
-                        ditentukan
-                      </p>
-
-                      <h5 className="text-sm font-medium">
-                        Evaluasi pembelajaran
-                      </h5>
-                      <ol className="text-sm mt-0.5 mb-2">
-                        <li>Studi kasus kursus</li>
-                        <li>Ujian akhir kelas</li>
-                        <li>Submission (proyek akhir)</li>
-                      </ol>
-                    </div>
-                    <h5 className="text-sm font-medium">Tag</h5>
-                    <div className="text-neutral2 flex flex-wrap gap-1 mt-1">
-                      {toolsArray(detailKursus.teaching_method)}
-                    </div>
-                  </div>
-
-                  {/* Spesifikasi */}
-                  <div className="py-4 text-neutral1">
-                    <h4 className="mb-1 font-semibold">
-                      Spesifikasi Minimal Perangkat
-                    </h4>
-                    <p className="text-sm mb-2">
-                      Kelas ini membutuhkan spesifikasi perangkat seperti
-                      berikut:
-                    </p>
-                    <div>
-                      <h5 className="text-sm font-medium">RAM</h5>
-                      <p className="text-sm mt-0.5 mb-2">
-                        4 GB (Rekomendasi 8 GB)
-                      </p>
-                      <h5 className="text-sm font-medium">Layar</h5>
-                      <p className="text-sm mt-0.5 mb-2">
-                        1024 x 768 (Rekomendasi Full HD 1920 x 1080)
-                      </p>
-                      <h5 className="text-sm font-medium">Sistem Operasi</h5>
-                      <p className="text-sm mt-0.5 mb-2">
-                        Windows, Linux, MacOS
-                      </p>
-                      <h5 className="text-sm font-medium">Prosesor</h5>
-                      <p className="text-sm mt-0.5">
-                        Intel Core i3 (Rekomendasi Core i5 ke atas)
-                      </p>
-                    </div>
-                  </div>
-                </div>
+          <div className="relative z-10 max-w-7xl mx-auto">
+            <div className="text-center mb-12">
+              <div className="inline-flex items-center gap-2 text-white/70 font-semibold text-sm mb-3">
+                <span className="w-1.5 h-1.5 rounded-full bg-white/70" />
+                Dari Mahasiswa Kami
               </div>
+              <h2 className="font-bold text-3xl text-white tracking-tight mb-2">
+                Testimoni Mahasiswa
+              </h2>
+              <p className="text-white/65 text-sm">
+                Dengarkan langsung pengalaman belajar mereka bersama Bengkel Koding.
+              </p>
             </div>
-          )}
 
-          {/* Kurikulum */}
-          {activeSection === "kurikulum" && (
-            <div id="kurikulum" className="max-w-5xl mx-auto">
-              Kurikulum
-            </div>
-          )}
-
-          {/* Benefit */}
-          {activeSection === "benefit" && (
-            <div id="benefit" className="max-w-5xl mx-auto">
-              Benefit
-            </div>
-          )}
-
-          {/* Asisten */}
-          {activeSection === "asisten" && (
             <div
-              id="asisten"
-              className="max-w-5xl mx-auto grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 md:gap-3 lg:gap-4"
+              className="flex gap-5 overflow-x-auto pb-3 cursor-grab active:cursor-grabbing"
+              style={{
+                WebkitOverflowScrolling: "touch",
+              }}
             >
-              {detailKursus.assistants.map((assistant, index) => (
-                <div key={index} className="flex flex-col gap-2">
-                  <div className="w-full h-36 md:h-52 overflow-hidden rounded-lg">
-                    <Image
-                      src={assistant.image}
-                      alt={assistant.name}
-                      width={300}
-                      height={300}
-                      className="w-full"
-                    />
+              {detailKursus.testimonials.map((t, index) => (
+                <div
+                  key={index}
+                  className="flex-none w-[360px] rounded-2xl p-7 flex flex-col gap-4 transition-all duration-200"
+                  style={{
+                    background: "rgba(255,255,255,0.08)",
+                    backdropFilter: "blur(12px)",
+                    WebkitBackdropFilter: "blur(12px)",
+                    border: "1px solid rgba(255,255,255,0.15)",
+                    scrollSnapAlign: "start",
+                  }}
+                >
+                  <div className="flex items-center gap-4">
+                    <div
+                      className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 border-2 border-white/30"
+                      style={{ background: "rgba(255,255,255,0.15)" }}
+                    >
+                      {t.image ? (
+                        <Image src={t.image} alt={t.name} width={48} height={48} className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-white/50 text-xs font-bold">
+                          {t.name?.charAt(0) || "?"}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-bold text-sm text-white">{t.name}</div>
+                      <div className="text-xs text-white/55">{t.nim}</div>
+                    </div>
+                    <div className="flex gap-0.5 ml-auto">{renderStars(t.rating)}</div>
                   </div>
-                  <div>
-                    <p className="text-neutral2 text-xs md:text-sm lg:text-base">
-                      {assistant.nim}
-                    </p>
-                    <p className="text-neutral1 text-sm md:text-base lg:text-lg font-semibold">
-                      {assistant.name}
-                    </p>
+
+                  <p className="text-sm text-white/80 leading-relaxed flex-1">
+                    &ldquo;{t.comment}&rdquo;
+                  </p>
+
+                  <div className="text-xs text-white/50 pt-3.5 border-t border-white/10 font-semibold">
+                    {detailKursus.title}
                   </div>
                 </div>
               ))}
             </div>
-          )}
-
-          {/* Testimoi */}
-          {activeSection === "testimoni" &&
-            (detailKursus.testimonials.length > 0 ? (
-              <div
-                id="testimoni"
-                className="max-w-5xl min-h-96 mx-auto grid frid-cols-1 md:grid-cols-2 gap-2"
-              >
-                {detailKursus.testimonials.map((testimoni, index) => (
-                  <div
-                    key={index}
-                    className="flex gap-3 items-center w-full border border-neutral4 rounded-xl p-2"
-                  >
-                    <div className="min-w-32 min-h-32 max-w-32 max-h-32 overflow-hidden rounded-lg">
-                      <Image
-                        src={testimoni.image}
-                        alt={testimoni.name}
-                        width={150}
-                        height={150}
-                        className="w-full"
-                      />
-                    </div>
-                    <div className="w-full">
-                      <p className="text-sm md:text-base mb-2 font-medium">
-                        “{testimoni.comment}”
-                      </p>
-                      <div className="flex justify-between gap-1">
-                        <div className="flex items-center gap-1 text-sm">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            enable-background="new 0 0 24 24"
-                            height="18px"
-                            viewBox="0 0 24 24"
-                            width="18px"
-                            className="fill-yellow-500"
-                          >
-                            <g>
-                              <path d="M0 0h24v24H0V0z" fill="none" />
-                              <path d="M0 0h24v24H0V0z" fill="none" />
-                            </g>
-                            <g>
-                              <path d="m12 17.27 4.15 2.51c.76.46 1.69-.22 1.49-1.08l-1.1-4.72 3.67-3.18c.67-.58.31-1.68-.57-1.75l-4.83-.41-1.89-4.46c-.34-.81-1.5-.81-1.84 0L9.19 8.63l-4.83.41c-.88.07-1.24 1.17-.57 1.75l3.67 3.18-1.1 4.72c-.2.86.73 1.54 1.49 1.08l4.15-2.5z" />
-                            </g>
-                          </svg>
-                          <p className="text-xs md:text-sm">
-                            {testimoni.rating}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-xs md:text-sm font-semibold">
-                            {testimoni.name}
-                          </p>
-                          <p className="text-xs md:text-sm">{testimoni.nim}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="max-w-5xl min-h-96 mx-auto">
-                <p className="text-neutral2 font-medium text-sm lg:text-base">
-                  Belum ada testimoni di kursus ini
-                </p>
-              </div>
-            ))}
+          </div>
         </section>
-      </main>
+      )}
+
       <Footer />
     </div>
   );

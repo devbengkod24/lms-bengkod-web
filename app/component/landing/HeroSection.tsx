@@ -39,7 +39,7 @@ export default function HeroSection({ statistics }: HeroSectionProps) {
               <span
                 className="text-transparent bg-clip-text"
                 style={{
-                  backgroundImage: "linear-gradient(95deg, #2563EB 10%, #5B8DEF 90%)",
+                  backgroundImage: "linear-gradient(95deg, #1D4ED8 10%, #0891B2 90%)",
                 }}
               >
                 Ide
@@ -49,7 +49,7 @@ export default function HeroSection({ statistics }: HeroSectionProps) {
               <span
                 className="text-transparent bg-clip-text"
                 style={{
-                  backgroundImage: "linear-gradient(95deg, #2563EB 10%, #5B8DEF 90%)",
+                  backgroundImage: "linear-gradient(95deg, #1D4ED8 10%, #0891B2 90%)",
                 }}
               >
                 Kode
@@ -67,7 +67,7 @@ export default function HeroSection({ statistics }: HeroSectionProps) {
             <div className="flex gap-3.5 mt-5">
               <Link
                 href="/masuk"
-                className="bg-blue-600 text-white font-semibold text-base px-7 py-3.5 rounded-xl hover:-translate-y-0.5 hover:shadow-lg hover:shadow-blue-600/30 transition-all duration-150"
+                className="bg-primary1 text-white font-semibold text-base px-7 py-3.5 rounded-xl hover:-translate-y-0.5 hover:shadow-lg hover:shadow-blue-600/30 transition-all duration-150"
               >
                 Mulai Belajar
               </Link>

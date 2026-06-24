@@ -73,6 +73,7 @@ const HomePage = () => {
     ],
   });
   const [activeIdPath, setActiveIdPath] = useState(1);
+  const [courseLoading, setCourseLoading] = useState(true);
 
   const handleActivePath = (id: number) => {
     setActiveIdPath(id);
@@ -95,6 +96,7 @@ const HomePage = () => {
       // Response Path Detail
       const responsePathDetail = await getHomePathDetail(activeIdPath);
       setPathDetail(responsePathDetail.data);
+      setCourseLoading(false);
     };
     fetchData();
   }, [activeIdPath]);
@@ -144,7 +146,7 @@ const HomePage = () => {
       <Header />
       <HeroSection statistics={statistics} />
       <WhySection />
-      <CourseSection listPaths={listPaths} pathDetail={pathDetail} activeIdPath={activeIdPath} onPathChange={handleActivePath} /> 
+      <CourseSection listPaths={listPaths} pathDetail={pathDetail} activeIdPath={activeIdPath} onPathChange={handleActivePath} isLoading={courseLoading} /> 
       <TestimonialSection testimonies={testimonies} />
       <FaqSection faqs={faqs} openIndex={openIndex} toggleFAQ={toggleFAQ} />
       <Footer />
