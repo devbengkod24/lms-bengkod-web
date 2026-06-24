@@ -21,6 +21,10 @@ const Header = () => {
       link: "learning-path",
       text: "Learning Path",
     },
+     {
+      link: "kursus",
+      text: "Kursus",
+    },
     {
       link: "about",
       text: "Tentang Kami",

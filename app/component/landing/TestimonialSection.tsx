@@ -74,7 +74,7 @@ export default function TestimonialSection({
     <section
       className="relative overflow-hidden px-16 py-24"
       style={{
-        background: "linear-gradient(135deg, #1A2A6C 0%, #2563EB 60%, #5B8DEF 100%)",
+        background: "linear-gradient(135deg, #1D4ED8 0%, #0891B2 100%)",
       }}
     >
       {/* Decorative circles */}

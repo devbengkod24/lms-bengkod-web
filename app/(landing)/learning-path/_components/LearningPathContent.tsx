@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { PathResponse } from "@/app/interface/LearningPath";
 
 import {
@@ -22,10 +23,11 @@ const LearningPathContent = ({ selectedMenu }) => {
   const daftarKelasRef = useRef<HTMLElement | null>(null);
 
   const login = loggedIn();
+  const router = useRouter();
 
   const handleEnrollLearningPath = async () => {
     if (!login) {
-      toast.error("Silakan masuk untuk mendaftar jalur pembelajaran ini.");
+      router.push("/masuk");
       return;
     }
     try {
@@ -251,7 +253,7 @@ const LearningPathContent = ({ selectedMenu }) => {
                       <div className="rating flex items-center">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
-                          enable-background="new 0 0 24 24"
+                          enableBackground="new 0 0 24 24"
                           height="18px"
                           viewBox="0 0 24 24"
                           width="18px"

@@ -51,7 +51,7 @@ export default function FaqSection({ faqs, openIndex, toggleFAQ }: FaqSectionPro
             <span
               className="text-transparent bg-clip-text"
               style={{
-                backgroundImage: "linear-gradient(95deg, #2563EB 10%, #5B8DEF 90%)",
+                backgroundImage: "linear-gradient(95deg, #1D4ED8 10%, #0891B2 90%)",
               }}
             >
               Ditanyakan

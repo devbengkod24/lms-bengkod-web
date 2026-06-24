@@ -34,6 +34,7 @@ interface CourseSectionProps {
   pathDetail: PathDetail;
   activeIdPath: number;
   onPathChange: (id: number) => void;
+  isLoading?: boolean;
 }
 
 const thumbGradients = [
@@ -55,11 +56,31 @@ function StarRating({ rating }: { rating: number }) {
   );
 }
 
+function SkeletonLine({ className = "" }: { className?: string }) {
+  return <div className={`animate-pulse bg-slate-200 rounded ${className}`} />;
+}
+
+function SkeletonCard() {
+  return (
+    <div className="rounded-xl overflow-hidden border border-slate-100 bg-white">
+      <div className="h-32 animate-pulse bg-slate-200" />
+      <div className="p-3.5 space-y-2.5">
+        <SkeletonLine className="h-4 w-3/4" />
+        <div className="flex items-center gap-3">
+          <SkeletonLine className="h-3 w-16" />
+          <SkeletonLine className="h-3 w-20" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function CourseSection({
   listPaths,
   pathDetail,
   activeIdPath,
   onPathChange,
+  isLoading,
 }: CourseSectionProps) {
   return (
     <section className="relative px-4 py-16 md:px-16 md:py-24 bg-white">
@@ -75,7 +96,7 @@ export default function CourseSection({
             Eksplor{" "}
             <span
               className="text-transparent bg-clip-text"
-              style={{ backgroundImage: "linear-gradient(95deg, #2563EB 10%, #5B8DEF 90%)" }}
+              style={{ backgroundImage: "linear-gradient(95deg, #1D4ED8 10%, #0891B2 90%)" }}
             >
               Kursus
             </span>{" "}
@@ -103,11 +124,13 @@ export default function CourseSection({
                   style={isActive ? { background: "#1A2A6C" } : {}}
                 >
                   <div className="w-5 h-5 rounded-full overflow-hidden flex-shrink-0">
-                    <img
-                      src={path.image || undefined}
-                      alt={path.name}
-                      className="w-full h-full object-cover"
-                    />
+                    {path.image && (
+                      <img
+                        src={path.image}
+                        alt={path.name}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
                   </div>
                   {path.name}
                 </button>
@@ -140,11 +163,13 @@ export default function CourseSection({
                     }`}
                   >
                     <div className={`w-9 h-9 rounded-lg overflow-hidden flex-shrink-0 ${isActive ? "ring-2 ring-blue-600" : ""}`}>
-                      <img
-                        src={path.image || undefined}
-                        alt={path.name}
-                        className="w-full h-full object-cover"
-                      />
+                      {path.image && (
+                        <img
+                          src={path.image}
+                          alt={path.name}
+                          className="w-full h-full object-cover"
+                        />
+                      )}
                     </div>
                     <span className={`text-sm font-semibold truncate ${isActive ? "text-blue-600" : "text-slate-800"}`}>
                       {path.name}
@@ -192,7 +217,13 @@ export default function CourseSection({
             </p>
 
             {/* Course Grid */}
-            {pathDetail.courses.length === 0 ? (
+            {isLoading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <SkeletonCard key={i} />
+                ))}
+              </div>
+            ) : pathDetail.courses.length === 0 ? (
               <div className="py-10 text-center text-slate-500 text-sm">
                 🚧 Kursus untuk path ini segera hadir.
               </div>
@@ -211,11 +242,13 @@ export default function CourseSection({
                         className="h-32 flex items-center justify-center relative overflow-hidden"
                         style={{ background: gradient }}
                       >
-                        <img
-                          src={course.image || undefined}
-                          alt={course.title}
-                          className="w-full h-full object-cover"
-                        />
+                        {course.image && (
+                          <img
+                            src={course.image}
+                            alt={course.title}
+                            className="w-full h-full object-cover"
+                          />
+                        )}
                         <span
                           className={`absolute top-2.5 right-2.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-white ${
                             course.level === "Pemula"
