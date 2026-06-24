@@ -87,7 +87,7 @@ const KelasPage = () => {
 
       <main className="max-w-5xl mx-auto px-2 lg:px-4 py-4 min-h-screen">
         {/* Judul dan Deskripsi Singkat */}
-        <div className="w-full mx-auto pt-6 pb-10 lg:pt-10 lg:pb-20 text-center">
+        <div className="w-full mx-auto pt-6 pb-10 lg:pt-10 lg:pb-12 text-center">
           <h2 className="font-bold">
             <strong className="font-bold bg-gradient-to-r from-blue-700 to-cyan-600 bg-clip-text text-transparent">
               Kursus
@@ -114,7 +114,7 @@ const KelasPage = () => {
                   xmlns="http://www.w3.org/2000/svg"
                 >
                   <path
-                    fill-rule="evenodd"
+                    fillRule="evenodd"
                     d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
                     clipRule="evenodd"
                   ></path>
@@ -146,13 +146,21 @@ const KelasPage = () => {
               >
                 <div className="h-full bg-white rounded-lg p-4">
                   <div className="relative w-full h-[180px] rounded-md overflow-hidden bg-neutral5">
-                    <Image
-                      src={k.image}
-                      alt={k.title}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 30vw"
-                    />
+                    {k.image ? (
+                      <Image
+                        src={k.image}
+                        alt={k.title}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 30vw"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-neutral3">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" strokeWidth="2">
+                          <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                      </div>
+                    )}
                   </div>
                   <div className="mt-2 flex flex-col justify-between gap-1">
                     {/* Judul Kursus */}
@@ -180,7 +188,7 @@ const KelasPage = () => {
                       <div className="flex items-center gap-1 text-sm">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
-                          enable-background="new 0 0 24 24"
+                          enableBackground="new 0 0 24 24"
                           height="18px"
                           viewBox="0 0 24 24"
                           width="18px"

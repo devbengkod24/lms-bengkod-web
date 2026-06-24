@@ -5,7 +5,7 @@ import Cookies from "js-cookie";
 
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
-import { AssistantRespon } from "@/app/interface/UserManagement";
+import { AssistantRespon, getAssistantIdentityCode } from "@/app/interface/UserManagement";
 import { deleteAssistant, getAllAssistantData } from "@/app/api/manageUser";
 import Pagination from "@/app/component/general/PaginationCustom";
 import Modal from "@/app/component/general/Modal";
@@ -27,6 +27,8 @@ const HomeDashboardPenggunaAsisten = () => {
     id: number;
     name: string;
   } | null>(null);
+  // Track asisten row mana yang sedang expand list kelas (multi-line).
+  const [expandedId, setExpandedId] = useState<number | null>(null);
 
   const openModal = (id: number, name: string) => {
     setSelectedAssistant({ id, name });
@@ -159,14 +161,20 @@ const HomeDashboardPenggunaAsisten = () => {
             <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
               <tr className="text-center">
                 <th className="px-6 py-4 text-left font-medium w-16">No</th>
-                <th className="px-6 py-4 text-left font-medium min-w-[200px]">
+                <th className="px-6 py-4 text-left font-medium min-w-[150px]">
                   Nama Asisten
                 </th>
-                <th className="px-6 py-4 text-left font-medium min-w-[120px]">
+                <th className="px-6 py-4 text-left font-medium min-w-[170px]">
                   NIM
                 </th>
-                <th className="px-6 py-4 text-left font-medium min-w-[200px]">
+                <th className="px-6 py-4 text-left font-medium min-w-[150px]">
                   Email
+                </th>
+                <th className="px-6 py-4 text-left font-medium min-w-[200px]">
+                  Kelas Aktif
+                </th>
+                <th className="px-6 py-4 text-center font-medium w-32 whitespace-nowrap">
+                  Siswa Aktif
                 </th>
                 <th className="px-6 py-4 text-center font-medium w-24">
                   Status
@@ -189,15 +197,49 @@ const HomeDashboardPenggunaAsisten = () => {
                       {(currentPage - 1) * itemsPerPage + index + 1}
                     </td>
                     <td className="px-6 py-4 min-w-[200px]">
-                      <p className="font-semibold text-[#1E3A8A] whitespace-normal break-words">
+                      <p className="font-semibold text-sm text-[#1E3A8A] whitespace-normal break-words">
                         {listAsisten.name}
                       </p>
                     </td>
-                    <td className="px-6 py-4 text-[#888888] min-w-[120px]">
-                      {listAsisten.nim}
+                    <td className="px-6 py-4 text-sm text-[#888888] min-w-[170px] whitespace-nowrap">
+                      {getAssistantIdentityCode(listAsisten)}
                     </td>
-                    <td className="px-6 py-4 text-[#888888] min-w-[200px] whitespace-normal break-words">
+                    <td className="px-6 py-4 text-sm text-[#888888] min-w-[200px] whitespace-normal break-words">
                       {listAsisten.email}
+                    </td>
+                    <td className="px-6 py-4 text-left min-w-[200px]">
+                      {(() => {
+                        const classes = listAsisten.active_classrooms ?? [];
+                        if (classes.length === 0) {
+                          return <span className="text-xs text-[#888888]">—</span>;
+                        }
+                        return (
+                          <div className="flex flex-wrap gap-1.5">
+                            {classes.map((cls) => (
+                              <span
+                                key={cls.id}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs border border-blue-200 text-blue-700 bg-transparent whitespace-nowrap"
+                                title={cls.name}
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  height="11px"
+                                  viewBox="0 0 24 24"
+                                  width="11px"
+                                  className="fill-blue-700 shrink-0"
+                                >
+                                  <path d="M0 0h24v24H0V0z" fill="none" />
+                                  <path d="M20 6h-2.18c.07-.44.18-.86.18-1.3C18 2.12 15.88 0 13.3 0c-1.3 0-2.4.5-3.19 1.3L9 2.41 7.89 1.3C7.1.5 6 0 4.7 0 2.12 0 0 2.12 0 4.7c0 .44.11.86.18 1.3H0v14c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-8.5 13H4V8h7.5v11zm8.5 0h-7.5V8H20v11z" />
+                                </svg>
+                                {cls.name}
+                              </span>
+                            ))}
+                          </div>
+                        );
+                      })()}
+                    </td>
+                    <td className="px-6 py-4 text-center w-28">
+                      {listAsisten.active_students_count ?? 0}
                     </td>
                     <td className="px-6 py-4 text-center w-24">
                       {listAsisten.is_active ? (
@@ -257,7 +299,7 @@ const HomeDashboardPenggunaAsisten = () => {
               ) : (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={8}
                     className="px-6 py-8 text-center text-[#888888]"
                   >
                     <div className="flex flex-col items-center gap-2">

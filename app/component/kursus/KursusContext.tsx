@@ -56,6 +56,7 @@ interface KursusContextType {
   addCompletedItem: (itemId: number) => void;
   isSidebarCollapsed: boolean;
   setSidebarCollapsed: (collapsed: boolean) => void;
+  toggleSidebar: () => void;
 }
 
 const KursusContext = createContext<KursusContextType | null>(null);
@@ -92,6 +93,8 @@ export function KursusProvider({
   const addCompletedItem = (itemId: number) => {
     setCompletedItems((prev) => (prev.includes(itemId) ? prev : [...prev, itemId]));
   };
+
+  const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
 
   useEffect(() => {
     setCompletedItems((prev) => {
@@ -140,7 +143,7 @@ export function KursusProvider({
   }, [courseId, pathIdFromUrl]);
 
   return (
-    <KursusContext.Provider value={{ courseId, sections: initialSections, courseTitle, courseProgress, completedItems, currentArticle, setCurrentArticle, addCompletedItem, isSidebarCollapsed, setSidebarCollapsed }}>
+    <KursusContext.Provider value={{ courseId, sections: initialSections, courseTitle, courseProgress, completedItems, currentArticle, setCurrentArticle, addCompletedItem, isSidebarCollapsed, setSidebarCollapsed, toggleSidebar }}>
       {children}
     </KursusContext.Provider>
   );

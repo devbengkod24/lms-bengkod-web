@@ -64,6 +64,8 @@ const HomeDashboardAbsensiPage = () => {
   >(null);
   const [filteredStatus, setFilteredStatus] = useState<string>("menunggu");
 
+  const [totalAll, setTotalAll] = useState(0);
+  const [totalMenunggu, setTotalMenunggu] = useState(0);
   const [totalApproved, setTotalApproved] = useState(0);
   const [totalRejected, setTotalRejected] = useState(0);
 
@@ -144,7 +146,11 @@ const HomeDashboardAbsensiPage = () => {
       data?.filter((izin) => izin.approve_status === 2).length || 0;
     const totalRejected =
       data?.filter((izin) => izin.approve_status === 3).length || 0;
+    const totalMenunggu =
+      data?.filter((izin) => izin.approve_status === 1).length || 0;
 
+    setTotalAll(data?.length || 0);
+    setTotalMenunggu(totalMenunggu);
     setTotalApproved(totalApproved);
     setTotalRejected(totalRejected);
   };
@@ -242,12 +248,241 @@ const HomeDashboardAbsensiPage = () => {
 
   return (
     <>
-      <div className="overflow-x-auto">
-        {/* Searching + Button */}
-        <div className="flex  flex-col w-full md:flex-row sm:justify-between items-center gap-2 pb-4">
-          <div className="grid grid-cols-2 gap-5 sm:gap-1 md:gap-1 ">
-            {/* Search */}
-            <div className="relative ml-2">
+      <div className="space-y-4">
+        {/* HERO */}
+        <div
+          className="rounded-[14px] border border-gray-200 overflow-hidden mt-2 shadow-[0_2px_16px_rgba(0,0,0,0.10)]"
+        >
+          <div
+            className="px-8 py-10 flex items-center justify-between gap-4 relative overflow-hidden"
+            style={{
+              background:
+                "linear-gradient(110deg, #1B2F6E 0%, #2A4FC0 60%, #3B63E0 100%)",
+            }}
+          >
+            <div
+              style={{
+                position: "absolute",
+                right: "-40px",
+                top: "-40px",
+                width: "200px",
+                height: "200px",
+                borderRadius: "50%",
+                background: "rgba(255,255,255,0.06)",
+                pointerEvents: "none",
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                right: "80px",
+                bottom: "-60px",
+                width: "150px",
+                height: "150px",
+                borderRadius: "50%",
+                background: "rgba(255,255,255,0.04)",
+                pointerEvents: "none",
+              }}
+            />
+            <div
+              className="flex items-center gap-4"
+              style={{ position: "relative", zIndex: 1 }}
+            >
+              <div
+                className="bg-white/10 p-3 rounded-xl shrink-0 flex items-center justify-center"
+                style={{ backdropFilter: "blur(4px)" }}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="28"
+                  height="28"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="text-white"
+                >
+                  <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                  <path d="m9 14 2 2 4-4" />
+                </svg>
+              </div>
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-cyan-300 mb-1">
+                  Persetujuan Izin
+                </p>
+                <h2 className="text-white text-2xl font-bold leading-tight">
+                  Manajemen Absensi
+                </h2>
+                <p className="text-[12.5px] text-white/55 mt-1 flex items-center gap-1.5">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="inline-block"
+                  >
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                    <path d="M6 12v5c3 3 10 3 12 0v-5" />
+                  </svg>
+                  Review pengajuan izin mahasiswa
+                </p>
+              </div>
+            </div>
+            <span
+              className="bg-white/10 border border-white/20 text-white text-xs font-medium px-5 py-2 rounded-full whitespace-nowrap"
+              style={{ position: "relative", zIndex: 1 }}
+            >
+              Semua Kelas
+            </span>
+          </div>
+        </div>
+
+        {/* STAT CARDS */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+          <div className="bg-white rounded-[14px] p-4 border border-gray-200 flex items-center gap-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md relative overflow-hidden">
+            <div
+              className="absolute top-0 left-0 right-0 h-[3px]"
+              style={{ background: "linear-gradient(90deg, #1D4ED8, #06B6D4)" }}
+            />
+            <div className="w-12 h-12 rounded-[9px] bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-[30px] font-bold text-[#1E2A4A] leading-none">
+                {totalAll}
+              </p>
+              <p className="text-xs text-[#7A85A3] mt-1">Total Pengajuan</p>
+              <span className="text-[10.5px] font-semibold px-2 rounded-full bg-[#EEF0F8] text-[#7A85A3] inline-block mt-1">
+                Semua status
+              </span>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-[14px] p-4 border border-gray-200 flex items-center gap-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md relative overflow-hidden">
+            <div
+              className="absolute top-0 left-0 right-0 h-[3px]"
+              style={{ background: "linear-gradient(90deg, #F59E0B, #FCD34D)" }}
+            />
+            <div className="w-12 h-12 rounded-[9px] bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-[30px] font-bold text-[#1E2A4A] leading-none">
+                {totalMenunggu}
+              </p>
+              <p className="text-xs text-[#7A85A3] mt-1">Menunggu</p>
+              <span className="text-[10.5px] font-semibold px-2 rounded-full bg-amber-50 text-amber-700 inline-block mt-1">
+                Perlu review
+              </span>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-[14px] p-4 border border-gray-200 flex items-center gap-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md relative overflow-hidden">
+            <div
+              className="absolute top-0 left-0 right-0 h-[3px]"
+              style={{ background: "linear-gradient(90deg, #10B981, #34D399)" }}
+            />
+            <div className="w-12 h-12 rounded-[9px] bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-[30px] font-bold text-[#1E2A4A] leading-none">
+                {totalApproved}
+              </p>
+              <p className="text-xs text-[#7A85A3] mt-1">Diterima</p>
+              <span className="text-[10.5px] font-semibold px-2 rounded-full bg-emerald-50 text-emerald-700 inline-block mt-1">
+                Disetujui
+              </span>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-[14px] p-4 border border-gray-200 flex items-center gap-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md relative overflow-hidden">
+            <div
+              className="absolute top-0 left-0 right-0 h-[3px]"
+              style={{ background: "linear-gradient(90deg, #EF4444, #F87171)" }}
+            />
+            <div className="w-12 h-12 rounded-[9px] bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="15" y1="9" x2="9" y2="15" />
+                <line x1="9" y1="9" x2="15" y2="15" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-[30px] font-bold text-[#1E2A4A] leading-none">
+                {totalRejected}
+              </p>
+              <p className="text-xs text-[#7A85A3] mt-1">Ditolak</p>
+              <span className="text-[10.5px] font-semibold px-2 rounded-full bg-red-50 text-red-700 inline-block mt-1">
+                Ditolak
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Search + Filter */}
+        <div className="flex flex-col w-full md:flex-row sm:justify-between items-center gap-2">
+          <div className="grid grid-cols-2 gap-3 w-full md:w-auto">
+            <div className="relative">
               <div className="absolute inset-y-0 left-0 flex items-center ps-3 pointer-events-none">
                 <svg
                   className="w-5 h-5 text-neutral3"
@@ -267,28 +502,11 @@ const HomeDashboardAbsensiPage = () => {
                 type="text"
                 id="table-search"
                 onChange={handleSearchChange}
-                className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+                className="block w-full md:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
                 placeholder="Cari Mahasiswa"
               />
             </div>
-
             <StatusFilterDropdown onFilterChange={handleFilterChange} />
-          </div>
-
-          <div className="flex w-full md:w-1/2 lg:w-1/3 gap-2">
-            <div className="box-tolak px-3 text-white w-full rounded-md flex justify-center items-center bg-primary1">
-              <span className="font-semibold pr-1 text-xl">
-                {totalRejected}
-              </span>{" "}
-              Ditolak
-            </div>
-
-            <div className="box-tolak px-3 text-white w-full p-2 rounded-md flex justify-center items-center bg-primary1">
-              <span className="font-semibold pr-1 text-xl">
-                {totalApproved}
-              </span>{" "}
-              Diterima
-            </div>
           </div>
         </div>
 
@@ -439,36 +657,38 @@ const HomeDashboardAbsensiPage = () => {
           </>
         ) : (
           <>
-            <div className="overflow-x-auto bg-white rounded-[12px] shadow-sm border border-gray-200">
+            <div className="overflow-x-auto bg-white rounded-[14px] shadow-sm border border-gray-200">
               <table className="min-w-full text-sm">
-                <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
-                  <tr className="text-center">
-                    <th className="px-6 py-4 text-left font-medium w-16">No</th>
-                    <th className="px-6 py-4 text-left font-medium min-w-[200px]">
+                <thead className="bg-[#F7F9FF] text-[#7A85A3]">
+                  <tr>
+                    <th className="px-5 py-2.5 text-left font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap w-12">
+                      No
+                    </th>
+                    <th className="px-5 py-2.5 text-left font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap min-w-[200px]">
                       Nama Mahasiswa
                     </th>
-                    <th className="px-6 py-4 text-left font-medium min-w-[150px]">
+                    <th className="px-5 py-2.5 text-left font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap min-w-[150px]">
                       Mata Kuliah
                     </th>
-                    <th className="px-6 py-4 text-center font-medium w-32">
+                    <th className="px-5 py-2.5 text-center font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap w-32">
                       Pertemuan
                     </th>
-                    <th className="px-6 py-4 text-center font-medium min-w-[120px]">
-                      Tanggal Permohonan
+                    <th className="px-5 py-2.5 text-center font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap min-w-[120px]">
+                      Tanggal
                     </th>
-                    <th className="px-6 py-4 text-left font-medium min-w-[150px]">
+                    <th className="px-5 py-2.5 text-left font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap min-w-[150px]">
                       Keterangan
                     </th>
-                    <th className="px-6 py-4 text-center font-medium w-20">
+                    <th className="px-5 py-2.5 text-center font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap w-20">
                       File
                     </th>
-                    <th className="px-6 py-4 text-left font-medium min-w-[120px]">
+                    <th className="px-5 py-2.5 text-left font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap min-w-[120px]">
                       Pesan
                     </th>
-                    <th className="px-6 py-4 text-center font-medium w-24">
+                    <th className="px-5 py-2.5 text-center font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap w-28">
                       Status
                     </th>
-                    <th className="px-6 py-4 text-center font-medium min-w-[120px]">
+                    <th className="px-5 py-2.5 text-center font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap w-28">
                       Aksi
                     </th>
                   </tr>
@@ -478,7 +698,7 @@ const HomeDashboardAbsensiPage = () => {
                     filteredData.map((izin, index) => (
                       <tr
                         key={izin.id}
-                        className="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200"
+                        className="border-b border-gray-100 hover:bg-[#F7F9FF] transition-colors duration-100"
                       >
                         <td className="px-6 py-4 text-[#888888] w-16">
                           {index + 1}
@@ -561,49 +781,57 @@ const HomeDashboardAbsensiPage = () => {
                             </span>
                           )}
                         </td>
-                        <td className="px-6 py-4 min-w-[120px]">
-                          <div className="flex gap-1 justify-center flex-wrap">
+                        <td className="px-5 py-3.5 w-28">
+                          <div className="flex gap-1.5 justify-center">
                             <button
+                              type="button"
                               onClick={() =>
                                 openModalForApproval(izin.presence?.id, izin.id)
                               }
-                              className="bg-green-500 hover:bg-green-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-green-500/50 focus:outline-none"
+                              className="rounded-full bg-emerald-50 text-emerald-600 border-0 inline-flex items-center justify-center transition-all duration-150 hover:bg-emerald-600 hover:text-white hover:shadow-[0_4px_14px_rgba(16,185,129,0.4)] hover:scale-110 focus:outline-none"
+                              style={{ width: "34px", height: "34px" }}
+                              title="Setujui Izin"
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                height="16px"
+                                width="17"
+                                height="17"
                                 viewBox="0 0 24 24"
-                                width="16px"
-                                className="fill-white"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
                               >
-                                <path
-                                  d="M0 0h24v24H0V0zm0 0h24v24H0V0z"
-                                  fill="none"
-                                />
-                                <path d="M13.12 2.06 7.58 7.6c-.37.37-.58.88-.58 1.41V19c0 1.1.9 2 2 2h9c.8 0 1.52-.48 1.84-1.21l3.26-7.61C23.94 10.2 22.49 8 20.34 8h-5.65l.95-4.58c.1-.5-.05-1.01-.41-1.37-.59-.58-1.53-.58-2.11.01zM3 21c1.1 0 2-.9 2-2v-8c0-1.1-.9-2-2-2s-2 .9-2 2v8c0 1.1.9 2 2 2z" />
+                                <path d="M7 10v12" />
+                                <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
                               </svg>
                             </button>
                             <button
+                              type="button"
                               onClick={() =>
                                 openModalForRejection(
                                   izin.presence?.id,
                                   izin.id
                                 )
                               }
-                              className="bg-red-500 hover:bg-red-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none"
+                              className="rounded-full bg-red-50 text-red-600 border-0 inline-flex items-center justify-center transition-all duration-150 hover:bg-red-600 hover:text-white hover:shadow-[0_4px_14px_rgba(239,68,68,0.4)] hover:scale-110 focus:outline-none"
+                              style={{ width: "34px", height: "34px" }}
+                              title="Tolak Izin"
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                height="16px"
+                                width="17"
+                                height="17"
                                 viewBox="0 0 24 24"
-                                width="16px"
-                                className="fill-white"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
                               >
-                                <path
-                                  d="M0 0h24v24H0V0zm0 0h24v24H0V0z"
-                                  fill="none"
-                                />
-                                <path d="m10.88 21.94 5.53-5.54c.37-.37.58-.88.58-1.41V5c0-1.1-.9-2-2-2H6c-.8 0-1.52.48-1.83 1.21L.91 11.82C.06 13.8 1.51 16 3.66 16h5.65l-.95 4.58c-.1.5.05 1.01.41 1.37.59.58 1.53.58 2.11-.01zM21 3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2s2-.9 2-2V5c0-1.1-.9-2-2-2z" />
+                                <path d="M17 14V2" />
+                                <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z" />
                               </svg>
                             </button>
                           </div>

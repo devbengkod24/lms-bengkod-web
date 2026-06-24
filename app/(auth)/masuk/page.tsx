@@ -122,7 +122,7 @@ const MasukPage = () => {
               <p className="text-sm text-neutral3 mb-8 lg:mb-10">
                 Belum punya akun?{" "}
                 <Link
-                  href="/daftar"
+                  href={`/${process.env.NEXT_PUBLIC_REGISTER_SECRET}/daftar`}
                   className="text-primary1 font-medium hover:underline"
                 >
                   Daftar di sini
