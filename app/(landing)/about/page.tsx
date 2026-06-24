@@ -103,10 +103,11 @@ const AboutPage = () => {
         {/* Background Image with Gradient Overlay */}
         <div className="absolute inset-0 z-0">
           <Image
-            src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1600"
+            src="/img/about-us.jpeg"
             alt="Tim Bengkel Koding"
             fill
-            className="object-cover object-center"
+            className="object-cover"
+            style={{ objectPosition: "center 75%" }}
             priority
           />
           {/* Gradient overlay - left dark to right transparent, bottom dark to top transparent */}
@@ -151,11 +152,10 @@ const AboutPage = () => {
               <button
                 key={batch}
                 onClick={() => setSelectedBatch(batch as "21" | "22" | "23")}
-                className={`px-5 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
-                  selectedBatch === batch
+                className={`px-5 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap ${selectedBatch === batch
                     ? "bg-[#1e2d6b] text-white shadow-sm"
                     : "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200"
-                }`}
+                  }`}
               >
                 Batch 20{batch}
               </button>
@@ -170,8 +170,8 @@ const AboutPage = () => {
               selectedBatch === "21"
                 ? "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1200"
                 : selectedBatch === "22"
-                ? "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200"
-                : "https://images.unsplash.com/photo-1556761175-4b46a572b786?w=1200"
+                  ? "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200"
+                  : "https://images.unsplash.com/photo-1556761175-4b46a572b786?w=1200"
             }
             alt={`Batch ${selectedBatch} Photo`}
             fill
