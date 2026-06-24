@@ -28,7 +28,7 @@ export interface Path {
 
 // Define the data interface for the response
 export interface DataPath {
-  path: Path;
+  path: DetailPathResponse;
   roadmap: RoadmapStep[];
 }
 
