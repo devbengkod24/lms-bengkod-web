@@ -1,0 +1,125 @@
+"use client";
+
+interface Faq {
+  id: number;
+  question: string;
+  answer: string;
+}
+
+interface FaqSectionProps {
+  faqs: Faq[];
+  openIndex: number | null;
+  toggleFAQ: (index: number) => void;
+}
+
+export default function FaqSection({ faqs, openIndex, toggleFAQ }: FaqSectionProps) {
+  return (
+    <section className="relative px-16 py-24 bg-white overflow-hidden">
+      {/* Decorative blobs */}
+      <div
+        className="absolute rounded-full pointer-events-none"
+        style={{
+          width: "320px",
+          height: "320px",
+          background: "radial-gradient(circle, #dce7ff 0%, transparent 70%)",
+          top: "-80px",
+          right: "-100px",
+          opacity: 0.5,
+        }}
+      />
+      <div
+        className="absolute rounded-full pointer-events-none"
+        style={{
+          width: "200px",
+          height: "200px",
+          background: "radial-gradient(circle, #fff3d6 0%, transparent 70%)",
+          bottom: "40px",
+          left: "-60px",
+          opacity: 0.4,
+        }}
+      />
+
+      <div className="relative z-10 max-w-4xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-14">
+          <div className="inline-flex items-center gap-2 text-blue-600 font-semibold text-sm mb-3.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+            FAQ
+          </div>
+          <h2 className="font-bold text-4xl text-slate-900 leading-tight tracking-tight mb-3.5">
+            Pertanyaan yang Sering{" "}
+            <span
+              className="text-transparent bg-clip-text"
+              style={{
+                backgroundImage: "linear-gradient(95deg, #2563EB 10%, #5B8DEF 90%)",
+              }}
+            >
+              Ditanyakan
+            </span>
+          </h2>
+          <p className="text-slate-500 text-base max-w-sm mx-auto">
+            Ada yang ingin kamu tanyakan? Kami siapkan jawabannya di sini.
+          </p>
+        </div>
+
+        {/* FAQ List */}
+        <div className="flex flex-col gap-3">
+          {faqs.map((faq, index) => {
+            const isOpen = openIndex === index;
+            return (
+              <div
+                key={faq.id}
+                className={`bg-white rounded-2xl overflow-hidden transition-all duration-200 ${
+                  isOpen
+                    ? "border border-blue-200 shadow-lg"
+                    : "border border-slate-100 hover:border-slate-200"
+                }`}
+              >
+                <button
+                  onClick={() => toggleFAQ(index)}
+                  className="w-full flex items-center justify-between gap-4 p-5 text-left"
+                >
+                  <span
+                    className={`font-semibold text-sm md:text-base transition-colors ${
+                      isOpen ? "text-blue-600" : "text-slate-900"
+                    }`}
+                  >
+                    {faq.question}
+                  </span>
+                  <div
+                    className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-200 ${
+                      isOpen ? "bg-blue-600 rotate-45" : "bg-blue-50"
+                    }`}
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke={isOpen ? "white" : "#2563EB"}
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                    >
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                  </div>
+                </button>
+
+                <div
+                  className={`overflow-hidden transition-all duration-300 ${
+                    isOpen ? "max-h-48" : "max-h-0"
+                  }`}
+                >
+                  <div className="px-5 pb-5 text-sm text-slate-500 leading-relaxed border-t border-slate-50 pt-4">
+                    {faq.answer}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

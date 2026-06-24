@@ -101,7 +101,7 @@ const LearningPathContent = ({ selectedMenu }) => {
         <div className="desc-path mt-2 w-full text-center flex items-center justify-center ">
           <p className="text-neutral2 max-w-3xl">
             {" "}
-            {dataPath.data.path.description}
+            {dataPath.data.path.short_description}
           </p>
         </div>
         <Button
