@@ -10,8 +10,7 @@ import QuizForm from "@/app/component/kursus/quiz/QuizForm";
 import QuizResult from "@/app/component/kursus/quiz/QuizResult";
 
 export default function QuizPage() {
-  const { courseId, sections, setCurrentArticle, addCompletedItem } = useKursusContext();
-  const pathname = usePathname();
+  const { courseId, sections, setCurrentArticle, addCompletedItem, isClassExpired } = useKursusContext();  const pathname = usePathname();
   const router = useRouter();
   const pathParts = pathname.split("/");
   const idKursus = Number(pathParts[2]);
@@ -272,6 +271,7 @@ export default function QuizPage() {
           attemptsLeft={attemptsLeft}
           passingGrade={quizConfig.passingGrade}
           durationMinutes={quizConfig.durationMinutes}
+          isClassExpired={isClassExpired}
         />
       )}
 
@@ -351,6 +351,7 @@ export default function QuizPage() {
           attemptsLeft={attemptsLeft}
           bestScore={bestScore}
           onReAttempt={handleReAttempt}
+          isClassExpired={isClassExpired}
         />
       )}
     </div>

@@ -145,8 +145,12 @@ const NavigationSidebar = ({
   const currentArticleId = currentIdFromUrl;
 
   // Check user role - show progress only for student
-  const userRole = Cookies.get("user_role") || "unknown";
-  const isStudent = userRole === "student";
+  const [isStudent, setIsStudent] = useState(false);
+
+  useEffect(() => {
+    const userRole = Cookies.get("user_role") || "unknown";
+    setIsStudent(userRole === "student");
+  }, []);
 
   const [expandedSections, setExpandedSections] = useState<Set<number>>(
     new Set(sections.map((s) => s.id))
@@ -275,84 +279,84 @@ const NavigationSidebar = ({
 
               {expandedSections.has(section.id) && !isSpecialType && (
                 <div>
-                {section.sub_sections.map((subSection) => {
-                  const subSubSections = subSection.sub_sub_sections || [];
-                  const isExpanded = expandedSubSections.has(subSection.id);
-                  const isDirectlySelected = currentType === "sub-section" && subSection.id === currentIdFromUrl;
-                  const isParentOfCurrent = currentType === "sub-sub-section" && subSubSections.some((ss) => ss.id === currentIdFromUrl);
-                  // Calculate progress: (completed subsub / total subsub) * 100
-                  const subsubProgress = subSubSections.length > 0
-                    ? Math.round((subSubSections.filter((ss) => completedItems.includes(ss.id)).length / subSubSections.length) * 100)
-                    : undefined;
+                  {section.sub_sections.map((subSection) => {
+                    const subSubSections = subSection.sub_sub_sections || [];
+                    const isExpanded = expandedSubSections.has(subSection.id);
+                    const isDirectlySelected = currentType === "sub-section" && subSection.id === currentIdFromUrl;
+                    const isParentOfCurrent = currentType === "sub-sub-section" && subSubSections.some((ss) => ss.id === currentIdFromUrl);
+                    // Calculate progress: (completed subsub / total subsub) * 100
+                    const subsubProgress = subSubSections.length > 0
+                      ? Math.round((subSubSections.filter((ss) => completedItems.includes(ss.id)).length / subSubSections.length) * 100)
+                      : undefined;
 
-                  return (
-                    <div key={subSection.id}>
-                      {/* Sub Section Item - blue bg if directly selected OR is parent of active subsub */}
-                      <Link
-                        href={`/kursus/${courseId}/sub-section/${subSection.id}`}
-                        className={`pl-4 pr-2 py-1.5 flex items-center gap-2 cursor-pointer transition-colors ${(isDirectlySelected || isParentOfCurrent) ? "bg-[#EEF3FF]" : ""}`}
-                      >
-                        {isStudent ? (
-                          <SubSectionCircle
-                            completed={
-                              subSubSections.length > 0
-                                ? subSubSections.every((ss) => completedItems.includes(ss.id))
-                                : completedItems.includes(subSection.id)
-                            }
-                            active={isDirectlySelected}
-                            progress={subsubProgress}
-                          />
-                        ) : (
-                          <svg width="16" height="16" viewBox="0 0 16 16" className="flex-shrink-0">
-                            <circle cx="8" cy="8" r="6" fill="none" stroke="#d0d9f0" strokeWidth="2" />
-                          </svg>
-                        )}
-                        <span className={`text-xs flex-1 truncate ${isDirectlySelected ? "font-semibold" : ""} text-neutral1`}>{subSection.title}</span>
-                        {subSubSections.length > 0 && (
-                          <>
-                            <span className="text-[10px] text-neutral2">
-                              {subSubSections.filter((ss) => completedItems.includes(ss.id)).length}/{subSubSections.length}
-                            </span>
-                            <span
-                              onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleSubSection(subSection.id); }}
-                              className="p-1"
-                            >
-                              <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px" className={`fill-neutral3 transition-transform ${isExpanded ? "rotate-180" : "rotate-90"}`}>
-                                <path d="M328-400q-9 0-14.5-6t-5.5-14q0-2 6-14l145-145q5-5 10-7t11-2q6 0 11 2t10 7l145 145q3 3 4.5 6.5t1.5 7.5q0 8-5.5 14t-14.5 6H328Z" />
-                              </svg>
-                            </span>
-                          </>
-                        )}
-                      </Link>
+                    return (
+                      <div key={subSection.id}>
+                        {/* Sub Section Item - blue bg if directly selected OR is parent of active subsub */}
+                        <Link
+                          href={`/kursus/${courseId}/sub-section/${subSection.id}`}
+                          className={`pl-4 pr-2 py-1.5 flex items-center gap-2 cursor-pointer transition-colors ${(isDirectlySelected || isParentOfCurrent) ? "bg-[#EEF3FF]" : ""}`}
+                        >
+                          {isStudent ? (
+                            <SubSectionCircle
+                              completed={
+                                subSubSections.length > 0
+                                  ? subSubSections.every((ss) => completedItems.includes(ss.id))
+                                  : completedItems.includes(subSection.id)
+                              }
+                              active={isDirectlySelected}
+                              progress={subsubProgress}
+                            />
+                          ) : (
+                            <svg width="16" height="16" viewBox="0 0 16 16" className="flex-shrink-0">
+                              <circle cx="8" cy="8" r="6" fill="none" stroke="#d0d9f0" strokeWidth="2" />
+                            </svg>
+                          )}
+                          <span className={`text-xs flex-1 truncate ${isDirectlySelected ? "font-semibold" : ""} text-neutral1`}>{subSection.title}</span>
+                          {subSubSections.length > 0 && (
+                            <>
+                              <span className="text-[10px] text-neutral2">
+                                {subSubSections.filter((ss) => completedItems.includes(ss.id)).length}/{subSubSections.length}
+                              </span>
+                              <span
+                                onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleSubSection(subSection.id); }}
+                                className="p-1"
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px" className={`fill-neutral3 transition-transform ${isExpanded ? "rotate-180" : "rotate-90"}`}>
+                                  <path d="M328-400q-9 0-14.5-6t-5.5-14q0-2 6-14l145-145q5-5 10-7t11-2q6 0 11 2t10 7l145 145q3 3 4.5 6.5t1.5 7.5q0 8-5.5 14t-14.5 6H328Z" />
+                                </svg>
+                              </span>
+                            </>
+                          )}
+                        </Link>
 
-                      {/* Sub Sub Sections - lighter blue bg when expanded AND parent is highlighted */}
-                      {subSubSections.length > 0 && isExpanded && (
-                        <div className={`pl-6 pr-2 py-1 ${(isDirectlySelected || isParentOfCurrent) ? "bg-[#F4F7FF]" : ""}`}>
-                          <div className="space-y-1">
-                            {subSubSections.map((subSub) => {
-                              const isSubSubActive = currentType === "sub-sub-section" && subSub.id === currentIdFromUrl;
-                              return (
-                                <Link key={subSub.id} href={`/kursus/${courseId}/sub-sub-section/${subSub.id}`} className="relative flex items-center py-1 rounded-md">
-                                  <div className="w-4 h-4 flex items-center justify-center flex-shrink-0">
-                                    {isStudent ? (
-                                      <SubSubCircle completed={completedItems.includes(subSub.id)} active={isSubSubActive} />
-                                    ) : (
-                                      <svg width="16" height="16" viewBox="0 0 16 16" className="flex-shrink-0">
-                                        <circle cx="8" cy="8" r="6" fill="none" stroke="#d0d9f0" strokeWidth="2" />
-                                      </svg>
-                                    )}
-                                  </div>
-                                  <span className={`text-xs ml-2 ${isSubSubActive ? "font-semibold" : ""} text-neutral1`}>{subSub.title}</span>
-                                </Link>
-                              );
-                            })}
+                        {/* Sub Sub Sections - lighter blue bg when expanded AND parent is highlighted */}
+                        {subSubSections.length > 0 && isExpanded && (
+                          <div className={`pl-6 pr-2 py-1 ${(isDirectlySelected || isParentOfCurrent) ? "bg-[#F4F7FF]" : ""}`}>
+                            <div className="space-y-1">
+                              {subSubSections.map((subSub) => {
+                                const isSubSubActive = currentType === "sub-sub-section" && subSub.id === currentIdFromUrl;
+                                return (
+                                  <Link key={subSub.id} href={`/kursus/${courseId}/sub-sub-section/${subSub.id}`} className="relative flex items-center py-1 rounded-md">
+                                    <div className="w-4 h-4 flex items-center justify-center flex-shrink-0">
+                                      {isStudent ? (
+                                        <SubSubCircle completed={completedItems.includes(subSub.id)} active={isSubSubActive} />
+                                      ) : (
+                                        <svg width="16" height="16" viewBox="0 0 16 16" className="flex-shrink-0">
+                                          <circle cx="8" cy="8" r="6" fill="none" stroke="#d0d9f0" strokeWidth="2" />
+                                        </svg>
+                                      )}
+                                    </div>
+                                    <span className={`text-xs ml-2 ${isSubSubActive ? "font-semibold" : ""} text-neutral1`}>{subSub.title}</span>
+                                  </Link>
+                                );
+                              })}
+                            </div>
                           </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               )}
             </div>
           );
