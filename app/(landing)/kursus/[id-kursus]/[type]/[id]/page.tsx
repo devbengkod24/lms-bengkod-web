@@ -51,7 +51,7 @@ const parseYoutube = (md: string) => {
 const MarkdownRenderer = dynamic(() => import("@/app/component/general/MarkdownRenderer"), { ssr: false });
 
 export default function ContentPage() {
-  const { courseId, sections, setCurrentArticle, addCompletedItem } = useKursusContext();
+  const { courseId, sections, setCurrentArticle, addCompletedItem, isClassExpired } = useKursusContext();
   const router = useRouter();
   const pathname = usePathname();
   const pathParts = pathname.split("/");
@@ -318,6 +318,7 @@ export default function ContentPage() {
   useEffect(() => {
     if (!isStudent) return;
     if (itemType !== "ARTICLE") return;
+    if (isClassExpired) return; 
     const markAsComplete = async () => {
       try {
         const apiType = contentType === "sub-section" ? "sub-section" : "sub-sub-section";
@@ -328,7 +329,7 @@ export default function ContentPage() {
       }
     };
     markAsComplete();
-  }, [isStudent, itemType, contentType, contentId, idKursus]);
+  }, [isStudent, itemType, contentType, contentId, idKursus, isClassExpired]);
 
   const handleAssignmentSubmit = async () => {
     setIsAssignmentSubmitting(true);
@@ -421,6 +422,7 @@ export default function ContentPage() {
                 attemptsLeft={attemptState?.attempts_left ?? null}
                 maxAttempts={attemptState?.max_attempts ?? null}
                 passingGrade={attemptState?.passing_grade ?? null}
+                isClassExpired={isClassExpired}
               />
             )}
             {quizStatus === "taking" && (
@@ -474,6 +476,7 @@ export default function ContentPage() {
                 attemptsUsed={attemptState?.attempts_used}
                 attemptsLeft={attemptState?.attempts_left}
                 bestScore={attemptState?.best_score}
+                isClassExpired={isClassExpired}
               />
             )}
           </>

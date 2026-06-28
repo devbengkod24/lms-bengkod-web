@@ -101,7 +101,7 @@ const Footer = () => {
             Belajar Mengubah Ide Menjadi Kode
           </p>
           <div className="flex justify-between items-center">
-            <p className="text-xs lg:text-sm text-neutral3">&#xA9; 2024 Bengkel Koding</p>
+            <p className="text-xs lg:text-sm text-neutral3">&#xA9; 2026 Bengkel Koding</p>
             <div className="flex items-center gap-1 md:gap-2 text-neutral3">
               <Link className="text-xs lg:text-sm" href="/terms">Terms</Link>
               <span className="text-xs lg:text-sm">•</span>
