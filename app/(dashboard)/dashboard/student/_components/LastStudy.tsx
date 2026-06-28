@@ -36,12 +36,13 @@ const LastStudy = ({ lastStudys }: { lastStudys: LastStudyItem[] }) => {
         {lastStudys.slice(0, 4).map((lastStudy, index) => (
           <Link
             key={index}
-            className="flex flex-row gap-2 m-2 p-1 border-b"
             href={
               lastStudy.last_sub_section_id
-                ? `/kursus/${lastStudy.id}/artikel/${lastStudy.last_sub_section_id}`
+                ? `/kursus/${lastStudy.id}/sub-section/${lastStudy.last_sub_section_id}`
                 : `/kursus/${lastStudy.id}`
             }
+            target="_blank"
+            className="flex flex-row gap-2 m-2 p-1 border-b"
           >
             <Image
               width={400}
