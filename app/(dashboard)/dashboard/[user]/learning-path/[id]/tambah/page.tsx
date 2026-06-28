@@ -60,8 +60,25 @@ const DashboardTambahLearningPathItemPage = () => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
 
+  const [errors, setErrors] = useState<{
+    title?: string;
+    description?: string;
+  }>({});
+
+  const validate = (): boolean => {
+    const next: typeof errors = {};
+    if (!title.trim()) next.title = "Judul wajib diisi";
+    if (!description.trim()) next.description = "Deskripsi wajib diisi";
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
   const handlePostLearningItem = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validate()) {
+      toast.error("Deskripsi wajib diisi");
+      return;
+    }
     try {
       await postAdminLearningPathItem(
         learningPathId,
@@ -91,6 +108,7 @@ const DashboardTambahLearningPathItemPage = () => {
             type="text"
             name="title"
             onChange={(e) => setTitle(e.target.value)}
+            errorMessage={errors.title}
             required
           />
           <div>
@@ -108,6 +126,8 @@ const DashboardTambahLearningPathItemPage = () => {
           type="text"
           name="description"
           onChange={(e) => setDescription(e.target.value)}
+          errorMessage={errors.description}
+          required
         />
 
         <div className="text-end">
