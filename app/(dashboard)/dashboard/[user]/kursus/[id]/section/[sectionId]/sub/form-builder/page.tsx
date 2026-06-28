@@ -176,10 +176,10 @@ export default function SubSectionFormBuilderPage() {
                 const strContent = String(rawContent ?? "");
                 const safeContent =
                   rawContent != null &&
-                  rawContent !== undefined &&
-                  strContent.trim() !== "" &&
-                  strContent.toLowerCase() !== "null" &&
-                  strContent.toLowerCase() !== "undefined"
+                    rawContent !== undefined &&
+                    strContent.trim() !== "" &&
+                    strContent.toLowerCase() !== "null" &&
+                    strContent.toLowerCase() !== "undefined"
                     ? rawContent
                     : " ";
                 return {
@@ -492,7 +492,10 @@ export default function SubSectionFormBuilderPage() {
       setShowSaveSuccess(true);
     } catch (err) {
       console.error("Failed to save quiz:", err);
-      const errorMsg = err?.data?.error || err?.message || "Gagal menyimpan quiz";
+      const errorData = err?.data?.error;
+      const errorMsg = typeof errorData === "object"
+        ? Object.entries(errorData).map(([k, v]) => `${k}: ${(v as string[]).join(", ")}`).join(" | ")
+        : errorData || err?.message || "Gagal menyimpan quiz";
       setSaveErrorMessage(errorMsg);
       setShowSaveError(true);
     }
@@ -594,10 +597,10 @@ export default function SubSectionFormBuilderPage() {
                 const strContent = String(rawContent ?? "");
                 const safeContent =
                   rawContent != null &&
-                  rawContent !== undefined &&
-                  strContent.trim() !== "" &&
-                  strContent.toLowerCase() !== "null" &&
-                  strContent.toLowerCase() !== "undefined"
+                    rawContent !== undefined &&
+                    strContent.trim() !== "" &&
+                    strContent.toLowerCase() !== "null" &&
+                    strContent.toLowerCase() !== "undefined"
                     ? rawContent
                     : " ";
 
@@ -607,7 +610,7 @@ export default function SubSectionFormBuilderPage() {
                 if (isFileType && safeContent && safeContent !== " ") {
                   try {
                     fileConfig = JSON.parse(safeContent);
-                  } catch {}
+                  } catch { }
                 }
 
                 return {
@@ -783,7 +786,7 @@ export default function SubSectionFormBuilderPage() {
             const existingParsed = JSON.parse(existingSaved);
             existingStartTime = existingParsed.startTime || "";
             existingDeadline = existingParsed.deadline || "";
-          } catch {}
+          } catch { }
         }
         // Use NEW values from parsed if available, otherwise fall back to existing
         const startTime = parsed.startTime || existingStartTime;

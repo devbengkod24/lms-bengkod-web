@@ -9,6 +9,8 @@ import {
 import { useSearchParams } from "next/navigation";
 import Cookies from "js-cookie";
 import { getStudentClassroomsV2 } from "@/app/api/student/dashboard";
+import { getClassroomDetail3 } from "@/app/api/student/course";
+import { getStudentClassroomsHistoryV3 } from "@/app/api/student/course";
 
 interface SubSubSection {
   id: number;
@@ -57,6 +59,7 @@ interface KursusContextType {
   isSidebarCollapsed: boolean;
   setSidebarCollapsed: (collapsed: boolean) => void;
   toggleSidebar: () => void;
+  isClassExpired: boolean;
 }
 
 const KursusContext = createContext<KursusContextType | null>(null);
@@ -74,6 +77,8 @@ export function KursusProvider({
   initialTitle = "",
   initialProgress = 0,
   initialCompletedItems = [],
+  isClassExpired: initialIsClassExpired = false,
+
 }: {
   children: ReactNode;
   courseId: string;
@@ -81,6 +86,7 @@ export function KursusProvider({
   initialTitle?: string;
   initialProgress?: number;
   initialCompletedItems?: number[];
+  isClassExpired?: boolean;
 }) {
   const [courseTitle] = useState(initialTitle);
   const [courseProgress] = useState(initialProgress);
@@ -89,6 +95,7 @@ export function KursusProvider({
   const [isSidebarCollapsed, setSidebarCollapsed] = useState(false);
   const searchParams = useSearchParams();
   const pathIdFromUrl = searchParams.get("path_id");
+  const [isClassExpired, setIsClassExpired] = useState(initialIsClassExpired);
 
   const addCompletedItem = (itemId: number) => {
     setCompletedItems((prev) => (prev.includes(itemId) ? prev : [...prev, itemId]));
@@ -106,36 +113,50 @@ export function KursusProvider({
   useEffect(() => {
     const resolveClassroomId = async () => {
       const existing = Cookies.get("current_classroom_id");
-      if (existing && Number(existing) > 0) return;
+      let classroomId: string | null = existing && Number(existing) > 0 ? existing : null;
 
-      try {
-        const response = await getStudentClassroomsV2();
-        const categories = (response?.data ?? []) as any[];
-        const numericCourseId = Number(courseId);
-        const numericPathId = pathIdFromUrl ? Number(pathIdFromUrl) : null;
-        let matchFound: any = null;
+      if (!classroomId) {
+        try {
+          const response = await getStudentClassroomsV2();
+          const categories = (response?.data ?? []) as any[];
+          const numericCourseId = Number(courseId);
+          const numericPathId = pathIdFromUrl ? Number(pathIdFromUrl) : null;
+          let matchFound: any = null;
 
-        for (const cat of categories) {
-          const rooms = Array.isArray(cat?.classrooms) ? cat.classrooms : [];
-          const match = rooms.find((c: any) => {
-            if (numericPathId && c?.path_id === numericPathId) return true;
-            if (c?.course_id === numericCourseId) return true;
-            if (c?.course?.id === numericCourseId) return true;
-            return false;
-          });
-          if (match?.id) {
-            matchFound = match;
-            break;
+          for (const cat of categories) {
+            const rooms = Array.isArray(cat?.classrooms) ? cat.classrooms : [];
+            const match = rooms.find((c: any) => {
+              if (numericPathId && c?.path_id === numericPathId) return true;
+              if (c?.course_id === numericCourseId) return true;
+              if (c?.course?.id === numericCourseId) return true;
+              return false;
+            });
+            if (match?.id) {
+              matchFound = match;
+              break;
+            }
           }
-        }
 
-        if (matchFound?.id) {
-          Cookies.set("current_classroom_id", String(matchFound.id), {
-            path: "/",
-          });
+          if (matchFound?.id) {
+            Cookies.set("current_classroom_id", String(matchFound.id), { path: "/" });
+            classroomId = String(matchFound.id);
+          }
+        } catch (err) {
+          console.error("[KursusContext] error resolve classroom:", err);
         }
-      } catch (err) {
-        console.error("[KursusContext] error:", err);
+      }
+
+      if (classroomId) {
+        try {
+          const historyRes = await getStudentClassroomsHistoryV3();
+          const historyList = historyRes?.data ?? [];
+          const found = historyList.find((c: any) => String(c.id) === String(classroomId));
+          if (found) {
+            setIsClassExpired(found.end_class_status === "expired");
+          }
+        } catch (err) {
+          console.error("[KursusContext] error fetch classroom status:", err);
+        }
       }
     };
 
@@ -143,7 +164,7 @@ export function KursusProvider({
   }, [courseId, pathIdFromUrl]);
 
   return (
-    <KursusContext.Provider value={{ courseId, sections: initialSections, courseTitle, courseProgress, completedItems, currentArticle, setCurrentArticle, addCompletedItem, isSidebarCollapsed, setSidebarCollapsed, toggleSidebar }}>
+    <KursusContext.Provider value={{ courseId, sections: initialSections, courseTitle, courseProgress, completedItems, currentArticle, setCurrentArticle, addCompletedItem, isSidebarCollapsed, setSidebarCollapsed, toggleSidebar, isClassExpired }}>
       {children}
     </KursusContext.Provider>
   );

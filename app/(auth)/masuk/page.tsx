@@ -11,20 +11,15 @@ import { login } from "../../api/auth";
 import { LoginResponse } from "../../component/types/auth";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
-import { getStudentClassroomsV2 } from "../../api/student/dashboard";
 
 const LOGIN_WITH_GOOGLE: string =
   process.env.NEXT_PUBLIC_API_LOGIN_WITH_GOOGLE || "";
 
 const MasukPage = () => {
-  // for input data
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
-  // btn state
   const [isBtnLoading, setIsBtnLoading] = useState(false);
 
-  // for user role path
   const roleToPath = {
     student: "/dashboard/student",
     assistant: "/dashboard/asisten",
@@ -34,35 +29,22 @@ const MasukPage = () => {
   };
 
   const router = useRouter();
-
   const tokenEnroll = Cookies.get("enrypted_enroll_token");
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsBtnLoading(true);
-
     try {
-      // call login api
       const response: LoginResponse = await login(email, password);
-
-      // Set status message and show alert
       toast.success("Berhasil Masuk!");
-
-      // Handle login success
       if (response.meta.success) {
-        // set cookie
         Cookies.set("access_token", response.token);
         Cookies.set("user_role", response.data.role);
-
-        // if user is student and has token enroll
         if (tokenEnroll && response.data.role === "student") {
           router.push("/dashboard/student/enroll");
           return;
         }
-
-        // push to dashboard
-        const path =
-          roleToPath[response.data.role as keyof typeof roleToPath] || "/";
+        const path = roleToPath[response.data.role as keyof typeof roleToPath] || "/";
         router.push(path);
       } else {
         toast.success(response.meta.message);
@@ -76,27 +58,32 @@ const MasukPage = () => {
 
   return (
     <>
-      <div className="min-h-screen w-full flex">
-        <div className="h-screen mx-auto md:w-[40%] lg:p-5 flex items-center">
-          <div className="max-w-96 px-4 lg:px-0 mx-auto">
-            <div>
-              <Link href={"/"}>
-                <Image
-                  src={"/logo/bengkelkoding-text.png"}
-                  alt="Bengkel Koding"
-                  width={150}
-                  height={150}
-                  className="mx-auto"
-                />
-              </Link>
-              <div className="mt-8 mb-4 lg:mt-10 lg:mb-6">
-                <h2 className="font-semibold">Masuk</h2>
-                <p className="text-neutral3">
-                  Siap Meningkatkan Diri, dan Siap Berkembang? Ayo Masuk!
-                </p>
-              </div>
+      <div className="min-h-screen w-full flex overflow-hidden">
+
+        {/* LEFT: Form */}
+        <div className="w-full md:w-[45%] flex flex-col justify-center h-screen overflow-hidden px-6 lg:px-12">
+          <div className="max-w-[20rem] w-full mx-auto">
+
+            {/* Logo */}
+            <Link href="/" className="flex justify-center mb-4">
+              <Image
+                src="/logo/bengkelkoding-text.png"
+                alt="Bengkel Koding"
+                width={125}
+                height={125}
+              />
+            </Link>
+
+            {/* Heading */}
+            <div className="mb-3.5">
+              <h2 className="font-bold text-xl text-neutral1 mb-1">Masuk</h2>
+              <p className="text-neutral3 text-sm leading-relaxed">
+                Siap Meningkatkan Diri, dan Siap Berkembang? Ayo Masuk!
+              </p>
             </div>
-            <form onSubmit={handleLogin}>
+
+            {/* Form */}
+            <form onSubmit={handleLogin} className="flex flex-col gap-0">
               <Input
                 label="Email"
                 type="email"
@@ -113,21 +100,24 @@ const MasukPage = () => {
                 required
                 onChange={(e) => setPassword(e.target.value)}
               />
+
               <Link
-                href={"/lupa-password"}
-                className="block -mt-3 mb-2 text-neutral3 hover:underline"
+                href="/lupa-password"
+                className="text-sm text-neutral3 hover:text-primary1 hover:underline -mt-1 mb-2 w-fit"
               >
-                <p>Lupa password?</p>
+                Lupa password?
               </Link>
-              <p className="text-sm text-neutral3 mb-8 lg:mb-10">
+
+              <p className="text-sm text-neutral3 mb-4">
                 Belum punya akun?{" "}
                 <Link
                   href={`/${process.env.NEXT_PUBLIC_REGISTER_SECRET}/daftar`}
-                  className="text-primary1 font-medium hover:underline"
+                  className="text-primary1 font-semibold hover:underline"
                 >
                   Daftar di sini
                 </Link>
               </p>
+
               <Button
                 type="submit"
                 text={isBtnLoading ? "Loading..." : "Masuk"}
@@ -136,11 +126,10 @@ const MasukPage = () => {
               />
             </form>
 
-            {/* Disclaimer for class joining guide */}
-            <div className="my-6 p-4 bg-blue-50 border border-blue-200 rounded-lg flex items-start gap-3">
+            {/* Info box */}
+            <div className="mt-3.5 p-3 bg-blue-50 border border-blue-200 rounded-xl flex items-start gap-3">
               <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="w-5 h-5 text-blue-500 mt-0.5 flex-shrink-0"
+                className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -151,14 +140,12 @@ const MasukPage = () => {
                 <line x1="12" y1="8" x2="12.01" y2="8" />
               </svg>
               <div>
-                <p className="text-sm font-medium text-blue-800">
-                  Baru bergabung?
-                </p>
-                <p className="text-xs text-blue-600">
+                <p className="text-sm font-semibold text-blue-800 mb-0.5">Baru bergabung?</p>
+                <p className="text-xs text-blue-600 leading-relaxed">
                   Baca panduan{" "}
                   <Link
                     href="/info/Panduan Pemilihan Kelas Mata Kuliah Bimbingan Karir Semester Genap TA 2024_2025.pdf"
-                    className="underline font-medium hover:text-blue-800"
+                    className="underline font-semibold hover:text-blue-800"
                   >
                     cara masuk kelas
                   </Link>{" "}
@@ -167,63 +154,65 @@ const MasukPage = () => {
               </div>
             </div>
 
-            {/* or login with google */}
-            <div className="flex gap-2 items-center my-6">
-              <div className="w-full h-0.5 bg-gray-200 rounded-full" />
-              <p className="text-xs text-neutral2">atau</p>
-              <div className="w-full h-0.5 bg-gray-200 rounded-full" />
+            {/* Divider */}
+            <div className="flex items-center gap-3 my-3.5">
+              <div className="flex-1 h-px bg-gray-200 rounded-full" />
+              <p className="text-xs text-neutral3 font-medium">atau</p>
+              <div className="flex-1 h-px bg-gray-200 rounded-full" />
             </div>
+
+            {/* Google login */}
             <Link
               href={LOGIN_WITH_GOOGLE}
-              className="w-full flex items-center justify-center gap-2 bg-neutral6 text-black hover:bg-neutral5 focus:ring-neutral5 border px-5 py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+              className="w-full flex items-center justify-center gap-2.5 bg-white border border-gray-200 hover:bg-gray-50 text-neutral1 font-semibold text-sm px-5 py-2.5 rounded-xl transition-all duration-200 shadow-sm"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 48 48"
-                className="w-5"
-              >
-                <path
-                  fill="#FFC107"
-                  d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"
-                />
-                <path
-                  fill="#FF3D00"
-                  d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"
-                />
-                <path
-                  fill="#4CAF50"
-                  d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"
-                />
-                <path
-                  fill="#1976D2"
-                  d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"
-                />
-              </svg>{" "}
-              <p>Login with Google</p>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" className="w-5 h-5 flex-shrink-0">
+                <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+                <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
+                <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
+                <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
+              </svg>
+              Login with Google
             </Link>
+
           </div>
         </div>
-        <div className="hidden md:block h-screen w-[60%] py-3 pr-3 lg:p-5">
+
+        {/* RIGHT: Illustration */}
+        <div className="hidden md:block md:w-[55%] h-screen p-4 lg:p-5 flex-shrink-0">
           <div
-            className="h-full w-full bg-no-repeat bg-cover bg-center rounded-2xl p-8 lg:p-10 2xl:p-20"
+            className="h-full w-full bg-no-repeat bg-cover bg-center rounded-2xl overflow-hidden relative"
             style={{ backgroundImage: "url('/img/h6-1.png')" }}
           >
-            <div className="h-full w-full flex flex-col justify-between backdrop-blur-md bg-white/10 text-neutral6 rounded-xl p-5 2xl:p-10">
-              <div className="flex items-center gap-2 font-semibold">
-                <div className="w-5 h-0.5 bg-neutral6 rounded-full" />
-                <p>Bengkel Koding</p>
-                <div className="w-5 h-0.5 bg-neutral6 rounded-full" />
+            {/* Gradient tipis hanya di area teks bawah & sedikit di atas, bukan menutupi
+               seluruh foto. Kontras teks didapat dari pemilihan/crop foto, gradient ini
+               cuma "pengaman" tipis agar teks tetap terbaca di foto apa pun. */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/0 to-black/10" />
+
+            <div className="relative z-10 h-full flex flex-col justify-between p-7 lg:p-9 2xl:p-11 text-white">
+              {/* Label kecil di pojok atas */}
+              <div className="flex items-center gap-2 font-semibold text-white/90 text-sm">
+                <div className="w-5 h-px bg-white/80 rounded-full" />
+                Bengkel Koding
+                <div className="w-5 h-px bg-white/80 rounded-full" />
               </div>
-              <h1 className="font-bold text-[32px] lg:text-[42px] 2xl:text-6xl 2xl:leading-normal">
-                Tingkatkan Kemampuan Koding Anda bersama Bengkel Koding ✨
-              </h1>
-              <p>
-                Lebih dari <strong>1000+</strong> mahasiswa telah bergabung
-                dengan kami dan sukses meningkatkan keterampilan mereka.
-              </p>
+
+              {/* Headline & body terkunci di bawah, sesuai pola nama+caption pada referensi */}
+              <div className="max-w-lg">
+                <h1 className="font-bold text-xl lg:text-2xl 2xl:text-3xl leading-tight mb-2.5">
+                  Tingkatkan Kemampuan Koding<br />
+                  bersama Bengkel Koding&nbsp;✨<br />
+                  
+                </h1>
+                <p className="text-white/80 text-sm leading-relaxed">
+                  Lebih dari <strong className="text-white">1000+</strong> mahasiswa telah bergabung
+                  dengan kami dan sukses meningkatkan keterampilan mereka.
+                </p>
+              </div>
             </div>
           </div>
         </div>
+
       </div>
       <ToastContainer />
     </>

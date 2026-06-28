@@ -36,6 +36,7 @@ interface QuizResultProps {
   attemptsLeft?: number | null;
   bestScore?: number;
   passingGrade?: number | null;
+  isClassExpired?: boolean;
 }
 
 export default function QuizResult({
@@ -51,6 +52,7 @@ export default function QuizResult({
   attemptsLeft,
   bestScore,
   passingGrade,
+  isClassExpired = false,
 }: QuizResultProps) {
   const formatDate = (dateString: string) => {
     if (!dateString) return "-";
@@ -66,10 +68,10 @@ export default function QuizResult({
   };
 
   // Tambah fungsi helper
-const getScoreColor = () => {
-  if (!passingGrade || score === undefined) return "text-green-600";
-  return Number(score) >= passingGrade ? "text-green-600" : "text-red-500";
-};
+  const getScoreColor = () => {
+    if (!passingGrade || score === undefined) return "text-green-600";
+    return Number(score) >= passingGrade ? "text-green-600" : "text-red-500";
+  };
 
   const getAnswerForQuestion = (questionId: number) => {
     // Ambil jawaban dari LATEST attempt (last in array for that questionId)
@@ -96,8 +98,7 @@ const getScoreColor = () => {
   const isNumber = (type: string) => type === "number";
   const isSingleOrMultiple = (type: string) => type === "single" || type === "multiple";
 
-  const canReAttempt = onReAttempt && attemptsLeft !== 0 && status !== "PENDING_GRADING";
-  const isPendingGrading = status === "PENDING_GRADING";
+  const canReAttempt = onReAttempt && attemptsLeft !== 0 && status !== "PENDING_GRADING" && !isClassExpired; const isPendingGrading = status === "PENDING_GRADING";
   const hasLongTextQuestion = questions.some((q) => q.type === "longtext");
 
   return (
@@ -128,8 +129,8 @@ const getScoreColor = () => {
             <div className="text-right">
               <div className="flex items-baseline justify-end gap-0.5">
                 <span className={`text-3xl font-semibold ${getScoreColor()}`}>
-  {formatScore(score)}
-</span>
+                  {formatScore(score)}
+                </span>
                 <span className="text-lg text-neutral3">/ {totalPoints}</span>
               </div>
               {bestScore !== undefined && (
@@ -175,20 +176,18 @@ const getScoreColor = () => {
                     return (
                       <div
                         key={opt.id}
-                        className={`flex items-center gap-2 p-2 rounded-lg border ${
-                          isStudentAnswer
+                        className={`flex items-center gap-2 p-2 rounded-lg border ${isStudentAnswer
                             ? "border-neutral4 bg-neutral5"
                             : "border-neutral4 bg-white"
-                        }`}
+                          }`}
                       >
                         <div
-                          className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
-                            isCorrect
+                          className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${isCorrect
                               ? "bg-blue-500 text-white"
                               : isWrong
-                              ? "bg-red-500 text-white"
-                              : "border-2 border-neutral4"
-                          }`}
+                                ? "bg-red-500 text-white"
+                                : "border-2 border-neutral4"
+                            }`}
                         >
                           {isCorrect && (
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -223,20 +222,18 @@ const getScoreColor = () => {
                     return (
                       <div
                         key={opt.id}
-                        className={`flex items-center gap-2 p-2 rounded-lg border ${
-                          isStudentAnswer
+                        className={`flex items-center gap-2 p-2 rounded-lg border ${isStudentAnswer
                             ? "border-neutral4 bg-neutral5"
                             : "border-neutral4 bg-white"
-                        }`}
+                          }`}
                       >
                         <div
-                          className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${
-                            isCorrect
+                          className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${isCorrect
                               ? "bg-blue-500 text-white"
                               : isWrong
-                              ? "bg-red-500 text-white"
-                              : "border-2 border-neutral4"
-                          }`}
+                                ? "bg-red-500 text-white"
+                                : "border-2 border-neutral4"
+                            }`}
                         >
                           {isCorrect && (
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -278,14 +275,13 @@ const getScoreColor = () => {
         <div className="mt-8 flex justify-end">
           <button
             onClick={onReAttempt}
-            disabled={isPendingGrading}
-            className={`px-6 py-2.5 rounded-lg font-medium transition-colors text-sm ${
-              isPendingGrading
+            disabled={isPendingGrading || isClassExpired}
+            className={`px-6 py-2.5 rounded-lg font-medium transition-colors text-sm ${isPendingGrading || isClassExpired
                 ? "bg-neutral4 text-neutral2 cursor-not-allowed"
                 : "bg-primary1 hover:bg-primary2 text-white"
-            }`}
+              }`}
           >
-            {isPendingGrading ? "Kerjakan Lagi" : "Kerjakan Lagi"}
+            Kerjakan Lagi
           </button>
         </div>
       )}
