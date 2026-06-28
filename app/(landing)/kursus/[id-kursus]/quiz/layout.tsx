@@ -1,7 +1,6 @@
 import { getCourseSections, getCourseProgress } from "@/app/api/kursusServer";
 import { KursusProvider } from "@/app/component/kursus/KursusContext";
 import KursusShell from "@/app/component/kursus/KursusShell";
-import { getClassroomDetail3 } from "@/app/api/student/course";
 
 interface SubSubSection {
   id: number;
@@ -106,21 +105,12 @@ async function getProgressData(courseId: number, sectionsData: any[]) {
 export default async function QuizLayout({
   children,
   params,
-  searchParams,
 }: {
   children: React.ReactNode;
   params: Promise<{ "id-kursus": string }>;
-  searchParams: Promise<{ classroomId?: string }>;
 }) {
   const { "id-kursus": courseId } = await params;
   const idKursus = Number(courseId);
-  const { classroomId } = (await searchParams) ?? {};
-
-  let isClassExpired = false;
-  if (classroomId) {
-    const classroomRes = await getClassroomDetail3(Number(classroomId));
-    isClassExpired = classroomRes?.data?.data?.end_class_status === "expired";
-  }
 
   const [sectionsResult, courseInfo] = await Promise.all([
     getSectionsData(idKursus),
