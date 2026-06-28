@@ -34,8 +34,25 @@ export default function AddStudentModal({
           {studentSearchResults.length > 0 && !selectedStudent && (
             <ul className="absolute z-20 left-0 right-0 border rounded bg-white max-h-48 overflow-auto shadow-lg">
               {studentSearchResults.map((student) => (
-                <li key={student.id} className="px-4 py-2 cursor-pointer hover:bg-primary1 hover:text-white" onClick={() => { setSelectedStudent(student); setSearchStudentTerm(student.name); }}>
-                  {student.identity_code} - {student.name}
+                <li
+                  key={student.id}
+                  className="px-4 py-2 cursor-pointer hover:bg-primary1 hover:text-white flex items-center gap-2"
+                  onClick={() => {
+                    setSelectedStudent(student);
+                    setSearchStudentTerm(student.name);
+                  }}
+                >
+                  {student.identity_code ? (
+                    <>
+                      <span className="font-mono font-semibold text-sm bg-blue-50 text-blue-800 px-2 py-0.5 rounded border border-blue-100">
+                        {student.identity_code}
+                      </span>
+                      <span className="text-gray-400">•</span>
+                      <span>{student.name}</span>
+                    </>
+                  ) : (
+                    <span>{student.name}</span>
+                  )}
                 </li>
               ))}
             </ul>
