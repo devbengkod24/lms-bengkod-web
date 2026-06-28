@@ -1,9 +1,5 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import Input from "@/app/component/general/Input";
-import Button from "@/app/component/general/Button";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import { SelectLecture, SelectPath } from "@/app/interface/SelectData";
 import {
   getSelectPaths,
@@ -14,6 +10,8 @@ import { getAllClassroomCategory } from "@/app/api/clasroomCategory";
 import { ClassroomCategoryResponse } from "@/app/interface/ClasroomCategory";
 import { getAllAssistantData } from "@/app/api/manageUser";
 import { useParams, useRouter } from "next/navigation";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const DAYS = [
   { value: 1, label: "Senin" },
@@ -198,260 +196,402 @@ const TambahKelasPremiumPage = () => {
 
   return (
     <div className="w-full">
-      <div className="mb-6">
-        <div className="flex items-center gap-3 w-full">
-          <h1 className="text-xl sm:text-2xl font-bold text-[#1E3A8A]">
-            Tambah Kelas Premium
-          </h1>
-          <span className="bg-blue-100 text-[#1E3A8A] px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide">
-            Premium
-          </span>
-        </div>
-        <p className="text-sm text-gray-500 mt-1">
-          Buat kelas premium terstruktur dengan jadwal tetap, dosen pengampu,
-          asisten, dan sistem penilaian (tugas, UTS, UAS). Aktif sesuai window
-          (tanggal mulai & selesai) yang ditentukan.
-        </p>
-      </div>
+      <form onSubmit={handleSubmit}>
+        <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
 
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white border border-gray-200 rounded-[11px] p-4 sm:p-6 shadow-sm"
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 [&>div]:mb-0">
-          <Input
-            name="name"
-            label="Nama Kelas"
-            type="text"
-            value={formData.name}
-            onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
-            required
-          />
-
-          <Input
-            name="time_start"
-            label="Jam Mulai"
-            type="time"
-            value={formData.time_start}
-            onChange={(e) => setFormData((p) => ({ ...p, time_start: e.target.value }))}
-            required
-          />
-
-          <div>
-            <label htmlFor="path_id" className="block text-sm font-medium text-gray-700 mb-1">
-              Path <span className="text-red-500">*</span>
-            </label>
-            <select
-              id="path_id"
-              value={formData.path_id || ""}
-              onChange={(e) => setFormData((p) => ({ ...p, path_id: Number(e.target.value) }))}
-              className="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/50 focus:border-[#1E3A8A]"
-              required
-            >
-              <option value="">-- Pilih Path --</option>
-              {selectPathApi.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
+          {/* Header */}
+          <div className="flex items-start justify-between mb-5">
+            <div>
+              <p className="font-medium text-[#1E3A8A] text-base">Tambah Kelas Premium</p>
+              <p className="text-sm text-gray-400 mt-0.5">
+                Buat kelas premium terstruktur dengan jadwal tetap, dosen pengampu,
+                asisten, dan sistem penilaian (tugas, UTS, UAS). Atur periode aktif kelas
+                (tanggal mulai &amp; selesai) yang ditentukan.
+              </p>
+            </div>
+            <span className="text-xs px-3 py-1 rounded-full bg-[#EEF2FB] text-[#1E3A8A] border border-blue-200 font-medium whitespace-nowrap">
+              Tambah Data
+            </span>
           </div>
 
-          <Input
-            name="time_end"
-            label="Jam Selesai"
-            type="time"
-            value={formData.time_end}
-            onChange={(e) => setFormData((p) => ({ ...p, time_end: e.target.value }))}
-            required
-          />
-
-          <div>
-            <label htmlFor="class_category_id" className="block text-sm font-medium text-gray-700 mb-1">
-              Kategori Kelas <span className="text-red-500">*</span>
-            </label>
-            <select
-              id="class_category_id"
-              value={formData.class_category_id || ""}
-              onChange={(e) => setFormData((p) => ({ ...p, class_category_id: Number(e.target.value) }))}
-              className="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/50 focus:border-[#1E3A8A]"
-              required
-            >
-              <option value="">-- Pilih Kategori --</option>
-              {selectCategoryApi.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+          {/* Section: Informasi */}
+          <div className="flex items-center gap-2 mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 0 24 24" width="15px" className="fill-gray-400">
+              <path d="M0 0h24v24H0V0z" fill="none" />
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+            </svg>
+            <span className="text-xs font-medium text-gray-400 uppercase tracking-wide">Informasi</span>
           </div>
-
-          <Input
-            name="start_class"
-            label="Start Class (Aktivasi Mulai)"
-            type="date"
-            value={formData.start_class}
-            onChange={(e) => setFormData((p) => ({ ...p, start_class: e.target.value }))}
-            required
-          />
-
-          <div className="block relative" ref={lectureRef}>
-            <label htmlFor="lecture_search" className="block text-sm font-medium text-gray-700 mb-1">
-              Dosen Pengampu <span className="text-red-500">*</span>
-            </label>
-            <input
-              id="lecture_search"
-              type="text"
-              value={lectureSearch}
-              onChange={(e) => {
-                setLectureSearch(e.target.value);
-                setShowLectureDropdown(true);
-              }}
-              onFocus={() => setShowLectureDropdown(true)}
-              placeholder="Cari dosen..."
-              className="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none"
-            />
-            {showLectureDropdown && lectureSearch && filteredLectures.length > 0 && (
-              <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-48 overflow-y-auto">
-                {filteredLectures.map((l) => (
-                  <div
-                    key={l.id}
-                    className="cursor-pointer p-2 text-sm hover:bg-gray-100"
-                    onClick={() => {
-                      setFormData((p) => ({ ...p, lecture_id: l.id }));
-                      setLectureSearch(l.name);
-                      setShowLectureDropdown(false);
-                    }}
-                  >
-                    {l.name}
-                  </div>
+          <div className="grid grid-cols-2 gap-4 mb-5">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="name" className="text-sm font-medium text-gray-700">
+                Nama Kelas <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="name"
+                type="text"
+                name="name"
+                placeholder="Contoh: Pemrograman Web Lanjut"
+                value={formData.name}
+                onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
+                required
+                aria-label="Nama Kelas"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="path_id" className="text-sm font-medium text-gray-700">
+                Path <span className="text-red-500">*</span>
+              </label>
+              <select
+                id="path_id"
+                value={formData.path_id || ""}
+                onChange={(e) => setFormData((p) => ({ ...p, path_id: Number(e.target.value) }))}
+                required
+                aria-label="Path"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              >
+                <option value="">-- Pilih Path --</option>
+                {selectPathApi.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
                 ))}
+              </select>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="class_category_id" className="text-sm font-medium text-gray-700">
+                Kategori Kelas <span className="text-red-500">*</span>
+              </label>
+              <select
+                id="class_category_id"
+                value={formData.class_category_id || ""}
+                onChange={(e) => setFormData((p) => ({ ...p, class_category_id: Number(e.target.value) }))}
+                required
+                aria-label="Kategori Kelas"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              >
+                <option value="">-- Pilih Kategori --</option>
+                {selectCategoryApi.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="lecture_search" className="text-sm font-medium text-gray-700">
+                Dosen Pengampu <span className="text-red-500">*</span>
+              </label>
+              <div className="relative" ref={lectureRef}>
+                <input
+                  id="lecture_search"
+                  type="text"
+                  value={lectureSearch}
+                  onChange={(e) => {
+                    setLectureSearch(e.target.value);
+                    setShowLectureDropdown(true);
+                  }}
+                  onFocus={() => setShowLectureDropdown(true)}
+                  placeholder="Cari dosen..."
+                  aria-label="Dosen Pengampu"
+                  className="px-3 py-2 text-sm border border-gray-200 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+                />
+                {showLectureDropdown && lectureSearch && filteredLectures.length > 0 && (
+                  <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-48 overflow-y-auto">
+                    {filteredLectures.map((l) => (
+                      <div
+                        key={l.id}
+                        className="cursor-pointer p-2 text-sm hover:bg-gray-100"
+                        onClick={() => {
+                          setFormData((p) => ({ ...p, lecture_id: l.id }));
+                          setLectureSearch(l.name);
+                          setShowLectureDropdown(false);
+                        }}
+                      >
+                        {l.name}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
 
-          <Input
-            name="end_class"
-            label="End Class (Aktivasi Selesai)"
-            type="date"
-            value={formData.end_class}
-            onChange={(e) => setFormData((p) => ({ ...p, end_class: e.target.value }))}
-            required
-          />
+          <hr className="border-gray-100 mb-5" />
 
-          <div>
-            <label htmlFor="day" className="block text-sm font-medium text-gray-700 mb-1">
-              Hari <span className="text-red-500">*</span>
+          {/* Section: Jadwal */}
+          <div className="flex items-center gap-2 mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 0 24 24" width="15px" className="fill-gray-400">
+              <path d="M0 0h24v24H0V0z" fill="none" />
+              <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
+            </svg>
+            <span className="text-xs font-medium text-gray-400 uppercase tracking-wide">Jadwal</span>
+          </div>
+          <div className="grid grid-cols-2 gap-4 mb-5">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="day" className="text-sm font-medium text-gray-700">
+                Hari <span className="text-red-500">*</span>
+              </label>
+              <select
+                id="day"
+                value={formData.day || ""}
+                onChange={(e) => setFormData((p) => ({ ...p, day: Number(e.target.value) }))}
+                required
+                aria-label="Hari"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              >
+                {DAYS.map((d) => (
+                  <option key={d.value} value={d.value}>
+                    {d.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="time_start" className="text-sm font-medium text-gray-700">
+                Jam Mulai <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="time_start"
+                type="time"
+                name="time_start"
+                value={formData.time_start}
+                onChange={(e) => setFormData((p) => ({ ...p, time_start: e.target.value }))}
+                required
+                aria-label="Jam Mulai"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="time_end" className="text-sm font-medium text-gray-700">
+                Jam Selesai <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="time_end"
+                type="time"
+                name="time_end"
+                value={formData.time_end}
+                onChange={(e) => setFormData((p) => ({ ...p, time_end: e.target.value }))}
+                required
+                aria-label="Jam Selesai"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="room" className="text-sm font-medium text-gray-700">
+                Ruang <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="room"
+                type="text"
+                name="room"
+                placeholder="Contoh: H.7.2"
+                value={formData.room}
+                onChange={(e) => setFormData((p) => ({ ...p, room: e.target.value }))}
+                required
+                aria-label="Ruang"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              />
+            </div>
+          </div>
+
+          <hr className="border-gray-100 mb-5" />
+
+          {/* Section: Periode & Kuota */}
+          <div className="flex items-center gap-2 mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 0 24 24" width="15px" className="fill-gray-400">
+              <path d="M0 0h24v24H0V0z" fill="none" />
+              <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z" />
+            </svg>
+            <span className="text-xs font-medium text-gray-400 uppercase tracking-wide">Periode &amp; Kuota</span>
+          </div>
+          <div className="grid grid-cols-2 gap-4 mb-5">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="start_class" className="text-sm font-medium text-gray-700">
+                Aktivasi Mulai <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="start_class"
+                type="date"
+                name="start_class"
+                value={formData.start_class}
+                onChange={(e) => setFormData((p) => ({ ...p, start_class: e.target.value }))}
+                required
+                aria-label="Aktivasi Mulai"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="end_class" className="text-sm font-medium text-gray-700">
+                Aktivasi Selesai <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="end_class"
+                type="date"
+                name="end_class"
+                value={formData.end_class}
+                onChange={(e) => setFormData((p) => ({ ...p, end_class: e.target.value }))}
+                required
+                aria-label="Aktivasi Selesai"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="start_date" className="text-sm font-medium text-gray-700">
+                Tanggal Mulai <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="start_date"
+                type="date"
+                name="start_date"
+                value={formData.start_date}
+                onChange={(e) => setFormData((p) => ({ ...p, start_date: e.target.value }))}
+                required
+                aria-label="Tanggal Mulai"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="quota" className="text-sm font-medium text-gray-700">
+                Kuota <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="quota"
+                type="number"
+                name="quota"
+                placeholder="30"
+                value={formData.quota || ""}
+                onChange={(e) => setFormData((p) => ({ ...p, quota: Number(e.target.value) }))}
+                required
+                aria-label="Kuota"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="max_absent" className="text-sm font-medium text-gray-700">
+                Maksimal Absen
+              </label>
+              <input
+                id="max_absent"
+                type="number"
+                name="max_absent"
+                placeholder="3"
+                value={formData.max_absent || ""}
+                onChange={(e) => setFormData((p) => ({ ...p, max_absent: Number(e.target.value) }))}
+                aria-label="Maksimal Absen"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              />
+            </div>
+          </div>
+
+          <hr className="border-gray-100 mb-5" />
+
+          {/* Section: Penilaian */}
+          <div className="flex items-center gap-2 mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 0 24 24" width="15px" className="fill-gray-400">
+              <path d="M0 0h24v24H0V0z" fill="none" />
+              <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+            </svg>
+            <span className="text-xs font-medium text-gray-400 uppercase tracking-wide">Penilaian</span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-5">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="task_percent" className="text-sm font-medium text-gray-700">
+                Tugas (%) <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="task_percent"
+                type="number"
+                name="task_percent"
+                placeholder="40"
+                value={formData.task_percent || ""}
+                onChange={(e) => setFormData((p) => ({ ...p, task_percent: Number(e.target.value) }))}
+                required
+                aria-label="Tugas"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="uts_percent" className="text-sm font-medium text-gray-700">
+                UTS (%) <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="uts_percent"
+                type="number"
+                name="uts_percent"
+                placeholder="30"
+                value={formData.uts_percent || ""}
+                onChange={(e) => setFormData((p) => ({ ...p, uts_percent: Number(e.target.value) }))}
+                required
+                aria-label="UTS"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="uas_percent" className="text-sm font-medium text-gray-700">
+                UAS (%) <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="uas_percent"
+                type="number"
+                name="uas_percent"
+                placeholder="30"
+                value={formData.uas_percent || ""}
+                onChange={(e) => setFormData((p) => ({ ...p, uas_percent: Number(e.target.value) }))}
+                required
+                aria-label="UAS"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="course_percent" className="text-sm font-medium text-gray-700">
+                Course (%) <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="course_percent"
+                type="number"
+                name="course_percent"
+                placeholder="60"
+                value={formData.course_percent || ""}
+                onChange={(e) => setFormData((p) => ({ ...p, course_percent: Number(e.target.value) }))}
+                required
+                aria-label="Course"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="assignment_percent" className="text-sm font-medium text-gray-700">
+                Assignment (%) <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="assignment_percent"
+                type="number"
+                name="assignment_percent"
+                placeholder="40"
+                value={formData.assignment_percent || ""}
+                onChange={(e) => setFormData((p) => ({ ...p, assignment_percent: Number(e.target.value) }))}
+                required
+                aria-label="Assignment"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              />
+            </div>
+          </div>
+
+          <hr className="border-gray-100 mb-5" />
+
+          {/* Section: Asisten */}
+          <div className="flex items-center gap-2 mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 0 24 24" width="15px" className="fill-gray-400">
+              <path d="M0 0h24v24H0V0z" fill="none" />
+              <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+            </svg>
+            <span className="text-xs font-medium text-gray-400 uppercase tracking-wide">Asisten</span>
+          </div>
+          <div className="flex flex-col gap-1.5 mb-5">
+            <label htmlFor="assistant_search" className="text-sm font-medium text-gray-700">
+              Pilih Asisten <span className="text-red-500">*</span>
             </label>
-            <select
-              id="day"
-              value={formData.day || ""}
-              onChange={(e) => setFormData((p) => ({ ...p, day: Number(e.target.value) }))}
-              className="block w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/50 focus:border-[#1E3A8A]"
-              required
-            >
-              {DAYS.map((d) => (
-                <option key={d.value} value={d.value}>
-                  {d.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <Input
-            name="start_date"
-            label="Tanggal Mulai"
-            type="date"
-            value={formData.start_date}
-            onChange={(e) => setFormData((p) => ({ ...p, start_date: e.target.value }))}
-            required
-          />
-
-          <Input
-            name="quota"
-            label="Kuota"
-            type="number"
-            value={formData.quota || ""}
-            onChange={(e) => setFormData((p) => ({ ...p, quota: Number(e.target.value) }))}
-            required
-          />
-
-          <Input
-            name="room"
-            label="Ruang"
-            type="text"
-            value={formData.room}
-            onChange={(e) => setFormData((p) => ({ ...p, room: e.target.value }))}
-            required
-          />
-
-          <Input
-            name="max_absent"
-            label="Max Absen"
-            type="number"
-            value={formData.max_absent || ""}
-            onChange={(e) => setFormData((p) => ({ ...p, max_absent: Number(e.target.value) }))}
-          />
-
-          <Input
-            name="total_class_session"
-            label="Total Sesi Kelas"
-            type="number"
-            value={formData.total_class_session || ""}
-            onChange={(e) => setFormData((p) => ({ ...p, total_class_session: Number(e.target.value) }))}
-          />
-
-          <div className="grid grid-cols-3 gap-3">
-            <Input
-              name="task_percent"
-              label="Tugas %"
-              type="number"
-              value={formData.task_percent || ""}
-              onChange={(e) => setFormData((p) => ({ ...p, task_percent: Number(e.target.value) }))}
-              required
-            />
-            <Input
-              name="uts_percent"
-              label="UTS %"
-              type="number"
-              value={formData.uts_percent || ""}
-              onChange={(e) => setFormData((p) => ({ ...p, uts_percent: Number(e.target.value) }))}
-              required
-            />
-            <Input
-              name="uas_percent"
-              label="UAS %"
-              type="number"
-              value={formData.uas_percent || ""}
-              onChange={(e) => setFormData((p) => ({ ...p, uas_percent: Number(e.target.value) }))}
-              required
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Input
-              name="course_percent"
-              label="Course %"
-              type="number"
-              value={formData.course_percent || ""}
-              onChange={(e) => setFormData((p) => ({ ...p, course_percent: Number(e.target.value) }))}
-              required
-            />
-            <Input
-              name="assignment_percent"
-              label="Assignment %"
-              type="number"
-              value={formData.assignment_percent || ""}
-              onChange={(e) => setFormData((p) => ({ ...p, assignment_percent: Number(e.target.value) }))}
-              required
-            />
-          </div>
-
-          <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Asisten <span className="text-red-500">*</span>
-            </label>
-
             <div className="relative">
               <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="currentColor" className="text-gray-400">
@@ -464,7 +604,8 @@ const TambahKelasPremiumPage = () => {
                 value={assistantSearch}
                 onChange={(e) => setAssistantSearch(e.target.value)}
                 placeholder="Cari asisten berdasarkan nama..."
-                className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/50 focus:border-[#1E3A8A]"
+                aria-label="Cari asisten"
+                className="block w-full pl-10 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
               />
             </div>
 
@@ -528,46 +669,56 @@ const TambahKelasPremiumPage = () => {
 
             {formData.assistants.length === 0 && !assistantSearch && (
               <p className="text-xs text-gray-500 mt-2">
-                Ketik nama asisten untuk mencari & memilih.
+                Ketik nama asisten untuk mencari &amp; memilih.
               </p>
             )}
           </div>
 
-          <div className="md:col-span-2">
-            <label
-              htmlFor="description"
-              className="block text-sm font-semibold text-[#1E3A8A] mb-2"
-            >
-              Deskripsi Kelas
-            </label>
+          <hr className="border-gray-100 mb-5" />
+
+          {/* Section: Deskripsi */}
+          <div className="flex items-center gap-2 mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 0 24 24" width="15px" className="fill-gray-400">
+              <path d="M0 0h24v24H0V0z" fill="none" />
+              <path d="M3 5h18v2H3V5zm0 4h18v2H3V9zm0 4h12v2H3v-2zm0 4h18v2H3v-2z" />
+            </svg>
+            <span className="text-xs font-medium text-gray-400 uppercase tracking-wide">Deskripsi</span>
+          </div>
+          <div className="flex flex-col gap-1.5 mb-5">
             <textarea
               id="description"
               value={formData.description}
               onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))}
               rows={5}
               required
-              className="block w-full px-4 py-3 border border-gray-300 rounded-lg text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/50 focus:border-[#1E3A8A] transition-colors resize-y"
+              aria-label="Deskripsi Kelas"
+              className="px-3 py-2 text-sm border border-gray-200 rounded-lg text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all resize-y"
               placeholder="Jelaskan secara singkat tentang kelas ini, materi yang akan dipelajari, target peserta, atau informasi penting lainnya..."
             />
-            <p className="text-xs text-gray-500 mt-1">
-              {formData.description.length} karakter
-            </p>
+            <p className="text-xs text-gray-500">{formData.description.length} karakter</p>
           </div>
-        </div>
 
-        <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 mt-6 pt-4 border-t border-gray-100">
-          <Button
-            text="Batal"
-            type="button"
-            onClick={() => router.back()}
-            className="!bg-gray-200 !text-gray-700 hover:!bg-gray-300 w-full sm:w-auto"
-          />
-          <Button
-            text={isLoading ? "Menyimpan..." : "Tambah Kelas Premium"}
-            type="submit"
-            disabled={isLoading}
-            className="w-full sm:w-auto"
-          />
+          {/* Footer */}
+          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className="px-4 py-2 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 transition-all text-gray-600"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="px-5 py-2 text-sm font-medium bg-[#1E3A8A] text-white rounded-lg hover:bg-blue-800 transition-all flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" className="fill-white">
+                <path d="M0 0h24v24H0V0z" fill="none" />
+                <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+              </svg>
+              {isLoading ? "Menyimpan..." : "Tambah Kelas Premium"}
+            </button>
+          </div>
         </div>
       </form>
       <ToastContainer />
