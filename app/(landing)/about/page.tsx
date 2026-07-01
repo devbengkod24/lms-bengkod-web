@@ -69,6 +69,46 @@ const AboutPage = () => {
     { name: "Maulidya Ayu Ardiena", nim: "A11.2022.14310", role: "UI/UX" },
   ];
 
+  const batch23 = [
+    { name: "Irgi Alfarizal Ardiansyah", role: "Developer" },
+    { name: "Rafiq Susetya Nugraha", role: "Developer" },
+    { name: "Tri Yuliana", role: "Developer" },
+    { name: "Aulia Anjali Rizaldi", role: "Developer" },
+    { name: "Rindi Fadilah", role: "Developer" },
+    { name: "Kamilah Falah Syifa", role: "Developer" },
+    { name: "Tiara Sofa", role: "Developer" },
+    { name: "Sindu Aditya Janadi", role: "Developer" },
+    { name: "Erma Ardelia", role: "Developer" },
+    { name: "Naya Nasywa Puspita Haryanto", role: "Developer" },
+    { name: "Aisya Nur Syakbani", role: "Developer" },
+    { name: "Faris Anugrah", role: "Developer" },
+    { name: "Sufyaan Adil Rusydi", role: "Developer" },
+    { name: "Suci Ayu Veronica", role: "Developer" },
+    { name: "Annisa Angelica Nugraha", role: "Developer" },
+    { name: "Muhammad Rakha Keanura", role: "Developer" },
+    { name: "Mohamad Aprilian Tanjung", role: "Developer" },
+    { name: "Jovan Santosa", role: "Developer" },
+    { name: "Yusuf Farhan Abdurrahman", role: "Developer" },
+    { name: "Bryant Fawwaz Bernhard", role: "Data Science" },
+    { name: "Audi Husen Mustofa", role: "Data Science" },
+    { name: "Krisna Nindya Kambara", role: "Data Science" },
+    { name: "Auliya Shadrina Nabilah", role: "Data Science" },
+    { name: "M. Alauddin Nuurul Hudaa", role: "Data Science" },
+    { name: "Destyasti Sri Puspito Widi", role: "Data Science" },
+    { name: "Raina Aqila Zahrie", role: "Data Science" },
+    { name: "Rio Fardinan", role: "Data Science" },
+    { name: "Rizki DWI Latifasari", role: "Data Science" },
+    { name: "Fatih Pratama Ramadhan", role: "Data Science" },
+    { name: "Helena Hapsari N", role: "Data Science" },
+    { name: "Radian Dhuha Farsainsa", role: "Data Science" },
+    { name: "Shazia Mirza", role: "Data Science" },
+    { name: "Ilham Gozali", role: "Data Science" },
+    { name: "Khaura Aqila Maharani", role: "Data Science" },
+    { name: "Azmi Khofipah", role: "Data Science" },
+    { name: "Muhammad Vendra H", role: "Data Science" },
+    { name: "Tegar Aji Pangestu", role: "Data Science" },
+  ];
+
   useEffect(() => {
     const fetchData = async () => {
       const responseStatistics = await getAboutStatistics();
@@ -78,7 +118,7 @@ const AboutPage = () => {
   }, []);
 
   const [selectedBatch, setSelectedBatch] = useState<"21" | "22" | "23">("23");
-  const timDevs = selectedBatch === "21" ? batch21 : selectedBatch === "22" ? batch22 : batch21;
+  const timDevs = selectedBatch === "21" ? batch21 : selectedBatch === "22" ? batch22 : batch23;
 
   const groupedByRole = timDevs.reduce((acc, member) => {
     if (!acc[member.role]) acc[member.role] = [];
@@ -177,7 +217,7 @@ const AboutPage = () => {
                 ? "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1200"
                 : selectedBatch === "22"
                   ? "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200"
-                  : "https://images.unsplash.com/photo-1556761175-4b46a572b786?w=1200"
+                  : "/img/batch/2023.jpg"
             }
             alt={`Batch ${selectedBatch} Photo`}
             fill

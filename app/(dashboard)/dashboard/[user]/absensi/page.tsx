@@ -659,36 +659,36 @@ const HomeDashboardAbsensiPage = () => {
           <>
             <div className="overflow-x-auto bg-white rounded-[14px] shadow-sm border border-gray-200">
               <table className="min-w-full text-sm">
-                <thead className="bg-[#F7F9FF] text-[#7A85A3]">
-                  <tr>
-                    <th className="px-5 py-2.5 text-left font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap w-12">
+                <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
+                  <tr className="text-center">
+                    <th className="px-6 py-4 text-left font-medium w-16">
                       No
                     </th>
-                    <th className="px-5 py-2.5 text-left font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap min-w-[200px]">
+                    <th className="px-6 py-4 text-left font-medium min-w-[200px]">
                       Nama Mahasiswa
                     </th>
-                    <th className="px-5 py-2.5 text-left font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap min-w-[150px]">
+                    <th className="px-6 py-4 text-left font-medium min-w-[150px]">
                       Mata Kuliah
                     </th>
-                    <th className="px-5 py-2.5 text-center font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap w-32">
+                    <th className="px-6 py-4 text-center font-medium w-32">
                       Pertemuan
                     </th>
-                    <th className="px-5 py-2.5 text-center font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap min-w-[120px]">
+                    <th className="px-6 py-4 text-center font-medium min-w-[120px]">
                       Tanggal
                     </th>
-                    <th className="px-5 py-2.5 text-left font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap min-w-[150px]">
+                    <th className="px-6 py-4 text-left font-medium min-w-[150px]">
                       Keterangan
                     </th>
-                    <th className="px-5 py-2.5 text-center font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap w-20">
+                    <th className="px-6 py-4 text-center font-medium w-20">
                       File
                     </th>
-                    <th className="px-5 py-2.5 text-left font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap min-w-[120px]">
+                    <th className="px-6 py-4 text-left font-medium min-w-[120px]">
                       Pesan
                     </th>
-                    <th className="px-5 py-2.5 text-center font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap w-28">
+                    <th className="px-6 py-4 text-center font-medium w-28">
                       Status
                     </th>
-                    <th className="px-5 py-2.5 text-center font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap w-28">
+                    <th className="px-6 py-4 text-center font-medium min-w-[120px]">
                       Aksi
                     </th>
                   </tr>

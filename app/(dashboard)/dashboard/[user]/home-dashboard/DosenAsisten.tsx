@@ -381,12 +381,12 @@ const HomeDosenAsisten = () => {
 
           <div className="px-5 flex-1 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             <table className="w-full text-sm text-left text-gray-500 rounded-md overflow-hidden">
-              <thead>
-                <tr className="bg-gray-50 text-xs text-gray-500 uppercase tracking-wide">
-                  <th className="px-3 py-3 text-start font-semibold">Kelas</th>
-                  <th className="px-3 py-3 text-center font-semibold">Ruang</th>
-                  <th className="px-3 py-3 text-center font-semibold">Pertemuan</th>
-                  <th className="px-3 py-3 text-center font-semibold">Aksi</th>
+              <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
+                <tr className="text-center">
+                  <th className="px-3 py-3 text-start font-medium text-xs">Kelas</th>
+                  <th className="px-3 py-3 text-center font-medium text-xs">Ruang</th>
+                  <th className="px-3 py-3 text-center font-medium text-xs">Pertemuan</th>
+                  <th className="px-3 py-3 text-center font-medium text-xs">Aksi</th>
                 </tr>
               </thead>
               <tbody>
@@ -460,12 +460,12 @@ const HomeDosenAsisten = () => {
 
           <div className="px-5 flex-1 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             <table className="w-full text-sm text-left text-gray-500 rounded-md overflow-hidden">
-              <thead>
-                <tr className="bg-gray-50 text-xs text-gray-500 uppercase tracking-wide">
-                  <th className="px-3 py-3 font-semibold">Kelas</th>
-                  <th className="px-3 py-3 font-semibold">Deadline</th>
-                  <th className="px-3 py-3 font-semibold text-center">Terkumpul</th>
-                  <th className="px-3 py-3 font-semibold text-center">Lihat</th>
+              <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
+                <tr className="text-center">
+                  <th className="px-3 py-3 text-start font-medium text-xs">Kelas</th>
+                  <th className="px-3 py-3 font-medium text-xs">Deadline</th>
+                  <th className="px-3 py-3 font-medium text-xs text-center">Terkumpul</th>
+                  <th className="px-3 py-3 font-medium text-xs text-center">Lihat</th>
                 </tr>
               </thead>
               <tbody>
