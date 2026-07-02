@@ -334,7 +334,7 @@ const HomeDashboardPenggunaMahasiswa = () => {
                         {(currentPage - 1) * itemsPerPage + index + 1}
                       </td>
                       <td className="px-6 py-4 min-w-[200px]">
-                        <p className="font-semibold text-[#1E3A8A] whitespace-normal break-words">
+                        <p className="font-semibold text-sm text-[#1E3A8A] whitespace-normal break-words">
                           {listStudent.name}
                         </p>
                       </td>

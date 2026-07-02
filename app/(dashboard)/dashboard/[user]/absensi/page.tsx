@@ -700,11 +700,11 @@ const HomeDashboardAbsensiPage = () => {
                         key={izin.id}
                         className="border-b border-gray-100 hover:bg-[#F7F9FF] transition-colors duration-100"
                       >
-                        <td className="px-6 py-4 text-[#888888] w-16">
+                        <td className="px-6 py-4 text-sm text-[#888888] w-16">
                           {index + 1}
                         </td>
                         <td className="px-6 py-4 min-w-[200px]">
-                          <div className="text-xs flex flex-col gap-1">
+                          <div className="text-sm flex flex-col gap-1">
                             <p className="font-semibold text-[#1E3A8A] whitespace-normal break-words">
                               {izin.student?.name}
                             </p>
@@ -713,7 +713,7 @@ const HomeDashboardAbsensiPage = () => {
                             </p>
                           </div>
                         </td>
-                        <td className="px-6 py-4 text-[#888888] min-w-[150px] whitespace-normal break-words">
+                        <td className="px-6 py-4 text-sm text-[#888888] min-w-[150px] whitespace-normal break-words">
                           {izin.presence?.classroom_name}
                         </td>
                         <td className="px-6 py-4 text-center w-32">
@@ -726,7 +726,7 @@ const HomeDashboardAbsensiPage = () => {
                             {izin.approve_changed_at_formatted}
                           </div>
                         </td>
-                        <td className="px-6 py-4 text-[#888888] min-w-[150px] whitespace-normal break-words">
+                        <td className="px-6 py-4 text-sm text-[#888888] min-w-[150px] whitespace-normal break-words">
                           {izin.notes}
                         </td>
                         <td className="px-6 py-4 text-center w-20">
@@ -761,7 +761,7 @@ const HomeDashboardAbsensiPage = () => {
                             </svg>
                           </Link>
                         </td>
-                        <td className="px-6 py-4 text-[#888888] min-w-[120px] whitespace-normal break-words">
+                        <td className="px-6 py-4 text-sm text-[#888888] min-w-[120px] whitespace-normal break-words">
                           {izin.approve_note}
                         </td>
                         <td className="px-6 py-4 text-center w-24">

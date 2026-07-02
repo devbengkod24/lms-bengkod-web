@@ -69,6 +69,10 @@ const AboutPage = () => {
     { name: "Maulidya Ayu Ardiena", nim: "A11.2022.14310", role: "UI/UX" },
   ];
 
+  const batch20 = [
+    { name: "Data mahasiswa belum tersedia", role: "" },
+  ];
+
   const batch23 = [
     { name: "Irgi Alfarizal Ardiansyah", role: "Developer" },
     { name: "Rafiq Susetya Nugraha", role: "Developer" },
@@ -117,8 +121,22 @@ const AboutPage = () => {
     fetchData();
   }, []);
 
-  const [selectedBatch, setSelectedBatch] = useState<"21" | "22" | "23">("23");
-  const timDevs = selectedBatch === "21" ? batch21 : selectedBatch === "22" ? batch22 : batch23;
+  const [selectedBatch, setSelectedBatch] = useState<"20" | "21" | "22" | "23">("23");
+  const timDevs = selectedBatch === "20" ? batch20 : selectedBatch === "21" ? batch21 : selectedBatch === "22" ? batch22 : batch23;
+
+  // Atur src + posisi crop per batch di sini. Kalau ada foto yang masih
+  // kepotong nggak pas (misal wajah kepotong di atas/bawah), tinggal ubah
+  // nilai objectPosition-nya. Format: "horizontal vertical" (contoh: "center top",
+  // "center 30%", "center bottom", "left center", dst).
+  const batchPhotos: Record<
+    "20" | "21" | "22" | "23",
+    { src: string; objectPosition: string }
+  > = {
+    "20": { src: "/img/batch/2020.jpg", objectPosition: "center 14%" },
+    "21": { src: "/img/batch/2021.jpg", objectPosition: "center 12%" },
+    "22": { src: "/img/batch/2022.jpg", objectPosition: "center center" },
+    "23": { src: "/img/batch/2023.jpg", objectPosition: "center 85%" },
+  };
 
   const groupedByRole = timDevs.reduce((acc, member) => {
     if (!acc[member.role]) acc[member.role] = [];
@@ -194,7 +212,7 @@ const AboutPage = () => {
         {/* Batch Selector */}
         <div className="flex justify-center mb-10">
           <div className="flex gap-2 bg-white border border-slate-100 rounded-full p-1 shadow-sm">
-            {["23", "22", "21"].map((batch) => (
+            {["23", "22", "21", "20"].map((batch) => (
               <button
                 key={batch}
                 onClick={() => setSelectedBatch(batch as "21" | "22" | "23")}
@@ -212,16 +230,11 @@ const AboutPage = () => {
         {/* Group Photo */}
         <div className="relative w-full h-64 md:h-80 rounded-2xl overflow-hidden mb-12 shadow-sm">
           <Image
-            src={
-              selectedBatch === "21"
-                ? "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1200"
-                : selectedBatch === "22"
-                  ? "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200"
-                  : "/img/batch/2023.jpg"
-            }
+            src={batchPhotos[selectedBatch].src}
             alt={`Batch ${selectedBatch} Photo`}
             fill
             className="object-cover"
+            style={{ objectPosition: batchPhotos[selectedBatch].objectPosition }}
           />
         </div>
 

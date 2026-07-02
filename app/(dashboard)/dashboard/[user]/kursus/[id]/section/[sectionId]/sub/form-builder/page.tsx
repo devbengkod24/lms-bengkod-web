@@ -501,6 +501,19 @@ export default function SubSectionFormBuilderPage() {
     }
   };
 
+  const mapCategoryToApiType = (category: string): string => {
+    switch (category?.toLowerCase()) {
+      case "tugas":
+        return "ASSIGNMENT";
+      case "quiz":
+        return "QUIZ";
+      case "article":
+        return "ARTICLE";
+      default:
+        return "ARTICLE";
+    }
+  };
+
   const handleTugasSave = async (data: {
     title: string;
     blocks: any[];
@@ -570,7 +583,7 @@ export default function SubSectionFormBuilderPage() {
               apiFn = postAdminSectionCourses;
               isCreateNew = true;
               apiPayload.course_id = Number(searchParams.get("courseId"));
-              apiPayload.type = normalizedCategory.toUpperCase();
+              apiPayload.type = mapCategoryToApiType(normalizedCategory);
               if (normalizedCategory === "quiz") {
                 apiPayload.is_final_quiz = true;
               }
@@ -586,6 +599,8 @@ export default function SubSectionFormBuilderPage() {
             // No parentSectionId = sub-section level (direct child of section)
             endpoint = `/api/v3/admin/sub-sections/${itemId}`;
             apiFn = putAdminSubSection;
+            // Always send type to preserve it — backend may otherwise reset it to NULL
+            apiPayload.type = mapCategoryToApiType(normalizedCategory);
           }
 
           // Convert blocks to builder_fields format for tugas - INCLUDE all fields
@@ -718,8 +733,11 @@ export default function SubSectionFormBuilderPage() {
           }
         }
       } catch (err: any) {
-        console.error("Failed to update title:", err);
-        const errorMsg = err?.data?.error || err?.message || "Gagal menyimpan tugas";
+        console.error("Failed to save tugas:", err);
+        const errorData = err?.data?.error;
+        const errorMsg = typeof errorData === "object"
+          ? Object.entries(errorData).map(([k, v]) => `${k}: ${(v as string[]).join(", ")}`).join(" | ")
+          : errorData || err?.message || "Gagal menyimpan tugas";
         setSaveErrorMessage(errorMsg);
         setShowSaveError(true);
         return;
