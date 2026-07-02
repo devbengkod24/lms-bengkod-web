@@ -73,12 +73,12 @@ const HomeDashboardFeedbackPage = () => {
   const handleDelete = async () => {
     try {
       await deleteAdminFeedback(feedbackId);
-      toast.success(`Berhasil Menghapus Feedback ${feedbackName} 😁`);
+      toast.success(`Berhasil Menghapus Feedback ${feedbackName}`);
       fetchData();
       handleCloseModal();
     } catch (error) {
       console.error("Failed to delete Feedback", error);
-      toast.error(`Gagal Menghapus Feedback 😔: ${error.message}`);
+      toast.error(`Gagal Menghapus Feedback : ${error.message}`);
       if (error instanceof Error) {
         console.error("Error message:", error.message);
       }

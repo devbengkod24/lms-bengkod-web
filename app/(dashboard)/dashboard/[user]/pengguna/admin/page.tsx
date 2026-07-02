@@ -67,12 +67,12 @@ const HomeDashboardPenggunaAdmin = () => {
   const handleDelete = async () => {
     try {
       await deleteUserAdmin(adminId);
-      toast.success(`Berhasil Menghapus Admin ${adminName} 😁`);
+      toast.success(`Berhasil Menghapus Admin ${adminName}`);
       fetchData();
       handleCloseModal();
     } catch (error) {
       console.error("Failed to delete classroom", error);
-      toast.error(`Gagal Menghapus Admin 😔: ${error.message}`);
+      toast.error(`Gagal Menghapus Admin : ${error.message}`);
       if (error instanceof Error) {
         console.error("Error message:", error.message);
       }

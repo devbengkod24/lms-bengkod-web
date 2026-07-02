@@ -91,7 +91,7 @@ const HomeDashboardEventPage = () => {
   const handleDelete = async (idImage) => {
     try {
       await deleteAdminEvent(idImage);
-      toast.success(`Berhasil menghapus image 😁`);
+      toast.success(`Berhasil menghapus image`);
       fetchData();
     } catch (error) {
       console.error("Gagal menghapus tugas:", error);

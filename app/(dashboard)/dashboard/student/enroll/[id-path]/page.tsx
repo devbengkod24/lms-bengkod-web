@@ -82,7 +82,7 @@ const SelectClassEnrollPage = () => {
     } catch (error) {
       // Log error and show toast message
       console.error("Failed to activate token", error);
-      toast.error("Gagal Mengaktifkan Token 😔");
+      toast.error("Gagal Mengaktifkan Token ");
       setIsModalOpen(false);
     }
   };

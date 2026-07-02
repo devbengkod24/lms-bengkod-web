@@ -363,22 +363,7 @@ const TambahKelasPremiumPage = () => {
                 className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
               />
             </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="time_end" className="text-sm font-medium text-gray-700">
-                Jam Selesai <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="time_end"
-                type="time"
-                name="time_end"
-                value={formData.time_end}
-                onChange={(e) => setFormData((p) => ({ ...p, time_end: e.target.value }))}
-                required
-                aria-label="Jam Selesai"
-                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
+                        <div className="flex flex-col gap-1.5">
               <label htmlFor="room" className="text-sm font-medium text-gray-700">
                 Ruang <span className="text-red-500">*</span>
               </label>
@@ -391,6 +376,21 @@ const TambahKelasPremiumPage = () => {
                 onChange={(e) => setFormData((p) => ({ ...p, room: e.target.value }))}
                 required
                 aria-label="Ruang"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="time_end" className="text-sm font-medium text-gray-700">
+                Jam Selesai <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="time_end"
+                type="time"
+                name="time_end"
+                value={formData.time_end}
+                onChange={(e) => setFormData((p) => ({ ...p, time_end: e.target.value }))}
+                required
+                aria-label="Jam Selesai"
                 className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
               />
             </div>
@@ -480,6 +480,21 @@ const TambahKelasPremiumPage = () => {
                 value={formData.max_absent || ""}
                 onChange={(e) => setFormData((p) => ({ ...p, max_absent: Number(e.target.value) }))}
                 aria-label="Maksimal Absen"
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="total_class_session" className="text-sm font-medium text-gray-700">
+                Total Sesi Kelas
+              </label>
+              <input
+                id="total_class_session"
+                type="number"
+                name="total_class_session"
+                placeholder="16"
+                value={formData.total_class_session || ""}
+                onChange={(e) => setFormData((p) => ({ ...p, total_class_session: Number(e.target.value) }))}
+                aria-label="Total Sesi Kelas"
                 className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
               />
             </div>

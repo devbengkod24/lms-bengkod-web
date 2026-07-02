@@ -74,7 +74,7 @@ const HomeDashboardClasroomCategoryPage = () => {
   const handleDelete = async (idClassroomCategory) => {
     try {
       await deleteClassroomCategory(idClassroomCategory);
-      toast.success(`Berhasil menghapus kategori kelas 😁`);
+      toast.success(`Berhasil menghapus kategori kelas`);
       fetchData();
     } catch (error) {
       console.error("Gagal menghapus kategori kelas:", error);

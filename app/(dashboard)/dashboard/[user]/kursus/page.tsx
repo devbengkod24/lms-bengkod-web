@@ -132,14 +132,14 @@ const DashboardKursus = () => {
       const response = await deleteAdminCourse(courseId);
 
       // Success handling
-      toast.success("Anda Berhasil Mengaktifkan Token 😁");
+      toast.success("Anda Berhasil Mengaktifkan Token");
       setIsModalOpen(false);
 
       await fetchData();
     } catch (error) {
       // Log error and show toast message
       console.error("Failed to activate token", error);
-      toast.error("Gagal Mengaktifkan Token 😔");
+      toast.error("Gagal Mengaktifkan Token");
       setIsModalOpen(false);
     }
   };
@@ -394,7 +394,7 @@ const DashboardKursus = () => {
           ))
         ) : (
           <div className="w-full mx-auto col-span-3 text-center">
-            <p className="text-2xl md:text-3xl my-4">😔</p>
+            <p className="text-2xl md:text-3xl my-4"></p>
             <h2 className="font-semibold text-lg md:text-xl">
               Upss, kursus tidak ditemukan
             </h2>

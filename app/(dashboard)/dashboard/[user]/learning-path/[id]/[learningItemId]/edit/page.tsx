@@ -61,7 +61,7 @@ const DashboardEditLearningPathItemPage = () => {
       toast.success("Berhasil edit learning path");
       window.location.href = "./../";
     } catch (error: any) {
-      toast.error(`Gagal edit learning path 😔: ${error.message}`);
+      toast.error(`Gagal edit learning path : ${error.message}`);
     }
   };
 

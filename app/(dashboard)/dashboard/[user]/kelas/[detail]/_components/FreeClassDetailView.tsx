@@ -99,6 +99,12 @@ export default function FreeClassDetailView(
 ) {
   const { kelasItem, role_user } = props;
 
+  React.useEffect(() => {
+    if (props.activeSection === "pertemuan") {
+      props.setActiveSection("mahasiswa");
+    }
+  }, []);
+
   return (
     <>
       <ClassHeader kelasItem={kelasItem} today={""} role_user={props.role_user} onDownloadRecap={async () => { }} />

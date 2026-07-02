@@ -91,7 +91,7 @@ const DashboardTambahFeedbackPage = () => {
       toast.success("Berhasil tambah feedback");
       window.location.href = "./";
     } catch (error: any) {
-      toast.error(`Gagal tambah feedback 😔: ${error.message}`);
+      toast.error(`Gagal tambah feedback : ${error.message}`);
     }
   };
 

@@ -198,7 +198,7 @@ const KelasPage = () => {
             ))
           ) : (
             <div className="col-span-3 w-full text-center py-16">
-              <p className="text-3xl mb-3">😔</p>
+              <p className="text-3xl mb-3"></p>
               <h2 className="font-semibold text-lg text-slate-700">
                 Kursus tidak ditemukan
               </h2>

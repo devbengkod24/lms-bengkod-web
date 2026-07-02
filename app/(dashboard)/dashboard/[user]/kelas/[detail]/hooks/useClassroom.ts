@@ -55,7 +55,7 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
   const [currentPage, setCurrentPage] = useState(1);
   const [currentPageInfo, setCurrentPageInfo] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
-  const [activeSection, setActiveSection] = useState("mahasiswa");
+  const [activeSection, setActiveSection] = useState("pertemuan");
   const [isMobile, setIsMobile] = useState(false);
   const today = new Date().toISOString().split("T")[0];
 

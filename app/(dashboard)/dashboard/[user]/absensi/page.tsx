@@ -190,7 +190,7 @@ const HomeDashboardAbsensiPage = () => {
           keterangan,
           user.role
         );
-        toast.success(`Absen Mahasiswa ${actionText} 😁`);
+        toast.success(`Absen Mahasiswa ${actionText}`);
 
         // mari dapatkan datanya lagi
         fetchData();
@@ -198,7 +198,7 @@ const HomeDashboardAbsensiPage = () => {
         setIsKetModalOpen(false);
       } catch (error) {
         console.error(`Error ${actionText} absence:`, error);
-        toast.error(`Absen Mahasiswa ${actionText} 😁`);
+        toast.error(`Absen Mahasiswa ${actionText}`);
       }
     } else {
       console.error("Classroom ID, Absence ID, or Action is missing.");

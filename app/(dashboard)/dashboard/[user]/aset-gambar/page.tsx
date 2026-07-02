@@ -102,7 +102,7 @@ const HomeDashboardAsetGambarPage = () => {
   const handleDelete = async (idImage) => {
     try {
       await deleteImage(idImage);
-      toast.success(`Berhasil menghapus image 😁`);
+      toast.success(`Berhasil menghapus image`);
       fetchData();
     } catch (error) {
       console.error("Gagal menghapus tugas:", error);

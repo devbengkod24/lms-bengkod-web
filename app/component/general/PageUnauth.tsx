@@ -15,7 +15,7 @@ const Unauthorized = () => {
         height={150}
         className="mb-36"
       />
-      <p className="text-3xl">😔</p>
+      <p className="text-3xl"></p>
       <h2 className="font-bold">Upss, Mau kemana?</h2>
       <p className="text-neutral3">
         Maaf, Kamu tidak memiliki akses ke akun tersebut. Silahkan kembali dan{" "}

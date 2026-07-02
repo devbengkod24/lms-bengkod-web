@@ -53,13 +53,13 @@ const ContentPath = ({ selectedMenu }) => {
       const response = await postAktivasiToken(classroomId, token);
 
       // Success handling
-      toast.success("Anda Berhasil Mengaktifkan Token 😁");
+      toast.success("Anda Berhasil Mengaktifkan Token");
       setIsModalOpen(false);
       window.location.href = `./dashboard/student`;
     } catch (error) {
       // Log error and show toast message
       console.error("Failed to activate token", error);
-      toast.error("Gagal Mengaktifkan Token 😔");
+      toast.error("Gagal Mengaktifkan Token");
       setIsModalOpen(false);
     }
   };

@@ -80,12 +80,12 @@ const HomeDashboardPilihPeriode = () => {
   const handlePostActivePeriod = async () => {
     try {
       await postSetActivePeriod(selectedYear, selectedSemester);
-      toast.success("Successfully changed the period 😁");
+      toast.success("Successfully changed the period");
 
       // Fetch updated active period after change
       await fetchData();
     } catch (error: any) {
-      toast.error(`Failed to change the period 😔: ${error.message}`);
+      toast.error(`Failed to change the period : ${error.message}`);
     } finally {
       handleCloseModal();
     }

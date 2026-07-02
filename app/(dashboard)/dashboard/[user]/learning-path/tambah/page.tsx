@@ -40,7 +40,7 @@ const DashboardTambahLearningPathPage = () => {
       toast.success("Berhasil tambah learning path");
       window.location.href = "./";
     } catch (error: any) {
-      toast.error(`Gagal tambah learning path 😔: ${error.message}`);
+      toast.error(`Gagal tambah learning path : ${error.message}`);
     }
   };
 

@@ -15,6 +15,7 @@ import "react-toastify/dist/ReactToastify.css";
 const DashboardEditLearningPathPage = () => {
   const url = usePathname();
   const segments = url.split("/");
+  const userRole = segments[2];
   const learningPathId = Number(
     segments[segments.indexOf("learning-path") + 1]
   );
@@ -75,9 +76,9 @@ const DashboardEditLearningPathPage = () => {
         learningPath.category || null
       );
       toast.success("Berhasil edit learning path");
-      window.location.href = "./";
+      window.location.href = `/dashboard/${userRole}/learning-path/`;
     } catch (error: any) {
-      toast.error(`Gagal edit learning path 😔: ${error.message}`);
+      toast.error(`Gagal edit learning path : ${error.message}`);
     }
   };
 
