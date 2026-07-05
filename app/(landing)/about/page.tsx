@@ -156,7 +156,7 @@ const AboutPage = () => {
       <Header />
 
       {/* HERO */}
-      <section className="relative h-[480px] lg:h-[56vh] flex items-center">
+      <section className="relative h-[420px] sm:h-[480px] lg:h-[56vh] flex items-center">
         <div className="absolute inset-0 z-0">
           <Image
             src="/img/about-us.jpeg"
@@ -169,19 +169,19 @@ const AboutPage = () => {
           <div className="absolute inset-0 bg-gradient-to-r from-[#0f172a]/90 via-[#0f172a]/60 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
         </div>
-        <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 w-full">
           <div className="mx-auto text-center">
-            <span className="inline-flex items-center gap-2 bg-white/10 text-white/90 font-medium text-sm px-4 py-1.5 rounded-full mb-5 backdrop-blur-sm border border-white/20">
+            <span className="inline-flex items-center gap-2 bg-white/10 text-white/90 font-medium text-xs sm:text-sm px-4 py-1.5 rounded-full mb-4 sm:mb-5 backdrop-blur-sm border border-white/20">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
               Tentang Kami
             </span>
-            <h1 className="max-w-2xl mx-auto text-3xl md:text-4xl lg:text-5xl font-bold text-white leading-tight mb-4">
+            <h1 className="max-w-2xl mx-auto text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white leading-tight mb-3 sm:mb-4">
               Tim di Balik{" "}
               <span className="text-white">
                 Bengkel Koding
               </span>
             </h1>
-            <p className="text-base text-white/75 max-w-3xl mx-auto leading-relaxed">
+            <p className="text-sm sm:text-base text-white/75 max-w-3xl mx-auto leading-relaxed">
               Program pembelajaran praktis dari Teknik Informatika Universitas Dian Nuswantoro yang membimbing mahasiswa menguasai teknologi sesuai minat melalui materi dan pelatihan praktis.
             </p>
           </div>
@@ -190,16 +190,16 @@ const AboutPage = () => {
 
       {/* STAT BAR */}
       <section className="relative z-20 -mt-10 mx-4 lg:mx-auto lg:max-w-4xl">
-        <div className="bg-white rounded-2xl shadow-md px-6 py-5">
+        <div className="bg-white rounded-2xl shadow-md px-3 sm:px-6 py-4 sm:py-5">
           <div className="grid grid-cols-4 divide-x divide-slate-100">
             {stats.map((stat, i) => (
-              <div key={i} className="flex flex-col items-center text-center gap-1.5 px-4">
-                <div className="w-6 h-6 text-blue-700">{stat.icon}</div>
-                <p className="text-xl font-bold text-slate-900">
+              <div key={i} className="flex flex-col items-center text-center gap-1 sm:gap-1.5 px-1.5 sm:px-4">
+                <div className="w-5 h-5 sm:w-6 sm:h-6 text-blue-700">{stat.icon}</div>
+                <p className="text-base sm:text-xl font-bold text-slate-900">
                   {stat.value}
                   <span className="text-blue-600">+</span>
                 </p>
-                <p className="text-xs text-slate-500 font-medium">{stat.label}</p>
+                <p className="text-[10px] sm:text-xs text-slate-500 font-medium leading-tight">{stat.label}</p>
               </div>
             ))}
           </div>
@@ -207,28 +207,31 @@ const AboutPage = () => {
       </section>
 
       {/* BATCH + FOTO + MEMBER */}
-      <main className="max-w-5xl mx-auto px-6 py-16">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 md:py-16">
 
-        {/* Batch Selector */}
-        <div className="flex justify-center mb-10">
-          <div className="flex gap-2 bg-white border border-slate-100 rounded-full p-1 shadow-sm">
-            {["23", "22", "21", "20"].map((batch) => (
-              <button
-                key={batch}
-                onClick={() => setSelectedBatch(batch as "21" | "22" | "23")}
-                className={`px-5 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap ${selectedBatch === batch
+        {/* Batch Selector — scroll horizontal 1 baris, robust untuk jumlah item berapa pun
+   (nggak kayak grid yang cuma pas di angka genap tertentu) */}
+        <div className="mb-8 md:mb-10 -mx-4 sm:mx-0 px-4 sm:px-0">
+          <div className="flex justify-start sm:justify-center overflow-x-auto no-scrollbar">
+            <div className="flex gap-2 bg-white border border-slate-100 rounded-full p-1 shadow-sm">
+              {["23", "22", "21", "20"].map((batch) => (
+                <button
+                  key={batch}
+                  onClick={() => setSelectedBatch(batch as "21" | "22" | "23")}
+                  className={`flex-shrink-0 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap ${selectedBatch === batch
                     ? "bg-gradient-to-r from-blue-700 to-cyan-600 text-white shadow-md shadow-blue-600/30"
                     : "text-slate-500 hover:text-slate-800"
-                  }`}
-              >
-                Batch 20{batch}
-              </button>
-            ))}
+                    }`}
+                >
+                  Batch 20{batch}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
         {/* Group Photo */}
-        <div className="relative w-full h-64 md:h-80 rounded-2xl overflow-hidden mb-12 shadow-sm">
+        <div className="relative w-full h-56 sm:h-64 md:h-80 rounded-2xl overflow-hidden mb-10 md:mb-12 shadow-sm">
           <Image
             src={batchPhotos[selectedBatch].src}
             alt={`Batch ${selectedBatch} Photo`}
@@ -239,10 +242,10 @@ const AboutPage = () => {
         </div>
 
         {/* Member List by Role */}
-        <div className="space-y-8">
+        <div className="space-y-6 md:space-y-8">
           {Object.entries(groupedByRole).map(([role, names]) => (
             <div key={role} className="text-center">
-              <p className="inline-block font-bold text-sm text-blue-700 uppercase tracking-widest mb-2">
+              <p className="inline-block font-bold text-xs sm:text-sm text-blue-700 uppercase tracking-widest mb-2">
                 {role}
               </p>
               <p className="text-sm text-slate-500 leading-relaxed">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Header from "@/app/component/general/Header";
 import Footer from "@/app/component/general/Footer";
@@ -8,6 +8,7 @@ import { getPublicAllEvent } from "@/app/api/event";
 
 export default function EventPage() {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [events, setEvents] = useState([
     {
       id: 0,
@@ -27,6 +28,18 @@ export default function EventPage() {
   const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
   const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
   const goToSlide = (index: number) => setCurrentSlide(index);
+
+  // Auto-scroll carousel — jalan terus tiap 5 detik, kecuali sedang di-pause
+  // (hover/touch). currentSlide sengaja jadi dependency: setiap kali slide
+  // berubah (baik dari auto maupun klik manual), timer "reset" mulai dari 0
+  // lagi, jadi manual click nggak konflik/rebutan sama auto-scroll.
+  useEffect(() => {
+    if (slides.length <= 1 || isPaused) return;
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [slides.length, currentSlide, isPaused]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -87,13 +100,13 @@ export default function EventPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-16 py-10">
 
         {/* Page header */}
-        <div className="mb-8">
-          <div className="inline-flex items-center gap-2 text-blue-600 font-semibold text-sm mb-3">
+        <div className="mb-8 text-center md:text-left">
+          <div className="inline-flex items-center gap-2 text-blue-600 font-semibold text-xs md:text-sm mb-3">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
             Dari Bengkel Koding
           </div>
           <h1
-            className="font-extrabold text-3xl md:text-4xl tracking-tight"
+            className="font-extrabold text-2xl md:text-4xl tracking-tight"
           >
             Event &{" "}
             <span
@@ -107,7 +120,13 @@ export default function EventPage() {
 
         {/* Hero Carousel */}
         <section className="mb-12">
-          <div className="relative w-full h-72 md:h-[420px] rounded-2xl overflow-hidden shadow-lg">
+          <div
+            className="relative w-full h-72 md:h-[420px] rounded-2xl overflow-hidden shadow-lg"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onTouchStart={() => setIsPaused(true)}
+            onTouchEnd={() => setIsPaused(false)}
+          >
             {/* Track */}
             <div
               className="flex w-full h-full transition-transform duration-500 ease-in-out"
@@ -140,41 +159,40 @@ export default function EventPage() {
               ))}
             </div>
 
-            {/* Nav buttons */}
+            {/* Nav buttons — tetap bisa manual klik kapan pun, auto-scroll cuma jeda selagi hover/touch */}
             <button
               onClick={prevSlide}
-              className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 hover:bg-white rounded-full flex items-center justify-center shadow-md transition-all z-10"
+              className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 bg-white/90 hover:bg-white rounded-full flex items-center justify-center shadow-md transition-all z-10"
             >
-              <svg className="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 md:w-5 md:h-5 text-slate-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
             </button>
             <button
               onClick={nextSlide}
-              className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/90 hover:bg-white rounded-full flex items-center justify-center shadow-md transition-all z-10"
+              className="absolute right-3 md:right-4 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 bg-white/90 hover:bg-white rounded-full flex items-center justify-center shadow-md transition-all z-10"
             >
-              <svg className="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 md:w-5 md:h-5 text-slate-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
             </button>
 
             {/* Slide counter pill */}
-            <div className="absolute top-4 right-4 bg-black/40 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1.5 rounded-full z-10">
+            <div className="absolute top-3 md:top-4 right-3 md:right-4 bg-black/40 backdrop-blur-sm text-white text-[10px] md:text-xs font-semibold px-2.5 md:px-3 py-1 md:py-1.5 rounded-full z-10">
               {currentSlide + 1} / {slides.length}
             </div>
           </div>
 
-          {/* Dots */}
-          <div className="flex justify-center gap-2 mt-4">
+          {/* Dots — dikecilin dari w-2.5/h-2.5 jadi w-1.5/h-1.5, active pill juga lebih ramping */}
+          <div className="flex justify-center gap-1.5 mt-4">
             {slides.map((_, index) => (
               <button
                 key={index}
                 onClick={() => goToSlide(index)}
-                className={`rounded-full transition-all duration-200 ${
-                  index === currentSlide
-                    ? "bg-blue-600 w-6 h-2.5"
-                    : "bg-slate-300 w-2.5 h-2.5"
-                }`}
+                className={`rounded-full transition-all duration-200 ${index === currentSlide
+                    ? "bg-blue-600 w-4 h-1.5"
+                    : "bg-slate-300 w-1.5 h-1.5"
+                  }`}
               />
             ))}
           </div>

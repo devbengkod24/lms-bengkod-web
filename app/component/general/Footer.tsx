@@ -72,9 +72,9 @@ const Footer = () => {
               <Link href="/contact" className="text-neutral3 hover:text-neutral1 text-xs lg:text-sm">
                 Hubungi Kami
               </Link>
-              <Link href="/faq" className="text-neutral3 hover:text-neutral1 text-xs lg:text-sm">
+              {/* <Link href="/faq" className="text-neutral3 hover:text-neutral1 text-xs lg:text-sm">
                 FAQ
-              </Link>
+              </Link> */}
             </div>
           </div>
 
