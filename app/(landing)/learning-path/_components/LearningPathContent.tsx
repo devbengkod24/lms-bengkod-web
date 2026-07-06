@@ -9,6 +9,24 @@ import { toast, ToastContainer } from "react-toastify";
 import SkeletonLearningPath from "@/app/component/skleton/SkeletonLearningPath";
 import Button from "@/app/component/general/Button";
 import { enrollPath } from "@/app/api/student/path";
+import Cookies from "js-cookie";
+
+const getRedirectForRole = (
+  role: string | undefined,
+  pathId: number
+): string | null => {
+  switch (role) {
+    case "student":
+      return `/dashboard/student/learning-path/${pathId}`;
+
+    case "admin":
+    case "superadmin":
+      return `/dashboard/admin/learning-path/${pathId}`;
+
+    default:
+      return null;
+  }
+};
 
 const levelConfig: Record<string, { color: string; bg: string; icon: JSX.Element }> = {
   Pemula: {
@@ -62,13 +80,20 @@ const LearningPathContent = ({ selectedMenu }: { selectedMenu: number }) => {
   const router = useRouter();
 
   const handleEnrollLearningPath = async () => {
-    if (!login) { router.push("/masuk"); return; }
-    try {
-      await enrollPath(selectedMenu);
-      toast.success("Berhasil mendaftar jalur pembelajaran.");
-    } catch (error: any) {
-      toast.error(error?.data?.error || "Gagal mendaftar jalur pembelajaran.");
+    if (!login) {
+      router.push("/masuk");
+      return;
     }
+
+    const role = Cookies.get("user_role");
+    const redirectPath = getRedirectForRole(role, selectedMenu);
+
+    if (redirectPath) {
+      router.push(redirectPath);
+      return;
+    }
+
+    toast.error("Role Anda tidak memiliki akses ke halaman ini.");
   };
 
   useEffect(() => {

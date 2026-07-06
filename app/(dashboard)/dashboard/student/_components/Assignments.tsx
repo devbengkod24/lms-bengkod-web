@@ -80,7 +80,7 @@ const Assignments = ({ classroomAssignments, courseAssignments }: AssignmentsPro
 
             const cardBody = (
               <div className="relative">
-                <div className="absolute top-0 right-0 flex gap-2 flex-wrap justify-end">
+                <div className="flex flex-wrap gap-2 justify-end mb-2 lg:mb-0 lg:absolute lg:top-0 lg:right-0">
                   <span className={`text-xs px-2 py-1 rounded-md font-medium ${typeColor}`}>
                     {typeLabel}
                   </span>
@@ -108,7 +108,7 @@ const Assignments = ({ classroomAssignments, courseAssignments }: AssignmentsPro
                       />
                     </svg>
                   </div>
-                  <div className="flex flex-col gap-2 flex-1 min-w-0 pr-32">
+                  <div className="flex flex-col gap-2 flex-1 min-w-0 lg:pr-32">
                     <p className="transition-colors duration-300 hover:text-[#1E3A8A] text-sm font-medium">
                       {assignment.title}
                     </p>

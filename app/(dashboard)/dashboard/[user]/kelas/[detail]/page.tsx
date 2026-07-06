@@ -401,7 +401,7 @@ export default function DashboardDetailKelasPage() {
                   Status kelas:{" "}
                   {historyIsHistory ? (
                     <span className="font-semibold text-red2">
-                      Selesai (History)
+                      Selesai
                     </span>
                   ) : (
                     <span className="font-semibold text-green2">Aktif</span>
@@ -409,7 +409,7 @@ export default function DashboardDetailKelasPage() {
                 </span>
                 {historyEndClass && (
                   <span className="text-neutral3 hidden md:inline">
-                    · Selesai pada{" "}
+                    pada{" "}
                     {new Date(historyEndClass).toLocaleDateString("id-ID", {
                       day: "2-digit",
                       month: "long",
@@ -544,8 +544,8 @@ export default function DashboardDetailKelasPage() {
                       <button
                         onClick={() => setActiveSubTab("quiz")}
                         className={`flex items-center gap-1.5 px-4 py-2 rounded-md font-medium text-sm transition-all ${activeSubTab === "quiz"
-                            ? "bg-white text-primary1 shadow-sm"
-                            : "text-gray-500 hover:text-gray-700"
+                          ? "bg-white text-primary1 shadow-sm"
+                          : "text-gray-500 hover:text-gray-700"
                           }`}
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -560,8 +560,8 @@ export default function DashboardDetailKelasPage() {
                       <button
                         onClick={() => setActiveSubTab("tugas")}
                         className={`flex items-center gap-1.5 px-4 py-2 rounded-md font-medium text-sm transition-all ${activeSubTab === "tugas"
-                            ? "bg-white text-primary1 shadow-sm"
-                            : "text-gray-500 hover:text-gray-700"
+                          ? "bg-white text-primary1 shadow-sm"
+                          : "text-gray-500 hover:text-gray-700"
                           }`}
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -578,14 +578,14 @@ export default function DashboardDetailKelasPage() {
                     {/* Content based on sub-tab */}
                     {activeSubTab === "quiz" ? (
                       <div className="mt-2">
-                        <div className="flex items-center justify-between mb-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                           <div>
                             <h3 className="text-lg font-semibold text-[#1E3A8A]">Daftar Quiz</h3>
                             <p className="text-sm text-slate-500 mt-1">Kelola nilai quiz dan lihat submission mahasiswa</p>
                           </div>
                           <input
                             type="text"
-                            className="px-4 py-2 border border-gray-200 rounded-[8px] text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/50 focus:border-[#1E3A8A] transition-all duration-300 w-56"
+                            className="w-full sm:w-56 px-4 py-2 border border-gray-200 rounded-[8px] text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/50 focus:border-[#1E3A8A] transition-all duration-300"
                             placeholder="Cari Kursus"
                           />
                         </div>
@@ -632,70 +632,72 @@ export default function DashboardDetailKelasPage() {
                                   {expandedCourses.has(courseKey) && (
                                     <div className="border-t border-gray-100">
                                       {course.items?.length > 0 ? (
-                                        <table className="w-full text-sm">
-                                          <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
-                                            <tr>
-                                              <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[5%]">No</th>
-                                              <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[30%]">Judul Quiz</th>
-                                              <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[35%]">Terkumpul</th>
-                                              <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[20%]">Metode Grading</th>
-                                              <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[10%]">Aksi</th>
-                                            </tr>
-                                          </thead>
-                                          <tbody>
-                                            {course.items.map((quiz: any, idx: number) => {
-                                              const submitted = quiz.submission_summary?.submitted || 0;
-                                              const total = quiz.submission_summary?.total_students || 0;
-                                              const progress = total > 0 ? (submitted / total) * 100 : 0;
-                                              const needsManualGrading = quiz.builder_fields?.some((field: any) => field.needs_manual_grading || !field.is_auto_graded);
-                                              return (
-                                                <tr key={`${quiz.id}-${idx}`} className="border-t border-gray-100 hover:bg-slate-50">                                                  
-                                                  <td className="px-4 py-3 text-slate-600 text-center">{idx + 1}</td>
-                                                  <td className="px-4 py-3 font-medium text-slate-800">{quiz.title}</td>
-                                                  <td className="px-4 py-3">
-                                                    <div className="flex items-center gap-2">
-                                                      <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden max-w-[80px]">
-                                                        <div
-                                                          className={`h-full rounded-full ${progress === 100 ? "bg-green-500" : progress > 0 ? "bg-yellow-500" : "bg-gray-300"}`}
-                                                          style={{ width: `${progress}%` }}
-                                                        />
+                                        <div className="overflow-x-auto">
+                                          <table className="w-full text-sm min-w-[560px]">
+                                            <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
+                                              <tr>
+                                                <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[5%]">No</th>
+                                                <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[30%]">Judul Quiz</th>
+                                                <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[35%]">Terkumpul</th>
+                                                <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[20%]">Metode Grading</th>
+                                                <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[10%]">Aksi</th>
+                                              </tr>
+                                            </thead>
+                                            <tbody>
+                                              {course.items.map((quiz: any, idx: number) => {
+                                                const submitted = quiz.submission_summary?.submitted || 0;
+                                                const total = quiz.submission_summary?.total_students || 0;
+                                                const progress = total > 0 ? (submitted / total) * 100 : 0;
+                                                const needsManualGrading = quiz.builder_fields?.some((field: any) => field.needs_manual_grading || !field.is_auto_graded);
+                                                return (
+                                                  <tr key={`${quiz.id}-${idx}`} className="border-t border-gray-100 hover:bg-slate-50">
+                                                    <td className="px-4 py-3 text-slate-600 text-center">{idx + 1}</td>
+                                                    <td className="px-4 py-3 font-medium text-slate-800">{quiz.title}</td>
+                                                    <td className="px-4 py-3">
+                                                      <div className="flex items-center gap-2">
+                                                        <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden max-w-[80px]">
+                                                          <div
+                                                            className={`h-full rounded-full ${progress === 100 ? "bg-green-500" : progress > 0 ? "bg-yellow-500" : "bg-gray-300"}`}
+                                                            style={{ width: `${progress}%` }}
+                                                          />
+                                                        </div>
+                                                        <span className="text-xs text-slate-600 whitespace-nowrap">
+                                                          {submitted} / {total}
+                                                        </span>
                                                       </div>
-                                                      <span className="text-xs text-slate-600 whitespace-nowrap">
-                                                        {submitted} / {total}
+                                                    </td>
+                                                    <td className="px-4 py-3">
+                                                      <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full ${needsManualGrading ? "bg-yellow-100 text-yellow-700" : "bg-green-100 text-green-700"}`}>
+                                                        {needsManualGrading ? (
+                                                          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
+                                                        ) : (
+                                                          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                                                        )}
+                                                        {needsManualGrading ? "Manual" : "Auto"}
                                                       </span>
-                                                    </div>
-                                                  </td>
-                                                  <td className="px-4 py-3">
-                                                    <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full ${needsManualGrading ? "bg-yellow-100 text-yellow-700" : "bg-green-100 text-green-700"}`}>
-                                                      {needsManualGrading ? (
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
-                                                      ) : (
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                                                    </td>
+                                                    <td className="px-4 py-3">
+                                                      {role_user !== "admin" && (
+                                                        <button
+                                                          onClick={() => {
+                                                            const itemType = quiz.type || "section";
+                                                            const url = `/dashboard/${getRolePath(role_user || "")}/kelas/${classroomId}/quiz/${quiz.id}?assignmentId=${quiz.id}&itemType=${itemType}&classroomId=${classroomId}`;
+                                                            window.location.href = url;
+                                                          }}
+                                                          className="bg-green-600 hover:bg-green-700 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-green-600/50 focus:outline-none"
+                                                        >
+                                                          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px" className="fill-white">
+                                                            <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm80-160h280v-80H280v80Zm0-160h400v-80H280v80Zm0-160h400v-80H280v80Zm200-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790Z" />
+                                                          </svg>
+                                                        </button>
                                                       )}
-                                                      {needsManualGrading ? "Manual" : "Auto"}
-                                                    </span>
-                                                  </td>
-                                                  <td className="px-4 py-3">
-                                                    {role_user !== "admin" && (
-                                                      <button
-                                                        onClick={() => {
-                                                          const itemType = quiz.type || "section";
-                                                          const url = `/dashboard/${getRolePath(role_user ||"")}/kelas/${classroomId}/quiz/${quiz.id}?assignmentId=${quiz.id}&itemType=${itemType}&classroomId=${classroomId}`;
-                                                          window.location.href = url;
-                                                        }}
-                                                      className="bg-green-600 hover:bg-green-700 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-green-600/50 focus:outline-none"
-                                                    >
-                                                      <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px" className="fill-white">
-                                                        <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm80-160h280v-80H280v80Zm0-160h400v-80H280v80Zm0-160h400v-80H280v80Zm200-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790Z" />
-                                                      </svg>
-                                                    </button>
-                                                    )}
-                                                  </td>
-                                                </tr>
-                                              );
-                                            })}
-                                          </tbody>
-                                        </table>
+                                                    </td>
+                                                  </tr>
+                                                );
+                                              })}
+                                            </tbody>
+                                          </table>
+                                        </div>
                                       ) : (
                                         <div className="px-4 py-6 text-center text-sm text-slate-400">
                                           Tidak ada quiz di kursus ini
@@ -711,14 +713,14 @@ export default function DashboardDetailKelasPage() {
                       </div>
                     ) : (
                       <div className="mt-2">
-                        <div className="flex items-center justify-between mb-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                           <div>
                             <h3 className="text-lg font-semibold text-[#1E3A8A]">Daftar Assignment</h3>
                             <p className="text-sm text-slate-500 mt-1">Kelola nilai assignment dan lihat submission mahasiswa</p>
                           </div>
                           <input
                             type="text"
-                            className="px-4 py-2 border border-gray-200 rounded-[8px] text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/50 focus:border-[#1E3A8A] transition-all duration-300 w-56"
+                            className="w-full sm:w-56 px-4 py-2 border border-gray-200 rounded-[8px] text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/50 focus:border-[#1E3A8A] transition-all duration-300"
                             placeholder="Cari Kursus"
                           />
                         </div>
@@ -765,70 +767,72 @@ export default function DashboardDetailKelasPage() {
                                   {expandedCourses.has(courseKey) && (
                                     <div className="border-t border-gray-100">
                                       {course.items?.length > 0 ? (
-                                        <table className="w-full text-sm">
-                                          <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
-                                            <tr>
-                                              <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[5%]">No</th>
-                                              <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[30%]">Judul Assignment</th>
-                                              <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[35%]">Terkumpul</th>
-                                              <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[20%]">Metode Grading</th>
-                                              <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[10%]">Aksi</th>
-                                            </tr>
-                                          </thead>
-                                          <tbody>
-                                            {course.items.map((assignment: any, idx: number) => {
-                                              const submitted = assignment.submission_summary?.submitted || 0;
-                                              const total = assignment.submission_summary?.total_students || 0;
-                                              const progress = total > 0 ? (submitted / total) * 100 : 0;
-                                              const needsManualGrading = assignment.builder_fields?.some((field: any) => field.needs_manual_grading || !field.is_auto_graded);
-                                              return (
-                                                <tr key={`${assignment.id}-${idx}`} className="border-t border-gray-100 hover:bg-slate-50">                                                  
-                                                  <td className="px-4 py-3 text-slate-600 text-center">{idx + 1}</td>
-                                                  <td className="px-4 py-3 font-medium text-slate-800">{assignment.title}</td>
-                                                  <td className="px-4 py-3">
-                                                    <div className="flex items-center gap-2">
-                                                      <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden max-w-[80px]">
-                                                        <div
-                                                          className={`h-full rounded-full ${progress === 100 ? "bg-green-500" : progress > 0 ? "bg-yellow-500" : "bg-gray-300"}`}
-                                                          style={{ width: `${progress}%` }}
-                                                        />
+                                        <div className="overflow-x-auto">
+                                          <table className="w-full text-sm min-w-[560px]">
+                                            <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
+                                              <tr>
+                                                <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[5%]">No</th>
+                                                <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[30%]">Judul Assignment</th>
+                                                <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[35%]">Terkumpul</th>
+                                                <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[20%]">Metode Grading</th>
+                                                <th className="text-left px-4 py-2.5 text-xs font-semibold tracking-wide w-[10%]">Aksi</th>
+                                              </tr>
+                                            </thead>
+                                            <tbody>
+                                              {course.items.map((assignment: any, idx: number) => {
+                                                const submitted = assignment.submission_summary?.submitted || 0;
+                                                const total = assignment.submission_summary?.total_students || 0;
+                                                const progress = total > 0 ? (submitted / total) * 100 : 0;
+                                                const needsManualGrading = assignment.builder_fields?.some((field: any) => field.needs_manual_grading || !field.is_auto_graded);
+                                                return (
+                                                  <tr key={`${assignment.id}-${idx}`} className="border-t border-gray-100 hover:bg-slate-50">
+                                                    <td className="px-4 py-3 text-slate-600 text-center">{idx + 1}</td>
+                                                    <td className="px-4 py-3 font-medium text-slate-800">{assignment.title}</td>
+                                                    <td className="px-4 py-3">
+                                                      <div className="flex items-center gap-2">
+                                                        <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden max-w-[80px]">
+                                                          <div
+                                                            className={`h-full rounded-full ${progress === 100 ? "bg-green-500" : progress > 0 ? "bg-yellow-500" : "bg-gray-300"}`}
+                                                            style={{ width: `${progress}%` }}
+                                                          />
+                                                        </div>
+                                                        <span className="text-xs text-slate-600 whitespace-nowrap">
+                                                          {submitted} / {total}
+                                                        </span>
                                                       </div>
-                                                      <span className="text-xs text-slate-600 whitespace-nowrap">
-                                                        {submitted} / {total}
+                                                    </td>
+                                                    <td className="px-4 py-3">
+                                                      <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full ${needsManualGrading ? "bg-yellow-100 text-yellow-700" : "bg-green-100 text-green-700"}`}>
+                                                        {needsManualGrading ? (
+                                                          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
+                                                        ) : (
+                                                          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                                                        )}
+                                                        {needsManualGrading ? "Manual" : "Auto"}
                                                       </span>
-                                                    </div>
-                                                  </td>
-                                                  <td className="px-4 py-3">
-                                                    <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full ${needsManualGrading ? "bg-yellow-100 text-yellow-700" : "bg-green-100 text-green-700"}`}>
-                                                      {needsManualGrading ? (
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
-                                                      ) : (
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                                                    </td>
+                                                    <td className="px-4 py-3">
+                                                      {role_user !== "admin" && (
+                                                        <button
+                                                          onClick={() => {
+                                                            const itemType = assignment.type || "section";
+                                                            const url = `/dashboard/${getRolePath(role_user || "")}/kelas/${classroomId}/assignment/${assignment.id}?assignmentId=${assignment.id}&itemType=${itemType}&classroomId=${classroomId}`;
+                                                            window.location.href = url;
+                                                          }}
+                                                          className="bg-green-600 hover:bg-green-700 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-green-600/50 focus:outline-none"
+                                                        >
+                                                          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px" className="fill-white">
+                                                            <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm80-160h280v-80H280v80Zm0-160h400v-80H280v80Zm0-160h400v-80H280v80Zm200-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790Z" />
+                                                          </svg>
+                                                        </button>
                                                       )}
-                                                      {needsManualGrading ? "Manual" : "Auto"}
-                                                    </span>
-                                                  </td>
-                                                  <td className="px-4 py-3">
-                                                    {role_user !== "admin" && (
-                                                      <button
-                                                        onClick={() => {
-                                                          const itemType = assignment.type || "section";
-                                                          const url = `/dashboard/${getRolePath(role_user ||"")}/kelas/${classroomId}/assignment/${assignment.id}?assignmentId=${assignment.id}&itemType=${itemType}&classroomId=${classroomId}`;
-                                                          window.location.href = url;
-                                                        }}
-                                                      className="bg-green-600 hover:bg-green-700 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-green-600/50 focus:outline-none"
-                                                    >
-                                                      <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px" className="fill-white">
-                                                        <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm80-160h280v-80H280v80Zm0-160h400v-80H280v80Zm0-160h400v-80H280v80Zm200-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790Z" />
-                                                      </svg>
-                                                    </button>
-                                                    )}
-                                                  </td>
-                                                </tr>
-                                              );
-                                            })}
-                                          </tbody>
-                                        </table>
+                                                    </td>
+                                                  </tr>
+                                                );
+                                              })}
+                                            </tbody>
+                                          </table>
+                                        </div>
                                       ) : (
                                         <div className="px-4 py-6 text-center text-sm text-slate-400">
                                           Tidak ada assignment di kursus ini

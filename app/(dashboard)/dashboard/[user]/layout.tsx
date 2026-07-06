@@ -13,7 +13,11 @@ interface LayoutProps {
 interface BreadcrumbItem {
   text: string;
   href?: string;
+  alwaysShow?: boolean;
 }
+
+// kata kunci breadcrumb yang wajib selalu tampil di mobile, apapun rolenya
+const ALWAYS_SHOW_MOBILE = ["Student", "Admin", "Superadmin", "Dosen", "Asisten"];
 
 const Layout = ({ children }: LayoutProps) => {
   const url = usePathname();
@@ -61,6 +65,10 @@ const Layout = ({ children }: LayoutProps) => {
     setSidebarIsOpen(!sidebarIsOpen);
   };
 
+  const closeSidebar = () => {
+    setSidebarIsOpen(false);
+  };
+
   const pathParts = url.split("/").filter(Boolean);
 
   const items: BreadcrumbItem[] = pathParts.map((part, index) => {
@@ -79,21 +87,19 @@ const Layout = ({ children }: LayoutProps) => {
     const modifiedData: BreadcrumbItem[] = [];
 
     for (let i = 0; i < data.length; i++) {
+      const text = convertToTitleCase(data[i].text);
+      const alwaysShow = ALWAYS_SHOW_MOBILE.includes(text);
+
       if (i === 0) {
-        const firstData = data[0];
-        modifiedData.push({ text: convertToTitleCase(firstData.text) });
+        modifiedData.push({ text, alwaysShow });
       } else {
         if (data[i].text == "Pengguna") {
-          modifiedData.push({ text: convertToTitleCase(data[i].text) });
+          modifiedData.push({ text, alwaysShow });
         } else {
           if (data.length - 1 === i) {
-            const lastItem = data[data.length - 1];
-            modifiedData.push({ text: convertToTitleCase(lastItem.text) });
+            modifiedData.push({ text, alwaysShow });
           } else {
-            modifiedData.push({
-              text: convertToTitleCase(data[i].text),
-              href: data[i].href,
-            });
+            modifiedData.push({ text, href: data[i].href, alwaysShow });
           }
         }
       }
@@ -106,10 +112,30 @@ const Layout = ({ children }: LayoutProps) => {
 
   return accessed ? (
     <div className="flex min-h-screen [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]">
-      <Aside user={userRole} open={sidebarIsOpen} setOpen={toggleSidebar} />
+      <Aside
+        user={userRole}
+        open={sidebarIsOpen}
+        setOpen={toggleSidebar}
+        isMobile={isMobile}
+      />
 
-      <div className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300 ease-in-out ${sidebarIsOpen ? "pl-64" : "pl-0"}`}>
-        <Nav open={sidebarIsOpen} setOpen={toggleSidebar} breadcrumbItems={modifiedData} />
+      {isMobile && sidebarIsOpen && (
+        <div
+          className="fixed inset-0 bg-black/40 z-[65] transition-opacity duration-300 ease-in-out"
+          onClick={closeSidebar}
+          aria-hidden="true"
+        />
+      )}
+
+      <div
+        className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300 ease-in-out ${!isMobile && sidebarIsOpen ? "pl-64" : "pl-0"
+          }`}
+      >
+        <Nav
+          open={sidebarIsOpen}
+          setOpen={toggleSidebar}
+          breadcrumbItems={modifiedData}
+        />
 
         <div className="flex-1 px-6 py-6">
           <main>{children}</main>

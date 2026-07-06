@@ -10,6 +10,7 @@ interface asideProps {
   user: string;
   open: boolean;
   setOpen: (isOpen: boolean) => void;
+  isMobile: boolean;
 }
 
 const rawNavigations = [
@@ -149,7 +150,7 @@ const rawNavigations = [
   },
 ];
 
-const Aside = ({ open, setOpen }: asideProps) => {
+const Aside = ({ open, setOpen, isMobile }: asideProps) => {
   const { classrooms: listClassroom, historyClassrooms, isLoading } =
     useClassroom();
   const pathname = usePathname();
@@ -207,26 +208,28 @@ const Aside = ({ open, setOpen }: asideProps) => {
     }
   };
 
-  if (!open) {
-    return (
-      <div className="fixed h-screen z-10">
-        <aside
-          id="logo-sidebar"
-          className="fixed top-0 left-0 z-40 w-0 h-screen bg-white border-r border-neutral4 transition-all duration-300 ease-in-out overflow-hidden"
-          aria-label="Sidebar"
-        >
-        </aside>
-      </div>
-    );
-  }
+  // if (!open) {
+  //   return (
+  //     <div className="fixed h-screen z-10">
+  //       <aside
+  //         id="logo-sidebar"
+  //         className="fixed top-0 left-0 z-40 w-0 h-screen bg-white border-r border-neutral4 transition-all duration-300 ease-in-out overflow-hidden"
+  //         aria-label="Sidebar"
+  //       >
+  //       </aside>
+  //     </div>
+  //   );
+  // }
 
   return (
-    <div className="fixed h-screen z-10">
       <aside
-        id="logo-sidebar"
-        className="fixed top-0 left-0 z-40 h-screen bg-white border-r border-neutral4 transition-all duration-300 ease-in-out overflow-hidden w-64"
-        aria-label="Sidebar"
-      >
+      id="logo-sidebar"
+      className={`fixed top-0 left-0 bottom-0 w-64 bg-white border-r border-neutral4
+        transition-transform duration-300 ease-in-out overflow-hidden
+        ${isMobile ? "z-[70] shadow-2xl" : "z-30"}
+        ${open ? "translate-x-0" : "-translate-x-full"}`}
+      aria-label="Sidebar"
+    >
         <div className="h-full px-3 pb-4 overflow-y-auto bg-white [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]">
           <div className="flex items-center justify-center py-6 pr-3">
             <Link href="/">
@@ -348,13 +351,7 @@ const Aside = ({ open, setOpen }: asideProps) => {
           </ul>
         </div>
       </aside>
-      <div
-        className={`fixed inset-0 z-30 bg-white/10 lg:hidden ${
-          open ? "block" : "hidden"
-        }`}
-        onClick={setOpenFalse}
-      />
-    </div>
+    
   );
 };
 
