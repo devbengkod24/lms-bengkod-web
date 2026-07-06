@@ -103,20 +103,10 @@ const MasukPage = () => {
 
               <Link
                 href="/lupa-password"
-                className="text-sm text-neutral3 hover:text-primary1 hover:underline -mt-1 mb-2 w-fit"
+                className="text-sm text-neutral3 hover:text-primary1 hover:underline -mt-1 mb-8 w-fit"
               >
                 Lupa password?
               </Link>
-
-              <p className="text-sm text-neutral3 mb-4">
-                Belum punya akun?{" "}
-                <Link
-                  href={`/${process.env.NEXT_PUBLIC_REGISTER_SECRET}/daftar`}
-                  className="text-primary1 font-semibold hover:underline"
-                >
-                  Daftar di sini
-                </Link>
-              </p>
 
               <Button
                 type="submit"

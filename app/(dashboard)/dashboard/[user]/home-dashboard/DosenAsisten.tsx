@@ -194,38 +194,38 @@ const HomeDosenAsisten = () => {
 
   const dataPertemuan = profile.role === "assistant"
     ? (assistantDashboardData?.this_week_meetings?.length > 0
-        ? assistantDashboardData.this_week_meetings.map(m => ({
-            id: m.presence_id,
-            classroom: m.classroom_name,
-            day: formatPresenceDateLong(m.presence_date),
-            time: `${m.time_start.slice(0, 5)} - ${m.time_end.slice(0, 5)}`,
-            room: m.room,
-            meet: 1,
-            classroom_id: 1,
-          }))
-        : [])
+      ? assistantDashboardData.this_week_meetings.map(m => ({
+        id: m.presence_id,
+        classroom: m.classroom_name,
+        day: formatPresenceDateLong(m.presence_date),
+        time: `${m.time_start.slice(0, 5)} - ${m.time_end.slice(0, 5)}`,
+        room: m.room,
+        meet: 1,
+        classroom_id: 1,
+      }))
+      : [])
     : (dashboardData?.presence_this_week?.length > 0
-        ? dashboardData.presence_this_week
-        : [
-            { id: 1, classroom: "WD03 - Junior Web Developer", day: "Senin", time: "08:00 - 10:00", room: "H.7.1", meet: 5, classroom_id: 1 },
-          ]);
+      ? dashboardData.presence_this_week
+      : [
+        { id: 1, classroom: "WD03 - Junior Web Developer", day: "Senin", time: "08:00 - 10:00", room: "H.7.1", meet: 5, classroom_id: 1 },
+      ]);
 
   const dataPenugasan = profile.role === "assistant"
     ? (assistantDashboardData?.upcoming_assignments?.length > 0
-        ? assistantDashboardData.upcoming_assignments.map(a => ({
-            id: a.id,
-            classroom: a.classroom_name,
-            title: a.title,
-            deadline: a.deadline,
-            classroom_id: a.classroom_id,
-            student: a.student,
-          }))
-        : [])
+      ? assistantDashboardData.upcoming_assignments.map(a => ({
+        id: a.id,
+        classroom: a.classroom_name,
+        title: a.title,
+        deadline: a.deadline,
+        classroom_id: a.classroom_id,
+        student: a.student,
+      }))
+      : [])
     : (dashboardData?.upcoming_assignment?.length > 0
-        ? dashboardData.upcoming_assignment
-        : [
-            { id: 1, classroom: "WD03 - Junior Web Developer", title: "Tugas 5", deadline: new Date().toISOString(), classroom_id: 1, student: { total_submitted: 2, student_need_to_submit: 10 } },
-          ]);
+      ? dashboardData.upcoming_assignment
+      : [
+        { id: 1, classroom: "WD03 - Junior Web Developer", title: "Tugas 5", deadline: new Date().toISOString(), classroom_id: 1, student: { total_submitted: 2, student_need_to_submit: 10 } },
+      ]);
   const totalPages = Math.ceil(dataPertemuan.length / itemsPerPage);
   const totalPagesTask = Math.ceil(dataPenugasan.length / itemsPerPageTask);
 
@@ -249,17 +249,17 @@ const HomeDosenAsisten = () => {
 
   const dataLaporanAlpha = profile.role === "assistant"
     ? (assistantLoading
-        ? []
-        : (assistantDashboardData?.presence_report?.alpha_anomaly?.length > 0
-            ? assistantDashboardData.presence_report.alpha_anomaly.slice(
-                (currentPageAlpha - 1) * itemsPerPageLaporan,
-                currentPageAlpha * itemsPerPageLaporan
-              )
-            : []))
+      ? []
+      : (assistantDashboardData?.presence_report?.alpha_anomaly?.length > 0
+        ? assistantDashboardData.presence_report.alpha_anomaly.slice(
+          (currentPageAlpha - 1) * itemsPerPageLaporan,
+          currentPageAlpha * itemsPerPageLaporan
+        )
+        : []))
     : DUMMY_LAPORAN_ALPHA.slice(
-        (currentPageAlpha - 1) * itemsPerPageLaporan,
-        currentPageAlpha * itemsPerPageLaporan
-      );
+      (currentPageAlpha - 1) * itemsPerPageLaporan,
+      currentPageAlpha * itemsPerPageLaporan
+    );
   const totalPagesAlpha = Math.ceil(
     (profile.role === "assistant"
       ? (assistantLoading ? 0 : (assistantDashboardData?.presence_report?.alpha_anomaly?.length || 0))
@@ -299,8 +299,65 @@ const HomeDosenAsisten = () => {
         {/* blue accent bar */}
         <div className="w-1.5 flex-shrink-0 bg-gradient-to-b from-blue-500 to-blue-900" />
 
-        <div className="flex-1 flex items-center gap-5 px-6 py-5">
-          {/* avatar */}
+        {/* ═══ MOBILE: avatar bulat kecil, 2 baris ringkas ═══ */}
+        <div className="flex-1 flex sm:hidden items-center gap-3 px-4 py-3.5">
+          {loading ? (
+            <Skeleton className="w-11 h-11 rounded-full flex-shrink-0" />
+          ) : profile.role === "assistant" && assistantDashboardData?.profile?.image_url ? (
+            <Image
+              src={assistantDashboardData.profile.image_url}
+              alt="Foto Profil"
+              width={44}
+              height={44}
+              className="w-11 h-11 rounded-full object-cover object-top flex-shrink-0"
+            />
+          ) : profile.image ? (
+            <Image
+              src={profile.image}
+              alt="Foto Profil"
+              width={44}
+              height={44}
+              className="w-11 h-11 rounded-full object-cover object-top flex-shrink-0"
+            />
+          ) : (
+            <div className="w-11 h-11 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+              <span className="text-blue-700 font-bold text-xs">{initials}</span>
+            </div>
+          )}
+
+          <div className="flex-1 min-w-0">
+            {loading ? (
+              <>
+                <Skeleton className="h-4 w-32 mb-1" />
+                <Skeleton className="h-3 w-40" />
+              </>
+            ) : (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-[15px] font-semibold text-gray-900 tracking-tight leading-tight truncate">
+                    {profile.role === "assistant"
+                      ? (assistantDashboardData?.profile?.name || profile.name || "Assistant")
+                      : (profile.name || "Aulia Anjali Rizaldi")}
+                  </h2>
+                  <span className="text-[15px] font-semibold text-gray-800 tabular-nums flex-shrink-0">
+                    {clock.time}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 mt-0.5">
+                  <p className="text-[11px] text-gray-400 truncate">
+                    {clock.greeting}
+                  </p>
+                  <p className="text-[11px] text-gray-400 flex-shrink-0">
+                    {clock.date}
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* ═══ DESKTOP: layout asli, foto portrait besar ═══ */}
+        <div className="flex-1 hidden sm:flex items-center gap-5 px-6 py-5">
           {loading ? (
             <Skeleton className="w-32 h-40 rounded-md flex-shrink-0" />
           ) : profile.role === "assistant" && assistantDashboardData?.profile?.image_url ? (
@@ -325,7 +382,6 @@ const HomeDosenAsisten = () => {
             </div>
           )}
 
-          {/* text info */}
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-medium text-blue-500 tracking-widest uppercase mb-0.5">
               {clock.greeting}
@@ -353,11 +409,9 @@ const HomeDosenAsisten = () => {
             )}
           </div>
 
-          {/* divider */}
-          <div className="self-stretch w-px bg-gray-200 my-2 flex-shrink-0 hidden sm:block" />
+          <div className="self-stretch w-px bg-gray-200 my-2 flex-shrink-0" />
 
-          {/* clock */}
-          <div className="text-center flex-shrink-0 hidden sm:block px-1">
+          <div className="text-center flex-shrink-0 px-1">
             <div className="text-2xl font-semibold text-gray-800 tabular-nums tracking-tight">
               {clock.time}
             </div>
@@ -505,13 +559,12 @@ const HomeDosenAsisten = () => {
                             <div className="flex items-center gap-2 min-w-[120px]">
                               <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
                                 <div
-                                  className={`h-full rounded-full transition-all ${
-                                    progress === 100
-                                      ? "bg-green-500"
-                                      : progress > 0
+                                  className={`h-full rounded-full transition-all ${progress === 100
+                                    ? "bg-green-500"
+                                    : progress > 0
                                       ? "bg-yellow-500"
                                       : "bg-gray-300"
-                                  }`}
+                                    }`}
                                   style={{ width: `${progress}%` }}
                                 />
                               </div>
@@ -645,26 +698,25 @@ const HomeDosenAsisten = () => {
             style={{ boxShadow: "0 1px 4px rgba(30,58,110,0.08)" }}
           >
             {/* header */}
-            <div className="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-gray-100">
-              <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="2">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-[13px] font-semibold text-gray-900">Kehadiran</p>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 px-5 py-4 border-b border-gray-100">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[13px] font-semibold text-gray-900">Kehadiran</p>
+                </div>
               </div>
 
               {/* tab toggle */}
-              <div className="flex gap-1 p-1 bg-gray-100 rounded-lg flex-shrink-0">
+              <div className="flex gap-1 p-1 bg-gray-100 rounded-lg w-full sm:w-auto sm:ml-auto">
                 <button
                   onClick={() => setActiveTab("izin")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold transition-all ${
-                    activeTab === "izin"
-                      ? "bg-white text-gray-800 shadow-sm"
-                      : "text-gray-400"
-                  }`}
+                  className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold transition-all ${activeTab === "izin" ? "bg-white text-gray-800 shadow-sm" : "text-gray-400"
+                    }`}
                 >
                   <span className={`w-1.5 h-1.5 rounded-full ${activeTab === "izin" ? "bg-blue-500" : "bg-gray-400"}`} />
                   Menunggu Izin
@@ -676,11 +728,8 @@ const HomeDosenAsisten = () => {
                 </button>
                 <button
                   onClick={() => setActiveTab("alpha")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold transition-all ${
-                    activeTab === "alpha"
-                      ? "bg-white text-gray-800 shadow-sm"
-                      : "text-gray-400"
-                  }`}
+                  className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold transition-all ${activeTab === "alpha" ? "bg-white text-gray-800 shadow-sm" : "text-gray-400"
+                    }`}
                 >
                   <span className={`w-1.5 h-1.5 rounded-full ${activeTab === "alpha" ? "bg-orange-400" : "bg-gray-400"}`} />
                   Alpha
@@ -696,97 +745,97 @@ const HomeDosenAsisten = () => {
             {/* tab content */}
             {activeTab === "izin" ? (
               <>
-              <div className="divide-y divide-gray-50 flex-grow">
-                {loading ? (
-                  Array.from({ length: 2 }).map((_, i) => (
-                    <div key={i} className="flex items-center gap-3 px-5 py-3.5">
-                      <Skeleton className="w-9 h-9 rounded-full flex-shrink-0" />
-                      <div className="flex-1 min-w-0 space-y-1">
-                        <Skeleton className="h-4 w-32" />
-                        <Skeleton className="h-3 w-40" />
+                <div className="divide-y divide-gray-50 flex-grow">
+                  {loading ? (
+                    Array.from({ length: 2 }).map((_, i) => (
+                      <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+                        <Skeleton className="w-9 h-9 rounded-full flex-shrink-0" />
+                        <div className="flex-1 min-w-0 space-y-1">
+                          <Skeleton className="h-4 w-32" />
+                          <Skeleton className="h-3 w-40" />
+                        </div>
                       </div>
-                    </div>
-                  ))
-                ) : (() => {
-                  const waitingData = assistantLoading ? [] : (assistantDashboardData?.presence_report?.waiting_approval || []);
-                  if (waitingData.length === 0) {
-                    return <div className="flex flex-col items-center justify-center py-10"><svg className="mb-2 opacity-25" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg><p className="text-[12px] text-gray-400">Tidak ada mahasiswa</p></div>;
-                  }
-                  return waitingData.slice((currentPageIzin - 1) * itemsPerPageLaporan, currentPageIzin * itemsPerPageLaporan).map((m, i) => (
-                    <div key={i} className="flex items-center gap-3 px-5 py-3.5">
-                      <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                        <span className="text-[12px] font-bold text-blue-600">{m.student_name?.split(" ")?.slice(0, 2)?.map((w: string) => w[0])?.join("")?.toUpperCase() || "?"}</span>
+                    ))
+                  ) : (() => {
+                    const waitingData = assistantLoading ? [] : (assistantDashboardData?.presence_report?.waiting_approval || []);
+                    if (waitingData.length === 0) {
+                      return <div className="flex flex-col items-center justify-center py-10"><svg className="mb-2 opacity-25" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg><p className="text-[12px] text-gray-400">Tidak ada mahasiswa</p></div>;
+                    }
+                    return waitingData.slice((currentPageIzin - 1) * itemsPerPageLaporan, currentPageIzin * itemsPerPageLaporan).map((m, i) => (
+                      <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+                        <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                          <span className="text-[12px] font-bold text-blue-600">{m.student_name?.split(" ")?.slice(0, 2)?.map((w: string) => w[0])?.join("")?.toUpperCase() || "?"}</span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[13px] font-semibold text-gray-800 truncate">{m.student_name || "-"}</p>
+                          <p className="text-[11px] text-gray-400">{m.classroom_name}</p>
+                        </div>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[13px] font-semibold text-gray-800 truncate">{m.student_name || "-"}</p>
-                        <p className="text-[11px] text-gray-400">{m.classroom_name}</p>
-                      </div>
-                    </div>
-                  ));
-                })()}
-              </div>
+                    ));
+                  })()}
+                </div>
 
-              {/* footer */}
-              <div className="flex items-center justify-end py-3 px-5 border-t border-gray-100 bg-gray-50/60 flex-shrink-0">
-                <Link href={`./${getRolePath(profile.role)}/absensi`} className="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-1">
-                  Lihat Semua <span>›</span>
-                </Link>
-              </div>
+                {/* footer */}
+                <div className="flex items-center justify-end py-3 px-5 border-t border-gray-100 bg-gray-50/60 flex-shrink-0">
+                  <Link href={`./${getRolePath(profile.role)}/absensi`} className="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-1">
+                    Lihat Semua <span>›</span>
+                  </Link>
+                </div>
               </>
             ) : (
               <>
-              <div className="divide-y divide-gray-50 min-h-[180px] flex-grow">
-                {loading || assistantLoading ? (
-                  Array.from({ length: 3 }).map((_, i) => (
-                    <div key={i} className="flex items-center gap-3 px-5 py-3.5">
-                      <Skeleton className="w-9 h-9 rounded-full flex-shrink-0" />
-                      <div className="flex-1 min-w-0 space-y-1">
-                        <Skeleton className="h-4 w-32" />
-                        <Skeleton className="h-3 w-40" />
+                <div className="divide-y divide-gray-50 min-h-[180px] flex-grow">
+                  {loading || assistantLoading ? (
+                    Array.from({ length: 3 }).map((_, i) => (
+                      <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+                        <Skeleton className="w-9 h-9 rounded-full flex-shrink-0" />
+                        <div className="flex-1 min-w-0 space-y-1">
+                          <Skeleton className="h-4 w-32" />
+                          <Skeleton className="h-3 w-40" />
+                        </div>
+                        <Skeleton className="w-10 h-8 flex-shrink-0" />
                       </div>
-                      <Skeleton className="w-10 h-8 flex-shrink-0" />
+                    ))
+                  ) : dataLaporanAlpha.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center h-full py-10">
+                      <svg className="mb-2 opacity-25" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <line x1="23" y1="11" x2="17" y2="11" />
+                        <line x1="20" y1="8" x2="20" y2="14" />
+                      </svg>
+                      <p className="text-[12px] text-gray-400">Tidak ada mahasiswa</p>
                     </div>
-                  ))
-                ) : dataLaporanAlpha.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center h-full py-10">
-                    <svg className="mb-2 opacity-25" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                      <circle cx="9" cy="7" r="4" />
-                      <line x1="23" y1="11" x2="17" y2="11" />
-                      <line x1="20" y1="8" x2="20" y2="14" />
-                    </svg>
-                    <p className="text-[12px] text-gray-400">Tidak ada mahasiswa</p>
-                  </div>
-                ) : dataLaporanAlpha.map((m, i) => {
-                  // For assistant role, use API data fields; otherwise use dummy data fields
-                  const studentName = profile.role === "assistant" ? m.student_name : m.name;
-                  const alphaCount = profile.role === "assistant" ? m.alpha_count : m.count;
-                  const initialsAlpha = studentName ? studentName.split(" ").slice(0, 2).map((w: string) => w[0]).join("").toUpperCase() : "AA";
-                  return (
-                    <div key={i} className="flex items-center gap-3 px-5 py-3.5">
-                      <div className="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0">
-                        <span className="text-[12px] font-bold text-orange-600">{initialsAlpha}</span>
+                  ) : dataLaporanAlpha.map((m, i) => {
+                    // For assistant role, use API data fields; otherwise use dummy data fields
+                    const studentName = profile.role === "assistant" ? m.student_name : m.name;
+                    const alphaCount = profile.role === "assistant" ? m.alpha_count : m.count;
+                    const initialsAlpha = studentName ? studentName.split(" ").slice(0, 2).map((w: string) => w[0]).join("").toUpperCase() : "AA";
+                    return (
+                      <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+                        <div className="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0">
+                          <span className="text-[12px] font-bold text-orange-600">{initialsAlpha}</span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[13px] font-semibold text-gray-800 truncate">{studentName || "-"}</p>
+                          <p className="text-[11px] text-gray-400">{profile.role === "assistant" ? m.classroom_name : m.nim}</p>
+                        </div>
+                        <div className="text-center flex-shrink-0">
+                          <p className="text-[14px] font-bold text-orange-500">{alphaCount}×</p>
+                          <p className="text-[10px] text-gray-400">Alpha</p>
+                        </div>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[13px] font-semibold text-gray-800 truncate">{studentName || "-"}</p>
-                        <p className="text-[11px] text-gray-400">{profile.role === "assistant" ? m.classroom_name : m.nim}</p>
-                      </div>
-                      <div className="text-center flex-shrink-0">
-                        <p className="text-[14px] font-bold text-orange-500">{alphaCount}×</p>
-                        <p className="text-[10px] text-gray-400">Alpha</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
 
-              <div className="px-4 py-2 border-t border-gray-100">
-                <Pagination
-                  totalPages={totalPagesAlpha}
-                  currentPage={currentPageAlpha}
-                  setCurrentPage={setCurrentPageAlpha}
-                />
-              </div>
+                <div className="px-4 py-2 border-t border-gray-100">
+                  <Pagination
+                    totalPages={totalPagesAlpha}
+                    currentPage={currentPageAlpha}
+                    setCurrentPage={setCurrentPageAlpha}
+                  />
+                </div>
               </>
             )}
           </div>
@@ -803,7 +852,7 @@ const HomeDosenAsisten = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           {loading ? (
             <>
               {[1, 2, 3, 4].map((i) => (

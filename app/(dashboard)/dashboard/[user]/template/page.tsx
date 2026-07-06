@@ -29,7 +29,20 @@ const TemplateListPage = () => {
   const perPage = 5;
 
   // Sync localStorage saat mount dan saat storage berubah (dari tab lain / builder)
+  // Debounce searchTerm — biar API baru dipanggil pas user BERHENTI ngetik,
+  // bukan tiap keystroke. Mengurangi jumlah request drastis.
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
   useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm);
+    }, 400);
+    return () => clearTimeout(timer); // reset timer tiap kali user ngetik lagi
+  }, [searchTerm]);
+
+  useEffect(() => {
+    let isLatest = true; // guard: cuma request paling baru yang boleh update state
+
     const fetchTemplates = async () => {
       try {
         setIsLoading(true);
@@ -45,11 +58,13 @@ const TemplateListPage = () => {
         if (categoryFilter !== "all") {
           params.append("type", categoryMap[categoryFilter]);
         }
-        if (searchTerm) {
-          params.append("search", searchTerm);
+        if (debouncedSearch) {
+          params.append("search", debouncedSearch);
         }
 
         const res = await getListTemplates(`?${params.toString()}`) as any;
+
+        if (!isLatest) return;
 
         let templatesData: any[] = [];
         let pagination = { last_page: 1, total: 0 };
@@ -78,11 +93,16 @@ const TemplateListPage = () => {
       } catch (err) {
         console.error("Gagal fetch templates:", err);
       } finally {
-        setIsLoading(false);
+        if (isLatest) setIsLoading(false);
       }
     };
+
     fetchTemplates();
-  }, [categoryFilter, currentPage, searchTerm]);
+
+    return () => {
+      isLatest = false;
+    };
+  }, [categoryFilter, currentPage, debouncedSearch]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -121,20 +141,20 @@ const TemplateListPage = () => {
     setIsDeleteModalOpen(true);
   };
 
-const confirmDelete = async () => {
-  if (!templateToDelete) return;
-  try {
-    await deleteTemplate(Number(templateToDelete.id));
-    setTemplates((prev) => prev.filter((t) => t.id !== templateToDelete.id));
-    toast.success("Template berhasil dihapus!");
-  } catch (err) {
-    console.error("Gagal hapus template:", err);
-    toast.error("Gagal menghapus template.");
-  } finally {
-    setIsDeleteModalOpen(false);
-    setTemplateToDelete(null);
-  }
-};
+  const confirmDelete = async () => {
+    if (!templateToDelete) return;
+    try {
+      await deleteTemplate(Number(templateToDelete.id));
+      setTemplates((prev) => prev.filter((t) => t.id !== templateToDelete.id));
+      toast.success("Template berhasil dihapus!");
+    } catch (err) {
+      console.error("Gagal hapus template:", err);
+      toast.error("Gagal menghapus template.");
+    } finally {
+      setIsDeleteModalOpen(false);
+      setTemplateToDelete(null);
+    }
+  };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -161,53 +181,53 @@ const confirmDelete = async () => {
     <>
       <div className="overflow-x-auto">
         {/* Searching + Button */}
-        <div className="flex gap-2 flex-column sm:flex-row flex-wrap items-center justify-between pb-4">
-  
-  {/* Kiri: Search + Filter */}
-  <div className="flex items-center gap-2 ml-2">
-    <div className="relative">
-      <div className="absolute inset-y-0 left-0 flex items-center ps-3 pointer-events-none">
-        <svg className="w-5 h-5 text-neutral3" fill="currentColor" viewBox="0 0 20 20">
-          <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
-        </svg>
-      </div>
-      <input
-        type="text"
-        id="table-search"
-        onChange={handleSearchChange}
-        className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-        placeholder="Cari Template"
-      />
-    </div>
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3 pb-4 px-2 sm:px-0">
 
-    <select
-      value={categoryFilter}
-      onChange={(e) => {
-        setCategoryFilter(e.target.value);
-        setCurrentPage(1);
-      }}
-      className="border border-neutral4 rounded-md p-2 text-sm hover:border-primary1 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary5 transition-all duration-200 cursor-pointer"
-    >
-      <option value="all">Semua Kategori</option>
-      <option value="quiz">Quiz</option>
-      <option value="tugas">Tugas</option>
-      <option value="artikel">Artikel</option>
-    </select>
-  </div>
+          {/* Kiri: Search + Filter */}
+          <div className="flex flex-row items-stretch gap-2 w-full sm:w-auto">
+            <div className="relative flex-1 sm:flex-initial">
+              <div className="absolute inset-y-0 left-0 flex items-center ps-3 pointer-events-none">
+                <svg className="w-5 h-5 text-neutral3" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <input
+                type="text"
+                id="table-search"
+                onChange={handleSearchChange}
+                className="block w-full sm:w-[220px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 text-sm"
+                placeholder="Cari Template"
+              />
+            </div>
 
-  {/* Kanan: Tombol Buat Template */}
-  <button
-    onClick={handleOpenModal}
-    className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
-  >
-    <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 0 24 24" width="20px">
-      <path d="M0 0h24v24H0V0z" fill="none" />
-      <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
-    </svg>
-    <p>Buat Template</p>
-  </button>
+            <select
+              value={categoryFilter}
+              onChange={(e) => {
+                setCategoryFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="flex-shrink-0 w-[110px] sm:w-auto border border-neutral4 rounded-md p-2 text-xs sm:text-sm hover:border-primary1 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary5 transition-all duration-200 cursor-pointer"
+            >
+              <option value="all">Semua</option>
+              <option value="quiz">Quiz</option>
+              <option value="tugas">Tugas</option>
+              <option value="artikel">Artikel</option>
+            </select>
+          </div>
 
-</div>
+          {/* Kanan: Tombol Buat Template */}
+          <button
+            onClick={handleOpenModal}
+            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium text-sm sm:text-base rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 0 24 24" width="20px">
+              <path d="M0 0h24v24H0V0z" fill="none" />
+              <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
+            </svg>
+            <p>Buat Template</p>
+          </button>
+
+        </div>
 
         {/* Table */}
         <div className="overflow-x-auto bg-white rounded-[12px] shadow-sm border border-gray-200">
@@ -216,8 +236,7 @@ const confirmDelete = async () => {
               <tr className="text-center">
                 <th className="px-6 py-4 text-left font-medium w-16">No</th>
                 <th className="px-6 py-4 text-left font-medium min-w-[250px]">Nama</th>
-                <th className="px-6 py-4 text-left font-medium">Deskripsi</th>
-                <th className="px-6 py-4 text-center font-medium w-24">Kategori</th>
+                <th className="px-6 py-4 text-left font-medium min-w-[300px]">Deskripsi</th>                <th className="px-6 py-4 text-center font-medium w-24">Kategori</th>
                 <th className="px-6 py-4 text-center font-medium min-w-[140px]">Aksi</th>
               </tr>
             </thead>
@@ -251,14 +270,17 @@ const confirmDelete = async () => {
                       <td className="px-6 py-4 min-w-[250px]">
                         <p className="font-semibold text-[#1E3A8A] whitespace-normal break-words">{t.name}</p>
                       </td>
-                      <td className="px-6 py-4 text-[#888888] max-w-xs whitespace-normal break-words">{t.desc}</td>
+
+                      <td className="px-6 py-4 text-[#888888] min-w-[300px] whitespace-normal break-words">
+                        {t.desc}
+                      </td>
                       <td className="px-6 py-4 text-center">
                         <span className={`text-xs font-medium px-3 py-1 rounded-[6px] inline-block ${getCategoryColor(t.category)}`}>
                           {getCategoryBadge(t.category)}
                         </span>
                       </td>
                       <td className="px-6 py-4 min-w-[140px]">
-                        <div className="flex gap-1 justify-center flex-wrap">
+                        <div className="flex gap-1 justify-center flex-nowrap">
                           <button
                             onClick={() => router.push(`/dashboard/admin/template/preview/${t.id}`)}
                             className="bg-[#1E3A8A] hover:bg-[#152A66] p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
@@ -347,11 +369,10 @@ const confirmDelete = async () => {
                 <button
                   key={cat.id}
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`w-full text-left px-4 py-3 rounded-lg border-2 transition-all ${
-                    selectedCategory === cat.id
-                      ? "border-[#1E3A8A] bg-[#F0F5FE]"
-                      : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
-                  }`}
+                  className={`w-full text-left px-4 py-3 rounded-lg border-2 transition-all ${selectedCategory === cat.id
+                    ? "border-[#1E3A8A] bg-[#F0F5FE]"
+                    : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                    }`}
                 >
                   <p className="font-semibold text-[#1E3A8A]">{cat.label}</p>
                   <p className="text-sm text-[#888888]">{cat.desc}</p>
@@ -370,11 +391,10 @@ const confirmDelete = async () => {
               <button
                 onClick={handleConfirm}
                 disabled={!selectedCategory}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                  selectedCategory
-                    ? "bg-[#1E3A8A] text-white hover:bg-[#152A66]"
-                    : "bg-gray-200 text-gray-400 cursor-not-allowed"
-                }`}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${selectedCategory
+                  ? "bg-[#1E3A8A] text-white hover:bg-[#152A66]"
+                  : "bg-gray-200 text-gray-400 cursor-not-allowed"
+                  }`}
               >
                 Konfirmasi
               </button>

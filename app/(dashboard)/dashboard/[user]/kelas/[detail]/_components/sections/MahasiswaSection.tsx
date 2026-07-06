@@ -192,14 +192,14 @@ export default function MahasiswaSection({
             {students.map((student, index) => (
               <div
                 key={student.id}
-                className="w-full flex flex-col gap-4 border p-4 rounded-[12px] bg-white transition-all duration-300 hover:shadow-md hover:border-[#1E3A8A]/30 transform hover:-translate-y-1 animate-fadeIn"
+                className="w-full flex flex-col gap-3 border p-4 rounded-[12px] bg-white transition-all duration-300 hover:shadow-md hover:border-[#1E3A8A]/30 transform hover:-translate-y-1 animate-fadeIn"
                 style={{ animationDelay: `${index * 150}ms` }}
               >
-                <div className="flex flex-row gap-3 items-start">
-                  <div className="bg-[#F0F5FE] p-4 aspect-square flex justify-center items-center rounded-[8px] min-w-[60px]">
+                <div className="flex flex-row gap-3 items-center">
+                  <div className="bg-[#F0F5FE] p-3 aspect-square flex justify-center items-center rounded-[8px] shrink-0 w-12 h-12">
                     <svg
-                      width="24"
-                      height="24"
+                      width="22"
+                      height="22"
                       viewBox="0 0 24 24"
                       fill="none"
                       xmlns="http://www.w3.org/2000/svg"
@@ -210,49 +210,49 @@ export default function MahasiswaSection({
                       />
                     </svg>
                   </div>
-                  <div className="flex flex-col gap-2 flex-1">
-                    <div className="flex flex-col gap-1">
-                      <p className="font-semibold text-sm text-[#1E3A8A]">
-                        {student.name}
-                      </p>
-                      <p className="text-sm text-[#888888]">
-                        {student.identity_code}
-                      </p>
-                      <p className="text-xs text-[#888888]">
+                  <div className="flex flex-col gap-0.5 flex-1 min-w-0">
+                    <p className="font-semibold text-sm text-[#1E3A8A] truncate">
+                      {student.name}
+                    </p>
+                    <p className="text-xs text-[#888888]">
+                      {student.identity_code}
+                    </p>
+                    {student.semester && (
+                      <p className="text-[11px] text-[#888888]">
                         Semester {student.semester}
                       </p>
-                    </div>
+                    )}
                   </div>
                 </div>
 
-                <div className="bg-[#FFC150]/10 p-4 rounded-[8px]">
-                  <p className="font-semibold text-sm mb-3 text-[#1E3A8A]">
-                    {isFreeClass ? "Nilai:" : "Penilaian:"}
-                  </p>
-                  {!isFreeClass && (
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      <div className="bg-purple-100 text-purple-700 px-2.5 py-1 rounded-[6px] inline-flex items-center gap-1.5">
-                        <span className="text-xs font-medium">Kursus</span>
-                        <span className="text-sm font-semibold">
+                <div className="bg-[#FFC150]/10 p-3 rounded-[8px]">
+                  {!isFreeClass ? (
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
+                      <p className="font-semibold text-sm text-[#1E3A8A]">Penilaian:</p>
+                      <div className="bg-purple-100 text-purple-700 px-2 py-1 rounded-[6px] inline-flex items-center gap-1">
+                        <span className="text-[11px] font-medium">Kursus</span>
+                        <span className="text-xs font-semibold">
                           {formatScore(getStudentScores(student).course)}
                         </span>
                       </div>
-                      <div className="bg-green-100 text-green-700 px-2.5 py-1 rounded-[6px] inline-flex items-center gap-1.5">
-                        <span className="text-xs font-medium">Tugas</span>
-                        <span className="text-sm font-semibold">
+                      <div className="bg-green-100 text-green-700 px-2 py-1 rounded-[6px] inline-flex items-center gap-1">
+                        <span className="text-[11px] font-medium">Tugas</span>
+                        <span className="text-xs font-semibold">
                           {formatScore(getStudentScores(student).task)}
                         </span>
                       </div>
                     </div>
+                  ) : (
+                    <p className="font-semibold text-sm mb-3 text-[#1E3A8A]">Nilai:</p>
                   )}
-                  <div className="text-center mb-4">
-                    <p className="text-xs text-[#888888] mb-1">
-                      Nilai Akhir:
-                    </p>
+
+                  <div className="text-center mb-3">
+                    <p className="text-xs text-[#888888] mb-0.5">Nilai Akhir:</p>
                     <p className="text-xl font-bold text-[#1E3A8A]">
                       {formatScore(getFinalScore(student))}
                     </p>
                   </div>
+
                   {role_user !== "assistant" && (
                     <button
                       onClick={() =>
@@ -262,15 +262,12 @@ export default function MahasiswaSection({
                           student.saved_score,
                         )
                       }
-                      className={`w-full py-2 px-4 rounded-[8px] font-medium transition-all duration-300 transform hover:scale-105 active:scale-95 focus:ring-2 focus:outline-none ${
-                        student.saved_score
+                      className={`w-full py-2 px-4 rounded-[8px] font-medium text-sm transition-all duration-300 transform hover:scale-105 active:scale-95 focus:ring-2 focus:outline-none ${student.saved_score
                           ? "bg-red-500 hover:bg-red-600 text-white focus:ring-red-500/50"
                           : "bg-[#1E3A8A] hover:bg-[#152A66] text-white focus:ring-[#1E3A8A]/50"
-                      }`}
+                        }`}
                     >
-                      {student.saved_score
-                        ? "Cancel"
-                        : "Konfirmasi"}
+                      {student.saved_score ? "Cancel" : "Konfirmasi"}
                     </button>
                   )}
                 </div>
@@ -280,7 +277,7 @@ export default function MahasiswaSection({
         </div>
       ) : (
         <>
-          <div className="flex flex-row justify-between items-center mb-8">
+          <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4 mb-8">
             <div>
               <h3 className="text-lg font-semibold text-[#1E3A8A]">
                 Informasi Mahasiswa
@@ -289,7 +286,7 @@ export default function MahasiswaSection({
                 Berikut list Mahasiswa pada kelas
               </p>
             </div>
-            <div className="flex flex-row gap-4">
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
               <button
                 onClick={(e) => {
                   e.preventDefault();
@@ -313,12 +310,11 @@ export default function MahasiswaSection({
                 <span>Download Rekap Nilai & Absensi</span>
               </button>
               <button
-                className={`flex items-center gap-2 text-white text-[15px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none ${
-                  role_user === "lecture" ||
+                className={`flex items-center gap-2 text-white text-[15px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none ${role_user === "lecture" ||
                   role_user === "assistant"
-                    ? "hidden"
-                    : ""
-                }`}
+                  ? "hidden"
+                  : ""
+                  }`}
                 onClick={onOpenAddStudentModal}
               >
                 <svg
@@ -344,8 +340,8 @@ export default function MahasiswaSection({
             </div>
           )}
 
-          <div className="bg-white rounded-[12px] shadow-sm border border-gray-200 overflow-hidden">
-            <table className="w-full text-sm">
+          <div className="bg-white rounded-[12px] shadow-sm border border-gray-200 overflow-x-auto">
+            <table className="w-full text-sm min-w-[700px]">
               <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
                 <tr>
                   <th className="px-6 py-4 text-left font-medium">
@@ -371,9 +367,8 @@ export default function MahasiswaSection({
                     Nilai Akhir
                   </th>
                   <th
-                    className={`px-6 py-4 text-center font-medium ${
-                      role_user === "assistant" ? "hidden" : ""
-                    }`}
+                    className={`px-6 py-4 text-center font-medium ${role_user === "assistant" ? "hidden" : ""
+                      }`}
                   >
                     Aksi
                   </th>
@@ -401,20 +396,20 @@ export default function MahasiswaSection({
                     <td className="px-6 py-4 text-[#888888]">
                       {student.identity_code}
                     </td>
-{!isFreeClass && (
-                    <>
-                      <td className="px-6 py-4 text-center">
-                        <span className="inline-block bg-purple-100 text-purple-700 px-2 py-1 rounded-[6px] text-xs font-medium">
-                          {formatScore(getStudentScores(student).course)}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        <span className="inline-block bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs font-medium">
-                          {formatScore(getStudentScores(student).task)}
-                        </span>
-                      </td>
-                    </>
-                  )}
+                    {!isFreeClass && (
+                      <>
+                        <td className="px-6 py-4 text-center">
+                          <span className="inline-block bg-purple-100 text-purple-700 px-2 py-1 rounded-[6px] text-xs font-medium">
+                            {formatScore(getStudentScores(student).course)}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-center">
+                          <span className="inline-block bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs font-medium">
+                            {formatScore(getStudentScores(student).task)}
+                          </span>
+                        </td>
+                      </>
+                    )}
                     <td className="px-6 py-4 text-center">
                       <span className="text-lg font-bold text-[#1E3A8A]">
                         {formatScore(getFinalScore(student))}
@@ -422,11 +417,10 @@ export default function MahasiswaSection({
                     </td>
                     <td className="px-6 py-4">
                       <div
-                        className={`flex flex-row items-center justify-center gap-1 ${
-                          role_user === "assistant"
-                            ? "hidden"
-                            : ""
-                        }`}
+                        className={`flex flex-row items-center justify-center gap-1 ${role_user === "assistant"
+                          ? "hidden"
+                          : ""
+                          }`}
                       >
                         <button
                           onClick={() =>
@@ -436,11 +430,10 @@ export default function MahasiswaSection({
                               student.saved_score,
                             )
                           }
-                          className={`p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:outline-none flex items-center justify-center ${
-                            student.saved_score
-                              ? "bg-red-500 hover:bg-red-600 text-white focus:ring-red-500/50"
-                              : "bg-green-500 hover:bg-green-600 text-white focus:ring-green-600/50"
-                          }`}
+                          className={`p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:outline-none flex items-center justify-center ${student.saved_score
+                            ? "bg-red-500 hover:bg-red-600 text-white focus:ring-red-500/50"
+                            : "bg-green-500 hover:bg-green-600 text-white focus:ring-green-600/50"
+                            }`}
                           title={
                             student.saved_score
                               ? "Batalkan Nilai"

@@ -84,15 +84,36 @@ export default function CourseSection({
 }: CourseSectionProps) {
   return (
     <section className="relative px-4 py-16 md:px-16 md:py-24 bg-white">
+      {/* Custom scrollbar tipis buat sidebar path & grid kursus */}
+      <style jsx>{`
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background-color: #cbd5e1;
+          border-radius: 999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background-color: #94a3b8;
+        }
+        .custom-scrollbar {
+          scrollbar-width: thin;
+          scrollbar-color: #cbd5e1 transparent;
+        }
+      `}</style>
+
       <div className="max-w-7xl mx-auto">
 
         {/* Header */}
-        <div className="mb-8 md:mb-10">
-          <div className="inline-flex items-center gap-2 text-blue-600 font-semibold text-sm mb-3.5">
+        <div className="mb-8 md:mb-10 text-center md:text-left">
+          <div className="inline-flex items-center gap-2 text-blue-600 font-semibold text-xs md:text-sm mb-3">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
             Mulai Belajar
           </div>
-          <h2 className="font-bold text-3xl md:text-4xl text-slate-900 leading-tight tracking-tight mb-3">
+          <h2 className="font-bold text-2xl md:text-4xl text-slate-900 leading-tight tracking-tight mb-2.5 md:mb-3">
             Eksplor{" "}
             <span
               className="text-transparent bg-clip-text"
@@ -102,7 +123,7 @@ export default function CourseSection({
             </span>{" "}
             Kami
           </h2>
-          <p className="text-slate-500 text-base leading-relaxed max-w-lg">
+          <p className="text-slate-500 text-sm md:text-base leading-relaxed max-w-lg mx-auto md:mx-0">
             Pilih learning path yang sesuai tujuanmu dan mulai belajar dari kursus-kursus pilihan bersama mentor berpengalaman.
           </p>
         </div>
@@ -116,11 +137,10 @@ export default function CourseSection({
                 <button
                   key={path.id}
                   onClick={() => onPathChange(path.id)}
-                  className={`flex-shrink-0 flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-150 border ${
-                    isActive
+                  className={`flex-shrink-0 flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-150 border ${isActive
                       ? "bg-navy text-white border-transparent shadow-md"
                       : "bg-white text-slate-700 border-slate-200 hover:border-blue-300 hover:text-blue-600"
-                  }`}
+                    }`}
                   style={isActive ? { background: "#1A2A6C" } : {}}
                 >
                   <div className="w-5 h-5 rounded-full overflow-hidden flex-shrink-0">
@@ -142,25 +162,24 @@ export default function CourseSection({
         {/* Layout: Sidebar (desktop) + Panel */}
         <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-7 items-start">
 
-          {/* DESKTOP: sticky sidebar */}
-          <aside className="hidden lg:flex bg-white border border-slate-100 rounded-2xl overflow-hidden sticky top-6 max-h-[calc(100vh-48px)] flex-col">
+          {/* DESKTOP: sticky sidebar — default nampilin ~5 item, lebih dari itu scroll di dalem */}
+          <aside className="hidden lg:flex bg-white border border-slate-100 rounded-2xl overflow-hidden sticky top-6 flex-col">
             <div className="px-5 py-4 border-b border-slate-100 flex-shrink-0">
               <p className="text-[11px] font-bold tracking-widest text-slate-500 uppercase">
                 Learning Path
               </p>
             </div>
-            <nav className="flex flex-col overflow-y-auto flex-1">
+            <nav className="custom-scrollbar flex flex-col overflow-y-auto max-h-[360px]">
               {listPaths.map((path) => {
                 const isActive = path.id === activeIdPath;
                 return (
                   <button
                     key={path.id}
                     onClick={() => onPathChange(path.id)}
-                    className={`flex items-center gap-3 px-4 py-3 text-left transition-all duration-150 border-l-[3px] ${
-                      isActive
+                    className={`flex items-center gap-3 px-4 py-3 text-left transition-all duration-150 border-l-[3px] ${isActive
                         ? "bg-blue-50 border-blue-600"
                         : "border-transparent hover:bg-slate-50"
-                    }`}
+                      }`}
                   >
                     <div className={`w-9 h-9 rounded-lg overflow-hidden flex-shrink-0 ${isActive ? "ring-2 ring-blue-600" : ""}`}>
                       {path.image && (
@@ -216,7 +235,7 @@ export default function CourseSection({
               {pathDetail.short_description}
             </p>
 
-            {/* Course Grid */}
+            {/* Course Grid — default nampilin 2 baris (6 kursus di desktop), lebih dari itu scroll di dalem */}
             {isLoading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {Array.from({ length: 6 }).map((_, i) => (
@@ -228,58 +247,59 @@ export default function CourseSection({
                 🚧 Kursus untuk path ini segera hadir.
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {pathDetail.courses.map((course) => {
-                  const gradient = thumbGradients[course.id % 3];
-                  return (
-                    <Link
-                      key={course.id}
-                      href={`/kursus/${course.id}`}
-                      className="rounded-xl overflow-hidden border border-slate-100 bg-white hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
-                    >
-                      {/* Thumbnail */}
-                      <div
-                        className="h-32 flex items-center justify-center relative overflow-hidden"
-                        style={{ background: gradient }}
+              <div className="custom-scrollbar max-h-[480px] md:max-h-[280px] overflow-y-auto pr-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {pathDetail.courses.map((course) => {
+                    const gradient = thumbGradients[course.id % 3];
+                    return (
+                      <Link
+                        key={course.id}
+                        href={`/kursus/${course.id}`}
+                        className="rounded-xl overflow-hidden border border-slate-100 bg-white hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
                       >
-                        {course.image && (
-                          <img
-                            src={course.image}
-                            alt={course.title}
-                            className="w-full h-full object-cover"
-                          />
-                        )}
-                        <span
-                          className={`absolute top-2.5 right-2.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-white ${
-                            course.level === "Pemula"
-                              ? "text-green-600"
-                              : course.level === "Menengah"
-                              ? "text-amber-700"
-                              : "text-blue-600"
-                          }`}
+                        {/* Thumbnail */}
+                        <div
+                          className="h-32 flex items-center justify-center relative overflow-hidden"
+                          style={{ background: gradient }}
                         >
-                          {course.level}
-                        </span>
-                      </div>
-
-                      {/* Body */}
-                      <div className="p-3.5">
-                        <h4 className="font-semibold text-sm text-slate-900 leading-snug mb-2.5">
-                          {course.title}
-                        </h4>
-                        <div className="flex items-center gap-3">
-                          <span className="flex items-center gap-1 text-xs text-slate-500">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2">
-                              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
-                            </svg>
-                            {course.student_count}
+                          {course.image && (
+                            <img
+                              src={course.image}
+                              alt={course.title}
+                              className="w-full h-full object-cover"
+                            />
+                          )}
+                          <span
+                            className={`absolute top-2.5 right-2.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-white ${course.level === "Pemula"
+                                ? "text-green-600"
+                                : course.level === "Menengah"
+                                  ? "text-amber-700"
+                                  : "text-blue-600"
+                              }`}
+                          >
+                            {course.level}
                           </span>
-                          <StarRating rating={course.rating} />
                         </div>
-                      </div>
-                    </Link>
-                  );
-                })}
+
+                        {/* Body */}
+                        <div className="p-3.5">
+                          <h4 className="font-semibold text-sm text-slate-900 leading-snug mb-2.5">
+                            {course.title}
+                          </h4>
+                          <div className="flex items-center gap-3">
+                            <span className="flex items-center gap-1 text-xs text-slate-500">
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
+                              </svg>
+                              {course.student_count}
+                            </span>
+                            <StarRating rating={course.rating} />
+                          </div>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>

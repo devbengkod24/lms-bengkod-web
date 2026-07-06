@@ -14,7 +14,7 @@ interface FaqSectionProps {
 
 export default function FaqSection({ faqs, openIndex, toggleFAQ }: FaqSectionProps) {
   return (
-    <section className="relative px-16 py-24 bg-white overflow-hidden">
+    <section className="relative px-4 py-16 md:px-16 md:py-24 bg-white overflow-hidden">
       {/* Decorative blobs */}
       <div
         className="absolute rounded-full pointer-events-none"
@@ -41,12 +41,12 @@ export default function FaqSection({ faqs, openIndex, toggleFAQ }: FaqSectionPro
 
       <div className="relative z-10 max-w-4xl mx-auto">
         {/* Header */}
-        <div className="text-center mb-14">
-          <div className="inline-flex items-center gap-2 text-blue-600 font-semibold text-sm mb-3.5">
+        <div className="text-center mb-10 md:mb-14">
+          <div className="inline-flex items-center gap-2 text-blue-600 font-semibold text-xs md:text-sm mb-3">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
             FAQ
           </div>
-          <h2 className="font-bold text-4xl text-slate-900 leading-tight tracking-tight mb-3.5">
+          <h2 className="font-bold text-2xl md:text-4xl text-slate-900 leading-tight tracking-tight mb-3">
             Pertanyaan yang Sering{" "}
             <span
               className="text-transparent bg-clip-text"
@@ -57,7 +57,7 @@ export default function FaqSection({ faqs, openIndex, toggleFAQ }: FaqSectionPro
               Ditanyakan
             </span>
           </h2>
-          <p className="text-slate-500 text-base max-w-sm mx-auto">
+          <p className="text-slate-500 text-sm md:text-base max-w-sm mx-auto">
             Ada yang ingin kamu tanyakan? Kami siapkan jawabannya di sini.
           </p>
         </div>
@@ -77,10 +77,10 @@ export default function FaqSection({ faqs, openIndex, toggleFAQ }: FaqSectionPro
               >
                 <button
                   onClick={() => toggleFAQ(index)}
-                  className="w-full flex items-center justify-between gap-4 p-5 text-left"
+                  className="w-full flex items-center justify-between gap-3 md:gap-4 p-4 md:p-5 text-left"
                 >
                   <span
-                    className={`font-semibold text-sm md:text-base transition-colors ${
+                    className={`font-semibold text-sm transition-colors ${
                       isOpen ? "text-blue-600" : "text-slate-900"
                     }`}
                   >
@@ -106,13 +106,18 @@ export default function FaqSection({ faqs, openIndex, toggleFAQ }: FaqSectionPro
                   </div>
                 </button>
 
+                {/* Grid-rows trick: animasi expand/collapse tanpa hardcode tinggi,
+                   0fr -> 1fr otomatis nyesuain ke tinggi konten asli, jawaban
+                   sepanjang apapun nggak akan kepotong. */}
                 <div
-                  className={`overflow-hidden transition-all duration-300 ${
-                    isOpen ? "max-h-48" : "max-h-0"
+                  className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
+                    isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                   }`}
                 >
-                  <div className="px-5 pb-5 text-sm text-slate-500 leading-relaxed border-t border-slate-50 pt-4">
-                    {faq.answer}
+                  <div className="overflow-hidden min-h-0">
+                    <div className="px-4 md:px-5 pb-4 md:pb-5 text-sm text-slate-500 leading-relaxed border-t border-slate-50 pt-4">
+                      {faq.answer}
+                    </div>
                   </div>
                 </div>
               </div>
