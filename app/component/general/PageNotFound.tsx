@@ -15,7 +15,7 @@ const PageNotFound = () => {
         height={150}
         className="mb-36"
       />
-      <p className="text-3xl">😔</p>
+      <p className="text-3xl"></p>
       <h2 className="font-bold">Upss, halaman tidak ditemukan</h2>
       <p className="text-neutral3">
         Maaf, kami tidak dapat menemukan halaman yang Anda cari.

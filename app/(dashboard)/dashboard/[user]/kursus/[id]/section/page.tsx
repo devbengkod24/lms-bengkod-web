@@ -139,48 +139,54 @@ const mapApiToSubSections = (
 };
 
 // ==================== DUMMY DATA (fallback) ====================
-const dummySubSections: Record<number, SubSection[]> = {
-  1: [
-    {
-      id: 1,
-      name: "Pengenalan Data Science",
-      category: "article",
-      sort_order: 1,
-      subSections: [],
-      items: [
-        {
-          id: 1,
-          title: "Apa itu Data Science",
-          type: "article",
-          sort_order: 1,
-        },
-        { id: 2, title: "Tugas Praktikum 1", type: "tugas", sort_order: 2 },
-        { id: 3, title: "Quiz 1", type: "quiz", sort_order: 3 },
-      ],
-    },
-    {
-      id: 2,
-      name: "Statistik Dasar",
-      category: "article",
-      sort_order: 2,
-      subSections: [],
-      items: [
-        { id: 4, title: "Mean Median Mode", type: "article", sort_order: 1 },
-      ],
-    },
-  ],
-};
+// const dummySubSections: Record<number, SubSection[]> = {
+//   1: [
+//     {
+//       id: 1,
+//       name: "Pengenalan Data Science",
+//       category: "article",
+//       sort_order: 1,
+//       subSections: [],
+//       items: [
+//         {
+//           id: 1,
+//           title: "Apa itu Data Science",
+//           type: "article",
+//           sort_order: 1,
+//         },
+//         { id: 2, title: "Tugas Praktikum 1", type: "tugas", sort_order: 2 },
+//         { id: 3, title: "Quiz 1", type: "quiz", sort_order: 3 },
+//       ],
+//     },
+//     {
+//       id: 2,
+//       name: "Statistik Dasar",
+//       category: "article",
+//       sort_order: 2,
+//       subSections: [],
+//       items: [
+//         { id: 4, title: "Mean Median Mode", type: "article", sort_order: 1 },
+//       ],
+//     },
+//   ],
+// };
 
-const dummySections: Section[] = [
-  {
-    id: 1,
-    name: "Pengenalan Data Science",
-    type: "article",
-    sort_order: 1,
-    is_published: true,
-    subSections: dummySubSections[1] ?? [],
-  },
-];
+// const dummySections: Section[] = [
+//   {
+//     id: 1,
+//     name: "Pengenalan Data Science",
+//     type: "article",
+//     sort_order: 1,
+//     is_published: true,
+//     subSections: dummySubSections[1] ?? [],
+//   },
+// ];
+
+// Cek apakah category ini "leaf type" (quiz/tugas/assignment) — gak boleh punya child item lagi
+const isLeafType = (category?: string | null): boolean => {
+  const normalized = category?.toLowerCase();
+  return normalized === "quiz" || normalized === "tugas" || normalized === "assignment";
+};
 
 // ==================== HELPER COMPONENTS ====================
 const CategoryBadge = ({ type }: { type: CategoryType }) => {
@@ -357,16 +363,7 @@ const SectionKursusPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [listSections, setListSections] = useState<Section[]>([
-    {
-      id: 0,
-      name: "",
-      type: "article" as CategoryType,
-      sort_order: 0,
-      is_published: false,
-      subSections: [],
-    },
-  ]);
+  const [listSections, setListSections] = useState<Section[]>([]);
 
   const [expandedSections, setExpandedSections] = useState<
     Record<number, boolean>
@@ -380,8 +377,7 @@ const SectionKursusPage = () => {
 
   // local UI-only (fallback)
   const [sectionSubSections, setSectionSubSections] =
-    useState<Record<number, SubSection[]>>(dummySubSections);
-
+    useState<Record<number, SubSection[]>>({});
   // Forms / modals
   const [titleSection, setTitleSection] = useState("");
   const [sectionId, setSectionId] = useState("");
@@ -454,10 +450,24 @@ const SectionKursusPage = () => {
       setHiddenSections({});
 
       setIsLoading(false);
-    } catch (err) {
-      // fallback: use dummy data if no localStorage
-      setSectionSubSections(dummySubSections);
-      setListSections(dummySections);
+    } catch (err: any) {
+      console.error("Failed to fetch sections:", err);
+
+      // Cek apakah ini 404 (course belum punya section sama sekali — bukan error beneran)
+      const status = err?.response?.status || err?.status;
+
+      if (status === 404) {
+        // Course baru / belum ada section — treat sebagai empty state, bukan error
+        setListSections([]);
+        setSectionSubSections({});
+        setError(null); // pastikan gak nampilin pesan error
+      } else {
+        // Error beneran (network gagal, 500, dll)
+        setError(err?.message ?? "Gagal memuat data section");
+        setListSections([]);
+        setSectionSubSections({});
+      }
+
       setIsLoading(false);
     }
   };
@@ -673,7 +683,7 @@ const SectionKursusPage = () => {
               (s) => s.id !== deleteId,
             ),
           }));
-                    return updated;
+          return updated;
         });
       } else if (deleteType === "section" && deleteId != null) {
         // Deleting section
@@ -685,7 +695,7 @@ const SectionKursusPage = () => {
         toast.success("Successfully delete the section");
         setListSections((prev) => {
           const updated = prev.filter((s) => s.id !== deleteId);
-                    return updated;
+          return updated;
         });
         setExpandedSections((prev) => {
           const next = { ...prev };
@@ -735,7 +745,7 @@ const SectionKursusPage = () => {
               return sub;
             }),
           }));
-                    return updated;
+          return updated;
         });
       }
 
@@ -842,7 +852,7 @@ const SectionKursusPage = () => {
           }),
         };
       });
-            return updated;
+      return updated;
     });
 
     try {
@@ -900,7 +910,7 @@ const SectionKursusPage = () => {
               return sub;
             }),
           }));
-                    return updated;
+          return updated;
         });
         console.log("Replaced temp item", newItem.id, "with real ID:", realId, "- item now visible in UI");
       }
@@ -945,7 +955,7 @@ const SectionKursusPage = () => {
             return sub;
           }),
         }));
-                return updated;
+        return updated;
       });
     }
 
@@ -994,7 +1004,7 @@ const SectionKursusPage = () => {
         }
         return section;
       });
-            return updated;
+      return updated;
     });
 
     try {
@@ -1047,7 +1057,7 @@ const SectionKursusPage = () => {
             }
             return section;
           });
-                    return updated;
+          return updated;
         });
         console.log(
           "Updated sub-section ID from",
@@ -1082,7 +1092,7 @@ const SectionKursusPage = () => {
           }
           return section;
         });
-                return updated;
+        return updated;
       });
     }
 
@@ -1258,9 +1268,8 @@ const SectionKursusPage = () => {
                         <div
                           ref={providedDraggable.innerRef}
                           {...providedDraggable.draggableProps}
-                          className={`w-full flex flex-col bg-white border-b ${
-                            snapshot.isDragging ? "shadow-lg" : ""
-                          }`}
+                          className={`w-full flex flex-col bg-white border-b ${snapshot.isDragging ? "shadow-lg" : ""
+                            }`}
                         >
                           {/* ── Section Row ── */}
                           <div className="grid grid-cols-[1fr_auto] items-center bg-white border-b">
@@ -1277,17 +1286,17 @@ const SectionKursusPage = () => {
                                 {!["QUIZ", "ASSIGNMENT"].includes(
                                   section.type?.toUpperCase(),
                                 ) && (
-                                  <span
-                                    onClick={() =>
-                                      handleToggleSection(section.id)
-                                    }
-                                    className="cursor-pointer p-1 hover:bg-gray-100 rounded"
-                                  >
-                                    <ChevronIcon
-                                      expanded={!!expandedSections[section.id]}
-                                    />
-                                  </span>
-                                )}
+                                    <span
+                                      onClick={() =>
+                                        handleToggleSection(section.id)
+                                      }
+                                      className="cursor-pointer p-1 hover:bg-gray-100 rounded"
+                                    >
+                                      <ChevronIcon
+                                        expanded={!!expandedSections[section.id]}
+                                      />
+                                    </span>
+                                  )}
                                 <span
                                   className={`font-medium ${!section.is_published ? "line-through opacity-45" : ""}`}
                                 >
@@ -1342,27 +1351,27 @@ const SectionKursusPage = () => {
                                 !["QUIZ", "ASSIGNMENT"].includes(
                                   section.type.toUpperCase(),
                                 )) && (
-                                <button
-                                  onClick={() =>
-                                    handleOpenModalSubSection(section.id)
-                                  }
-                                  className="bg-green-500 hover:bg-green-600 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
-                                  title="Tambah Sub Section"
-                                >
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    height="16"
-                                    width="16"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
+                                  <button
+                                    onClick={() =>
+                                      handleOpenModalSubSection(section.id)
+                                    }
+                                    className="bg-green-500 hover:bg-green-600 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                    title="Tambah Sub Section"
                                   >
-                                    <line x1="12" y1="5" x2="12" y2="19" />
-                                    <line x1="5" y1="12" x2="19" y2="12" />
-                                  </svg>
-                                </button>
-                              )}
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      height="16"
+                                      width="16"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                    >
+                                      <line x1="12" y1="5" x2="12" y2="19" />
+                                      <line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                  </button>
+                                )}
 
                               <button
                                 onClick={() => {
@@ -1453,11 +1462,10 @@ const SectionKursusPage = () => {
                                               <div
                                                 ref={provided3.innerRef}
                                                 {...provided3.draggableProps}
-                                                className={`border-b border-gray-200 last:border-b-0 ${
-                                                  snapshot3.isDragging
-                                                    ? "shadow-lg bg-white"
-                                                    : ""
-                                                }`}
+                                                className={`border-b border-gray-200 last:border-b-0 ${snapshot3.isDragging
+                                                  ? "shadow-lg bg-white"
+                                                  : ""
+                                                  }`}
                                               >
                                                 {/* ── SubSection Row ── */}
                                                 <div className="grid grid-cols-[1fr_auto] items-center ml-8">
@@ -1471,14 +1479,8 @@ const SectionKursusPage = () => {
                                                     </div>
 
                                                     <div className="px-6 py-3 flex items-center gap-2">
-                                                      {subSection.items.length >
-                                                        0 &&
-                                                        ![
-                                                          "quiz",
-                                                          "tugas",
-                                                        ].includes(
-                                                          subSection.category?.toLowerCase(),
-                                                        ) && (
+                                                      {subSection.items.length > 0 &&
+                                                        !isLeafType(subSection.category) && (
                                                           <span
                                                             onClick={() =>
                                                               handleToggleSubSection(
@@ -1490,7 +1492,7 @@ const SectionKursusPage = () => {
                                                             <ChevronIcon
                                                               expanded={
                                                                 !!expandedSubSections[
-                                                                  subKey
+                                                                subKey
                                                                 ]
                                                               }
                                                             />
@@ -1511,8 +1513,8 @@ const SectionKursusPage = () => {
                                                   {/* END LEFT */}
 
                                                   <div className="px-6 py-3 flex gap-1.5 ml-auto">
-                                                    {/* Hanya tampilkan tombol + jika subsection BUKAN quiz atau tugas */}
-                                                    {subSection.category?.toLowerCase() !== "quiz" && subSection.category?.toLowerCase() !== "tugas" && (
+                                                    {/* Hanya tampilkan tombol + jika subsection BUKAN quiz/tugas/assignment */}
+                                                    {!isLeafType(subSection.category) && (
                                                       <button
                                                         type="button"
                                                         onClick={() =>
@@ -1612,126 +1614,125 @@ const SectionKursusPage = () => {
                                                 {expandedSubSections[
                                                   subKey
                                                 ] && (
-                                                  <div className="ml-16 bg-white border-l-2 border-blue-200">
-                                                    <Droppable
-                                                      droppableId={`items-${subSection.id}`}
-                                                      type="ITEM"
-                                                    >
-                                                      {(provided4) => (
-                                                        <div
-                                                          {...provided4.droppableProps}
-                                                          ref={
-                                                            provided4.innerRef
-                                                          }
-                                                          className="space-y-1 p-2"
-                                                        >
-                                                          {subSection.items.map(
-                                                            (
-                                                              item,
-                                                              itemIndex,
-                                                            ) => (
-                                                              <Draggable
-                                                                key={item.id}
-                                                                draggableId={`item-${item.id}`}
-                                                                index={
-                                                                  itemIndex
-                                                                }
-                                                              >
-                                                                {(
-                                                                  provided5,
-                                                                  snapshot5,
-                                                                ) => (
-                                                                  <div
-                                                                    ref={
-                                                                      provided5.innerRef
-                                                                    }
-                                                                    {...provided5.draggableProps}
-                                                                    className={`flex items-center gap-2 bg-gray-50 rounded mb-1 px-2 py-2 ${
-                                                                      snapshot5.isDragging
+                                                    <div className="ml-16 bg-white border-l-2 border-blue-200">
+                                                      <Droppable
+                                                        droppableId={`items-${subSection.id}`}
+                                                        type="ITEM"
+                                                      >
+                                                        {(provided4) => (
+                                                          <div
+                                                            {...provided4.droppableProps}
+                                                            ref={
+                                                              provided4.innerRef
+                                                            }
+                                                            className="space-y-1 p-2"
+                                                          >
+                                                            {subSection.items.map(
+                                                              (
+                                                                item,
+                                                                itemIndex,
+                                                              ) => (
+                                                                <Draggable
+                                                                  key={item.id}
+                                                                  draggableId={`item-${item.id}`}
+                                                                  index={
+                                                                    itemIndex
+                                                                  }
+                                                                >
+                                                                  {(
+                                                                    provided5,
+                                                                    snapshot5,
+                                                                  ) => (
+                                                                    <div
+                                                                      ref={
+                                                                        provided5.innerRef
+                                                                      }
+                                                                      {...provided5.draggableProps}
+                                                                      className={`flex items-center gap-2 bg-gray-50 rounded mb-1 px-2 py-2 ${snapshot5.isDragging
                                                                         ? "shadow-lg"
                                                                         : ""
-                                                                    }`}
-                                                                  >
-                                                                    <span
-                                                                      {...provided5.dragHandleProps}
-                                                                      className="cursor-grab text-gray-400 hover:text-gray-600 flex-shrink-0"
+                                                                        }`}
                                                                     >
-                                                                      ⠿
-                                                                    </span>
-                                                                    <TypeIcon
-                                                                      type={
-                                                                        item.type
-                                                                      }
-                                                                    />
-                                                                    <span className={`flex-1 text-sm ${!section.is_published ? "line-through opacity-45" : ""}`}>
-                                                                      {
-                                                                        item.title
-                                                                      }
-                                                                    </span>
-                                                                    <div className="flex items-center gap-1 flex-shrink-0">
-                                                                      <button
-                                                                        onClick={() => {
-                                                                          const url = window.location.pathname;
-                                                                          const segments = url.split("/");
-                                                                          const courseId = segments[segments.indexOf("kursus") + 1];
-                                                                          const userRole = segments[2];
-                                                                          const category = (item.type || "article").toLowerCase();
-                                                                          const storedRealId = localStorage.getItem(`real_id_${item.id}`);
-                                                                          const realItemId = storedRealId || item.id;
-                                                                          window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${realItemId}&name=${encodeURIComponent(item.title)}&subSectionId=${subSection.id}&parentSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}`;
-                                                                        }}
-                                                                        className="bg-yellow2 hover:bg-yellow1 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
-                                                                        title="Edit Item"
+                                                                      <span
+                                                                        {...provided5.dragHandleProps}
+                                                                        className="cursor-grab text-gray-400 hover:text-gray-600 flex-shrink-0"
                                                                       >
-                                                                        <svg
-                                                                          xmlns="http://www.w3.org/2000/svg"
-                                                                          viewBox="0 0 24 24"
-                                                                          fill="none"
-                                                                          stroke="currentColor"
-                                                                          strokeWidth="2"
-                                                                          className="w-4 h-4"
-                                                                        >
-                                                                          <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
-                                                                          <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
-                                                                        </svg>
-                                                                      </button>
-                                                                      <button
-                                                                        onClick={() =>
-                                                                          handleOpenDeleteModal(
-                                                                            item.id,
-                                                                            "article",
-                                                                            subSection.id,
-                                                                          )
+                                                                        ⠿
+                                                                      </span>
+                                                                      <TypeIcon
+                                                                        type={
+                                                                          item.type
                                                                         }
-                                                                        className="bg-red-500 hover:bg-red-600 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
-                                                                        title="Delete Item"
-                                                                      >
-                                                                        <svg
-                                                                          xmlns="http://www.w3.org/2000/svg"
-                                                                          viewBox="0 0 24 24"
-                                                                          fill="none"
-                                                                          stroke="currentColor"
-                                                                          strokeWidth="2"
-                                                                          className="w-4 h-4"
+                                                                      />
+                                                                      <span className={`flex-1 text-sm ${!section.is_published ? "line-through opacity-45" : ""}`}>
+                                                                        {
+                                                                          item.title
+                                                                        }
+                                                                      </span>
+                                                                      <div className="flex items-center gap-1 flex-shrink-0">
+                                                                        <button
+                                                                          onClick={() => {
+                                                                            const url = window.location.pathname;
+                                                                            const segments = url.split("/");
+                                                                            const courseId = segments[segments.indexOf("kursus") + 1];
+                                                                            const userRole = segments[2];
+                                                                            const category = (item.type || "article").toLowerCase();
+                                                                            const storedRealId = localStorage.getItem(`real_id_${item.id}`);
+                                                                            const realItemId = storedRealId || item.id;
+                                                                            window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${realItemId}&name=${encodeURIComponent(item.title)}&subSectionId=${subSection.id}&parentSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}`;
+                                                                          }}
+                                                                          className="bg-yellow2 hover:bg-yellow1 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                                                          title="Edit Item"
                                                                         >
-                                                                          <polyline points="3 6 5 6 21 6" />
-                                                                          <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
-                                                                          <path d="M10 11v6M14 11v6" />
-                                                                          <path d="M9 6V4h6v2" />
-                                                                        </svg>
-                                                                      </button>
+                                                                          <svg
+                                                                            xmlns="http://www.w3.org/2000/svg"
+                                                                            viewBox="0 0 24 24"
+                                                                            fill="none"
+                                                                            stroke="currentColor"
+                                                                            strokeWidth="2"
+                                                                            className="w-4 h-4"
+                                                                          >
+                                                                            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                                                                            <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                                                          </svg>
+                                                                        </button>
+                                                                        <button
+                                                                          onClick={() =>
+                                                                            handleOpenDeleteModal(
+                                                                              item.id,
+                                                                              "article",
+                                                                              subSection.id,
+                                                                            )
+                                                                          }
+                                                                          className="bg-red-500 hover:bg-red-600 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                                                          title="Delete Item"
+                                                                        >
+                                                                          <svg
+                                                                            xmlns="http://www.w3.org/2000/svg"
+                                                                            viewBox="0 0 24 24"
+                                                                            fill="none"
+                                                                            stroke="currentColor"
+                                                                            strokeWidth="2"
+                                                                            className="w-4 h-4"
+                                                                          >
+                                                                            <polyline points="3 6 5 6 21 6" />
+                                                                            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                                                                            <path d="M10 11v6M14 11v6" />
+                                                                            <path d="M9 6V4h6v2" />
+                                                                          </svg>
+                                                                        </button>
+                                                                      </div>
                                                                     </div>
-                                                                  </div>
-                                                                )}
-                                                              </Draggable>
-                                                            ),
-                                                          )}
-                                                          {provided4.placeholder}
-                                                        </div>
-                                                      )}
-                                                    </Droppable>
-                                                  </div>
-                                                )}
+                                                                  )}
+                                                                </Draggable>
+                                                              ),
+                                                            )}
+                                                            {provided4.placeholder}
+                                                          </div>
+                                                        )}
+                                                      </Droppable>
+                                                    </div>
+                                                  )}
                                                 {/* ── END Items ── */}
                                               </div>
                                             )}
@@ -1742,10 +1743,10 @@ const SectionKursusPage = () => {
                                     {provided2.placeholder}
                                     {(sectionSubSections[section.id] ?? [])
                                       .length === 0 && (
-                                      <p className="text-gray-400 text-sm italic px-6 py-4 ml-8">
-                                        Belum ada sub section
-                                      </p>
-                                    )}
+                                        <p className="text-gray-400 text-sm italic px-6 py-4 ml-8">
+                                          Belum ada sub section
+                                        </p>
+                                      )}
                                   </div>
                                 )}
                               </Droppable>
@@ -1757,7 +1758,18 @@ const SectionKursusPage = () => {
                     </Draggable>
                   ))
                 ) : (
-                  <div className="text-center p-4">Tidak ada data</div>
+                  <div className="flex flex-col items-center gap-3 py-16">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      height="48"
+                      width="48"
+                      viewBox="0 0 24 24"
+                      className="opacity-30 fill-current text-gray-400"
+                    >
+                      <path d="M3 7V5a2 2 0 0 1 2-2h5l2 2h5a2 2 0 0 1 2 2v1M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9M3 7l1-4h16l1 4" />
+                    </svg>
+                    <p className="text-gray-400 text-sm">Belum ada section di kursus ini</p>
+                  </div>
                 )}
                 {provided.placeholder}
               </div>
@@ -1789,11 +1801,10 @@ const SectionKursusPage = () => {
               <button
                 type="button"
                 onClick={() => setSectionType("article")}
-                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
-                  sectionType === "article"
-                    ? "border-blue-500 bg-blue-50"
-                    : "border-gray-200 hover:border-blue-300"
-                }`}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${sectionType === "article"
+                  ? "border-blue-500 bg-blue-50"
+                  : "border-gray-200 hover:border-blue-300"
+                  }`}
               >
                 <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
                   <svg
@@ -1817,11 +1828,10 @@ const SectionKursusPage = () => {
               <button
                 type="button"
                 onClick={() => setSectionType("tugas")}
-                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
-                  sectionType === "tugas"
-                    ? "border-green-500 bg-green-50"
-                    : "border-gray-200 hover:border-green-300"
-                }`}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${sectionType === "tugas"
+                  ? "border-green-500 bg-green-50"
+                  : "border-gray-200 hover:border-green-300"
+                  }`}
               >
                 <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
                   <svg
@@ -1850,11 +1860,10 @@ const SectionKursusPage = () => {
                   finalQuizSectionId === null && setSectionType("quiz")
                 }
                 disabled={finalQuizSectionId !== null}
-                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
-                  sectionType === "quiz"
-                    ? "border-purple-500 bg-purple-50"
-                    : "border-gray-200 hover:border-purple-300"
-                } ${finalQuizSectionId !== null ? "opacity-40 cursor-not-allowed" : ""}`}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${sectionType === "quiz"
+                  ? "border-purple-500 bg-purple-50"
+                  : "border-gray-200 hover:border-purple-300"
+                  } ${finalQuizSectionId !== null ? "opacity-40 cursor-not-allowed" : ""}`}
               >
                 <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
                   <svg
@@ -1956,11 +1965,10 @@ const SectionKursusPage = () => {
               <button
                 type="button"
                 onClick={() => setSubSectionCategory("article")}
-                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
-                  subSectionCategory === "article"
-                    ? "border-blue-500 bg-blue-50"
-                    : "border-gray-200 hover:border-blue-300"
-                }`}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${subSectionCategory === "article"
+                  ? "border-blue-500 bg-blue-50"
+                  : "border-gray-200 hover:border-blue-300"
+                  }`}
               >
                 <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
                   <svg
@@ -1987,11 +1995,10 @@ const SectionKursusPage = () => {
               <button
                 type="button"
                 onClick={() => setSubSectionCategory("tugas")}
-                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
-                  subSectionCategory === "tugas"
-                    ? "border-green-500 bg-green-50"
-                    : "border-gray-200 hover:border-green-300"
-                }`}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${subSectionCategory === "tugas"
+                  ? "border-green-500 bg-green-50"
+                  : "border-gray-200 hover:border-green-300"
+                  }`}
               >
                 <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
                   <svg
@@ -2017,11 +2024,10 @@ const SectionKursusPage = () => {
               <button
                 type="button"
                 onClick={() => setSubSectionCategory("quiz")}
-                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
-                  subSectionCategory === "quiz"
-                    ? "border-purple-500 bg-purple-50"
-                    : "border-gray-200 hover:border-purple-300"
-                }`}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${subSectionCategory === "quiz"
+                  ? "border-purple-500 bg-purple-50"
+                  : "border-gray-200 hover:border-purple-300"
+                  }`}
               >
                 <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
                   <svg
@@ -2078,11 +2084,10 @@ const SectionKursusPage = () => {
               <button
                 type="button"
                 onClick={() => setSubSubSectionCategory("article")}
-                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
-                  subSubSectionCategory === "article"
-                    ? "border-blue-500 bg-blue-50"
-                    : "border-gray-200 hover:border-blue-300"
-                }`}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${subSubSectionCategory === "article"
+                  ? "border-blue-500 bg-blue-50"
+                  : "border-gray-200 hover:border-blue-300"
+                  }`}
               >
                 <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
                   <svg
@@ -2109,11 +2114,10 @@ const SectionKursusPage = () => {
               <button
                 type="button"
                 onClick={() => setSubSubSectionCategory("tugas")}
-                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
-                  subSubSectionCategory === "tugas"
-                    ? "border-green-500 bg-green-50"
-                    : "border-gray-200 hover:border-green-300"
-                }`}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${subSubSectionCategory === "tugas"
+                  ? "border-green-500 bg-green-50"
+                  : "border-gray-200 hover:border-green-300"
+                  }`}
               >
                 <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
                   <svg
@@ -2139,11 +2143,10 @@ const SectionKursusPage = () => {
               <button
                 type="button"
                 onClick={() => setSubSubSectionCategory("quiz")}
-                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
-                  subSubSectionCategory === "quiz"
-                    ? "border-purple-500 bg-purple-50"
-                    : "border-gray-200 hover:border-purple-300"
-                }`}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${subSubSectionCategory === "quiz"
+                  ? "border-purple-500 bg-purple-50"
+                  : "border-gray-200 hover:border-purple-300"
+                  }`}
               >
                 <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
                   <svg

@@ -11,6 +11,7 @@ interface asideProps {
   user: string;
   open: boolean;
   setOpen: (isOpen: boolean) => void;
+  isMobile: boolean;
 }
 
 const navigations = {
@@ -194,11 +195,11 @@ const navigations = {
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-          <polyline points="14,2 14,8 20,8"/>
-          <line x1="8" y1="13" x2="16" y2="13"/>
-          <line x1="8" y1="17" x2="16" y2="17"/>
-          <line x1="8" y1="9" x2="10" y2="9"/>
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14,2 14,8 20,8" />
+          <line x1="8" y1="13" x2="16" y2="13" />
+          <line x1="8" y1="17" x2="16" y2="17" />
+          <line x1="8" y1="9" x2="10" y2="9" />
         </svg>
       ),
       title: "Manajemen Konten",
@@ -435,7 +436,7 @@ const navigations = {
       link: "/dashboard/admin/absensi",
       child: false,
     },
-  
+
     // Learning Path
     {
       icon: (
@@ -492,7 +493,7 @@ const navigations = {
       title: "Kursus",
       link: "/dashboard/admin/kursus",
     },
-    
+
     // Manajemen Konten
     {
       icon: (
@@ -506,11 +507,11 @@ const navigations = {
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-          <polyline points="14,2 14,8 20,8"/>
-          <line x1="8" y1="13" x2="16" y2="13"/>
-          <line x1="8" y1="17" x2="16" y2="17"/>
-          <line x1="8" y1="9" x2="10" y2="9"/>
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14,2 14,8 20,8" />
+          <line x1="8" y1="13" x2="16" y2="13" />
+          <line x1="8" y1="17" x2="16" y2="17" />
+          <line x1="8" y1="9" x2="10" y2="9" />
         </svg>
       ),
       title: "Manajemen Konten",
@@ -680,7 +681,7 @@ const navigations = {
   ],
 };
 
-const Aside = ({ user, open, setOpen }: asideProps) => {
+const Aside = ({ user, open, setOpen, isMobile }: asideProps) => {
   const pathname = usePathname();
   const access_token = Cookies.get("access_token");
   let userNavigations;
@@ -746,146 +747,145 @@ const Aside = ({ user, open, setOpen }: asideProps) => {
     setOpen(false);
   };
 
-  if (!open) {
-    return (
-      <div className="fixed h-screen z-10">
-        <aside
-          id="logo-sidebar"
-          className="fixed top-0 left-0 z-40 w-0 h-screen bg-white border-r border-neutral4 transition-all duration-300 ease-in-out overflow-hidden"
-          aria-label="Sidebar"
-        >
-        </aside>
-      </div>
-    );
-  }
+  // if (!open) {
+  //   return (
+  //     <div className="fixed h-screen z-10">
+  //       <aside
+  //         id="logo-sidebar"
+  //         className="fixed top-0 left-0 z-40 w-0 h-screen bg-white border-r border-neutral4 transition-all duration-300 ease-in-out overflow-hidden"
+  //         aria-label="Sidebar"
+  //       >
+  //       </aside>
+  //     </div>
+  //   );
+  // }
 
   return (
-    <div className="fixed h-screen z-10">
-      <aside
-        id="logo-sidebar"
-        className="fixed top-0 left-0 z-40 h-screen bg-white border-r border-neutral4 transition-all duration-300 ease-in-out overflow-hidden w-64"
-        aria-label="Sidebar"
-      >
-        <div className="h-full px-3 pb-4 overflow-y-auto bg-white [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]">
-          <div className="flex items-center justify-center py-6 pr-3">
-            <Link href="/">
-              <Image
-                src={"/logo/bengkelkoding-text.png"}
-                alt="Bengkel Koding"
-                width={120}
-                height={120}
-              />
-            </Link>
-          </div>
-          <ul className="space-y-2 font-medium">
-            {userNavigations?.map((nav, index) =>
-              nav.child ? (
-                <li key={index}>
-                  <button
-                    type="button"
-                    className="flex items-center w-full p-2 text-primary1 fill-primary1 rounded-lg hover:bg-primary5 transition-all ease-in-out duration-200"
-                    aria-controls="dropdown-example"
-                    data-collapse-toggle="dropdown-example"
-                    onClick={() => toggleChildren(index)}
-                  >
-                    {nav.icon}
-                    <span className="flex-1 ms-3 text-left whitespace-nowrap text-neutral1 text-sm">
-                      {nav.title}
-                    </span>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      height="24px"
-                      viewBox="0 0 24 24"
-                      width="24px"
-                      className={`${openDropdowns[index] && "rotate-180"}`}
-                    >
-                      <path d="M8.71 11.71l2.59 2.59c.39.39 1.02.39 1.41 0l2.59-2.59c.63-.63.18-1.71-.71-1.71H9.41c-.89 0-1.33 1.08-.7 1.71z" />
-                    </svg>
-                  </button>
-                  {openDropdowns[index] && (
-                    <ul id="dropdown-example" className="py-2 space-y-2">
-                      {isLoadingKelas ? (
-                        <li className="text-sm flex items-center p-2 pl-11 text-neutral3">
-                          Loading...
-                        </li>
-                      ) : nav.children && nav.children.length > 0 ? (
-                        nav.children.map((nc, i) => (
-                          <li key={i}>
-                            <Link
-                              href={nc.link}
-                              className={`text-sm flex items-center p-2 pl-11 text-neutral1 fill-neutral1 rounded-lg transition-all ease-in-out duration-200 ${
-                                nc.link == pathname
-                                  ? "bg-primary1 text-white fill-white"
-                                  : "hover:bg-primary5"
-                              }`}
-                            >
-                              {nc.title}
-                            </Link>
-                          </li>
-                        ))
-                      ) : (
-                        <li className="text-sm flex items-center p-2 pl-11 text-neutral3">
-                          Tidak ada kelas aktif
-                        </li>
-                      )}
-                    </ul>
-                  )}
-                </li>
-              ) : (
-                <li key={index}>
-                  <Link
-                    href={nav.link}
-                    className={`flex items-center p-2 text-primary1 fill-primary1 rounded-lg transition-all ease-in-out duration-200 ${
-                      nav.link == pathname
-                        ? "bg-primary1 text-white fill-white"
-                        : "hover:bg-primary5"
-                    }`}
-                  >
-                    {nav.icon}
-                    <span
-                      className={`ms-3 text-neutral1 text-sm
-                      ${
-                        nav.link == pathname
-                          ? "bg-primary1 text-white fill-white"
-                          : ""
-                      }`}
-                    >
-                      {nav.title}
-                    </span>
-                  </Link>
-                </li>
-              ),
-            )}
-          </ul>
-          <div className="w-full h-0.5 my-4 bg-neutral4" />
-          <ul className="space-y-2 font-medium">
-            <li>
-              <button
-                onClick={handleLogout}
-                className="flex items-center w-full p-2 text-neutral2 fill-neutral2 rounded-lg hover:bg-red-100 hover:text-red1 hover:fill-red1 transition-all ease-in-out duration-200"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="22"
-                  height="22"
-                  viewBox="0 0 22 22"
-                  fill="none"
-                >
-                  <path
-                    d="M12.0337 16.9999L6.20039 10.9999M6.20039 10.9999L12.0337 4.9999M6.20039 10.9999H20.6004M1.40039 1.3999V20.5999"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <span className="ms-3 text-neutral1 text-sm">Keluar</span>
-              </button>
-            </li>
-          </ul>
+    <aside
+      id="logo-sidebar"
+      className={`fixed top-0 left-0 bottom-0 w-64 bg-white border-r border-neutral4
+        transition-transform duration-300 ease-in-out overflow-hidden
+        ${isMobile ? "z-[70] shadow-2xl" : "z-30"}
+        ${open ? "translate-x-0" : "-translate-x-full"}`}
+      aria-label="Sidebar"
+    >
+      <div className="h-full px-3 pb-4 overflow-y-auto bg-white [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]">
+        <div className="flex items-center justify-center py-6 pr-3">
+          <Link href="/">
+            <Image
+              src={"/logo/bengkelkoding-text.png"}
+              alt="Bengkel Koding"
+              width={120}
+              height={120}
+            />
+          </Link>
         </div>
-      </aside>
-    </div>
+        <ul className="space-y-2 font-medium">
+          {userNavigations?.map((nav, index) =>
+            nav.child ? (
+              <li key={index}>
+                <button
+                  type="button"
+                  className="flex items-center w-full p-2 text-primary1 fill-primary1 rounded-lg hover:bg-primary5 transition-all ease-in-out duration-200"
+                  aria-controls="dropdown-example"
+                  data-collapse-toggle="dropdown-example"
+                  onClick={() => toggleChildren(index)}
+                >
+                  {nav.icon}
+                  <span className="flex-1 ms-3 text-left whitespace-nowrap text-neutral1 text-sm">
+                    {nav.title}
+                  </span>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="24px"
+                    viewBox="0 0 24 24"
+                    width="24px"
+                    className={`${openDropdowns[index] && "rotate-180"}`}
+                  >
+                    <path d="M8.71 11.71l2.59 2.59c.39.39 1.02.39 1.41 0l2.59-2.59c.63-.63.18-1.71-.71-1.71H9.41c-.89 0-1.33 1.08-.7 1.71z" />
+                  </svg>
+                </button>
+                {openDropdowns[index] && (
+                  <ul id="dropdown-example" className="py-2 space-y-2">
+                    {isLoadingKelas ? (
+                      <li className="text-sm flex items-center p-2 pl-11 text-neutral3">
+                        Loading...
+                      </li>
+                    ) : nav.children && nav.children.length > 0 ? (
+                      nav.children.map((nc, i) => (
+                        <li key={i}>
+                          <Link
+                            href={nc.link}
+                            className={`text-sm flex items-center p-2 pl-11 text-neutral1 fill-neutral1 rounded-lg transition-all ease-in-out duration-200 ${nc.link == pathname
+                              ? "bg-primary1 text-white fill-white"
+                              : "hover:bg-primary5"
+                              }`}
+                          >
+                            {nc.title}
+                          </Link>
+                        </li>
+                      ))
+                    ) : (
+                      <li className="text-sm flex items-center p-2 pl-11 text-neutral3">
+                        Tidak ada kelas aktif
+                      </li>
+                    )}
+                  </ul>
+                )}
+              </li>
+            ) : (
+              <li key={index}>
+                <Link
+                  href={nav.link}
+                  className={`flex items-center p-2 text-primary1 fill-primary1 rounded-lg transition-all ease-in-out duration-200 ${nav.link == pathname
+                    ? "bg-primary1 text-white fill-white"
+                    : "hover:bg-primary5"
+                    }`}
+                >
+                  {nav.icon}
+                  <span
+                    className={`ms-3 text-neutral1 text-sm
+                      ${nav.link == pathname
+                        ? "bg-primary1 text-white fill-white"
+                        : ""
+                      }`}
+                  >
+                    {nav.title}
+                  </span>
+                </Link>
+              </li>
+            ),
+          )}
+        </ul>
+        <div className="w-full h-0.5 my-4 bg-neutral4" />
+        <ul className="space-y-2 font-medium">
+          <li>
+            <button
+              onClick={handleLogout}
+              className="flex items-center w-full p-2 text-neutral2 fill-neutral2 rounded-lg hover:bg-red-100 hover:text-red1 hover:fill-red1 transition-all ease-in-out duration-200"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                viewBox="0 0 22 22"
+                fill="none"
+              >
+                <path
+                  d="M12.0337 16.9999L6.20039 10.9999M6.20039 10.9999L12.0337 4.9999M6.20039 10.9999H20.6004M1.40039 1.3999V20.5999"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span className="ms-3 text-neutral1 text-sm">Keluar</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </aside>
+
   );
 };
 

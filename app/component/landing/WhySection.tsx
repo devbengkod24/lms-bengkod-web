@@ -42,8 +42,7 @@ export default function WhySection() {
   ];
 
   return (
-    <section className="relative overflow-hidden px-16 py-24" style={{ background: "#F5F7FF" }}>
-      {/* Dot pattern */}
+    <section className="relative overflow-hidden px-4 py-16 md:px-16 md:py-24" style={{ background: "#F5F7FF" }}>      {/* Dot pattern */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
@@ -82,14 +81,14 @@ export default function WhySection() {
 
       <div className="relative z-10 max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex items-end justify-between mb-14 gap-6">
-          <div>
-            <div className="inline-flex items-center gap-2 text-blue-600 font-semibold text-sm mb-3.5">
+        <div className="flex items-end justify-between mb-10 md:mb-14 gap-6 text-center md:text-left">
+          <div className="w-full">
+            <div className="inline-flex items-center gap-2 text-blue-600 font-semibold text-xs md:text-sm mb-3">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
               Kenapa Kami?
             </div>
-            <h2 className="font-bold text-4xl text-slate-900 leading-tight tracking-tight">
-              Support Penuh yang<br />
+            <h2 className="font-bold text-2xl md:text-4xl text-slate-900 leading-tight tracking-tight">
+              Support Penuh yang<br className="hidden md:block" />{" "}
               Kalian{" "}
               <span
                 className="text-transparent bg-clip-text"
@@ -105,57 +104,56 @@ export default function WhySection() {
         </div>
 
         {/* Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {cards.map((card) => (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">          {cards.map((card) => (
+          <div
+            key={card.number}
+            className="relative bg-white rounded-2xl p-6 md:p-8 border border-slate-100 overflow-hidden group hover:-translate-y-1 hover:shadow-xl transition-all duration-200"
+          >
+            {/* Bottom accent line on hover */}
             <div
-              key={card.number}
-              className="relative bg-white rounded-2xl p-8 border border-slate-100 overflow-hidden group hover:-translate-y-1 hover:shadow-xl transition-all duration-200"
+              className={`absolute bottom-0 left-0 right-0 h-[3px] rounded-b-2xl opacity-0 group-hover:opacity-100 transition-opacity ${card.color === "blue"
+                ? "bg-blue-600"
+                : card.color === "yellow"
+                  ? "bg-yellow-400"
+                  : "bg-red-500"
+                }`}
+            />
+
+            {/* Icon */}
+            <div
+              className={`w-14 h-14 rounded-xl flex items-center justify-center mb-5 ${card.color === "blue"
+                ? "bg-blue-50"
+                : card.color === "yellow"
+                  ? "bg-yellow-50"
+                  : "bg-red-50"
+                }`}
             >
-              {/* Bottom accent line on hover */}
-              <div
-                className={`absolute bottom-0 left-0 right-0 h-[3px] rounded-b-2xl opacity-0 group-hover:opacity-100 transition-opacity ${card.color === "blue"
-                    ? "bg-blue-600"
-                    : card.color === "yellow"
-                      ? "bg-yellow-400"
-                      : "bg-red-500"
-                  }`}
-              />
-
-              {/* Icon */}
-              <div
-                className={`w-14 h-14 rounded-xl flex items-center justify-center mb-5 ${card.color === "blue"
-                    ? "bg-blue-50"
-                    : card.color === "yellow"
-                      ? "bg-yellow-50"
-                      : "bg-red-50"
-                  }`}
-              >
-                {card.icon}
-              </div>
-
-              {/* Number */}
-              <div
-                className={`font-bold text-sm tracking-wide mb-2.5 ${card.color === "blue"
-                    ? "text-blue-600"
-                    : card.color === "yellow"
-                      ? "text-amber-700"
-                      : "text-red-500"
-                  }`}
-              >
-                {card.number}
-              </div>
-
-              {/* Title */}
-              <h3 className="font-bold text-lg text-slate-900 mb-2.5 leading-snug">
-                {card.title}
-              </h3>
-
-              {/* Description */}
-              <p className="text-slate-500 text-sm leading-relaxed">
-                {card.description}
-              </p>
+              {card.icon}
             </div>
-          ))}
+
+            {/* Number */}
+            <div
+              className={`font-bold text-sm tracking-wide mb-2.5 ${card.color === "blue"
+                ? "text-blue-600"
+                : card.color === "yellow"
+                  ? "text-amber-700"
+                  : "text-red-500"
+                }`}
+            >
+              {card.number}
+            </div>
+
+            {/* Title */}
+            <h3 className="font-bold text-lg text-slate-900 mb-2.5 leading-snug">
+              {card.title}
+            </h3>
+
+            {/* Description */}
+            <p className="text-slate-500 text-sm leading-relaxed">
+              {card.description}
+            </p>
+          </div>
+        ))}
         </div>
       </div>
     </section>

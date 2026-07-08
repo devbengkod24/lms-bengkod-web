@@ -110,7 +110,7 @@ const EditKursusPage = () => {
 
     try {
       await putAdminCourses(courseId, formData);
-      toast.success("Successfully changed the course 😁");
+      toast.success("Successfully changed the course");
       window.location.href = `/dashboard/${userRole}/kursus`;
     } catch (error: any) {
       const errorData = error?.data?.meta?.error || error?.data?.error;

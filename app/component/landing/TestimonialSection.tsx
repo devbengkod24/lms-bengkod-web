@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface Testimony {
   id: number;
@@ -17,44 +17,82 @@ interface TestimonialSectionProps {
 export default function TestimonialSection({
   testimonies,
 }: TestimonialSectionProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const offsetRef = useRef(0);
+  const halfWidthRef = useRef(0);
+  const isPaused = useRef(false);
+  const isDragging = useRef(false);
+  const dragStartX = useRef(0);
+  const dragStartOffset = useRef(0);
+  const [ready, setReady] = useState(false);
 
+  // Duplikat testimoni 2x biar ada konten buat loop seamless
+  const loopItems = [...testimonies, ...testimonies];
+
+  // Ukur lebar 1 set (setengah dari total track), buat tau kapan harus "reset" ke 0
   useEffect(() => {
-    const el = scrollRef.current;
+    const el = trackRef.current;
     if (!el) return;
 
-    let direction: "right" | "left" = "right";
-    let paused = false;
-
-    const interval = setInterval(() => {
-      if (paused) return;
-      if (direction === "right") {
-        if (el.scrollLeft >= el.scrollWidth - el.clientWidth) {
-          direction = "left";
-        } else {
-          el.scrollBy({ left: 1, behavior: "smooth" });
-        }
-      } else {
-        if (el.scrollLeft <= 0) {
-          direction = "right";
-        } else {
-          el.scrollBy({ left: -1, behavior: "smooth" });
-        }
-      }
-    }, 30);
-
-    const handleMouseEnter = () => { paused = true; };
-    const handleMouseLeave = () => { paused = false; };
-
-    el.addEventListener("mouseenter", handleMouseEnter);
-    el.addEventListener("mouseleave", handleMouseLeave);
-
-    return () => {
-      clearInterval(interval);
-      el.removeEventListener("mouseenter", handleMouseEnter);
-      el.removeEventListener("mouseleave", handleMouseLeave);
+    const measure = () => {
+      halfWidthRef.current = el.scrollWidth / 2;
+      setReady(true);
     };
-  }, []);
+    measure();
+
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(el);
+    return () => resizeObserver.disconnect();
+  }, [testimonies.length]);
+
+  // Animation loop pakai requestAnimationFrame
+  useEffect(() => {
+    if (!ready) return;
+    const el = trackRef.current;
+    if (!el) return;
+
+    let rafId: number;
+    const speed = 0.5; // px per frame, atur sesuai kecepatan yang diinginkan
+
+    const tick = () => {
+      if (!isPaused.current && !isDragging.current && halfWidthRef.current > 0) {
+        offsetRef.current += speed;
+        // Reset mulus begitu udah geser sepanjang 1 set (looping infinite)
+        if (offsetRef.current >= halfWidthRef.current) {
+          offsetRef.current -= halfWidthRef.current;
+        }
+        el.style.transform = `translateX(-${offsetRef.current}px)`;
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+
+    return () => cancelAnimationFrame(rafId);
+  }, [ready]);
+
+  // Drag manual (mouse & touch) — pause animasi selama di-drag, lanjut lagi setelah dilepas
+  const startDrag = (clientX: number) => {
+    isDragging.current = true;
+    dragStartX.current = clientX;
+    dragStartOffset.current = offsetRef.current;
+  };
+
+  const moveDrag = (clientX: number) => {
+    if (!isDragging.current || !trackRef.current) return;
+    const dx = clientX - dragStartX.current;
+    let newOffset = dragStartOffset.current - dx;
+
+    const half = halfWidthRef.current;
+    if (half > 0) {
+      newOffset = ((newOffset % half) + half) % half; // wrap-around biar bisa drag ke arah manapun tanpa mentok
+    }
+    offsetRef.current = newOffset;
+    trackRef.current.style.transform = `translateX(-${newOffset}px)`;
+  };
+
+  const endDrag = () => {
+    isDragging.current = false;
+  };
 
   const renderStars = (n: number) => {
     return [1, 2, 3, 4, 5].map((i) => (
@@ -72,7 +110,7 @@ export default function TestimonialSection({
 
   return (
     <section
-      className="relative overflow-hidden px-16 py-24"
+      className="relative overflow-hidden px-4 py-16 md:px-16 md:py-24"
       style={{
         background: "linear-gradient(135deg, #1D4ED8 0%, #0891B2 100%)",
       }}
@@ -101,58 +139,67 @@ export default function TestimonialSection({
 
       <div className="relative z-10 max-w-7xl mx-auto">
         {/* Header */}
-        <div className="text-center mb-14">
-          <div className="inline-flex items-center gap-2 text-white/75 font-semibold text-sm mb-3.5">
+        <div className="text-center mb-10 md:mb-14">
+          <div className="inline-flex items-center gap-2 text-white/75 font-semibold text-xs md:text-sm mb-3">
             <span className="w-1.5 h-1.5 rounded-full bg-white/75" />
             Dari Mahasiswa Kami
           </div>
-          <h2 className="font-bold text-4xl text-white leading-tight tracking-tight mb-3.5">
+          <h2 className="font-bold text-2xl md:text-4xl text-white leading-tight tracking-tight mb-3">
             Testimoni Mahasiswa
           </h2>
-          <p className="text-white/65 text-base max-w-md mx-auto">
+          <p className="text-white/65 text-sm md:text-base max-w-md mx-auto">
             Dengarkan langsung pengalaman belajar mereka bersama Bengkel Koding.
           </p>
         </div>
 
-        {/* Testimonial Cards */}
+        {/* Testimonial Marquee — overflow-hidden, gerak infinite via transform */}
         <div
-          ref={scrollRef}
-          className="flex gap-5 overflow-x-auto pb-3 cursor-grab active:cursor-grabbing"
-          style={{
-            scrollSnapType: "x mandatory",
-            WebkitOverflowScrolling: "touch",
-          }}
+          className="overflow-hidden select-none cursor-grab active:cursor-grabbing"
+          style={{ touchAction: "pan-y" }}
+          onMouseEnter={() => { isPaused.current = true; }}
+          onMouseLeave={() => { isPaused.current = false; endDrag(); }}
+          onMouseDown={(e) => startDrag(e.clientX)}
+          onMouseMove={(e) => moveDrag(e.clientX)}
+          onMouseUp={endDrag}
+          onTouchStart={(e) => startDrag(e.touches[0].clientX)}
+          onTouchMove={(e) => moveDrag(e.touches[0].clientX)}
+          onTouchEnd={endDrag}
         >
-          {testimonies.map((t) => (
-            <div
-              key={t.id}
-              className="flex-none w-[340px] rounded-2xl p-7 flex flex-col gap-4 transition-all duration-200 hover:-translate-y-1"
-              style={{
-                background: "rgba(255,255,255,0.08)",
-                backdropFilter: "blur(12px)",
-                WebkitBackdropFilter: "blur(12px)",
-                border: "1px solid rgba(255,255,255,0.15)",
-                scrollSnapAlign: "start",
-              }}
-            >
-              <div className="text-white/50 text-5xl font-serif leading-none mb-[-8px]">
-                &ldquo;
-              </div>
-              <div className="font-bold text-white text-sm">{t.title}</div>
-              <p className="text-white/75 text-sm leading-relaxed flex-1">
-                {t.comment}
-              </p>
+          <div
+            ref={trackRef}
+            className="flex gap-4 md:gap-5 w-max"
+            style={{ willChange: "transform" }}
+          >
+            {loopItems.map((t, index) => (
               <div
-                className="flex items-center justify-between pt-4 mt-auto"
-                style={{ borderTop: "1px solid rgba(255,255,255,0.12)" }}
+                key={`${t.id}-${index}`}
+                className="flex-none w-[260px] sm:w-[300px] md:w-[340px] rounded-2xl p-5 md:p-7 flex flex-col gap-3 md:gap-4 transition-all duration-200"
+                style={{
+                  background: "rgba(255,255,255,0.08)",
+                  backdropFilter: "blur(12px)",
+                  WebkitBackdropFilter: "blur(12px)",
+                  border: "1px solid rgba(255,255,255,0.15)",
+                }}
               >
-                <span className="text-white/90 text-sm font-semibold">
-                  {t.student_name}
-                </span>
-                <div className="flex gap-0.5">{renderStars(t.rating)}</div>
+                <div className="text-white/50 text-5xl font-serif leading-none mb-[-8px]">
+                  &ldquo;
+                </div>
+                <div className="font-bold text-white text-sm">{t.title}</div>
+                <p className="text-white/75 text-sm leading-relaxed flex-1">
+                  {t.comment}
+                </p>
+                <div
+                  className="flex items-center justify-between pt-4 mt-auto"
+                  style={{ borderTop: "1px solid rgba(255,255,255,0.12)" }}
+                >
+                  <span className="text-white/90 text-sm font-semibold">
+                    {t.student_name}
+                  </span>
+                  <div className="flex gap-0.5">{renderStars(t.rating)}</div>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>

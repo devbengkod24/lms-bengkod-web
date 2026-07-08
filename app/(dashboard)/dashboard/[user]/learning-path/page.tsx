@@ -79,12 +79,12 @@ const HomeDashboardLearningPathPage = () => {
   const handleDelete = async () => {
     try {
       await deleteAdminLerningPath(learningPathId);
-      toast.success(`Berhasil Menghapus Admin ${learningPathName} 😁`);
+      toast.success(`Berhasil Menghapus Admin ${learningPathName}`);
       fetchData();
       handleCloseModal();
     } catch (error) {
       console.error("Failed to delete classroom", error);
-      toast.error(`Gagal Menghapus Admin 😔: ${error.message}`);
+      toast.error(`Gagal Menghapus Admin : ${error.message}`);
       if (error instanceof Error) {
         console.error("Error message:", error.message);
       }

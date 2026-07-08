@@ -205,9 +205,6 @@ const DashboardTambahPenggunaAdminPage = () => {
                 NIM <span className="text-red-500">*</span>
               </label>
               <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-blue-100 focus-within:border-[#185FA5] transition-all">
-                <span className="px-3 py-2 text-sm text-gray-400 bg-gray-50 border-r border-gray-200 whitespace-nowrap">
-                  AST-
-                </span>
                 <input
                   type="text"
                   name="identity_code"

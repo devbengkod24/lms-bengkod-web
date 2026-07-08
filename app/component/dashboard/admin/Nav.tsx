@@ -8,7 +8,7 @@ import Cookies from "js-cookie";
 interface NavProps {
   open: boolean;
   setOpen: (isOpen: boolean) => void;
-  breadcrumbItems?: { text: string; href?: string }[];
+  breadcrumbItems?: { text: string; href?: string; alwaysShow?: boolean }[];
 }
 
 const Nav = ({ open, setOpen, breadcrumbItems = [] }: NavProps) => {
@@ -40,8 +40,10 @@ const Nav = ({ open, setOpen, breadcrumbItems = [] }: NavProps) => {
   }, []);
 
   const [notificationIsOpen, setNotificationIsOpen] = useState(false);
+  const [breadcrumbDropdownOpen, setBreadcrumbDropdownOpen] = useState(false);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const breadcrumbRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -51,6 +53,12 @@ const Nav = ({ open, setOpen, breadcrumbItems = [] }: NavProps) => {
       ) {
         setProfileIsOpen(false);
         setNotificationIsOpen(false);
+      }
+      if (
+        breadcrumbRef.current &&
+        !breadcrumbRef.current.contains(event.target as Node)
+      ) {
+        setBreadcrumbDropdownOpen(false);
       }
     };
 
@@ -109,19 +117,71 @@ const Nav = ({ open, setOpen, breadcrumbItems = [] }: NavProps) => {
                 <path d="M20 11H4c-.55 0-1 .45-1 1s.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1zM4 18h10c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1s.45 1 1 1zM20 6H4c-.55 0-1 .45-1 1v.01c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V7c0-.55-.45-1-1-1z" />
               </svg>
             </button>
-            <div className="flex items-center text-sm text-neutral1">
-              {breadcrumbItems.map((item, index) => (
-                <React.Fragment key={index}>
-                  {index > 0 && <span className="mx-2">›</span>}
-                  {item.href ? (
-                    <a href={item.href} className="hover:text-primary1">
-                      {item.text}
-                    </a>
-                  ) : (
-                    <span className="font-medium">{item.text}</span>
-                  )}
-                </React.Fragment>
-              ))}
+            <div className="relative flex items-center text-sm text-neutral1 min-w-0 flex-1" ref={breadcrumbRef}>
+              {(() => {
+                const isMobileVisible = (index: number) => {
+                  const isFirst = index === 0;
+                  const isLast = index === breadcrumbItems.length - 1;
+                  const isSecondLast = index === breadcrumbItems.length - 2;
+                  return isFirst || isLast || isSecondLast || breadcrumbItems[index].alwaysShow;
+                };
+
+                const hiddenItems = breadcrumbItems.filter((_, index) => !isMobileVisible(index));
+
+                return breadcrumbItems.map((item, index) => {
+                  const isFirst = index === 0;
+                  const isLast = index === breadcrumbItems.length - 1;
+                  const shouldShowOnMobile = isMobileVisible(index);
+                  const hideOnMobile = hiddenItems.length > 0 && !shouldShowOnMobile;
+
+                  return (
+                    <React.Fragment key={index}>
+                      {index > 0 && (
+                        <span className={`mx-2 shrink-0 ${hideOnMobile ? "hidden lg:inline" : ""}`}>
+                          ›
+                        </span>
+                      )}
+                      {isFirst && hiddenItems.length > 0 && (
+                        <span className="relative mr-2 lg:hidden">
+                          <button
+                            type="button"
+                            onClick={() => setBreadcrumbDropdownOpen(!breadcrumbDropdownOpen)}
+                            className="text-neutral3 hover:text-primary1 px-1 rounded"
+                          >
+                            ...
+                          </button>
+                          {breadcrumbDropdownOpen && (
+                            <div className="absolute top-6 left-0 z-50 min-w-[160px] py-1.5 bg-white border border-neutral4/70 rounded-lg shadow-lg">
+                              {hiddenItems.map((hidden, hIdx) => (
+                                <a
+                                  key={hIdx}
+                                  href={hidden.href}
+                                  onClick={() => setBreadcrumbDropdownOpen(false)}
+                                  className="block px-3 py-1.5 text-xs whitespace-nowrap hover:bg-neutral5 hover:text-primary1"
+                                >
+                                  {hidden.text}
+                                </a>
+                              ))}
+                            </div>
+                          )}
+                        </span>
+                      )}
+                      <span
+                        className={`whitespace-nowrap ${isFirst ? "hidden lg:inline" : hideOnMobile ? "hidden lg:inline" : ""
+                          }`}
+                      >
+                        {item.href ? (
+                          <a href={item.href} className="hover:text-primary1">
+                            {item.text}
+                          </a>
+                        ) : (
+                          <span className="font-medium truncate">{item.text}</span>
+                        )}
+                      </span>
+                    </React.Fragment>
+                  );
+                });
+              })()}
             </div>
           </div>
           <div className="flex items-center gap-3">

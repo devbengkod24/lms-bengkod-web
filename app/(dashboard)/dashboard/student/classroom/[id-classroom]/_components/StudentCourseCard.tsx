@@ -1,4 +1,5 @@
 "use client";
+
 import Image from "next/image";
 import Link from "next/link";
 
@@ -12,7 +13,10 @@ interface StudentCourseCardProps {
   previewSubSectionIds?: Record<number, number>;
 }
 
-export default function StudentCourseCard({ courses, previewSubSectionIds }: StudentCourseCardProps) {
+export default function StudentCourseCard({
+  courses,
+  previewSubSectionIds,
+}: StudentCourseCardProps) {
   return (
     <div>
       <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px]">
@@ -29,33 +33,40 @@ export default function StudentCourseCard({ courses, previewSubSectionIds }: Stu
         </svg>
         Kursus Tersedia
       </h3>
-      <div className="p-2 border rounded-b-[12px] rounded-tr-[12px]">
+
+      <div className="pt-3 px-2 pb-2 border rounded-b-[12px] rounded-tr-[12px] bg-white">
         {courses.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          <div className="flex flex-wrap gap-3">
             {courses.map((k) => {
-              const subId = previewSubSectionIds?.[k.id] || k.first_article_id;
+              const subId =
+                previewSubSectionIds?.[k.id] || k.first_article_id;
+
               const href = subId
                 ? `/kursus/${k.id}/sub-section/${subId}`
                 : `/kursus/${k.id}`;
+
               return (
                 <Link
                   key={k.id}
                   href={href}
                   target="_blank"
-                  className="flex flex-col items-center gap-2.5 group"
+                  className="group flex flex-col overflow-hidden rounded-[12px] border border-gray-200 bg-white shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1"
                 >
-                  <div className="w-[100px] h-[100px] rounded-[14px] overflow-hidden shadow-[0_4px_14px_rgba(0,0,0,0.18)] group-hover:shadow-[0_6px_20px_rgba(0,0,0,0.25)] transition-all duration-300 group-hover:-translate-y-1">
+                  <div className="h-[120px] w-full overflow-hidden bg-gray-100">
                     <Image
                       src={k.image}
                       alt={k.title}
-                      width={200}
-                      height={200}
+                      width={400}
+                      height={225}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   </div>
-                  <p className="text-xs text-center font-semibold leading-tight text-[#1E3A8A] w-full">
-                    {k.title}
-                  </p>
+
+                  <div className="p-2">
+                    <p className="text-xs font-semibold text-center leading-tight text-[#1E3A8A] line-clamp-2">
+                      {k.title}
+                    </p>
+                  </div>
                 </Link>
               );
             })}
@@ -70,9 +81,11 @@ export default function StudentCourseCard({ courses, previewSubSectionIds }: Stu
                 />
               </svg>
             </div>
+
             <p className="font-semibold text-[#1E3A8A] text-sm mb-1">
               Belum ada kursus
             </p>
+
             <p className="text-xs text-[#888888] text-center">
               Kursus untuk kelas ini belum tersedia
             </p>

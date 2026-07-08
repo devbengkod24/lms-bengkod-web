@@ -24,7 +24,7 @@ const Header = () => (
 
 export default function SkeletonEditPremium() {
   return (
-    <div className="w-full max-w-5xl">
+    <div className="w-full">
       <Header />
 
       <div className="bg-white border border-gray-200 rounded-[12px] p-4 sm:p-6 shadow-sm">

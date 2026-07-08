@@ -18,6 +18,7 @@ interface StartAttemptScreenProps {
   attemptsLeft?: number | null;  // null = unlimited
   passingGrade?: number | null;
   durationMinutes?: number | null;
+  isClassExpired?: boolean;
 }
 
 export default function StartAttemptScreen({
@@ -31,6 +32,7 @@ export default function StartAttemptScreen({
   attemptsLeft = null,
   passingGrade = null,
   durationMinutes = null,
+  isClassExpired = false,
 }: StartAttemptScreenProps) {
   const pilihanGanda = quizQuestions.filter(
     (q) => q.type === "single" || q.type === "multiple"
@@ -115,14 +117,34 @@ export default function StartAttemptScreen({
         )}
 
         {/* Attempt Info */}
-        {isUnlimitedAttempt && (
-          <div className="mb-4 px-3 py-2.5 bg-blue-50 border border-blue-100 rounded-lg">
+        {isUnlimitedAttempt && !isClassExpired && (
+          <div className="mb-4 px-3 py-2.5 rounded-lg border bg-blue-50 border-blue-100">
             <div className="flex items-center gap-2">
-              <svg className="w-4 h-4 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+              <svg className="w-4 h-4 shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                 <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              <p className="text-xs text-blue-700 font-medium">
-                Quiz dapat diulang
+              <p className="text-xs font-medium text-blue-700">Quiz dapat diulang</p>
+            </div>
+          </div>
+        )}
+
+        {isClassExpired && (
+          <div className="mb-4 px-3 py-2.5 bg-amber-50 border border-amber-200 rounded-lg">
+            <div className="flex items-center gap-2">
+              <svg
+                className="w-4 h-4 text-amber-500 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth={2}
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+
+              <p className="text-xs text-amber-700 font-medium">
+                Timeline kelas sudah berakhir. Quiz tidak dapat dikerjakan.
               </p>
             </div>
           </div>
@@ -155,9 +177,17 @@ export default function StartAttemptScreen({
         {/* Start Button */}
         <button
           onClick={onStart}
-          className="w-full bg-primary1 hover:bg-primary2 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200"
+          disabled={isClassExpired}
+          className={`w-full font-semibold py-3 px-4 rounded-lg transition-colors duration-200 ${isClassExpired
+            ? "bg-neutral4 text-neutral2 cursor-not-allowed"
+            : "bg-primary1 hover:bg-primary2 text-white"
+            }`}
         >
-          {isReAttempt ? "Coba Lagi" : "Mulai Attempt"}
+          {isClassExpired
+            ? "Kelas Sudah Berakhir"
+            : isReAttempt
+              ? "Coba Lagi"
+              : "Mulai Attempt"}
         </button>
       </div>
     </div>

@@ -130,7 +130,7 @@ const DashboardEditFeedbackPage = () => {
       toast.success("Berhasil edit feedback");
       window.location.href = "./../";
     } catch (error: any) {
-      toast.error(`Gagal edit feedback 😔: ${error.message}`);
+      toast.error(`Gagal edit feedback : ${error.message}`);
     }
   };
 

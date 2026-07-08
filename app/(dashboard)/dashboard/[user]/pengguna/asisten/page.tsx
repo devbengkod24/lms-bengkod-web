@@ -83,11 +83,11 @@ const HomeDashboardPenggunaAsisten = () => {
   const handleDelete = async (idAsisten: number, nameAsisten: string) => {
     try {
       await deleteAssistant(idAsisten);
-      toast.success(`Berhasil Menghapus Asisten ${nameAsisten} 😁`);
+      toast.success(`Berhasil Menghapus Asisten ${nameAsisten}`);
       fetchData();
     } catch (error) {
       console.error("Failed to delete classroom", error);
-      toast.error(`Gagal Menghapus Dosen 😔: ${error.message}`);
+      toast.error(`Gagal Menghapus Dosen: ${error.message}`);
       if (error instanceof Error) {
         console.error("Error message:", error.message);
       }

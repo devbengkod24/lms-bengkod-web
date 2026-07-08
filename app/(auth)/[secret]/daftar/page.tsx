@@ -121,22 +121,21 @@ const DaftarPage = () => {
 
   return (
     <>
-      <div className="min-h-screen w-full flex">
-        <div className="h-screen mx-auto md:w-[40%] lg:p-5 flex items-center">
-          <div className="max-w-96 px-4 lg:px-0 mx-auto w-full">
+      <div className="min-h-screen w-full flex overflow-hidden">
+        <div className="w-full md:w-[45%] flex flex-col justify-center h-screen overflow-hidden px-6 lg:px-12">
+          <div className="max-w-[20rem] w-full mx-auto">
             <div>
-              <Link href={"/"}>
+              <Link href={"/"} className="flex justify-center mb-4">
                 <Image
                   src={"/logo/bengkelkoding-text.png"}
                   alt="Bengkel Koding"
-                  width={150}
-                  height={150}
-                  className="mx-auto"
+                  width={125}
+                  height={125}
                 />
               </Link>
-              <div className="mt-8 mb-4 lg:mt-10 lg:mb-6">
-                <h2 className="font-semibold">Daftar</h2>
-                <p className="text-neutral3">
+              <div className="mb-3.5">
+                <h2 className="font-bold text-xl text-neutral1 mb-1">Daftar</h2>
+                <p className="text-neutral3 text-sm leading-relaxed">
                   Buat akun baru untuk mulai mengakses Bengkel Koding.
                 </p>
               </div>
@@ -211,35 +210,45 @@ const DaftarPage = () => {
               />
             </form>
 
-            <p className="text-sm text-neutral3 text-center mt-6">
+            <p className="text-sm text-neutral3 text-center mt-4">
               Sudah punya akun?{" "}
               <Link
                 href="/masuk"
-                className="text-primary1 font-medium hover:underline"
+                className="text-primary1 font-semibold hover:underline"
               >
                 Masuk di sini
               </Link>
             </p>
           </div>
         </div>
-        <div className="hidden md:block h-screen w-[60%] py-3 pr-3 lg:p-5">
+        <div className="hidden md:block md:w-[55%] h-screen p-4 lg:p-5 flex-shrink-0">
           <div
-            className="h-full w-full bg-no-repeat bg-cover bg-center rounded-2xl p-8 lg:p-10 2xl:p-20"
+            className="h-full w-full bg-no-repeat bg-cover bg-center rounded-2xl overflow-hidden relative"
             style={{ backgroundImage: "url('/img/h6-1.png')" }}
           >
-            <div className="h-full w-full flex flex-col justify-between backdrop-blur-md bg-white/10 text-neutral6 rounded-xl p-5 2xl:p-10">
-              <div className="flex items-center gap-2 font-semibold">
-                <div className="w-5 h-0.5 bg-neutral6 rounded-full" />
-                <p>Bengkel Koding</p>
-                <div className="w-5 h-0.5 bg-neutral6 rounded-full" />
+            {/* Gradient tipis, sama dengan halaman Masuk: kontras didapat dari foto,
+               gradient ini hanya pengaman tipis agar teks tetap terbaca. */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/0 to-black/10" />
+
+            <div className="relative z-10 h-full flex flex-col justify-between p-7 lg:p-9 2xl:p-11 text-white">
+              {/* Label kecil di pojok atas */}
+              <div className="flex items-center gap-2 font-semibold text-white/90 text-sm">
+                <div className="w-5 h-px bg-white/80 rounded-full" />
+                Bengkel Koding
+                <div className="w-5 h-px bg-white/80 rounded-full" />
               </div>
-              <h1 className="font-bold text-[32px] lg:text-[42px] 2xl:text-6xl 2xl:leading-normal">
-                Bergabung sebagai Pembelajar Luar ✨
-              </h1>
-              <p>
-                Akses kursus dan kelas yang tersedia di Bengkel Koding dengan
-                akun baru Anda.
-              </p>
+
+              {/* Headline & body terkunci di bawah, 3 baris manual */}
+              <div className="max-w-lg">
+                <h1 className="font-bold text-xl lg:text-2xl 2xl:text-3xl leading-tight mb-2.5">
+                  Bergabung sebagai<br />
+                  Pembelajar Luar&nbsp;✨
+                </h1>
+                <p className="text-white/80 text-sm leading-relaxed">
+                  Akses kursus dan kelas yang tersedia di Bengkel Koding dengan
+                  akun baru Anda.
+                </p>
+              </div>
             </div>
           </div>
         </div>

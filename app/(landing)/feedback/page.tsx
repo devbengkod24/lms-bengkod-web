@@ -58,10 +58,10 @@ const FeedbackPage = () => {
         feedback.rating,
         feedback.comment
       );
-      toast.success("Feedback berhasil dikirim 😁");
+      toast.success("Feedback berhasil dikirim");
       setIsSubmitted(true);
     } catch (error: any) {
-      toast.error(`Gagal mengirim feedback 😔: ${error.data.error}`);
+      toast.error(`Gagal mengirim feedback : ${error.data.error}`);
     }
   };
 

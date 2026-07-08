@@ -190,7 +190,7 @@ const HomeDashboardAbsensiPage = () => {
           keterangan,
           user.role
         );
-        toast.success(`Absen Mahasiswa ${actionText} 😁`);
+        toast.success(`Absen Mahasiswa ${actionText}`);
 
         // mari dapatkan datanya lagi
         fetchData();
@@ -198,7 +198,7 @@ const HomeDashboardAbsensiPage = () => {
         setIsKetModalOpen(false);
       } catch (error) {
         console.error(`Error ${actionText} absence:`, error);
-        toast.error(`Absen Mahasiswa ${actionText} 😁`);
+        toast.error(`Absen Mahasiswa ${actionText}`);
       }
     } else {
       console.error("Classroom ID, Absence ID, or Action is missing.");
@@ -254,7 +254,7 @@ const HomeDashboardAbsensiPage = () => {
           className="rounded-[14px] border border-gray-200 overflow-hidden mt-2 shadow-[0_2px_16px_rgba(0,0,0,0.10)]"
         >
           <div
-            className="px-8 py-10 flex items-center justify-between gap-4 relative overflow-hidden"
+            className="px-5 sm:px-8 py-6 sm:py-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative overflow-hidden"
             style={{
               background:
                 "linear-gradient(110deg, #1B2F6E 0%, #2A4FC0 60%, #3B63E0 100%)",
@@ -285,7 +285,7 @@ const HomeDashboardAbsensiPage = () => {
               }}
             />
             <div
-              className="flex items-center gap-4"
+              className="flex items-center gap-4 min-w-0"
               style={{ position: "relative", zIndex: 1 }}
             >
               <div
@@ -310,13 +310,13 @@ const HomeDashboardAbsensiPage = () => {
                 </svg>
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-cyan-300 mb-1">
+                <p className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.1em] text-cyan-300 mb-1">
                   Persetujuan Izin
                 </p>
-                <h2 className="text-white text-2xl font-bold leading-tight">
+                <h2 className="text-white text-lg sm:text-2xl font-bold leading-tight">
                   Manajemen Absensi
                 </h2>
-                <p className="text-[12.5px] text-white/55 mt-1 flex items-center gap-1.5">
+                <p className="text-[11px] sm:text-[12.5px] text-white/55 mt-1 flex items-center gap-1.5">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="13"
@@ -337,8 +337,8 @@ const HomeDashboardAbsensiPage = () => {
               </div>
             </div>
             <span
-              className="bg-white/10 border border-white/20 text-white text-xs font-medium px-5 py-2 rounded-full whitespace-nowrap"
-              style={{ position: "relative", zIndex: 1 }}
+              className="absolute top-4 right-4 sm:static bg-white/10 border border-white/20 text-white text-[9px] sm:text-xs font-medium px-2.5 py-1 sm:px-5 sm:py-2 rounded-full whitespace-nowrap shrink-0"
+              style={{ zIndex: 1 }}
             >
               Semua Kelas
             </span>
@@ -375,9 +375,7 @@ const HomeDashboardAbsensiPage = () => {
                 {totalAll}
               </p>
               <p className="text-xs text-[#7A85A3] mt-1">Total Pengajuan</p>
-              <span className="text-[10.5px] font-semibold px-2 rounded-full bg-[#EEF0F8] text-[#7A85A3] inline-block mt-1">
-                Semua status
-              </span>
+
             </div>
           </div>
 
@@ -407,9 +405,7 @@ const HomeDashboardAbsensiPage = () => {
                 {totalMenunggu}
               </p>
               <p className="text-xs text-[#7A85A3] mt-1">Menunggu</p>
-              <span className="text-[10.5px] font-semibold px-2 rounded-full bg-amber-50 text-amber-700 inline-block mt-1">
-                Perlu review
-              </span>
+
             </div>
           </div>
 
@@ -439,9 +435,7 @@ const HomeDashboardAbsensiPage = () => {
                 {totalApproved}
               </p>
               <p className="text-xs text-[#7A85A3] mt-1">Diterima</p>
-              <span className="text-[10.5px] font-semibold px-2 rounded-full bg-emerald-50 text-emerald-700 inline-block mt-1">
-                Disetujui
-              </span>
+
             </div>
           </div>
 
@@ -472,9 +466,7 @@ const HomeDashboardAbsensiPage = () => {
                 {totalRejected}
               </p>
               <p className="text-xs text-[#7A85A3] mt-1">Ditolak</p>
-              <span className="text-[10.5px] font-semibold px-2 rounded-full bg-red-50 text-red-700 inline-block mt-1">
-                Ditolak
-              </span>
+
             </div>
           </div>
         </div>
@@ -522,15 +514,14 @@ const HomeDashboardAbsensiPage = () => {
                     <div className="info mt-2">
                       <div className="flex justify-end pb-2 rounded-lg">
                         <p
-                          className={`text-right p-2 ${
-                            izin.approve_status == 1
+                          className={`text-right p-2 ${izin.approve_status == 1
                               ? "bg-orange-500"
                               : izin.approve_status == 2
-                              ? "bg-green-500"
-                              : izin.approve_status == 3
-                              ? "bg-red-500"
-                              : ""
-                          } rounded-lg font-medium text-white`}
+                                ? "bg-green-500"
+                                : izin.approve_status == 3
+                                  ? "bg-red-500"
+                                  : ""
+                            } rounded-lg font-medium text-white`}
                         >
                           {izin.approve_status_label}
                         </p>
@@ -647,11 +638,19 @@ const HomeDashboardAbsensiPage = () => {
                   </div>
                 ))
               ) : (
-                <tr>
-                  <td colSpan={9} className="text-center py-4">
-                    {`Data ${getStatusLabel(filteredStatus)} kosong`}
-                  </td>
-                </tr>
+                <div className="bg-white rounded-lg shadow-md px-6 py-8 flex flex-col items-center gap-2 text-[#888888]">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="48"
+                    width="48"
+                    viewBox="0 -960 960 960"
+                    className="opacity-30 fill-current"
+                  >
+                    <path d="M160-80q-33 0-56.5-23.5T80-160v-440q0-33 23.5-56.5T160-680h200v-120q0-33 23.5-56.5T440-880h80q33 0 56.5 23.5T600-800v120h200q33 0 56.5 23.5T880-600v440q0 33-23.5 56.5T800-80H160Zm280-600h80v-120h-80v120Z" />
+                  </svg>
+                  <p>{`Data ${getStatusLabel(filteredStatus)} kosong`}</p>
+                </div>
+
               )}
             </div>
           </>
@@ -659,36 +658,36 @@ const HomeDashboardAbsensiPage = () => {
           <>
             <div className="overflow-x-auto bg-white rounded-[14px] shadow-sm border border-gray-200">
               <table className="min-w-full text-sm">
-                <thead className="bg-[#F7F9FF] text-[#7A85A3]">
-                  <tr>
-                    <th className="px-5 py-2.5 text-left font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap w-12">
+                <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
+                  <tr className="text-center">
+                    <th className="px-6 py-4 text-left font-medium w-16">
                       No
                     </th>
-                    <th className="px-5 py-2.5 text-left font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap min-w-[200px]">
+                    <th className="px-6 py-4 text-left font-medium min-w-[200px]">
                       Nama Mahasiswa
                     </th>
-                    <th className="px-5 py-2.5 text-left font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap min-w-[150px]">
+                    <th className="px-6 py-4 text-left font-medium min-w-[150px]">
                       Mata Kuliah
                     </th>
-                    <th className="px-5 py-2.5 text-center font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap w-32">
+                    <th className="px-6 py-4 text-center font-medium w-32">
                       Pertemuan
                     </th>
-                    <th className="px-5 py-2.5 text-center font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap min-w-[120px]">
+                    <th className="px-6 py-4 text-center font-medium min-w-[120px]">
                       Tanggal
                     </th>
-                    <th className="px-5 py-2.5 text-left font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap min-w-[150px]">
+                    <th className="px-6 py-4 text-left font-medium min-w-[150px]">
                       Keterangan
                     </th>
-                    <th className="px-5 py-2.5 text-center font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap w-20">
+                    <th className="px-6 py-4 text-center font-medium w-20">
                       File
                     </th>
-                    <th className="px-5 py-2.5 text-left font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap min-w-[120px]">
+                    <th className="px-6 py-4 text-left font-medium min-w-[120px]">
                       Pesan
                     </th>
-                    <th className="px-5 py-2.5 text-center font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap w-28">
+                    <th className="px-6 py-4 text-center font-medium w-28">
                       Status
                     </th>
-                    <th className="px-5 py-2.5 text-center font-semibold text-[10.5px] uppercase tracking-wider whitespace-nowrap w-28">
+                    <th className="px-6 py-4 text-center font-medium min-w-[120px]">
                       Aksi
                     </th>
                   </tr>
@@ -700,11 +699,11 @@ const HomeDashboardAbsensiPage = () => {
                         key={izin.id}
                         className="border-b border-gray-100 hover:bg-[#F7F9FF] transition-colors duration-100"
                       >
-                        <td className="px-6 py-4 text-[#888888] w-16">
+                        <td className="px-6 py-4 text-sm text-[#888888] w-16">
                           {index + 1}
                         </td>
                         <td className="px-6 py-4 min-w-[200px]">
-                          <div className="text-xs flex flex-col gap-1">
+                          <div className="text-sm flex flex-col gap-1">
                             <p className="font-semibold text-[#1E3A8A] whitespace-normal break-words">
                               {izin.student?.name}
                             </p>
@@ -713,7 +712,7 @@ const HomeDashboardAbsensiPage = () => {
                             </p>
                           </div>
                         </td>
-                        <td className="px-6 py-4 text-[#888888] min-w-[150px] whitespace-normal break-words">
+                        <td className="px-6 py-4 text-sm text-[#888888] min-w-[150px] whitespace-normal break-words">
                           {izin.presence?.classroom_name}
                         </td>
                         <td className="px-6 py-4 text-center w-32">
@@ -726,7 +725,7 @@ const HomeDashboardAbsensiPage = () => {
                             {izin.approve_changed_at_formatted}
                           </div>
                         </td>
-                        <td className="px-6 py-4 text-[#888888] min-w-[150px] whitespace-normal break-words">
+                        <td className="px-6 py-4 text-sm text-[#888888] min-w-[150px] whitespace-normal break-words">
                           {izin.notes}
                         </td>
                         <td className="px-6 py-4 text-center w-20">
@@ -761,12 +760,12 @@ const HomeDashboardAbsensiPage = () => {
                             </svg>
                           </Link>
                         </td>
-                        <td className="px-6 py-4 text-[#888888] min-w-[120px] whitespace-normal break-words">
+                        <td className="px-6 py-4 text-sm text-[#888888] min-w-[120px] whitespace-normal break-words">
                           {izin.approve_note}
                         </td>
                         <td className="px-6 py-4 text-center w-24">
                           {izin.approve_status_label === "Approved" ||
-                          izin.approve_status_label === "Disetujui" ? (
+                            izin.approve_status_label === "Disetujui" ? (
                             <span className="bg-green-100 text-green-700 px-3 py-1 rounded-[6px] text-xs font-medium whitespace-nowrap">
                               {izin.approve_status_label}
                             </span>

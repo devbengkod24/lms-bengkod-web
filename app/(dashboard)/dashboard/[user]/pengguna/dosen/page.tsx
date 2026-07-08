@@ -81,11 +81,11 @@ const HomeDashboardPenggunaDosen = () => {
   const handleDelete = async (idLecture: number, nameLecture: string) => {
     try {
       await deleteLecture(idLecture);
-      toast.success(`Berhasil Menghapus Dosen ${nameLecture} 😁`);
+      toast.success(`Berhasil Menghapus Dosen ${nameLecture}`);
       fetchData();
     } catch (error) {
       console.error("Failed to delete classroom", error);
-      toast.error(`Gagal Menghapus Dosen 😔: ${error.message}`);
+      toast.error(`Gagal Menghapus Dosen : ${error.message}`);
       if (error instanceof Error) {
         console.error("Error message:", error.message);
       }
@@ -208,7 +208,7 @@ const HomeDashboardPenggunaDosen = () => {
                         {(currentPage - 1) * itemsPerPage + index + 1}
                       </td>
                       <td className="px-6 py-4 min-w-[200px]">
-                        <p className="font-semibold text-[#1E3A8A] whitespace-normal break-words">
+                        <p className="font-semibold text-sm text-[#1E3A8A] whitespace-normal break-words">
                           {listDosen.name}
                         </p>
                       </td>

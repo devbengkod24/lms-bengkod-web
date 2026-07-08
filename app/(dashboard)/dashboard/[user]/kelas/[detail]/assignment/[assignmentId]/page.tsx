@@ -71,12 +71,12 @@ export default function QuizStudentListPage() {
             placeholder="Cari Mahasiswa"
           />
         </div>
-        <button
+        {/* <button
           onClick={handleDownloadRecap}
           className="bg-primary1 hover:bg-primary2 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all"
         >
           Download Rekap
-        </button>
+        </button> */}
       </div>
 
       {/* Table */}

@@ -11,6 +11,7 @@ import { getDetailClassroom, getDetailClassroomV3 } from "@/app/api/detailClassr
 import { addStudentClassroom, deleteAssistant, deleteFinalScore, deleteStudentClassroom, exportGradesAndAttendance, getAllClassroom, postAssistant, postFinalScore, updateStudentClassroom } from "@/app/api/kelas";
 import { deleteInformation, postInformation, updateInformation } from "@/app/api/information";
 import { getAllStudentData, findAssistantData } from "@/app/api/manageUser";
+import { getAdminDropdownStudents } from "@/app/api/admin/dropdown-select/dropdown";
 
 interface UseClassroomOptions {
   classroomId: string;
@@ -54,7 +55,7 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
   const [currentPage, setCurrentPage] = useState(1);
   const [currentPageInfo, setCurrentPageInfo] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
-  const [activeSection, setActiveSection] = useState("mahasiswa");
+  const [activeSection, setActiveSection] = useState("pertemuan");
   const [isMobile, setIsMobile] = useState(false);
   const today = new Date().toISOString().split("T")[0];
 
@@ -334,7 +335,61 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
     setSearchStudentTerm("");
   };
 
-  const handleSearchStudentChange = async (e: React.ChangeEvent<HTMLInputElement>) => { setSearchStudentTerm(e.target.value); setSelectedStudent(null); if (e.target.value.length > 2) { try { const response = await getAllStudentData(e.target.value, 1, 5); setStudentSearchResults(Array.isArray(response.data) ? response.data : []); } catch { setStudentSearchResults([]); } } else { setStudentSearchResults([]); } };
+  const handleSearchStudentChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchStudentTerm(e.target.value);
+    setSelectedStudent(null);
+    const term = e.target.value.trim();
+    if (term.length < 3) {
+      setStudentSearchResults([]);
+      return;
+    }
+    // Normalisasi hasil search agar dropdown bisa menampilkan NIM + Nama
+    // meskipun BE mengembalikan shape berbeda (dropdown vs list).
+    const normalize = (raw: any): Student[] => {
+      const arr = Array.isArray(raw)
+        ? raw
+        : Array.isArray(raw?.data)
+        ? raw.data
+        : Array.isArray(raw?.data?.data)
+        ? raw.data.data
+        : [];
+      return arr
+        .map((s: any) => ({
+          id: Number(s.id),
+          name: s.name ?? s.full_name ?? "",
+          // Beberapa endpoint BE pakai `identity_code`, beberapa pakai `nim`.
+          identity_code: s.identity_code ?? s.nim ?? s.identityCode ?? "",
+          email: s.email ?? "",
+          semester: s.semester,
+        }))
+        .filter((s: Student) => Boolean(s.id) && Boolean(s.name));
+    };
+
+    try {
+      // Endpoint dropdown khusus lebih cocok untuk autocomplete dan biasanya
+      // menyertakan field NIM (identity_code / nim).
+      let results: Student[] = [];
+      try {
+        const dropdownRes = await getAdminDropdownStudents(term);
+        console.log("[addStudent] dropdown response:", dropdownRes?.data);
+        results = normalize(dropdownRes?.data);
+      } catch (err) {
+        console.warn("[addStudent] dropdown endpoint gagal, fallback ke list:", err);
+      }
+
+      // Fallback ke endpoint list admin jika dropdown tidak return hasil.
+      if (results.length === 0) {
+        const listRes = await getAllStudentData(term, 1, 5);
+        console.log("[addStudent] list response:", listRes?.data);
+        results = normalize(listRes?.data);
+      }
+
+      setStudentSearchResults(results);
+    } catch (error) {
+      console.error("[addStudent] search error:", error);
+      setStudentSearchResults([]);
+    }
+  };
 
   const handleDownloadRecap = async (date: string, classroomId: number, name: string) => { try { const response = await exportGradesAndAttendance(classroomId); const url = window.URL.createObjectURL(response.data); const link = document.createElement("a"); link.href = url; link.setAttribute("download", `${date}_${name}_Nilai dan Kehadiran.xlsx`); document.body.appendChild(link); link.click(); link.parentNode?.removeChild(link); window.URL.revokeObjectURL(url); } catch { console.error("Error exporting grades and attendance"); } };
 

@@ -251,12 +251,12 @@ const PathHero = ({ detail, pivotCourses, idPath, onEnrollSuccess, children }: P
           )}
         </div>
 
-        {/* Action Buttons (stack vertikal) */}
+        {/* Action Buttons: stack vertikal di mobile, sejajar mulai sm+ */}
         {action && action.length > 0 && (
-          <div className="flex-shrink-0 self-start md:self-auto flex flex-col gap-2">
+          <div className="flex-shrink-0 self-stretch md:self-auto flex flex-col sm:flex-row md:flex-col gap-2 w-full md:w-auto">
             {action.map((btn, idx) => {
               const baseClass =
-                "inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md text-sm transition-all min-w-[180px]";
+                "inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md text-sm transition-all w-full sm:flex-1 md:w-full md:flex-none min-w-[160px]";
               const variantClass =
                 btn.variant === "primary"
                   ? "bg-white text-[#1E3A8A] hover:bg-white/90 font-semibold shadow-md"
@@ -314,14 +314,14 @@ const PathHero = ({ detail, pivotCourses, idPath, onEnrollSuccess, children }: P
           <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg border border-gray-200">
             <MailIcon />
             <a
-              href="mailto:bengkelkoding@fasilkom.dinus.ac.id"
+              href="mailto:bengkelkodingdev@gmail.com"
               className="text-sm font-medium text-blue-700 hover:underline flex-1 truncate"
             >
-              bengkelkoding@fasilkom.dinus.ac.id
+              bengkelkodingdev@gmail.com
             </a>
             <button
               onClick={() =>
-                navigator.clipboard.writeText("bengkelkoding@fasilkom.dinus.ac.id")
+                navigator.clipboard.writeText("bengkelkodingdev@gmail.com")
               }
               className="text-xs font-medium px-2.5 py-1 rounded-md bg-white border border-gray-300 hover:bg-gray-50 transition-colors"
             >
