@@ -205,38 +205,39 @@ const HomeDashboardPenggunaMahasiswa = () => {
     <>
       <div className=" overflow-x-auto">
         {/* Searching + Button */}
-        <div className="flex flex-col gap-3 pb-4 px-2 sm:px-0">
-          {/* Baris 1: Search + Tambah Mahasiswa — selalu sejajar */}
-          <div className="flex flex-row gap-2 items-center">
-            <label className="sr-only">Search</label>
-            <div className="relative flex-1 sm:flex-none sm:w-auto sm:max-w-md">
-              <div className="absolute inset-y-0 left-0 rtl:inset-r-0 rtl:right-0 flex items-center ps-3 pointer-events-none">
-                <svg
-                  className="w-5 h-5 text-neutral3"
-                  aria-hidden="true"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                    clipRule="evenodd"
-                  ></path>
-                </svg>
-              </div>
-              <input
-                type="text"
-                id="table-search"
-                onChange={handleSearchChange}
-                className="block w-full p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 text-sm"
-                placeholder="Cari mahasiswa"
-              />
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-4 px-2 sm:px-0">
+          {/* Search */}
+          <label className="sr-only">Search</label>
+          <div className="relative w-full lg:w-auto lg:max-w-md">
+            <div className="absolute inset-y-0 left-0 rtl:inset-r-0 rtl:right-0 flex items-center ps-3 pointer-events-none">
+              <svg
+                className="w-5 h-5 text-neutral3"
+                aria-hidden="true"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                  clipRule="evenodd"
+                ></path>
+              </svg>
             </div>
+            <input
+              type="text"
+              id="table-search"
+              onChange={handleSearchChange}
+              className="block w-full p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 text-sm"
+              placeholder="Cari mahasiswa"
+            />
+          </div>
 
+          {/* Grup 3 tombol */}
+          <div className="flex flex-col lg:flex-row gap-2">
             <Link
               href={"mahasiswa/tambah"}
-              className="shrink-0 flex items-center justify-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2.5 lg:px-5 font-medium text-sm rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+              className="w-full lg:w-auto shrink-0 flex items-center justify-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2.5 lg:px-5 font-medium text-sm rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
             >
               <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 0 24 24" width="20px">
                 <path d="M0 0h24v24H0V0z" fill="none" />
@@ -244,13 +245,10 @@ const HomeDashboardPenggunaMahasiswa = () => {
               </svg>
               <p>Mahasiswa</p>
             </Link>
-          </div>
 
-          {/* Baris 2: Format Import + Import Mahasiswa */}
-          <div className="flex flex-col sm:flex-row gap-2">
             <button
               onClick={handleDownloadFileXlsx}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-green-700 text-white fill-white hover:bg-green-600 focus:ring-primary5 px-4 py-2.5 lg:px-5 font-medium text-sm rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+              className="w-full lg:w-auto flex items-center justify-center gap-2 bg-green-700 text-white fill-white hover:bg-green-600 focus:ring-primary5 px-4 py-2.5 lg:px-5 font-medium text-sm rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
             >
               <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px">
                 <path d="M480-337q-8 0-15-2.5t-13-8.5L308-492q-12-12-11.5-28t11.5-28q12-12 28.5-12.5T365-549l75 75v-286q0-17 11.5-28.5T480-800q17 0 28.5 11.5T520-760v286l75-75q12-12 28.5-11.5T652-548q11 12 11.5 28T652-492L508-348q-6 6-13 8.5t-15 2.5ZM240-160q-33 0-56.5-23.5T160-240v-80q0-17 11.5-28.5T200-360q17 0 28.5 11.5T240-320v80h480v-80q0-17 11.5-28.5T760-360q17 0 28.5 11.5T800-320v80q0 33-23.5 56.5T720-160H240Z" />
@@ -260,7 +258,7 @@ const HomeDashboardPenggunaMahasiswa = () => {
 
             <button
               onClick={openModalImport}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-blue-700 text-white fill-white hover:bg-blue-600 focus:ring-primary5 px-4 py-2.5 lg:px-5 font-medium text-sm rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+              className="w-full lg:w-auto flex items-center justify-center gap-2 bg-blue-700 text-white fill-white hover:bg-blue-600 focus:ring-primary5 px-4 py-2.5 lg:px-5 font-medium text-sm rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
             >
               <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px">
                 <path d="M440-367v127q0 17 11.5 28.5T480-200q17 0 28.5-11.5T520-240v-127l36 36q6 6 13.5 9t15 2.5q7.5-.5 14.5-3.5t13-9q11-12 11.5-28T612-388L508-492q-6-6-13-8.5t-15-2.5q-8 0-15 2.5t-13 8.5L348-388q-12 12-11.5 28t12.5 28q12 11 28 11.5t28-11.5l35-35ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h287q16 0 30.5 6t25.5 17l194 194q11 11 17 25.5t6 30.5v447q0 33-23.5 56.5T720-80H240Zm280-560v-160H240v640h480v-440H560q-17 0-28.5-11.5T520-640ZM240-800v200-200 640-640Z" />

@@ -102,13 +102,13 @@ export default function QuizResult({
   const hasLongTextQuestion = questions.some((q) => q.type === "longtext");
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-24">
       {/* Quiz Title & Meta */}
       <div className="mb-8">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-xl font-semibold text-neutral1 mb-1">{quizTitle}</h2>
-            <p className="text-sm text-neutral2">Terkumpul pada {formatDate(submittedAt)}</p>
+            <p className="text-xs sm:text-sm text-neutral2">Terkumpul pada {formatDate(submittedAt)}</p>
           </div>
 
           {/* Score Display - Right Side - hanya jika pending grading DAN ada longtext question */}
@@ -119,7 +119,7 @@ export default function QuizResult({
                   <circle cx="12" cy="12" r="10" />
                   <polyline points="12 6 12 12 16 14" />
                 </svg>
-                <span className="font-medium">Menunggu Dinilai</span>
+                <span className="text-xs sm:text-base font-medium">Menunggu Dinilai</span>
               </div>
               <p className="text-xs text-neutral3 mt-1">
                 Skor Terbaik: {bestScore !== undefined ? bestScore : "—"}
@@ -128,10 +128,10 @@ export default function QuizResult({
           ) : score !== undefined && totalPoints !== undefined ? (
             <div className="text-right">
               <div className="flex items-baseline justify-end gap-0.5">
-                <span className={`text-3xl font-semibold ${getScoreColor()}`}>
+                <span className={`text-xl sm:text-3xl font-semibold ${getScoreColor()}`}>
                   {formatScore(score)}
                 </span>
-                <span className="text-lg text-neutral3">/ {totalPoints}</span>
+                <span className="text-sm sm:text-lg text-neutral3">/ {totalPoints}</span>
               </div>
               {bestScore !== undefined && (
                 <p className="text-xs text-neutral3 mt-1">Skor Terbaik: {bestScore}</p>
@@ -177,16 +177,16 @@ export default function QuizResult({
                       <div
                         key={opt.id}
                         className={`flex items-center gap-2 p-2 rounded-lg border ${isStudentAnswer
-                            ? "border-neutral4 bg-neutral5"
-                            : "border-neutral4 bg-white"
+                          ? "border-neutral4 bg-neutral5"
+                          : "border-neutral4 bg-white"
                           }`}
                       >
                         <div
                           className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${isCorrect
-                              ? "bg-blue-500 text-white"
-                              : isWrong
-                                ? "bg-red-500 text-white"
-                                : "border-2 border-neutral4"
+                            ? "bg-blue-500 text-white"
+                            : isWrong
+                              ? "bg-red-500 text-white"
+                              : "border-2 border-neutral4"
                             }`}
                         >
                           {isCorrect && (
@@ -223,16 +223,16 @@ export default function QuizResult({
                       <div
                         key={opt.id}
                         className={`flex items-center gap-2 p-2 rounded-lg border ${isStudentAnswer
-                            ? "border-neutral4 bg-neutral5"
-                            : "border-neutral4 bg-white"
+                          ? "border-neutral4 bg-neutral5"
+                          : "border-neutral4 bg-white"
                           }`}
                       >
                         <div
                           className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${isCorrect
-                              ? "bg-blue-500 text-white"
-                              : isWrong
-                                ? "bg-red-500 text-white"
-                                : "border-2 border-neutral4"
+                            ? "bg-blue-500 text-white"
+                            : isWrong
+                              ? "bg-red-500 text-white"
+                              : "border-2 border-neutral4"
                             }`}
                         >
                           {isCorrect && (
@@ -277,8 +277,8 @@ export default function QuizResult({
             onClick={onReAttempt}
             disabled={isPendingGrading || isClassExpired}
             className={`px-6 py-2.5 rounded-lg font-medium transition-colors text-sm ${isPendingGrading || isClassExpired
-                ? "bg-neutral4 text-neutral2 cursor-not-allowed"
-                : "bg-primary1 hover:bg-primary2 text-white"
+              ? "bg-neutral4 text-neutral2 cursor-not-allowed"
+              : "bg-primary1 hover:bg-primary2 text-white"
               }`}
           >
             Kerjakan Lagi

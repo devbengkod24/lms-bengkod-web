@@ -26,6 +26,7 @@ interface Section {
   type?: string;
   sort_order: number;
   completed?: boolean;
+  is_published?: boolean; 
   sub_sections: SubSection[];
 }
 
@@ -230,6 +231,10 @@ const NavigationSidebar = ({
 
   const progress = calculateProgress();
 
+  const visibleSections = isStudent
+  ? sections.filter((section) => section.is_published !== false)
+  : sections;
+
   return (
     <aside className="w-[260px] h-full flex flex-col bg-white">
       {isStudent && (
@@ -245,7 +250,7 @@ const NavigationSidebar = ({
       )}
 
       <div className="flex-1 overflow-y-auto scrollbar-hide">
-        {sections.map((section) => {
+        {visibleSections.map((section) => {
           const isQuiz = section.type?.toUpperCase() === "QUIZ";
           const isAssignment = section.type?.toUpperCase() === "ASSIGNMENT";
           const isSpecialType = isQuiz || isAssignment;

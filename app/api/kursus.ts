@@ -65,7 +65,9 @@ export const submitQuizAnswer = async (
   classroom_id?: number
 ): Promise<SubmitAnswerResponse> => {
   const resolvedClassroomId =
-    classroom_id ?? Number(Cookies.get("current_classroom_id") ?? 0);
+    (classroom_id !== undefined && classroom_id > 0)
+      ? classroom_id
+      : Number(Cookies.get("current_classroom_id") ?? 0);
 
   if (!resolvedClassroomId || Number.isNaN(resolvedClassroomId)) {
     throw new Error(

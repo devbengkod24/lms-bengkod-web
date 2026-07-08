@@ -1,5 +1,6 @@
+"use client";
 import Image from "next/image";
-import Link from "next/link";
+import Cookies from "js-cookie";
 
 interface LastStudyItem {
   id: number;
@@ -9,6 +10,7 @@ interface LastStudyItem {
   total_articles: number;
   last_sub_section_id: number | null;
   last_sub_section_title: string | null;
+  classroom_id: number | null;
 }
 
 const LastStudy = ({ lastStudys }: { lastStudys: LastStudyItem[] }) => {
@@ -33,17 +35,26 @@ const LastStudy = ({ lastStudys }: { lastStudys: LastStudyItem[] }) => {
         Lanjutkan Kursus
       </h3>
       <div className="p-2 border rounded-b-[12px] rounded-tr-[12px]">
-        {lastStudys.slice(0, 4).map((lastStudy, index) => (
-          <Link
-            key={index}
-            href={
-              lastStudy.last_sub_section_id
-                ? `/kursus/${lastStudy.id}/sub-section/${lastStudy.last_sub_section_id}`
-                : `/kursus/${lastStudy.id}`
+        {lastStudys.slice(0, 4).map((lastStudy, index) => {
+          const href = lastStudy.last_sub_section_id
+            ? `/kursus/${lastStudy.id}/sub-section/${lastStudy.last_sub_section_id}`
+            : `/kursus/${lastStudy.id}`;
+
+          const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+            if (lastStudy.classroom_id) {
+              Cookies.set("current_classroom_id", String(lastStudy.classroom_id), { path: "/" });
             }
-            target="_blank"
-            className="flex flex-row gap-2 m-2 p-1 border-b"
-          >
+          };
+
+          return (
+            <a
+              key={index}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleClick}
+              className="flex flex-row gap-2 m-2 p-1 border-b"
+            >
             <Image
               width={400}
               height={400}
@@ -81,8 +92,9 @@ const LastStudy = ({ lastStudys }: { lastStudys: LastStudyItem[] }) => {
                 </span>
               </div>
             </div>
-          </Link>
-        ))}
+            </a>
+          );
+        })}
         {lastStudys.length === 0 && (
           <div className="text-gray-500 italic p-4 text-sm text-center">
             Belum ada course yang sedang dipelajari
