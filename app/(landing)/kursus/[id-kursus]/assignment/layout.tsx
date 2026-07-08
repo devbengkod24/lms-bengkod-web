@@ -32,14 +32,14 @@ async function getSectionsData(courseId: number) {
   const sectionsData = response.data?.sections || response.sections || [];
 
   // Filter only published sections
-  const publishedSectionsData = sectionsData.filter((section: any) => section.is_published !== 0);
+  const publishedSectionsData = sectionsData.filter((section: any) => section.is_published !== false);
 
   const mapped = publishedSectionsData.map((section: any) => ({
     id: section.id,
     name: section.title,
     type: section.type,
     sort_order: section.sort_order,
-    is_published: section.is_published !== 0,
+    is_published: section.is_published !== false,
     sub_sections: (section.sub_sections || []).map((sub: any) => ({
       id: sub.id,
       title: sub.title,
