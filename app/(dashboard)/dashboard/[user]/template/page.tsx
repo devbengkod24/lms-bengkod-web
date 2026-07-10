@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { TEMPLATE_DUMMY, TemplateData } from "@/app/interface/Template";
+import { TemplateData } from "@/app/interface/Template";
 import { getListTemplates, deleteTemplate } from "@/app/api/admin/template-builder";
 import Pagination from "@/app/component/general/PaginationCustom";
 import Modal from "@/app/component/general/Modal";
@@ -20,6 +20,9 @@ const TemplateListPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [templates, setTemplates] = useState<TemplateData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  // Error state: true kalau fetch gagal karena error beneran (network/500/dll),
+  // BUKAN karena endpoint 404 (404 = memang belum ada data, treat sebagai empty state)
+  const [isError, setIsError] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState("all");
 
   // Pagination state from API
@@ -27,6 +30,10 @@ const TemplateListPage = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const perPage = 5;
+
+  // Trigger buat maksa refetch dari server (misal setelah delete),
+  // tanpa perlu ubah categoryFilter/currentPage/debouncedSearch
+  const [refreshFlag, setRefreshFlag] = useState(0);
 
   // Sync localStorage saat mount dan saat storage berubah (dari tab lain / builder)
   // Debounce searchTerm — biar API baru dipanggil pas user BERHENTI ngetik,
@@ -46,6 +53,8 @@ const TemplateListPage = () => {
     const fetchTemplates = async () => {
       try {
         setIsLoading(true);
+        setIsError(false); // reset error state tiap kali fetch baru dimulai
+
         const categoryMap: Record<string, string> = {
           quiz: "QUIZ",
           tugas: "ASSIGNMENT",
@@ -62,7 +71,7 @@ const TemplateListPage = () => {
           params.append("search", debouncedSearch);
         }
 
-        const res = await getListTemplates(`?${params.toString()}`) as any;
+        const res = await getListTemplates(params.toString()) as any;
 
         if (!isLatest) return;
 
@@ -90,8 +99,24 @@ const TemplateListPage = () => {
         setTemplates(mapped);
         setTotalPages(pagination.last_page || 1);
         setTotalItems(pagination.total || 0);
-      } catch (err) {
+      } catch (err: any) {
+        if (!isLatest) return;
         console.error("Gagal fetch templates:", err);
+
+        // Cek apakah ini 404 (belum ada template — bukan error beneran)
+        const status = err?.response?.status || err?.status;
+
+        if (status === 404) {
+          // Endpoint 404 karena memang belum ada data — treat sebagai empty state
+          setTemplates([]);
+          setTotalPages(1);
+          setTotalItems(0);
+          setIsError(false);
+        } else {
+          // Error beneran (network gagal, 500, dll)
+          setTemplates([]);
+          setIsError(true);
+        }
       } finally {
         if (isLatest) setIsLoading(false);
       }
@@ -102,7 +127,7 @@ const TemplateListPage = () => {
     return () => {
       isLatest = false;
     };
-  }, [categoryFilter, currentPage, debouncedSearch]);
+  }, [categoryFilter, currentPage, debouncedSearch, refreshFlag]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -145,8 +170,19 @@ const TemplateListPage = () => {
     if (!templateToDelete) return;
     try {
       await deleteTemplate(Number(templateToDelete.id));
-      setTemplates((prev) => prev.filter((t) => t.id !== templateToDelete.id));
       toast.success("Template berhasil dihapus!");
+
+      // Kalau yang dihapus adalah satu-satunya item di halaman ini DAN
+      // ini bukan halaman pertama, mundur ke halaman sebelumnya.
+      // Ini otomatis memicu useEffect (karena currentPage berubah) sehingga
+      // tidak perlu trigger refreshFlag lagi.
+      if (templates.length === 1 && currentPage > 1) {
+        setCurrentPage((prev) => prev - 1);
+      } else {
+        // Maksa refetch dari server biar data & pagination selalu sinkron
+        // (misal item dari halaman berikutnya ikut geser masuk).
+        setRefreshFlag((prev) => prev + 1);
+      }
     } catch (err) {
       console.error("Gagal hapus template:", err);
       toast.error("Gagal menghapus template.");
@@ -236,7 +272,8 @@ const TemplateListPage = () => {
               <tr className="text-center">
                 <th className="px-6 py-4 text-left font-medium w-16">No</th>
                 <th className="px-6 py-4 text-left font-medium min-w-[250px]">Nama</th>
-                <th className="px-6 py-4 text-left font-medium min-w-[300px]">Deskripsi</th>                <th className="px-6 py-4 text-center font-medium w-24">Kategori</th>
+                <th className="px-6 py-4 text-left font-medium min-w-[300px]">Deskripsi</th>
+                <th className="px-6 py-4 text-center font-medium w-24">Kategori</th>
                 <th className="px-6 py-4 text-center font-medium min-w-[140px]">Aksi</th>
               </tr>
             </thead>
@@ -245,6 +282,17 @@ const TemplateListPage = () => {
                 <tr>
                   <td colSpan={5} className="px-6 py-8 text-center text-[#888888]">
                     Memuat data...
+                  </td>
+                </tr>
+              ) : isError ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-8 text-center text-[#888888]">
+                    <div className="flex flex-col items-center gap-2">
+                      <svg xmlns="http://www.w3.org/2000/svg" height="48" width="48" viewBox="0 0 24 24" className="opacity-30 fill-current text-red-400">
+                        <path d="M12 9v4m0 4h.01M10.29 3.86l-8.48 14.7A2 2 0 0 0 3.53 21h16.94a2 2 0 0 0 1.72-3.44l-8.48-14.7a2 2 0 0 0-3.42 0z" />
+                      </svg>
+                      <p>Gagal memuat data. Silakan coba lagi.</p>
+                    </div>
                   </td>
                 </tr>
               ) : paginatedData.length === 0 ? (

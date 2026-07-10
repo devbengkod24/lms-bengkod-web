@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { toast } from "react-toastify";
-import { FieldType, FIELD_TYPE_LABELS } from "@/app/api/admin/course";
+import { FIELD_TYPE_LABELS } from "@/app/api/admin/course";
 import { getListTemplates } from "@/app/api/admin/template-builder";
 
 // Re-export for backwards compatibility
@@ -328,7 +328,7 @@ export default function ToolboxSidebar({
     try {
       // Fetch templates filtered by current category prop from API
       const apiType = getApiType(category);
-      const response = await getListTemplates(`?type=${apiType}`);
+      const response = await getListTemplates(`type=${apiType}`);
       console.log("[ToolboxSidebar] Response:", response);
 
       // Handle different response structures
