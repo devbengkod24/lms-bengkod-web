@@ -1,7 +1,6 @@
 "use client";
 import React, { useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { TEMPLATE_DUMMY, TemplateData } from "@/app/interface/Template";
 import Modal from "@/app/component/general/Modal";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -172,12 +171,6 @@ let templateCounter = 0;
 let compCounter = 0;
 let sectionCounter = 0;
 
-function resetCounters() {
-  templateCounter = 0;
-  compCounter = 0;
-  sectionCounter = 0;
-}
-
 function makeId(prefix: string) {
   return `${prefix}_${Date.now()}_${++compCounter}`;
 }
@@ -262,7 +255,7 @@ function CompPreview({ comp }: { comp: Component }) {
 }
 
 // ============================================================
-// BUILDER PAGE
+// BUILDER PAGE (mode: buat template baru)
 // ============================================================
 export default function BuilderPage() {
   const searchParams = useSearchParams();
@@ -271,33 +264,8 @@ export default function BuilderPage() {
     | "quiz"
     | "tugas"
     | "artikel";
-  const editId = searchParams.get("id");
-  const existingTemplate = editId
-    ? TEMPLATE_DUMMY.find((t) => t.id === editId)
-    : null;
 
   const [sections, setSections] = useState<Section[]>(() => {
-    if (existingTemplate) {
-      sectionCounter++;
-      const secId = makeId("sec");
-      return [
-        {
-          id: secId,
-          label: existingTemplate.name,
-          comps: (existingTemplate.components as string[]).map((compType) => {
-            const defaults = COMP_DEFAULTS[compType] || {};
-            return {
-              id: makeId("comp"),
-              type: compType,
-              label: defaults.label || "Komponen",
-              hint: "",
-              required: false,
-              options: defaults.options ? [...defaults.options] : undefined,
-            } as Component;
-          }),
-        },
-      ];
-    }
     sectionCounter++;
     return [
       { id: makeId("sec"), label: `Bagian ${sectionCounter}`, comps: [] },
@@ -308,7 +276,7 @@ export default function BuilderPage() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [draggingType, setDraggingType] = useState<string | null>(null);
   const [dragOverSection, setDragOverSection] = useState<string | null>(null);
-  const [formTitle, setFormTitle] = useState(existingTemplate?.name || "");
+  const [formTitle, setFormTitle] = useState("");
   const [formDesc, setFormDesc] = useState("");
 
   const tools = TOOL_ITEMS[category] || TOOL_ITEMS.quiz;
@@ -483,17 +451,6 @@ export default function BuilderPage() {
         }
       });
     });
-
-    const newTemplate = {
-      id: makeTemplateId(),
-      name: formTitle,
-      type: sections[0]?.comps[0]?.type || "Mixed",
-      category: category,
-      icon: category.substring(0, 2),
-      color: "#1E3A8A",
-      desc: formDesc || "",
-      components: componentTypes,
-    };
 
     // Save ke API
     const categoryMap: Record<string, string> = {
@@ -1070,7 +1027,7 @@ export default function BuilderPage() {
         </div>
       </div>
 
-      {/* Delete Confirmation Modal */}
+      {/* Delete Confirmation Modal (tidak relevan untuk create-mode, dibiarkan seperti semula) */}
       <Modal
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
@@ -1080,9 +1037,7 @@ export default function BuilderPage() {
           <p className="text-gray-600">
             Apakah Anda yakin ingin menghapus template ini?
           </p>
-          <p className="text-sm text-gray-400 mt-1">
-            Tindakan ini tidak dapat dibatalkan.
-          </p>
+          <p className="text-sm text-gray-400 mt-1">Tindakan ini tidak dapat dibatalkan.</p>
         </div>
         <div className="flex justify-end gap-3 pt-4 border-t">
           <button
@@ -1093,17 +1048,6 @@ export default function BuilderPage() {
           </button>
           <button
             onClick={() => {
-              const stored = localStorage.getItem("bengkod_templates");
-              if (stored && editId) {
-                const parsed = JSON.parse(stored);
-                const filtered = parsed.filter(
-                  (t: TemplateData) => t.id !== editId,
-                );
-                localStorage.setItem(
-                  "bengkod_templates",
-                  JSON.stringify(filtered),
-                );
-              }
               sessionStorage.setItem("template_deleted", "true");
               router.push("/dashboard/admin/template");
             }}
