@@ -1,6 +1,6 @@
 "use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
-import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse } from "@/app/api/kursus";
+import { getSubSubSectionDetail, getSubSectionDetail, getContentDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse } from "@/app/api/kursus";
 import { uploadFile } from "@/app/api/request";
 import { marked } from "marked";
 import { usePathname, useRouter } from "next/navigation";
@@ -59,13 +59,19 @@ export default function ContentPage() {
   const segment3 = pathParts[3] || "";
   const segment4 = pathParts[4];
 
-  let contentType: "sub-section" | "sub-sub-section";
+  let contentType: "sub-section" | "sub-sub-section" | "quiz" | "assignment";
   let contentId: number;
   if (segment3 === "sub-section" && segment4) {
     contentType = "sub-section";
     contentId = Number(segment4);
-  } else if (segment3 === "sub-sub-section") {
+  } else if (segment3 === "sub-sub-section" && segment4) {
     contentType = "sub-sub-section";
+    contentId = Number(segment4);
+  } else if (segment3 === "quiz" && segment4) {
+    contentType = "quiz";
+    contentId = Number(segment4);
+  } else if (segment3 === "assignment" && segment4) {
+    contentType = "assignment";
     contentId = Number(segment4);
   } else {
     contentType = "sub-sub-section";
@@ -171,7 +177,14 @@ export default function ContentPage() {
           });
         });
 
-        const currentTypeFilter = contentType === "sub-section" ? "SUB_SECTION" : "SUB_SUB_SECTION";
+        const currentTypeFilter =
+          contentType === "sub-section"
+            ? "SUB_SECTION"
+            : contentType === "quiz"
+              ? "QUIZ"
+              : contentType === "assignment"
+                ? "ASSIGNMENT"
+                : "SUB_SUB_SECTION";
         const currentIndex = allItems.findIndex((a) => a.id === contentId && a.type === currentTypeFilter);
         const prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
         const nextItem = currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
@@ -249,6 +262,55 @@ export default function ContentPage() {
           }
           setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
           setContent("");
+        } else if (contentType === "quiz" || contentType === "assignment") {
+          // Final quiz / final assignment (top-level section)
+          const responseDetail = await getContentDetail(idKursus, contentType, contentId);
+          const detailData = responseDetail.data || responseDetail;
+          const itemType = detailData.item_type || (contentType === "quiz" ? "QUIZ" : "ASSIGNMENT");
+          setItemType(itemType);
+
+          if (itemType === "QUIZ") {
+            setQuizQuestions(detailData.builder_fields || []);
+            setQuizTitle(detailData.title || "Quiz");
+            if (isStudent) {
+              try {
+                const submissionData = await getQuizSubmission(idKursus, "sub-sub-section", contentId);
+                if (submissionData.submission_id) {
+                  setSubmittedAnswers(submissionData.answers || []);
+                  setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
+                  setQuizScore(String(submissionData.score ?? "0"));
+                  setQuizTotalPoints(submissionData.total_points || 0);
+                  setQuizStatusApi(submissionData.status || "");
+                  setQuizStatus("submitted");
+                  setAttemptState(submissionData);
+                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                  return;
+                }
+              } catch {
+                setQuizStatus("start");
+                setAttemptState(null);
+                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                return;
+              }
+            } else {
+              setQuizStatus("taking");
+            }
+          } else if (itemType === "ASSIGNMENT") {
+            setAssignmentBlocks(detailData.builder_fields || []);
+            setContentTitle(detailData.title || "Tugas");
+            if (isStudent) {
+              try {
+                const submissionData = await getQuizSubmission(idKursus, "sub-sub-section", contentId);
+                if (submissionData.submission_id) applyAssignmentSubmission(submissionData);
+              } catch { /* belum ada submission */ }
+            }
+            setCurrentArticle({ id: detailData.id, title: detailData.title, type: "ASSIGNMENT", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+            setContent("");
+          } else {
+            setContentTitle(detailData.title || "");
+            setCurrentArticle({ id: detailData.id, title: detailData.title, type: contentType === "quiz" ? "QUIZ" : "ASSIGNMENT", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+            setContent("");
+          }
         } else {
           const responseDetail = await getSubSubSectionDetail(idKursus, contentId);
           const detailData = responseDetail.data || responseDetail;
@@ -369,9 +431,19 @@ export default function ContentPage() {
       setIsAssignmentSubmitted(true);
       addCompletedItem(contentId);
       toast.success("Jawaban berhasil dikirim!");
-    } catch (error) {
+    } catch (error: any) {
       console.error("Submit error:", error);
-      toast.error("Gagal mengirim jawaban. Silakan coba lagi.");
+      let errorMessage = error.message || "Gagal mengirim jawaban. Silakan coba lagi.";
+      const errorData = error.data?.error || error.error;
+      if (errorData && typeof errorData === "object") {
+        const messages = Object.values(errorData).flat();
+        if (messages.length > 0) {
+          errorMessage = messages.filter(Boolean).join("\n");
+        }
+      } else if (error.data?.message) {
+        errorMessage = error.data.message;
+      }
+      toast.error(errorMessage);
     } finally {
       setIsAssignmentSubmitting(false);
     }
@@ -446,6 +518,8 @@ export default function ContentPage() {
                     let detailResponse;
                     if (contentType === "sub-section") {
                       detailResponse = await getSubSectionDetail(idKursus, contentId);
+                    } else if (contentType === "quiz" || contentType === "assignment") {
+                      detailResponse = await getContentDetail(idKursus, contentType, contentId);
                     } else {
                       detailResponse = await getSubSubSectionDetail(idKursus, contentId);
                     }
@@ -453,7 +527,9 @@ export default function ContentPage() {
                     setQuizQuestions(detailData.builder_fields || []);
                     if (
                       contentType === "sub-section" ||
-                      contentType === "sub-sub-section"
+                      contentType === "sub-sub-section" ||
+                      contentType === "quiz" ||
+                      contentType === "assignment"
                     ) {
                       addCompletedItem(contentId);
                     }

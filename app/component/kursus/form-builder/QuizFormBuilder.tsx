@@ -842,7 +842,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
               <div>
                 <h3 className="font-bold text-primary1 text-lg">Canvas Quiz</h3>
                 <p className="text-xs text-neutral3 mt-0.5">
-                  Drag untuk mengubah urutan
+                  Seret komponen untuk mengubah urutan
                 </p>
               </div>
             </div>

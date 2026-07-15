@@ -1,8 +1,9 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { marked } from "marked";
+
 
 type CategoryType = "article" | "tugas" | "quiz";
 
@@ -281,7 +282,7 @@ function TugasFileUpload({ label }: { label?: string }) {
         <polyline points="17 8 12 3 7 8" />
         <line x1="12" y1="3" x2="12" y2="15" />
       </svg>
-      <p className="text-sm font-medium text-neutral1 mb-1">Drag & drop file di sini</p>
+      <p className="text-sm font-medium text-neutral1 mb-1">Seret dan lepaskan file di sini</p>
       <p className="text-xs text-neutral3">atau klik untuk memilih file</p>
     </div>
   );
@@ -292,6 +293,7 @@ function TugasFileUpload({ label }: { label?: string }) {
 // ============================================================
 export default function SubSectionPreviewPage() {
   const searchParams = useSearchParams();
+  const params = useParams();
   const router = useRouter();
 
   const rawCategory = searchParams.get("category") || "article";
@@ -299,7 +301,7 @@ export default function SubSectionPreviewPage() {
   const itemId = searchParams.get("itemId") || "";
   const itemName = searchParams.get("name") || "Untitled";
   const courseId = searchParams.get("courseId") || "";
-  const sectionId = searchParams.get("sectionId") || "";
+  const sectionId = (params.sectionId as string) || searchParams.get("sectionId") || "";
   const userRole = searchParams.get("userRole") || "admin";
 
   const [title, setTitle] = useState("");
@@ -379,10 +381,10 @@ export default function SubSectionPreviewPage() {
   }, [itemId, category, itemName]);
 
   const getBackUrl = () => {
-    return `/dashboard/${userRole}/kursus/${courseId}/section/${sectionId}/sub/form-builder?itemId=${itemId}&category=${category}&courseId=${courseId}&sectionId=${sectionId}`;
+    return `/dashboard/${userRole}/kursus/${courseId}/section/${sectionId}/sub/form-builder?itemId=${itemId}&category=${category}&courseId=${courseId}&sectionId=${sectionId}&fromPreview=true`;
   };
 
-  const handleBack = () => router.back();
+  const handleBack = () => router.push(getBackUrl());
 
   if (loading) {
     return (
@@ -630,7 +632,7 @@ export default function SubSectionPreviewPage() {
                             <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
                             Upload jawaban
                           </p>
-                          {block.points && (
+                          {(block.points !== undefined && block.points !== null) && (
                             <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
                               {block.points} poin
                             </span>
@@ -642,7 +644,7 @@ export default function SubSectionPreviewPage() {
                           className="border-2 border-dashed border-gray-200 rounded-lg min-h-[100px] flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors"
                         >
                           <svg className="w-6 h-6 text-gray-400 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" /><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3" /></svg>
-                          <p className="text-[13px] text-gray-500">Drag & drop file di sini</p>
+                          <p className="text-[13px] text-gray-500">Seret & Lepaskan file di sini</p>
                           <span className="text-[12px] text-gray-400">atau klik untuk memilih file</span>
                         </label>
                         {uploadedFile && (
@@ -680,7 +682,7 @@ export default function SubSectionPreviewPage() {
                             <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
                             Jawaban
                           </p>
-                          {block.points && (
+                          {(block.points !== undefined && block.points !== null) && (
                             <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
                               {block.points} poin
                             </span>
@@ -769,19 +771,6 @@ export default function SubSectionPreviewPage() {
 
   return (
     <div className="w-full px-4">
-      {/* Back Button */}
-      <div className="mb-4">
-        <button
-          onClick={handleBack}
-          className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 transition-colors"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="19" y1="12" x2="5" y2="12" />
-            <polyline points="12 19 5 12 12 5" />
-          </svg>
-          Kembali ke Form Builder
-        </button>
-      </div>
       {renderPreview()}
     </div>
   );

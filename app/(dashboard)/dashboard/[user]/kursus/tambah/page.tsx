@@ -96,15 +96,38 @@ const TambahKursusPage = () => {
     }
 
     try {
-      await postAdminCourses(formData);
-      toast.success("Berhasil tambah kursus");
+      const response = await postAdminCourses(formData);
+      const successMessage =
+        response?.data?.meta?.message ||
+        response?.data?.message ||
+        "Berhasil tambah kursus";
+      toast.success(successMessage);
       window.location.href = "./";
     } catch (error: any) {
-      if (typeof error?.data?.error === "object" && error.data.error !== null) {
-        const requiredFields = Object.keys(error.data.error);
-        toast.error(`Field berikut wajib diisi: ${requiredFields.join(", ")}`);
-      } else if (typeof error?.data?.error === "string") {
-        toast.error(error.data.error);
+      const headerMessage =
+        error?.data?.meta?.message ||
+        error?.data?.message ||
+        error?.response?.data?.meta?.message;
+      const errorData = error?.data?.meta?.error || error?.data?.error;
+      const fieldMessages: string[] = [];
+      if (errorData && typeof errorData === "object" && !Array.isArray(errorData)) {
+        for (const [field, messages] of Object.entries(errorData)) {
+          if (Array.isArray(messages)) {
+            for (const msg of messages) {
+              if (msg) fieldMessages.push(`${field}: ${msg}`);
+            }
+          } else if (typeof messages === "string" && messages) {
+            fieldMessages.push(`${field}: ${messages}`);
+          }
+        }
+      }
+      const composed = [headerMessage, ...fieldMessages].filter(Boolean).join("\n");
+      if (composed) {
+        toast.error(composed, { autoClose: 6000 });
+      } else if (typeof errorData === "string") {
+        toast.error(errorData);
+      } else {
+        toast.error("Gagal menyimpan kursus. Silakan coba lagi.");
       }
     }
   };

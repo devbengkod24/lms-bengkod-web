@@ -330,9 +330,19 @@ export default function QuizPage() {
                   addCompletedItem(quizId);
                   router.refresh();
                 }
-              } catch (error) {
+              } catch (error: any) {
                 console.error("Error submitting quiz:", error);
-                alert("Gagal submitting quiz. Silakan coba lagi.");
+                let errorMessage = error.message || "Gagal submitting quiz. Silakan coba lagi.";
+                const errorData = error.data?.error || error.error;
+                if (errorData && typeof errorData === "object") {
+                  const messages = Object.values(errorData).flat();
+                  if (messages.length > 0) {
+                    errorMessage = messages.filter(Boolean).join("\n");
+                  }
+                } else if (error.data?.message) {
+                  errorMessage = error.data.message;
+                }
+                alert(errorMessage);
               }
             }}
           />

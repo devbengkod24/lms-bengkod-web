@@ -48,6 +48,7 @@ interface TugasFormBuilderProps {
   category?: "quiz" | "article" | "task";
   assignmentType?: "task" | "uts" | "uas"; // For kelas: type of assignment
   isSectionLevel?: boolean; // true when editing section-level assignment
+  fromPreview?: boolean; // True when returning from preview
   onSave: (data: {
     title: string;
     blocks: Block[];
@@ -126,9 +127,9 @@ function BlockPreview({ block, onUpload }: { block: Block; onUpload?: (blockId: 
               </div>
             </div>
           ) : (
-            <div className="min-h-[72px] border border-dashed border-gray-300 rounded-lg px-4 py-3 text-center bg-gray-50">
+            <div className="min-h-[72px] border border-dashed border-gray-300 rounded-lg px-4 py-3 text-sm text-gray-400 text-center flex flex-col items-center justify-center bg-gray-50">
               <FileUploadIcon />
-              <span className="mt-1 text-xs text-gray-400">Belum ada file ketentuan</span>
+              <span className="mt-1">Belum ada file ketentuan</span>
             </div>
           )}
         </div>
@@ -204,23 +205,98 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   category = "task",
   assignmentType = "task",
   isSectionLevel = false,
+  fromPreview = false,
   onSave,
   onCancel,
   onPreview,
   showHeaderButtons = true,
   showConfigPanel = false,
 }) => {
-  const [title, setTitle] = useState(initialTitle);
-  const [startTime, setStartTime] = useState(initialStartTime);
-  const [deadline, setDeadline] = useState(initialDeadline);
-  const [blocks, setBlocks] = useState<Block[]>(initialBlocks);
+  const storageKey = itemId || courseId || "";
+
+  const isComingFromPreview =
+    fromPreview ||
+    (typeof window !== "undefined" &&
+      itemId &&
+      localStorage.getItem(`preview_${itemId}`) !== null)
+      ? true
+      : false;
+
+  const [title, setTitle] = useState(() => {
+    if (typeof window !== "undefined" && storageKey && itemId && isComingFromPreview) {
+      const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed)) return parsed.title || "";
+        } catch {}
+      }
+    }
+    return initialTitle;
+  });
+
+  const [startTime, setStartTime] = useState(() => {
+    if (typeof window !== "undefined" && storageKey && itemId && isComingFromPreview) {
+      const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed)) return parsed.startTime || "";
+        } catch {}
+      }
+    }
+    return initialStartTime;
+  });
+
+  const [deadline, setDeadline] = useState(() => {
+    if (typeof window !== "undefined" && storageKey && itemId && isComingFromPreview) {
+      const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed)) return parsed.deadline || "";
+        } catch {}
+      }
+    }
+    return initialDeadline;
+  });
+
+  const [blocks, setBlocks] = useState<Block[]>(() => {
+    if (typeof window !== "undefined" && storageKey && itemId && isComingFromPreview) {
+      const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          return Array.isArray(parsed) ? parsed : (parsed.blocks || []);
+        } catch {}
+      }
+    }
+    return initialBlocks;
+  });
+
   const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [draggingType, setDraggingType] = useState<BlockType | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
-  const [selectedType, setSelectedType] = useState<"task" | "uts" | "uas">(assignmentType as "task" | "uts" | "uas");
+  const [selectedType, setSelectedType] = useState<"task" | "uts" | "uas">((): "task" | "uts" | "uas" => {
+    if (typeof window !== "undefined" && storageKey && itemId && isComingFromPreview) {
+      const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed) && parsed.type) {
+            const parsedType = parsed.type.toLowerCase();
+            if (parsedType === "task" || parsedType === "uts" || parsedType === "uas") {
+              return parsedType as "task" | "uts" | "uas";
+            }
+          }
+        } catch {}
+      }
+    }
+    return (assignmentType as "task" | "uts" | "uas") || "task";
+  });
 
   // Convert initial datetime props from ISO format to datetime-local format
   useEffect(() => {
@@ -247,8 +323,6 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       }
     }
   }, [initialStartTime, initialDeadline]);
-
-  const storageKey = itemId || courseId || "";
 
   const isFetchingRef = useRef(false);
 
@@ -297,9 +371,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       }
 
       // Skip API fetch if just came back from preview (keep local changes)
-      const skipApiFetch =
-        typeof window !== "undefined" &&
-        localStorage.getItem(`preview_${itemId}`) !== null;
+      const skipApiFetch = isComingFromPreview;
 
       // Fetch from API if valid numeric itemId AND not just came back from preview
       if (
@@ -460,6 +532,9 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       }
     }
     setIsHydrated(true);
+    if (typeof window !== "undefined" && itemId) {
+      localStorage.removeItem(`preview_${itemId}`);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey, itemId, isSectionLevel, subSectionId, parentSectionId]);
 
@@ -899,7 +974,7 @@ return (
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h3 className="font-bold text-primary1 text-lg">Canvas Tugas</h3>
-                <p className="text-xs text-neutral3 mt-0.5">Drag untuk mengubah urutan</p>
+                <p className="text-xs text-neutral3 mt-0.5">Seret komponen untuk mengubah urutan</p>
               </div>
             </div>
             <input

@@ -82,7 +82,7 @@ const QuizEditor: React.FC<QuizEditorProps> = ({
         <div className="mb-4">
           <h3 className="font-semibold text-lg mb-2">Soal Quiz</h3>
           <p className="text-sm text-gray-500">
-            Drag untuk mengubah urutan soal
+            Seret komponen untuk mengubah urutan soal
           </p>
         </div>
 

@@ -182,7 +182,7 @@ export default function DashboardUploadImagePage() {
                     `File: ${file.name}`
                   ) : (
                     <>
-                      Drag & Drop your file here or click to upload.{" "}
+                      Seret file Anda di sini atau klik untuk mengunggah.{" "}
                       <strong className="text-red-500">Max 10MB</strong>
                     </>
                   )}

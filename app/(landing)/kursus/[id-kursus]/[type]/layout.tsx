@@ -31,8 +31,11 @@ async function getSectionsData(courseId: number) {
   const response = await getCourseSections(courseId);
   const sectionsData = response.data?.sections || response.sections || [];
 
-  // Filter only published sections
-  const publishedSectionsData = sectionsData.filter((section: any) => section.is_published !== false);
+  // Filter only published sections (always include QUIZ and ASSIGNMENT type sections for navigation)
+  const publishedSectionsData = sectionsData.filter((section: any) => 
+    section.is_published === true || section.is_published === 1 ||
+    section.type === "QUIZ" || section.type === "ASSIGNMENT"
+  );
 
   const mapped = publishedSectionsData.map((section: any) => ({
     id: section.id,

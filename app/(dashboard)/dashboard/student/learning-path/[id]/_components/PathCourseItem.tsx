@@ -121,7 +121,7 @@ const PathCourseItem = ({ course, index, pathId }: PathCourseItemProps) => {
       <div className="w-16 h-14 rounded-md overflow-hidden bg-gray-100 flex-shrink-0">
         {showImage ? (
           <img
-            src={course.image}
+              src={course.image}
             alt={course.title}
             onError={() => setImgError(true)}
             className="w-full h-full object-cover"

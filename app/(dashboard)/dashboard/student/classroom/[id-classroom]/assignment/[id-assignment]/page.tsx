@@ -26,6 +26,7 @@ const StudentClassroomTaskDetailPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [timeLeft, setTimeLeft] = useState<string>("");
   const [isOverdue, setIsOverdue] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false); // Edit mode for re-submission before deadline
 
   const hasFetched = useRef(false);
 
@@ -61,7 +62,12 @@ const StudentClassroomTaskDetailPage = () => {
       const response = await getAssignmentDetailStudent(idClassroom, idAssignment);
       const data = response.data?.data ?? response.data;
       setAssignmentData(data);
-
+      if (data?.end_time) {
+        const endTime = new Date(data.end_time);
+        const now = new Date();
+        setIsOverdue(endTime.getTime() - now.getTime() <= 0);
+      }
+ 
       try {
         const submissionRes = await getMySubmissionStudent(idClassroom, idAssignment);
         const submissionData = (submissionRes as any).data?.data ?? (submissionRes as any).data;
@@ -116,9 +122,8 @@ const StudentClassroomTaskDetailPage = () => {
           }
         }
       }
-      await submitAssignmentStudent(idClassroom, idAssignment, { answers });
-      const submissionRes = await getMySubmissionStudent(idClassroom, idAssignment);
-      const submissionData = (submissionRes as any).data?.data ?? (submissionRes as any).data;
+      const response = await submitAssignmentStudent(idClassroom, idAssignment, { answers });
+      const submissionData = (response as any).data ?? response;
       setSubmissionStatus(submissionData.status || "");
       setSubmittedAt(
         submissionData.graded_at ||
@@ -129,9 +134,20 @@ const StudentClassroomTaskDetailPage = () => {
       );
       setSubmittedAnswers(submissionData.answers || []);
       setIsSubmitted(true);
-      toast.success("Jawaban berhasil dikirim!");
+      const successMessage = (response as any).meta?.message || "Jawaban berhasil dikirim!";
+      toast.success(successMessage);
     } catch (err: any) {
-      toast.error(err.message || "Gagal mengirim jawaban. Silakan coba lagi.");
+      let errorMessage = err.message || "Gagal mengirim jawaban. Silakan coba lagi.";
+      const errorData = err.data?.error || err.error;
+      if (errorData && typeof errorData === "object") {
+        const messages = Object.values(errorData).flat();
+        if (messages.length > 0) {
+          errorMessage = messages.filter(Boolean).join("\n");
+        }
+      } else if (err.data?.message) {
+        errorMessage = err.data.message;
+      }
+      toast.error(errorMessage);
     } finally {
       setIsSubmitting(false);
     }
@@ -185,20 +201,61 @@ const StudentClassroomTaskDetailPage = () => {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-6 py-6">
+      <div className="w-full">
         <div className="animate-pulse space-y-4">
-          {/* Title skeleton */}
-          <div className="h-8 bg-gray-200 rounded w-1/3"></div>
-          {/* Header card skeleton */}
-          <div className="h-20 bg-gray-200 rounded"></div>
+          {/* Header Card Skeleton */}
+          <div className="bg-white border border-gray-200 rounded-xl px-5 py-4">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start gap-4 flex-1 min-w-0">
+                <div className="w-12 h-12 bg-neutral5 rounded-xl flex-shrink-0"></div>
+                <div className="flex-1 min-w-0">
+                  <div className="h-6 bg-neutral5 rounded w-1/3 mb-3"></div>
+                  <div className="flex gap-4 mb-3">
+                    <div className="h-4 bg-neutral5 rounded w-1/4"></div>
+                    <div className="h-4 bg-neutral5 rounded w-1/4"></div>
+                  </div>
+                  <div className="flex gap-2">
+                    <div className="h-6 bg-neutral5 rounded-full w-24"></div>
+                    <div className="h-6 bg-neutral5 rounded-full w-28"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Builder Fields Skeletons */}
           {/* Lampiran skeleton */}
-          <div className="h-24 bg-gray-200 rounded"></div>
-          {/* Longtext instruction skeleton */}
-          <div className="h-32 bg-gray-200 rounded"></div>
-          {/* Answer field skeleton */}
-          <div className="h-40 bg-gray-200 rounded"></div>
+          <div className="bg-white border border-gray-200 rounded-xl px-5 py-4">
+            <div className="h-4 bg-neutral5 rounded w-16 mb-3"></div>
+            <div className="h-10 bg-neutral5 rounded-lg w-full"></div>
+          </div>
+
+          {/* Instruction skeleton */}
+          <div className="border-l-4 border-neutral4 bg-white pl-4 pr-4 py-3 rounded-r-lg">
+            <div className="h-4 bg-neutral5 rounded w-20 mb-2"></div>
+            <div className="space-y-2">
+              <div className="h-4 bg-neutral5 rounded w-full"></div>
+              <div className="h-4 bg-neutral5 rounded w-5/6"></div>
+            </div>
+          </div>
+
+          {/* Answer field / essay skeleton */}
+          <div className="bg-white border border-gray-200 rounded-xl px-5 py-4">
+            <div className="flex justify-between items-center mb-3">
+              <div className="h-4 bg-neutral5 rounded w-24"></div>
+              <div className="h-6 bg-neutral5 rounded-full w-16"></div>
+            </div>
+            <div className="h-28 bg-neutral5 rounded-lg w-full"></div>
+          </div>
+
           {/* File upload skeleton */}
-          <div className="h-32 bg-gray-200 rounded"></div>
+          <div className="bg-white border border-gray-200 rounded-xl px-5 py-4">
+            <div className="flex justify-between items-center mb-3">
+              <div className="h-4 bg-neutral5 rounded w-28"></div>
+              <div className="h-6 bg-neutral5 rounded-full w-16"></div>
+            </div>
+            <div className="h-24 bg-neutral5 rounded-lg w-full"></div>
+          </div>
         </div>
       </div>
     );
@@ -301,6 +358,8 @@ const StudentClassroomTaskDetailPage = () => {
                   )}
                 </div>
 
+                {/* Edit button dipindahkan ke bawah (sebelah tombol submit) */}
+
                 {/* Submitted at */}
                 {isSubmitted && submittedAt && (
                   <p className="text-[12px] text-neutral3 mt-3 pt-3 border-t border-gray-100">
@@ -392,6 +451,7 @@ const StudentClassroomTaskDetailPage = () => {
 
             // ── UNLOCKED LONGTEXT → Jawaban essay ──
             if (block.type === "longtext" && !block.is_locked) {
+              const canEdit = !isOverdue && (!isSubmitted || (isSubmitted && isEditMode));
               return (
                 <div key={block.id || index} className="bg-white border border-gray-200 rounded-xl px-5 py-4">
                   <div className="flex items-center mb-3">
@@ -404,21 +464,22 @@ const StudentClassroomTaskDetailPage = () => {
                     </p>
                     {block.points && (
                       <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
-                        {isSubmitted ? `${Number(getSubmittedScore(block.id))} / ${block.points} poin` : `${block.points} poin`}
+                        {isSubmitted && !isEditMode ? `${Number(getSubmittedScore(block.id))} / ${block.points} poin` : `${block.points} poin`}
                       </span>
                     )}
                   </div>
-                  {isSubmitted ? (
-                    <div className="w-full border border-gray-200 px-3 py-2.5 text-[14px] text-gray-800 bg-gray-50 rounded-lg min-h-[96px] whitespace-pre-wrap">
-                      {getSubmittedAnswer(block.id) || <span className="text-gray-400 italic">Tidak ada jawaban</span>}
-                    </div>
-                  ) : (
+                  {canEdit ? (
                     <textarea
                       rows={4}
                       data-block-id={block.id}
+                      defaultValue={isEditMode ? getSubmittedAnswer(block.id) : ""}
                       placeholder="Klik jawaban di sini..."
                       className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[14px] text-gray-800 outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100 resize-y bg-gray-50"
                     />
+                  ) : (
+                    <div className="w-full border border-gray-200 px-3 py-2.5 text-[14px] text-gray-800 bg-gray-50 rounded-lg min-h-[96px] whitespace-pre-wrap">
+                      {getSubmittedAnswer(block.id) || <span className="text-gray-400 italic">Tidak ada jawaban</span>}
+                    </div>
                   )}
                 </div>
               );
@@ -428,6 +489,7 @@ const StudentClassroomTaskDetailPage = () => {
             if ((block.type === "file" || block.type === "file_upload") && !block.is_locked) {
               const fileInputId = `file-input-${block.id || index}`;
               const blockKey = String(block.id || index);
+              const canEdit = !isOverdue && (!isSubmitted || (isSubmitted && isEditMode));
               return (
                 <div key={block.id || index} className="bg-white border border-gray-200 rounded-xl px-5 py-4">
                   <div className="flex items-center mb-3">
@@ -437,7 +499,7 @@ const StudentClassroomTaskDetailPage = () => {
                         <polyline points="17 8 12 3 7 8" />
                         <line x1="12" y1="3" x2="12" y2="15" />
                       </svg>
-                      Upload Jawaban
+                      Kirim Jawaban
                     </p>
                     {block.points && (
                       <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
@@ -446,7 +508,42 @@ const StudentClassroomTaskDetailPage = () => {
                     )}
                   </div>
 
-                  {isSubmitted ? (() => {
+                  {canEdit ? (
+                    <>
+                      <input type="file" id={fileInputId} className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) setUploadedFiles((prev) => ({ ...prev, [blockKey]: file }));
+                        }}
+                      />
+                      <label htmlFor={fileInputId}
+                        className="border-2 border-dashed border-gray-200 rounded-lg min-h-[100px] flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors">
+                        <svg className="w-6 h-6 text-gray-400 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="16 16 12 12 8 16" />
+                          <line x1="12" y1="12" x2="12" y2="21" />
+                          <path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3" />
+                        </svg>
+                        <p className="text-[13px] text-gray-500">Seret & Lepaskan file di sini</p>
+                        <span className="text-[12px] text-gray-400">atau klik untuk memilih file</span>
+                      </label>
+                      {uploadedFiles[blockKey] && (
+                        <div className="mt-2 flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
+                          <svg className="w-7 h-7 text-blue-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                          </svg>
+                          <span className="text-[13px] text-gray-700 truncate flex-1">{uploadedFiles[blockKey]?.name}</span>
+                          <button type="button" onClick={() => setUploadedFiles((prev) => ({ ...prev, [blockKey]: null }))}
+                            className="text-gray-400 hover:text-gray-600 transition-colors">
+                            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <line x1="18" y1="6" x2="6" y2="18" />
+                              <line x1="6" y1="6" x2="18" y2="18" />
+                            </svg>
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  ) : (() => {
                     const submittedFileUrl = getSubmittedAnswer(block.id);
                     const submittedFileName = submittedFileUrl ? submittedFileUrl.split("/").pop() : null;
                     return submittedFileName ? (
@@ -469,50 +566,17 @@ const StudentClassroomTaskDetailPage = () => {
                       </div>
                     ) : (
                       <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2">
-                        <div className="w-8 h-8 bg-green-100 rounded-md flex items-center justify-center flex-shrink-0">
-                          <svg className="w-4 h-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="20 6 9 17 4 12" />
+                        <div className="w-8 h-8 bg-red-100 rounded-md flex items-center justify-center flex-shrink-0">
+                          <svg className="w-4 h-4 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" y1="8" x2="12" y2="12" />
+                            <line x1="12" y1="16" x2="12.01" y2="16" />
                           </svg>
                         </div>
-                        <span className="text-[13px] text-gray-700">File sudah diupload</span>
+                        <span className="text-[13px] text-red-600 font-medium">Tidak ada file yang dikumpulkan</span>
                       </div>
                     );
-                  })() : (
-                    <>
-                      <input type="file" id={fileInputId} className="hidden"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) setUploadedFiles((prev) => ({ ...prev, [blockKey]: file }));
-                        }}
-                      />
-                      <label htmlFor={fileInputId}
-                        className="border-2 border-dashed border-gray-200 rounded-lg min-h-[100px] flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors">
-                        <svg className="w-6 h-6 text-gray-400 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <polyline points="16 16 12 12 8 16" />
-                          <line x1="12" y1="12" x2="12" y2="21" />
-                          <path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3" />
-                        </svg>
-                        <p className="text-[13px] text-gray-500">Drag & drop file di sini</p>
-                        <span className="text-[12px] text-gray-400">atau klik untuk memilih file</span>
-                      </label>
-                      {uploadedFiles[blockKey] && (
-                        <div className="mt-2 flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
-                          <svg className="w-7 h-7 text-blue-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-                            <polyline points="14 2 14 8 20 8" />
-                          </svg>
-                          <span className="text-[13px] text-gray-700 truncate flex-1">{uploadedFiles[blockKey]?.name}</span>
-                          <button type="button" onClick={() => setUploadedFiles((prev) => ({ ...prev, [blockKey]: null }))}
-                            className="text-gray-400 hover:text-gray-600 transition-colors">
-                            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                              <line x1="18" y1="6" x2="6" y2="18" />
-                              <line x1="6" y1="6" x2="18" y2="18" />
-                            </svg>
-                          </button>
-                        </div>
-                      )}
-                    </>
-                  )}
+                  })()}
                 </div>
               );
             }
@@ -521,18 +585,50 @@ const StudentClassroomTaskDetailPage = () => {
           })
         )}
 
-        {/* ── SUBMIT BUTTON ── */}
-        {!isSubmitted && assignmentData?.builder_fields && assignmentData.builder_fields.length > 0 && (
-          <div className="flex justify-end">
-            <button
-              onClick={handleSubmit}
-              disabled={isSubmitting}
-              className={`px-6 py-2.5 rounded-lg font-medium text-white transition-colors ${
-                isSubmitting ? "bg-gray-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"
-              }`}
-            >
-              {isSubmitting ? "Mengirim..." : "Kumpulkan Tugas"}
-            </button>
+        {/* ── SUBMIT / EDIT / UPDATE BUTTON ── */}
+        {assignmentData?.builder_fields && assignmentData.builder_fields.length > 0 && (
+          <div className="flex justify-end items-center gap-3">
+            {/* Tombol Edit Jawaban - di bawah, hanya muncul saat sudah submit & belum overdue */}
+            {isSubmitted && !isOverdue && !isEditMode && (
+              <button
+                onClick={() => setIsEditMode(true)}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg font-medium bg-white text-blue-600 border border-blue-600 hover:bg-blue-50 transition-colors"
+              >
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                  <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                </svg>
+                Edit Jawaban
+              </button>
+            )}
+
+            {/* Tombol Batal Edit - saat dalam mode edit */}
+            {isSubmitted && !isOverdue && isEditMode && (
+              <button
+                onClick={() => setIsEditMode(false)}
+                disabled={isSubmitting}
+                className="px-5 py-2.5 rounded-lg font-medium bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 transition-colors disabled:opacity-50"
+              >
+                Batal
+              </button>
+            )}
+
+            {/* Tombol submit (pertama kali) atau perbarui (mode edit) */}
+            {((!isSubmitted) || (isSubmitted && isEditMode)) && (
+              <button
+                onClick={async () => {
+                  if (isOverdue) return;
+                  await handleSubmit();
+                  setIsEditMode(false);
+                }}
+                disabled={isSubmitting || isOverdue}
+                className={`px-6 py-2.5 rounded-lg font-medium text-white transition-colors ${
+                  isSubmitting || isOverdue ? "bg-gray-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"
+                }`}
+              >
+                {isSubmitting ? "Mengirim..." : isEditMode ? "Perbarui Jawaban" : "Kumpulkan Tugas"}
+              </button>
+            )}
           </div>
         )}
       </div>

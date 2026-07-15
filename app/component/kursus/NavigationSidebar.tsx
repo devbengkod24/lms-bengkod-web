@@ -198,7 +198,7 @@ const NavigationSidebar = ({
     setExpandedSubSections((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(subSectionId)) newSet.delete(subSectionId);
-      else newSet.add(subSectionId);
+      else newSet.add(subSectionId)
       return newSet;
     });
   };
@@ -232,7 +232,9 @@ const NavigationSidebar = ({
   const progress = calculateProgress();
 
   const visibleSections = isStudent
-  ? sections.filter((section) => section.is_published !== false)
+  ? sections.filter((section) => 
+      section.is_published === true || (section.is_published as any) === 1
+    )
   : sections;
 
   return (
