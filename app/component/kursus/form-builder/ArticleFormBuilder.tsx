@@ -29,8 +29,7 @@ export type ArticleBlockType =
   | "video"
   | "file"
   | "rich_text"
-  | "file_upload"
-  | "voice";
+  | "file_upload";
 
 interface Block {
   id: string;
@@ -269,145 +268,6 @@ function BlockPreview({
           <span className="text-xs text-gray-500 mt-1 truncate max-w-full px-2">
             {block.uploadInstruction}
           </span>
-        )}
-      </div>
-    );
-  }
-  if (block.type === "voice") {
-    // Check URL types
-    const isGoogleDrive =
-      block.content.includes("drive.google.com") ||
-      block.content.includes("googledrive.com");
-    const isSoundCloud = block.content.includes("soundcloud.com");
-    const isMixcloud = block.content.includes("mixcloud.com");
-    const isYouTube =
-      block.content.includes("youtube.com") ||
-      block.content.includes("youtu.be");
-
-    // Get embed URL based on type
-    const getEmbedUrl = (url: string) => {
-      if (isGoogleDrive) {
-        if (url.includes("drive.google.com/file/d/")) {
-          const fileId = url.split("/file/d/")[1]?.split("/")[0];
-          return `https://drive.google.com/file/d/${fileId}/preview`;
-        }
-        if (url.includes("drive.google.com/open?id=")) {
-          const fileId = url.split("id=")[1]?.split("&")[0];
-          return `https://drive.google.com/file/d/${fileId}/preview`;
-        }
-      }
-      if (isSoundCloud) {
-        return `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&color=%2300FF00&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false`;
-      }
-      if (isMixcloud) {
-        return `${url.replace("www.mixcloud.com", "mixcloud.com/oembed")}`;
-      }
-      if (isYouTube) {
-        if (url.includes("youtube.com/watch")) {
-          const videoId = new URL(url).searchParams.get("v");
-          return `https://www.youtube.com/embed/${videoId}?autoplay=0&controls=1&disablekb=1&enablejsapi=1&modestbranding=1&rel=0`;
-        }
-        if (url.includes("youtu.be/")) {
-          const videoId = url.split("youtu.be/")[1]?.split("?")[0];
-          return `https://www.youtube.com/embed/${videoId}?autoplay=0&controls=1&disablekb=1&enablejsapi=1&modestbranding=1&rel=0`;
-        }
-      }
-      return url;
-    };
-
-    // For SoundCloud/Mixcloud - use oEmbed iframe approach
-    const isOEmbed = isMixcloud;
-
-    return (
-      <div
-        className={`w-full ${block.content ? "min-h-[80px]" : bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}
-      >
-        {block.content ? (
-          <div className="w-full p-3">
-            {/* WhatsApp VN Style Player */}
-            <div className="bg-gradient-to-r from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-              <div className="flex items-center gap-3">
-                {/* Play Button */}
-                <button
-                  onClick={() => {
-                    // Try to play via iframe postMessage for YouTube/Google Drive
-                    const iframe = document.getElementById(`voice-iframe-${block.id}`) as HTMLIFrameElement;
-                    if (iframe && iframe.contentWindow) {
-                      iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
-                    }
-                    // Try audio element for direct URLs
-                    const audio = document.getElementById(`voice-audio-${block.id}`) as HTMLAudioElement;
-                    if (audio) {
-                      audio.play().catch(() => {});
-                    }
-                  }}
-                  className="w-10 h-10 bg-green-500 hover:bg-green-600 rounded-full flex items-center justify-center flex-shrink-0 transition-colors shadow-md"
-                >
-                  <svg id={`play-icon-${block.id}`} className="w-5 h-5 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24">
-                    <polygon points="5 3 19 12 5 21 5 3"/>
-                  </svg>
-                </button>
-
-                {/* Waveform / Progress Bar */}
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium text-gray-700 truncate mb-1">
-                    {block.displayName || "Voice Note"}
-                  </p>
-                  {/* Fake waveform bars for VN style */}
-                  <div className="flex items-end gap-0.5 h-6">
-                    {[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30].map((i) => (
-                      <div
-                        key={i}
-                        className="w-1 bg-green-400 rounded-full animate-pulse"
-                        style={{
-                          height: `${Math.random() * 20 + 4}px`,
-                          animationDelay: `${i * 0.05}s`
-                        }}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                {/* Duration placeholder */}
-                <span className="text-xs text-gray-500 flex-shrink-0">0:00</span>
-              </div>
-
-              {/* Hidden iframe for embed playback */}
-              {(isGoogleDrive || isYouTube) && (
-                <iframe
-                  id={`voice-iframe-${block.id}`}
-                  src={getEmbedUrl(block.content)}
-                  className="hidden"
-                  allow="autoplay; encrypted-media"
-                />
-              )}
-
-              {/* Hidden audio element for direct MP3 URLs */}
-              {!isGoogleDrive && !isYouTube && !isOEmbed && (
-                <audio
-                  id={`voice-audio-${block.id}`}
-                  src={block.content}
-                  className="hidden"
-                />
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="cursor-pointer w-full h-12 bg-[#f0f5fe] rounded-[6px] flex items-center justify-center mt-2 text-[#888888] text-xs gap-1.5">
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-            >
-              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-              <line x1="12" y1="19" x2="12" y2="23" />
-              <line x1="8" y1="23" x2="16" y2="23" />
-            </svg>
-            <span>Paste URL Audio</span>
-          </div>
         )}
       </div>
     );
@@ -887,7 +747,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
                   Canvas Artikel
                 </h3>
                 <p className="text-xs text-neutral3 mt-0.5">
-                  Drag untuk mengubah urutan
+                  Seret komponen untuk mengubah urutan
                 </p>
               </div>
             </div>
@@ -1259,46 +1119,6 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
                       })
                     }
                     placeholder="Nama video"
-                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
-                  />
-                </div>
-              </div>
-            ) : activeBlock.type === "voice" ? (
-              <div className="space-y-4">
-                <div>
-                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">
-                    URL Audio
-                  </label>
-                  <input
-                    type="text"
-                    value={activeBlock.content}
-                    onChange={(e) =>
-                      handleUpdateBlock({
-                        ...activeBlock,
-                        content: e.target.value,
-                      })
-                    }
-                    placeholder="Google Drive, SoundCloud, Mixcloud, YouTube, atau direct .mp3"
-                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
-                  />
-                  <p className="text-xs text-gray-400 mt-1">
-                    Supported: Google Drive, SoundCloud, Mixcloud, YouTube, direct .mp3
-                  </p>
-                </div>
-                <div>
-                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">
-                    Nama Tampilan
-                  </label>
-                  <input
-                    type="text"
-                    value={activeBlock.displayName || ""}
-                    onChange={(e) =>
-                      handleUpdateBlock({
-                        ...activeBlock,
-                        displayName: e.target.value,
-                      })
-                    }
-                    placeholder="Nama voice"
                     className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
                   />
                 </div>

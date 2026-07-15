@@ -173,17 +173,42 @@ const TambahKelasPremiumPage = () => {
 
     setIsLoading(true);
     try {
-      await createClassroomV3({
+      const response = await createClassroomV3({
         ...formData,
         is_free: false,
       } as any);
-      toast.success("Berhasil tambah kelas premium");
+      const successMessage =
+        response?.data?.meta?.message ||
+        response?.data?.message ||
+        "Berhasil tambah kelas premium";
+      toast.success(successMessage);
       router.push(`/dashboard/${userRole}/kelas`);
     } catch (error: any) {
+      const headerMessage =
+        error?.data?.meta?.message ||
+        error?.data?.message ||
+        error?.response?.data?.meta?.message;
       const errorData = error?.data?.meta?.error || error?.data?.error;
-      if (typeof errorData === "object" && errorData !== null) {
-        const errorFields = Object.keys(errorData);
-        toast.error(`Field berikut wajib diisi: ${errorFields.join(", ")}`);
+      const fieldMessages: string[] = [];
+      if (errorData && typeof errorData === "object" && !Array.isArray(errorData)) {
+        for (const [field, messages] of Object.entries(errorData)) {
+          if (Array.isArray(messages)) {
+            for (const msg of messages) {
+              if (msg) fieldMessages.push(`${field}: ${msg}`);
+            }
+          } else if (typeof messages === "string" && messages) {
+            fieldMessages.push(`${field}: ${messages}`);
+          }
+        }
+      }
+      const composed = [
+        headerMessage,
+        ...fieldMessages,
+      ]
+        .filter(Boolean)
+        .join("\n");
+      if (composed) {
+        toast.error(composed, { autoClose: 6000 });
       } else if (typeof errorData === "string") {
         toast.error(errorData);
       } else {

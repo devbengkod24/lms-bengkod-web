@@ -62,9 +62,27 @@ const EditKelasFreePage = () => {
         course_percent: data.course_percent ?? 100,
         assignment_percent: data.assignment_percent ?? 0,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Gagal mengambil detail kelas:", error);
-      toast.error("Gagal memuat data kelas. Silakan coba lagi.");
+      const headerMessage =
+        error?.data?.meta?.message ||
+        error?.data?.message ||
+        error?.response?.data?.meta?.message;
+      const errorData = error?.data?.meta?.error || error?.data?.error;
+      const fieldMessages: string[] = [];
+      if (errorData && typeof errorData === "object" && !Array.isArray(errorData)) {
+        for (const [field, messages] of Object.entries(errorData)) {
+          if (Array.isArray(messages)) {
+            for (const msg of messages) {
+              if (msg) fieldMessages.push(`${field}: ${msg}`);
+            }
+          } else if (typeof messages === "string" && messages) {
+            fieldMessages.push(`${field}: ${messages}`);
+          }
+        }
+      }
+      const composed = [headerMessage, ...fieldMessages].filter(Boolean).join("\n");
+      toast.error(composed || "Gagal memuat data kelas. Silakan coba lagi.", { autoClose: 6000 });
       router.back();
     } finally {
       setIsFetching(false);
@@ -89,14 +107,34 @@ const EditKelasFreePage = () => {
     setIsLoading(true);
     try {
       const { is_free: _isFree, start_class: _startClass, ...editableData } = formData;
-      await putClassroomV3(classroomId, editableData as any);
-      toast.success("Berhasil update kelas free");
+      const response = await putClassroomV3(classroomId, editableData as any);
+      const successMessage =
+        response?.data?.meta?.message ||
+        response?.data?.message ||
+        "Berhasil update kelas free";
+      toast.success(successMessage);
       router.push(`/dashboard/${userRole}/kelas`);
     } catch (error: any) {
+      const headerMessage =
+        error?.data?.meta?.message ||
+        error?.data?.message ||
+        error?.response?.data?.meta?.message;
       const errorData = error?.data?.meta?.error || error?.data?.error;
-      if (typeof errorData === "object" && errorData !== null) {
-        const errorFields = Object.keys(errorData);
-        toast.error(`Field berikut wajib diisi: ${errorFields.join(", ")}`);
+      const fieldMessages: string[] = [];
+      if (errorData && typeof errorData === "object" && !Array.isArray(errorData)) {
+        for (const [field, messages] of Object.entries(errorData)) {
+          if (Array.isArray(messages)) {
+            for (const msg of messages) {
+              if (msg) fieldMessages.push(`${field}: ${msg}`);
+            }
+          } else if (typeof messages === "string" && messages) {
+            fieldMessages.push(`${field}: ${messages}`);
+          }
+        }
+      }
+      const composed = [headerMessage, ...fieldMessages].filter(Boolean).join("\n");
+      if (composed) {
+        toast.error(composed, { autoClose: 6000 });
       } else if (typeof errorData === "string") {
         toast.error(errorData);
       } else {

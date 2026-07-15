@@ -215,8 +215,33 @@ export default function DetailTambahKelas() {
       router.back();
     } catch (error: any) {
       console.error("Error saving assignment:", error);
-      const errorMsg = error?.data?.error || error?.message || "Gagal menyimpan tugas";
-      toast.error(errorMsg);
+      const headerMessage =
+        error?.data?.meta?.message ||
+        error?.data?.message ||
+        error?.response?.data?.meta?.message;
+      const errorData = error?.data?.meta?.error || error?.data?.error;
+      const fieldMessages: string[] = [];
+      if (errorData && typeof errorData === "object" && !Array.isArray(errorData)) {
+        for (const [field, messages] of Object.entries(errorData)) {
+          if (Array.isArray(messages)) {
+            for (const msg of messages) {
+              if (msg) fieldMessages.push(`${field}: ${msg}`);
+            }
+          } else if (typeof messages === "string" && messages) {
+            fieldMessages.push(`${field}: ${messages}`);
+          }
+        }
+      }
+      const composed = [headerMessage, ...fieldMessages].filter(Boolean).join("\n");
+      if (composed) {
+        toast.error(composed, { autoClose: 6000 });
+      } else if (typeof errorData === "string") {
+        toast.error(errorData);
+      } else if (error?.message) {
+        toast.error(error.message);
+      } else {
+        toast.error("Gagal menyimpan tugas");
+      }
     } finally {
       setIsLoading(false);
     }
@@ -280,7 +305,7 @@ export default function DetailTambahKelas() {
           {idAssignment ? "Edit Tugas" : "Tambah Tugas"}
         </h1>
         <p className="text-sm text-gray-500 mt-1">
-          Gunakan form builder untuk membuat tugas dengan komponen drag & drop
+          Gunakan form builder untuk membuat tugas dengan seret komponen
         </p>
       </div>
 

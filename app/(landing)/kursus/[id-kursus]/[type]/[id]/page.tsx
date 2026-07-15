@@ -59,13 +59,19 @@ export default function ContentPage() {
   const segment3 = pathParts[3] || "";
   const segment4 = pathParts[4];
 
-  let contentType: "sub-section" | "sub-sub-section";
+  let contentType: "sub-section" | "sub-sub-section" | "quiz" | "assignment";
   let contentId: number;
   if (segment3 === "sub-section" && segment4) {
     contentType = "sub-section";
     contentId = Number(segment4);
-  } else if (segment3 === "sub-sub-section") {
+  } else if (segment3 === "sub-sub-section" && segment4) {
     contentType = "sub-sub-section";
+    contentId = Number(segment4);
+  } else if (segment3 === "quiz" && segment4) {
+    contentType = "quiz";
+    contentId = Number(segment4);
+  } else if (segment3 === "assignment" && segment4) {
+    contentType = "assignment";
     contentId = Number(segment4);
   } else {
     contentType = "sub-sub-section";
@@ -171,7 +177,14 @@ export default function ContentPage() {
           });
         });
 
-        const currentTypeFilter = contentType === "sub-section" ? "SUB_SECTION" : "SUB_SUB_SECTION";
+        const currentTypeFilter =
+          contentType === "sub-section"
+            ? "SUB_SECTION"
+            : contentType === "quiz"
+              ? "QUIZ"
+              : contentType === "assignment"
+                ? "ASSIGNMENT"
+                : "SUB_SUB_SECTION";
         const currentIndex = allItems.findIndex((a) => a.id === contentId && a.type === currentTypeFilter);
         const prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
         const nextItem = currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
@@ -369,9 +382,19 @@ export default function ContentPage() {
       setIsAssignmentSubmitted(true);
       addCompletedItem(contentId);
       toast.success("Jawaban berhasil dikirim!");
-    } catch (error) {
+    } catch (error: any) {
       console.error("Submit error:", error);
-      toast.error("Gagal mengirim jawaban. Silakan coba lagi.");
+      let errorMessage = error.message || "Gagal mengirim jawaban. Silakan coba lagi.";
+      const errorData = error.data?.error || error.error;
+      if (errorData && typeof errorData === "object") {
+        const messages = Object.values(errorData).flat();
+        if (messages.length > 0) {
+          errorMessage = messages.filter(Boolean).join("\n");
+        }
+      } else if (error.data?.message) {
+        errorMessage = error.data.message;
+      }
+      toast.error(errorMessage);
     } finally {
       setIsAssignmentSubmitting(false);
     }

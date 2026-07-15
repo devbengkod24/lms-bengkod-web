@@ -899,7 +899,7 @@ return (
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h3 className="font-bold text-primary1 text-lg">Canvas Tugas</h3>
-                <p className="text-xs text-neutral3 mt-0.5">Drag untuk mengubah urutan</p>
+                <p className="text-xs text-neutral3 mt-0.5">Seret komponen untuk mengubah urutan</p>
               </div>
             </div>
             <input

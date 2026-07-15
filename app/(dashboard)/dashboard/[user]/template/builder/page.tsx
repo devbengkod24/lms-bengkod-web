@@ -321,7 +321,7 @@ export default function BuilderPage() {
     setDraggingType(null);
   };
 
-  // ── Reorder components via drag & drop ───────────────────
+  // ── Reorder components via Seret & Lepaskan ───────────────────
   const handleDragEnd = (result: DropResult) => {
     if (!result.destination) return;
     const srcIdx = result.source.index;
@@ -539,7 +539,7 @@ export default function BuilderPage() {
             <p className="text-xs font-bold text-[#888888] uppercase tracking-wider">
               Toolbox
             </p>
-            <p className="text-xs text-[#888888] mt-0.5">Drag ke canvas</p>
+            <p className="text-xs text-[#888888] mt-0.5">Seret ke canvas</p>
           </div>
           <div className="border-t border-[#e2e8f0]">
             {tools.map((tool) => (

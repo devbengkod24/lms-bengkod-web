@@ -281,7 +281,7 @@ function TugasFileUpload({ label }: { label?: string }) {
         <polyline points="17 8 12 3 7 8" />
         <line x1="12" y1="3" x2="12" y2="15" />
       </svg>
-      <p className="text-sm font-medium text-neutral1 mb-1">Drag & drop file di sini</p>
+      <p className="text-sm font-medium text-neutral1 mb-1">Seret dan lepaskan file di sini</p>
       <p className="text-xs text-neutral3">atau klik untuk memilih file</p>
     </div>
   );
@@ -642,7 +642,7 @@ export default function SubSectionPreviewPage() {
                           className="border-2 border-dashed border-gray-200 rounded-lg min-h-[100px] flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors"
                         >
                           <svg className="w-6 h-6 text-gray-400 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" /><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3" /></svg>
-                          <p className="text-[13px] text-gray-500">Drag & drop file di sini</p>
+                          <p className="text-[13px] text-gray-500">Seret & Lepaskan file di sini</p>
                           <span className="text-[12px] text-gray-400">atau klik untuk memilih file</span>
                         </label>
                         {uploadedFile && (

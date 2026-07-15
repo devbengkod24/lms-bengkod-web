@@ -368,7 +368,7 @@ export default function EditBuilderPage() {
     setDraggingType(null);
   };
 
-  // ── Reorder components via drag & drop ───────────────────
+  // ── Reorder components via Seret & Lepaskan ───────────────────
   const handleDragEnd = (result: DropResult) => {
     if (!result.destination) return;
     const srcIdx = result.source.index;

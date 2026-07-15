@@ -127,9 +127,19 @@ export default function AssignmentPage() {
       setSubmittedAnswers(submissionData.answers || []);
       setIsSubmitted(true);
       toast.success("Jawaban berhasil dikirim!");
-    } catch (error) {
+    } catch (error: any) {
       console.error("Submit error:", error);
-      toast.error("Gagal mengirim jawaban. Silakan coba lagi.");
+      let errorMessage = error.message || "Gagal mengirim jawaban. Silakan coba lagi.";
+      const errorData = error.data?.error || error.error;
+      if (errorData && typeof errorData === "object") {
+        const messages = Object.values(errorData).flat();
+        if (messages.length > 0) {
+          errorMessage = messages.filter(Boolean).join("\n");
+        }
+      } else if (error.data?.message) {
+        errorMessage = error.data.message;
+      }
+      toast.error(errorMessage);
     } finally {
       setIsSubmitting(false);
     }

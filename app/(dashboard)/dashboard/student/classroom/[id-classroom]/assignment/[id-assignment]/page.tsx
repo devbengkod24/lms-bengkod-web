@@ -437,7 +437,7 @@ const StudentClassroomTaskDetailPage = () => {
                         <polyline points="17 8 12 3 7 8" />
                         <line x1="12" y1="3" x2="12" y2="15" />
                       </svg>
-                      Upload Jawaban
+                      Kirim Jawaban
                     </p>
                     {block.points && (
                       <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
@@ -474,7 +474,7 @@ const StudentClassroomTaskDetailPage = () => {
                             <polyline points="20 6 9 17 4 12" />
                           </svg>
                         </div>
-                        <span className="text-[13px] text-gray-700">File sudah diupload</span>
+                        <span className="text-[13px] text-gray-700">File sudah dikirim</span>
                       </div>
                     );
                   })() : (
@@ -492,7 +492,7 @@ const StudentClassroomTaskDetailPage = () => {
                           <line x1="12" y1="12" x2="12" y2="21" />
                           <path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3" />
                         </svg>
-                        <p className="text-[13px] text-gray-500">Drag & drop file di sini</p>
+                        <p className="text-[13px] text-gray-500">Seret & Lepaskan file di sini</p>
                         <span className="text-[12px] text-gray-400">atau klik untuk memilih file</span>
                       </label>
                       {uploadedFiles[blockKey] && (
