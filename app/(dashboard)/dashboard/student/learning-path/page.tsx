@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getAllPathTaken } from "@/app/api/student/path";
 import LearningPathList from "./_components/LearningPathList";
 import {
@@ -8,24 +8,27 @@ import {
 } from "@/app/interface/dashboard/student/LearningPath";
 import LearningPathFilter from "./_components/LearningPathFilter";
 
+type FilterId = LearningStatus | "belum selesai" | "semua";
+
 const StudentClassroomPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const sections: { id: LearningStatus; label: string }[] = [
+  const sections: { id: FilterId; label: string }[] = [
     { id: "dipelajari", label: "Dipelajari" },
     { id: "belum dipelajari", label: "Belum Dipelajari" },
+    { id: "belum selesai", label: "Belum Selesai" },
     { id: "selesai", label: "Selesai" },
   ];
-  const [activeSection, setActiveSection] = useState<LearningStatus>(sections[0].id);
+  const [activeSection, setActiveSection] = useState<FilterId>(sections[0].id);
 
-  const [allPathData, setAllPathData] = useState<LearningPathResponse[]>();
+  const [allPathData, setAllPathData] = useState<LearningPathResponse[]>([]);
 
-  const fetchData = async (status?: LearningStatus) => {
+  // Ambil semua data dari backend (tanpa filter status) supaya client-side bisa filter akurat
+  const fetchData = async () => {
     try {
-      const responsePathData = await getAllPathTaken(status);
-      setAllPathData(responsePathData.data);
-      console.log("responsePathData", responsePathData.data);
+      const responsePathData = await getAllPathTaken();
+      setAllPathData(responsePathData.data || []);
     } catch (error) {
       setError(error.message);
     }
@@ -33,9 +36,28 @@ const StudentClassroomPage = () => {
   };
 
   useEffect(() => {
-    fetchData(activeSection);
-    console.log("activeSection", activeSection);
-  }, [activeSection]);
+    fetchData();
+  }, []);
+
+  // Filter data sesuai tab aktif — sebagai backup agar konsisten dengan backend
+  const filteredData = useMemo(() => {
+    if (!allPathData) return [];
+    switch (activeSection) {
+      case "dipelajari":
+        return allPathData.filter((p) => p.learning_status === "dipelajari");
+      case "belum dipelajari":
+        return allPathData.filter((p) => p.learning_status === "belum dipelajari");
+      case "selesai":
+        return allPathData.filter((p) => p.learning_status === "selesai");
+      case "belum selesai":
+        return allPathData.filter(
+          (p) => p.learning_status !== "selesai",
+        );
+      case "semua":
+      default:
+        return allPathData;
+    }
+  }, [allPathData, activeSection]);
 
   if (isLoading) {
     return (
@@ -61,7 +83,7 @@ const StudentClassroomPage = () => {
               className="rounded-2xl overflow-hidden shadow-md bg-white"
             >
               {/* Thumbnail skeleton (match card height 136px) */}
-              <div className="w-full h-[136px] bg-neutral5 animate-pulse" />
+              <div className="w-full h-[136px] bg-neutral5 animate-pulse rounded" />
               {/* Body skeleton (match p-[14px] flex-col gap-1.5) */}
               <div className="p-[14px] flex flex-col gap-1.5">
                 {/* Title (line-clamp-2) */}
@@ -100,13 +122,13 @@ const StudentClassroomPage = () => {
             <div className="flex flex-row justify-between items-center">
               {/* Filter */}
               <LearningPathFilter
-                sections={sections}
-                activeSection={activeSection}
-                setActiveSection={setActiveSection}
+                sections={sections as any}
+                activeSection={activeSection as any}
+                setActiveSection={setActiveSection as any}
               />
             </div>
             <div className="mt-2">
-              <LearningPathList allPathData={allPathData || []} />
+              <LearningPathList allPathData={filteredData} />
             </div>
           </div>
         </div>
