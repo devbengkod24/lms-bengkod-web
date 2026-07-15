@@ -214,8 +214,16 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
 }) => {
   const storageKey = itemId || courseId || "";
 
+  const isComingFromPreview =
+    fromPreview ||
+    (typeof window !== "undefined" &&
+      itemId &&
+      localStorage.getItem(`preview_${itemId}`) !== null)
+      ? true
+      : false;
+
   const [title, setTitle] = useState(() => {
-    if (typeof window !== "undefined" && storageKey && itemId && fromPreview) {
+    if (typeof window !== "undefined" && storageKey && itemId && isComingFromPreview) {
       const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
       if (saved) {
         try {
@@ -228,7 +236,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   });
 
   const [startTime, setStartTime] = useState(() => {
-    if (typeof window !== "undefined" && storageKey && itemId && fromPreview) {
+    if (typeof window !== "undefined" && storageKey && itemId && isComingFromPreview) {
       const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
       if (saved) {
         try {
@@ -241,7 +249,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   });
 
   const [deadline, setDeadline] = useState(() => {
-    if (typeof window !== "undefined" && storageKey && itemId && fromPreview) {
+    if (typeof window !== "undefined" && storageKey && itemId && isComingFromPreview) {
       const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
       if (saved) {
         try {
@@ -254,7 +262,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   });
 
   const [blocks, setBlocks] = useState<Block[]>(() => {
-    if (typeof window !== "undefined" && storageKey && itemId && fromPreview) {
+    if (typeof window !== "undefined" && storageKey && itemId && isComingFromPreview) {
       const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
       if (saved) {
         try {
@@ -273,7 +281,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   const [showPreview, setShowPreview] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
   const [selectedType, setSelectedType] = useState<"task" | "uts" | "uas">((): "task" | "uts" | "uas" => {
-    if (typeof window !== "undefined" && storageKey && itemId && fromPreview) {
+    if (typeof window !== "undefined" && storageKey && itemId && isComingFromPreview) {
       const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
       if (saved) {
         try {
@@ -363,10 +371,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       }
 
       // Skip API fetch if just came back from preview (keep local changes)
-      const skipApiFetch =
-        fromPreview ||
-        (typeof window !== "undefined" &&
-          localStorage.getItem(`preview_${itemId}`) !== null);
+      const skipApiFetch = isComingFromPreview;
 
       // Fetch from API if valid numeric itemId AND not just came back from preview
       if (
@@ -460,7 +465,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
           .finally(() => {
             isFetchingRef.current = false;
           });
-      } else if (fromPreview) {
+      } else {
         console.log(
           "[TugasFormBuilder] Using localStorage fallback, storageKey:",
           storageKey,

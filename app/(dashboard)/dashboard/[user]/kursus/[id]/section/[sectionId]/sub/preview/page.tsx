@@ -1,8 +1,9 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { marked } from "marked";
+
 
 type CategoryType = "article" | "tugas" | "quiz";
 
@@ -292,6 +293,7 @@ function TugasFileUpload({ label }: { label?: string }) {
 // ============================================================
 export default function SubSectionPreviewPage() {
   const searchParams = useSearchParams();
+  const params = useParams();
   const router = useRouter();
 
   const rawCategory = searchParams.get("category") || "article";
@@ -299,7 +301,7 @@ export default function SubSectionPreviewPage() {
   const itemId = searchParams.get("itemId") || "";
   const itemName = searchParams.get("name") || "Untitled";
   const courseId = searchParams.get("courseId") || "";
-  const sectionId = searchParams.get("sectionId") || "";
+  const sectionId = (params.sectionId as string) || searchParams.get("sectionId") || "";
   const userRole = searchParams.get("userRole") || "admin";
 
   const [title, setTitle] = useState("");
@@ -379,10 +381,10 @@ export default function SubSectionPreviewPage() {
   }, [itemId, category, itemName]);
 
   const getBackUrl = () => {
-    return `/dashboard/${userRole}/kursus/${courseId}/section/${sectionId}/sub/form-builder?itemId=${itemId}&category=${category}&courseId=${courseId}&sectionId=${sectionId}`;
+    return `/dashboard/${userRole}/kursus/${courseId}/section/${sectionId}/sub/form-builder?itemId=${itemId}&category=${category}&courseId=${courseId}&sectionId=${sectionId}&fromPreview=true`;
   };
 
-  const handleBack = () => router.back();
+  const handleBack = () => router.push(getBackUrl());
 
   if (loading) {
     return (
@@ -769,19 +771,6 @@ export default function SubSectionPreviewPage() {
 
   return (
     <div className="w-full px-4">
-      {/* Back Button */}
-      <div className="mb-4">
-        <button
-          onClick={handleBack}
-          className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 transition-colors"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="19" y1="12" x2="5" y2="12" />
-            <polyline points="12 19 5 12 12 5" />
-          </svg>
-          Kembali ke Form Builder
-        </button>
-      </div>
       {renderPreview()}
     </div>
   );
