@@ -154,7 +154,7 @@ export default function QuizStudentListPage() {
                   {student.total_score != null ? <span className={`font-medium ${student.total_score >= 75 ? "text-green-700" : student.total_score >= 50 ? "text-amber-600" : "text-red-700"}`}>{student.total_score}/100</span> : <span className="text-gray-400">-</span>}
                 </td>
                 <td className="px-6 py-3 w-[15%]">
-                  {student.submitted_at ? new Date(student.submitted_at).toLocaleString("sv-SE").replace("T", " ").slice(0, 19) : "-"}
+                  {student.updated_at || student.last_attempted_at || student.attempted_at || student.submitted_at ? new Date(student.updated_at || student.last_attempted_at || student.attempted_at || student.submitted_at).toLocaleString("sv-SE").replace("T", " ").slice(0, 19) : "-"}
                 </td>
                 <td className="px-6 py-3 w-[10%]">
                   {student.status && student.id ? (

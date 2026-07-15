@@ -872,20 +872,7 @@ export default function BuilderPage() {
                     className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors"
                   />
                 </div>
-                <div>
-                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wider block mb-1.5">
-                    Instruksi Upload
-                  </label>
-                  <textarea
-                    value={activeComp.hint}
-                    onChange={(e) =>
-                      handleUpdateHint(activeComp.id, e.target.value)
-                    }
-                    placeholder="Petunjuk untuk upload file..."
-                    className="w-full border border-gray-200 rounded-[8px] px-3 py-2 text-sm text-primary1 outline-none focus:border-primary1 transition-colors resize-none"
-                    rows={3}
-                  />
-                </div>
+
               </div>
             ) : isChoiceType ? (
               <div className="space-y-4">

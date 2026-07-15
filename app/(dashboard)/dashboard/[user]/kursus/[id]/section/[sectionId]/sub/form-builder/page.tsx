@@ -2,7 +2,7 @@
 
 import { useSearchParams, useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import ArticleFormBuilder from "@/app/component/kursus/form-builder/ArticleFormBuilder";
 import QuizFormBuilder from "@/app/component/kursus/form-builder/QuizFormBuilder";
 import TugasFormBuilder from "@/app/component/kursus/form-builder/TugasFormBuilder";
@@ -52,14 +52,29 @@ export default function SubSectionFormBuilderPage() {
   const subSectionId = searchParams.get("subSectionId") || "";
   const sectionId = (params.sectionId as string) || "";
   const isFromSection = searchParams.get("fromSection") === "true"; // Check if coming from section-level edit
+  const fromPreview = searchParams.get("fromPreview") === "true";
   const isTemporaryId =
     itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
 
-  const [title, setTitle] = useState(itemName);
+  const [title, setTitle] = useState(() => {
+    // Try to restore title from localStorage on mount (e.g., after coming back from preview)
+    if (typeof window !== "undefined") {
+      const savedTitle = localStorage.getItem(`title_${itemId}`);
+      if (savedTitle) return savedTitle;
+    }
+    return itemName;
+  });
   const [isEditingTitle, setIsEditingTitle] = useState(isFromSection); // Auto-focus edit if from section
   const [showSaveSuccess, setShowSaveSuccess] = useState(false);
   const [showSaveError, setShowSaveError] = useState(false);
   const [saveErrorMessage, setSaveErrorMessage] = useState("");
+
+  // Keep localStorage title in sync whenever title changes
+  useEffect(() => {
+    if (itemId && title) {
+      localStorage.setItem(`title_${itemId}`, title);
+    }
+  }, [title, itemId]);
 
   const getBackUrl = () => {
     const courseId = searchParams.get("courseId") || "";
@@ -982,7 +997,7 @@ export default function SubSectionFormBuilderPage() {
       <div className="lg:max-w-screen-xl mx-auto px-2 lg:px-4 pb-4 pt-4">
         {normalizedCategory === "article" && (
           <ArticleFormBuilder
-            initialTitle={itemName}
+            initialTitle={title}
             courseId={searchParams.get("courseId") || ""}
             itemId={itemId}
             subSectionId={subSectionId}
@@ -996,7 +1011,7 @@ export default function SubSectionFormBuilderPage() {
         )}
         {normalizedCategory === "quiz" && (
           <QuizFormBuilder
-            initialTitle={itemName}
+            initialTitle={title}
             courseId={searchParams.get("courseId") || ""}
             itemId={itemId}
             subSectionId={subSectionId}
@@ -1010,7 +1025,8 @@ export default function SubSectionFormBuilderPage() {
         )}
         {normalizedCategory === "tugas" && (
           <TugasFormBuilder
-            initialTitle={itemName}
+            initialTitle={title}
+            fromPreview={fromPreview}
             courseId={searchParams.get("courseId") || ""}
             itemId={itemId}
             subSectionId={subSectionId}

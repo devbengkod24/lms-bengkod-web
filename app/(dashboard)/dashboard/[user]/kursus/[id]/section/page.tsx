@@ -555,7 +555,7 @@ const SectionKursusPage = () => {
     try {
       await putAdminSectionPublish(sid, newPublishedState);
       toast.success(
-        newPublishedState ? "Section published" : "Section unpublished",
+        newPublishedState ? "Section berhasil dipublikasi" : "Section berhasil disembunyikan",
       );
     } catch (error: any) {
       // Revert on error
@@ -570,14 +570,14 @@ const SectionKursusPage = () => {
         return next;
       });
       toast.error(
-        `Failed to update visibility: ${error.message ?? "Unknown error"}`,
+        `Gagal mengubah visibilitas: ${error.message ?? "Terjadi kesalahan"}`,
       );
     }
   };
 
   const handlePostSection = async () => {
     if (!titleSection.trim()) {
-      toast.error("Please enter a section title");
+      toast.error("Harap masukkan judul section");
       return;
     }
 
@@ -607,7 +607,7 @@ const SectionKursusPage = () => {
       }
       const response = await postAdminSectionCourses(payload);
       console.log("POST response:", JSON.stringify(response));
-      toast.success("Successfully add section");
+      toast.success("Section berhasil ditambahkan");
       handleCloseModal();
 
       // Get the newly created section ID from API response
@@ -630,24 +630,24 @@ const SectionKursusPage = () => {
       // Biarkan user mengedit dari tombol edit yang ada di list section
       await fetchData();
     } catch (error: any) {
-      toast.error(`Failed to add section: ${error.message ?? "Unknown error"}`);
+      toast.error(`Gagal menambahkan section: ${error.message ?? "Terjadi kesalahan"}`);
     }
   };
 
   const handleUpdateSection = async () => {
     if (!titleSection.trim()) {
-      toast.error("Please enter a section title");
+      toast.error("Harap masukkan judul section");
       return;
     }
 
     try {
       await putAdminSectionCourses(Number(sectionId), { title: titleSection });
-      toast.success("Successfully change the section");
+      toast.success("Section berhasil diperbarui");
       handleCloseUpdateModal();
       await fetchData();
     } catch (error: any) {
       toast.error(
-        `Failed to change the section: ${error.message ?? "Unknown error"}`,
+        `Gagal mengubah section: ${error.message ?? "Terjadi kesalahan"}`,
       );
     }
   };
@@ -665,7 +665,7 @@ const SectionKursusPage = () => {
         } catch {
           // fallback: update local state only
         }
-        toast.success("Successfully delete the sub section");
+        toast.success("Sub section berhasil dihapus");
         setSectionSubSections((prev) => {
           const next = { ...prev };
           for (const key of Object.keys(next)) {
@@ -692,7 +692,7 @@ const SectionKursusPage = () => {
         } catch {
           // fallback: update local state only
         }
-        toast.success("Successfully delete the section");
+        toast.success("Section berhasil dihapus");
         setListSections((prev) => {
           const updated = prev.filter((s) => s.id !== deleteId);
           return updated;
@@ -714,7 +714,7 @@ const SectionKursusPage = () => {
         } catch {
           // fallback: update local state only
         }
-        toast.success("Successfully delete the article");
+        toast.success("Konten berhasil dihapus");
         setSectionSubSections((prev) => {
           const next = { ...prev };
           for (const key of Object.keys(next)) {
@@ -752,7 +752,7 @@ const SectionKursusPage = () => {
       handleCloseDeleteModal();
       await fetchData();
     } catch (error: any) {
-      toast.error(`Failed to delete: ${error.message ?? "Unknown error"}`);
+      toast.error(`Gagal menghapus: ${error.message ?? "Terjadi kesalahan"}`);
     }
   };
 
@@ -793,12 +793,12 @@ const SectionKursusPage = () => {
 
   const handlePostSubSubSection = async () => {
     if (!subSubSectionName.trim()) {
-      toast.error("Please enter a sub sub section name");
+      toast.error("Harap masukkan nama sub section");
       return;
     }
 
     if (subSubSectionParentId == null) {
-      toast.error("Parent sub section not found");
+      toast.error("Parent sub section tidak ditemukan");
       return;
     }
 
@@ -915,10 +915,10 @@ const SectionKursusPage = () => {
         console.log("Replaced temp item", newItem.id, "with real ID:", realId, "- item now visible in UI");
       }
 
-      toast.success("Successfully add sub sub section");
+      toast.success("Konten berhasil ditambahkan");
     } catch (error: any) {
       toast.error(
-        `Failed to add sub sub section: ${error.message ?? "Unknown error"}`,
+        `Gagal menambahkan konten: ${error.message ?? "Terjadi kesalahan"}`,
       );
       // Revert optimistic update on error
       setSectionSubSections((prev) => {
@@ -964,12 +964,12 @@ const SectionKursusPage = () => {
 
   const handlePostSubSection = async () => {
     if (!subSectionName.trim()) {
-      toast.error("Please enter a sub section name");
+      toast.error("Harap masukkan nama sub section");
       return;
     }
 
     if (subSectionParentId == null) {
-      toast.error("Parent section not found");
+      toast.error("Section parent tidak ditemukan");
       return;
     }
 
@@ -1067,10 +1067,10 @@ const SectionKursusPage = () => {
         );
       }
 
-      toast.success("Successfully add sub section");
+      toast.success("Sub section berhasil ditambahkan");
     } catch (error: any) {
       toast.error(
-        `Failed to add sub section: ${error.message ?? "Unknown error"}`,
+        `Gagal menambahkan sub section: ${error.message ?? "Terjadi kesalahan"}`,
       );
       // Revert optimistic update on error
       setSectionSubSections((prev) => {

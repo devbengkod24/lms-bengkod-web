@@ -1,7 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
-import { useRouter } from "next/navigation";
+import { useSearchParams, useRouter, useParams } from "next/navigation";
 
 type CategoryType = "article" | "tugas" | "quiz";
 
@@ -90,7 +89,9 @@ function VideoPreview({ src }: { src?: string }) {
 export default function KelasTugasPreviewPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const params = useParams();
 
+  const userRole = (params.user as string) || "asisten";
   const idClassroom = searchParams.get("idClassroom") || "";
   const idAssignment = searchParams.get("idAssignment") || "new";
 
@@ -133,7 +134,10 @@ export default function KelasTugasPreviewPage() {
   }, [idAssignment]);
 
   const handleBack = () => {
-    const backUrl = `../tambah-tugas?idClassroom=${idClassroom}${idAssignment !== "new" ? `&idAssignment=${idAssignment}` : ""}`;
+    const isEdit = idAssignment && idAssignment !== "new";
+    const backUrl = isEdit
+      ? `/dashboard/${userRole}/kelas/${idClassroom}/edit-tugas?idClassroom=${idClassroom}&idAssignment=${idAssignment}&fromPreview=true`
+      : `/dashboard/${userRole}/kelas/${idClassroom}/tambah-tugas?idClassroom=${idClassroom}&fromPreview=true`;
     router.push(backUrl);
   };
 
@@ -283,7 +287,7 @@ export default function KelasTugasPreviewPage() {
                           <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
                           Upload jawaban
                         </p>
-                        {block.points && (
+                        {(block.points !== undefined && block.points !== null) && (
                           <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
                             {block.points} poin
                           </span>
@@ -330,7 +334,7 @@ export default function KelasTugasPreviewPage() {
                           <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
                           Jawaban
                         </p>
-                        {block.points && (
+                        {(block.points !== undefined && block.points !== null) && (
                           <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
                             {block.points} poin
                           </span>

@@ -262,8 +262,8 @@ export default function PenilaianTugas() {
                   {getStatusBadge(sub.status)}
                 </td>
                 <td className="px-6 py-4 text-neutral2">
-                  {sub.submitted_at
-                    ? new Date(sub.submitted_at).toLocaleString("id-ID", {
+                  {(sub.updated_at || sub.submitted_at)
+                    ? new Date(sub.updated_at || sub.submitted_at).toLocaleString("id-ID", {
                         day: "2-digit",
                         month: "long",
                         year: "numeric",

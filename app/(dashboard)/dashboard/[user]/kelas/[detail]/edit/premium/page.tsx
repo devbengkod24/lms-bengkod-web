@@ -269,6 +269,7 @@ const EditKelasPremiumPage = () => {
 
     setIsLoading(true);
     try {
+      const { is_free: _isFree, start_class: _startClass, ...editableData } = formData;
       const response = await putClassroomV3(classroomId, editableData as any);
       const successMessage =
         response?.data?.meta?.message ||
