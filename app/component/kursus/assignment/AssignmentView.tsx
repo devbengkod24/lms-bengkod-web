@@ -55,13 +55,18 @@ export default function AssignmentView({
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-24">
+    <div className="w-full pb-10">
       {/* Header */}
       <div className="mb-8">
+        <div className="flex items-center gap-2 mb-3">
+          <span className="px-2.5 py-0.5 bg-[#E8F0FE] text-[#1A73E8] text-[10px] font-bold tracking-wider rounded uppercase">
+            ASSIGNMENT
+          </span>
+        </div>
         {isSubmitted ? (
           <div className="flex items-start justify-between gap-3 sm:gap-4">
             <div>
-              <h2 className="text-xl font-semibold text-neutral1 mb-1">{title}</h2>
+              <h2 className="text-2xl font-bold text-[#0F172A] mb-1">{title}</h2>
               <p className="text-xs sm:text-sm text-neutral2">
                 Terkumpul pada {formatDate(submittedAt)}
               </p>
@@ -89,7 +94,7 @@ export default function AssignmentView({
             )}
           </div>
         ) : (
-          <h2 className="text-xl font-semibold text-neutral1">{title}</h2>
+          <h2 className="text-2xl font-bold text-[#0F172A]">{title}</h2>
         )}
       </div>
 

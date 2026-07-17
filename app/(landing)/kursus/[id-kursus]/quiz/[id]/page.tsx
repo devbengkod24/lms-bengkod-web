@@ -139,6 +139,7 @@ export default function QuizPage() {
   }, [quizStatus, quizStartTimestamp, isAdminOrAsisten, quizId]);
 
   useEffect(() => {
+    setCurrentArticle(null);
     const fetchQuizDetail = async () => {
       try {
         // [FIX 1] Build navigation: sort by sort_order, section-level quiz pakai return

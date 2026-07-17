@@ -76,46 +76,81 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
   const totalQuestions = questions.length;
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-6">
+    <div className="w-full">
       {/* Quiz Title */}
       {quizTitle && (
-        <h2 className="text-xl font-semibold text-neutral1 mb-6">{quizTitle}</h2>
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="px-2.5 py-0.5 bg-[#E8F0FE] text-[#1A73E8] text-[10px] font-bold tracking-wider rounded uppercase">
+              QUIZ
+            </span>
+          </div>
+          <h2 className="text-2xl font-bold text-[#0F172A]">{quizTitle}</h2>
+        </div>
       )}
       {/* Questions */}
       <div className="space-y-6">
         {questions.map((q, index) => (
-          <div key={q.id} className="bg-white rounded-xl p-2">
-            {/* Question header */}
-            <div className="flex items-baseline gap-2 mb-3">
-              <span className="text-base font-medium text-neutral1">
-                {index + 1}. {q.content || "Pertanyaan"}
-              </span>
-              <span className="text-xs text-neutral3">· {q.points} poin</span>
+          <div key={q.id} className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 flex flex-col">
+            {/* Card Header (Index & Points Badge) */}
+            <div className="flex items-center justify-between mb-3">
+              <div className="text-sm font-bold text-[#0F172A]">
+                {index + 1}.
+              </div>
+              <div className="px-3 py-1 bg-[#E8F0FE] text-[#1A73E8] text-xs font-semibold rounded-full">
+                {q.points} poin
+              </div>
+            </div>
+            
+            {/* Question Content */}
+            <div className="text-sm font-semibold text-[#0F172A] mb-4 leading-relaxed">
+              {q.content || "Pertanyaan"}
             </div>
 
             {/* Question type: Single Choice */}
             {q.type === "single" && q.options && (
-              <div className="space-y-1">
+              <div className={isAdminOrAsisten ? "space-y-3 mb-2" : "space-y-2 mb-2"}>
                 {q.options.map((opt) => {
                   const isSelected = answers[q.id] === opt.label;
                   const isCorrect = isAdminOrAsisten && opt.is_correct === true;
+                  
+                  if (isAdminOrAsisten) {
+                    return (
+                      <div
+                        key={opt.id}
+                        className={`flex items-center gap-2.5 p-3 rounded-lg border text-sm transition-colors ${
+                          isCorrect ? "border-[#1A73E8] bg-[#EEF3FF] text-[#1A73E8] font-semibold" : "border-neutral4 text-[#475569]"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          checked={isCorrect}
+                          disabled
+                          className="w-4 h-4 text-[#1A73E8]"
+                        />
+                        <span>{opt.label}</span>
+                        {isCorrect && (
+                          <span className="ml-auto text-xs text-[#1A73E8] font-bold">Jawaban Benar</span>
+                        )}
+                      </div>
+                    );
+                  }
+
                   return (
                     <label
                       key={opt.id}
-                      onClick={isCorrect ? (e) => e.preventDefault() : undefined}
-                      className={`flex items-center gap-2 p-2 rounded-lg border transition-colors ${isCorrect ? "border-blue-500 bg-blue-50" : isSelected ? "border-primary1 bg-primary1/5" : "border-neutral4 hover:border-primary1/50"}`}
+                      className={`flex items-start gap-2.5 py-1.5 cursor-pointer text-sm text-[#475569] hover:text-[#1A73E8] transition-colors`}
                     >
                       <input
                         type="radio"
                         name={`question-${q.id}`}
-                        checked={isCorrect || isSelected}
-                        onChange={() => !isCorrect && handleSingleChoice(q.id, opt.label)}
-                        className="w-4 h-4 text-primary1"
+                        checked={isSelected}
+                        onChange={() => handleSingleChoice(q.id, opt.label)}
+                        className="w-4 h-4 mt-0.5 text-[#1A73E8] border-gray-300 focus:ring-[#1A73E8]"
                       />
-                      <span className={`text-sm ${isCorrect ? "text-neutral1 font-medium" : "text-neutral1"}`}>{opt.label}</span>
-                      {isCorrect && (
-                        <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
-                      )}
+                      <span className={`${isSelected ? "text-[#1A73E8] font-semibold" : ""}`}>
+                        {opt.label}
+                      </span>
                     </label>
                   );
                 })}
@@ -124,27 +159,48 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
 
             {/* Question type: Multiple Choice */}
             {q.type === "multiple" && q.options && (
-              <div className="space-y-1">
+              <div className={isAdminOrAsisten ? "space-y-3 mb-2" : "space-y-2 mb-2"}>
                 {q.options.map((opt) => {
                   const selectedOptions = (answers[q.id] as string[]) || [];
                   const isSelected = selectedOptions.includes(opt.label);
                   const isCorrect = isAdminOrAsisten && opt.is_correct === true;
+                  
+                  if (isAdminOrAsisten) {
+                    return (
+                      <div
+                        key={opt.id}
+                        className={`flex items-center gap-2.5 p-3 rounded-lg border text-sm transition-colors ${
+                          isCorrect ? "border-[#1A73E8] bg-[#EEF3FF] text-[#1A73E8] font-semibold" : "border-neutral4 text-[#475569]"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isCorrect}
+                          disabled
+                          className="w-4 h-4 text-[#1A73E8] rounded"
+                        />
+                        <span>{opt.label}</span>
+                        {isCorrect && (
+                          <span className="ml-auto text-xs text-[#1A73E8] font-bold">Jawaban Benar</span>
+                        )}
+                      </div>
+                    );
+                  }
+
                   return (
                     <label
                       key={opt.id}
-                      onClick={isCorrect ? (e) => e.preventDefault() : undefined}
-                      className={`flex items-center gap-2 p-2 rounded-lg border transition-colors ${isCorrect ? "border-blue-500 bg-blue-50" : isSelected ? "border-primary1 bg-primary1/5" : "border-neutral4 hover:border-primary1/50"}`}
+                      className={`flex items-start gap-2.5 py-1.5 cursor-pointer text-sm text-[#475569] hover:text-[#1A73E8] transition-colors`}
                     >
                       <input
                         type="checkbox"
-                        checked={isCorrect || isSelected}
-                        onChange={() => !isCorrect && handleMultipleChoice(q.id, opt.label, !isSelected)}
-                        className="w-4 h-4 text-primary1 rounded"
+                        checked={isSelected}
+                        onChange={() => handleMultipleChoice(q.id, opt.label, !isSelected)}
+                        className="w-4 h-4 mt-0.5 text-[#1A73E8] border-gray-300 focus:ring-[#1A73E8] rounded"
                       />
-                      <span className={`text-sm ${isCorrect ? "text-neutral1 font-medium" : "text-neutral1"}`}>{opt.label}</span>
-                      {isCorrect && (
-                        <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
-                      )}
+                      <span className={`${isSelected ? "text-[#1A73E8] font-semibold" : ""}`}>
+                        {opt.label}
+                      </span>
                     </label>
                   );
                 })}
@@ -153,42 +209,48 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
 
             {/* Question type: Short Text */}
             {q.type === "shorttext" && (
-              <input
-                type="text"
-                placeholder="Ketik jawaban singkat..."
-                value={isAdminOrAsisten ? (q.correct_answer_text || "") : ((answers[q.id] as string) || "")}
-                readOnly={isAdminOrAsisten}
-                onChange={(e) => !isAdminOrAsisten && handleTextAnswer(q.id, e.target.value)}
-                className={`w-full border rounded-lg px-4 py-3 text-base outline-none transition-colors ${isAdminOrAsisten ? "border-blue-500 bg-blue-50 cursor-default" : "border-neutral4 focus:border-primary1"}`}
-              />
+              <div className="mb-2">
+                <input
+                  type="text"
+                  placeholder="Ketik jawaban singkat..."
+                  value={isAdminOrAsisten ? (q.correct_answer_text || "") : ((answers[q.id] as string) || "")}
+                  readOnly={isAdminOrAsisten}
+                  onChange={(e) => !isAdminOrAsisten && handleTextAnswer(q.id, e.target.value)}
+                  className={`w-full border rounded-lg px-4 py-2.5 text-sm outline-none transition-colors ${isAdminOrAsisten ? "border-blue-500 bg-blue-50 cursor-default" : "border-neutral4 focus:border-primary1"}`}
+                />
+              </div>
             )}
 
             {/* Question type: Long Text */}
             {q.type === "longtext" && (
-              <textarea
-                placeholder={isAdminOrAsisten ? "Tidak ada kunci jawaban — penilaian manual" : "Ketik jawaban panjang..."}
-                rows={4}
-                value={(answers[q.id] as string) || ""}
-                readOnly={isAdminOrAsisten}
-                disabled={isAdminOrAsisten}
-                onChange={(e) => !isAdminOrAsisten && handleTextAnswer(q.id, e.target.value)}
-                className={`w-full border rounded-lg px-4 py-3 text-base outline-none transition-colors resize-none ${isAdminOrAsisten
-                  ? "border-neutral4 bg-neutral5 text-neutral3 cursor-not-allowed"
-                  : "border-neutral4 focus:border-primary1"
-                  }`}
-              />
+              <div className="mb-2">
+                <textarea
+                  placeholder={isAdminOrAsisten ? "Tidak ada kunci jawaban — penilaian manual" : "Ketik jawaban panjang..."}
+                  rows={4}
+                  value={(answers[q.id] as string) || ""}
+                  readOnly={isAdminOrAsisten}
+                  disabled={isAdminOrAsisten}
+                  onChange={(e) => !isAdminOrAsisten && handleTextAnswer(q.id, e.target.value)}
+                  className={`w-full border rounded-lg px-4 py-2.5 text-sm outline-none transition-colors resize-none ${isAdminOrAsisten
+                    ? "border-neutral4 bg-neutral5 text-neutral3 cursor-not-allowed"
+                    : "border-neutral4 focus:border-primary1"
+                    }`}
+                />
+              </div>
             )}
 
             {/* Question type: Number */}
             {q.type === "number" && (
-              <input
-                type="number"
-                placeholder="0"
-                value={isAdminOrAsisten ? (q.correct_answer_text || "") : ((answers[q.id] as string) || "")}
-                readOnly={isAdminOrAsisten}
-                onChange={(e) => !isAdminOrAsisten && handleTextAnswer(q.id, e.target.value)}
-                className={`w-full border rounded-lg px-4 py-3 text-base outline-none transition-colors ${isAdminOrAsisten ? "border-blue-500 bg-blue-50 cursor-default" : "border-neutral4 focus:border-primary1"}`}
-              />
+              <div className="mb-2">
+                <input
+                  type="number"
+                  placeholder="0"
+                  value={isAdminOrAsisten ? (q.correct_answer_text || "") : ((answers[q.id] as string) || "")}
+                  readOnly={isAdminOrAsisten}
+                  onChange={(e) => !isAdminOrAsisten && handleTextAnswer(q.id, e.target.value)}
+                  className={`w-full border rounded-lg px-4 py-2.5 text-sm outline-none transition-colors ${isAdminOrAsisten ? "border-blue-500 bg-blue-50 cursor-default" : "border-neutral4 focus:border-primary1"}`}
+                />
+              </div>
             )}
           </div>
         ))}

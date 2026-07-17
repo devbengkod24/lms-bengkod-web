@@ -127,6 +127,7 @@ export default function ContentPage() {
   }, []);
 
   useEffect(() => {
+    setCurrentArticle(null);
     const fetchArticleContent = async () => {
       try {
         let parentSectionPublished = true;
@@ -464,7 +465,7 @@ export default function ContentPage() {
         .quiz-checkbox.correct { border-color: #185FA5; background-color: #185FA5; }
         .quiz-checkbox.correct::after { content: '✓'; color: white; font-size: 12px; }
       `}</style>
-      <div className="max-w-6xl mx-auto px-6 py-6">
+      <div className="w-full">
 
         {/* ── QUIZ ── */}
         {itemType === "QUIZ" && (
@@ -574,7 +575,15 @@ export default function ContentPage() {
         {/* ── ARTICLE ── */}
         {itemType === "ARTICLE" && (
           <>
-            <h1 className="text-xl font-semibold text-neutral1 mb-6 pt-4 pl-4">{contentTitle}</h1>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="px-2.5 py-0.5 bg-[#E8F0FE] text-[#1A73E8] text-[10px] font-bold tracking-wider rounded uppercase">
+                ARTICLE
+              </span>
+              <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
+                ID {contentId}
+              </span>
+            </div>
+            <h1 className="text-2xl font-bold text-[#0F172A] mb-6">{contentTitle}</h1>
             <div className="space-y-8">
               {contentBlocks.map((block, index) => (
                 <div key={index}>

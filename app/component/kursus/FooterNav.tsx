@@ -45,12 +45,16 @@ export default function FooterNav() {
       {/* Toggle button */}
       <button
         onClick={toggleSidebar}
-        className="hidden lg:block absolute top-1/2 -translate-y-1/2 z-10 w-6 h-12 items-center justify-center transition-all duration-[0.22s] ease-in-out bg-[#185FA5] border-t border-r border-b border-[#185FA5] rounded-r-md"
+        className="hidden md:flex absolute top-1/2 -translate-y-1/2 z-30 w-5 h-10 items-center justify-center transition-all duration-[0.22s] ease-in-out bg-[#1A73E8] border border-[#1A73E8] rounded-r-md shadow-sm hover:bg-[#185FA5] cursor-pointer"
         style={{ left: isSidebarCollapsed ? 0 : 260 }}
       >
-        <span className="text-white" style={{ fontSize: "16px", fontWeight: 600 }}>
-          {isSidebarCollapsed ? "››" : "‹‹"}
-        </span>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="3" stroke="currentColor" className="w-3.5 h-3.5 text-white">
+          {isSidebarCollapsed ? (
+            <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          ) : (
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+          )}
+        </svg>
       </button>
 
       {/* Footer */}
