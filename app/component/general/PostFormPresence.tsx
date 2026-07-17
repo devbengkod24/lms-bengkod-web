@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { toast } from "react-toastify";
 
 interface addFormProps {
   idClassroom: number;
@@ -10,7 +11,7 @@ const PostFormPresence: React.FC<addFormProps> = ({ onSave }) => {
 
   const handleSave = () => {
     if (!date) {
-      alert("Tanggal tidak boleh kosong!");
+      toast.error("Tanggal tidak boleh kosong!");
       return;
     }
     onSave(date); // Kirim tanggal ke handler di parent

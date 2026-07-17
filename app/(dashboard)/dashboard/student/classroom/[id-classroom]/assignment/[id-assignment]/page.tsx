@@ -9,6 +9,8 @@ import {
   submitAssignmentStudent,
 } from "@/app/api/penugasan";
 import { uploadFile } from "@/app/api/request";
+import ConfirmModal from "@/app/component/general/ConfirmModal";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const StudentClassroomTaskDetailPage = () => {
   const params = useParams();
@@ -27,6 +29,7 @@ const StudentClassroomTaskDetailPage = () => {
   const [timeLeft, setTimeLeft] = useState<string>("");
   const [isOverdue, setIsOverdue] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false); // Edit mode for re-submission before deadline
+  const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
 
   const hasFetched = useRef(false);
 
@@ -134,20 +137,9 @@ const StudentClassroomTaskDetailPage = () => {
       );
       setSubmittedAnswers(submissionData.answers || []);
       setIsSubmitted(true);
-      const successMessage = (response as any).meta?.message || "Jawaban berhasil dikirim!";
-      toast.success(successMessage);
+      toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
     } catch (err: any) {
-      let errorMessage = err.message || "Gagal mengirim jawaban. Silakan coba lagi.";
-      const errorData = err.data?.error || err.error;
-      if (errorData && typeof errorData === "object") {
-        const messages = Object.values(errorData).flat();
-        if (messages.length > 0) {
-          errorMessage = messages.filter(Boolean).join("\n");
-        }
-      } else if (err.data?.message) {
-        errorMessage = err.data.message;
-      }
-      toast.error(errorMessage);
+      toast.error(getApiErrorMessage(err, "Gagal mengirim jawaban. Silakan coba lagi."));
     } finally {
       setIsSubmitting(false);
     }
@@ -616,10 +608,9 @@ const StudentClassroomTaskDetailPage = () => {
             {/* Tombol submit (pertama kali) atau perbarui (mode edit) */}
             {((!isSubmitted) || (isSubmitted && isEditMode)) && (
               <button
-                onClick={async () => {
+                onClick={() => {
                   if (isOverdue) return;
-                  await handleSubmit();
-                  setIsEditMode(false);
+                  setShowSubmitConfirm(true);
                 }}
                 disabled={isSubmitting || isOverdue}
                 className={`px-6 py-2.5 rounded-lg font-medium text-white transition-colors ${
@@ -632,6 +623,22 @@ const StudentClassroomTaskDetailPage = () => {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={showSubmitConfirm}
+        onClose={() => setShowSubmitConfirm(false)}
+        title="Konfirmasi Pengiriman"
+        message="Apakah Anda yakin ingin mengumpulkan tugas ini?"
+        subMessage="Pastikan semua berkas dan jawaban Anda sudah benar."
+        cancelText="Periksa Lagi"
+        confirmText="Ya, Kirim Sekarang"
+        isLoading={isSubmitting}
+        onConfirm={async () => {
+          setShowSubmitConfirm(false);
+          await handleSubmit();
+          setIsEditMode(false);
+        }}
+      />
 
       <ToastContainer position="top-right" autoClose={3000} />
     </div>

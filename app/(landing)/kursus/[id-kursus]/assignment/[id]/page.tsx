@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import AssignmentView from "@/app/component/kursus/assignment/AssignmentView";
 
 export default function AssignmentPage() {
@@ -118,7 +119,7 @@ export default function AssignmentPage() {
       }
 
       const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
-      await submitQuizAnswer(idKursus, "section", assignmentId, answers, classroomId);
+      const response = await submitQuizAnswer(idKursus, "section", assignmentId, answers, classroomId);
 
       // Re-fetch my-submission untuk data lengkap
       const submissionData = await getQuizSubmission(idKursus, "section", assignmentId);
@@ -126,20 +127,10 @@ export default function AssignmentPage() {
       setSubmittedAt(submissionData.last_attempted_at || "");
       setSubmittedAnswers(submissionData.answers || []);
       setIsSubmitted(true);
-      toast.success("Jawaban berhasil dikirim!");
+      toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
     } catch (error: any) {
       console.error("Submit error:", error);
-      let errorMessage = error.message || "Gagal mengirim jawaban. Silakan coba lagi.";
-      const errorData = error.data?.error || error.error;
-      if (errorData && typeof errorData === "object") {
-        const messages = Object.values(errorData).flat();
-        if (messages.length > 0) {
-          errorMessage = messages.filter(Boolean).join("\n");
-        }
-      } else if (error.data?.message) {
-        errorMessage = error.data.message;
-      }
-      toast.error(errorMessage);
+      toast.error(getApiErrorMessage(error, "Gagal mengirim jawaban. Silakan coba lagi."));
     } finally {
       setIsSubmitting(false);
     }

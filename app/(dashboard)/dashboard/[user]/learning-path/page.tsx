@@ -11,6 +11,7 @@ import {
   getAdminListLearningPath2,
 } from "@/app/api/admin/learning-path";
 import { LearningPathResponse } from "@/app/interface/dashboard/admin/LearningPath";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import ListLearningPathSearchBar from "./_components/ListLearningPathSearchBar";
 import ListLearningPath from "./_components/ListLearningPath";
 import ListLearningPathDeleteModal from "./_components/ListLearningPathDeleteModal";
@@ -78,13 +79,13 @@ const HomeDashboardLearningPathPage = () => {
 
   const handleDelete = async () => {
     try {
-      await deleteAdminLerningPath(learningPathId);
-      toast.success(`Berhasil Menghapus Admin ${learningPathName}`);
+      const response = await deleteAdminLerningPath(learningPathId);
+      toast.success(getApiSuccessMessage(response, `Berhasil Menghapus Alur Pembelajaran ${learningPathName}`));
       fetchData();
       handleCloseModal();
     } catch (error) {
       console.error("Failed to delete classroom", error);
-      toast.error(`Gagal Menghapus Admin : ${error.message}`);
+      toast.error(getApiErrorMessage(error, `Gagal Menghapus Alur Pembelajaran : ${learningPathName}`));
       if (error instanceof Error) {
         console.error("Error message:", error.message);
       }

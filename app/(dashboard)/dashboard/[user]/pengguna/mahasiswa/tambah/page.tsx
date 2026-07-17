@@ -10,6 +10,7 @@ import { useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const DashboardTambahPenggunaAdminPage = () => {
   const searchParams = useSearchParams();
@@ -81,12 +82,11 @@ const DashboardTambahPenggunaAdminPage = () => {
             updatePayload.password = formDataEdit.password;
           if (formDataEdit?.id !== undefined)
             updatePayload.id = formDataEdit.id;
-          await updateStudent(updatePayload as UpStudentData, parseInt(IdStudent));
-          toast.success("Berhasil mengubah mahasiswa!");
+          const response = await updateStudent(updatePayload as UpStudentData, parseInt(IdStudent));
+          toast.success(getApiSuccessMessage(response, "Berhasil mengubah mahasiswa!"));
           window.location.href = "./";
         } catch (error: any) {
-          const msg = error?.data?.error || error?.data?.message || error?.message || "Terjadi kesalahan";
-          toast.error(`Gagal mengubah mahasiswa: ${msg}`);
+          toast.error(getApiErrorMessage(error, "Gagal mengubah mahasiswa"));
         }
       } else {
         toast.error("Form belum lengkap");
@@ -95,7 +95,7 @@ const DashboardTambahPenggunaAdminPage = () => {
       const { name, identity_code, email, password } = formData;
       if (name && identity_code && email && password) {
         try {
-          await createStudent({
+          const response = await createStudent({
             id: undefined,
             identity_code,
             name,
@@ -103,11 +103,10 @@ const DashboardTambahPenggunaAdminPage = () => {
             password,
             is_active: formData.is_active ?? true,
           });
-          toast.success("Berhasil menambahkan mahasiswa!");
+          toast.success(getApiSuccessMessage(response, "Berhasil menambahkan mahasiswa!"));
           window.location.href = "./";
         } catch (error: any) {
-          const msg = error?.data?.error || error?.data?.message || error?.message || "Terjadi kesalahan";
-          toast.error(`Gagal menambahkan mahasiswa: ${msg}`);
+          toast.error(getApiErrorMessage(error, "Gagal menambahkan mahasiswa"));
         }
       } else {
         toast.error("Form belum lengkap");
@@ -134,11 +133,7 @@ const DashboardTambahPenggunaAdminPage = () => {
           }
         })
         .catch((error) => {
-          const msg =
-            error?.response?.data?.message ||
-            error?.message ||
-            "Unknown error";
-          toast.error(`Gagal memuat detail mahasiswa: ${msg}`);
+          toast.error(getApiErrorMessage(error, "Gagal memuat detail mahasiswa"));
         });
     }
   }, [StatusForm, IdStudent]);

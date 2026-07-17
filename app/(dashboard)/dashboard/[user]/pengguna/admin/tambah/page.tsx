@@ -8,6 +8,7 @@ import {
 import Button from "@/app/component/general/Button";
 import Input from "@/app/component/general/Input";
 import InputBasic from "@/app/component/general/InputBasic";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { UpAdminData } from "@/app/interface/UserManagement";
 import { useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -96,7 +97,7 @@ const DashboardEditPenggunaAdminPage = () => {
       if (name && identity_code && email) {
         try {
           // Panggil API untuk menambahkan admin baru
-          await putUserAdmin(
+          const response = await putUserAdmin(
             idAdmin,
             identity_code,
             name,
@@ -104,10 +105,10 @@ const DashboardEditPenggunaAdminPage = () => {
             password,
             is_active
           );
-          toast.success("Berhasil mengedit admin!");
+          toast.success(getApiSuccessMessage(response, "Berhasil mengedit admin!"));
           window.location.href = "./";
         } catch (error) {
-          toast.error(`Gagal mengedit admin: ${error.message}`);
+          toast.error(getApiErrorMessage(error, "Gagal mengedit admin"));
         }
       } else {
         toast.error("Form belum lengkap");
@@ -118,11 +119,11 @@ const DashboardEditPenggunaAdminPage = () => {
       if (name && identity_code && email && password) {
         try {
           // Panggil API untuk menambahkan admin baru
-          await postUserAdmin(identity_code, name, email, password);
-          toast.success("Berhasil menambahkan admin!");
+          const response = await postUserAdmin(identity_code, name, email, password);
+          toast.success(getApiSuccessMessage(response, "Berhasil menambahkan admin!"));
           window.location.href = "./";
         } catch (error) {
-          toast.error(`Gagal menambahkan admin: ${error.message}`);
+          toast.error(getApiErrorMessage(error, "Gagal menambahkan admin"));
         }
       } else {
         toast.error("Form belum lengkap");
@@ -152,27 +153,7 @@ const DashboardEditPenggunaAdminPage = () => {
         })
         .catch((error) => {
           console.error("Error fetching admin details:", error);
-
-          // Jika error berasal dari server, tampilkan pesan error dari response
-          if (error.response) {
-            console.error("Error response data:", error.response.data);
-            console.error("Error status:", error.response.status);
-            toast.error(
-              `Gagal memuat detail admin: ${
-                error.response.data.message || "Unknown error"
-              }`
-            );
-          } else if (error.request) {
-            // Jika request dibuat tetapi tidak ada respons
-            console.error("Error request:", error.request);
-            toast.error(
-              "Gagal memuat detail admin: Tidak ada respons dari server."
-            );
-          } else {
-            // Kesalahan lain yang mungkin terjadi
-            console.error("Error message:", error.message);
-            toast.error(`Gagal memuat detail admin: ${error.message}`);
-          }
+          toast.error(getApiErrorMessage(error, "Gagal memuat detail admin"));
         });
     }
   }, [StatusForm, idAdmin]);

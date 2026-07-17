@@ -23,6 +23,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 // ==================== TYPES ====================
 
@@ -553,9 +554,12 @@ const SectionKursusPage = () => {
     setHiddenSections((prev) => ({ ...prev, [sid]: !newPublishedState }));
 
     try {
-      await putAdminSectionPublish(sid, newPublishedState);
+      const response = await putAdminSectionPublish(sid, newPublishedState);
       toast.success(
-        newPublishedState ? "Section berhasil dipublikasi" : "Section berhasil disembunyikan",
+        getApiSuccessMessage(
+          response,
+          newPublishedState ? "Section berhasil dipublikasi" : "Section berhasil disembunyikan"
+        )
       );
     } catch (error: any) {
       // Revert on error
@@ -570,7 +574,7 @@ const SectionKursusPage = () => {
         return next;
       });
       toast.error(
-        `Gagal mengubah visibilitas: ${error.message ?? "Terjadi kesalahan"}`,
+        getApiErrorMessage(error, "Gagal mengubah visibilitas")
       );
     }
   };
@@ -607,7 +611,7 @@ const SectionKursusPage = () => {
       }
       const response = await postAdminSectionCourses(payload);
       console.log("POST response:", JSON.stringify(response));
-      toast.success("Section berhasil ditambahkan");
+      toast.success(getApiSuccessMessage(response, "Section berhasil ditambahkan"));
       handleCloseModal();
 
       // Get the newly created section ID from API response
@@ -630,7 +634,7 @@ const SectionKursusPage = () => {
       // Biarkan user mengedit dari tombol edit yang ada di list section
       await fetchData();
     } catch (error: any) {
-      toast.error(`Gagal menambahkan section: ${error.message ?? "Terjadi kesalahan"}`);
+      toast.error(getApiErrorMessage(error, "Gagal menambahkan section"));
     }
   };
 
@@ -641,14 +645,12 @@ const SectionKursusPage = () => {
     }
 
     try {
-      await putAdminSectionCourses(Number(sectionId), { title: titleSection });
-      toast.success("Section berhasil diperbarui");
+      const response = await putAdminSectionCourses(Number(sectionId), { title: titleSection });
+      toast.success(getApiSuccessMessage(response, "Section berhasil diperbarui"));
       handleCloseUpdateModal();
       await fetchData();
     } catch (error: any) {
-      toast.error(
-        `Gagal mengubah section: ${error.message ?? "Terjadi kesalahan"}`,
-      );
+      toast.error(getApiErrorMessage(error, "Gagal mengubah section"));
     }
   };
 
@@ -660,12 +662,13 @@ const SectionKursusPage = () => {
         deleteParentId != null
       ) {
         // Deleting sub section
+        let response;
         try {
-          await deleteAdminSubSection(deleteId);
+          response = await deleteAdminSubSection(deleteId);
         } catch {
           // fallback: update local state only
         }
-        toast.success("Sub section berhasil dihapus");
+        toast.success(getApiSuccessMessage(response, "Sub section berhasil dihapus"));
         setSectionSubSections((prev) => {
           const next = { ...prev };
           for (const key of Object.keys(next)) {
@@ -687,12 +690,13 @@ const SectionKursusPage = () => {
         });
       } else if (deleteType === "section" && deleteId != null) {
         // Deleting section
+        let response;
         try {
-          await deleteAdminSectionCourses(deleteId);
+          response = await deleteAdminSectionCourses(deleteId);
         } catch {
           // fallback: update local state only
         }
-        toast.success("Section berhasil dihapus");
+        toast.success(getApiSuccessMessage(response, "Section berhasil dihapus"));
         setListSections((prev) => {
           const updated = prev.filter((s) => s.id !== deleteId);
           return updated;
@@ -709,12 +713,13 @@ const SectionKursusPage = () => {
         deleteId != null &&
         deleteParentId != null
       ) {
+        let response;
         try {
-          await deleteAdminSubSubSection(deleteId);
+          response = await deleteAdminSubSubSection(deleteId);
         } catch {
           // fallback: update local state only
         }
-        toast.success("Konten berhasil dihapus");
+        toast.success(getApiSuccessMessage(response, "Konten berhasil dihapus"));
         setSectionSubSections((prev) => {
           const next = { ...prev };
           for (const key of Object.keys(next)) {
@@ -752,7 +757,7 @@ const SectionKursusPage = () => {
       handleCloseDeleteModal();
       await fetchData();
     } catch (error: any) {
-      toast.error(`Gagal menghapus: ${error.message ?? "Terjadi kesalahan"}`);
+      toast.error(getApiErrorMessage(error, "Gagal menghapus"));
     }
   };
 
@@ -915,11 +920,9 @@ const SectionKursusPage = () => {
         console.log("Replaced temp item", newItem.id, "with real ID:", realId, "- item now visible in UI");
       }
 
-      toast.success("Konten berhasil ditambahkan");
+      toast.success(getApiSuccessMessage(response, "Konten berhasil ditambahkan"));
     } catch (error: any) {
-      toast.error(
-        `Gagal menambahkan konten: ${error.message ?? "Terjadi kesalahan"}`,
-      );
+      toast.error(getApiErrorMessage(error, "Gagal menambahkan konten"));
       // Revert optimistic update on error
       setSectionSubSections((prev) => {
         const next = { ...prev };
@@ -1067,11 +1070,9 @@ const SectionKursusPage = () => {
         );
       }
 
-      toast.success("Sub section berhasil ditambahkan");
+      toast.success(getApiSuccessMessage(response, "Sub section berhasil ditambahkan"));
     } catch (error: any) {
-      toast.error(
-        `Gagal menambahkan sub section: ${error.message ?? "Terjadi kesalahan"}`,
-      );
+      toast.error(getApiErrorMessage(error, "Gagal menambahkan sub section"));
       // Revert optimistic update on error
       setSectionSubSections((prev) => {
         const next = { ...prev };
@@ -1115,10 +1116,10 @@ const SectionKursusPage = () => {
         // Call API to reorder
         const order = reorderedSections.map((s, i) => ({ id: s.id, sort_order: i + 1 }));
         try {
-          await patchReorderSections(Number(courseId), order);
-          toast.success("Urutan section berhasil diperbarui");
+          const response = await patchReorderSections(Number(courseId), order);
+          toast.success(getApiSuccessMessage(response, "Urutan section berhasil diperbarui"));
         } catch (error: any) {
-          toast.error(`Gagal mengurutkan section: ${error.message ?? "Unknown error"}`);
+          toast.error(getApiErrorMessage(error, "Gagal mengurutkan section"));
         }
       }
       return;
@@ -1146,10 +1147,10 @@ const SectionKursusPage = () => {
       // Call API to reorder sub-sections
       const order = reorderedSubs.map((s, i) => ({ id: s.id, sort_order: i + 1 }));
       try {
-        await patchReorderSubSections(sid, order);
-        toast.success("Urutan sub section berhasil diperbarui");
+        const response = await patchReorderSubSections(sid, order);
+        toast.success(getApiSuccessMessage(response, "Urutan sub section berhasil diperbarui"));
       } catch (error: any) {
-        toast.error(`Gagal mengurutkan sub section: ${error.message ?? "Unknown error"}`);
+        toast.error(getApiErrorMessage(error, "Gagal mengurutkan sub section"));
       }
     }
 
@@ -1193,10 +1194,10 @@ const SectionKursusPage = () => {
       const order = reorderedItems.map((item: any) => ({ id: item.id, sort_order: item.sort_order }));
       if (order.length > 0) {
         try {
-          await patchReorderSubSubSections(subId, order);
-          toast.success("Urutan item berhasil diperbarui");
+          const response = await patchReorderSubSubSections(subId, order);
+          toast.success(getApiSuccessMessage(response, "Urutan item berhasil diperbarui"));
         } catch (error: any) {
-          toast.error(`Gagal mengurutkan item: ${error.message ?? "Unknown error"}`);
+          toast.error(getApiErrorMessage(error, "Gagal mengurutkan item"));
         }
       }
     }

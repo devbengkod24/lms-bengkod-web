@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ConfirmModal from "@/app/component/general/ConfirmModal";
 
 interface QuizOption {
   id: number;
@@ -28,7 +29,7 @@ interface QuizFormProps {
 export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit, quizTitle }: QuizFormProps) {
   const [answers, setAnswers] = useState<Record<number, string | string[]>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showUnansweredModal, setShowUnansweredModal] = useState(false);
+  const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
 
   const isQuestionAnswered = (q: QuizQuestion) => {                        // ← tambahan baru
     const value = answers[q.id];
@@ -58,11 +59,7 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
   };
 
   const handleSubmitClick = () => {
-    if (unansweredQuestions.length > 0) {
-      setShowUnansweredModal(true);
-      return;
-    }
-    doSubmit();
+    setShowSubmitConfirm(true);
   };
 
   const doSubmit = async () => {
@@ -213,33 +210,28 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
         </div>
       )}
 
-      {showUnansweredModal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-xl p-5 max-w-sm w-full">
-            <h3 className="font-semibold text-neutral1 mb-2">Yakin ingin submit jawaban?</h3>
-            <p className="text-sm text-neutral2 mb-4">
-              Masih ada {unansweredQuestions.length} dari {totalQuestions} soal yang belum terjawab.
-            </p>
-            <div className="flex justify-end gap-2">
-              <button
-                onClick={() => setShowUnansweredModal(false)}
-                className="px-4 py-2 text-sm font-medium text-neutral2 hover:bg-neutral5 rounded-lg"
-              >
-                Periksa Lagi
-              </button>
-              <button
-                onClick={() => {
-                  setShowUnansweredModal(false);
-                  doSubmit();
-                }}
-                className="px-4 py-2 text-sm font-medium text-white bg-primary1 hover:bg-primary2 rounded-lg"
-              >
-                Ya, Submit
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={showSubmitConfirm}
+        onClose={() => setShowSubmitConfirm(false)}
+        title="Konfirmasi Pengiriman"
+        message={
+          unansweredQuestions.length > 0
+            ? `Masih ada ${unansweredQuestions.length} dari ${totalQuestions} soal yang belum terjawab.`
+            : "Apakah Anda yakin ingin mengirim jawaban kuis ini?"
+        }
+        subMessage={
+          unansweredQuestions.length > 0
+            ? "Apakah Anda yakin ingin mengirim jawaban sekarang?"
+            : "Pastikan semua jawaban Anda sudah benar."
+        }
+        cancelText="Periksa Lagi"
+        confirmText="Ya, Kirim Sekarang"
+        isLoading={isSubmitting}
+        onConfirm={async () => {
+          setShowSubmitConfirm(false);
+          await doSubmit();
+        }}
+      />
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { getAllAssistantData } from "@/app/api/manageUser";
 import { useParams, useRouter } from "next/navigation";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const DAYS = [
   { value: 1, label: "Senin" },
@@ -177,43 +178,10 @@ const TambahKelasPremiumPage = () => {
         ...formData,
         is_free: false,
       } as any);
-      const successMessage =
-        response?.data?.meta?.message ||
-        response?.data?.message ||
-        "Berhasil tambah kelas premium";
-      toast.success(successMessage);
+      toast.success(getApiSuccessMessage(response, "Berhasil tambah kelas premium"));
       router.push(`/dashboard/${userRole}/kelas`);
     } catch (error: any) {
-      const headerMessage =
-        error?.data?.meta?.message ||
-        error?.data?.message ||
-        error?.response?.data?.meta?.message;
-      const errorData = error?.data?.meta?.error || error?.data?.error;
-      const fieldMessages: string[] = [];
-      if (errorData && typeof errorData === "object" && !Array.isArray(errorData)) {
-        for (const [field, messages] of Object.entries(errorData)) {
-          if (Array.isArray(messages)) {
-            for (const msg of messages) {
-              if (msg) fieldMessages.push(`${field}: ${msg}`);
-            }
-          } else if (typeof messages === "string" && messages) {
-            fieldMessages.push(`${field}: ${messages}`);
-          }
-        }
-      }
-      const composed = [
-        headerMessage,
-        ...fieldMessages,
-      ]
-        .filter(Boolean)
-        .join("\n");
-      if (composed) {
-        toast.error(composed, { autoClose: 6000 });
-      } else if (typeof errorData === "string") {
-        toast.error(errorData);
-      } else {
-        toast.error("Gagal menambah kelas. Silakan coba lagi.");
-      }
+      toast.error(getApiErrorMessage(error, "Gagal menambah kelas. Silakan coba lagi."));
     } finally {
       setIsLoading(false);
     }

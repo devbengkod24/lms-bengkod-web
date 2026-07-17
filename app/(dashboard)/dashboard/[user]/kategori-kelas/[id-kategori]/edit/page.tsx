@@ -11,6 +11,7 @@ import {
   getClassroomCategory,
   updateClassroomCategory,
 } from "@/app/api/clasroomCategory";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const DashboardEditEventPage = () => {
   const params = useParams();
@@ -33,11 +34,11 @@ const DashboardEditEventPage = () => {
     e.preventDefault();
 
     try {
-      await updateClassroomCategory(idClassroomCategory, form);
-      toast.success("Berhasil simpan kategori kelas");
+      const response = await updateClassroomCategory(idClassroomCategory, form);
+      toast.success(getApiSuccessMessage(response, "Berhasil simpan kategori kelas"));
       window.location.href = "./../";
     } catch (error) {
-      toast.error(`Gagal simpan kategori kelas: ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Gagal simpan kategori kelas"));
     }
   };
 
@@ -50,7 +51,7 @@ const DashboardEditEventPage = () => {
           description: response.data.description,
         });
       } catch (error) {
-        toast.error(`Gagal mendapatkan data kategori kelas: ${error.message}`);
+        toast.error(getApiErrorMessage(error, "Gagal mendapatkan data kategori kelas"));
       }
     };
     fetchGetClasroomCategory();

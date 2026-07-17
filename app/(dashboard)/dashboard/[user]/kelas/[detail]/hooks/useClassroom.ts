@@ -50,6 +50,7 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
   const [kelas, setKelas] = useState<ClassroomData[]>([]);
   const [tugas, setTugas] = useState<Assignment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isFreeClass, setIsFreeClass] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -95,17 +96,15 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
         ? getDetailClassroomV3(classroomId)
         : getDetailClassroom(classroomId, role_user as string);
 
-      const [response, responseAssigment] = await Promise.all([
-        detailFn,
-        assignmentFn,
-      ]);
+      const detailPromise = detailFn;
+      const assignmentPromise = assignmentFn;
 
-      // V1 response: { data: { classroom, presences, ... }, meta: ... }
-      // V3 response: { data: { name, lecture, presences, ... }, meta: ... }  ← classroom fields langsung di data (TIDAK ada .classroom)
+      const response = await detailPromise;
       const rawData = response.data?.data ?? response.data;
-
-      // Normalize: v1 punya rawData.classroom, v3 TIDAK — jadi fallback ke rawData itu sendiri
       const classroom = rawData.classroom ?? rawData;
+      setIsFreeClass(classroom?.is_free === true);
+
+      const responseAssigment = await assignmentPromise;
 
       // Resolve assistants: kalau backend hanya kirim array ID (number),
       // fetch detail tiap ID via findAssistantData supaya dapat name/nim/image.
@@ -412,7 +411,7 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
   const currentDataInfo = filteredDataInfo.slice((currentPageInfo - 1) * ITEMS_PER_PAGE, currentPageInfo * ITEMS_PER_PAGE);
 
   return {
-    kelas, tugas, loading, error, searchTerm, setSearchTerm, currentPage, setCurrentPage, currentPageInfo, setCurrentPageInfo, totalPages, activeSection, setActiveSection, isMobile, fetchClassrooms, today,
+    kelas, tugas, loading, error, searchTerm, setSearchTerm, currentPage, setCurrentPage, currentPageInfo, setCurrentPageInfo, totalPages, activeSection, setActiveSection, isMobile, fetchClassrooms, today, isFreeClass,
     isModalOpen, modalMode, selectedMeeting, handleOpenModal, handleCloseModal, handleSaveMeeting, handleAddPresence, handleDeletePresence, chartOptions,
     selectedInformation, handleOpenModalInfo, handleCloseModalInfo, handleSaveInfo, handleUpdateInfo, handleDeleteInfo, currentDataInfo, totalPagesInfo,
     isDeleteModalOpen, setIsDeleteModalOpen, deleteAction, handleOpenDeleteModal, handleConfirmDelete,

@@ -5,6 +5,7 @@ import Cookies from "js-cookie";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import SkeletonFreeDetail from "@/app/component/skleton/SkeletonFreeDetail";
+import SkeletonDetailKelas from "@/app/component/skleton/SkeletonDetailKelas";
 
 import ClassHeader from "./ClassHeader";
 import PengajarCard from "./PengajarCard";
@@ -24,6 +25,7 @@ import { getQuizListByCourse } from "@/app/api/penugasan";
 import { getRolePath } from "@/app/lib/getRolePath";
 import { finishClassroomV3, reopenClassroomV3 } from "@/app/api/kelas";
 import FreeClassDetailView from "./_components/FreeClassDetailView";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const SECTIONS = [
   { id: "pertemuan", label: "Pertemuan" },
@@ -108,6 +110,7 @@ export default function DashboardDetailKelasPage() {
     handleDownloadRecap,
     handleDeleteAssignment,
     fetchClassrooms,
+    isFreeClass: isFreeClassFromHook,
   } = useClassroom({ classroomId, role_user, access });
 
   // Sub-tab state for Penugasan section
@@ -245,17 +248,12 @@ export default function DashboardDetailKelasPage() {
     if (!classroomId) return;
     setIsFinishLoading(true);
     try {
-      await finishClassroomV3(classroomId);
-      toast.success("Kelas berhasil diselesaikan", { icon: false });
+      const response = await finishClassroomV3(classroomId);
+      toast.success(getApiSuccessMessage(response, "Kelas berhasil diselesaikan"), { icon: false });
       setIsFinishConfirmOpen(false);
       if (typeof window !== "undefined") window.location.reload();
     } catch (err: any) {
-      const msg =
-        err?.response?.data?.meta?.message ||
-        err?.response?.data?.message ||
-        err?.data?.meta?.message ||
-        "Gagal menyelesaikan kelas";
-      toast.error(msg, { icon: false });
+      toast.error(getApiErrorMessage(err, "Gagal menyelesaikan kelas"), { icon: false });
     }
     setIsFinishLoading(false);
   };
@@ -273,22 +271,22 @@ export default function DashboardDetailKelasPage() {
     }
     setIsReopenLoading(true);
     try {
-      await reopenClassroomV3(classroomId, reopenEndDate);
-      toast.success("Kelas berhasil dibuka kembali", { icon: false });
+      const response = await reopenClassroomV3(classroomId, reopenEndDate);
+      toast.success(getApiSuccessMessage(response, "Kelas berhasil dibuka kembali"), { icon: false });
       setIsReopenOpen(false);
       if (typeof window !== "undefined") window.location.reload();
     } catch (err: any) {
-      const msg =
-        err?.response?.data?.meta?.message ||
-        err?.response?.data?.message ||
-        err?.data?.meta?.message ||
-        "Gagal membuka kembali kelas";
-      toast.error(msg, { icon: false });
+      toast.error(getApiErrorMessage(err, "Gagal membuka kembali kelas"), { icon: false });
     }
     setIsReopenLoading(false);
   };
 
-  if (loading) return <SkeletonFreeDetail />;
+  if (loading) {
+    if (isFreeClassFromHook === false) {
+      return <SkeletonDetailKelas />;
+    }
+    return <SkeletonFreeDetail />;
+  }
   if (error) return <p>Kelas Tidak ditemukan</p>;
 
   const firstKelas = kelas[0];

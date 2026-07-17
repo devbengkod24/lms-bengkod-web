@@ -8,6 +8,7 @@ import { toast, ToastContainer } from "react-toastify";
 import { AssistantRespon, getAssistantIdentityCode } from "@/app/interface/UserManagement";
 import { deleteAssistant, getAllAssistantData } from "@/app/api/manageUser";
 import Pagination from "@/app/component/general/PaginationCustom";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import Modal from "@/app/component/general/Modal";
 
 const HomeDashboardPenggunaAsisten = () => {
@@ -82,12 +83,12 @@ const HomeDashboardPenggunaAsisten = () => {
 
   const handleDelete = async (idAsisten: number, nameAsisten: string) => {
     try {
-      await deleteAssistant(idAsisten);
-      toast.success(`Berhasil Menghapus Asisten ${nameAsisten}`);
+      const response = await deleteAssistant(idAsisten);
+      toast.success(getApiSuccessMessage(response, `Berhasil Menghapus Asisten ${nameAsisten}`));
       fetchData();
     } catch (error) {
       console.error("Failed to delete classroom", error);
-      toast.error(`Gagal Menghapus Dosen: ${error.message}`);
+      toast.error(getApiErrorMessage(error, `Gagal Menghapus Asisten : ${nameAsisten}`));
       if (error instanceof Error) {
         console.error("Error message:", error.message);
       }

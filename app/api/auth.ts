@@ -6,7 +6,6 @@ import { createPostRequestNoAuth, createPutRequest } from "./request";
 const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 
 // Authentication
-// Login
 export const login = async (
   email: string,
   password: string
@@ -18,8 +17,15 @@ export const login = async (
       password: password,
     });
     return response.data;
-  } catch (error) {
-    throw new Error("Login failed");
+  } catch (error: any) {
+    if (error.response) {
+      throw {
+        message: error.response.data?.meta?.message || error.message,
+        status: error.response.status,
+        data: error.response.data?.meta || error.response.data,
+      };
+    }
+    throw error;
   }
 };
 

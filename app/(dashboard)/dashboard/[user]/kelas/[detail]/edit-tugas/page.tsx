@@ -14,6 +14,7 @@ import {
 } from "@/app/api/penugasan";
 import Cookies from "js-cookie";
 import { getRolePath } from "@/app/lib/getRolePath";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 export default function DetailEditKelas() {
   const searchParams = useSearchParams();
@@ -200,7 +201,7 @@ export default function DetailEditKelas() {
       })
       .catch((error) => {
         console.error("Error fetching assignment details:", error);
-        toast.error("Gagal memuat detail tugas");
+        toast.error(getApiErrorMessage(error, "Gagal memuat detail tugas"));
       })
       .finally(() => setIsLoading(false));
   }, [idAssignment, IdClassroom, isAdmin, router]);
@@ -280,40 +281,13 @@ export default function DetailEditKelas() {
       const response: any = isAdmin
         ? await updateAssignmentAdmin(IdClassroom, idAssignment, payload)
         : await updateAssignmentAssistant(IdClassroom, idAssignment, payload);
-      const successMsg = response?.meta?.message || response?.message || "Tugas berhasil diperbarui";
-      toast.success(successMsg);
+      toast.success(getApiSuccessMessage(response, "Tugas berhasil diperbarui"));
 
       const rolePath = getRolePath(role_user || "admin");
       router.replace(`/dashboard/${rolePath}/kelas/${IdClassroom}/edit-tugas?idClassroom=${IdClassroom}&idAssignment=${idAssignment}`);
     } catch (error: any) {
       console.error("Error saving assignment:", error);
-      const headerMessage =
-        error?.data?.meta?.message ||
-        error?.data?.message ||
-        error?.response?.data?.meta?.message;
-      const errorData = error?.data?.meta?.error || error?.data?.error;
-      const fieldMessages: string[] = [];
-      if (errorData && typeof errorData === "object" && !Array.isArray(errorData)) {
-        for (const [field, messages] of Object.entries(errorData)) {
-          if (Array.isArray(messages)) {
-            for (const msg of messages) {
-              if (msg) fieldMessages.push(`${field}: ${msg}`);
-            }
-          } else if (typeof messages === "string" && messages) {
-            fieldMessages.push(`${field}: ${messages}`);
-          }
-        }
-      }
-      const composed = [headerMessage, ...fieldMessages].filter(Boolean).join("\n");
-      if (composed) {
-        toast.error(composed, { autoClose: 6000 });
-      } else if (typeof errorData === "string") {
-        toast.error(errorData);
-      } else if (error?.message) {
-        toast.error(error.message);
-      } else {
-        toast.error("Gagal menyimpan tugas");
-      }
+      toast.error(getApiErrorMessage(error, "Gagal menyimpan tugas"));
     }
   };
 

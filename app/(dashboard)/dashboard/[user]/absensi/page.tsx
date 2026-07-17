@@ -11,6 +11,7 @@ import { Absence } from "@/app/interface/Absence";
 
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import PdfViewer from "@/app/component/general/PDFView";
 import { getAllAbsence, postUpdateStatusAbsence } from "@/app/api/absence";
 import Pagination from "@/app/component/general/PaginationCustom";
@@ -190,7 +191,7 @@ const HomeDashboardAbsensiPage = () => {
           keterangan,
           user.role
         );
-        toast.success(`Absen Mahasiswa ${actionText}`);
+        toast.success(getApiSuccessMessage(response, `Absen Mahasiswa ${actionText}`));
 
         // mari dapatkan datanya lagi
         fetchData();
@@ -198,7 +199,7 @@ const HomeDashboardAbsensiPage = () => {
         setIsKetModalOpen(false);
       } catch (error) {
         console.error(`Error ${actionText} absence:`, error);
-        toast.error(`Absen Mahasiswa ${actionText}`);
+        toast.error(getApiErrorMessage(error, `Absen Mahasiswa ${actionText}`));
       }
     } else {
       console.error("Classroom ID, Absence ID, or Action is missing.");

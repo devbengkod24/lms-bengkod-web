@@ -11,6 +11,7 @@ import { login } from "../../api/auth";
 import { LoginResponse } from "../../component/types/auth";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const LOGIN_WITH_GOOGLE: string =
   process.env.NEXT_PUBLIC_API_LOGIN_WITH_GOOGLE || "";
@@ -36,8 +37,8 @@ const MasukPage = () => {
     setIsBtnLoading(true);
     try {
       const response: LoginResponse = await login(email, password);
-      toast.success("Berhasil Masuk!");
       if (response.meta.success) {
+        toast.success(getApiSuccessMessage(response, "Berhasil Masuk!"));
         Cookies.set("access_token", response.token);
         Cookies.set("user_role", response.data.role);
         if (tokenEnroll && response.data.role === "student") {
@@ -47,10 +48,10 @@ const MasukPage = () => {
         const path = roleToPath[response.data.role as keyof typeof roleToPath] || "/";
         router.push(path);
       } else {
-        toast.success(response.meta.message);
+        toast.error(getApiErrorMessage(response, response.meta.message || "Gagal Masuk"));
       }
     } catch (error) {
-      toast.error("Gagal Masuk. Email atau Password Anda Salah!");
+      toast.error(getApiErrorMessage(error, "Gagal Masuk. Email atau Password Anda Salah!"));
     } finally {
       setIsBtnLoading(false);
     }

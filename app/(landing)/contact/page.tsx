@@ -9,6 +9,7 @@ import ReCAPTCHA from "react-google-recaptcha";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { postContactUs } from "../../api/contactUs";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const ContactPage = () => {
   const [name, setName] = useState("");
@@ -39,10 +40,10 @@ const ContactPage = () => {
     e.preventDefault();
     if (isVerified) {
       try {
-        await postContactUs(name, email, subject, message);
-        toast.success("Berhasil kirim pesan");
+        const response = await postContactUs(name, email, subject, message);
+        toast.success(getApiSuccessMessage(response, "Berhasil kirim pesan"));
       } catch (error: any) {
-        toast.error(`Gagal kirim pesan: ${error.message}`);
+        toast.error(getApiErrorMessage(error, "Gagal kirim pesan"));
       }
     }
   };

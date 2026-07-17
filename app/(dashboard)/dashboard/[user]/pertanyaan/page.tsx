@@ -14,6 +14,7 @@ import {
   postAdminFAQ,
   putAdminFAQ,
 } from "@/app/api/admin/faq";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import Input from "@/app/component/general/Input";
 
 const HomeDashboardPertanyaan = () => {
@@ -21,6 +22,7 @@ const HomeDashboardPertanyaan = () => {
   const role_user = Cookies.get("user_role");
 
   const [FAQ, setFAQ] = useState<FAQResponse>();
+  const [isLoading, setIsLoading] = useState(true);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -37,6 +39,7 @@ const HomeDashboardPertanyaan = () => {
     if (!access_token) {
       throw new Error("Access token not found");
     }
+    setIsLoading(true);
     try {
       let response;
       if (role_user && (role_user === "superadmin" || role_user === "admin")) {
@@ -54,6 +57,8 @@ const HomeDashboardPertanyaan = () => {
       }
     } catch (error) {
       console.error("Error fetching data:", error);
+    } finally {
+      setIsLoading(false);
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage, status]);
 
@@ -78,13 +83,13 @@ const HomeDashboardPertanyaan = () => {
 
   const handleAdd = async () => {
     try {
-      await postAdminFAQ(FAQQuestion, FAQAnswer, FAQStatus);
-      toast.success(`Berhasil menambahkan FAQ ${FAQQuestion}`);
+      const response = await postAdminFAQ(FAQQuestion, FAQAnswer, FAQStatus);
+      toast.success(getApiSuccessMessage(response, `Berhasil menambahkan FAQ ${FAQQuestion}`));
       fetchData();
       handleCloseModalAdd();
     } catch (error) {
       console.error("Failed to delete classroom", error);
-      toast.error(`Gagal menambahkan FAQ: ${error.message}`);
+      toast.error(getApiErrorMessage(error, `Gagal menambahkan FAQ : ${FAQQuestion}`));
       if (error instanceof Error) {
         console.error("Error message:", error.message);
       }
@@ -111,13 +116,13 @@ const HomeDashboardPertanyaan = () => {
 
   const handleEdit = async () => {
     try {
-      await putAdminFAQ(FAQId, FAQQuestion, FAQAnswer, FAQStatus);
-      toast.success(`Berhasil mengedit FAQ ${FAQQuestion}`);
+      const response = await putAdminFAQ(FAQId, FAQQuestion, FAQAnswer, FAQStatus);
+      toast.success(getApiSuccessMessage(response, `Berhasil mengedit FAQ ${FAQQuestion}`));
       fetchData();
       handleCloseModalEdit();
     } catch (error) {
       console.error("Failed to delete classroom", error);
-      toast.error(`Gagal mengedit FAQ: ${error.message}`);
+      toast.error(getApiErrorMessage(error, `Gagal mengedit FAQ : ${FAQQuestion}`));
       if (error instanceof Error) {
         console.error("Error message:", error.message);
       }
@@ -137,13 +142,13 @@ const HomeDashboardPertanyaan = () => {
 
   const handleDelete = async () => {
     try {
-      await deleteAdminFAQ(FAQId);
-      toast.success(`Berhasil menghapus FAQ ${FAQQuestion}`);
+      const response = await deleteAdminFAQ(FAQId);
+      toast.success(getApiSuccessMessage(response, `Berhasil menghapus FAQ ${FAQQuestion}`));
       fetchData();
       handleCloseModalDelete();
     } catch (error) {
       console.error("Failed to delete classroom", error);
-      toast.error(`Gagal menghapus FAQ: ${error.message}`);
+      toast.error(getApiErrorMessage(error, `Gagal menghapus FAQ : ${FAQQuestion}`));
       if (error instanceof Error) {
         console.error("Error message:", error.message);
       }
@@ -229,7 +234,36 @@ const HomeDashboardPertanyaan = () => {
               </tr>
             </thead>
             <tbody>
-              {FAQ && FAQ.data && FAQ.data.length > 0 ? (
+              {isLoading ? (
+                [...Array(5)].map((_, idx) => (
+                  <tr key={idx} className="border-b border-gray-100 animate-pulse">
+                    <td className="px-6 py-4 w-16">
+                      <div className="h-4 bg-gray-200 rounded w-6" />
+                    </td>
+                    <td className="px-6 py-4 min-w-[300px]">
+                      <div className="space-y-2">
+                        <div className="h-4 bg-gray-200 rounded w-5/6" />
+                        <div className="h-3 bg-gray-200 rounded w-2/3" />
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 min-w-[300px]">
+                      <div className="space-y-2">
+                        <div className="h-4 bg-gray-200 rounded w-full" />
+                        <div className="h-3 bg-gray-200 rounded w-4/5" />
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-center w-24">
+                      <div className="h-6 bg-gray-200 rounded-[6px] w-16 mx-auto" />
+                    </td>
+                    <td className="px-6 py-4 min-w-[120px]">
+                      <div className="flex gap-1 justify-center">
+                        <div className="h-8 w-8 bg-gray-200 rounded-[6px]" />
+                        <div className="h-8 w-8 bg-gray-200 rounded-[6px]" />
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : FAQ && FAQ.data && FAQ.data.length > 0 ? (
                 FAQ.data.map((faq, index) => (
                   <tr
                     key={faq.id || index}

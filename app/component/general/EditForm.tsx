@@ -1,6 +1,7 @@
 import { Presence } from "@/app/interface/Kelas";
 
 import React, { useState } from "react";
+import { toast } from "react-toastify";
 
 interface EditFormProps {
   user: Presence;
@@ -12,7 +13,7 @@ const EditForm: React.FC<EditFormProps> = ({ user, onSave }) => {
 
   const handleSave = () => {
     if (!date) {
-      alert("Tanggal tidak boleh kosong!");
+      toast.error("Tanggal tidak boleh kosong!");
       return;
     }
     const updatedUser: Presence = {

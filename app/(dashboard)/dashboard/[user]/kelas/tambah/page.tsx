@@ -5,6 +5,7 @@ import { ClassFormData, EditFormClassroom, Assistant } from "@/app/interface/Kel
 
 import Button from "@/app/component/general/Button";
 import { toast, ToastContainer } from "react-toastify";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import {
   SelectLecture,
   SelectPath,
@@ -273,8 +274,9 @@ const DashboardTambahKelasPage: React.FC = () => {
     }
 
     try {
+      let response: any = null;
       if (StatusForm === "edit") {
-        await updateClassroom(formDataEdit, parseInt(IdClassroom));
+        response = await updateClassroom(formDataEdit, parseInt(IdClassroom));
 
         // Sync assistants
         const toAdd = selectedAssistants.filter(
@@ -291,21 +293,14 @@ const DashboardTambahKelasPage: React.FC = () => {
           await deleteAssistant(parseInt(IdClassroom), assistant.id);
         }
 
-        toast.success("Berhasil mengubah kelas.");
+        toast.success(getApiSuccessMessage(response, "Berhasil mengubah kelas."));
       } else {
-        await createClassroom(formData);
-        toast.success("Berhasil menambahkan kelas.");
+        response = await createClassroom(formData);
+        toast.success(getApiSuccessMessage(response, "Berhasil menambahkan kelas."));
       }
       window.location.href = `./`; // Redirect setelah sukses
     } catch (error) {
-      if (error.status !== 500) {
-        // Jika error bukan dari server, tampilkan pesan error dari response
-        console.error("Error response data:", error.data);
-        console.error("Error status:", error.status);
-        toast.error(`${error.data.message}`);
-      }
-      console.error("Gagal menyimpan data:", error);
-      toast.error("Gagal menyimpan data. Terjadi kesalahn dalam sistem.");
+      toast.error(getApiErrorMessage(error, "Gagal menyimpan data. Terjadi kesalahan dalam sistem."));
     }
   };
 
@@ -434,10 +429,10 @@ useEffect(() => {
           }
 
         } else {
-          toast.error("Data kelas tidak ditemukan");
+          toast.error(getApiErrorMessage(response, "Data kelas tidak ditemukan"));
         }
       })
-      .catch(() => toast.error("Gagal memuat detail kelas."));
+      .catch((error) => toast.error(getApiErrorMessage(error, "Gagal memuat detail kelas.")));
   }
 }, [StatusForm, IdClassroom, selectLectureApi]);
 
@@ -456,12 +451,12 @@ useEffect(() => {
             }));
             setSelectedDosenId(mappedLectureId);
           } else {
-            toast.error("Data kelas tidak ditemukan");
+            toast.error(getApiErrorMessage(response, "Data kelas tidak ditemukan"));
           }
         })
         .catch((error) => {
           console.error("Error fetching classroom details:", error);
-          toast.error("2Gagal memuat detail kelas catch 2");
+          toast.error(getApiErrorMessage(error, "2Gagal memuat detail kelas catch 2"));
         });
     }
   }, [StatusForm, selectLectureApi, IdClassroom]); // Dependensi termasuk selectLectureApi

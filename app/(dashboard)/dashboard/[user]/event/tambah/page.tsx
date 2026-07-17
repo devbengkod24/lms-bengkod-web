@@ -7,6 +7,7 @@ import "react-toastify/dist/ReactToastify.css";
 import Image from "next/image";
 import { createAdminEvent } from "@/app/api/event";
 import { EventForm } from "@/app/interface/Event";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import TextArea from "@/app/component/general/TextArea";
 import ImageSelector from "@/app/component/general/ImageSelector";
 
@@ -67,11 +68,11 @@ const DashboardCreateEventPage = () => {
     }
 
     try {
-      await createAdminEvent(form);
-      toast.success("Berhasil tambah event");
+      const response = await createAdminEvent(form);
+      toast.success(getApiSuccessMessage(response, "Berhasil tambah event"));
       window.location.href = "./";
     } catch (error) {
-      toast.error(`Gagal tambah event: ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Gagal tambah event"));
     }
   };
 

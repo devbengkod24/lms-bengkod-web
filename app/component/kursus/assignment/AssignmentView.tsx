@@ -1,6 +1,6 @@
 "use client";
 
-import Modal from "@/app/component/general/Modal";
+import ConfirmModal from "@/app/component/general/ConfirmModal";
 
 interface AssignmentBlock {
   id: number;
@@ -296,24 +296,20 @@ export default function AssignmentView({
         </div>
       )}
 
-      <Modal isOpen={showSubmitModal} onClose={() => setShowSubmitModal(false)} title="Konfirmasi Pengiriman">
-        <div className="py-4">
-          <p className="text-sm text-gray-600 mb-1">Pastikan jawabanmu sudah benar sebelum mengirim.</p>
-          <p className="text-sm text-amber-600 font-medium">Jawaban yang sudah dikirim tidak dapat diubah.</p>
-        </div>
-        <div className="flex justify-end gap-3 pt-2 border-t">
-          <button onClick={() => setShowSubmitModal(false)} className="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
-            Periksa Lagi
-          </button>
-          <button
-            onClick={() => { setShowSubmitModal(false); onConfirmSubmit(); }}
-            disabled={isSubmitting}
-            className="px-4 py-2 text-sm font-medium text-white bg-primary1 hover:bg-primary2 rounded-lg transition-colors disabled:bg-neutral4"
-          >
-            Ya, Kirim Sekarang
-          </button>
-        </div>
-      </Modal>
+      <ConfirmModal
+        isOpen={showSubmitModal}
+        onClose={() => setShowSubmitModal(false)}
+        title="Konfirmasi Pengiriman"
+        message="Pastikan jawabanmu sudah benar sebelum mengirim."
+        subMessage="Jawaban yang sudah dikirim tidak dapat diubah."
+        cancelText="Periksa Lagi"
+        confirmText="Ya, Kirim Sekarang"
+        isLoading={isSubmitting}
+        onConfirm={() => {
+          setShowSubmitModal(false);
+          onConfirmSubmit();
+        }}
+      />
     </div>
   );
 }

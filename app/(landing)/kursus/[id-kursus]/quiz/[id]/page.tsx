@@ -8,6 +8,9 @@ import { isQuizPassed } from "@/app/lib/quiz";
 import StartAttemptScreen from "@/app/component/kursus/quiz/StartAttemptScreen";
 import QuizForm from "@/app/component/kursus/quiz/QuizForm";
 import QuizResult from "@/app/component/kursus/quiz/QuizResult";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 export default function QuizPage() {
   const { courseId, sections, setCurrentArticle, addCompletedItem, isClassExpired } = useKursusContext();  const pathname = usePathname();
@@ -332,17 +335,7 @@ export default function QuizPage() {
                 }
               } catch (error: any) {
                 console.error("Error submitting quiz:", error);
-                let errorMessage = error.message || "Gagal submitting quiz. Silakan coba lagi.";
-                const errorData = error.data?.error || error.error;
-                if (errorData && typeof errorData === "object") {
-                  const messages = Object.values(errorData).flat();
-                  if (messages.length > 0) {
-                    errorMessage = messages.filter(Boolean).join("\n");
-                  }
-                } else if (error.data?.message) {
-                  errorMessage = error.data.message;
-                }
-                alert(errorMessage);
+                toast.error(getApiErrorMessage(error, "Gagal submitting quiz. Silakan coba lagi."));
               }
             }}
           />

@@ -4,6 +4,7 @@ import {
   putAdminLearningPath,
 } from "@/app/api/admin/learning-path";
 import Button from "@/app/component/general/Button";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import ImageSelector from "@/app/component/general/ImageSelector";
 import Input from "@/app/component/general/Input";
 import { LearningPathData } from "@/app/interface/dashboard/admin/LearningPath";
@@ -63,7 +64,7 @@ const DashboardEditLearningPathPage = () => {
   const handlePutLearningPath = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await putAdminLearningPath(
+      const response = await putAdminLearningPath(
         learningPathId,
         learningPath.name,
         learningPath.description,
@@ -75,10 +76,10 @@ const DashboardEditLearningPathPage = () => {
         learningPath.url_trailer || null,
         learningPath.category || null
       );
-      toast.success("Berhasil edit learning path");
+      toast.success(getApiSuccessMessage(response, "Berhasil edit learning path"));
       window.location.href = `/dashboard/${userRole}/learning-path/`;
     } catch (error: any) {
-      toast.error(`Gagal edit learning path : ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Gagal edit learning path"));
     }
   };
 

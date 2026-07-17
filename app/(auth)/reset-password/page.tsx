@@ -10,6 +10,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { postChangePassword } from "@/app/api/auth";
 import { toast, ToastContainer } from "react-toastify";
 import { Suspense } from "react";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const ResetPasswordForm = () => {
   const router = useRouter();
@@ -38,15 +39,15 @@ const ResetPasswordForm = () => {
     if (!token || !email) return;
     setBtnLoading(true);
     try {
-      await postChangePassword(email, token, password, passwordConfirmation);
+      const response = await postChangePassword(email, token, password, passwordConfirmation);
       toast.success(
-        "Password berhasil diubah. Mengalihkan ke halaman masuk dalam 3 detik..."
+        getApiSuccessMessage(response, "Password berhasil diubah. Mengalihkan ke halaman masuk dalam 3 detik...")
       );
       setTimeout(() => {
         router.push("/masuk");
       }, 3000);
     } catch (error: any) {
-      toast.error(error.data?.error || "Terjadi kesalahan");
+      toast.error(getApiErrorMessage(error, "Terjadi kesalahan"));
     }
     setBtnLoading(false);
   };

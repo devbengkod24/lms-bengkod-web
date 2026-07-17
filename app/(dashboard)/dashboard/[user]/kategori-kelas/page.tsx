@@ -14,6 +14,7 @@ import {
   deleteClassroomCategory,
   getAllClassroomCategory,
 } from "@/app/api/clasroomCategory";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const HomeDashboardClasroomCategoryPage = () => {
   const access_token = Cookies.get("access_token");
@@ -73,12 +74,12 @@ const HomeDashboardClasroomCategoryPage = () => {
 
   const handleDelete = async (idClassroomCategory) => {
     try {
-      await deleteClassroomCategory(idClassroomCategory);
-      toast.success(`Berhasil menghapus kategori kelas`);
+      const response = await deleteClassroomCategory(idClassroomCategory);
+      toast.success(getApiSuccessMessage(response, "Berhasil menghapus kategori kelas"));
       fetchData();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Gagal menghapus kategori kelas:", error);
-      toast.error(`Gagal menghapus kategori kelas`);
+      toast.error(getApiErrorMessage(error, "Gagal menghapus kategori kelas"));
     }
   };
 

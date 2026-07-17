@@ -12,6 +12,8 @@ import { deleteImage, findImageData, getAllImage } from "@/app/api/imageAsset";
 import Pagination from "@/app/component/general/PaginationCustom";
 import Modal from "@/app/component/general/Modal";
 
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+
 const HomeDashboardAsetGambarPage = () => {
   const access_token = Cookies.get("access_token");
   const role_user = Cookies.get("user_role");
@@ -101,12 +103,12 @@ const HomeDashboardAsetGambarPage = () => {
 
   const handleDelete = async (idImage) => {
     try {
-      await deleteImage(idImage);
-      toast.success(`Berhasil menghapus image`);
+      const response = await deleteImage(idImage);
+      toast.success(getApiSuccessMessage(response, "Berhasil menghapus image"));
       fetchData();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Gagal menghapus tugas:", error);
-      toast.error(`Gagal menghapus image`);
+      toast.error(getApiErrorMessage(error, "Gagal menghapus image"));
     }
   };
 

@@ -9,6 +9,7 @@ import { AdminResponse } from "@/app/interface/UserManagement";
 import Pagination from "@/app/component/general/PaginationCustom";
 import { deleteUserAdmin, getUserAdmin } from "@/app/api/superadmin/userAdmin";
 import Modal from "@/app/component/general/Modal";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import Input from "@/app/component/general/Input";
 import Button from "@/app/component/general/Button";
 
@@ -66,13 +67,13 @@ const HomeDashboardPenggunaAdmin = () => {
 
   const handleDelete = async () => {
     try {
-      await deleteUserAdmin(adminId);
-      toast.success(`Berhasil Menghapus Admin ${adminName}`);
+      const response = await deleteUserAdmin(adminId);
+      toast.success(getApiSuccessMessage(response, `Berhasil Menghapus Admin ${adminName}`));
       fetchData();
       handleCloseModal();
     } catch (error) {
       console.error("Failed to delete classroom", error);
-      toast.error(`Gagal Menghapus Admin : ${error.message}`);
+      toast.error(getApiErrorMessage(error, `Gagal Menghapus Admin : ${adminName}`));
       if (error instanceof Error) {
         console.error("Error message:", error.message);
       }

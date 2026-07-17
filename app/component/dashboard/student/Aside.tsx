@@ -5,6 +5,7 @@ import React from "react";
 import { logout as apiLogout } from "@/app/api/auth";
 import { toast } from "react-toastify";
 import { useClassroom } from "@/app/component/dashboard/student/ClassroomContext";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 interface asideProps {
   user: string;
@@ -204,7 +205,7 @@ const Aside = ({ open, setOpen, isMobile }: asideProps) => {
       await apiLogout();
       window.location.href = "/";
     } catch (error) {
-      toast.error("Logout failed");
+      toast.error(getApiErrorMessage(error, "Logout failed"));
     }
   };
 
