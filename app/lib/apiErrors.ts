@@ -100,8 +100,16 @@ export function getApiErrorMessage(
     }
   }
 
+  const translateAttempts = (msg: string): string => {
+    const lower = msg.trim().toLowerCase();
+    if (lower.includes("too many attempts") || lower.includes("too many requests")) {
+      return "Terlalu banyak percobaan. Silakan coba lagi nanti.";
+    }
+    return msg;
+  };
+
   if (metaError && typeof metaError === "string") {
-    return metaError;
+    return translateAttempts(metaError);
   }
 
   // 2. Cek top-level message atau exception message
@@ -114,7 +122,7 @@ export function getApiErrorMessage(
 
   // Hindari mengembalikan pesan internal axios/request.ts seperti "API Request for..."
   if (metaMessage && typeof metaMessage === "string" && !metaMessage.startsWith("API Request for")) {
-    return metaMessage;
+    return translateAttempts(metaMessage);
   }
 
   return fallback;
