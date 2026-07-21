@@ -27,6 +27,7 @@ interface AssignmentViewProps {
   showSubmitModal: boolean;
   setShowSubmitModal: (v: boolean) => void;
   onConfirmSubmit: () => void;
+  contentId?: number;
 }
 
 export default function AssignmentView({
@@ -46,6 +47,7 @@ export default function AssignmentView({
   showSubmitModal,
   setShowSubmitModal,
   onConfirmSubmit,
+  contentId,
 }: AssignmentViewProps) {
   const formatDate = (dateString: string) => {
     if (!dateString) return "-";
@@ -59,9 +61,14 @@ export default function AssignmentView({
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-3">
-          <span className="px-2.5 py-0.5 bg-[#E8F0FE] text-[#1A73E8] text-[10px] font-bold tracking-wider rounded uppercase">
+          <span className="px-2.5 py-0.5 bg-orange-100 text-orange-700 text-[10px] font-bold tracking-wider rounded uppercase">
             ASSIGNMENT
           </span>
+          {contentId && (
+            <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
+              ID {contentId}
+            </span>
+          )}
         </div>
         {isSubmitted ? (
           <div className="flex items-start justify-between gap-3 sm:gap-4">

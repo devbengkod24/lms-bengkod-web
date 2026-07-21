@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import ConfirmModal from "@/app/component/general/ConfirmModal";
+import { autosaveQuizAnswers } from "@/app/api/kursus";
+import Cookies from "js-cookie";
 
 interface QuizOption {
   id: number;
@@ -24,12 +26,71 @@ interface QuizFormProps {
   isAdminOrAsisten?: boolean;
   onSubmit: (answers: { builder_field_id: number; value_text: string }[]) => void;
   quizTitle?: string;
+  // Prop untuk restore jawaban (dari restored_answers /start)
+  initialAnswers?: { builder_field_id: number; value_text: string }[];
+  // Prop untuk autosave (hanya aktif di Final Quiz bertimer)
+  isTimedQuiz?: boolean;
+  courseId?: number;
+  quizType?: string;   // "section" | "sub-section" | "sub-sub-section"
+  itemId?: number;
 }
 
-export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit, quizTitle }: QuizFormProps) {
-  const [answers, setAnswers] = useState<Record<number, string | string[]>>({});
+export default function QuizForm({
+  questions,
+  isAdminOrAsisten = false,
+  onSubmit,
+  quizTitle,
+  initialAnswers,
+  isTimedQuiz = false,
+  courseId,
+  quizType,
+  itemId,
+}: QuizFormProps) {
+  // Inisialisasi answers dari initialAnswers (restore dari autosave sebelumnya)
+  const buildInitialState = (): Record<number, string | string[]> => {
+    if (!initialAnswers || initialAnswers.length === 0) return {};
+    const result: Record<number, string | string[]> = {};
+    initialAnswers.forEach(({ builder_field_id, value_text }) => {
+      result[builder_field_id] = value_text;
+    });
+    return result;
+  };
+
+  const [answers, setAnswers] = useState<Record<number, string | string[]>>(buildInitialState);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
+  // Ref untuk akses answers terbaru dari dalam interval tanpa stale closure
+  const answersRef = useRef(answers);
+  useEffect(() => {
+    answersRef.current = answers;
+  }, [answers]);
+
+  // ── Autosave interval (hanya untuk Final Quiz bertimer, bukan admin/asisten) ──
+  useEffect(() => {
+    if (!isTimedQuiz || isAdminOrAsisten || !courseId || !quizType || !itemId) return;
+
+    const interval = setInterval(async () => {
+      const currentAnswers = answersRef.current;
+      const formatted = Object.entries(currentAnswers).map(([qId, value]) => ({
+        field_id: Number(qId),
+        value: Array.isArray(value) ? value.join(", ") : value,
+      }));
+      if (formatted.length === 0) return;
+
+      const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
+      try {
+        await autosaveQuizAnswers(courseId, quizType, itemId, formatted, classroomId);
+      } catch (err: any) {
+        // 403 = waktu habis, hentikan autosave
+        if (err?.status === 403) {
+          clearInterval(interval);
+        }
+        // Error lain: silent fail, coba lagi di interval berikutnya
+      }
+    }, 30_000); // 30 detik
+
+    return () => clearInterval(interval);
+  }, [isTimedQuiz, isAdminOrAsisten, courseId, quizType, itemId]);
 
   const isQuestionAnswered = (q: QuizQuestion) => {                        // ← tambahan baru
     const value = answers[q.id];
@@ -81,9 +142,14 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
       {quizTitle && (
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-3">
-            <span className="px-2.5 py-0.5 bg-[#E8F0FE] text-[#1A73E8] text-[10px] font-bold tracking-wider rounded uppercase">
+            <span className="px-2.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold tracking-wider rounded uppercase">
               QUIZ
             </span>
+            {itemId && (
+              <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
+                ID {itemId}
+              </span>
+            )}
           </div>
           <h2 className="text-2xl font-bold text-[#0F172A]">{quizTitle}</h2>
         </div>
@@ -116,10 +182,10 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
                   
                   if (isAdminOrAsisten) {
                     return (
-                      <div
+                      <label
                         key={opt.id}
-                        className={`flex items-center gap-2.5 p-3 rounded-lg border text-sm transition-colors ${
-                          isCorrect ? "border-[#1A73E8] bg-[#EEF3FF] text-[#1A73E8] font-semibold" : "border-neutral4 text-[#475569]"
+                        className={`flex items-center gap-2.5 py-1.5 text-sm ${
+                          isCorrect ? "text-[#1A73E8] font-semibold" : "text-[#475569]"
                         }`}
                       >
                         <input
@@ -129,10 +195,7 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
                           className="w-4 h-4 text-[#1A73E8]"
                         />
                         <span>{opt.label}</span>
-                        {isCorrect && (
-                          <span className="ml-auto text-xs text-[#1A73E8] font-bold">Jawaban Benar</span>
-                        )}
-                      </div>
+                      </label>
                     );
                   }
 
@@ -167,10 +230,10 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
                   
                   if (isAdminOrAsisten) {
                     return (
-                      <div
+                      <label
                         key={opt.id}
-                        className={`flex items-center gap-2.5 p-3 rounded-lg border text-sm transition-colors ${
-                          isCorrect ? "border-[#1A73E8] bg-[#EEF3FF] text-[#1A73E8] font-semibold" : "border-neutral4 text-[#475569]"
+                        className={`flex items-center gap-2.5 py-1.5 text-sm ${
+                          isCorrect ? "text-[#1A73E8] font-semibold" : "text-[#475569]"
                         }`}
                       >
                         <input
@@ -180,10 +243,7 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
                           className="w-4 h-4 text-[#1A73E8] rounded"
                         />
                         <span>{opt.label}</span>
-                        {isCorrect && (
-                          <span className="ml-auto text-xs text-[#1A73E8] font-bold">Jawaban Benar</span>
-                        )}
-                      </div>
+                      </label>
                     );
                   }
 

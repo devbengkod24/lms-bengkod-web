@@ -218,16 +218,15 @@ export default function ContentPage() {
                   setQuizScore(String(submissionData.score ?? "0"));
                   setQuizTotalPoints(submissionData.total_points || 0);
                   setQuizStatusApi(submissionData.status || "");
-                  setQuizStatusApi(submissionData.status || "");
                   setQuizStatus("submitted");
                   setAttemptState(submissionData);
-                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
                   return;
                 }
               } catch {
                 setQuizStatus("start");
                 setAttemptState(null);
-                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
                 return;
               }
             } else {
@@ -262,7 +261,7 @@ export default function ContentPage() {
               setContentBlocks(blocks);
             }
           }
-          setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+          setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
           setContent("");
         } else if (contentType === "quiz" || contentType === "assignment") {
           // Final quiz / final assignment (top-level section)
@@ -331,16 +330,15 @@ export default function ContentPage() {
                   setQuizScore(String(submissionData.score ?? "0"));
                   setQuizTotalPoints(submissionData.total_points || 0);
                   setQuizStatusApi(submissionData.status || "");
-                  setQuizStatusApi(submissionData.status || "");
                   setQuizStatus("submitted");
                   setAttemptState(submissionData);
-                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
                   return;
                 }
               } catch {
                 setQuizStatus("start");
                 setAttemptState(null);
-                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
                 return;
               }
             } else {
@@ -375,7 +373,7 @@ export default function ContentPage() {
               setContentBlocks(blocks);
             }
           }
-          setCurrentArticle({ id: detailData.id, title: detailData.title, type: "SUB_SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+          setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
           setContent("");
         }
       } catch (error) {
@@ -487,66 +485,73 @@ export default function ContentPage() {
                 maxAttempts={attemptState?.max_attempts ?? null}
                 passingGrade={attemptState?.passing_grade ?? null}
                 isClassExpired={isClassExpired}
+                contentId={contentId}
               />
             )}
             {quizStatus === "taking" && (
-              <QuizForm
-                questions={quizQuestions}
-                isAdminOrAsisten={isAdminOrAsisten}
-                quizTitle={quizTitle}
-                onSubmit={async (answers) => {
-                  try {
-                    const classroomIdCookie = Cookies.get("current_classroom_id");
-                    const classroomId = classroomIdCookie ? Number(classroomIdCookie) : undefined;
-                    await submitQuizAnswer(idKursus, contentType, contentId, answers, classroomId);
-                    const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
-                    setAttemptState(submissionData);
-                    setSubmittedAnswers(submissionData.answers || []);
-                    setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
-                    setQuizScore(String(submissionData.score ?? "0"));
-                    setQuizTotalPoints(submissionData.total_points || 0);
-                    setQuizStatusApi(submissionData.status || "");
-                    setQuizStatus("submitted");
-                    let detailResponse;
-                    if (contentType === "sub-section") {
-                      detailResponse = await getSubSectionDetail(idKursus, contentId);
-                    } else if (contentType === "quiz" || contentType === "assignment") {
-                      detailResponse = await getContentDetail(idKursus, contentType, contentId);
-                    } else {
-                      detailResponse = await getSubSubSectionDetail(idKursus, contentId);
+              <div className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 md:p-8 flex-1 flex flex-col">
+                <QuizForm
+                  itemId={contentId}
+                  questions={quizQuestions}
+                  isAdminOrAsisten={isAdminOrAsisten}
+                  quizTitle={quizTitle}
+                  onSubmit={async (answers) => {
+                    try {
+                      const classroomIdCookie = Cookies.get("current_classroom_id");
+                      const classroomId = classroomIdCookie ? Number(classroomIdCookie) : undefined;
+                      await submitQuizAnswer(idKursus, contentType, contentId, answers, classroomId);
+                      const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
+                      setAttemptState(submissionData);
+                      setSubmittedAnswers(submissionData.answers || []);
+                      setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
+                      setQuizScore(String(submissionData.score ?? "0"));
+                      setQuizTotalPoints(submissionData.total_points || 0);
+                      setQuizStatusApi(submissionData.status || "");
+                      setQuizStatus("submitted");
+                      let detailResponse;
+                      if (contentType === "sub-section") {
+                        detailResponse = await getSubSectionDetail(idKursus, contentId);
+                      } else if (contentType === "quiz" || contentType === "assignment") {
+                        detailResponse = await getContentDetail(idKursus, contentType, contentId);
+                      } else {
+                        detailResponse = await getSubSubSectionDetail(idKursus, contentId);
+                      }
+                      const detailData = detailResponse.data || detailResponse;
+                      setQuizQuestions(detailData.builder_fields || []);
+                      if (
+                        contentType === "sub-section" ||
+                        contentType === "sub-sub-section" ||
+                        contentType === "quiz" ||
+                        contentType === "assignment"
+                      ) {
+                        addCompletedItem(contentId);
+                      }
+                    } catch (error) {
+                      console.error("Error submitting quiz:", error);
+                      toast.error(getApiErrorMessage(error, "Gagal submitting quiz. Silakan coba lagi."));
                     }
-                    const detailData = detailResponse.data || detailResponse;
-                    setQuizQuestions(detailData.builder_fields || []);
-                    if (
-                      contentType === "sub-section" ||
-                      contentType === "sub-sub-section" ||
-                      contentType === "quiz" ||
-                      contentType === "assignment"
-                    ) {
-                      addCompletedItem(contentId);
-                    }
-                  } catch (error) {
-                    console.error("Error submitting quiz:", error);
-                    toast.error(getApiErrorMessage(error, "Gagal submitting quiz. Silakan coba lagi."));
-                  }
-                }}
-              />
+                  }}
+                />
+              </div>
             )}
             {quizStatus === "submitted" && (
-              <QuizResult
-                quizTitle={quizTitle}
-                questions={quizQuestions}
-                answers={submittedAnswers}
-                submittedAt={submittedAt}
-                score={quizScore}
-                totalPoints={quizTotalPoints}
-                status={quizStatusApi}
-                onReAttempt={() => setQuizStatus("start")}
-                attemptsUsed={attemptState?.attempts_used}
-                attemptsLeft={attemptState?.attempts_left}
-                bestScore={attemptState?.best_score}
-                isClassExpired={isClassExpired}
-              />
+              <div className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 md:p-8 flex-1 flex flex-col">
+                <QuizResult
+                  quizTitle={quizTitle}
+                  questions={quizQuestions}
+                  answers={submittedAnswers}
+                  submittedAt={submittedAt}
+                  score={quizScore}
+                  totalPoints={quizTotalPoints}
+                  status={quizStatusApi}
+                  onReAttempt={() => setQuizStatus("start")}
+                  attemptsUsed={attemptState?.attempts_used}
+                  attemptsLeft={attemptState?.attempts_left}
+                  bestScore={attemptState?.best_score}
+                  isClassExpired={isClassExpired}
+                  contentId={contentId}
+                />
+              </div>
             )}
           </>
         )}
@@ -569,6 +574,7 @@ export default function ContentPage() {
             showSubmitModal={showSubmitModal}
             setShowSubmitModal={setShowSubmitModal}
             onConfirmSubmit={handleAssignmentSubmit}
+            contentId={contentId}
           />
         )}
 
@@ -583,12 +589,12 @@ export default function ContentPage() {
                 ID {contentId}
               </span>
             </div>
-            <h1 className="text-2xl font-bold text-[#0F172A] mb-6">{contentTitle}</h1>
+
             <div className="space-y-8">
               {contentBlocks.map((block, index) => (
                 <div key={index}>
                   {block.type === "richtext" && (
-                    <div className="prose prose-sm max-w-none px-5" dangerouslySetInnerHTML={{ __html: marked.parse(block.content || "") as string }} />
+                    <div className="markdown-preview prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: marked.parse(parseYoutube(block.content || ""), { renderer, breaks: true, gfm: true }) as string }} />
                   )}
                   {block.type === "video" && block.content && (
                     <div style={{ display: "flex", justifyContent: "center" }}>

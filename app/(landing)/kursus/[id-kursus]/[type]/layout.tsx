@@ -28,43 +28,64 @@ interface Section {
 }
 
 async function getSectionsData(courseId: number) {
-  const response = await getCourseSections(courseId);
-  const sectionsData = response.data?.sections || response.sections || [];
+  try {
+    const response = await getCourseSections(courseId);
+    const sectionsData = response.data?.sections || response.sections || [];
 
-  // Filter only published sections (always include QUIZ and ASSIGNMENT type sections for navigation)
-  const publishedSectionsData = sectionsData.filter((section: any) => 
-    section.is_published === true || section.is_published === 1 ||
-    section.type === "QUIZ" || section.type === "ASSIGNMENT"
-  );
+    // Filter only published sections (always include QUIZ and ASSIGNMENT type sections for navigation)
+    const publishedSectionsData = sectionsData.filter((section: any) =>
+      section.is_published === true || section.is_published === 1 ||
+      section.type === "QUIZ" || section.type === "ASSIGNMENT"
+    );
 
-  const mapped = publishedSectionsData.map((section: any) => ({
-    id: section.id,
-    name: section.title,
-    type: section.type,
-    sort_order: section.sort_order,
-    is_published: section.is_published !== false,
-    sub_sections: (section.sub_sections || []).map((sub: any) => ({
-      id: sub.id,
-      title: sub.title,
-      sort_order: sub.sort_order,
-      completed: sub.is_completed || false,
-      sub_sub_sections: (sub.sub_sub_sections || []).map((subSub: any) => ({
-        id: subSub.id,
-        title: subSub.title,
-        sort_order: subSub.sort_order,
-        completed: subSub.is_completed || false,
+    const mapped = publishedSectionsData.map((section: any) => ({
+      id: section.id,
+      name: section.title,
+      type: section.type,
+      sort_order: section.sort_order,
+      is_published: section.is_published !== false,
+      sub_sections: (section.sub_sections || []).map((sub: any) => ({
+        id: sub.id,
+        title: sub.title,
+        sort_order: sub.sort_order,
+        completed: sub.is_completed || false,
+        sub_sub_sections: (sub.sub_sub_sections || []).map((subSub: any) => ({
+          id: subSub.id,
+          title: subSub.title,
+          sort_order: subSub.sort_order,
+          completed: subSub.is_completed || false,
+        })),
       })),
-    })),
-  })) as Section[];
-  return { mapped, raw: publishedSectionsData };
+    })) as Section[];
+    return { mapped, raw: publishedSectionsData };
+  } catch (error: any) {
+    if (error?.status === 423) {
+      console.warn(`[getSectionsData] Course ${courseId} is locked (HTTP 423).`);
+    } else {
+      console.error("[getSectionsData] Error fetching sections data:", error);
+    }
+    return { mapped: [], raw: [] };
+  }
 }
 
 async function getCourseInfo(courseId: number) {
-  const response = await getCourseSections(courseId);
-  return {
-    title: response.data?.course?.title || response.course?.title || "Course",
-    progress: response.data?.course_progress || 0,
-  };
+  try {
+    const response = await getCourseSections(courseId);
+    return {
+      title: response.data?.course?.title || response.course?.title || "Course",
+      progress: response.data?.course_progress || 0,
+    };
+  } catch (error: any) {
+    if (error?.status === 423) {
+      console.warn(`[getCourseInfo] Course ${courseId} is locked (HTTP 423).`);
+    } else {
+      console.error("[getCourseInfo] Error fetching course info:", error);
+    }
+    return {
+      title: "Course",
+      progress: 0,
+    };
+  }
 }
 
 async function buildCompletedItems(sectionsData: any[]): Promise<number[]> {
