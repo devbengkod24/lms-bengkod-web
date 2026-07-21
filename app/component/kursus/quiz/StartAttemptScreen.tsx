@@ -12,13 +12,15 @@ interface StartAttemptScreenProps {
   questionCount: number;
   quizQuestions: QuizQuestion[];
   onStart: () => void;
-  isUnlimitedAttempt?: boolean;  // true untuk sub & sub-sub level
-  attemptsUsed?: number;         // berapa kali sudah attempt
-  maxAttempts?: number | null;   // null = unlimited (section level)
-  attemptsLeft?: number | null;  // null = unlimited
+  isUnlimitedAttempt?: boolean;
+  attemptsUsed?: number;
+  maxAttempts?: number | null;
+  attemptsLeft?: number | null;
   passingGrade?: number | null;
   durationMinutes?: number | null;
   isClassExpired?: boolean;
+  isResuming?: boolean;
+  contentId?: number;
 }
 
 export default function StartAttemptScreen({
@@ -33,6 +35,8 @@ export default function StartAttemptScreen({
   passingGrade = null,
   durationMinutes = null,
   isClassExpired = false,
+  isResuming = false,
+  contentId,
 }: StartAttemptScreenProps) {
   const pilihanGanda = quizQuestions.filter(
     (q) => q.type === "single" || q.type === "multiple"
@@ -54,10 +58,15 @@ export default function StartAttemptScreen({
     <div className="flex items-center justify-center min-h-full py-14">
       <div className="w-[340px] bg-white rounded-xl shadow-lg border border-neutral4 p-6">
         {/* Badge */}
-        <div className="mb-3">
+        <div className="flex items-center gap-2 mb-3">
           <span className="inline-block px-3 py-1 bg-purple-100 text-purple-700 text-xs font-semibold rounded-full">
             Quiz
           </span>
+          {contentId && (
+            <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
+              ID {contentId}
+            </span>
+          )}
         </div>
 
         {/* Title */}
@@ -157,7 +166,11 @@ export default function StartAttemptScreen({
               <polyline points="20 6 9 17 4 12" />
             </svg>
             <span className="text-sm text-neutral2">
-              {isReAttempt ? "Klik \"Mulai\" untuk mencoba lagi" : "Klik tombol \"Mulai\" untuk memulai quiz"}
+              {isResuming
+                ? "Klik \"Lanjutkan\" untuk melanjutkan quiz yang sedang berlangsung"
+                : isReAttempt
+                  ? "Klik \"Mulai\" untuk mencoba lagi"
+                  : "Klik tombol \"Mulai\" untuk memulai quiz"}
             </span>
           </div>
           <div className="flex items-start gap-2">
@@ -185,9 +198,11 @@ export default function StartAttemptScreen({
         >
           {isClassExpired
             ? "Kelas Sudah Berakhir"
-            : isReAttempt
-              ? "Coba Lagi"
-              : "Mulai Attempt"}
+            : isResuming
+              ? "Lanjutkan Quiz"
+              : isReAttempt
+                ? "Coba Lagi"
+                : "Mulai Attempt"}
         </button>
       </div>
     </div>
