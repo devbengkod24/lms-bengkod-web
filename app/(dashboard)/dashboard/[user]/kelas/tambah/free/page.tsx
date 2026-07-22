@@ -5,6 +5,7 @@ import { getSelectPaths, createClassroomV3 } from "@/app/api/kelas";
 import { useParams, useRouter } from "next/navigation";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 interface FreeClassForm {
   name: string;
@@ -57,22 +58,14 @@ const TambahKelasFreePage = () => {
 
     setIsLoading(true);
     try {
-      await createClassroomV3({
+      const response = await createClassroomV3({
         ...formData,
         is_free: true,
       } as any);
-      toast.success("Berhasil tambah kelas free");
+      toast.success(getApiSuccessMessage(response, "Berhasil tambah kelas free"));
       router.push(`/dashboard/${userRole}/kelas`);
     } catch (error: any) {
-      const errorData = error?.data?.meta?.error || error?.data?.error;
-      if (typeof errorData === "object" && errorData !== null) {
-        const errorFields = Object.keys(errorData);
-        toast.error(`Field berikut wajib diisi: ${errorFields.join(", ")}`);
-      } else if (typeof errorData === "string") {
-        toast.error(errorData);
-      } else {
-        toast.error("Gagal menambah kelas. Silakan coba lagi.");
-      }
+      toast.error(getApiErrorMessage(error, "Gagal menambah kelas. Silakan coba lagi."));
     } finally {
       setIsLoading(false);
     }

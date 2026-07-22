@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { toast } from "react-toastify";
 import { FIELD_TYPE_LABELS } from "@/app/api/admin/course";
 import { getListTemplates } from "@/app/api/admin/template-builder";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 // Re-export for backwards compatibility
 export type QuestionType =
@@ -21,8 +22,7 @@ export type BlockType =
   | "video"
   | "file_upload"
   | "long_text"
-  | "rich_text"
-  | "voice";
+  | "rich_text";
 export type CategoryType = "quiz" | "article" | "task";
 
 interface TemplateOption {
@@ -189,21 +189,6 @@ const VideoIcon = () => (
   </svg>
 );
 
-const VoiceIcon = () => (
-  <svg
-    className="w-5 h-5"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-  >
-    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-    <line x1="12" y1="19" x2="12" y2="23" />
-    <line x1="8" y1="23" x2="16" y2="23" />
-  </svg>
-);
-
 // ==================== COMPONENT CONFIGS ====================
 interface ComponentItem {
   type: string;
@@ -253,7 +238,6 @@ const ARTICLE_COMPONENTS: ComponentGroup[] = [
       },
       { type: "image", label: FIELD_TYPE_LABELS.image, icon: <ImageIcon /> },
       { type: "video", label: FIELD_TYPE_LABELS.video, icon: <VideoIcon /> },
-      { type: "voice", label: "Voice", icon: <VoiceIcon /> },
     ],
   },
 ];
@@ -350,7 +334,7 @@ export default function ToolboxSidebar({
       console.log("[ToolboxSidebar] Templates loaded:", normalized.length);
     } catch (error) {
       console.error("Failed to fetch templates:", error);
-      toast.error("Gagal memuat template");
+      toast.error(getApiErrorMessage(error, "Gagal memuat template"));
     } finally {
       setLoading(false);
     }

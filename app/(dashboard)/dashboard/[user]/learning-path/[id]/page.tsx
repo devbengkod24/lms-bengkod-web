@@ -11,6 +11,7 @@ import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import Link from "next/link";
 import Modal from "@/app/component/general/Modal";
@@ -105,14 +106,14 @@ const DashboardDetailLearningPathPage = () => {
   };
   const handleDeleteLearningItem = async () => {
     try {
-      await deleteAdminLerningPathItem(learningPathId, learningItemId);
-      toast.success("Successfully delete the section");
+      const response = await deleteAdminLerningPathItem(learningPathId, learningItemId);
+      toast.success(getApiSuccessMessage(response, "Berhasil menghapus item"));
 
       handleCloseDeleteModal();
 
       await fetchData();
     } catch (error: any) {
-      toast.error(`Failed to delete the section: ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Gagal menghapus item"));
     }
   };
 
@@ -152,11 +153,11 @@ const DashboardDetailLearningPathPage = () => {
         id,
         sort_order,
       }));
-      await putAdminSortLearningPathItem(learningPathId, learning_items);
-      toast.success("Order updated successfully");
+      const response = await putAdminSortLearningPathItem(learningPathId, learning_items);
+      toast.success(getApiSuccessMessage(response, "Order updated successfully"));
       handleCloseSortModal();
     } catch (error: any) {
-      toast.error(`Failed to update order: ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Failed to update order"));
     }
   };
 

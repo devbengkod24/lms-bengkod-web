@@ -5,6 +5,7 @@ import Cookies from "js-cookie";
 
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import Pagination from "@/app/component/general/PaginationCustom";
 import {
   deleteActivityLogs,
@@ -84,17 +85,14 @@ const HomeDashboardLogAktifitasMahasiswa = () => {
 
   const handleDelete = async () => {
     try {
-      await deleteActivityLogs(idActivityLog);
-      toast.success(`Berhasil Menghapus Log Aktifitas`);
+      const response = await deleteActivityLogs(idActivityLog);
+      toast.success(getApiSuccessMessage(response, "Berhasil Menghapus Log Aktifitas"));
       fetchData();
 
       handleCloseModal();
     } catch (error) {
       console.error("Failed to delete classroom", error);
-      toast.error(`Gagal Menghapus Log Aktifitas`);
-      if (error instanceof Error) {
-        console.error("Error message:", error.message);
-      }
+      toast.error(getApiErrorMessage(error, "Gagal Menghapus Log Aktifitas"));
     }
   };
 

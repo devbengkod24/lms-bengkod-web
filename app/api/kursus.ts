@@ -5,6 +5,28 @@ import Cookies from "js-cookie";
 
 export type SubmissionStatus = 'IN_PROGRESS' | 'SUBMITTED' | 'PENDING_GRADING' | 'GRADED';
 
+// Response dari POST /start (quiz bertimer)
+export interface StartQuizSessionResponse {
+  data: {
+    started_at: string;
+    expires_at: string;
+    remaining_seconds: number;
+    restored_answers: { field_id: number; value: string }[];
+  };
+}
+
+// Payload pada error 423 Locked
+export interface QuizLockErrorPayload {
+  message: string;
+  active_quiz: {
+    course_id: number;
+    quiz_type: string;
+    quiz_id: number;
+    title: string;
+    remaining_seconds: number;
+  };
+}
+
 export interface SubmissionAnswer {
   attempt_number: number;
   is_best: boolean;
@@ -131,6 +153,40 @@ export const getQuizSubmission = async (
 
 export const getCourseSections = async (course_id: number): Promise<any> =>
   createRequest(`/api/v3/courses/${course_id}/sections?include_progress=true`);
+
+// ==================== QUIZ LOCK (Timer) ====================
+
+// Memulai sesi quiz bertimer — hanya untuk Final Quiz (section-level) dengan duration_minutes > 0
+// Return 201 → sesi aktif | 422 → tidak ada durasi | 409 → sudah ada sesi aktif
+export const startQuizSession = async (
+  course_id: number,
+  type: string,
+  item_id: number
+): Promise<StartQuizSessionResponse> => {
+  const url = `/api/v3/courses/${course_id}/${type}/${item_id}/start`;
+  const response = await createPostRequest(url, {});
+  return response;
+};
+
+// Autosave jawaban secara berkala — dipanggil dari QuizForm setiap 30 detik
+// Return 200 → tersimpan | 403 → waktu habis
+export const autosaveQuizAnswers = async (
+  course_id: number,
+  type: string,
+  item_id: number,
+  answers: { field_id: number; value: string }[],
+  classroom_id?: number
+): Promise<{ message: string }> => {
+  const resolvedClassroomId =
+    (classroom_id !== undefined && classroom_id > 0)
+      ? classroom_id
+      : Number(Cookies.get("current_classroom_id") ?? 0);
+
+  const url = `/api/v3/courses/${course_id}/${type}/${item_id}/autosave`;
+  const data = { classroom_id: resolvedClassroomId, answers };
+  const response = await createPostRequest(url, data);
+  return response as unknown as { message: string };
+};
 
 // ==================== CONTENT DETAIL ====================
 

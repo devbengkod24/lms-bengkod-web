@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { toast } from "react-toastify";
 import { getAllImage, addImage, deleteImage } from "@/app/api/imageAsset";
 import { ImageSimple } from "@/app/interface/Image";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 interface ImagePickerModalProps {
   isOpen: boolean;
@@ -58,7 +59,7 @@ export default function ImagePickerModal({
       setTotalPages(responseData.meta?.pagination?.total_pages || 0);
     } catch (error) {
       console.error("Error fetching images:", error);
-      toast.error("Gagal memuat gambar");
+      toast.error(getApiErrorMessage(error, "Gagal memuat gambar"));
     } finally {
       setLoading(false);
     }
@@ -156,10 +157,10 @@ export default function ImagePickerModal({
     }
 
     try {
-      await addImage(formData);
+      const response = await addImage(formData);
       // Refresh the image list
       await fetchImages();
-      toast.success("Gambar berhasil diupload");
+      toast.success(getApiSuccessMessage(response, "Gambar berhasil diupload"));
 
       // Reset upload form and go back to grid
       setShowUploadForm(false);
@@ -168,8 +169,7 @@ export default function ImagePickerModal({
       setUploadFile(null);
     } catch (error: any) {
       console.error("Error uploading image:", error);
-      const errorMsg = error?.data?.message || error?.message || "Gagal mengupload gambar";
-      toast.error(errorMsg);
+      toast.error(getApiErrorMessage(error, "Gagal mengupload gambar"));
     } finally {
       setIsUploading(false);
     }
@@ -192,14 +192,13 @@ export default function ImagePickerModal({
     if (!imageToDelete) return;
 
     try {
-      await deleteImage(imageToDelete.id);
-      toast.success("Gambar berhasil dihapus");
+      const response = await deleteImage(imageToDelete.id);
+      toast.success(getApiSuccessMessage(response, "Gambar berhasil dihapus"));
       await fetchImages();
       if (selectedImage?.id === imageToDelete.id) setSelectedImage(null);
     } catch (error: any) {
       console.error("Error deleting image:", error);
-      const errorMsg = error?.data?.message || error?.message || "Gagal menghapus gambar";
-      toast.error(errorMsg);
+      toast.error(getApiErrorMessage(error, "Gagal menghapus gambar"));
     } finally {
       setShowDeleteConfirm(false);
       setImageToDelete(null);

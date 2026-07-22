@@ -12,6 +12,7 @@ import {
   deleteAdminFeedback,
   getAdminListFeedback,
 } from "@/app/api/admin/feedback";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { formatDate, formatDateTime } from "@/app/lib/formatDate";
 
 const HomeDashboardFeedbackPage = () => {
@@ -19,6 +20,7 @@ const HomeDashboardFeedbackPage = () => {
   const role_user = Cookies.get("user_role");
 
   const [feedback, setFeedback] = useState<FeedbackResponse>();
+  const [isLoading, setIsLoading] = useState(true);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -34,6 +36,7 @@ const HomeDashboardFeedbackPage = () => {
     if (!access_token) {
       throw new Error("Access token not found");
     }
+    setIsLoading(true);
     try {
       let response;
       if (role_user && (role_user === "superadmin" || role_user === "admin")) {
@@ -50,6 +53,8 @@ const HomeDashboardFeedbackPage = () => {
       }
     } catch (error) {
       console.error("Error fetching data:", error);
+    } finally {
+      setIsLoading(false);
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
@@ -72,13 +77,13 @@ const HomeDashboardFeedbackPage = () => {
 
   const handleDelete = async () => {
     try {
-      await deleteAdminFeedback(feedbackId);
-      toast.success(`Berhasil Menghapus Feedback ${feedbackName}`);
+      const response = await deleteAdminFeedback(feedbackId);
+      toast.success(getApiSuccessMessage(response, `Berhasil Menghapus Feedback ${feedbackName}`));
       fetchData();
       handleCloseModal();
     } catch (error) {
       console.error("Failed to delete Feedback", error);
-      toast.error(`Gagal Menghapus Feedback : ${error.message}`);
+      toast.error(getApiErrorMessage(error, `Gagal Menghapus Feedback : ${feedbackName}`));
       if (error instanceof Error) {
         console.error("Error message:", error.message);
       }
@@ -160,7 +165,36 @@ const HomeDashboardFeedbackPage = () => {
               </tr>
             </thead>
             <tbody>
-              {feedback && feedback.data ? (
+              {isLoading ? (
+                [...Array(5)].map((_, idx) => (
+                  <tr key={idx} className="border-b border-gray-100 animate-pulse">
+                    <td className="px-6 py-4 w-16">
+                      <div className="h-4 bg-gray-200 rounded w-6" />
+                    </td>
+                    <td className="px-6 py-4 min-w-[200px]">
+                      <div className="h-4 bg-gray-200 rounded w-2/3" />
+                    </td>
+                    <td className="px-6 py-4 min-w-[250px]">
+                      <div className="h-4 bg-gray-200 rounded w-4/5" />
+                    </td>
+                    <td className="px-6 py-4 text-center w-20">
+                      <div className="h-6 bg-gray-200 rounded-[6px] w-12 mx-auto" />
+                    </td>
+                    <td className="px-6 py-4 min-w-[200px]">
+                      <div className="h-4 bg-gray-200 rounded w-5/6" />
+                    </td>
+                    <td className="px-6 py-4 text-center min-w-[120px]">
+                      <div className="h-6 bg-gray-200 rounded-[6px] w-20 mx-auto" />
+                    </td>
+                    <td className="px-6 py-4 min-w-[120px]">
+                      <div className="flex gap-1 justify-center">
+                        <div className="h-8 w-8 bg-gray-200 rounded-[6px]" />
+                        <div className="h-8 w-8 bg-gray-200 rounded-[6px]" />
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : feedback && feedback.data ? (
                 feedback.data.map((f, index) => (
                   <tr
                     key={index}

@@ -8,6 +8,7 @@ import Button from "@/app/component/general/Button";
 import Input from "@/app/component/general/Input";
 import Avatar from "@/app/component/general/Avatar";
 import { putProfile } from "@/app/api/auth";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const ProfilePage = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -78,9 +79,9 @@ const ProfilePage = () => {
     }
 
     try {
-      await putProfile(oldPassword, newPassword, retypePassword);
+      const response = await putProfile(oldPassword, newPassword, retypePassword);
 
-      toast.success("Berhasil Memperbarui profil!");
+      toast.success(getApiSuccessMessage(response, "Berhasil memperbarui profil"));
 
       // Reset form builder_fields after successful update
       setOldPassword("");
@@ -89,7 +90,7 @@ const ProfilePage = () => {
 
       handleCloseModal();
     } catch (error) {
-      toast.error("Gagal Memperbarui Profil!");
+      toast.error(getApiErrorMessage(error, "Gagal memperbarui profil"));
     }
   };
 

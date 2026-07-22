@@ -5,6 +5,7 @@ import {
 } from "@/app/api/admin/dropdown-select/dropdown";
 import { postAdminFeedback } from "@/app/api/admin/feedback";
 import Button from "@/app/component/general/Button";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import Input from "@/app/component/general/Input";
 import InputBasic from "@/app/component/general/InputBasic";
 import React, { useEffect, useRef, useState } from "react";
@@ -87,11 +88,11 @@ const DashboardTambahFeedbackPage = () => {
   const handlePostFeedback = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await postAdminFeedback(courseId, studentId, rating, comment);
-      toast.success("Berhasil tambah feedback");
+      const response = await postAdminFeedback(courseId, studentId, rating, comment);
+      toast.success(getApiSuccessMessage(response, "Berhasil tambah feedback"));
       window.location.href = "./";
     } catch (error: any) {
-      toast.error(`Gagal tambah feedback : ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Gagal tambah feedback"));
     }
   };
 

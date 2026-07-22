@@ -6,6 +6,7 @@ import { createRequest } from "@/app/api/request";
 import { gradeSubmission } from "@/app/api/kursus";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 export default function QuizGradePage() {
   const params = useParams();
@@ -75,8 +76,7 @@ export default function QuizGradePage() {
       }
       toast.success("Nilai berhasil disimpan");
     } catch (err: any) {
-      const message = err?.data?.error || "Gagal menyimpan nilai";
-      toast.error(message);
+      toast.error(getApiErrorMessage(err, "Gagal menyimpan nilai"));
     } finally {
       setSaving(false);
     }
@@ -135,7 +135,7 @@ export default function QuizGradePage() {
                 <line x1="8" y1="2" x2="8" y2="6" />
                 <line x1="3" y1="10" x2="21" y2="10" />
               </svg>
-              {formatSubmittedAt(submissionData.submitted_at)}
+              {formatSubmittedAt(submissionData.updated_at || submissionData.last_attempted_at || submissionData.attempted_at || submissionData.submitted_at)}
             </div>
           </div>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import Modal from "@/app/component/general/Modal";
+import ConfirmModal from "@/app/component/general/ConfirmModal";
 
 interface AssignmentBlock {
   id: number;
@@ -27,6 +27,7 @@ interface AssignmentViewProps {
   showSubmitModal: boolean;
   setShowSubmitModal: (v: boolean) => void;
   onConfirmSubmit: () => void;
+  contentId?: number;
 }
 
 export default function AssignmentView({
@@ -46,6 +47,7 @@ export default function AssignmentView({
   showSubmitModal,
   setShowSubmitModal,
   onConfirmSubmit,
+  contentId,
 }: AssignmentViewProps) {
   const formatDate = (dateString: string) => {
     if (!dateString) return "-";
@@ -55,13 +57,23 @@ export default function AssignmentView({
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-24">
+    <div className="w-full pb-10">
       {/* Header */}
       <div className="mb-8">
+        <div className="flex items-center gap-2 mb-3">
+          <span className="px-2.5 py-0.5 bg-orange-100 text-orange-700 text-[10px] font-bold tracking-wider rounded uppercase">
+            ASSIGNMENT
+          </span>
+          {contentId && (
+            <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
+              ID {contentId}
+            </span>
+          )}
+        </div>
         {isSubmitted ? (
           <div className="flex items-start justify-between gap-3 sm:gap-4">
             <div>
-              <h2 className="text-xl font-semibold text-neutral1 mb-1">{title}</h2>
+              <h2 className="text-2xl font-bold text-[#0F172A] mb-1">{title}</h2>
               <p className="text-xs sm:text-sm text-neutral2">
                 Terkumpul pada {formatDate(submittedAt)}
               </p>
@@ -89,7 +101,7 @@ export default function AssignmentView({
             )}
           </div>
         ) : (
-          <h2 className="text-xl font-semibold text-neutral1">{title}</h2>
+          <h2 className="text-2xl font-bold text-[#0F172A]">{title}</h2>
         )}
       </div>
 
@@ -116,7 +128,7 @@ export default function AssignmentView({
                       <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
                       Jawaban
                     </p>
-                    {block.points && (
+                    {(block.points !== undefined && block.points !== null) && (
                       <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
                         {isSubmitted ? `${Number(getSubmittedScore(block.id))} / ${block.points} poin` : `${block.points} poin`}
                       </span>
@@ -187,7 +199,7 @@ export default function AssignmentView({
                       <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
                       Upload jawaban
                     </p>
-                    {block.points && (
+                    {(block.points !== undefined && block.points !== null) && (
                       <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
                         {isSubmitted ? `${Number(getSubmittedScore(block.id))} / ${block.points} poin` : `${block.points} poin`}
                       </span>
@@ -296,24 +308,20 @@ export default function AssignmentView({
         </div>
       )}
 
-      <Modal isOpen={showSubmitModal} onClose={() => setShowSubmitModal(false)} title="Konfirmasi Pengiriman">
-        <div className="py-4">
-          <p className="text-sm text-gray-600 mb-1">Pastikan jawabanmu sudah benar sebelum mengirim.</p>
-          <p className="text-sm text-amber-600 font-medium">Jawaban yang sudah dikirim tidak dapat diubah.</p>
-        </div>
-        <div className="flex justify-end gap-3 pt-2 border-t">
-          <button onClick={() => setShowSubmitModal(false)} className="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
-            Periksa Lagi
-          </button>
-          <button
-            onClick={() => { setShowSubmitModal(false); onConfirmSubmit(); }}
-            disabled={isSubmitting}
-            className="px-4 py-2 text-sm font-medium text-white bg-primary1 hover:bg-primary2 rounded-lg transition-colors disabled:bg-neutral4"
-          >
-            Ya, Kirim Sekarang
-          </button>
-        </div>
-      </Modal>
+      <ConfirmModal
+        isOpen={showSubmitModal}
+        onClose={() => setShowSubmitModal(false)}
+        title="Konfirmasi Pengiriman"
+        message="Pastikan jawabanmu sudah benar sebelum mengirim."
+        subMessage="Jawaban yang sudah dikirim tidak dapat diubah."
+        cancelText="Periksa Lagi"
+        confirmText="Ya, Kirim Sekarang"
+        isLoading={isSubmitting}
+        onConfirm={() => {
+          setShowSubmitModal(false);
+          onConfirmSubmit();
+        }}
+      />
     </div>
   );
 }

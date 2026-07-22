@@ -10,6 +10,7 @@ import {
   getAssignmentDetailAssistant,
   gradeSubmissionByFieldsAssistant,
 } from "@/app/api/penugasan";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const isFileUrl = (url: string) => {
   if (!url || url === "-") return false;
@@ -61,9 +62,9 @@ export default function PenilaianTugasDetail() {
         });
         setScores(initialScores);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching detail:", error);
-      toast.error("Gagal memuat data.");
+      toast.error(getApiErrorMessage(error, "Gagal memuat data."));
     } finally {
       setLoading(false);
     }
@@ -101,10 +102,10 @@ export default function PenilaianTugasDetail() {
         setTotalScore(String(newTotal));
       }
 
-      toast.success("Berhasil menyimpan nilai!");
-    } catch (error) {
+      toast.success(getApiSuccessMessage(response, "Berhasil menyimpan nilai!"));
+    } catch (error: any) {
       console.error("Error saving grade:", error);
-      toast.error("Gagal menyimpan nilai.");
+      toast.error(getApiErrorMessage(error, "Gagal menyimpan nilai."));
     } finally {
       setIsSaving(false);
     }
@@ -175,7 +176,7 @@ export default function PenilaianTugasDetail() {
                 <line x1="8" y1="2" x2="8" y2="6" />
                 <line x1="3" y1="10" x2="21" y2="10" />
               </svg>
-              {formatDate(submissionData.submitted_at)}
+              {formatDate(submissionData.updated_at || submissionData.submitted_at)}
             </div>
           </div>
         </div>

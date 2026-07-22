@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import { postPublicRegister } from "../../../api/auth";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 
@@ -64,17 +65,13 @@ const DaftarPage = () => {
         Cookies.set("access_token", token);
         Cookies.set("user_role", role || "student");
 
-        toast.success("Berhasil Daftar! Mengalihkan ke dashboard...");
+        toast.success(getApiSuccessMessage(response, "Berhasil Daftar! Mengalihkan ke dashboard..."));
         router.push("/dashboard/student");
       } else {
-        toast.error(response?.meta?.message || "Gagal mendaftar");
+        toast.error(getApiErrorMessage(response, response?.meta?.message || "Gagal mendaftar"));
       }
     } catch (error: any) {
-      const message =
-        error?.data?.meta?.message ||
-        error?.data?.message ||
-        "Gagal mendaftar. Silakan periksa kembali data Anda.";
-      toast.error(message);
+      toast.error(getApiErrorMessage(error, "Gagal mendaftar. Silakan periksa kembali data Anda."));
     } finally {
       setIsBtnLoading(false);
     }

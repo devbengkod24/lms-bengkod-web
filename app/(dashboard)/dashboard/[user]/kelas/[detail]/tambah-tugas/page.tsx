@@ -16,6 +16,7 @@ import {
 } from "@/app/api/penugasan";
 import Cookies from "js-cookie";
 import { getRolePath } from "@/app/lib/getRolePath";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 export default function DetailTambahKelas() {
   const searchParams = useSearchParams();
@@ -30,96 +31,91 @@ export default function DetailTambahKelas() {
 
   const IdClassroom = searchParams.get("idClassroom");
   const idAssignment = searchParams.get("idAssignment");
+  const fromPreview = searchParams.get("fromPreview") === "true";
 
   const [isLoading, setIsLoading] = useState(false);
-  const [initialBlocks, setInitialBlocks] = useState<Block[]>([]);
-  const [initialTitle, setInitialTitle] = useState("");
+
+  // Clear draft data from localStorage on clean mount (if not returning from preview)
+  useEffect(() => {
+    if (typeof window !== "undefined" && !fromPreview) {
+      localStorage.removeItem("preview_new");
+      localStorage.removeItem("tugas_builder_new");
+    }
+  }, [fromPreview]);
+
+  // Synchronous state initialization from local storage if coming back from preview
+  const [initialBlocks, setInitialBlocks] = useState<Block[]>(() => {
+    if (typeof window !== "undefined" && fromPreview) {
+      const saved = localStorage.getItem("tugas_builder_new");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          return Array.isArray(parsed) ? parsed : (parsed.blocks || []);
+        } catch {}
+      }
+    }
+    return [];
+  });
+
+  const [initialTitle, setInitialTitle] = useState(() => {
+    if (typeof window !== "undefined" && fromPreview) {
+      const saved = localStorage.getItem("tugas_builder_new");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed)) return parsed.title || "";
+        } catch {}
+      }
+    }
+    return "";
+  });
+
+  const [startTime, setStartTime] = useState(() => {
+    if (typeof window !== "undefined" && fromPreview) {
+      const saved = localStorage.getItem("tugas_builder_new");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed)) return parsed.startTime || "";
+        } catch {}
+      }
+    }
+    return "";
+  });
+
+  const [deadline, setDeadline] = useState(() => {
+    if (typeof window !== "undefined" && fromPreview) {
+      const saved = localStorage.getItem("tugas_builder_new");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed)) return parsed.deadline || "";
+        } catch {}
+      }
+    }
+    return "";
+  });
+
+  const [initialAssignmentType, setInitialAssignmentType] = useState<"task" | "uts" | "uas">((): "task" | "uts" | "uas" => {
+    if (typeof window !== "undefined" && fromPreview) {
+      const saved = localStorage.getItem("tugas_builder_new");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed) && parsed.type) {
+            const parsedType = parsed.type.toLowerCase();
+            if (parsedType === "task" || parsedType === "uts" || parsedType === "uas") {
+              return parsedType as "task" | "uts" | "uas";
+            }
+          }
+        } catch {}
+      }
+    }
+    return "task";
+  });
+
   const [initialSoal, setInitialSoal] = useState("");
   const [initialDeskripsi, setInitialDeskripsi] = useState("");
-  const [startTime, setStartTime] = useState("");
-  const [deadline, setDeadline] = useState("");
-  const [initialAssignmentType, setInitialAssignmentType] = useState<"task" | "uts" | "uas">("task");
-
-  // Fetch existing assignment data if editing
-  useEffect(() => {
-    if (idAssignment && IdClassroom) {
-      setIsLoading(true);
-
-      const fetchFn = isAdmin ? getAssignmentDetailAdmin : getAssignmentDetailAssistant;
-
-      fetchFn(IdClassroom, idAssignment)
-        .then((response: any) => {
-          console.log("[fetchAssignmentDetail] response:", response);
-          const data = response.data?.data ?? response.data;
-
-          setInitialTitle(data.title || "");
-          setInitialSoal(data.soal || data.description || "");
-          setInitialDeskripsi(data.description || "");
-
-          if (data.start_time) setStartTime(data.start_time);
-          if (data.end_time) setDeadline(data.end_time);
-
-          const type = data.type;
-          if (type === "task" || type === "uts" || type === "uas") {
-            setInitialAssignmentType(type);
-          }
-
-          if (data.builder_fields && Array.isArray(data.builder_fields)) {
-            const blocks = data.builder_fields.map((f: any, idx: number) => {
-              const isFileType = f.type === "file" || f.type === "file_upload" || f.type === "UPLOAD_FILE";
-              let content = f.content || "";
-
-              if (isFileType) {
-                let parsed: any = null;
-                try {
-                  parsed = JSON.parse(content);
-                } catch {}
-
-                if (parsed && (parsed.uploadedFileUrl || parsed.uploadedFileName)) {
-                  // Case 1: Already valid JSON format
-                  content = JSON.stringify({
-                    uploadedFileName: parsed.uploadedFileName || "",
-                    uploadedFileUrl: parsed.uploadedFileUrl || "",
-                  });
-                } else if (typeof content === "string" && content.startsWith("http")) {
-                  // Case 2: Plain URL string from backend
-                  const fileNameFromUrl = content.split("/").pop() || "Uploaded file";
-                  content = JSON.stringify({
-                    uploadedFileName: f.file_name || fileNameFromUrl,
-                    uploadedFileUrl: content,
-                  });
-                } else if (f.file_url || f.file_name) {
-                  // Case 3: Separate top-level fields
-                  content = JSON.stringify({
-                    uploadedFileName: f.file_name || "",
-                    uploadedFileUrl: f.file_url || "",
-                  });
-                } else {
-                  // Case 4: No file info - set empty JSON
-                  content = JSON.stringify({ uploadedFileName: "", uploadedFileUrl: "" });
-                }
-              }
-
-              return {
-                id: f.id ? `block_${f.id}` : `block_${Date.now()}_${idx}`,
-                builder_field_id: f.id || null,
-                type: f.type,
-                content,
-                order: f.sort_order || idx,
-                points: f.points ?? 0,
-                is_locked: f.is_locked ?? true,
-              };
-            });
-            setInitialBlocks(blocks);
-          }
-        })
-        .catch((error) => {
-          console.error("Error fetching assignment details:", error);
-          toast.error("Gagal memuat detail tugas");
-        })
-        .finally(() => setIsLoading(false));
-    }
-  }, [idAssignment, IdClassroom, isAdmin]);
 
   const handleSave = async (data: {
     title: string;
@@ -134,7 +130,6 @@ export default function DetailTambahKelas() {
       return;
     }
 
-    setIsLoading(true);
     try {
       console.log("[handleSave] data.blocks:", JSON.stringify(data.blocks, null, 2));
 
@@ -200,91 +195,71 @@ export default function DetailTambahKelas() {
 
       console.log("[handleSave] payload:", JSON.stringify(payload, null, 2));
 
-      if (idAssignment) {
-        isAdmin
-          ? await updateAssignmentAdmin(IdClassroom, idAssignment, payload)
-          : await updateAssignmentAssistant(IdClassroom, idAssignment, payload);
-        toast.success("Tugas berhasil diperbarui");
-      } else {
-        isAdmin
-          ? await createAssignmentAdmin(IdClassroom, payload)
-          : await createAssignmentAssistant(IdClassroom, payload);
-        toast.success("Tugas berhasil ditambahkan");
-      }
+      const response: any = isAdmin
+        ? await createAssignmentAdmin(IdClassroom, payload)
+        : await createAssignmentAssistant(IdClassroom, payload);
+      toast.success(getApiSuccessMessage(response, "Tugas berhasil ditambahkan"));
 
-      router.back();
+      const rolePath = getRolePath(role_user || "admin");
+      router.replace(`/dashboard/${rolePath}/kelas/${IdClassroom}/tambah-tugas?idClassroom=${IdClassroom}`);
     } catch (error: any) {
       console.error("Error saving assignment:", error);
-      const errorMsg = error?.data?.error || error?.message || "Gagal menyimpan tugas";
-      toast.error(errorMsg);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleDelete = async () => {
-    if (!IdClassroom || !idAssignment) return;
-
-    setIsLoading(true);
-    try {
-      isAdmin
-        ? await deleteAssignmentAdmin(IdClassroom, idAssignment)
-        : await deleteAssignmentAssistant(IdClassroom, idAssignment);
-      toast.success("Tugas berhasil dihapus");
-      router.back();
-    } catch (error) {
-      console.error("Error deleting assignment:", error);
-      toast.error("Gagal menghapus tugas");
-    } finally {
-      setIsLoading(false);
+      toast.error(getApiErrorMessage(error, "Gagal menyimpan tugas"));
     }
   };
 
   const handleCancel = () => {
-    router.push(`../`);
+    if (IdClassroom) {
+      const rolePath = getRolePath(role_user || "admin");
+      router.push(`/dashboard/${rolePath}/kelas/${IdClassroom}`);
+    } else {
+      router.back();
+    }
   };
 
-  const handlePreview = (data: { title: string; blocks: any[]; startTime: string; deadline: string }) => {
+  const handlePreview = (data: { title: string; blocks: any[]; startTime: string; deadline: string; assignmentType?: "task" | "uts" | "uas" }) => {
     const previewData = {
       title: data.title,
       blocks: data.blocks,
       startTime: data.startTime,
       deadline: data.deadline,
-      itemId: idAssignment || `temp_${Date.now()}`,
+      itemId: `temp_${Date.now()}`,
       classroomId: IdClassroom,
     };
-    sessionStorage.setItem(`kelas_tugas_preview_${idAssignment || "new"}`, JSON.stringify(previewData));
-    sessionStorage.setItem(`kelas_tugas_preview_${idAssignment || "new"}_title`, data.title);
+    sessionStorage.setItem("kelas_tugas_preview_new", JSON.stringify(previewData));
+    sessionStorage.setItem("kelas_tugas_preview_new_title", data.title);
+
+    if (typeof window !== "undefined") {
+      localStorage.setItem("preview_new", "true");
+      localStorage.setItem("tugas_builder_new", JSON.stringify({
+        blocks: data.blocks,
+        title: data.title,
+        startTime: data.startTime,
+        deadline: data.deadline,
+        type: data.assignmentType || "task"
+      }));
+    }
 
     // Use absolute path with role_user to ensure correct routing for all roles
     const rolePath = getRolePath(role_user || "admin");
-    const previewUrl = `/dashboard/${rolePath}/kelas/${IdClassroom}/tugas/preview?idClassroom=${IdClassroom}&idAssignment=${idAssignment || "new"}`;
+    const previewUrl = `/dashboard/${rolePath}/kelas/${IdClassroom}/tugas/preview?idClassroom=${IdClassroom}&idAssignment=new`;
     router.push(previewUrl);
   };
-
-  if (isLoading && idAssignment) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-sm text-gray-500">Memuat...</p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="max-w-7xl mx-auto">
       <div className="mb-4">
         <h1 className="text-2xl font-bold text-primary1">
-          {idAssignment ? "Edit Tugas" : "Tambah Tugas"}
+          Tambah Tugas
         </h1>
         <p className="text-sm text-gray-500 mt-1">
-          Gunakan form builder untuk membuat tugas dengan komponen drag & drop
+          Gunakan form builder untuk membuat tugas dengan seret komponen
         </p>
       </div>
 
       <TugasFormBuilder
+        itemId="new"
+        courseId={IdClassroom || ""}
         initialTitle={initialTitle}
         initialBlocks={initialBlocks}
         initialStartTime={startTime}
@@ -296,6 +271,7 @@ export default function DetailTambahKelas() {
         showHeaderButtons={true}
         showConfigPanel={true}
         assignmentType={initialAssignmentType}
+        fromPreview={fromPreview}
       />
 
       <ToastContainer />

@@ -10,6 +10,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { postCreateQuestion } from "../../api/student/faq";
 import { getAllFaqs } from "../../api/faq";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const FAQPage = () => {
   const role_user = Cookies.get("user_role");
@@ -54,12 +55,12 @@ const FAQPage = () => {
 
   const handleAdd = async () => {
     try {
-      await postCreateQuestion(FAQQuestion);
-      toast.success(`Berhasil mengirimkan pertanyaan ${FAQQuestion}`);
+      const response = await postCreateQuestion(FAQQuestion);
+      toast.success(getApiSuccessMessage(response, `Berhasil mengirimkan pertanyaan ${FAQQuestion}`));
       handleCloseModalAdd();
     } catch (error) {
       console.error("Failed to delete classroom", error);
-      toast.error(`Gagal mengirimkan pertanyaan: ${error.message}`);
+      toast.error(getApiErrorMessage(error, `Gagal mengirimkan pertanyaan`));
       if (error instanceof Error) {
         console.error("Error message:", error.message);
       }

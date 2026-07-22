@@ -14,6 +14,7 @@ import { useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const DashboardTambahPenggunaAdminPage = () => {
   const searchParams = useSearchParams();
@@ -85,12 +86,11 @@ const DashboardTambahPenggunaAdminPage = () => {
             updatePayload.password = formDataEdit.password;
           if (formDataEdit?.id !== undefined)
             updatePayload.id = formDataEdit.id;
-          await updateAssistant(updatePayload as UpAsistenData, parseInt(IdAssistant));
-          toast.success("Berhasil mengubah asisten!");
+          const response = await updateAssistant(updatePayload as UpAsistenData, parseInt(IdAssistant));
+          toast.success(getApiSuccessMessage(response, "Berhasil mengubah asisten!"));
           window.location.href = "./";
         } catch (error: any) {
-          const msg = error?.data?.error || error?.data?.message || error?.message || "Terjadi kesalahan";
-          toast.error(`Gagal mengubah asisten: ${msg}`);
+          toast.error(getApiErrorMessage(error, "Gagal mengubah asisten"));
         }
       } else {
         toast.error("Form belum lengkap");
@@ -99,7 +99,7 @@ const DashboardTambahPenggunaAdminPage = () => {
       const { name, identity_code, email, password } = formData;
       if (name && identity_code && email && password) {
         try {
-          await createAssitant({
+          const response = await createAssitant({
             id: undefined,
             identity_code: ensureAssistantPrefix(identity_code),
             name,
@@ -107,11 +107,10 @@ const DashboardTambahPenggunaAdminPage = () => {
             password,
             is_active: formData.is_active ?? true,
           });
-          toast.success("Berhasil menambahkan asisten!");
+          toast.success(getApiSuccessMessage(response, "Berhasil menambahkan asisten!"));
           window.location.href = "./";
         } catch (error: any) {
-          const msg = error?.data?.error || error?.data?.message || error?.message || "Terjadi kesalahan";
-          toast.error(`Gagal menambahkan asisten: ${msg}`);
+          toast.error(getApiErrorMessage(error, "Gagal menambahkan asisten"));
         }
       } else {
         toast.error("Form belum lengkap");
@@ -138,11 +137,7 @@ const DashboardTambahPenggunaAdminPage = () => {
           }
         })
         .catch((error) => {
-          const msg =
-            error?.response?.data?.message ||
-            error?.message ||
-            "Unknown error";
-          toast.error(`Gagal memuat detail asisten: ${msg}`);
+          toast.error(getApiErrorMessage(error, "Gagal memuat detail asisten"));
         });
     }
   }, [StatusForm, IdAssistant]);

@@ -40,12 +40,36 @@ export default function SkeletonFreeDetail() {
         </div>
       </div>
 
+      {/* === Kursus Tersedia Skeleton === */}
+      <div className="mt-4">
+        <div>
+          <h3 className="inline-flex gap-2 bg-blue-100 text-blue-600 items-center py-1.5 px-6 text-base rounded-t-[8px] animate-pulse">
+            <Bar className="w-4 h-4 bg-blue-200" />
+            <Bar className="h-4 w-28 bg-blue-200" />
+          </h3>
+
+          <div className="flex-1 pt-3 px-2 pb-2 border rounded-b-[12px] rounded-tr-[12px] bg-white">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="flex flex-col overflow-hidden rounded-[12px] border border-gray-200 bg-white p-2">
+                  <div className="aspect-video w-full rounded-[8px] bg-gray-200 animate-pulse" />
+                  <div className="p-2 space-y-1">
+                    <Bar className="h-3 w-5/6 mx-auto" />
+                    <Bar className="h-2.5 w-2/3 mx-auto" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* === Tabs + Section content (no top 2-column grid untuk Free) === */}
-      <div className="p-4 lg:p-6 gap-x-4 gap-y-6 mt-2 border rounded-[8px] flex flex-col gap-2">
+      <div className="p-4 lg:p-6 gap-x-4 gap-y-6 mt-4 border rounded-[8px] flex flex-col gap-2">
         {/* Tabs: Mahasiswa, Kursus, Informasi (3 tabs) */}
         <div className="flex gap-2 border-b overflow-x-auto scrollbar-hide">
           <div className="flex flex-nowrap">
-            {["Mahasiswa", "Kursus", "Informasi"].map((label) => (
+            {["Mahasiswa", "Informasi"].map((label) => (
               <div key={label} className="px-4 py-2 whitespace-nowrap">
                 <Bar className="h-4 w-20" />
               </div>

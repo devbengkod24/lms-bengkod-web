@@ -7,6 +7,7 @@ import { useParams, useRouter } from "next/navigation";
 import SkeletonEditFree from "@/app/component/skleton/SkeletonEditFree";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 interface FreeClassForm {
   name: string;
@@ -62,9 +63,9 @@ const EditKelasFreePage = () => {
         course_percent: data.course_percent ?? 100,
         assignment_percent: data.assignment_percent ?? 0,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Gagal mengambil detail kelas:", error);
-      toast.error("Gagal memuat data kelas. Silakan coba lagi.");
+      toast.error(getApiErrorMessage(error, "Gagal memuat data kelas. Silakan coba lagi."), { autoClose: 6000 });
       router.back();
     } finally {
       setIsFetching(false);
@@ -89,19 +90,11 @@ const EditKelasFreePage = () => {
     setIsLoading(true);
     try {
       const { is_free: _isFree, start_class: _startClass, ...editableData } = formData;
-      await putClassroomV3(classroomId, editableData as any);
-      toast.success("Berhasil update kelas free");
+      const response = await putClassroomV3(classroomId, editableData as any);
+      toast.success(getApiSuccessMessage(response, "Berhasil update kelas free"));
       router.push(`/dashboard/${userRole}/kelas`);
     } catch (error: any) {
-      const errorData = error?.data?.meta?.error || error?.data?.error;
-      if (typeof errorData === "object" && errorData !== null) {
-        const errorFields = Object.keys(errorData);
-        toast.error(`Field berikut wajib diisi: ${errorFields.join(", ")}`);
-      } else if (typeof errorData === "string") {
-        toast.error(errorData);
-      } else {
-        toast.error("Gagal update kelas. Silakan coba lagi.");
-      }
+      toast.error(getApiErrorMessage(error, "Gagal update kelas. Silakan coba lagi."));
     } finally {
       setIsLoading(false);
     }

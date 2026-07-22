@@ -11,6 +11,7 @@ import { toast, ToastContainer } from "react-toastify";
 import Input from "@/app/component/general/Input";
 import { CourseResponse } from "@/app/interface/dashboard/admin/Courses";
 import Pagination from "@/app/component/general/PaginationCustom";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const DashboardKursus = () => {
   const access_token = Cookies.get("access_token");
@@ -143,14 +144,14 @@ const DashboardKursus = () => {
       const response = await deleteAdminCourse(courseId);
 
       // Success handling
-      toast.success("Anda Berhasil Mengaktifkan Token");
+      toast.success(getApiSuccessMessage(response, "Berhasil menghapus kursus"));
       setIsModalOpen(false);
 
       await fetchData();
     } catch (error) {
       // Log error and show toast message
-      console.error("Failed to activate token", error);
-      toast.error("Gagal Mengaktifkan Token");
+      console.error("Failed to delete course", error);
+      toast.error(getApiErrorMessage(error, "Gagal menghapus kursus"));
       setIsModalOpen(false);
     }
   };

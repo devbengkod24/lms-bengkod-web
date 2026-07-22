@@ -13,6 +13,7 @@ import { getSelectLecture } from "@/app/api/kelas";
 import ImageSelector from "@/app/component/general/ImageSelector";
 import Cookies from "js-cookie";
 import { getProfile } from "@/app/api/general";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 interface KursusForm {
   title: string;
@@ -95,17 +96,17 @@ const TambahKursusPage = () => {
       return;
     }
 
+    if (role_user !== "lecture" && (!formData.lecture_id || formData.lecture_id === 0)) {
+      toast.error("Pilih dosen terlebih dahulu.");
+      return;
+    }
+
     try {
-      await postAdminCourses(formData);
-      toast.success("Berhasil tambah kursus");
+      const response = await postAdminCourses(formData);
+      toast.success(getApiSuccessMessage(response, "Berhasil tambah kursus"));
       window.location.href = "./";
     } catch (error: any) {
-      if (typeof error?.data?.error === "object" && error.data.error !== null) {
-        const requiredFields = Object.keys(error.data.error);
-        toast.error(`Field berikut wajib diisi: ${requiredFields.join(", ")}`);
-      } else if (typeof error?.data?.error === "string") {
-        toast.error(error.data.error);
-      }
+      toast.error(getApiErrorMessage(error, "Gagal menyimpan kursus. Silakan coba lagi."));
     }
   };
 

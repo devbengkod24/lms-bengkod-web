@@ -8,6 +8,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { useState, ReactNode } from "react";
 import Modal from "@/app/component/general/Modal";
 import { useClassroom } from "@/app/component/dashboard/student/ClassroomContext";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 interface PathHeroProps {
   detail: DetailPathResponse | null;
@@ -151,7 +152,7 @@ const PathHero = ({ detail, pivotCourses, idPath, onEnrollSuccess, children }: P
       const response = await enrollPath(idPath);
       const classroomName = response?.data?.classroom?.name ?? detail?.name;
       const classroomId = response?.data?.classroom?.id;
-      toast.success(`Berhasil enroll di ${classroomName ?? "kelas"}!`);
+      toast.success(getApiSuccessMessage(response, `Berhasil enroll di ${classroomName ?? "kelas"}!`));
       await refreshClassrooms();
       if (onEnrollSuccess) onEnrollSuccess();
       if (classroomId) {
@@ -159,14 +160,14 @@ const PathHero = ({ detail, pivotCourses, idPath, onEnrollSuccess, children }: P
       }
     } catch (e: any) {
       if (e?.status === 409) {
-        toast.info(e?.data?.error ?? "Anda sudah terdaftar di path ini.");
+        toast.info(getApiErrorMessage(e, "Anda sudah terdaftar di path ini."));
         if (onEnrollSuccess) onEnrollSuccess();
       } else if (e?.status === 422) {
-        toast.error("Tidak ada kelas gratis. Hubungi admin.");
+        toast.error(getApiErrorMessage(e, "Tidak ada kelas gratis. Hubungi admin."));
       } else if (e?.status === 401) {
-        toast.error("Sesi habis. Silakan login ulang.");
+        toast.error(getApiErrorMessage(e, "Sesi habis. Silakan login ulang."));
       } else {
-        toast.error(e?.data?.error ?? "Gagal enroll. Coba lagi.");
+        toast.error(getApiErrorMessage(e, "Gagal enroll. Coba lagi."));
       }
     } finally {
       setIsEnrolling(false);

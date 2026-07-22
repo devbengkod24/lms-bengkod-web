@@ -14,6 +14,7 @@ import InputBasic from "@/app/component/general/InputBasic";
 import ImageSelector from "@/app/component/general/ImageSelector";
 import { getProfile } from "@/app/api/general";
 import Cookies from "js-cookie";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 interface KursusForm {
   title: string;
@@ -109,19 +110,11 @@ const EditKursusPage = () => {
     }
 
     try {
-      await putAdminCourses(courseId, formData);
-      toast.success("Successfully changed the course");
+      const response = await putAdminCourses(courseId, formData);
+      toast.success(getApiSuccessMessage(response, "Successfully changed the course"));
       window.location.href = `/dashboard/${userRole}/kursus`;
     } catch (error: any) {
-      const errorData = error?.data?.meta?.error || error?.data?.error;
-      if (typeof errorData === "object" && errorData !== null) {
-        const errorFields = Object.keys(errorData);
-        toast.error(`Field berikut wajib diisi: ${errorFields.join(", ")}`);
-      } else if (typeof errorData === "string") {
-        toast.error(errorData);
-      } else {
-        toast.error("Gagal menyimpan kursus. Silakan coba lagi.");
-      }
+      toast.error(getApiErrorMessage(error, "Gagal menyimpan kursus. Silakan coba lagi."));
     }
   };
 
@@ -140,8 +133,8 @@ const EditKursusPage = () => {
         });
         setSearchTerm(data.lecture_name || "");
         setIsLoading(false);
-      } catch (err) {
-        toast.error("Gagal memuat data kursus. Silakan coba lagi.");
+      } catch (err: any) {
+        toast.error(getApiErrorMessage(err, "Gagal memuat data kursus. Silakan coba lagi."));
         setIsLoading(false);
       }
     };

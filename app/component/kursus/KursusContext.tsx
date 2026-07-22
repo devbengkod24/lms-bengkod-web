@@ -89,8 +89,30 @@ export function KursusProvider({
   isClassExpired?: boolean;
 }) {
   const [courseTitle] = useState(initialTitle);
-  const [courseProgress] = useState(initialProgress);
   const [completedItems, setCompletedItems] = useState<number[]>(initialCompletedItems);
+
+  // Compute progress dynamically from completedItems so it updates without a page refresh
+  const courseProgress = (() => {
+    // Collect all trackable leaf-item IDs from sections
+    const allItemIds: number[] = [];
+    for (const section of initialSections) {
+      if (section.type?.toUpperCase() === "QUIZ" || section.type?.toUpperCase() === "ASSIGNMENT") {
+        allItemIds.push(section.id);
+      } else {
+        for (const sub of section.sub_sections) {
+          const subSubs = sub.sub_sub_sections ?? [];
+          if (subSubs.length > 0) {
+            subSubs.forEach((ss) => allItemIds.push(ss.id));
+          } else {
+            allItemIds.push(sub.id);
+          }
+        }
+      }
+    }
+    if (allItemIds.length === 0) return initialProgress;
+    const done = allItemIds.filter((id) => completedItems.includes(id)).length;
+    return Math.round((done / allItemIds.length) * 100);
+  })();
   const [currentArticle, setCurrentArticle] = useState<CurrentArticle | null>(null);
   const [isSidebarCollapsed, setSidebarCollapsed] = useState(false);
   const searchParams = useSearchParams();

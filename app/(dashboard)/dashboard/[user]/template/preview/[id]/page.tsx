@@ -234,7 +234,7 @@ function FileUploadPreview({ label }: { label: string }) {
           <line x1="12" y1="3" x2="12" y2="15" />
         </svg>
         <p className="text-sm font-medium text-neutral1 mb-1">
-          Drag & drop file di sini
+          Seret & Lepaskan file di sini
         </p>
         <p className="text-xs text-neutral3">atau klik untuk memilih file</p>
       </div>
