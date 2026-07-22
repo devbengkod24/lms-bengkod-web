@@ -137,7 +137,7 @@ const StudentClassroomPage = () => {
           setAssignments(Array.isArray(assignmentsData) ? assignmentsData : []);
         }
       } catch (assignmentError) {
-        console.log("V3 assignments fetch failed:", assignmentError);
+        
         // Fallback ke assignments dari classroom detail jika ada
         setAssignments(data.assignments ?? []);
       }
@@ -164,7 +164,7 @@ const StudentClassroomPage = () => {
             }
           }
         } catch (e) {
-          console.log("Failed to fetch first sub-section for course", c.id, e);
+          
         }
       }
       setPreviewSubSectionIds(map);

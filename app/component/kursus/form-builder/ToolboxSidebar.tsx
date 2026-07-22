@@ -313,7 +313,7 @@ export default function ToolboxSidebar({
       // Fetch templates filtered by current category prop from API
       const apiType = getApiType(category);
       const response = await getListTemplates(`type=${apiType}`);
-      console.log("[ToolboxSidebar] Response:", response);
+      
 
       // Handle different response structures
       let templatesData: Template[] = [];
@@ -331,7 +331,7 @@ export default function ToolboxSidebar({
       }));
 
       setTemplates(normalized);
-      console.log("[ToolboxSidebar] Templates loaded:", normalized.length);
+      
     } catch (error) {
       
       toast.error(getApiErrorMessage(error, "Gagal memuat template"));

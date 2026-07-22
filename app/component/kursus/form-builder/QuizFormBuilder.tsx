@@ -313,15 +313,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
         !isNaN(Number(itemId)) &&
         Number(itemId) > 1e12;
 
-      console.log("[QuizFormBuilder] Checking load condition:", {
-        itemId,
-        numericItemId,
-        isTemporaryId,
-        storageKey,
-        isSectionLevel,
-        subSectionId,
-        parentSectionId,
-      });
+      
 
       // Determine which API to call based on level
       let fetchFn;
@@ -346,20 +338,11 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
         numericItemId > 0 &&
         !skipApiFetch
       ) {
-        console.log(
-          "[QuizFormBuilder] Fetching from API for itemId:",
-          numericItemId,
-          isSectionLevel
-            ? "(section level)"
-            : !parentSectionId ||
-              String(subSectionId) === String(parentSectionId)
-              ? "(sub-section level)"
-              : "(sub-sub-section level)",
-        );
+        
         isFetchingRef.current = true;
         fetchFn(numericItemId)
           .then((res) => {
-            console.log("[QuizFormBuilder] API response:", res);
+            
             // createRequest already returns response.data directly
             const data = res;
             if (
@@ -403,10 +386,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                   };
                 },
               );
-              console.log(
-                "[QuizFormBuilder] Loaded questions:",
-                loadedQuestions,
-              );
+              
               setQuestions(loadedQuestions);
             }
             if (data?.title) {
@@ -426,10 +406,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
             isFetchingRef.current = false;
           });
       } else {
-        console.log(
-          "[QuizFormBuilder] Using localStorage fallback, storageKey:",
-          storageKey,
-        );
+        
         // Fallback to localStorage for temp IDs
         const saved = localStorage.getItem(`quiz_builder_${storageKey}`);
         if (saved) {
@@ -687,7 +664,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
   };
 
   const handleSave = async () => {
-    console.log("[handleSave] isSectionLevel:", isSectionLevel, "config:", config);
+    
     if (isSectionLevel) {
       if (!config.passing_grade) {
         toast.error("Passing grade harus diisi");

@@ -152,7 +152,7 @@ const DashboardTambahKelasPage: React.FC = () => {
 
     if (lecture) {
     } else {
-      console.warn(`Dosen tidak ditemukan untuk ID: ${lectureId}`); // Tidak mencoba mengakses undefined
+       // Tidak mencoba mengakses undefined
     }
 
     return lecture ? lecture.name : "Dosen tidak ditemukan"; // Mengembalikan pesan default jika tidak ditemukan

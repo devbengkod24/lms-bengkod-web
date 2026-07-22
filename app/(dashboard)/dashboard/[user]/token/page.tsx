@@ -79,7 +79,7 @@ const HomeDashboardTokenPage = () => {
       setIsModalSendTokenByFormOpen(false);
     } catch (error) {
       // Log error and show toast message
-      console.log(error);
+      
       toast.error(getApiErrorMessage(error, "Gagal Mengirimkan Token"));
     }
   };
@@ -100,7 +100,7 @@ const HomeDashboardTokenPage = () => {
       setIsModalSendTokenByExcelOpen(false);
     } catch (error) {
       // Log error and show toast message
-      console.log(error);
+      
       toast.error(getApiErrorMessage(error, "Gagal Mengirimkan Token by Excel"));
     }
   };
@@ -137,7 +137,7 @@ const HomeDashboardTokenPage = () => {
     try {
       const response = await getClassroomCategory();
       setClassroomCategory(response.data);
-      console.log(response.data);
+      
     } catch (error) {
       
     }

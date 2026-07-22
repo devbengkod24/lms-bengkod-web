@@ -69,7 +69,7 @@ const DashboardKursus = () => {
       }
       return null;
     } catch (error) {
-      console.log("Fallback to first_article_id - error:", error);
+      
       return null;
     }
   };

@@ -24,7 +24,7 @@ const FeedbackPage = () => {
   // Fetch initial data
   useEffect(() => {
     const courseId = Cookies.get("current_course_id");
-    console.log("Current Course ID from cookies:", courseId);
+    
     if (!courseId) {
       router.push("/not-found");
       return;

@@ -87,7 +87,7 @@ const StudentClassroomTaskDetailPage = () => {
           setIsSubmitted(true);
         }
       } catch {
-        console.log("No submission found yet");
+        
       }
     } catch (err: any) {
       setError(err.message || "Gagal memuat detail tugas");

@@ -131,7 +131,7 @@ export default function DetailTambahKelas() {
     }
 
     try {
-      console.log("[handleSave] data.blocks:", JSON.stringify(data.blocks, null, 2));
+      
 
       const builderFields = data.blocks.map((block, idx) => {
         const isFileType = block.type === "file" || block.type === "file_upload";
@@ -193,7 +193,7 @@ export default function DetailTambahKelas() {
         end_time: data.deadline || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
       };
 
-      console.log("[handleSave] payload:", JSON.stringify(payload, null, 2));
+      
 
       const response: any = isAdmin
         ? await createAssignmentAdmin(IdClassroom, payload)

@@ -139,7 +139,7 @@ const NavigationSidebar = ({
   completedItems = [],
   courseTitle = "",
 }: NavigationSidebarProps) => {
-  console.log("🔍 NavigationSidebar completedItems:", completedItems);
+  
   const pathname = usePathname();
   const pathParts = pathname.split("/");
   // URL format: /kursus/{id-kursus}/sub-section/{id} or /kursus/{id-kursus}/sub-sub-section/{id}

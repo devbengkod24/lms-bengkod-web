@@ -79,7 +79,7 @@ const StudentClassroomPage = () => {
       await fetchLearningPathDataEnroll();
       setIsLoadingPath(false);
       Cookies.remove("enrypted_enroll_token");
-      console.log("removed encrypted token");
+      
     };
 
     initializeData();

@@ -48,7 +48,7 @@ const HomeDashboardLearningPathPage = () => {
       }
 
       if (response) {
-        console.log("Response data:", response);
+        
         setListLearningPath(response);
         setTotalPages(response.meta.pagination.total_pages);
       }

@@ -350,15 +350,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         !isNaN(Number(itemId)) &&
         Number(itemId) > 1e12;
 
-      console.log("[TugasFormBuilder] Checking load condition:", {
-        itemId,
-        numericItemId,
-        isTemporaryId,
-        storageKey,
-        isSectionLevel,
-        subSectionId,
-        parentSectionId,
-      });
+      
 
       // Determine which API to call based on level
       let fetchFn;
@@ -381,20 +373,11 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         numericItemId > 0 &&
         !skipApiFetch
       ) {
-        console.log(
-          "[TugasFormBuilder] Fetching from API for itemId:",
-          numericItemId,
-          isSectionLevel
-            ? "(section level)"
-            : !parentSectionId ||
-                String(subSectionId) === String(parentSectionId)
-              ? "(sub-section level)"
-              : "(sub-sub-section level)",
-        );
+        
         isFetchingRef.current = true;
         fetchFn(numericItemId)
           .then((res) => {
-            console.log("[TugasFormBuilder] API response:", res);
+            
             // createRequest already returns response.data directly
             const data = res;
             if (
@@ -423,7 +406,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                   is_locked: f.is_locked ?? true, // Default true (locked/hanya baca) untuk komponen baru
                 };
               });
-              console.log("[TugasFormBuilder] Loaded blocks:", loadedBlocks);
+              
               setBlocks(loadedBlocks);
             }
             if (data?.title) {
@@ -461,10 +444,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
             isFetchingRef.current = false;
           });
       } else {
-        console.log(
-          "[TugasFormBuilder] Using localStorage fallback, storageKey:",
-          storageKey,
-        );
+        
         // Fallback to localStorage for temp IDs
         const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
         if (saved) {
@@ -777,7 +757,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       const uploadResult = await uploadFile(file);
       // API returns flat response: { url, file_name, file_size, mime_type }
       const data = uploadResult;
-      console.log("[handleFileUpload] Upload result:", data, "block.content before:", block.content);
+      
 
       // Parse existing content or initialize with label
       let config: Record<string, any> = {};
@@ -794,7 +774,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       config.uploadedFileUrl = data.url || "";
 
       const newContent = JSON.stringify(config);
-      console.log("[handleFileUpload] New content:", newContent);
+      
 
       handleUpdateBlock({ ...block, content: newContent });
       toast.success(`File "${file.name}" berhasil diupload`);

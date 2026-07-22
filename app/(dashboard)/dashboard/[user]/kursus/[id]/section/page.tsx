@@ -444,7 +444,7 @@ const SectionKursusPage = () => {
 
       // DEBUG
       const section1 = mappedSections.find((s: any) => s.id === 1);
-      console.log("DEBUG section 1:", section1?.is_published, "raw:", apiData.find((s: any) => s.id === 1)?.is_published);
+      
 
       setListSections(mappedSections);
       setSectionSubSections(mappedSubSections);
@@ -610,19 +610,14 @@ const SectionKursusPage = () => {
         payload.is_final_quiz = true;
       }
       const response = await postAdminSectionCourses(payload);
-      console.log("POST response:", JSON.stringify(response));
+      
       toast.success(getApiSuccessMessage(response, "Section berhasil ditambahkan"));
       handleCloseModal();
 
       // Get the newly created section ID from API response
       // postAdminSectionCourses returns response.data directly, so id is at response.id
       const newSectionId = response?.id || Date.now();
-      console.log(
-        "newSectionId used:",
-        newSectionId,
-        "response.id:",
-        response?.id,
-      );
+      
 
       // Save section type to localStorage for later use
       saveSectionTypeToStorage(newSectionId, selectedType);
@@ -917,7 +912,7 @@ const SectionKursusPage = () => {
           }));
           return updated;
         });
-        console.log("Replaced temp item", newItem.id, "with real ID:", realId, "- item now visible in UI");
+        
       }
 
       toast.success(getApiSuccessMessage(response, "Konten berhasil ditambahkan"));
@@ -1062,12 +1057,7 @@ const SectionKursusPage = () => {
           });
           return updated;
         });
-        console.log(
-          "Updated sub-section ID from",
-          newSubSection.id,
-          "to",
-          realId,
-        );
+        
       }
 
       toast.success(getApiSuccessMessage(response, "Sub section berhasil ditambahkan"));

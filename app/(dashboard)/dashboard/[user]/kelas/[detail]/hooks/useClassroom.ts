@@ -370,16 +370,16 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
       let results: Student[] = [];
       try {
         const dropdownRes = await getAdminDropdownStudents(term);
-        console.log("[addStudent] dropdown response:", dropdownRes?.data);
+        
         results = normalize(dropdownRes?.data);
       } catch (err) {
-        console.warn("[addStudent] dropdown endpoint gagal, fallback ke list:", err);
+        
       }
 
       // Fallback ke endpoint list admin jika dropdown tidak return hasil.
       if (results.length === 0) {
         const listRes = await getAllStudentData(term, 1, 5);
-        console.log("[addStudent] list response:", listRes?.data);
+        
         results = normalize(listRes?.data);
       }
 

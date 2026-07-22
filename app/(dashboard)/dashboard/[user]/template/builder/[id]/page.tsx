@@ -471,10 +471,7 @@ export default function EditBuilderPage() {
     };
 
     try {
-      console.log(
-        "payload builder_fields:",
-        JSON.stringify(payload.builder_fields, null, 2),
-      );
+      
       const response = await updateTemplate(Number(editId), payload);
       sessionStorage.setItem("template_saved", getApiSuccessMessage(response, "Template berhasil diperbarui!"));
       router.push("/dashboard/admin/template");

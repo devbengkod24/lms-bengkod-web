@@ -330,15 +330,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
         !isNaN(Number(itemId)) &&
         Number(itemId) > 1e12;
 
-      console.log("[ArticleFormBuilder] Checking load condition:", {
-        itemId,
-        numericItemId,
-        isTemporaryId,
-        storageKey,
-        isSectionLevel,
-        subSectionId,
-        parentSectionId,
-      });
+      
 
       // Determine which API to call based on level
       // - isSectionLevel=true: section level -> getAdminDetailSection
@@ -366,20 +358,11 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
         numericItemId > 0 &&
         !skipApiFetch
       ) {
-        console.log(
-          "[ArticleFormBuilder] Fetching from API for itemId:",
-          numericItemId,
-          isSectionLevel
-            ? "(section level)"
-            : !parentSectionId ||
-                String(subSectionId) === String(parentSectionId)
-              ? "(sub-section level)"
-              : "(sub-sub-section level)",
-        );
+        
         isFetchingRef.current = true;
         fetchFn(numericItemId)
           .then((res) => {
-            console.log("[ArticleFormBuilder] API response:", res);
+            
             // createRequest already returns response.data directly
             const data = res;
             if (data?.builder_fields && Array.isArray(data.builder_fields)) {
@@ -405,7 +388,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
                   };
                 },
               );
-              console.log("[ArticleFormBuilder] Loaded blocks:", loadedBlocks);
+              
               setBlocks(loadedBlocks);
             }
             if (data?.title) {
@@ -417,10 +400,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
             isFetchingRef.current = false;
           });
       } else {
-        console.log(
-          "[ArticleFormBuilder] Using localStorage fallback, storageKey:",
-          storageKey,
-        );
+        
         // Fallback to localStorage for temp IDs
         const saved = localStorage.getItem(`article_builder_${storageKey}`);
         if (saved) {

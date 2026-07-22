@@ -23,7 +23,7 @@ export default function QuizStudentListPage() {
   };
 
   const handleDownloadRecap = () => {
-    console.log("Download recap clicked");
+    
   };
 
   useEffect(() => {

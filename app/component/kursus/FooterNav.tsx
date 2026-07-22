@@ -7,8 +7,8 @@ export default function FooterNav() {
   const { currentArticle, courseId, isSidebarCollapsed, setSidebarCollapsed } = useKursusContext();
   const router = useRouter();
 
-  console.log("FooterNav currentArticle:", currentArticle);
-  console.log("FooterNav currentArticle.next:", currentArticle?.next);
+  
+  
 
   useEffect(() => {
     const stored = localStorage.getItem("sidebarCollapsed");

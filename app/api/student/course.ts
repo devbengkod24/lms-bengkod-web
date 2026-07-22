@@ -156,9 +156,7 @@ export const getClassroomDetail3 = async (
     );
   } catch (error: any) {
     if (error?.status === 500) {
-      console.warn(
-        "[getClassroomDetail3] V3 endpoint 500 — fallback ke V2. Cek BE V3 bug."
-      );
+      
       return await createRequest(`/api/v2/classroom/${classroom_id}/detail`);
     }
     throw error;
@@ -192,9 +190,7 @@ export const getGradesByClassroom3 = async (
     );
   } catch (error: any) {
     if (error?.status === 500) {
-      console.warn(
-        "[getGradesByClassroom3] V3 endpoint 500 — fallback ke V2. Cek BE V3 bug."
-      );
+      
       return await createRequest(`/api/v2/classroom/${classroom_id}/grades`);
     }
     throw error;

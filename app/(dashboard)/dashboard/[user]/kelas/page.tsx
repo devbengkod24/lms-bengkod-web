@@ -80,7 +80,7 @@ const HomeDashboardKelasPage = () => {
         kategoriFilter
       );
 
-      console.log("[kelas] getAllClassroomV3 response:", response);
+      
 
       const dataArr = Array.isArray(response?.data) ? response.data : [];
       const totalPagesVal =

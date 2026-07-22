@@ -197,7 +197,7 @@ const DiskusiPage = () => {
       );
       setDiscussions(responseDiscussions.data);
     } catch (error) {
-      console.log("Error fetching discussions:", error);
+      
     }
   };
 

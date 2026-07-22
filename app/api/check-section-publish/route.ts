@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
 
     // If 404, try without /api prefix
     if (!response.ok) {
-      console.log(`First attempt failed (${response.status}), trying without /api prefix`);
+      
       backendUrl = `${API_URL}/v3/courses/${courseId}/sections?include_progress=true`;
       response = await fetch(backendUrl, {
         headers: {

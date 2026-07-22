@@ -190,7 +190,7 @@ const ArticlesPage = () => {
 
   // Fungsi untuk memulai ujian
   const handleStartExam = () => {
-    console.log("Memulai ujian...");
+    
     try {
       startExam(idKursus);
       router.push(`/kursus/${idKursus}/exam`);
@@ -327,11 +327,11 @@ const ArticlesPage = () => {
 
   const fetchData = async () => {
     try {
-      console.log("Fetching course data for course:", idKursus, "article:", idArtikel);
+      
 
       // Fetch 3-level course structure
       const responseSections = await getCourseSections(idKursus);
-      console.log("Sections response:", responseSections);
+      
 
       const sectionsData = responseSections.data?.sections || responseSections.sections || [];
 

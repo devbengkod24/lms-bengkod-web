@@ -66,7 +66,7 @@ const DashboardEditLearningPathItemPage = () => {
     }
   };
 
-  console.log(learningItem)
+  
   return (
     <>
       {/* title */}

@@ -60,7 +60,7 @@ async function getSectionsData(courseId: number) {
     return { mapped, raw: publishedSectionsData };
   } catch (error: any) {
     if (error?.status === 423) {
-      console.warn(`[getSectionsData] Course ${courseId} is locked (HTTP 423).`);
+      
     } else {
       
     }
@@ -77,7 +77,7 @@ async function getCourseInfo(courseId: number) {
     };
   } catch (error: any) {
     if (error?.status === 423) {
-      console.warn(`[getCourseInfo] Course ${courseId} is locked (HTTP 423).`);
+      
     } else {
       
     }
@@ -89,8 +89,8 @@ async function getCourseInfo(courseId: number) {
 }
 
 async function buildCompletedItems(sectionsData: any[]): Promise<number[]> {
-  console.log("🔍 sectionsData length:", sectionsData.length);
-  console.log("🔍 first section sub_subs:", sectionsData[0]?.sub_sections?.[0]?.sub_sub_sections);
+  
+  
   const completed: number[] = [];
   sectionsData.forEach((section: any) => {
     if (section.is_completed) completed.push(section.id);
@@ -98,13 +98,13 @@ async function buildCompletedItems(sectionsData: any[]): Promise<number[]> {
       if (sub.is_completed) completed.push(sub.id);
       (sub.sub_sub_sections || []).forEach((subSub: any) => {
         if (subSub.is_completed) {
-          console.log("✅ Found completed:", subSub.id, subSub.title);
+          
           completed.push(subSub.id);
         }
       });
     });
   });
-  console.log("🔍 completedItems:", completed);
+  
   return completed;
 }
 

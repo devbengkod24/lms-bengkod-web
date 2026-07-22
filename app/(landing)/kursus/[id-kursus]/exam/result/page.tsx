@@ -61,7 +61,7 @@ export default function ExamInterface() {
   };
 
   const handleReTakeExam = async () => {
-    console.log("Memulai ujian...");
+    
     try {
       startExam(idCourse);
       router.push(`/kursus/${idCourse}/exam`);
@@ -89,7 +89,7 @@ export default function ExamInterface() {
     try {
       const response = await getFeedback(idCourse);
       setFeedback(response.data);
-      console.log("Feedback:", response.data);
+      
     } catch (error: any) {
       
       toast.error(getApiErrorMessage(error, "Gagal mendapatkan sertifikat"));

@@ -137,7 +137,7 @@ export default function ExamInterface() {
       );
       setExamContent(responseArticles.data);
     } catch (error) {
-      console.log(error);
+      
       if (
         error.status === 400 &&
         error.data.error.includes("Data tidak ditemukan untuk course ID")
