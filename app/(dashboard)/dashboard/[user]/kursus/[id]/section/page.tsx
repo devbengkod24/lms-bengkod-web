@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   deleteAdminSectionCourses,
@@ -183,7 +183,7 @@ const mapApiToSubSections = (
 //   },
 // ];
 
-// Cek apakah category ini "leaf type" (quiz/tugas/assignment) — gak boleh punya child item lagi
+// Cek apakah category ini "leaf type" (quiz/tugas/assignment) â€” gak boleh punya child item lagi
 const isLeafType = (category?: string | null): boolean => {
   const normalized = category?.toLowerCase();
   return normalized === "quiz" || normalized === "tugas" || normalized === "assignment";
@@ -300,7 +300,7 @@ const TypeIcon = ({
 };
 
 const DragHandle = () => (
-  <span className="cursor-grab text-gray-400 hover:text-gray-600">⠿</span>
+  <span className="cursor-grab text-gray-400 hover:text-gray-600">â ¿</span>
 );
 
 // ==================== LOCAL STORAGE HELPERS ====================
@@ -444,7 +444,6 @@ const SectionKursusPage = () => {
 
       // DEBUG
       const section1 = mappedSections.find((s: any) => s.id === 1);
-      console.log("DEBUG section 1:", section1?.is_published, "raw:", apiData.find((s: any) => s.id === 1)?.is_published);
 
       setListSections(mappedSections);
       setSectionSubSections(mappedSubSections);
@@ -452,13 +451,12 @@ const SectionKursusPage = () => {
 
       setIsLoading(false);
     } catch (err: any) {
-      console.error("Failed to fetch sections:", err);
 
-      // Cek apakah ini 404 (course belum punya section sama sekali — bukan error beneran)
+      // Cek apakah ini 404 (course belum punya section sama sekali â€” bukan error beneran)
       const status = err?.response?.status || err?.status;
 
       if (status === 404) {
-        // Course baru / belum ada section — treat sebagai empty state, bukan error
+        // Course baru / belum ada section â€” treat sebagai empty state, bukan error
         setListSections([]);
         setSectionSubSections({});
         setError(null); // pastikan gak nampilin pesan error
@@ -610,14 +608,12 @@ const SectionKursusPage = () => {
         payload.is_final_quiz = true;
       }
       const response = await postAdminSectionCourses(payload);
-      console.log("POST response:", JSON.stringify(response));
       toast.success(getApiSuccessMessage(response, "Section berhasil ditambahkan"));
       handleCloseModal();
 
       // Get the newly created section ID from API response
       // postAdminSectionCourses returns response.data directly, so id is at response.id
       const newSectionId = response?.id || Date.now();
-      console.log(
         "newSectionId used:",
         newSectionId,
         "response.id:",
@@ -917,7 +913,6 @@ const SectionKursusPage = () => {
           }));
           return updated;
         });
-        console.log("Replaced temp item", newItem.id, "with real ID:", realId, "- item now visible in UI");
       }
 
       toast.success(getApiSuccessMessage(response, "Konten berhasil ditambahkan"));
@@ -1062,7 +1057,6 @@ const SectionKursusPage = () => {
           });
           return updated;
         });
-        console.log(
           "Updated sub-section ID from",
           newSubSection.id,
           "to",
@@ -1272,7 +1266,7 @@ const SectionKursusPage = () => {
                           className={`w-full flex flex-col bg-white border-b ${snapshot.isDragging ? "shadow-lg" : ""
                             }`}
                         >
-                          {/* ── Section Row ── */}
+                          {/* â”€â”€ Section Row â”€â”€ */}
                           <div className="grid grid-cols-[1fr_auto] items-center bg-white border-b">
                             {/* LEFT: drag handle + name + visibility toggle */}
                             <div className="flex items-center gap-2">
@@ -1435,9 +1429,9 @@ const SectionKursusPage = () => {
                             </div>
                             {/* END RIGHT */}
                           </div>
-                          {/* ── END Section Row ── */}
+                          {/* â”€â”€ END Section Row â”€â”€ */}
 
-                          {/* ── Sub Sections ── */}
+                          {/* â”€â”€ Sub Sections â”€â”€ */}
                           {expandedSections[section.id] && (
                             <div className="bg-gray-50">
                               <Droppable
@@ -1468,7 +1462,7 @@ const SectionKursusPage = () => {
                                                   : ""
                                                   }`}
                                               >
-                                                {/* ── SubSection Row ── */}
+                                                {/* â”€â”€ SubSection Row â”€â”€ */}
                                                 <div className="grid grid-cols-[1fr_auto] items-center ml-8">
                                                   {/* LEFT: drag handle + name */}
                                                   <div className="flex items-center gap-2">
@@ -1609,9 +1603,9 @@ const SectionKursusPage = () => {
                                                   </div>
                                                   {/* END RIGHT */}
                                                 </div>
-                                                {/* ── END SubSection Row ── */}
+                                                {/* â”€â”€ END SubSection Row â”€â”€ */}
 
-                                                {/* ── Items ── */}
+                                                {/* â”€â”€ Items â”€â”€ */}
                                                 {expandedSubSections[
                                                   subKey
                                                 ] && (
@@ -1658,7 +1652,7 @@ const SectionKursusPage = () => {
                                                                         {...provided5.dragHandleProps}
                                                                         className="cursor-grab text-gray-400 hover:text-gray-600 flex-shrink-0"
                                                                       >
-                                                                        ⠿
+                                                                        â ¿
                                                                       </span>
                                                                       <TypeIcon
                                                                         type={
@@ -1734,7 +1728,7 @@ const SectionKursusPage = () => {
                                                       </Droppable>
                                                     </div>
                                                   )}
-                                                {/* ── END Items ── */}
+                                                {/* â”€â”€ END Items â”€â”€ */}
                                               </div>
                                             )}
                                           </Draggable>
@@ -1753,7 +1747,7 @@ const SectionKursusPage = () => {
                               </Droppable>
                             </div>
                           )}
-                          {/* ── END Sub Sections ── */}
+                          {/* â”€â”€ END Sub Sections â”€â”€ */}
                         </div>
                       )}
                     </Draggable>

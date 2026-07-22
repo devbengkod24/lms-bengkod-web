@@ -1,4 +1,4 @@
-// "use server";
+﻿// "use server";
 "use client";
 import Axios, { AxiosResponse, AxiosRequestConfig, ResponseType } from "axios";
 import { cookies } from "next/headers";
@@ -10,7 +10,6 @@ const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 // Access Token + URL
 export const createRequest = async (url: string): Promise<AxiosResponse> => {
   const access_token = Cookies.get("access_token");
-  console.log("DEBUG createRequest:", { url, hasToken: !!access_token, allCookies: Cookies.get() });
   // const access_token = cookies().get("access_token")?.value ?? "";
   if (!access_token) {
     throw new Error("Access token not found");

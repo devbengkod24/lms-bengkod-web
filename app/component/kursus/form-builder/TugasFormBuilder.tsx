@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
@@ -350,7 +350,6 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         !isNaN(Number(itemId)) &&
         Number(itemId) > 1e12;
 
-      console.log("[TugasFormBuilder] Checking load condition:", {
         itemId,
         numericItemId,
         isTemporaryId,
@@ -381,7 +380,6 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         numericItemId > 0 &&
         !skipApiFetch
       ) {
-        console.log(
           "[TugasFormBuilder] Fetching from API for itemId:",
           numericItemId,
           isSectionLevel
@@ -394,7 +392,6 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         isFetchingRef.current = true;
         fetchFn(numericItemId)
           .then((res) => {
-            console.log("[TugasFormBuilder] API response:", res);
             // createRequest already returns response.data directly
             const data = res;
             if (
@@ -423,7 +420,6 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                   is_locked: f.is_locked ?? true, // Default true (locked/hanya baca) untuk komponen baru
                 };
               });
-              console.log("[TugasFormBuilder] Loaded blocks:", loadedBlocks);
               setBlocks(loadedBlocks);
             }
             if (data?.title) {
@@ -457,7 +453,6 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
             }
           })
           .catch((err) =>
-            console.error(
               "[TugasFormBuilder] Failed to load sub-section:",
               err,
             ),
@@ -466,7 +461,6 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
             isFetchingRef.current = false;
           });
       } else {
-        console.log(
           "[TugasFormBuilder] Using localStorage fallback, storageKey:",
           storageKey,
         );
@@ -641,7 +635,6 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
           }
         })
         .catch((err) =>
-          console.error(
             "[TugasFormBuilder] Failed to reload after template apply:",
             err,
           ),
@@ -706,7 +699,6 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         setActiveBlockId(loadedBlocks[0]?.id || null);
         toast.success("Template diterapkan ke canvas");
       } catch (error) {
-        console.error("Failed to apply template:", error);
         toast.error("Gagal memuat template");
       }
       return;
@@ -779,7 +771,6 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   const handleFileUpload = async (blockId: string, file: File) => {
     const block = blocks.find((b) => b.id === blockId);
     if (!block) {
-      console.error("[handleFileUpload] Block not found:", blockId);
       toast.error("Block tidak ditemukan");
       return;
     }
@@ -787,7 +778,6 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       const uploadResult = await uploadFile(file);
       // API returns flat response: { url, file_name, file_size, mime_type }
       const data = uploadResult;
-      console.log("[handleFileUpload] Upload result:", data, "block.content before:", block.content);
 
       // Parse existing content or initialize with label
       let config: Record<string, any> = {};
@@ -804,12 +794,10 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       config.uploadedFileUrl = data.url || "";
 
       const newContent = JSON.stringify(config);
-      console.log("[handleFileUpload] New content:", newContent);
 
       handleUpdateBlock({ ...block, content: newContent });
       toast.success(`File "${file.name}" berhasil diupload`);
     } catch (err: any) {
-      console.error("[handleFileUpload] Upload failed:", err);
       toast.error("Gagal mengupload file: " + (err?.message || "Unknown error"));
     }
   };
@@ -834,7 +822,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         }
       }
 
-      // Sanitize blocks before sending — pastikan semua block punya content valid
+      // Sanitize blocks before sending â€” pastikan semua block punya content valid
       const sanitizedBlocks = blocks.map((block) => {
         const isFileType = block.type === "file" || block.type === "file_upload";
         if (isFileType) {
@@ -1271,8 +1259,8 @@ return (
                           <p className="text-xs font-medium text-gray-700">Kunci Komponen</p>
                           <p className="text-[10px] text-gray-400 mt-0.5">
                             {activeBlock.is_locked
-                              ? "Mode terkunci – hanya ditampilkan ke mahasiswa"
-                              : "Mode edit – mahasiswa dapat mengisi komponen ini"}
+                              ? "Mode terkunci â€“ hanya ditampilkan ke mahasiswa"
+                              : "Mode edit â€“ mahasiswa dapat mengisi komponen ini"}
                           </p>
                         </div>
                         <button
@@ -1349,8 +1337,8 @@ return (
                           <p className="text-xs font-medium text-gray-700">Kunci Komponen</p>
                           <p className="text-[10px] text-gray-400 mt-0.5">
                             {activeBlock.is_locked
-                              ? "Mode terkunci – hanya ditampilkan ke mahasiswa"
-                              : "Mode edit – mahasiswa dapat mengisi komponen ini"}
+                              ? "Mode terkunci â€“ hanya ditampilkan ke mahasiswa"
+                              : "Mode edit â€“ mahasiswa dapat mengisi komponen ini"}
                           </p>
                         </div>
                         <button
@@ -1448,7 +1436,7 @@ return (
                           <line x1="8" y1="2" x2="8" y2="6"/>
                           <line x1="3" y1="10" x2="21" y2="10"/>
                         </svg>
-                        Diberikan: {new Date(startTime).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", year: "numeric" })} · {new Date(startTime).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
+                        Diberikan: {new Date(startTime).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", year: "numeric" })} Â· {new Date(startTime).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
                       </div>
                     )}
                     {deadline && (
@@ -1457,7 +1445,7 @@ return (
                           <circle cx="12" cy="12" r="10"/>
                           <polyline points="12 6 12 12 16 14"/>
                         </svg>
-                        Deadline: {new Date(deadline).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", year: "numeric" })} · {new Date(deadline).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
+                        Deadline: {new Date(deadline).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", year: "numeric" })} Â· {new Date(deadline).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
                       </div>
                     )}
                   </div>
@@ -1601,7 +1589,7 @@ return (
                       <path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/>
                     </svg>
                     <p className="text-[13px] font-semibold text-[#6B7280]">Klik upload atau drag& drop</p>
-                    <small className="text-[11px] text-[#9CA3AF]">.pdf, .doc, .docx · maks. 10 MB</small>
+                    <small className="text-[11px] text-[#9CA3AF]">.pdf, .doc, .docx Â· maks. 10 MB</small>
                   </div>
 
                   {/* Divider */}

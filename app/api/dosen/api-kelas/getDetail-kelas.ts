@@ -1,4 +1,4 @@
-import axios from "axios";
+﻿import axios from "axios";
 import Cookies from "js-cookie";
 import { ClassRoomRespon, KelasRespon } from "@/app/interface/Kelas";
 
@@ -24,7 +24,6 @@ export const getDetailClassroom = async (
     );
     return response.data;
   } catch (error) {
-    console.error("Error fetching classroom details:", error);
     throw error;
   }
 };

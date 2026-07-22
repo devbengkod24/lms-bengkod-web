@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import Cookies from "js-cookie";
@@ -73,7 +73,6 @@ const HomeDashboardPenggunaAsisten = () => {
         setTotalPages(response.meta.pagination.total_pages); // Set total halaman dari meta pagination API
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
@@ -87,10 +86,8 @@ const HomeDashboardPenggunaAsisten = () => {
       toast.success(getApiSuccessMessage(response, `Berhasil Menghapus Asisten ${nameAsisten}`));
       fetchData();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
       toast.error(getApiErrorMessage(error, `Gagal Menghapus Asisten : ${nameAsisten}`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
       }
     }
   };
@@ -212,7 +209,7 @@ const HomeDashboardPenggunaAsisten = () => {
                       {(() => {
                         const classes = listAsisten.active_classrooms ?? [];
                         if (classes.length === 0) {
-                          return <span className="text-xs text-[#888888]">—</span>;
+                          return <span className="text-xs text-[#888888]">â€”</span>;
                         }
                         return (
                           <div className="flex flex-wrap gap-1.5">

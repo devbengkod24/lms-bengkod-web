@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -137,7 +137,6 @@ const StudentClassroomPage = () => {
           setAssignments(Array.isArray(assignmentsData) ? assignmentsData : []);
         }
       } catch (assignmentError) {
-        console.log("V3 assignments fetch failed:", assignmentError);
         // Fallback ke assignments dari classroom detail jika ada
         setAssignments(data.assignments ?? []);
       }
@@ -164,7 +163,6 @@ const StudentClassroomPage = () => {
             }
           }
         } catch (e) {
-          console.log("Failed to fetch first sub-section for course", c.id, e);
         }
       }
       setPreviewSubSectionIds(map);
@@ -187,7 +185,7 @@ const StudentClassroomPage = () => {
   return (
     <div className="flex flex-col gap-4">
 
-      {/* V3 Classroom History — read-only banner */}
+      {/* V3 Classroom History â€” read-only banner */}
       {classroomData.is_history && (
         <div className="flex items-start gap-3 px-4 py-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-900">
           <svg
@@ -214,7 +212,7 @@ const StudentClassroomPage = () => {
         </div>
       )}
 
-      {/* ── BARIS 1: Hero Banner ── */}
+      {/* â”€â”€ BARIS 1: Hero Banner â”€â”€ */}
       <div className="rounded-[12px] border border-gray-200 overflow-hidden shadow-[0_2px_16px_rgba(0,0,0,0.10)]">
         <div
           className="relative px-6 py-7 flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-6"
@@ -223,7 +221,7 @@ const StudentClassroomPage = () => {
           <div className="pointer-events-none absolute -top-10 -right-10 w-48 h-48 rounded-full bg-white/5" />
           <div className="pointer-events-none absolute bottom-[-60px] right-20 w-36 h-36 rounded-full bg-white/[0.04]" />
 
-          {/* Grup icon + judul + meta — tetap sebaris di semua ukuran layar */}
+          {/* Grup icon + judul + meta â€” tetap sebaris di semua ukuran layar */}
           <div className="flex items-start gap-4 sm:gap-6 min-w-0 flex-1">
             <div
               className="bg-white/10 p-3.5 rounded-xl shrink-0 flex items-center justify-center"
@@ -464,7 +462,7 @@ const StudentClassroomPage = () => {
             )}
           </div>
 
-          {/* Kartu Nilai Akhir — full width & turun ke bawah di mobile, sejajar lagi di sm+ */}
+          {/* Kartu Nilai Akhir â€” full width & turun ke bawah di mobile, sejajar lagi di sm+ */}
           <div className="w-full sm:w-auto sm:shrink-0">
             <StudentClassroomGrades classroomId={Number(classroomId)} />
           </div>
@@ -477,7 +475,7 @@ const StudentClassroomPage = () => {
         </div>
       </div>
 
-      {/* ── BARIS 2: Informasi Pengajar + Kursus Tersedia ── */}
+      {/* â”€â”€ BARIS 2: Informasi Pengajar + Kursus Tersedia â”€â”€ */}
       <div className="mt-1">
         {classroomData.is_free ? (
           <StudentCourseCard
@@ -561,7 +559,7 @@ const StudentClassroomPage = () => {
         )}
       </div>
 
-      {/* ── BARIS 3: Tab ── */}
+      {/* â”€â”€ BARIS 3: Tab â”€â”€ */}
       <div className="bg-white border border-gray-200 rounded-[15px] overflow-hidden">
         <div className="flex bg-gray-50 border-b border-gray-200 px-5 overflow-x-auto scrollbar-hide">
           {sections.map((section) => (

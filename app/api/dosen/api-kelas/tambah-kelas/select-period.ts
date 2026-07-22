@@ -1,4 +1,4 @@
-import axios, { AxiosResponse } from "axios";
+﻿import axios, { AxiosResponse } from "axios";
 import {
   SelectDosenRespon,
   SelectPathRespon,
@@ -28,7 +28,6 @@ export const getSelectPeriods = async (): Promise<SelectPeriodRespon> => {
 
     return response.data;
   } catch (error) {
-    console.error("Error fetching dosen:", error);
     throw error;
   }
 };

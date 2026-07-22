@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -25,7 +25,7 @@ const catMap: Record<string, string> = {
   QUIZ: "quiz",
   ASSIGNMENT: "tugas",
   ARTICLE: "artikel",
-  SECTION: "artikel", // ← tambah ini untuk data seeder lama
+  SECTION: "artikel", // â† tambah ini untuk data seeder lama
 };
 
 // ============================================================
@@ -343,7 +343,6 @@ export default function PreviewTemplatePage() {
         const res = await getDetailTemplate(Number(id));
         setTemplate(res.data);
       } catch (err) {
-        console.error("Gagal load template:", err);
         setTemplate(null);
       } finally {
         setLoading(false);

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -24,7 +24,6 @@ const FeedbackPage = () => {
   // Fetch initial data
   useEffect(() => {
     const courseId = Cookies.get("current_course_id");
-    console.log("Current Course ID from cookies:", courseId);
     if (!courseId) {
       router.push("/not-found");
       return;
@@ -40,7 +39,6 @@ const FeedbackPage = () => {
         }
         setFeedback(response.data);
       } catch (err: any) {
-        console.error("Failed to fetch feedback data:", err);
         toast.error(getApiErrorMessage(err, "Gagal mendapatkan data feedback!"));
       }
     };

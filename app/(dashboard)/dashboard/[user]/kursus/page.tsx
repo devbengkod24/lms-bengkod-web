@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { deleteAdminCourse, getAdminListCourses, getAdminSectionCourse } from "@/app/api/admin/course";
 import Button from "@/app/component/general/Button";
 import Modal from "@/app/component/general/Modal";
@@ -69,7 +69,6 @@ const DashboardKursus = () => {
       }
       return null;
     } catch (error) {
-      console.log("Fallback to first_article_id - error:", error);
       return null;
     }
   };
@@ -99,7 +98,6 @@ const DashboardKursus = () => {
         setIsLoading(false);
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
@@ -150,7 +148,6 @@ const DashboardKursus = () => {
       await fetchData();
     } catch (error) {
       // Log error and show toast message
-      console.error("Failed to delete course", error);
       toast.error(getApiErrorMessage(error, "Gagal menghapus kursus"));
       setIsModalOpen(false);
     }

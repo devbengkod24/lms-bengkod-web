@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useSearchParams, useParams } from "next/navigation";
 import React, { useState, useEffect } from "react";
@@ -23,7 +23,6 @@ export default function QuizStudentListPage() {
   };
 
   const handleDownloadRecap = () => {
-    console.log("Download recap clicked");
   };
 
   useEffect(() => {
@@ -34,7 +33,6 @@ export default function QuizStudentListPage() {
         const response = await getQuizStudentList(assignmentId, itemType, searchParams.get("classroomId") || undefined) as any;
         setQuizData(response);
       } catch (err) {
-        console.error("Failed to fetch quiz data:", err);
       } finally {
         setLoading(false);
       }
@@ -111,7 +109,7 @@ export default function QuizStudentListPage() {
                         className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700 whitespace-nowrap"
                         title={`Submission ini dari kelas "${student.classroom_name ?? "lain"}"`}
                       >
-                        📝 Pernah di-submit di kelas lain
+                        ðŸ“ Pernah di-submit di kelas lain
                       </span>
                     )}
                   </div>

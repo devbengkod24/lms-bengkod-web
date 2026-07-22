@@ -1,4 +1,4 @@
-import axios, { AxiosResponse } from "axios";
+﻿import axios, { AxiosResponse } from "axios";
 import { SelectDosenRespon } from "@/app/interface/SelectData";
 
 const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
@@ -24,7 +24,6 @@ export const getSelectLecture = async (): Promise<SelectDosenRespon> => {
 
     return response.data;
   } catch (error) {
-    console.error("Error fetching dosen:", error);
     throw error;
   }
 };

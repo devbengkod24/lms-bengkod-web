@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useState } from "react";
 import Link from "next/link";
 import Cookies from "js-cookie";
@@ -98,7 +98,6 @@ const PathCourseItem = ({ course, index, pathId }: PathCourseItemProps) => {
         }
       }
     } catch (err) {
-      console.error("[PathCourseItem] resolve classroom_id failed:", err);
     }
 
     window.open(href, "_blank", "noopener,noreferrer");

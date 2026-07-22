@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import React, { useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Modal from "@/app/component/general/Modal";
@@ -287,10 +287,10 @@ export default function BuilderPage() {
 
   const isChoiceType = activeComp ? isCompChoiceType(activeComp) : false;
 
-  // ── Drag from toolbox ──────────────────────────────────────
+  // â”€â”€ Drag from toolbox â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleToolDragStart = (type: string) => setDraggingType(type);
 
-  // ── Drop on section ───────────────────────────────────────
+  // â”€â”€ Drop on section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleSectionDragOver = (e: React.DragEvent, sid: string) => {
     e.preventDefault();
     setDragOverSection(sid);
@@ -322,7 +322,7 @@ export default function BuilderPage() {
     setDraggingType(null);
   };
 
-  // ── Reorder components via Seret & Lepaskan ───────────────────
+  // â”€â”€ Reorder components via Seret & Lepaskan â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleDragEnd = (result: DropResult) => {
     if (!result.destination) return;
     const srcIdx = result.source.index;
@@ -340,12 +340,12 @@ export default function BuilderPage() {
     );
   };
 
-  // ── Select component ─────────────────────────────────────
+  // â”€â”€ Select component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleSelectComp = (id: string) => {
     setActiveCompId(id);
   };
 
-  // ── Remove component ────────────────────────────────────
+  // â”€â”€ Remove component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleRemoveComp = (id: string) => {
     setSections((prev) =>
       prev.map((s) => ({ ...s, comps: s.comps.filter((c) => c.id !== id) })),
@@ -353,7 +353,7 @@ export default function BuilderPage() {
     if (activeCompId === id) setActiveCompId(null);
   };
 
-  // ── Update component label ──────────────────────────────
+  // â”€â”€ Update component label â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleUpdateLabel = (id: string, value: string) => {
     setSections((prev) =>
       prev.map((s) => ({
@@ -363,7 +363,7 @@ export default function BuilderPage() {
     );
   };
 
-  // ── Update component hint ───────────────────────────────
+  // â”€â”€ Update component hint â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleUpdateHint = (id: string, value: string) => {
     setSections((prev) =>
       prev.map((s) => ({
@@ -373,7 +373,7 @@ export default function BuilderPage() {
     );
   };
 
-  // ── Toggle required ───────────────────────────────────────
+  // â”€â”€ Toggle required â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleToggleRequired = (id: string) => {
     setSections((prev) =>
       prev.map((s) => ({
@@ -385,7 +385,7 @@ export default function BuilderPage() {
     );
   };
 
-  // ── Add option ────────────────────────────────────────────
+  // â”€â”€ Add option â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleAddOption = (id: string) => {
     setSections((prev) =>
       prev.map((s) => ({
@@ -400,7 +400,7 @@ export default function BuilderPage() {
     );
   };
 
-  // ── Update option ────────────────────────────────────────
+  // â”€â”€ Update option â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleUpdateOption = (compId: string, idx: number, value: string) => {
     setSections((prev) =>
       prev.map((s) => ({
@@ -415,7 +415,7 @@ export default function BuilderPage() {
     );
   };
 
-  // ── Remove option ─────────────────────────────────────────
+  // â”€â”€ Remove option â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleRemoveOption = (compId: string, idx: number) => {
     setSections((prev) =>
       prev.map((s) => ({
@@ -430,7 +430,7 @@ export default function BuilderPage() {
     );
   };
 
-  // ── Save template ───────────────────────────────────────────
+  // â”€â”€ Save template â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleSaveTemplate = async () => {
     if (!formTitle.trim()) {
       toast.error("Nama template belum diisi");
@@ -500,7 +500,6 @@ export default function BuilderPage() {
       sessionStorage.setItem("template_saved", getApiSuccessMessage(response, "Template berhasil dibuat!"));
       router.push("/dashboard/admin/template");
     } catch (err) {
-      console.error("Gagal simpan template:", err);
       toast.error(getApiErrorMessage(err, "Gagal menyimpan template. Coba lagi."));
     }
   };

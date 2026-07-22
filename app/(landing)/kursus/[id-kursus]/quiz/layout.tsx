@@ -1,4 +1,4 @@
-import { getCourseSections, getCourseProgress } from "@/app/api/kursusServer";
+﻿import { getCourseSections, getCourseProgress } from "@/app/api/kursusServer";
 import { KursusProvider } from "@/app/component/kursus/KursusContext";
 import KursusShell from "@/app/component/kursus/KursusShell";
 
@@ -70,8 +70,6 @@ async function getCourseInfo(courseId: number) {
 }
 
 async function buildCompletedItems(sectionsData: any[]): Promise<number[]> {
-  console.log("🔍 sectionsData length:", sectionsData.length);
-  console.log("🔍 first section sub_subs:", sectionsData[0]?.sub_sections?.[0]?.sub_sub_sections);
   const completed: number[] = [];
   sectionsData.forEach((section: any) => {
     if (section.is_completed) completed.push(section.id);
@@ -79,13 +77,11 @@ async function buildCompletedItems(sectionsData: any[]): Promise<number[]> {
       if (sub.is_completed) completed.push(sub.id);
       (sub.sub_sub_sections || []).forEach((subSub: any) => {
         if (subSub.is_completed) {
-          console.log("✅ Found completed:", subSub.id, subSub.title);
           completed.push(subSub.id);
         }
       });
     });
   });
-  console.log("🔍 completedItems:", completed);
   return completed;
 }
 
@@ -99,7 +95,6 @@ async function getProgressData(courseId: number, sectionsData: any[]) {
       completedItems,
     };
   } catch (error) {
-    console.error("Error fetching progress:", error);
     const completedItems = await buildCompletedItems(sectionsData);
     return { progress: 0, completedItems };
   }

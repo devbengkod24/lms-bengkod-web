@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { getDataDashboard } from "@/app/api/dashboardDosenAsisten";
 import { getAssistantDashboard } from "@/app/api/assistant/dashboard";
 import { getProfile } from "@/app/api/general";
@@ -11,15 +11,15 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 
-/* ─── dummy data (semua selain pertemuan& penugasan) ─── */
+/* â”€â”€â”€ dummy data (semua selain pertemuan& penugasan) â”€â”€â”€ */
 const DUMMY_KURSUS = [
   {
     grad: "from-orange-500 to-orange-700",
     dotBg: "bg-orange-300",
-    tag: "WD03 · Pertemuan 5",
+    tag: "WD03 Â· Pertemuan 5",
     tagColor: "bg-orange-100 text-orange-700",
     title: "Junior Web Developer",
-    desc: "Pelatihan Web Developer terbagi menjadi dua tahap — Junior & Intermediate.",
+    desc: "Pelatihan Web Developer terbagi menjadi dua tahap â€” Junior & Intermediate.",
     date: "27 Apr 2026",
     progress: 5,
     total: 16,
@@ -29,10 +29,10 @@ const DUMMY_KURSUS = [
   {
     grad: "from-blue-600 to-blue-900",
     dotBg: "bg-blue-300",
-    tag: "WD03 · Pertemuan 2",
+    tag: "WD03 Â· Pertemuan 2",
     tagColor: "bg-blue-100 text-blue-700",
     title: "Intermediate Web Developer",
-    desc: "Lanjutan dari Junior — fokus pada framework modern dan deployment.",
+    desc: "Lanjutan dari Junior â€” fokus pada framework modern dan deployment.",
     date: "20 Apr 2026",
     progress: 2,
     total: 16,
@@ -42,21 +42,21 @@ const DUMMY_KURSUS = [
 ];
 
 const DUMMY_LAPORAN_TUGAS = [
-  { initials: "RD", name: "Raden Dimas Pratama", nim: "A11.2023.14872 · WD03", submitted: 0, total: 4 },
-  { initials: "SN", name: "Siti Nur Haliza", nim: "A11.2023.15233 · WD03", submitted: 0, total: 4 },
-  { initials: "MF", name: "Muhammad Farhan", nim: "A11.2023.14991 · WD03", submitted: 0, total: 4 },
+  { initials: "RD", name: "Raden Dimas Pratama", nim: "A11.2023.14872 Â· WD03", submitted: 0, total: 4 },
+  { initials: "SN", name: "Siti Nur Haliza", nim: "A11.2023.15233 Â· WD03", submitted: 0, total: 4 },
+  { initials: "MF", name: "Muhammad Farhan", nim: "A11.2023.14991 Â· WD03", submitted: 0, total: 4 },
 ];
 
 const DUMMY_LAPORAN_ALPHA = [
-  { initials: "AK", name: "Arkan Kusuma", nim: "A11.2023.14705 · WD03", count: 3 },
-  { initials: "DL", name: "Devita Larasati", nim: "A11.2023.15044 · WD03", count: 3 },
-  { initials: "YP", name: "Yoga Prasetyo", nim: "A11.2023.15388 · WD03", count: 2 },
-  { initials: "NR", name: "Nurul Rahmadani", nim: "A11.2023.15117 · WD03", count: 2 },
+  { initials: "AK", name: "Arkan Kusuma", nim: "A11.2023.14705 Â· WD03", count: 3 },
+  { initials: "DL", name: "Devita Larasati", nim: "A11.2023.15044 Â· WD03", count: 3 },
+  { initials: "YP", name: "Yoga Prasetyo", nim: "A11.2023.15388 Â· WD03", count: 2 },
+  { initials: "NR", name: "Nurul Rahmadani", nim: "A11.2023.15117 Â· WD03", count: 2 },
 ];
 
 const DUMMY_LAPORAN_IZIN = [
-  { initials: "RS", name: "Risa Sukmawati", nim: "A11.2023.14901 · WD03", reason: "Sakit" },
-  { initials: "TW", name: "Tia Wulandari", nim: "A11.2023.15211 · WD03", reason: "Izin keluarga" },
+  { initials: "RS", name: "Risa Sukmawati", nim: "A11.2023.14901 Â· WD03", reason: "Sakit" },
+  { initials: "TW", name: "Tia Wulandari", nim: "A11.2023.15211 Â· WD03", reason: "Izin keluarga" },
 ];
 
 
@@ -74,7 +74,7 @@ function pad(n: number) {
   return String(n).padStart(2, "0");
 }
 
-/* ── Icon SVG helpers ── */
+/* â”€â”€ Icon SVG helpers â”€â”€ */
 const EyeIcon = () => (
   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
@@ -90,14 +90,14 @@ const CourseIcon = () => (
   </svg>
 );
 
-/* ═══════════════════════════════════════════════════════
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    MAIN COMPONENT
-═══════════════════════════════════════════════════════ */
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 const HomeDosenAsisten = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [currentPageTask, setCurrentPageTask] = useState(1);
   const [activeTab, setActiveTab] = useState<"izin" | "alpha">("izin");
-  const [clock, setClock] = useState({ time: "00:00", date: "—", greeting: "Selamat Datang" });
+  const [clock, setClock] = useState({ time: "00:00", date: "â€”", greeting: "Selamat Datang" });
 
   // Reset page when tab changes
   useEffect(() => {
@@ -127,7 +127,7 @@ const HomeDosenAsisten = () => {
   const [currentPageIzin, setCurrentPageIzin] = useState(1);
   const [previewSubSectionIds, setPreviewSubSectionIds] = useState<Record<number, number>>({});
 
-  /* ── clock tick ── */
+  /* â”€â”€ clock tick â”€â”€ */
   useEffect(() => {
     function tick() {
       const now = new Date();
@@ -143,7 +143,7 @@ const HomeDosenAsisten = () => {
     return () => clearInterval(id);
   }, []);
 
-  /* ── fetch ── */
+  /* â”€â”€ fetch â”€â”€ */
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -153,14 +153,12 @@ const HomeDosenAsisten = () => {
         if (responseProfile.data.role === "assistant") {
           setAssistantLoading(true);
           const responseAssistant = await getAssistantDashboard();
-          console.log("Assistant Dashboard Response:", responseAssistant);
           setAssistantDashboardData(responseAssistant);
         } else {
           const responseData = await getDataDashboard(responseProfile.data.role);
           setDashboardData(responseData.data);
         }
       } catch (err) {
-        console.error("Error fetching data:", err);
       } finally {
         setLoading(false);
         setAssistantLoading(false);
@@ -184,7 +182,6 @@ const HomeDosenAsisten = () => {
             }
           }
         } catch (e) {
-          console.log("Failed to fetch first sub-section for course", c.id, e);
         }
       }
       setPreviewSubSectionIds(map);
@@ -283,7 +280,7 @@ const HomeDosenAsisten = () => {
     ? profile.name.split(" ").slice(0, 2).map((w) => w[0]).join("").toUpperCase()
     : "AA";
 
-  /* ── skeleton helper ── */
+  /* â”€â”€ skeleton helper â”€â”€ */
   const Skeleton = ({ className }: { className?: string }) => (
     <div className={`animate-pulse bg-gray-200 rounded ${className}`} />
   );
@@ -291,7 +288,7 @@ const HomeDosenAsisten = () => {
   return (
     <div className="flex flex-col gap-6 pb-8">
 
-      {/* ══════════════════════ HERO CARD ══════════════════════ */}
+      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• HERO CARD â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <div
         className="bg-white rounded-2xl border border-gray-200 flex overflow-hidden"
         style={{ boxShadow: "0 1px 4px rgba(30,58,110,0.08), 0 2px 12px rgba(30,58,110,0.05)" }}
@@ -299,7 +296,7 @@ const HomeDosenAsisten = () => {
         {/* blue accent bar */}
         <div className="w-1.5 flex-shrink-0 bg-gradient-to-b from-blue-500 to-blue-900" />
 
-        {/* ═══ MOBILE: avatar bulat kecil, 2 baris ringkas ═══ */}
+        {/* â•â•â• MOBILE: avatar bulat kecil, 2 baris ringkas â•â•â• */}
         <div className="flex-1 flex sm:hidden items-center gap-3 px-4 py-3.5">
           {loading ? (
             <Skeleton className="w-11 h-11 rounded-full flex-shrink-0" />
@@ -356,7 +353,7 @@ const HomeDosenAsisten = () => {
           </div>
         </div>
 
-        {/* ═══ DESKTOP: layout asli, foto portrait besar ═══ */}
+        {/* â•â•â• DESKTOP: layout asli, foto portrait besar â•â•â• */}
         <div className="flex-1 hidden sm:flex items-center gap-5 px-6 py-5">
           {loading ? (
             <Skeleton className="w-32 h-40 rounded-md flex-shrink-0" />
@@ -420,7 +417,7 @@ const HomeDosenAsisten = () => {
         </div>
       </div>
 
-      {/* ══════════════════════ TABLES ROW ══════════════════════ */}
+      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• TABLES ROW â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
         {/* Pertemuan Minggu Ini */}
@@ -608,7 +605,7 @@ const HomeDosenAsisten = () => {
         </div>
       </div>
 
-      {/* ══════════════════════ LAPORAN MAHASISWA ══════════════════════ */}
+      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• LAPORAN MAHASISWA â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <div>
         <div className="flex items-baseline justify-between mb-3">
           <div>
@@ -676,7 +673,7 @@ const HomeDosenAsisten = () => {
                       <p className="text-[11px] text-gray-400">{profile.role === "assistant" ? m.classroom_name : m.nim}</p>
                     </div>
                     <div className="text-center flex-shrink-0">
-                      <p className="text-[14px] font-bold text-red-500">{profile.role === "assistant" ? `${m.alpha_count}×` : `${m.submitted} / ${m.total}`}</p>
+                      <p className="text-[14px] font-bold text-red-500">{profile.role === "assistant" ? `${m.alpha_count}Ã—` : `${m.submitted} / ${m.total}`}</p>
                       <p className="text-[10px] text-gray-400">{profile.role === "assistant" ? "tidak kumpul" : "Tugas"}</p>
                     </div>
                   </div>
@@ -778,7 +775,7 @@ const HomeDosenAsisten = () => {
                 {/* footer */}
                 <div className="flex items-center justify-end py-3 px-5 border-t border-gray-100 bg-gray-50/60 flex-shrink-0">
                   <Link href={`./${getRolePath(profile.role)}/absensi`} className="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-1">
-                    Lihat Semua <span>›</span>
+                    Lihat Semua <span>â€º</span>
                   </Link>
                 </div>
               </>
@@ -821,7 +818,7 @@ const HomeDosenAsisten = () => {
                           <p className="text-[11px] text-gray-400">{profile.role === "assistant" ? m.classroom_name : m.nim}</p>
                         </div>
                         <div className="text-center flex-shrink-0">
-                          <p className="text-[14px] font-bold text-orange-500">{alphaCount}×</p>
+                          <p className="text-[14px] font-bold text-orange-500">{alphaCount}Ã—</p>
                           <p className="text-[10px] text-gray-400">Alpha</p>
                         </div>
                       </div>
@@ -843,7 +840,7 @@ const HomeDosenAsisten = () => {
         </div>
       </div>
 
-      {/* ══════════════════════ KURSUS GRID ══════════════════════ */}
+      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• KURSUS GRID â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <div>
         <div className="flex items-baseline justify-between mb-3">
           <div>
@@ -877,7 +874,7 @@ const HomeDosenAsisten = () => {
               const classroomLabel = isDummy
                 ? k.desc
                 : Array.isArray(k.classroom_name)
-                  ? k.classroom_name.join(" · ")
+                  ? k.classroom_name.join(" Â· ")
                   : k.classroom_name;
 
               const subId = !isDummy && k.id != null

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import Cookies from "js-cookie";
@@ -48,12 +48,10 @@ const HomeDashboardLearningPathPage = () => {
       }
 
       if (response) {
-        console.log("Response data:", response);
         setListLearningPath(response);
         setTotalPages(response.meta.pagination.total_pages);
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
@@ -84,10 +82,8 @@ const HomeDashboardLearningPathPage = () => {
       fetchData();
       handleCloseModal();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
       toast.error(getApiErrorMessage(error, `Gagal Menghapus Alur Pembelajaran : ${learningPathName}`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
       }
     }
   };

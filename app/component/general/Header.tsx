@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { getRole } from "@/app/api/general";
 import { loggedIn } from "@/app/api/checkAccessToken";
 import Image from "next/image";
@@ -38,7 +38,6 @@ const Header = () => {
           const responseRole = await getRole();
           setUser(responseRole.data);
         } catch (error) {
-          console.error("Failed to fetch user role:", error);
         }
       };
       fetchData();
@@ -51,7 +50,6 @@ const Header = () => {
         await logout();
         window.location.href = "/";
       } catch (error) {
-        console.error("Logout failed:", error);
       }
     }
   };
@@ -133,7 +131,7 @@ const Header = () => {
         </button>
 
         {/* Mobile drawer di-render lewat portal ke document.body, supaya posisi
-           fixed-nya independen dari struktur <header> dan parent manapun —
+           fixed-nya independen dari struktur <header> dan parent manapun â€”
            ini fix kasus drawer "kepotong" karena terjebak di stacking context lain. */}
         {isMounted &&
           createPortal(

@@ -66,7 +66,6 @@ export default function MahasiswaSection({
           setWeights(res.data);
         }
       } catch (error) {
-        console.error("Gagal memuat bobot nilai (MahasiswaSection):", error);
       }
     };
     fetchWeights();
@@ -85,7 +84,7 @@ export default function MahasiswaSection({
           setGrades([]);
         }
       } catch (error) {
-        console.warn(
+        console.error(
           "[MahasiswaSection] Gagal memuat grades V3 asisten — fallback ke field V1:",
           error
         );
@@ -159,24 +158,23 @@ export default function MahasiswaSection({
               </svg>
               <span>Download Rekap Nilai & Absensi</span>
             </button>
-            {role_user === "lecture" ||
-              (role_user === "assistant" && (
-                <button
-                  className="flex items-center gap-1.5 bg-[#1E3A8A]text-white px-2 py-1 text-xs rounded-md font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
-                  onClick={onOpenAddStudentModal}
+            {(role_user === "lecture" || role_user === "assistant") && (
+              <button
+                className="flex items-center gap-1.5 bg-[#1E3A8A] text-white px-2 py-1 text-xs rounded-md font-medium transition-all duration-300 hover:bg-[#152A66] transform hover:scale-105 active:scale-95 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
+                onClick={onOpenAddStudentModal}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  height="14px"
+                  viewBox="0 0 24 24"
+                  width="14px"
+                  className="fill-white"
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    height="14px"
-                    viewBox="0 0 24 24"
-                    width="14px"
-                    className="fill-white"
-                  >
-                    <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
-                  </svg>
-                  <span>Tambah Mahasiswa</span>
-                </button>
-              ))}
+                  <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
+                </svg>
+                <span>Tambah Mahasiswa</span>
+              </button>
+            )}
           </div>
 
           {role_user === "assistant" && classroomIdNum != null && (
@@ -309,25 +307,23 @@ export default function MahasiswaSection({
                 </svg>
                 <span>Download Rekap Nilai & Absensi</span>
               </button>
-              <button
-                className={`flex items-center gap-2 text-white text-[15px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none ${role_user === "lecture" ||
-                  role_user === "assistant"
-                  ? "hidden"
-                  : ""
-                  }`}
-                onClick={onOpenAddStudentModal}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  height="14px"
-                  viewBox="0 0 24 24"
-                  width="14px"
-                  className="fill-white"
+              {(role_user === "lecture" || role_user === "assistant") && (
+                <button
+                  className="flex items-center gap-2 text-white text-[15px] font-medium px-4 py-2 rounded-lg shrink-0 whitespace-nowrap transition-all hover:bg-primary2 active:scale-95 bg-primary1 fill-white focus:ring-4 focus:ring-primary5 focus:outline-none"
+                  onClick={onOpenAddStudentModal}
                 >
-                  <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
-                </svg>
-                <span>Tambah Mahasiswa</span>
-              </button>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="14px"
+                    viewBox="0 0 24 24"
+                    width="14px"
+                    className="fill-white"
+                  >
+                    <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
+                  </svg>
+                  <span>Tambah Mahasiswa</span>
+                </button>
+              )}
             </div>
           </div>
 

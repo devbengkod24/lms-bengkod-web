@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useCallback } from "react";
 import { toast } from "react-toastify";
@@ -313,7 +313,6 @@ export default function ToolboxSidebar({
       // Fetch templates filtered by current category prop from API
       const apiType = getApiType(category);
       const response = await getListTemplates(`type=${apiType}`);
-      console.log("[ToolboxSidebar] Response:", response);
 
       // Handle different response structures
       let templatesData: Template[] = [];
@@ -331,9 +330,7 @@ export default function ToolboxSidebar({
       }));
 
       setTemplates(normalized);
-      console.log("[ToolboxSidebar] Templates loaded:", normalized.length);
     } catch (error) {
-      console.error("Failed to fetch templates:", error);
       toast.error(getApiErrorMessage(error, "Gagal memuat template"));
     } finally {
       setLoading(false);
@@ -368,7 +365,6 @@ export default function ToolboxSidebar({
       }
       toast.success("Template berhasil diterapkan");
     } catch (error) {
-      console.error("Failed to apply template:", error);
       toast.error("Gagal menerapkan template");
     } finally {
       setApplying(false);

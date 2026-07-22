@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useSearchParams, useParams } from "next/navigation";
 import React, { useState, useEffect } from "react";
@@ -56,7 +56,7 @@ export default function QuizGradePage() {
       }
     };
 
-    fetchBoth().catch((err) => console.error("Failed to fetch:", err)).finally(() => setLoading(false));
+    fetchBoth().catch(() => {}).finally(() => setLoading(false));
   }, [courseId, itemType, assignmentId, submissionId]);
 
   const getQuestionAnswer = (builderFieldId: number) =>
@@ -207,7 +207,7 @@ export default function QuizGradePage() {
           );
         }
 
-        // UNLOCKED longtext = jawaban essay siswa → tampil + input nilai
+        // UNLOCKED longtext = jawaban essay siswa â†’ tampil + input nilai
         if (q.type === "longtext") {
           return (
             <div key={q.id} className="bg-white border border-gray-200 rounded-xl px-5 py-4">
@@ -242,7 +242,7 @@ export default function QuizGradePage() {
           );
         }
 
-        // UNLOCKED file = upload jawaban siswa → tampil file + input nilai
+        // UNLOCKED file = upload jawaban siswa â†’ tampil file + input nilai
         if (q.type === "file") {
           const fileUrl = answer?.value_text || "";
           const fileName = fileUrl ? fileUrl.split("/").pop() || "File jawaban" : null;

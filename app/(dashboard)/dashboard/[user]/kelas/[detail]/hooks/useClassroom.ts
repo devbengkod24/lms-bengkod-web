@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useState, useEffect, useCallback } from "react";
 import Cookies from "js-cookie";
 import ApexCharts from "apexcharts";
@@ -129,7 +129,6 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
                 image: d.image,
               } as Assistant;
             } catch (e) {
-              console.error(`Failed to fetch assistant ${id}:`, e);
               return null;
             }
           }),
@@ -164,7 +163,6 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
       setTotalPages(responseAssigment.data?.meta?.pagination?.total_pages ?? 1);
 
     } catch (err) {
-      console.error("fetchClassrooms error:", err);
       setError("Failed to fetch classrooms");
     } finally {
       setLoading(false);
@@ -370,27 +368,23 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
       let results: Student[] = [];
       try {
         const dropdownRes = await getAdminDropdownStudents(term);
-        console.log("[addStudent] dropdown response:", dropdownRes?.data);
         results = normalize(dropdownRes?.data);
       } catch (err) {
-        console.warn("[addStudent] dropdown endpoint gagal, fallback ke list:", err);
       }
 
       // Fallback ke endpoint list admin jika dropdown tidak return hasil.
       if (results.length === 0) {
         const listRes = await getAllStudentData(term, 1, 5);
-        console.log("[addStudent] list response:", listRes?.data);
         results = normalize(listRes?.data);
       }
 
       setStudentSearchResults(results);
     } catch (error) {
-      console.error("[addStudent] search error:", error);
       setStudentSearchResults([]);
     }
   };
 
-  const handleDownloadRecap = async (date: string, classroomId: number, name: string) => { try { const response = await exportGradesAndAttendance(classroomId); const url = window.URL.createObjectURL(response.data); const link = document.createElement("a"); link.href = url; link.setAttribute("download", `${date}_${name}_Nilai dan Kehadiran.xlsx`); document.body.appendChild(link); link.click(); link.parentNode?.removeChild(link); window.URL.revokeObjectURL(url); } catch { console.error("Error exporting grades and attendance"); } };
+  const handleDownloadRecap = async (date: string, classroomId: number, name: string) => { try { const response = await exportGradesAndAttendance(classroomId); const url = window.URL.createObjectURL(response.data); const link = document.createElement("a"); link.href = url; link.setAttribute("download", `${date}_${name}_Nilai dan Kehadiran.xlsx`); document.body.appendChild(link); link.click(); link.parentNode?.removeChild(link); window.URL.revokeObjectURL(url); } catch {  } };
 
   const handleDeleteAssignment = async (classroomId: number, assignmentId: string) => {
     try {

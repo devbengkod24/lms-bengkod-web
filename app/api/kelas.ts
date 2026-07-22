@@ -1,4 +1,4 @@
-import axios, { AxiosResponse } from "axios";
+﻿import axios, { AxiosResponse } from "axios";
 import { EditFormClassroom, KelasV3, KelasV3Response } from "@/app/interface/Kelas";
 import { ClassFormData } from "@/app/interface/Kelas";
 import Cookies from "js-cookie";
@@ -208,12 +208,10 @@ export const exportGradesAndAttendance = async (idClassroom: number) => {
     return response;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
       throw new Error(
         error.response.data.message || "Failed to export grades and attendance"
       );
     } else {
-      console.error("Error exporting grades and attendance:", error);
       throw new Error("An unexpected error occurred");
     }
   }

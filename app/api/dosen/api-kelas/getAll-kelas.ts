@@ -1,4 +1,4 @@
-import axios, { AxiosResponse } from "axios";
+﻿import axios, { AxiosResponse } from "axios";
 import { KelasRespon } from "@/app/interface/Kelas";
 import { createRequest } from "../../request";
 
@@ -21,7 +21,6 @@ export const getAllClassroom = async (): Promise<KelasRespon> => {
     });
     return response.data;
   } catch (error) {
-    console.error("Error fetching classrooms:", error);
     throw error;
   }
 };

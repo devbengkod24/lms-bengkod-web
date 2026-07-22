@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
 import { getContentDetail, submitQuizAnswer, getQuizSubmission } from "@/app/api/kursus";
 import { usePathname, useRouter } from "next/navigation";
@@ -95,7 +95,6 @@ export default function QuizPage() {
         router.refresh();
       }
     } catch (error) {
-      console.error("Error auto-submitting quiz:", error);
       setQuizStatus("submitted");
       sessionStorage.removeItem(`quiz_timer_${quizId}`);
     }
@@ -195,7 +194,7 @@ export default function QuizPage() {
             // [FIX 3] Hanya handle format baru (submission_id langsung), tidak ada submissions[]
             if (submissionData.submission_id) {
               setSubmittedAnswers(submissionData.answers || []);
-              // [FIX 2] Fix typo submissikonData → submissionData
+              // [FIX 2] Fix typo submissikonData â†’ submissionData
               setSubmittedAt(submissionData.last_attempted_at || "");
               setQuizScore(String(submissionData.score || "0"));
               setQuizTotalPoints(submissionData.total_points || 0);
@@ -206,7 +205,7 @@ export default function QuizPage() {
               return;
             }
           } catch {
-            // Belum ada submission — cek timer
+            // Belum ada submission â€” cek timer
             const storageKey = `quiz_timer_${quizId}`;
             const stored = sessionStorage.getItem(storageKey);
             if (stored) {
@@ -232,7 +231,6 @@ export default function QuizPage() {
           setQuizStatus("taking");
         }
       } catch (error) {
-        console.error("Error fetching quiz:", error);
       }
     };
     fetchQuizDetail();
@@ -334,7 +332,6 @@ export default function QuizPage() {
                   router.refresh();
                 }
               } catch (error: any) {
-                console.error("Error submitting quiz:", error);
                 toast.error(getApiErrorMessage(error, "Gagal submitting quiz. Silakan coba lagi."));
               }
             }}

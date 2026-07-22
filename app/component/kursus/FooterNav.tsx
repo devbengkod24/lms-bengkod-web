@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -7,8 +7,6 @@ export default function FooterNav() {
   const { currentArticle, courseId, isSidebarCollapsed, setSidebarCollapsed } = useKursusContext();
   const router = useRouter();
 
-  console.log("FooterNav currentArticle:", currentArticle);
-  console.log("FooterNav currentArticle.next:", currentArticle?.next);
 
   useEffect(() => {
     const stored = localStorage.getItem("sidebarCollapsed");
@@ -49,7 +47,7 @@ export default function FooterNav() {
         style={{ left: isSidebarCollapsed ? 0 : 260 }}
       >
         <span className="text-white" style={{ fontSize: "16px", fontWeight: 600 }}>
-          {isSidebarCollapsed ? "››" : "‹‹"}
+          {isSidebarCollapsed ? "â€ºâ€º" : "â€¹â€¹"}
         </span>
       </button>
 
@@ -63,7 +61,7 @@ export default function FooterNav() {
             disabled={!currentArticle?.prev}
             onClick={handlePrev}
           >
-            <span>‹</span>
+            <span>â€¹</span>
             <span>{currentArticle?.prev?.name ?? "Sebelumnya"}</span>
           </button>
 
@@ -79,7 +77,7 @@ export default function FooterNav() {
             onClick={handleNext}
           >
             <span>{currentArticle?.next?.name ?? "Selanjutnya"}</span>
-            <span>›</span>
+            <span>â€º</span>
           </button>
         </div>
       </footer>

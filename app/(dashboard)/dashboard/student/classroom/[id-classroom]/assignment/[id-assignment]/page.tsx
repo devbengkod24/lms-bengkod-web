@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams } from "next/navigation";
 import { toast, ToastContainer } from "react-toastify";
@@ -33,7 +33,7 @@ const StudentClassroomTaskDetailPage = () => {
 
   const hasFetched = useRef(false);
 
-  // ── Countdown timer ──
+  // â”€â”€ Countdown timer â”€â”€
   useEffect(() => {
     if (!assignmentData?.end_time) return;
     const endTime = new Date(assignmentData.end_time);
@@ -87,7 +87,6 @@ const StudentClassroomTaskDetailPage = () => {
           setIsSubmitted(true);
         }
       } catch {
-        console.log("No submission found yet");
       }
     } catch (err: any) {
       setError(err.message || "Gagal memuat detail tugas");
@@ -265,7 +264,7 @@ const StudentClassroomTaskDetailPage = () => {
     <div className="w-full">
       <div className="space-y-4">
 
-        {/* ── HEADER ── */}
+        {/* â”€â”€ HEADER â”€â”€ */}
         <div className="bg-white border border-gray-200 rounded-xl px-5 py-4">
           <div className="flex items-start justify-between gap-4">
             {/* Left: icon + info */}
@@ -376,7 +375,7 @@ const StudentClassroomTaskDetailPage = () => {
           </div>
         </div>
 
-        {/* ── BUILDER FIELDS ── */}
+        {/* â”€â”€ BUILDER FIELDS â”€â”€ */}
         {(!assignmentData.builder_fields || assignmentData.builder_fields.length === 0) ? (
           <p className="text-neutral3 italic px-2">Belum ada instruksi tugas</p>
         ) : (
@@ -384,7 +383,7 @@ const StudentClassroomTaskDetailPage = () => {
             .sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
             .map((block: any, index: number) => {
 
-            // ── LOCKED FILE → Lampiran ──
+            // â”€â”€ LOCKED FILE â†’ Lampiran â”€â”€
             if (block.type === "file" && block.is_locked) {
               const { hasFile, fileName, fileUrl } = getLampiran(block);
               return (
@@ -429,7 +428,7 @@ const StudentClassroomTaskDetailPage = () => {
               );
             }
 
-            // ── LOCKED LONGTEXT → Penugasan ──
+            // â”€â”€ LOCKED LONGTEXT â†’ Penugasan â”€â”€
             if (block.type === "longtext" && block.is_locked) {
               return (
                 <div key={block.id || index} className="border-l-4 border-blue-500 bg-white pl-4 pr-4 py-3 rounded-r-lg">
@@ -441,7 +440,7 @@ const StudentClassroomTaskDetailPage = () => {
               );
             }
 
-            // ── UNLOCKED LONGTEXT → Jawaban essay ──
+            // â”€â”€ UNLOCKED LONGTEXT â†’ Jawaban essay â”€â”€
             if (block.type === "longtext" && !block.is_locked) {
               const canEdit = !isOverdue && (!isSubmitted || (isSubmitted && isEditMode));
               return (
@@ -477,7 +476,7 @@ const StudentClassroomTaskDetailPage = () => {
               );
             }
 
-            // ── UNLOCKED FILE → Upload jawaban ──
+            // â”€â”€ UNLOCKED FILE â†’ Upload jawaban â”€â”€
             if ((block.type === "file" || block.type === "file_upload") && !block.is_locked) {
               const fileInputId = `file-input-${block.id || index}`;
               const blockKey = String(block.id || index);
@@ -577,7 +576,7 @@ const StudentClassroomTaskDetailPage = () => {
           })
         )}
 
-        {/* ── SUBMIT / EDIT / UPDATE BUTTON ── */}
+        {/* â”€â”€ SUBMIT / EDIT / UPDATE BUTTON â”€â”€ */}
         {assignmentData?.builder_fields && assignmentData.builder_fields.length > 0 && (
           <div className="flex justify-end items-center gap-3">
             {/* Tombol Edit Jawaban - di bawah, hanya muncul saat sudah submit & belum overdue */}

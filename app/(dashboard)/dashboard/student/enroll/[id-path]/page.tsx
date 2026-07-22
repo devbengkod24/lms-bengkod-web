@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import Breadcrumb from "@/app/component/general/Breadcrumb";
 import { useParams } from "next/navigation";
 import React, { useEffect, useState, useCallback } from "react";
@@ -74,7 +74,6 @@ const SelectClassEnrollPage = () => {
           JSON.stringify(responseListClassroom.data)
         );
       } catch (error) {
-        console.error(error.message);
       }
       Cookies.remove("token_enroll");
       Cookies.remove("class_category_id");
@@ -82,7 +81,6 @@ const SelectClassEnrollPage = () => {
       window.location.href = `/dashboard/student`;
     } catch (error: any) {
       // Log error and show toast message
-      console.error("Failed to activate token", error);
       toast.error(getApiErrorMessage(error, "Gagal mengaktifkan token"));
       setIsModalOpen(false);
     }
@@ -93,7 +91,6 @@ const SelectClassEnrollPage = () => {
       const response = await getClassroomByPath(pathId, classCategoryId);
       setClassrooms(response.data);
     } catch (error) {
-      console.error(error.message);
     }
     setIsLoading(false);
     return;

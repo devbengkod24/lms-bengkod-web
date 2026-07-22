@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import React, { useState, useEffect } from "react";
 import { useSearchParams, useRouter, useParams } from "next/navigation";
 
@@ -127,7 +127,6 @@ export default function KelasTugasPreviewPage() {
         if (parsed.startTime) setStartTime(parsed.startTime);
         if (parsed.deadline) setDeadline(parsed.deadline);
       } catch (error) {
-        console.error("Error parsing saved tugas data:", error);
       }
     }
     setLoading(false);
@@ -146,7 +145,7 @@ export default function KelasTugasPreviewPage() {
     const date = new Date(dateStr);
     const day = date.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     const time = date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }).replace(":", ".");
-    return `${day} · ${time}`;
+    return `${day} Â· ${time}`;
   };
 
   if (loading) {

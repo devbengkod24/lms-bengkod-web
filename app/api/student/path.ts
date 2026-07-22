@@ -1,4 +1,4 @@
-import axios, { AxiosResponse } from "axios";
+﻿import axios, { AxiosResponse } from "axios";
 import { createPostRequest, createRequest } from "../request";
 import { Discussion } from "@/app/interface/Kelas";
 import Cookies from "js-cookie";
@@ -31,8 +31,7 @@ export const getAllPathTaken = async (
     return await createRequest(`/api/v3/path-students${query}`);
   } catch (error: any) {
     if (error?.status === 500) {
-      console.warn(
-        "[getAllPathTaken] V3 endpoint 500 — fallback ke V2. Cek BE V3 bug."
+        "[getAllPathTaken] V3 endpoint 500 â€” fallback ke V2. Cek BE V3 bug."
       );
       return await createRequest(`/api/v2/path-students${query}`);
     }

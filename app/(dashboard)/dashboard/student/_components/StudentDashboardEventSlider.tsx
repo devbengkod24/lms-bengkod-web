@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type React from "react";
 
@@ -99,7 +99,6 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
       const response = await getStudentEvents();
       setEvents(response.data);
     } catch (error) {
-      console.error("Error fetching data:", error);
     }
     onLoadEnd();
   };
@@ -109,7 +108,6 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
     hasFetched.current = true;
 
     fetchData();
-    console.log("Fetching events data...");
   }, [onLoadStart, onLoadEnd]);
 
   // Pause auto-play when hovering
@@ -176,7 +174,7 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
               ))
             ) : (
               <div className="w-full flex-shrink-0 flex flex-col items-center justify-center h-48 md:h-64 lg:h-72 bg-gray-100 rounded-lg">
-                <span className="text-gray-400 text-4xl mb-2">📅</span>
+                <span className="text-gray-400 text-4xl mb-2">ðŸ“…</span>
                 <p className="text-gray-500 text-center">
                   Belum ada event yang tersedia
                 </p>

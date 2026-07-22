@@ -1,4 +1,4 @@
-import axios, { AxiosResponse } from "axios";
+﻿import axios, { AxiosResponse } from "axios";
 import {
   createPostRequest,
   createPutRequest,
@@ -99,7 +99,6 @@ export const updateLecture = async (
     }
   });
   formData.append("_method", "PUT");
-  console.log(" Data:", formData);
   return createPostRequest(`/api/v2/lectures/${idLecture}`, formData);
 };
 

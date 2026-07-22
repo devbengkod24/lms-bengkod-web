@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
@@ -61,13 +61,11 @@ export default function ExamInterface() {
   };
 
   const handleReTakeExam = async () => {
-    console.log("Memulai ujian...");
     try {
       startExam(idCourse);
       router.push(`/kursus/${idCourse}/exam`);
     } catch (error: any) {
       toast.error(getApiErrorMessage(error, "Error saat memulai ujian"));
-      console.error(error);
       return;
     }
   };
@@ -79,7 +77,6 @@ export default function ExamInterface() {
       const responseExamHistory = await getHistoriesExam(idCourse);
       setHistoriesExam(responseExamHistory.data);
     } catch (error) {
-      console.error("Error fetching exam data:", error);
       // setError("Failed to load exam data. Please try again.");
       return;
     }
@@ -89,9 +86,7 @@ export default function ExamInterface() {
     try {
       const response = await getFeedback(idCourse);
       setFeedback(response.data);
-      console.log("Feedback:", response.data);
     } catch (error: any) {
-      console.error("Error fetching certificate:", error);
       toast.error(getApiErrorMessage(error, "Gagal mendapatkan sertifikat"));
     }
   };

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import ViewModalPDF from "@/app/component/general/ViewModalPDF";
 import Modal from "@/app/component/general/Modal";
 import PDFView from "@/app/component/general/PDFView";
@@ -100,7 +100,6 @@ const HomeDashboardAbsensiPage = () => {
         }
         // setRole(response.data.role); // Simpan role di state
       } catch (error) {
-        console.error("Error fetching role:", error);
       }
     };
     fetchRole();
@@ -124,7 +123,6 @@ const HomeDashboardAbsensiPage = () => {
         countStatus(response.data);
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
       window.location.reload();
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage, user]);
@@ -198,11 +196,9 @@ const HomeDashboardAbsensiPage = () => {
 
         setIsKetModalOpen(false);
       } catch (error) {
-        console.error(`Error ${actionText} absence:`, error);
         toast.error(getApiErrorMessage(error, `Absen Mahasiswa ${actionText}`));
       }
     } else {
-      console.error("Classroom ID, Absence ID, or Action is missing.");
     }
   };
 

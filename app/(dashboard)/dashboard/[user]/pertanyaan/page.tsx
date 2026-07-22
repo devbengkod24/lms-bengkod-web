@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import Cookies from "js-cookie";
@@ -56,7 +56,6 @@ const HomeDashboardPertanyaan = () => {
         setTotalPages(response.meta.pagination.total_pages);
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
     } finally {
       setIsLoading(false);
     }
@@ -88,10 +87,8 @@ const HomeDashboardPertanyaan = () => {
       fetchData();
       handleCloseModalAdd();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
       toast.error(getApiErrorMessage(error, `Gagal menambahkan FAQ : ${FAQQuestion}`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
       }
     }
   };
@@ -121,10 +118,8 @@ const HomeDashboardPertanyaan = () => {
       fetchData();
       handleCloseModalEdit();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
       toast.error(getApiErrorMessage(error, `Gagal mengedit FAQ : ${FAQQuestion}`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
       }
     }
   };
@@ -147,10 +142,8 @@ const HomeDashboardPertanyaan = () => {
       fetchData();
       handleCloseModalDelete();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
       toast.error(getApiErrorMessage(error, `Gagal menghapus FAQ : ${FAQQuestion}`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
       }
     }
   };
@@ -161,7 +154,7 @@ const HomeDashboardPertanyaan = () => {
         {/* Searching + Button */}
         <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:items-center sm:justify-between pb-4">
           <div className="flex flex-row gap-2 w-full sm:w-auto">
-            {/* Search — lebih panjang */}
+            {/* Search â€” lebih panjang */}
             <label className="sr-only">Search</label>
             <div className="relative flex-1 sm:flex-none">
               <div className="absolute inset-y-0 left-0 rtl:inset-r-0 rtl:right-0 flex items-center ps-3 pointer-events-none">
@@ -188,7 +181,7 @@ const HomeDashboardPertanyaan = () => {
               />
             </div>
 
-            {/* Status Selector — lebih pendek, shrink biar gak makan tempat search */}
+            {/* Status Selector â€” lebih pendek, shrink biar gak makan tempat search */}
             <select
               value={status}
               onChange={(e) => setStatus(Number(e.target.value))}

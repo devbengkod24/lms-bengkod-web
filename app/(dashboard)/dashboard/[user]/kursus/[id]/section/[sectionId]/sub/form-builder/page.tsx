@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useSearchParams, useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
@@ -108,7 +108,6 @@ export default function SubSectionFormBuilderPage() {
         }
       }
     } catch (e) {
-      console.error("Failed to update section name in storage:", e);
     }
   };
 
@@ -126,7 +125,6 @@ export default function SubSectionFormBuilderPage() {
     );
     localStorage.setItem(`saved_title_${itemId}`, data.title);
 
-    console.log("Saving article:", data, {
       subSectionId,
       itemId,
       isFromSection,
@@ -141,7 +139,6 @@ export default function SubSectionFormBuilderPage() {
         // Validate itemId is a valid number before making API call
         const numericItemId = Number(itemId);
         if (isNaN(numericItemId) || numericItemId <= 0) {
-          console.warn(
             "Invalid itemId:",
             itemId,
             "- skipping title update. This might be a temp ID.",
@@ -212,7 +209,6 @@ export default function SubSectionFormBuilderPage() {
             );
           }
 
-          console.log("Updating article via API:", {
             itemId,
             isFromSection,
             isTemporaryId,
@@ -223,13 +219,11 @@ export default function SubSectionFormBuilderPage() {
           const response = isCreateNew
             ? await apiFn(apiPayload)
             : await apiFn(numericItemId, apiPayload);
-          console.log("API response:", response);
           articleResponse = response;
 
           // If created new section, update URL with real ID
           const returnedId = response?.data?.id || response?.id;
           if (isCreateNew && returnedId) {
-            console.log(
               "Created new article section with ID:",
               returnedId,
               "- updating URL...",
@@ -257,7 +251,6 @@ export default function SubSectionFormBuilderPage() {
                 ) {
                   section.name = data.title;
                   found = true;
-                  console.log("Updated section name in storage:", section.id);
                   break;
                 }
                 // Check if itemId matches a sub-section
@@ -268,7 +261,6 @@ export default function SubSectionFormBuilderPage() {
                   if (subIdx !== -1) {
                     section.subSections[subIdx].name = data.title;
                     found = true;
-                    console.log("Updated sub-section name in storage:", subIdx);
                     break;
                   }
                   // Check if itemId matches an item (sub-sub-section) within sub-sections
@@ -280,7 +272,6 @@ export default function SubSectionFormBuilderPage() {
                       if (itemIdx !== -1) {
                         sub.items[itemIdx].title = data.title;
                         found = true;
-                        console.log(
                           "Updated item (sub-sub-section) title in storage:",
                           itemIdx,
                         );
@@ -298,7 +289,6 @@ export default function SubSectionFormBuilderPage() {
           }
         }
       } catch (err) {
-        console.error("Failed to update title:", err);
         articleError = err;
       }
     }
@@ -330,7 +320,6 @@ export default function SubSectionFormBuilderPage() {
       );
       localStorage.setItem(`saved_title_${itemId}`, data.title);
 
-      console.log("Saving quiz:", data, {
         subSectionId,
         itemId,
         isFromSection,
@@ -342,7 +331,6 @@ export default function SubSectionFormBuilderPage() {
       if (itemId && data.title) {
         const numericItemId = Number(itemId);
         if (isNaN(numericItemId) || numericItemId <= 0) {
-          console.warn(
             "Invalid itemId:",
             itemId,
             "- skipping title update. This might be a temp ID.",
@@ -427,7 +415,6 @@ export default function SubSectionFormBuilderPage() {
             apiPayload.configuration = configPayload;
           }
 
-          console.log("Updating via API:", {
             itemId,
             isFromSection,
             isTemporaryId,
@@ -435,17 +422,14 @@ export default function SubSectionFormBuilderPage() {
             endpoint,
             apiPayload,
           });
-          console.log(">>> CALL STACK:", new Error().stack);
           const response = isCreateNew
             ? await apiFn(apiPayload)
             : await apiFn(numericItemId, apiPayload);
-          console.log("API response:", response);
           quizResponse = response;
 
           // If created new section, update URL with real ID
           const returnedId = response?.data?.id || response?.id;
           if (isCreateNew && returnedId) {
-            console.log(
               "Created new section with ID:",
               returnedId,
               "- migrating localStorage from temp ID to real ID...",
@@ -481,7 +465,6 @@ export default function SubSectionFormBuilderPage() {
                 ) {
                   section.name = data.title;
                   found = true;
-                  console.log("Updated section name in storage:", section.id);
                   break;
                 }
                 if (section.subSections && Array.isArray(section.subSections)) {
@@ -491,7 +474,6 @@ export default function SubSectionFormBuilderPage() {
                   if (subIdx !== -1) {
                     section.subSections[subIdx].name = data.title;
                     found = true;
-                    console.log("Updated sub-section name in storage:", subIdx);
                     break;
                   }
                   for (const sub of section.subSections) {
@@ -502,7 +484,6 @@ export default function SubSectionFormBuilderPage() {
                       if (itemIdx !== -1) {
                         sub.items[itemIdx].title = data.title;
                         found = true;
-                        console.log(
                           "Updated item (sub-sub-section) title in storage:",
                           itemIdx,
                         );
@@ -524,7 +505,6 @@ export default function SubSectionFormBuilderPage() {
       toast.success(getApiSuccessMessage(quizResponse, "Berhasil menyimpan quiz"));
       setShowSaveSuccess(true);
     } catch (err) {
-      console.error("Failed to save quiz:", err);
       const errorMsg = getApiErrorMessage(err, "Gagal menyimpan quiz");
       setSaveErrorMessage(errorMsg);
       setShowSaveError(true);
@@ -570,7 +550,6 @@ export default function SubSectionFormBuilderPage() {
     );
     localStorage.setItem(`saved_title_${itemId}`, data.title);
 
-    console.log("Saving tugas:", data, { subSectionId, itemId, isFromSection });
 
     let tugasResponse: any;
 
@@ -580,7 +559,6 @@ export default function SubSectionFormBuilderPage() {
         // Validate itemId is a valid number before making API call
         const numericItemId = Number(itemId);
         if (isNaN(numericItemId) || numericItemId <= 0) {
-          console.warn(
             "Invalid itemId:",
             itemId,
             "- skipping title update. This might be a temp ID.",
@@ -631,7 +609,7 @@ export default function SubSectionFormBuilderPage() {
             // No parentSectionId = sub-section level (direct child of section)
             endpoint = `/api/v3/admin/sub-sections/${itemId}`;
             apiFn = putAdminSubSection;
-            // Always send type to preserve it — backend may otherwise reset it to NULL
+            // Always send type to preserve it â€” backend may otherwise reset it to NULL
             apiPayload.type = mapCategoryToApiType(normalizedCategory);
           }
 
@@ -680,7 +658,6 @@ export default function SubSectionFormBuilderPage() {
             );
           }
 
-          console.log("Updating tugas via API:", {
             itemId,
             isFromSection,
             isTemporaryId,
@@ -691,13 +668,11 @@ export default function SubSectionFormBuilderPage() {
           const response = isCreateNew
             ? await apiFn(apiPayload)
             : await apiFn(numericItemId, apiPayload);
-          console.log("API response:", response);
           tugasResponse = response;
 
           // If created new section, update URL with real ID
           const returnedId = response?.data?.id || response?.id;
           if (isCreateNew && returnedId) {
-            console.log(
               "Created new article section with ID:",
               returnedId,
               "- updating URL...",
@@ -725,7 +700,6 @@ export default function SubSectionFormBuilderPage() {
                 ) {
                   section.name = data.title;
                   found = true;
-                  console.log("Updated section name in storage:", section.id);
                   break;
                 }
                 // Check if itemId matches a sub-section
@@ -736,7 +710,6 @@ export default function SubSectionFormBuilderPage() {
                   if (subIdx !== -1) {
                     section.subSections[subIdx].name = data.title;
                     found = true;
-                    console.log("Updated sub-section name in storage:", subIdx);
                     break;
                   }
                   // Check if itemId matches an item (sub-sub-section) within sub-sections
@@ -748,7 +721,6 @@ export default function SubSectionFormBuilderPage() {
                       if (itemIdx !== -1) {
                         sub.items[itemIdx].title = data.title;
                         found = true;
-                        console.log(
                           "Updated item (sub-sub-section) title in storage:",
                           itemIdx,
                         );
@@ -766,7 +738,6 @@ export default function SubSectionFormBuilderPage() {
           }
         }
       } catch (err: any) {
-        console.error("Failed to save tugas:", err);
         const errorMsg = getApiErrorMessage(err, "Gagal menyimpan tugas");
         setSaveErrorMessage(errorMsg);
         setShowSaveError(true);
@@ -879,7 +850,6 @@ export default function SubSectionFormBuilderPage() {
         localStorage.getItem(`title_${searchParams.get("courseId")}`);
       if (storedTitle) {
         finalTitle = storedTitle;
-        console.log("Using article title from localStorage:", finalTitle);
       }
     } else if (normalizedCategory === "quiz") {
       const storedTitle =
@@ -887,7 +857,6 @@ export default function SubSectionFormBuilderPage() {
         localStorage.getItem(`title_${searchParams.get("courseId")}`);
       if (storedTitle) {
         finalTitle = storedTitle;
-        console.log("Using quiz title from localStorage:", finalTitle);
       }
     } else if (normalizedCategory === "tugas") {
       const storedTitle =
@@ -895,7 +864,6 @@ export default function SubSectionFormBuilderPage() {
         localStorage.getItem(`title_${searchParams.get("courseId")}`);
       if (storedTitle) {
         finalTitle = storedTitle;
-        console.log("Using tugas title from localStorage:", finalTitle);
       }
     }
 
@@ -1054,7 +1022,7 @@ export default function SubSectionFormBuilderPage() {
           />
         )}
       </div>
-      {/* ↑ penutup div Form Builder yang sebelumnya hilang */}
+      {/* â†‘ penutup div Form Builder yang sebelumnya hilang */}
 
       {/* Save Success Modal */}
       <ConfirmModal

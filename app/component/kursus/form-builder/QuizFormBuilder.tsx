@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
@@ -313,7 +313,6 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
         !isNaN(Number(itemId)) &&
         Number(itemId) > 1e12;
 
-      console.log("[QuizFormBuilder] Checking load condition:", {
         itemId,
         numericItemId,
         isTemporaryId,
@@ -346,7 +345,6 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
         numericItemId > 0 &&
         !skipApiFetch
       ) {
-        console.log(
           "[QuizFormBuilder] Fetching from API for itemId:",
           numericItemId,
           isSectionLevel
@@ -359,7 +357,6 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
         isFetchingRef.current = true;
         fetchFn(numericItemId)
           .then((res) => {
-            console.log("[QuizFormBuilder] API response:", res);
             // createRequest already returns response.data directly
             const data = res;
             if (
@@ -403,7 +400,6 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                   };
                 },
               );
-              console.log(
                 "[QuizFormBuilder] Loaded questions:",
                 loadedQuestions,
               );
@@ -422,13 +418,11 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
             }
           })
           .catch((err) =>
-            console.error("[QuizFormBuilder] Failed to load sub-section:", err),
           )
           .finally(() => {
             isFetchingRef.current = false;
           });
       } else {
-        console.log(
           "[QuizFormBuilder] Using localStorage fallback, storageKey:",
           storageKey,
         );
@@ -560,7 +554,6 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
           }
         })
         .catch((err) =>
-          console.error(
             "[QuizFormBuilder] Failed to reload after template apply:",
             err,
           ),
@@ -613,7 +606,6 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
         setActiveQuestionId(loadedQuestions[0]?.id || null);
         toast.success("Template diterapkan ke canvas");
       } catch (error) {
-        console.error("Failed to apply template:", error);
         toast.error("Gagal memuat template");
       }
       return;
@@ -694,7 +686,6 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
   };
 
   const handleSave = async () => {
-    console.log("[handleSave] isSectionLevel:", isSectionLevel, "config:", config);
     if (isSectionLevel) {
       if (!config.passing_grade) {
         toast.error("Passing grade harus diisi");
@@ -1010,8 +1001,8 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                 {isDragOver ? "Lepaskan di sini" : "Drag blok ke sini"}
               </div>
             )}
-          </div> {/* ✅ tutup flex-1 overflow-y-auto */}
-        </div> {/* ✅ tutup flex-1 min-w-0 flex flex-col */}
+          </div> {/* âœ… tutup flex-1 overflow-y-auto */}
+        </div> {/* âœ… tutup flex-1 min-w-0 flex flex-col */}
 
         <div className="w-72 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-140px)] flex flex-col overflow-hidden">
           <div className="px-4 pt-4 pb-3 border-b border-[#e2e8f0]">
@@ -1366,8 +1357,8 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
               </div>
             )}
           </div>
-        </div> {/* ✅ tutup w-72 */}
-      </div> {/* ✅ tutup flex gap-4 */}
+        </div> {/* âœ… tutup w-72 */}
+      </div> {/* âœ… tutup flex gap-4 */}
 
       {showPreview && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
@@ -1412,7 +1403,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                           {TYPE_CONFIG[q.type]?.label || q.type}
                         </span>
                         <span className="text-xs text-gray-400">
-                          • {q.points} poin
+                          â€¢ {q.points} poin
                         </span>
                       </div>
                       <p className="font-medium text-primary1 mb-2">

@@ -1,4 +1,4 @@
-import { logout } from "@/app/api/auth";
+﻿import { logout } from "@/app/api/auth";
 import { getProfile } from "@/app/api/general";
 import Avatar from "@/app/component/general/Avatar";
 import Image from "next/image";
@@ -60,7 +60,6 @@ const StudentHeader = () => {
       await logout();
       window.location.href = "/";
     } catch (error) {
-      console.error("Logout failed:", error);
     }
   };
 

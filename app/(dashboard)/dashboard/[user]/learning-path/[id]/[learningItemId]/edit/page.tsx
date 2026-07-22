@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { getAdminListCourses } from "@/app/api/admin/course";
 import { postAdminLearningPath } from "@/app/api/admin/learning-path";
 import {
@@ -66,7 +66,6 @@ const DashboardEditLearningPathItemPage = () => {
     }
   };
 
-  console.log(learningItem)
   return (
     <>
       {/* title */}

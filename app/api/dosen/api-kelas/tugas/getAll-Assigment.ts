@@ -1,4 +1,4 @@
-import axios from "axios";
+﻿import axios from "axios";
 import Cookies from "js-cookie";
 import {
   Assignment,
@@ -27,7 +27,6 @@ export const getAssigment = async (id: string): Promise<AssignmentResponse> => {
     );
     return response.data;
   } catch (error) {
-    console.error("Error fetching classroom details:", error);
     throw error;
   }
 };

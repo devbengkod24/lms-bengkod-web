@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import {
   createContext,
   useContext,
@@ -142,7 +142,6 @@ export function KursusProvider({
             classroomId = String(matchFound.id);
           }
         } catch (err) {
-          console.error("[KursusContext] error resolve classroom:", err);
         }
       }
 
@@ -155,7 +154,6 @@ export function KursusProvider({
             setIsClassExpired(found.end_class_status === "expired");
           }
         } catch (err) {
-          console.error("[KursusContext] error fetch classroom status:", err);
         }
       }
     };

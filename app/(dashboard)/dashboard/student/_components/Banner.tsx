@@ -1,4 +1,4 @@
-import { getProfile } from "@/app/api/general";
+﻿import { getProfile } from "@/app/api/general";
 import { useEffect, useRef, useState } from "react";
 
 const Banner = ({ onLoadStart, onLoadEnd }) => {
@@ -23,7 +23,6 @@ const Banner = ({ onLoadStart, onLoadEnd }) => {
         const responseProfile = await getProfile();
         setProfile(responseProfile.data);
       } catch (error) {
-        console.error("Error fetching profile:", error);
       }
       onLoadEnd();
     };
@@ -50,7 +49,7 @@ const Banner = ({ onLoadStart, onLoadEnd }) => {
           {today}
         </p>
         <h1 className="text-2xl font-bold text-white mb-1.5 leading-tight">
-          Halo, {profile.name}! 👋
+          Halo, {profile.name}! ðŸ‘‹
         </h1>
         <p className="text-[15px] text-white/70 max-w-md leading-relaxed">
           Ayooo, mulai belajar lagi mengubah idemu menjadi kode.

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import {
@@ -44,9 +44,9 @@ const GreetingBanner = () => {
     <div className="relative rounded-2xl overflow-hidden" style={{ background: "url('/img/h6-large.png') center/cover no-repeat", minHeight: 90 }}>
       <div className="px-8 py-5 flex flex-col justify-center">
         <p className="text-[10px] font-semibold uppercase tracking-widest text-white/60 mb-1">{today}</p>
-        <h1 className="text-xl font-bold text-white mb-1 leading-tight">Halo, Admin! 👋</h1>
+        <h1 className="text-xl font-bold text-white mb-1 leading-tight">Halo, Admin! ðŸ‘‹</h1>
         <p className="text-[12px] text-white/70 max-w-md leading-relaxed">
-          Semua konten platform dalam kendalimu — kelola kursus, learning path, dan mahasiswa dari satu tempat.
+          Semua konten platform dalam kendalimu â€” kelola kursus, learning path, dan mahasiswa dari satu tempat.
         </p>
       </div>
     </div>
@@ -271,7 +271,6 @@ const HomeDashboardAdmin = () => {
         const response = await getAdminDashboardV3(selectedYear);
         setDashboardData(response.data);
       } catch (error) {
-        console.error("Error fetching dashboard data:", error);
       } finally {
         setLoading(false);
         setLoadingChart(false);
@@ -309,7 +308,6 @@ const HomeDashboardAdmin = () => {
         });
         setTrenTimeseries({ rows, top5Lps });
       } catch (error) {
-        console.error("Error fetching tren timeseries:", error);
         setTrenTimeseries({ rows: [], top5Lps: [] });
       } finally {
         setLoadingTren(false);
@@ -332,7 +330,7 @@ const HomeDashboardAdmin = () => {
     );
   }
 
-  const truncate = (s: string) => (s.length > 9 ? s.slice(0, 8) + "…" : s);
+  const truncate = (s: string) => (s.length > 9 ? s.slice(0, 8) + "â€¦" : s);
 
   const popularitasRaw = dashboardData?.popularitas || [];
   const popularitasData: VBarDatum[] = [...popularitasRaw]

@@ -1,4 +1,4 @@
-import axios, { AxiosResponse } from "axios";
+﻿import axios, { AxiosResponse } from "axios";
 import { createPostRequest, createRequest } from "../request";
 import { Discussion } from "@/app/interface/Kelas";
 import Cookies from "js-cookie";
@@ -61,12 +61,10 @@ export const createDiscussion = async (course_id: number, data: Discussion) => {
     return response.data;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
       throw new Error(
         error.response.data.message || "Failed to create classroom"
       );
     } else {
-      console.error("Error creating classroom:", error);
       throw new Error("An unexpected error occurred");
     }
   }
@@ -110,12 +108,10 @@ export const createDiscussionReply = async (
     return response.data;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
       throw new Error(
         error.response.data.message || "Failed to create discussion reply"
       );
     } else {
-      console.error("Error creating discussion reply:", error);
       throw new Error("An unexpected error occurred");
     }
   }
@@ -156,8 +152,7 @@ export const getClassroomDetail3 = async (
     );
   } catch (error: any) {
     if (error?.status === 500) {
-      console.warn(
-        "[getClassroomDetail3] V3 endpoint 500 — fallback ke V2. Cek BE V3 bug."
+        "[getClassroomDetail3] V3 endpoint 500 â€” fallback ke V2. Cek BE V3 bug."
       );
       return await createRequest(`/api/v2/classroom/${classroom_id}/detail`);
     }
@@ -165,12 +160,12 @@ export const getClassroomDetail3 = async (
   }
 };
 
-// V3: Student — list kelas history (kelas yang sudah lewat end_class atau period non-aktif).
+// V3: Student â€” list kelas history (kelas yang sudah lewat end_class atau period non-aktif).
 // Endpoint: GET /api/v3/student/classrooms/history
 export const getStudentClassroomsHistoryV3 = async (): Promise<AxiosResponse> =>
   createRequest(`/api/v3/student/classrooms/history`);
 
-// V1: Student — list kelas aktif (untuk tab "Aktif" di halaman Kelas Saya).
+// V1: Student â€” list kelas aktif (untuk tab "Aktif" di halaman Kelas Saya).
 // Per spec V3-Classroom-History: tab Aktif pakai V1 dashboard classrooms.
 // Endpoint: GET /api/v1/dashboards/classrooms
 export const getStudentActiveClassroomsV1 = async (): Promise<AxiosResponse> =>
@@ -181,7 +176,7 @@ export const getGradesByClassroom2 = async (
 ): Promise<AxiosResponse> =>
   createRequest(`/api/v2/classroom/${classroom_id}/grades`);
 
-// V3 endpoint untuk student classroom grade (Phase 8+ — BREAKING shape).
+// V3 endpoint untuk student classroom grade (Phase 8+ â€” BREAKING shape).
 // V3 primary, fallback ke V2 kalau V3 return 500.
 export const getGradesByClassroom3 = async (
   classroom_id: number
@@ -192,8 +187,7 @@ export const getGradesByClassroom3 = async (
     );
   } catch (error: any) {
     if (error?.status === 500) {
-      console.warn(
-        "[getGradesByClassroom3] V3 endpoint 500 — fallback ke V2. Cek BE V3 bug."
+        "[getGradesByClassroom3] V3 endpoint 500 â€” fallback ke V2. Cek BE V3 bug."
       );
       return await createRequest(`/api/v2/classroom/${classroom_id}/grades`);
     }

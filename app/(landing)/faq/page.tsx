@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import React, { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import Header from "../../component/general/Header";
@@ -59,10 +59,8 @@ const FAQPage = () => {
       toast.success(getApiSuccessMessage(response, `Berhasil mengirimkan pertanyaan ${FAQQuestion}`));
       handleCloseModalAdd();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
       toast.error(getApiErrorMessage(error, `Gagal mengirimkan pertanyaan`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
       }
     }
   };

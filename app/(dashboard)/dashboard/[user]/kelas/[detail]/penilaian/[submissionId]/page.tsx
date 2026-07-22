@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect, useState } from "react";
@@ -63,7 +63,6 @@ export default function PenilaianTugasDetail() {
         setScores(initialScores);
       }
     } catch (error: any) {
-      console.error("Error fetching detail:", error);
       toast.error(getApiErrorMessage(error, "Gagal memuat data."));
     } finally {
       setLoading(false);
@@ -104,7 +103,6 @@ export default function PenilaianTugasDetail() {
 
       toast.success(getApiSuccessMessage(response, "Berhasil menyimpan nilai!"));
     } catch (error: any) {
-      console.error("Error saving grade:", error);
       toast.error(getApiErrorMessage(error, "Gagal menyimpan nilai."));
     } finally {
       setIsSaving(false);
@@ -190,7 +188,7 @@ export default function PenilaianTugasDetail() {
       {builderFields.map((field: any) => {
         const answer = getAnswerForField(field.id);
 
-        // ── LOCKED FILE → Lampiran ketentuan soal ──
+        // â”€â”€ LOCKED FILE â†’ Lampiran ketentuan soal â”€â”€
         if (field.is_locked && field.type === "file") {
           const fileUrl = field.content;
           const fileName = isFileUrl(fileUrl) ? getFileName(fileUrl) : null;
@@ -230,7 +228,7 @@ export default function PenilaianTugasDetail() {
           );
         }
 
-        // ── LOCKED LONGTEXT → Instruksi/Penugasan ──
+        // â”€â”€ LOCKED LONGTEXT â†’ Instruksi/Penugasan â”€â”€
         if (field.is_locked && field.type === "longtext") {
           return (
             <div key={field.id} className="border-l-4 border-blue-500 bg-white pl-4 pr-4 py-3 rounded-r-lg">
@@ -244,7 +242,7 @@ export default function PenilaianTugasDetail() {
           );
         }
 
-        // ── UNLOCKED FILE → Upload jawaban siswa ──
+        // â”€â”€ UNLOCKED FILE â†’ Upload jawaban siswa â”€â”€
         if (!field.is_locked && field.type === "file") {
           const fileUrl = answer?.value_text || "";
           const fileName = isFileUrl(fileUrl) ? getFileName(fileUrl) : null;
@@ -303,7 +301,7 @@ export default function PenilaianTugasDetail() {
           );
         }
 
-        // ── UNLOCKED LONGTEXT → Jawaban essay siswa ──
+        // â”€â”€ UNLOCKED LONGTEXT â†’ Jawaban essay siswa â”€â”€
         if (!field.is_locked && field.type === "longtext") {
           return (
             <div key={field.id} className="bg-white border border-gray-200 rounded-xl px-5 py-4">

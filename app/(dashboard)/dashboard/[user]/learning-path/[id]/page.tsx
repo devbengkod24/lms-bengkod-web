@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import {
   getAdminDetailLearningPath2,
 } from "@/app/api/admin/learning-path";
@@ -56,7 +56,6 @@ const DashboardDetailLearningPathPage = () => {
           category: data.category || "",
         });
       } catch (err) {
-        console.error("Failed to load data. Please try again.");
       }
     };
     fetchData();
@@ -85,7 +84,6 @@ const DashboardDetailLearningPathPage = () => {
       );
       setListLearningItem(responseArticle.data);
     } catch (err) {
-      console.error("Failed to load data. Please try again.");
     }
   };
 

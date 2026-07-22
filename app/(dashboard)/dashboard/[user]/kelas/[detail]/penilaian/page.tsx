@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -80,7 +80,6 @@ export default function PenilaianTugas() {
       window.URL.revokeObjectURL(url);
       toast.success(getApiSuccessMessage(response, "Semua file berhasil didownload!"));
     } catch (error: any) {
-      console.error("Error saat mendownload file:", error);
       toast.error(getApiErrorMessage(error, "Gagal mendownload file."));
     } finally {
       setIsDownloading(false);
@@ -116,7 +115,6 @@ export default function PenilaianTugas() {
         }
       }
     } catch (error) {
-      console.error("Error fetching submission:", error);
     }
   }, [searchTerm, currentPage, itemsPerPage]);
 
@@ -147,7 +145,6 @@ export default function PenilaianTugas() {
             getRolePath(role_user)
           );
         } catch (error) {
-          console.error(`Gagal force submit untuk ID: ${lateSubmission.id}`, error);
         }
       }
       hasAutoForceSubmitted.current = true;

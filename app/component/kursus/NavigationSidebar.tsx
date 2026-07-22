@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -137,7 +137,6 @@ const NavigationSidebar = ({
   courseId,
   completedItems = [],
 }: NavigationSidebarProps) => {
-  console.log("🔍 NavigationSidebar completedItems:", completedItems);
   const pathname = usePathname();
   const pathParts = pathname.split("/");
   // URL format: /kursus/{id-kursus}/sub-section/{id} or /kursus/{id-kursus}/sub-sub-section/{id}

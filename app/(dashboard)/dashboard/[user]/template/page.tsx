@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -37,7 +37,7 @@ const TemplateListPage = () => {
   const [refreshFlag, setRefreshFlag] = useState(0);
 
   // Sync localStorage saat mount dan saat storage berubah (dari tab lain / builder)
-  // Debounce searchTerm — biar API baru dipanggil pas user BERHENTI ngetik,
+  // Debounce searchTerm â€” biar API baru dipanggil pas user BERHENTI ngetik,
   // bukan tiap keystroke. Mengurangi jumlah request drastis.
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
@@ -102,13 +102,12 @@ const TemplateListPage = () => {
         setTotalItems(pagination.total || 0);
       } catch (err: any) {
         if (!isLatest) return;
-        console.error("Gagal fetch templates:", err);
 
-        // Cek apakah ini 404 (belum ada template — bukan error beneran)
+        // Cek apakah ini 404 (belum ada template â€” bukan error beneran)
         const status = err?.response?.status || err?.status;
 
         if (status === 404) {
-          // Endpoint 404 karena memang belum ada data — treat sebagai empty state
+          // Endpoint 404 karena memang belum ada data â€” treat sebagai empty state
           setTemplates([]);
           setTotalPages(1);
           setTotalItems(0);
@@ -183,7 +182,6 @@ const TemplateListPage = () => {
         setRefreshFlag((prev) => prev + 1);
       }
     } catch (error) {
-      console.error("Gagal menghapus template:", error);
       toast.error(getApiErrorMessage(error, "Gagal menghapus template."));
     } finally {
       setIsDeleteModalOpen(false);
