@@ -7,6 +7,7 @@ import { useParams, useRouter } from "next/navigation";
 import SkeletonEditFree from "@/app/component/skleton/SkeletonEditFree";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 interface FreeClassForm {
   name: string;
@@ -64,25 +65,7 @@ const EditKelasFreePage = () => {
       });
     } catch (error: any) {
       console.error("Gagal mengambil detail kelas:", error);
-      const headerMessage =
-        error?.data?.meta?.message ||
-        error?.data?.message ||
-        error?.response?.data?.meta?.message;
-      const errorData = error?.data?.meta?.error || error?.data?.error;
-      const fieldMessages: string[] = [];
-      if (errorData && typeof errorData === "object" && !Array.isArray(errorData)) {
-        for (const [field, messages] of Object.entries(errorData)) {
-          if (Array.isArray(messages)) {
-            for (const msg of messages) {
-              if (msg) fieldMessages.push(`${field}: ${msg}`);
-            }
-          } else if (typeof messages === "string" && messages) {
-            fieldMessages.push(`${field}: ${messages}`);
-          }
-        }
-      }
-      const composed = [headerMessage, ...fieldMessages].filter(Boolean).join("\n");
-      toast.error(composed || "Gagal memuat data kelas. Silakan coba lagi.", { autoClose: 6000 });
+      toast.error(getApiErrorMessage(error, "Gagal memuat data kelas. Silakan coba lagi."), { autoClose: 6000 });
       router.back();
     } finally {
       setIsFetching(false);
@@ -108,38 +91,10 @@ const EditKelasFreePage = () => {
     try {
       const { is_free: _isFree, start_class: _startClass, ...editableData } = formData;
       const response = await putClassroomV3(classroomId, editableData as any);
-      const successMessage =
-        response?.data?.meta?.message ||
-        response?.data?.message ||
-        "Berhasil update kelas free";
-      toast.success(successMessage);
+      toast.success(getApiSuccessMessage(response, "Berhasil update kelas free"));
       router.push(`/dashboard/${userRole}/kelas`);
     } catch (error: any) {
-      const headerMessage =
-        error?.data?.meta?.message ||
-        error?.data?.message ||
-        error?.response?.data?.meta?.message;
-      const errorData = error?.data?.meta?.error || error?.data?.error;
-      const fieldMessages: string[] = [];
-      if (errorData && typeof errorData === "object" && !Array.isArray(errorData)) {
-        for (const [field, messages] of Object.entries(errorData)) {
-          if (Array.isArray(messages)) {
-            for (const msg of messages) {
-              if (msg) fieldMessages.push(`${field}: ${msg}`);
-            }
-          } else if (typeof messages === "string" && messages) {
-            fieldMessages.push(`${field}: ${messages}`);
-          }
-        }
-      }
-      const composed = [headerMessage, ...fieldMessages].filter(Boolean).join("\n");
-      if (composed) {
-        toast.error(composed, { autoClose: 6000 });
-      } else if (typeof errorData === "string") {
-        toast.error(errorData);
-      } else {
-        toast.error("Gagal update kelas. Silakan coba lagi.");
-      }
+      toast.error(getApiErrorMessage(error, "Gagal update kelas. Silakan coba lagi."));
     } finally {
       setIsLoading(false);
     }

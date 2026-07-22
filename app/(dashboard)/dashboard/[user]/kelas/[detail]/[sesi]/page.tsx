@@ -18,6 +18,7 @@ import {
 import { postUpdateStatusAbsence } from "@/app/api/absence";
 import { getRole } from "@/app/api/general";
 import SkeletonSesiKelas from "@/app/component/skleton/SkeletonSesiKelas";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const DetailKelasPageSesi = () => {
   const params = useParams();
@@ -146,18 +147,18 @@ const DetailKelasPageSesi = () => {
     const status = approvalAction === "approve" ? 2 : 3;
     const actionText = approvalAction === "approve" ? "Diterima" : "Ditolak";
     try {
-      await postUpdateStatusAbsence(
+      const response = await postUpdateStatusAbsence(
         selectedIdClassroom,
         selectedIdAbsence,
         status,
         keterangan,
         user.role
       );
-      toast.success(`Absen Mahasiswa ${actionText}`);
+      toast.success(getApiSuccessMessage(response, `Absen Mahasiswa ${actionText}`));
       fetchDetailSession();
       setIsKetModalOpen(false);
-    } catch (err) {
-      toast.error(`Gagal: ${actionText}`);
+    } catch (err: any) {
+      toast.error(getApiErrorMessage(err, `Gagal: ${actionText}`));
     }
   };
 

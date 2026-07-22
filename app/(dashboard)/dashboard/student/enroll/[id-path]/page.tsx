@@ -11,6 +11,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { getClassroomByPath } from "@/app/api/student/path";
 import { getStudentClassroomsV2 } from "@/app/api/student/dashboard";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 const SelectClassEnrollPage = () => {
   const params = useParams<{ "id-path": string }>();
@@ -79,10 +80,10 @@ const SelectClassEnrollPage = () => {
       Cookies.remove("class_category_id");
       setIsModalOpen(false);
       window.location.href = `/dashboard/student`;
-    } catch (error) {
+    } catch (error: any) {
       // Log error and show toast message
       console.error("Failed to activate token", error);
-      toast.error("Gagal Mengaktifkan Token ");
+      toast.error(getApiErrorMessage(error, "Gagal mengaktifkan token"));
       setIsModalOpen(false);
     }
   };

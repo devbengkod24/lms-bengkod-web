@@ -6,6 +6,7 @@ import { createRequest } from "@/app/api/request";
 import { gradeSubmission } from "@/app/api/kursus";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 export default function QuizGradePage() {
   const params = useParams();
@@ -75,8 +76,7 @@ export default function QuizGradePage() {
       }
       toast.success("Nilai berhasil disimpan");
     } catch (err: any) {
-      const message = err?.data?.error || "Gagal menyimpan nilai";
-      toast.error(message);
+      toast.error(getApiErrorMessage(err, "Gagal menyimpan nilai"));
     } finally {
       setSaving(false);
     }

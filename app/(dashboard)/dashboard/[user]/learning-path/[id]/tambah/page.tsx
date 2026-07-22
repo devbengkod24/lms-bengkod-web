@@ -3,6 +3,7 @@ import { getAdminListCourses } from "@/app/api/admin/course";
 import { postAdminLearningPath } from "@/app/api/admin/learning-path";
 import { postAdminLearningPathItem } from "@/app/api/admin/learning-path-item";
 import Button from "@/app/component/general/Button";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import Input from "@/app/component/general/Input";
 import SearchableSelect from "@/app/component/general/SearchableSelect";
 import { usePathname } from "next/navigation";
@@ -80,16 +81,16 @@ const DashboardTambahLearningPathItemPage = () => {
       return;
     }
     try {
-      await postAdminLearningPathItem(
+      const response = await postAdminLearningPathItem(
         learningPathId,
         courseId,
         title,
         description
       );
-      toast.success("Berhasil tambah learning path");
+      toast.success(getApiSuccessMessage(response, "Berhasil tambah learning path"));
       window.location.href = "./";
     } catch (error: any) {
-      toast.error(`Gagal tambah learning path : ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Gagal tambah learning path"));
     }
   };
 

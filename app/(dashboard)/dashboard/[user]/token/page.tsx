@@ -22,6 +22,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { saveAs } from "file-saver";
 import { getClassroomCategory } from "@/app/api/kelas";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const HomeDashboardTokenPage = () => {
   const access_token = Cookies.get("access_token");
@@ -74,12 +75,12 @@ const HomeDashboardTokenPage = () => {
       const response = await postSendTokenByForm(sendTokenForm);
 
       // Success handling
-      toast.success("Berhasil Mengirimkan Token");
+      toast.success(getApiSuccessMessage(response, "Berhasil Mengirimkan Token"));
       setIsModalSendTokenByFormOpen(false);
     } catch (error) {
       // Log error and show toast message
-      console.log(error.data.error);
-      toast.error("Gagal Mengirimkan Token");
+      console.log(error);
+      toast.error(getApiErrorMessage(error, "Gagal Mengirimkan Token"));
     }
   };
 
@@ -95,12 +96,12 @@ const HomeDashboardTokenPage = () => {
       const response = await postSendTokenByExcel(formData);
 
       // Success handling
-      toast.success("Berhasil Mengirimkan Token by Excel");
+      toast.success(getApiSuccessMessage(response, "Berhasil Mengirimkan Token by Excel"));
       setIsModalSendTokenByExcelOpen(false);
     } catch (error) {
       // Log error and show toast message
-      console.log(error.data.error);
-      toast.error("Gagal Mengirimkan Token by Excel");
+      console.log(error);
+      toast.error(getApiErrorMessage(error, "Gagal Mengirimkan Token by Excel"));
     }
   };
 
@@ -188,12 +189,12 @@ const HomeDashboardTokenPage = () => {
       );
 
       // Success handling
-      toast.success("Berhasil Generate Token");
+      toast.success(getApiSuccessMessage(response, "Berhasil Generate Token"));
       setIsModalGenerateTokenOpen(false);
     } catch (error) {
       // Log error and show toast message
       console.error("Failed to generate token", error);
-      toast.error("Gagal Generate Token");
+      toast.error(getApiErrorMessage(error, "Gagal Generate Token"));
     }
   };
 
@@ -208,7 +209,7 @@ const HomeDashboardTokenPage = () => {
     } catch (error) {
       // Log error and show toast message
       console.error("Failed to export token", error);
-      toast.error("Gagal Export Token");
+      toast.error(getApiErrorMessage(error, "Gagal Export Token"));
     }
   };
 

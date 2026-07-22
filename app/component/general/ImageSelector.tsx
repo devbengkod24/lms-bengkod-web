@@ -2,6 +2,7 @@ import Image from "next/image";
 import { useEffect, useState, useRef } from "react";
 import { getAllImage, addImage, deleteImage } from "@/app/api/imageAsset";
 import { toast } from "react-toastify";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 interface ImageSelectorProps {
   onClose: () => void;
@@ -59,7 +60,7 @@ const ImageSelector = ({ onClose, onSelect }: ImageSelectorProps) => {
       setImages(responseData.data || []);
       setTotalPages(responseData.meta?.pagination?.total_pages || 0);
     } catch (error) {
-      toast.error("Gagal memuat gambar");
+      toast.error(getApiErrorMessage(error, "Gagal memuat gambar"));
     } finally {
       setLoading(false);
     }
@@ -127,16 +128,15 @@ const ImageSelector = ({ onClose, onSelect }: ImageSelectorProps) => {
     formData.append("file", uploadFile);
 
     try {
-      await addImage(formData);
+      const response = await addImage(formData);
       await fetchImages();
-      toast.success("Gambar berhasil diupload");
+      toast.success(getApiSuccessMessage(response, "Gambar berhasil diupload"));
       setShowUploadForm(false);
       setUploadTitle("");
       setUploadDescription("");
       setUploadFile(null);
     } catch (error: any) {
-      const errorMsg = error?.data?.message || error?.message || "Gagal mengupload gambar";
-      toast.error(errorMsg);
+      toast.error(getApiErrorMessage(error, "Gagal mengupload gambar"));
     } finally {
       setIsUploading(false);
     }
@@ -159,12 +159,12 @@ const ImageSelector = ({ onClose, onSelect }: ImageSelectorProps) => {
     if (!imageToDelete) return;
 
     try {
-      await deleteImage(imageToDelete.id);
-      toast.success("Gambar berhasil dihapus");
+      const response = await deleteImage(imageToDelete.id);
+      toast.success(getApiSuccessMessage(response, "Gambar berhasil dihapus"));
       await fetchImages();
       if (selectedImage?.id === imageToDelete.id) setSelectedImage(null);
     } catch (error: any) {
-      toast.error("Gagal menghapus gambar");
+      toast.error(getApiErrorMessage(error, "Gagal menghapus gambar"));
     } finally {
       setShowDeleteConfirm(false);
       setImageToDelete(null);

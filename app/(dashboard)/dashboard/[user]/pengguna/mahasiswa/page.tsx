@@ -12,6 +12,7 @@ import {
   getAllStudentData,
 } from "@/app/api/manageUser";
 import Pagination from "@/app/component/general/PaginationCustom";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import Modal from "@/app/component/general/Modal";
 import { postImportStudent } from "@/app/api/admin/student";
 import Button from "@/app/component/general/Button";
@@ -95,12 +96,12 @@ const HomeDashboardPenggunaMahasiswa = () => {
 
   const handleDelete = async (idStudent: number, nameStudent: string) => {
     try {
-      await deleteStudent(idStudent);
-      toast.success(`Berhasil Menghapus Mahasiswa ${nameStudent}`);
+      const response = await deleteStudent(idStudent);
+      toast.success(getApiSuccessMessage(response, `Berhasil Menghapus Mahasiswa ${nameStudent}`));
       fetchData();
     } catch (error) {
       console.error("Failed to delete classroom", error);
-      toast.error(`Gagal Menghapus Dosen : ${error.message}`);
+      toast.error(getApiErrorMessage(error, `Gagal Menghapus Mahasiswa : ${nameStudent}`));
       if (error instanceof Error) {
         console.error("Error message:", error.message);
       }
@@ -164,35 +165,35 @@ const HomeDashboardPenggunaMahasiswa = () => {
     if (!studentData) {
       setStatus({
         loading: false,
-        error: "Please fill all builder_fields",
+        error: "Mohon pilih file terlebih dahulu",
         success: null,
       });
-      toast.error(status.error);
+      toast.error("Mohon pilih file terlebih dahulu");
       return;
     }
 
     if (!allowedFileTypes.includes(studentData.type)) {
       setStatus({
         loading: false,
-        error: "File must be of type xlsx",
+        error: "File harus bertipe xlsx",
         success: null,
       });
-      toast.error(status.error);
+      toast.error("File harus bertipe xlsx");
       return;
     }
 
     try {
-      await postImportStudent(studentData);
+      const response = await postImportStudent(studentData);
       setStatus({
         loading: false,
         error: null,
         success: "File uploaded successfully",
       });
-      toast.success("Berhasil import data!");
+      toast.success(getApiSuccessMessage(response, "Berhasil import data!"));
       fetchData();
       closeModalImport();
     } catch (error) {
-      toast.error(status.error);
+      toast.error(getApiErrorMessage(error, "Gagal import data!"));
       setStatus({
         loading: false,
         error: "File upload failed",

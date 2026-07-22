@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { TemplateData } from "@/app/interface/Template";
 import { getListTemplates, deleteTemplate } from "@/app/api/admin/template-builder";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import Pagination from "@/app/component/general/PaginationCustom";
 import Modal from "@/app/component/general/Modal";
 import { toast, ToastContainer } from "react-toastify";
@@ -169,8 +170,8 @@ const TemplateListPage = () => {
   const confirmDelete = async () => {
     if (!templateToDelete) return;
     try {
-      await deleteTemplate(Number(templateToDelete.id));
-      toast.success("Template berhasil dihapus!");
+      const response = await deleteTemplate(Number(templateToDelete.id));
+      toast.success(getApiSuccessMessage(response, "Template berhasil dihapus!"));
 
       // Kalau yang dihapus adalah satu-satunya item di halaman ini DAN
       // ini bukan halaman pertama, mundur ke halaman sebelumnya.
@@ -179,13 +180,11 @@ const TemplateListPage = () => {
       if (templates.length === 1 && currentPage > 1) {
         setCurrentPage((prev) => prev - 1);
       } else {
-        // Maksa refetch dari server biar data & pagination selalu sinkron
-        // (misal item dari halaman berikutnya ikut geser masuk).
         setRefreshFlag((prev) => prev + 1);
       }
-    } catch (err) {
-      console.error("Gagal hapus template:", err);
-      toast.error("Gagal menghapus template.");
+    } catch (error) {
+      console.error("Gagal menghapus template:", error);
+      toast.error(getApiErrorMessage(error, "Gagal menghapus template."));
     } finally {
       setIsDeleteModalOpen(false);
       setTemplateToDelete(null);

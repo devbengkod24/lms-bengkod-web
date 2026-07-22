@@ -13,6 +13,7 @@ import Pagination from "@/app/component/general/PaginationCustom";
 import Modal from "@/app/component/general/Modal";
 import { EventResponse } from "@/app/interface/Event";
 import { deleteAdminEvent, getAdminAllEvent } from "@/app/api/event";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const HomeDashboardEventPage = () => {
   const access_token = Cookies.get("access_token");
@@ -24,6 +25,7 @@ const HomeDashboardEventPage = () => {
   const itemsPerPage = 10; // Jumlah data per halaman
 
   const [eventData, setEventData] = useState<EventResponse[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState<ImageSimple | null>(null);
 
   const [isModalOpenEdit, setIsModalOpenEdit] = useState(false);
@@ -53,6 +55,7 @@ const HomeDashboardEventPage = () => {
     if (!access_token) {
       throw new Error("Access token not found");
     }
+    setIsLoading(true);
     try {
       let response;
       if (role_user && (role_user === "superadmin" || role_user === "admin")) {
@@ -65,6 +68,8 @@ const HomeDashboardEventPage = () => {
       }
     } catch (error) {
       console.error("Error fetching data:", error);
+    } finally {
+      setIsLoading(false);
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
@@ -90,12 +95,12 @@ const HomeDashboardEventPage = () => {
 
   const handleDelete = async (idImage) => {
     try {
-      await deleteAdminEvent(idImage);
-      toast.success(`Berhasil menghapus image`);
+      const response = await deleteAdminEvent(idImage);
+      toast.success(getApiSuccessMessage(response, `Berhasil menghapus event`));
       fetchData();
     } catch (error) {
       console.error("Gagal menghapus tugas:", error);
-      toast.error(`Gagal menghapus image`);
+      toast.error(getApiErrorMessage(error, `Gagal menghapus event`));
     }
   };
 
@@ -175,7 +180,33 @@ const HomeDashboardEventPage = () => {
               </tr>
             </thead>
             <tbody>
-              {eventData && eventData.length === 0 ? (
+              {isLoading ? (
+                [...Array(5)].map((_, idx) => (
+                  <tr key={idx} className="border-b border-gray-100 animate-pulse">
+                    <td className="px-6 py-4 w-16">
+                      <div className="h-4 bg-gray-200 rounded w-6" />
+                    </td>
+                    <td className="px-6 py-4 min-w-[120px]">
+                      <div className="w-24 h-16 bg-gray-200 rounded-[6px]" />
+                    </td>
+                    <td className="px-6 py-4 min-w-[250px]">
+                      <div className="h-4 bg-gray-200 rounded w-3/4" />
+                    </td>
+                    <td className="px-6 py-4 min-w-[300px]">
+                      <div className="space-y-2">
+                        <div className="h-4 bg-gray-200 rounded w-full" />
+                        <div className="h-3 bg-gray-200 rounded w-5/6" />
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 min-w-[120px]">
+                      <div className="flex gap-1 justify-center">
+                        <div className="h-8 w-8 bg-gray-200 rounded-[6px]" />
+                        <div className="h-8 w-8 bg-gray-200 rounded-[6px]" />
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : eventData && eventData.length === 0 ? (
                 <tr>
                   <td
                     colSpan={5}

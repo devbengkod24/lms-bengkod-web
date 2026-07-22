@@ -3,6 +3,7 @@ import { Student } from "@/app/interface/DetailSesi";
 import Modal from "@/app/component/general/Modal";
 import { toast } from "react-toastify";
 import { getAllClassroom } from "@/app/api/kelas";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 interface MoveStudentModalProps {
   isOpen: boolean;
@@ -41,8 +42,8 @@ export default function MoveStudentModal({
           ? response.data.filter((c: any) => c.id !== studentToMove?.classroomId)
           : [];
         setClassroomList(classrooms);
-      } catch {
-        toast.error("Gagal memuat daftar kelas");
+      } catch (error: any) {
+        toast.error(getApiErrorMessage(error, "Gagal memuat daftar kelas"));
       }
     } else {
       setClassroomList([]);

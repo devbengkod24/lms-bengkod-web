@@ -12,6 +12,7 @@ import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 
 const ArticleKursusPage = () => {
@@ -61,14 +62,14 @@ const ArticleKursusPage = () => {
   const handleDeleteSection = async () => {
     try {
       // deleteAdminArticleCourses - function does not exist in API
-      // await deleteAdminArticleCourses(courseId, sectionId, articleId);
-      toast.success("Successfully delete the section");
+      // const response = await deleteAdminArticleCourses(courseId, sectionId, articleId);
+      toast.success(getApiSuccessMessage(null, "Successfully delete the section"));
 
       handleCloseDeleteModal();
 
       await fetchData();
     } catch (error: any) {
-      toast.error(`Failed to delete the section: ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Failed to delete the section"));
     }
   };
 
@@ -108,11 +109,11 @@ const ArticleKursusPage = () => {
         sort_order,
       }));
       // putAdminSortArticleCourses - function does not exist in API
-      // await putAdminSortArticleCourses(courseId, sectionId, articles);
-      toast.success("Order updated successfully");
+      // const response = await putAdminSortArticleCourses(courseId, sectionId, articles);
+      toast.success(getApiSuccessMessage(null, "Order updated successfully"));
       handleCloseSortModal();
     } catch (error: any) {
-      toast.error(`Failed to update order: ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Failed to update order"));
     }
   };
 

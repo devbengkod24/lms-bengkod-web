@@ -18,7 +18,7 @@ export const createServerRequest = async (url: string): Promise<any> => {
       throw {
         message: `API Request for ${url} failed with status ${error.response.status}`,
         status: error.response.status,
-        data: error.response.data.meta,
+        data: error.response.data?.meta ?? error.response.data,
       };
     } else if (error.request) {
       throw {

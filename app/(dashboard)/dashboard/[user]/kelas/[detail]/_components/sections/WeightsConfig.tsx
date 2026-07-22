@@ -8,6 +8,7 @@ import {
   updateClassroomWeights,
 } from "@/app/api/weights";
 import { sumWeights } from "@/app/lib/weightsCalculator";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 interface WeightsConfigProps {
   classroomId: number | string;
@@ -118,16 +119,11 @@ export default function WeightsConfig({
       if (res?.data) {
         setWeights(res.data);
         onWeightsUpdated?.(res.data);
-        toast.success("Berhasil memperbarui bobot nilai");
+        toast.success(getApiSuccessMessage(res, "Berhasil memperbarui bobot nilai"));
         setIsModalOpen(false);
       }
     } catch (error: any) {
-      const errorData = error?.data?.meta?.error || error?.data?.error;
-      if (typeof errorData === "string") {
-        toast.error(errorData);
-      } else {
-        toast.error("Gagal memperbarui bobot nilai. Silakan coba lagi.");
-      }
+      toast.error(getApiErrorMessage(error, "Gagal memperbarui bobot nilai. Silakan coba lagi."));
     } finally {
       setSaving(false);
     }

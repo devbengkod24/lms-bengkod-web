@@ -8,6 +8,7 @@ import Button from "../../component/general/Button";
 import Link from "next/link";
 import { postForgotPassword } from "@/app/api/auth";
 import { toast, ToastContainer } from "react-toastify";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const LupaPasswordPage = () => {
   const [email, setEmail] = useState("");
@@ -16,10 +17,10 @@ const LupaPasswordPage = () => {
   const handleForgotPassword = async () => {
     setBtnLoading(true);
     try {
-      await postForgotPassword(email);
-      toast.success("Cek email untuk reset password.");
+      const response = await postForgotPassword(email);
+      toast.success(getApiSuccessMessage(response, "Cek email untuk reset password."));
     } catch (error) {
-      toast.error("Email tidak valid.");
+      toast.error(getApiErrorMessage(error, "Email tidak valid."));
     }
     setBtnLoading(false);
   };

@@ -37,6 +37,7 @@ interface QuizResultProps {
   bestScore?: number;
   passingGrade?: number | null;
   isClassExpired?: boolean;
+  contentId?: number;
 }
 
 export default function QuizResult({
@@ -53,6 +54,7 @@ export default function QuizResult({
   bestScore,
   passingGrade,
   isClassExpired = false,
+  contentId,
 }: QuizResultProps) {
   const formatDate = (dateString: string) => {
     if (!dateString) return "-";
@@ -102,16 +104,26 @@ export default function QuizResult({
   const hasLongTextQuestion = questions.some((q) => q.type === "longtext");
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-24">
+    <div className="w-full pb-6">
       {/* Quiz Title & Meta */}
-      <div className="mb-8">
+      <div className="mb-6">
+        <div className="flex items-center gap-2 mb-3">
+          <span className="px-2.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold tracking-wider rounded uppercase">
+            QUIZ
+          </span>
+          {contentId && (
+            <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
+              ID {contentId}
+            </span>
+          )}
+        </div>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-xl font-semibold text-neutral1 mb-1">{quizTitle}</h2>
-            <p className="text-xs sm:text-sm text-neutral2">Terkumpul pada {formatDate(submittedAt)}</p>
+            <h2 className="text-2xl font-bold text-[#0F172A]">{quizTitle}</h2>
+            <p className="text-xs sm:text-sm text-neutral2 mt-1">Terkumpul pada {formatDate(submittedAt)}</p>
           </div>
 
-          {/* Score Display - Right Side - hanya jika pending grading DAN ada longtext question */}
+          {/* Score Display - Right Side */}
           {isPendingGrading && hasLongTextQuestion ? (
             <div className="text-right">
               <div className="flex items-center justify-end gap-2 text-amber-600">
@@ -148,26 +160,32 @@ export default function QuizResult({
           const studentScore = getScoreForQuestion(q.id);
 
           return (
-            <div key={q.id} className="bg-white rounded-xl p-2">
-              {/* Question header */}
-              <div className="flex items-baseline justify-between gap-2 mb-3">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-base font-medium text-neutral1">
-                    {index + 1}. {q.content || "Pertanyaan"}
-                  </span>
-                  <span className="text-xs text-neutral3">· {formatScore(studentScore)} poin</span>
+            <div key={q.id} className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 flex flex-col">
+              {/* Card Header - Number + Badges */}
+              <div className="flex items-center justify-between mb-3">
+                <div className="text-sm font-bold text-[#0F172A]">
+                  {index + 1}.
                 </div>
-                {(q.type === "single" || q.type === "multiple" || isShortText(q.type) || isNumber(q.type)) && (
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${Number(studentScore) > 0 ? "bg-blue-100 text-blue-600" : "bg-red-100 text-red-600"}`}>
-                    {Number(studentScore) > 0 ? "Benar" : "Salah"}
-                  </span>
-                )}
+                <div className="flex items-center gap-2">
+                  <div className="px-3 py-1 bg-[#E8F0FE] text-[#1A73E8] text-xs font-semibold rounded-full">
+                    {formatScore(studentScore)} / {q.points} poin
+                  </div>
+                  {(q.type === "single" || q.type === "multiple" || isShortText(q.type) || isNumber(q.type)) && (
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${Number(studentScore) > 0 ? "bg-blue-100 text-blue-600" : "bg-red-100 text-red-600"}`}>
+                      {Number(studentScore) > 0 ? "Benar" : "Salah"}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Question Content - separate div like QuizForm */}
+              <div className="text-sm font-semibold text-[#0F172A] mb-4 leading-relaxed">
+                {q.content || "Pertanyaan"}
               </div>
 
               {/* Answer based on type */}
               {q.type === "single" && q.options && (
-                <div className="space-y-1">
-                  {/* Single Choice - circle radio style */}
+                <div className="space-y-2 mb-2">
                   {q.options.map((opt) => {
                     const isStudentAnswer = studentAnswer === opt.label;
                     const isCorrectOption = opt.is_correct === true;
@@ -176,18 +194,16 @@ export default function QuizResult({
                     return (
                       <div
                         key={opt.id}
-                        className={`flex items-center gap-2 p-2 rounded-lg border ${isStudentAnswer
-                          ? "border-neutral4 bg-neutral5"
-                          : "border-neutral4 bg-white"
-                          }`}
+                        className="flex items-start gap-2.5 py-1.5 text-sm"
                       >
                         <div
-                          className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${isCorrect
-                            ? "bg-blue-500 text-white"
-                            : isWrong
-                              ? "bg-red-500 text-white"
-                              : "border-2 border-neutral4"
-                            }`}
+                          className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                            isCorrect
+                              ? "bg-blue-500 text-white"
+                              : isWrong
+                                ? "bg-red-500 text-white"
+                                : "border-2 border-neutral4"
+                          }`}
                         >
                           {isCorrect && (
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -201,7 +217,9 @@ export default function QuizResult({
                             </svg>
                           )}
                         </div>
-                        <span className="text-sm text-neutral1">{opt.label}</span>
+                        <span className={`${isStudentAnswer ? "text-[#1A73E8] font-semibold" : "text-[#475569]"}`}>
+                          {opt.label}
+                        </span>
                       </div>
                     );
                   })}
@@ -209,31 +227,27 @@ export default function QuizResult({
               )}
 
               {q.type === "multiple" && q.options && (
-                <div className="space-y-1">
-                  {/* Multiple Choice - square checkbox style */}
+                <div className="space-y-2 mb-2">
                   {q.options.map((opt) => {
                     const studentAnswers = studentAnswer ? studentAnswer.split(", ").map(a => a.trim()) : [];
                     const isStudentAnswer = studentAnswers.includes(opt.label);
                     const isCorrectOption = opt.is_correct === true;
                     const isCorrect = isStudentAnswer && isCorrectOption;
                     const isWrong = isStudentAnswer && !isCorrectOption;
-                    // Correct answer that student didn't select - just show label, no fill/checkmark
                     const isMissedCorrect = !isStudentAnswer && isCorrectOption;
                     return (
                       <div
                         key={opt.id}
-                        className={`flex items-center gap-2 p-2 rounded-lg border ${isStudentAnswer
-                          ? "border-neutral4 bg-neutral5"
-                          : "border-neutral4 bg-white"
-                          }`}
+                        className="flex items-start gap-2.5 py-1.5 text-sm"
                       >
                         <div
-                          className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${isCorrect
-                            ? "bg-blue-500 text-white"
-                            : isWrong
-                              ? "bg-red-500 text-white"
-                              : "border-2 border-neutral4"
-                            }`}
+                          className={`w-4 h-4 rounded flex items-center justify-center shrink-0 mt-0.5 ${
+                            isCorrect
+                              ? "bg-blue-500 text-white"
+                              : isWrong
+                                ? "bg-red-500 text-white"
+                                : "border-2 border-neutral4"
+                          }`}
                         >
                           {isCorrect && (
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -247,7 +261,9 @@ export default function QuizResult({
                             </svg>
                           )}
                         </div>
-                        <span className="text-sm text-neutral1">{opt.label}</span>
+                        <span className={`${isStudentAnswer ? "text-[#1A73E8] font-semibold" : "text-[#475569]"}`}>
+                          {opt.label}
+                        </span>
                       </div>
                     );
                   })}

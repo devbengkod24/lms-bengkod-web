@@ -7,6 +7,7 @@ import "react-toastify/dist/ReactToastify.css";
 import Image from "next/image";
 import { editAdminEvent, getEvent } from "@/app/api/event";
 import { EventForm } from "@/app/interface/Event";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import TextArea from "@/app/component/general/TextArea";
 import { useParams } from "next/navigation";
 import ImageSelector from "@/app/component/general/ImageSelector";
@@ -71,11 +72,11 @@ const DashboardEditEventPage = () => {
     }
 
     try {
-      await editAdminEvent(idEvent, form);
-      toast.success("Berhasil simpan event");
+      const response = await editAdminEvent(idEvent, form);
+      toast.success(getApiSuccessMessage(response, "Berhasil simpan event"));
       window.location.href = "./../";
     } catch (error) {
-      toast.error(`Gagal simpan event: ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Gagal simpan event"));
     }
   };
 
@@ -90,7 +91,7 @@ const DashboardEditEventPage = () => {
           date_event: response.data.date_event,
         });
       } catch (error) {
-        toast.error(`Gagal mendapatkan data event: ${error.message}`);
+        toast.error(getApiErrorMessage(error, "Gagal mendapatkan data event"));
       }
     };
     fetchGetEvent();

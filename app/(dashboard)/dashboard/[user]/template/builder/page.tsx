@@ -5,6 +5,7 @@ import Modal from "@/app/component/general/Modal";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { createTemplate } from "@/app/api/admin/template-builder";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import {
   DragDropContext,
   Droppable,
@@ -432,7 +433,7 @@ export default function BuilderPage() {
   // ── Save template ───────────────────────────────────────────
   const handleSaveTemplate = async () => {
     if (!formTitle.trim()) {
-      alert("Nama template belum diisi");
+      toast.error("Nama template belum diisi");
       return;
     }
 
@@ -495,12 +496,12 @@ export default function BuilderPage() {
     };
 
     try {
-      await createTemplate(payload);
-      sessionStorage.setItem("template_saved", "Template berhasil dibuat!");
+      const response = await createTemplate(payload);
+      sessionStorage.setItem("template_saved", getApiSuccessMessage(response, "Template berhasil dibuat!"));
       router.push("/dashboard/admin/template");
     } catch (err) {
       console.error("Gagal simpan template:", err);
-      alert("Gagal menyimpan template. Coba lagi.");
+      toast.error(getApiErrorMessage(err, "Gagal menyimpan template. Coba lagi."));
     }
   };
 

@@ -13,6 +13,7 @@ import {
   postChangeStatusTask,
   postForceSubmit,
 } from "@/app/api/penugasan";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import Pagination from "@/app/component/general/PaginationCustom";
 import { getRolePath } from "@/app/lib/getRolePath";
 import Button from "@/app/component/general/Button";
@@ -77,10 +78,10 @@ export default function PenilaianTugas() {
       a.click();
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
-      toast.success("Semua file berhasil didownload!");
-    } catch (error) {
+      toast.success(getApiSuccessMessage(response, "Semua file berhasil didownload!"));
+    } catch (error: any) {
       console.error("Error saat mendownload file:", error);
-      toast.error("Gagal mendownload file.");
+      toast.error(getApiErrorMessage(error, "Gagal mendownload file."));
     } finally {
       setIsDownloading(false);
     }

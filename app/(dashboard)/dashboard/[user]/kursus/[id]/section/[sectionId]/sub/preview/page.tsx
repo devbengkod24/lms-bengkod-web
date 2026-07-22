@@ -3,7 +3,8 @@ import React, { useState, useEffect } from "react";
 import { useSearchParams, useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { marked } from "marked";
-
+import hljs from "highlight.js";
+import "highlight.js/styles/github-dark.css";
 
 type CategoryType = "article" | "tugas" | "quiz";
 
@@ -47,13 +48,13 @@ interface TugasData {
 
 const CategoryBadge = ({ type }: { type: CategoryType }) => {
   const config: Record<CategoryType, { label: string; bg: string; text: string }> = {
-    article: { label: "ARTIKEL", bg: "bg-blue-100", text: "text-blue-700" },
-    tugas: { label: "TUGAS", bg: "bg-orange-100", text: "text-orange-700" },
+    article: { label: "ARTICLE", bg: "bg-[#E8F0FE]", text: "text-[#1A73E8]" },
+    tugas: { label: "ASSIGNMENT", bg: "bg-orange-100", text: "text-orange-700" },
     quiz: { label: "QUIZ", bg: "bg-purple-100", text: "text-purple-700" },
   };
   const { label, bg, text } = config[type] ?? config.article;
   return (
-    <span className={`px-2 py-0.5 rounded text-xs font-medium ${bg} ${text}`}>
+    <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase ${bg} ${text}`}>
       {label}
     </span>
   );
@@ -246,13 +247,60 @@ function VideoPreview({ src }: { src?: string }) {
   );
 }
 
+// ── Custom renderer (sama persis dengan /kursus) ──────────────────────────
+const copyIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+
+const articleRenderer = new marked.Renderer();
+articleRenderer.code = ({ text, lang }) => {
+  let language = "plaintext";
+  let title: string | null = null;
+  if (lang) {
+    const match = lang.match(/^\w+/);
+    if (match) language = hljs.getLanguage(match[0]) ? match[0] : "plaintext";
+    const titleMatch = lang.match(/title="(.+?)"/);
+    if (titleMatch) title = titleMatch[1];
+  }
+  let highlighted = "";
+  try { highlighted = hljs.highlight(text, { language }).value; }
+  catch { highlighted = hljs.highlightAuto(text).value; }
+  const encoded = encodeURIComponent(text);
+  const cleanText = text.trim().toLowerCase();
+  const cliKeywords = ["npm", "yarn", "pnpm", "brew", "sudo"];
+  const isCLI = ["bash", "shell", "sh"].includes(language) || cliKeywords.some(cmd => cleanText.includes(cmd));
+  if (isCLI || title) {
+    return `<div class="terminal-block"><div class="terminal-header"><div class="terminal-left"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="title">${title ?? "Terminal"}</span></div><button class="copy-btn" data-code="${encoded}">${copyIcon}</button></div><pre><code class="hljs language-${language}">${highlighted}</code></pre></div>`;
+  }
+  return `<div class="code-block"><button class="copy-btn" data-code="${encoded}">${copyIcon}</button><pre><code class="hljs language-${language}">${highlighted}</code></pre></div>`;
+};
+
+const parseYoutubePreview = (md: string) => {
+  if (!md) return "";
+  return md.replace(
+    /(https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11}))/g,
+    (_match, _url, id) =>
+      `<div style="position:relative;width:100%;padding-bottom:56.25%;margin-top:16px;margin-bottom:16px;"><iframe src="https://www.youtube.com/embed/${id}" style="position:absolute;top:0;left:0;width:100%;height:100%;border-radius:8px;" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`
+  );
+};
+
 function RichTextPreview({ content }: { content?: string }) {
+  useEffect(() => {
+    const handleCopy = (e: any) => {
+      const target = e.target.closest(".copy-btn");
+      if (!target) return;
+      const code = decodeURIComponent(target.getAttribute("data-code"));
+      navigator.clipboard.writeText(code);
+      target.innerHTML = "✅";
+      setTimeout(() => { target.innerHTML = copyIcon; }, 1000);
+    };
+    document.addEventListener("click", handleCopy);
+    return () => document.removeEventListener("click", handleCopy);
+  }, []);
+
   if (!content) return <p className="text-sm text-neutral3 italic">Konten rich text...</p>;
-  const isHtml = /<[a-z][\s\S]*>/i.test(content);
-  const html = isHtml ? content : marked.parse(content) as string;
+  const html = marked.parse(parseYoutubePreview(content), { renderer: articleRenderer, breaks: true, gfm: true }) as string;
   return (
     <div
-      className="prose prose-sm max-w-none px-5"
+      className="markdown-preview prose prose-sm max-w-none"
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
@@ -408,13 +456,19 @@ export default function SubSectionPreviewPage() {
 
   const renderQuizPreview = () => (
     <>
-      <div className="mb-4">
-        <div className="flex items-center gap-2 mb-4">
-          <h1 className="text-xl font-bold text-gray-900 m-0">
-            {title || "Tanpa Judul"}
-          </h1>
-          <CategoryBadge type={category} />
+      {/* Header — sama dengan QuizResult di /kursus */}
+      <div className="mb-6">
+        <div className="flex items-center gap-2 mb-3">
+          <span className="px-2.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold tracking-wider rounded uppercase">
+            QUIZ
+          </span>
+          {itemId && (
+            <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
+              ID {itemId}
+            </span>
+          )}
         </div>
+        <h2 className="text-2xl font-bold text-[#0F172A]">{title || "Tanpa Judul"}</h2>
         {/* Quiz Config Info */}
         {quizConfig && (
           <div className="flex items-center gap-4 text-xs text-gray-500 mt-2">
@@ -429,8 +483,7 @@ export default function SubSectionPreviewPage() {
             {quizConfig.duration_minutes && (
               <span className="flex items-center gap-1">
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="12 6 12 12 16 14" />
+                  <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
                 </svg>
                 Durasi: {quizConfig.duration_minutes} menit
               </span>
@@ -447,65 +500,100 @@ export default function SubSectionPreviewPage() {
         )}
       </div>
 
-      <div className="space-y-5">
+      {/* Soal-soal — setiap soal dalam card sendiri */}
+      <div className="space-y-4">
         {questions.length === 0 ? (
           <p className="text-neutral3 italic">Belum ada soal</p>
         ) : (
           questions.map((q, index) => {
-            let component: React.ReactNode = null;
-            switch (q.type as any) {
-              case "single_choice":
-              case "single":
-                component = <SingleChoicePreview label={q.question || "Pertanyaan"} options={q.options} points={q.points || 0} correctAnswer={q.correctAnswer} />;
-                break;
-              case "multiple_choice":
-              case "multiple":
-                component = <MultipleChoicePreview label={q.question || "Pertanyaan"} options={q.options} points={q.points || 0} correctAnswer={q.correctAnswer} />;
-                break;
-              case "short_text":
-              case "shorttext":
-                component = <ShortTextPreview label={q.question || "Pertanyaan"} points={q.points || 0} correctAnswer={q.correctAnswer as string} index={index + 1} />;
-                break;
-              case "long_text":
-              case "longtext":
-                component = <LongTextPreview label={q.question || "Pertanyaan"} points={q.points || 0} />;
-                break;
-              case "number":
-                component = <NumberPreview label={q.question || "Pertanyaan"} points={q.points || 0} correctAnswer={q.correctAnswer as string} index={index + 1} />;
-                break;
-              case "date":
-                component = <DatePreview label={q.question || "Pertanyaan"} points={q.points || 0} />;
-                break;
-              case "file":
-              case "file_upload":
-                component = <FileUploadPreview />;
-                break;
-              case "rich_text":
-              case "richtext":
-                component = <RichTextPreview content={q.question} />;
-                break;
-              case "video":
-                component = <VideoPreview src={q.question} />;
-                break;
-              case "image":
-                component = <ImagePreview src={q.question} />;
-                break;
-              default:
-                component = <div className="text-sm text-neutral3">Unknown type: {q.type}</div>;
-            }
-
-            const isQuizType = (type: string) =>
-              ["single_choice", "single", "multiple_choice", "multiple"].includes(type);
+            const isSingleOrMultiple = ["single_choice", "single", "multiple_choice", "multiple"].includes(q.type as string);
+            const isText = ["short_text", "shorttext", "long_text", "longtext", "number"].includes(q.type as string);
 
             return (
-              <div key={q.id || index} className={isQuizType(q.type as string) ? "" : "py-2"}>
-                {isQuizType(q.type as string) ? (
-                  component
-                ) : (
-                  <div className="flex-1">
-                    {component}
+              <div key={q.id || index} className="bg-white rounded-xl border border-neutral4 p-5 flex flex-col shadow-sm">
+                {/* Card header: nomor + poin */}
+                <div className="flex items-center justify-between mb-3">
+                  <div className="text-sm font-bold text-[#0F172A]">{index + 1}.</div>
+                  {q.points !== undefined && (
+                    <div className="px-3 py-1 bg-[#E8F0FE] text-[#1A73E8] text-xs font-semibold rounded-full">
+                      {q.points} poin
+                    </div>
+                  )}
+                </div>
+
+                {/* Pertanyaan */}
+                <div className="text-sm font-semibold text-[#0F172A] mb-4 leading-relaxed">
+                  {q.question || "Pertanyaan"}
+                </div>
+
+                {/* Pilihan Ganda (single) */}
+                {["single_choice", "single"].includes(q.type as string) && q.options && (
+                  <div className="space-y-2">
+                    {q.options.map((opt, i) => {
+                      const isCorrect = opt.is_correct === true || opt.id === q.correctAnswer;
+                      return (
+                        <div key={opt.id || i} className={`flex items-start gap-2.5 py-1.5 text-sm`}>
+                          <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${isCorrect ? "bg-blue-500 text-white" : "border-2 border-neutral4"}`}>
+                            {isCorrect && (
+                              <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                <polyline points="20 6 9 17 4 12" />
+                              </svg>
+                            )}
+                          </div>
+                          <span className={isCorrect ? "text-[#1A73E8] font-semibold" : "text-[#475569]"}>
+                            {opt.text || `Opsi ${String.fromCharCode(64 + i + 1)}`}
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
+
+                {/* Pilihan Ganda Lebih dari Satu (multiple) */}
+                {["multiple_choice", "multiple"].includes(q.type as string) && q.options && (
+                  <div className="space-y-2">
+                    {q.options.map((opt, i) => {
+                      const correctAnswers = Array.isArray(q.correctAnswer) ? q.correctAnswer : [q.correctAnswer];
+                      const isCorrect = opt.is_correct === true || correctAnswers.includes(opt.id);
+                      return (
+                        <div key={opt.id || i} className="flex items-start gap-2.5 py-1.5 text-sm">
+                          <div className={`w-4 h-4 rounded flex items-center justify-center shrink-0 mt-0.5 ${isCorrect ? "bg-blue-500 text-white" : "border-2 border-neutral4"}`}>
+                            {isCorrect && (
+                              <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                <polyline points="20 6 9 17 4 12" />
+                              </svg>
+                            )}
+                          </div>
+                          <span className={isCorrect ? "text-[#1A73E8] font-semibold" : "text-[#475569]"}>
+                            {opt.text || `Opsi ${String.fromCharCode(64 + i + 1)}`}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Short Text / Long Text / Number */}
+                {isText && (
+                  <div className="p-4 rounded-lg border border-neutral4 bg-neutral5">
+                    <p className="text-xs text-neutral3 mb-1 font-medium uppercase tracking-wider">Jawaban Benar</p>
+                    <p className="text-sm text-neutral1 font-medium">{q.correctAnswer as string || "—"}</p>
+                  </div>
+                )}
+
+                {/* Rich Text */}
+                {["rich_text", "richtext"].includes(q.type as string) && (
+                  <RichTextPreview content={q.question} />
+                )}
+
+                {/* Video */}
+                {q.type === "video" && <VideoPreview src={q.question} />}
+
+                {/* Image */}
+                {q.type === "image" && <ImagePreview src={q.question} />}
+
+                {/* File Upload */}
+                {["file", "file_upload"].includes(q.type as string) && <FileUploadPreview />}
               </div>
             );
           })
@@ -537,13 +625,16 @@ export default function SubSectionPreviewPage() {
     return (
       <>
         {/* TASK HEADER - Reference Design */}
-        <div className="mb-4">
-          <div className="flex items-center gap-2 mb-4">
-            <h1 className="text-xl font-bold text-gray-900 m-0">
-              {title || "Tanpa Judul"}
-            </h1>
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-3">
             <CategoryBadge type={category} />
+            {itemId && (
+              <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
+                ID {itemId}
+              </span>
+            )}
           </div>
+          <h2 className="text-2xl font-bold text-[#0F172A] mb-1">{title || "Tanpa Judul"}</h2>
           {/* Date Pills - Outlined style */}
           <div className="flex flex-wrap gap-3">
             {startTime && (
@@ -723,39 +814,55 @@ export default function SubSectionPreviewPage() {
   };
 
   const renderArticlePreview = () => (
-    <div className="space-y-8">
-      {blocks.length === 0 ? (
-        <p className="text-neutral3 italic">Belum ada konten</p>
-      ) : (
-        blocks.map((block, index) => {
-          let Component: React.ReactNode = null;
-          switch (block.type as any) {
-            case "rich_text":
-            case "richtext":
-              Component = <RichTextPreview content={block.content} />;
-              break;
-            case "image":
-              Component = <ImagePreview src={block.content} />;
-              break;
-            case "video":
-              Component = <VideoPreview src={block.content} />;
-              break;
-            case "file_upload":
-            case "file":
-              Component = <FileUploadPreview />;
-              break;
-            default:
-              Component = <div className="text-sm text-neutral3">Unknown: {block.type}</div>;
-          }
-          return (
-            <div key={block.id || index} className="py-2">
-              {Component}
-            </div>
-          );
-        })
-      )}
+    <div>
+      {/* Header: sama persis dengan /kursus */}
+      <div className="flex items-center gap-2 mb-3">
+        <span className="px-2.5 py-0.5 bg-[#E8F0FE] text-[#1A73E8] text-[10px] font-bold tracking-wider rounded uppercase">
+          ARTICLE
+        </span>
+        {itemId && (
+          <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
+            ID {itemId}
+          </span>
+        )}
+      </div>
+
+      {/* Blocks */}
+      <div className="space-y-8">
+        {blocks.length === 0 ? (
+          <p className="text-neutral3 italic">Belum ada konten</p>
+        ) : (
+          blocks.map((block, index) => {
+            let Component: React.ReactNode = null;
+            switch (block.type as any) {
+              case "rich_text":
+              case "richtext":
+                Component = <RichTextPreview content={block.content} />;
+                break;
+              case "image":
+                Component = <ImagePreview src={block.content} />;
+                break;
+              case "video":
+                Component = <VideoPreview src={block.content} />;
+                break;
+              case "file_upload":
+              case "file":
+                Component = <FileUploadPreview />;
+                break;
+              default:
+                Component = <div className="text-sm text-neutral3">Unknown: {block.type}</div>;
+            }
+            return (
+              <div key={block.id || index}>
+                {Component}
+              </div>
+            );
+          })
+        )}
+      </div>
     </div>
   );
+
 
   const renderPreview = () => {
     switch (category) {
@@ -770,8 +877,22 @@ export default function SubSectionPreviewPage() {
   };
 
   return (
-    <div className="w-full px-4">
-      {renderPreview()}
+    <div className="w-full space-y-3">
+      {/* Tombol Kembali — di luar box */}
+      <button
+        onClick={handleBack}
+        className="flex items-center gap-2 text-sm text-neutral2 hover:text-primary1 transition-colors"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px" fill="currentColor">
+          <path d="m313-440 196 196q12 12 11.5 28T508-188q-12 11-28 11.5T452-188L188-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l264-264q11-11 27.5-11t28.5 11q12 12 12 28.5T508-715L313-520h447q17 0 28.5 11.5T800-480q0 17-11.5 28.5T760-440H313Z" />
+        </svg>
+        Kembali ke Form Builder
+      </button>
+
+      {/* Konten — dibungkus white card persis seperti /kursus */}
+      <div className="bg-white rounded-xl shadow-sm border border-neutral4 p-4 md:p-6">
+        {renderPreview()}
+      </div>
     </div>
   );
 }

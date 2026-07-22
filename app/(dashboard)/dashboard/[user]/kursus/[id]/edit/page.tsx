@@ -14,6 +14,7 @@ import InputBasic from "@/app/component/general/InputBasic";
 import ImageSelector from "@/app/component/general/ImageSelector";
 import { getProfile } from "@/app/api/general";
 import Cookies from "js-cookie";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 interface KursusForm {
   title: string;
@@ -110,38 +111,10 @@ const EditKursusPage = () => {
 
     try {
       const response = await putAdminCourses(courseId, formData);
-      const successMessage =
-        response?.data?.meta?.message ||
-        response?.data?.message ||
-        "Successfully changed the course";
-      toast.success(successMessage);
+      toast.success(getApiSuccessMessage(response, "Successfully changed the course"));
       window.location.href = `/dashboard/${userRole}/kursus`;
     } catch (error: any) {
-      const headerMessage =
-        error?.data?.meta?.message ||
-        error?.data?.message ||
-        error?.response?.data?.meta?.message;
-      const errorData = error?.data?.meta?.error || error?.data?.error;
-      const fieldMessages: string[] = [];
-      if (errorData && typeof errorData === "object" && !Array.isArray(errorData)) {
-        for (const [field, messages] of Object.entries(errorData)) {
-          if (Array.isArray(messages)) {
-            for (const msg of messages) {
-              if (msg) fieldMessages.push(`${field}: ${msg}`);
-            }
-          } else if (typeof messages === "string" && messages) {
-            fieldMessages.push(`${field}: ${messages}`);
-          }
-        }
-      }
-      const composed = [headerMessage, ...fieldMessages].filter(Boolean).join("\n");
-      if (composed) {
-        toast.error(composed, { autoClose: 6000 });
-      } else if (typeof errorData === "string") {
-        toast.error(errorData);
-      } else {
-        toast.error("Gagal menyimpan kursus. Silakan coba lagi.");
-      }
+      toast.error(getApiErrorMessage(error, "Gagal menyimpan kursus. Silakan coba lagi."));
     }
   };
 
@@ -160,8 +133,8 @@ const EditKursusPage = () => {
         });
         setSearchTerm(data.lecture_name || "");
         setIsLoading(false);
-      } catch (err) {
-        toast.error("Gagal memuat data kursus. Silakan coba lagi.");
+      } catch (err: any) {
+        toast.error(getApiErrorMessage(err, "Gagal memuat data kursus. Silakan coba lagi."));
         setIsLoading(false);
       }
     };

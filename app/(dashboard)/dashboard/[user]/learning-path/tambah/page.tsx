@@ -8,6 +8,7 @@ import Input from "@/app/component/general/Input";
 import React, { useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const DashboardTambahLearningPathPage = () => {
   const [name, setName] = useState("");
@@ -26,7 +27,7 @@ const DashboardTambahLearningPathPage = () => {
   const handlePostLearningPath = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await postAdminLearningPath(
+      const response = await postAdminLearningPath(
         name,
         description,
         image,
@@ -37,10 +38,10 @@ const DashboardTambahLearningPathPage = () => {
         urlTrailer || null,
         category || null
       );
-      toast.success("Berhasil tambah learning path");
+      toast.success(getApiSuccessMessage(response, "Berhasil tambah learning path"));
       window.location.href = "./";
     } catch (error: any) {
-      toast.error(`Gagal tambah learning path : ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Gagal tambah learning path"));
     }
   };
 

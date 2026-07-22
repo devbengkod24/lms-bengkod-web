@@ -13,6 +13,7 @@ import { getSelectLecture } from "@/app/api/kelas";
 import ImageSelector from "@/app/component/general/ImageSelector";
 import Cookies from "js-cookie";
 import { getProfile } from "@/app/api/general";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 interface KursusForm {
   title: string;
@@ -95,40 +96,17 @@ const TambahKursusPage = () => {
       return;
     }
 
+    if (role_user !== "lecture" && (!formData.lecture_id || formData.lecture_id === 0)) {
+      toast.error("Pilih dosen terlebih dahulu.");
+      return;
+    }
+
     try {
       const response = await postAdminCourses(formData);
-      const successMessage =
-        response?.data?.meta?.message ||
-        response?.data?.message ||
-        "Berhasil tambah kursus";
-      toast.success(successMessage);
+      toast.success(getApiSuccessMessage(response, "Berhasil tambah kursus"));
       window.location.href = "./";
     } catch (error: any) {
-      const headerMessage =
-        error?.data?.meta?.message ||
-        error?.data?.message ||
-        error?.response?.data?.meta?.message;
-      const errorData = error?.data?.meta?.error || error?.data?.error;
-      const fieldMessages: string[] = [];
-      if (errorData && typeof errorData === "object" && !Array.isArray(errorData)) {
-        for (const [field, messages] of Object.entries(errorData)) {
-          if (Array.isArray(messages)) {
-            for (const msg of messages) {
-              if (msg) fieldMessages.push(`${field}: ${msg}`);
-            }
-          } else if (typeof messages === "string" && messages) {
-            fieldMessages.push(`${field}: ${messages}`);
-          }
-        }
-      }
-      const composed = [headerMessage, ...fieldMessages].filter(Boolean).join("\n");
-      if (composed) {
-        toast.error(composed, { autoClose: 6000 });
-      } else if (typeof errorData === "string") {
-        toast.error(errorData);
-      } else {
-        toast.error("Gagal menyimpan kursus. Silakan coba lagi.");
-      }
+      toast.error(getApiErrorMessage(error, "Gagal menyimpan kursus. Silakan coba lagi."));
     }
   };
 

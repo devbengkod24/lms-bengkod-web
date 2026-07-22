@@ -14,6 +14,8 @@ import {
   getDetailTemplate,
   updateTemplate,
 } from "@/app/api/admin/template-builder";
+import { toast } from "react-toastify";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 // ============================================================
 // TYPES
@@ -420,7 +422,7 @@ export default function EditBuilderPage() {
   // ── Save template (tunggu endpoint PUT dari backend) ───────
   const handleSaveTemplate = async () => {
     if (!formTitle.trim()) {
-      alert("Nama template belum diisi");
+      toast.error("Nama template belum diisi");
       return;
     }
 
@@ -473,12 +475,12 @@ export default function EditBuilderPage() {
         "payload builder_fields:",
         JSON.stringify(payload.builder_fields, null, 2),
       );
-      await updateTemplate(Number(editId), payload);
-      sessionStorage.setItem("template_saved", "Template berhasil diperbarui!");
+      const response = await updateTemplate(Number(editId), payload);
+      sessionStorage.setItem("template_saved", getApiSuccessMessage(response, "Template berhasil diperbarui!"));
       router.push("/dashboard/admin/template");
     } catch (err) {
       console.error("Gagal update template:", err);
-      alert("Gagal menyimpan template. Coba lagi.");
+      toast.error(getApiErrorMessage(err, "Gagal menyimpan template. Coba lagi."));
     }
   };
 

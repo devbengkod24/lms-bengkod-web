@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { toast } from "react-toastify";
 import { FIELD_TYPE_LABELS } from "@/app/api/admin/course";
 import { getListTemplates } from "@/app/api/admin/template-builder";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 // Re-export for backwards compatibility
 export type QuestionType =
@@ -333,7 +334,7 @@ export default function ToolboxSidebar({
       console.log("[ToolboxSidebar] Templates loaded:", normalized.length);
     } catch (error) {
       console.error("Failed to fetch templates:", error);
-      toast.error("Gagal memuat template");
+      toast.error(getApiErrorMessage(error, "Gagal memuat template"));
     } finally {
       setLoading(false);
     }

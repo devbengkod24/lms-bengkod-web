@@ -10,6 +10,7 @@ import { useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const DashboardTambahPenggunaAdminPage = () => {
   const searchParams = useSearchParams();
@@ -101,12 +102,11 @@ const DashboardTambahPenggunaAdminPage = () => {
             password: password && password.length >= 8 ? password : "",
             is_active: is_active ? "1" : "0",
           };
-          await updateLecture(payload, parseInt(IdLecture));
-          toast.success("Berhasil mengubah dosen!");
+          const response = await updateLecture(payload, parseInt(IdLecture));
+          toast.success(getApiSuccessMessage(response, "Berhasil mengubah dosen!"));
           window.location.href = "./";
         } catch (error: any) {
-          const msg = error?.data?.error || error?.data?.message || error?.message || "Terjadi kesalahan";
-          toast.error(`Gagal mengubah dosen: ${msg}`);
+          toast.error(getApiErrorMessage(error, "Gagal mengubah dosen"));
         }
       } else {
         toast.error("Form belum lengkap");
@@ -125,12 +125,11 @@ const DashboardTambahPenggunaAdminPage = () => {
             signature: signature instanceof File ? signature : null,
             is_active: is_active ? "1" : "0",
           };
-          await createLecture(payload);
-          toast.success("Berhasil menambahkan dosen!");
+          const response = await createLecture(payload);
+          toast.success(getApiSuccessMessage(response, "Berhasil menambahkan dosen!"));
           window.location.href = "./";
         } catch (error: any) {
-          const msg = error?.data?.error || error?.data?.message || error?.message || "Terjadi kesalahan";
-          toast.error(`Gagal menambahkan dosen: ${msg}`);
+          toast.error(getApiErrorMessage(error, "Gagal menambahkan dosen"));
         }
       } else {
         toast.error("Form belum lengkap");
@@ -158,11 +157,7 @@ const DashboardTambahPenggunaAdminPage = () => {
           }
         })
         .catch((error) => {
-          const msg =
-            error?.response?.data?.message ||
-            error?.message ||
-            "Unknown error";
-          toast.error(`Gagal memuat detail dosen: ${msg}`);
+          toast.error(getApiErrorMessage(error, "Gagal memuat detail dosen"));
         });
     }
   }, [StatusForm, IdLecture]);

@@ -14,6 +14,8 @@ import {
   postAdminSubSubSection,
 } from "@/app/api/admin/course";
 import { toast } from "react-toastify";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+import ConfirmModal from "@/app/component/general/ConfirmModal";
 
 type CategoryType = "article" | "task" | "quiz" | "assignment" | "tugas";
 
@@ -130,6 +132,9 @@ export default function SubSectionFormBuilderPage() {
       isFromSection,
     });
 
+    let articleResponse: any;
+    let articleError: any;
+
     // Update sub-section/sub-sub-section name via API and localStorage
     if (itemId && data.title) {
       try {
@@ -219,6 +224,7 @@ export default function SubSectionFormBuilderPage() {
             ? await apiFn(apiPayload)
             : await apiFn(numericItemId, apiPayload);
           console.log("API response:", response);
+          articleResponse = response;
 
           // If created new section, update URL with real ID
           const returnedId = response?.data?.id || response?.id;
@@ -293,10 +299,19 @@ export default function SubSectionFormBuilderPage() {
         }
       } catch (err) {
         console.error("Failed to update title:", err);
+        articleError = err;
       }
     }
 
-    toast.success("Berhasil menyimpan artikel");
+    if (articleError) {
+      const errorMsg = getApiErrorMessage(articleError, "Gagal menyimpan artikel");
+      toast.error(errorMsg);
+      setSaveErrorMessage(errorMsg);
+      setShowSaveError(true);
+      return;
+    }
+
+    toast.success(getApiSuccessMessage(articleResponse, "Berhasil menyimpan artikel"));
     setShowSaveSuccess(true);
   };
 
@@ -320,6 +335,8 @@ export default function SubSectionFormBuilderPage() {
         itemId,
         isFromSection,
       });
+
+      let quizResponse: any;
 
       // Update sub-section/sub-sub-section name via API and localStorage
       if (itemId && data.title) {
@@ -423,6 +440,7 @@ export default function SubSectionFormBuilderPage() {
             ? await apiFn(apiPayload)
             : await apiFn(numericItemId, apiPayload);
           console.log("API response:", response);
+          quizResponse = response;
 
           // If created new section, update URL with real ID
           const returnedId = response?.data?.id || response?.id;
@@ -503,14 +521,11 @@ export default function SubSectionFormBuilderPage() {
         }
       }
 
-      toast.success("Berhasil menyimpan quiz");
+      toast.success(getApiSuccessMessage(quizResponse, "Berhasil menyimpan quiz"));
       setShowSaveSuccess(true);
     } catch (err) {
       console.error("Failed to save quiz:", err);
-      const errorData = err?.data?.error;
-      const errorMsg = typeof errorData === "object"
-        ? Object.entries(errorData).map(([k, v]) => `${k}: ${(v as string[]).join(", ")}`).join(" | ")
-        : errorData || err?.message || "Gagal menyimpan quiz";
+      const errorMsg = getApiErrorMessage(err, "Gagal menyimpan quiz");
       setSaveErrorMessage(errorMsg);
       setShowSaveError(true);
     }
@@ -556,6 +571,8 @@ export default function SubSectionFormBuilderPage() {
     localStorage.setItem(`saved_title_${itemId}`, data.title);
 
     console.log("Saving tugas:", data, { subSectionId, itemId, isFromSection });
+
+    let tugasResponse: any;
 
     // Update sub-section/sub-sub-section name via API and localStorage
     if (itemId && data.title) {
@@ -675,6 +692,7 @@ export default function SubSectionFormBuilderPage() {
             ? await apiFn(apiPayload)
             : await apiFn(numericItemId, apiPayload);
           console.log("API response:", response);
+          tugasResponse = response;
 
           // If created new section, update URL with real ID
           const returnedId = response?.data?.id || response?.id;
@@ -749,17 +767,14 @@ export default function SubSectionFormBuilderPage() {
         }
       } catch (err: any) {
         console.error("Failed to save tugas:", err);
-        const errorData = err?.data?.error;
-        const errorMsg = typeof errorData === "object"
-          ? Object.entries(errorData).map(([k, v]) => `${k}: ${(v as string[]).join(", ")}`).join(" | ")
-          : errorData || err?.message || "Gagal menyimpan tugas";
+        const errorMsg = getApiErrorMessage(err, "Gagal menyimpan tugas");
         setSaveErrorMessage(errorMsg);
         setShowSaveError(true);
         return;
       }
     }
 
-    toast.success("Berhasil menyimpan tugas");
+    toast.success(getApiSuccessMessage(tugasResponse, "Berhasil menyimpan tugas"));
     setShowSaveSuccess(true);
   };
 
@@ -1042,81 +1057,22 @@ export default function SubSectionFormBuilderPage() {
       {/* ↑ penutup div Form Builder yang sebelumnya hilang */}
 
       {/* Save Success Modal */}
-      {showSaveSuccess && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100]">
-          <div className="bg-white rounded-xl w-full max-w-sm mx-4 overflow-hidden shadow-2xl">
-            <div className="p-6">
-              <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-green-100 rounded-full">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  height="24"
-                  width="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#22c55e"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
-                  <polyline points="22 4 12 14.01 9 11.01" />
-                </svg>
-              </div>
-              <h3 className="text-lg font-semibold text-center text-gray-900 mb-2">
-                Berhasil Disimpan!
-              </h3>
-              <p className="text-sm text-center text-gray-500 mb-6">
-                Perubahan berhasil disimpan.
-              </p>
-              <button
-                onClick={() => setShowSaveSuccess(false)}
-                className="w-full px-4 py-2.5 bg-primary1 hover:bg-primary2 text-white rounded-lg text-sm font-medium transition-colors"
-              >
-                OK
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={showSaveSuccess}
+        onClose={() => setShowSaveSuccess(false)}
+        variant="success"
+        title="Berhasil Disimpan!"
+        message="Perubahan berhasil disimpan."
+      />
 
       {/* Save Error Modal */}
-      {showSaveError && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100]">
-          <div className="bg-white rounded-xl w-full max-w-sm mx-4 overflow-hidden shadow-2xl">
-            <div className="p-6">
-              <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-red-100 rounded-full">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  height="24"
-                  width="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#ef4444"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="15" y1="9" x2="9" y2="15" />
-                  <line x1="9" y1="9" x2="15" y2="15" />
-                </svg>
-              </div>
-              <h3 className="text-lg font-semibold text-center text-gray-900 mb-2">
-                Gagal Menyimpan
-              </h3>
-              <p className="text-sm text-center text-gray-500 mb-6">
-                {saveErrorMessage}
-              </p>
-              <button
-                onClick={() => setShowSaveError(false)}
-                className="w-full px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm font-medium transition-colors"
-              >
-                OK
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={showSaveError}
+        onClose={() => setShowSaveError(false)}
+        variant="error"
+        title="Gagal Menyimpan"
+        message={saveErrorMessage || "Terjadi kesalahan saat menyimpan."}
+      />
     </>
   );
 }
