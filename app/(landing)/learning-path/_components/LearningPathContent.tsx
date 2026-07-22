@@ -130,7 +130,7 @@ const LearningPathContent = ({ selectedMenu }: { selectedMenu: number }) => {
       </div>
 
       {/* Roadmap — mobile: vertikal, desktop: zigzag */}
-      <section className="w-full max-w-5xl mx-auto px-4 lg:px-6 pb-20">
+      <section className="w-full mx-auto px-4 lg:px-6 pb-20">
         {dataPath.data.roadmap.map((item, index) => {
           const course = item.course;
           const level = levelConfig[course.level] ?? levelConfig["Pemula"];

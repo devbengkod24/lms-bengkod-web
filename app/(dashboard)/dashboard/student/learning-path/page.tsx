@@ -8,7 +8,7 @@ import {
 } from "@/app/interface/dashboard/student/LearningPath";
 import LearningPathFilter from "./_components/LearningPathFilter";
 
-type FilterId = LearningStatus | "belum selesai" | "semua";
+type FilterId = LearningStatus | "semua";
 
 const StudentClassroomPage = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -17,7 +17,6 @@ const StudentClassroomPage = () => {
   const sections: { id: FilterId; label: string }[] = [
     { id: "dipelajari", label: "Dipelajari" },
     { id: "belum dipelajari", label: "Belum Dipelajari" },
-    { id: "belum selesai", label: "Belum Selesai" },
     { id: "selesai", label: "Selesai" },
   ];
   const [activeSection, setActiveSection] = useState<FilterId>(sections[0].id);
@@ -44,15 +43,13 @@ const StudentClassroomPage = () => {
     if (!allPathData) return [];
     switch (activeSection) {
       case "dipelajari":
-        return allPathData.filter((p) => p.learning_status === "dipelajari");
+        // Sudah di-enroll tapi belum selesai
+        return allPathData.filter((p) => p.is_enrolled && p.learning_status !== "selesai");
       case "belum dipelajari":
-        return allPathData.filter((p) => p.learning_status === "belum dipelajari");
+        // Belum di-enroll sama sekali
+        return allPathData.filter((p) => !p.is_enrolled);
       case "selesai":
         return allPathData.filter((p) => p.learning_status === "selesai");
-      case "belum selesai":
-        return allPathData.filter(
-          (p) => p.learning_status !== "selesai",
-        );
       case "semua":
       default:
         return allPathData;

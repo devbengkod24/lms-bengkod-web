@@ -32,6 +32,7 @@ export default function AssignmentPage() {
   const isStudent = userRole === "student";
 
   useEffect(() => {
+    setCurrentArticle(null);
     const fetchAssignmentDetail = async () => {
       try {
         const allItems: { id: number; name: string; type: string }[] = [];

@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import ConfirmModal from "@/app/component/general/ConfirmModal";
+import { autosaveQuizAnswers } from "@/app/api/kursus";
+import Cookies from "js-cookie";
 
 interface QuizOption {
   id: number;
@@ -24,12 +26,71 @@ interface QuizFormProps {
   isAdminOrAsisten?: boolean;
   onSubmit: (answers: { builder_field_id: number; value_text: string }[]) => void;
   quizTitle?: string;
+  // Prop untuk restore jawaban (dari restored_answers /start)
+  initialAnswers?: { builder_field_id: number; value_text: string }[];
+  // Prop untuk autosave (hanya aktif di Final Quiz bertimer)
+  isTimedQuiz?: boolean;
+  courseId?: number;
+  quizType?: string;   // "section" | "sub-section" | "sub-sub-section"
+  itemId?: number;
 }
 
-export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit, quizTitle }: QuizFormProps) {
-  const [answers, setAnswers] = useState<Record<number, string | string[]>>({});
+export default function QuizForm({
+  questions,
+  isAdminOrAsisten = false,
+  onSubmit,
+  quizTitle,
+  initialAnswers,
+  isTimedQuiz = false,
+  courseId,
+  quizType,
+  itemId,
+}: QuizFormProps) {
+  // Inisialisasi answers dari initialAnswers (restore dari autosave sebelumnya)
+  const buildInitialState = (): Record<number, string | string[]> => {
+    if (!initialAnswers || initialAnswers.length === 0) return {};
+    const result: Record<number, string | string[]> = {};
+    initialAnswers.forEach(({ builder_field_id, value_text }) => {
+      result[builder_field_id] = value_text;
+    });
+    return result;
+  };
+
+  const [answers, setAnswers] = useState<Record<number, string | string[]>>(buildInitialState);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
+  // Ref untuk akses answers terbaru dari dalam interval tanpa stale closure
+  const answersRef = useRef(answers);
+  useEffect(() => {
+    answersRef.current = answers;
+  }, [answers]);
+
+  // ── Autosave interval (hanya untuk Final Quiz bertimer, bukan admin/asisten) ──
+  useEffect(() => {
+    if (!isTimedQuiz || isAdminOrAsisten || !courseId || !quizType || !itemId) return;
+
+    const interval = setInterval(async () => {
+      const currentAnswers = answersRef.current;
+      const formatted = Object.entries(currentAnswers).map(([qId, value]) => ({
+        field_id: Number(qId),
+        value: Array.isArray(value) ? value.join(", ") : value,
+      }));
+      if (formatted.length === 0) return;
+
+      const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
+      try {
+        await autosaveQuizAnswers(courseId, quizType, itemId, formatted, classroomId);
+      } catch (err: any) {
+        // 403 = waktu habis, hentikan autosave
+        if (err?.status === 403) {
+          clearInterval(interval);
+        }
+        // Error lain: silent fail, coba lagi di interval berikutnya
+      }
+    }, 30_000); // 30 detik
+
+    return () => clearInterval(interval);
+  }, [isTimedQuiz, isAdminOrAsisten, courseId, quizType, itemId]);
 
   const isQuestionAnswered = (q: QuizQuestion) => {                        // ← tambahan baru
     const value = answers[q.id];
@@ -76,46 +137,83 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
   const totalQuestions = questions.length;
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-6">
+    <div className="w-full">
       {/* Quiz Title */}
       {quizTitle && (
-        <h2 className="text-xl font-semibold text-neutral1 mb-6">{quizTitle}</h2>
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="px-2.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold tracking-wider rounded uppercase">
+              QUIZ
+            </span>
+            {itemId && (
+              <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
+                ID {itemId}
+              </span>
+            )}
+          </div>
+          <h2 className="text-2xl font-bold text-[#0F172A]">{quizTitle}</h2>
+        </div>
       )}
       {/* Questions */}
       <div className="space-y-6">
         {questions.map((q, index) => (
-          <div key={q.id} className="bg-white rounded-xl p-2">
-            {/* Question header */}
-            <div className="flex items-baseline gap-2 mb-3">
-              <span className="text-base font-medium text-neutral1">
-                {index + 1}. {q.content || "Pertanyaan"}
-              </span>
-              <span className="text-xs text-neutral3">· {q.points} poin</span>
+          <div key={q.id} className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 flex flex-col">
+            {/* Card Header (Index & Points Badge) */}
+            <div className="flex items-center justify-between mb-3">
+              <div className="text-sm font-bold text-[#0F172A]">
+                {index + 1}.
+              </div>
+              <div className="px-3 py-1 bg-[#E8F0FE] text-[#1A73E8] text-xs font-semibold rounded-full">
+                {q.points} poin
+              </div>
+            </div>
+            
+            {/* Question Content */}
+            <div className="text-sm font-semibold text-[#0F172A] mb-4 leading-relaxed">
+              {q.content || "Pertanyaan"}
             </div>
 
             {/* Question type: Single Choice */}
             {q.type === "single" && q.options && (
-              <div className="space-y-1">
+              <div className={isAdminOrAsisten ? "space-y-3 mb-2" : "space-y-2 mb-2"}>
                 {q.options.map((opt) => {
                   const isSelected = answers[q.id] === opt.label;
                   const isCorrect = isAdminOrAsisten && opt.is_correct === true;
+                  
+                  if (isAdminOrAsisten) {
+                    return (
+                      <label
+                        key={opt.id}
+                        className={`flex items-center gap-2.5 py-1.5 text-sm ${
+                          isCorrect ? "text-[#1A73E8] font-semibold" : "text-[#475569]"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          checked={isCorrect}
+                          disabled
+                          className="w-4 h-4 text-[#1A73E8]"
+                        />
+                        <span>{opt.label}</span>
+                      </label>
+                    );
+                  }
+
                   return (
                     <label
                       key={opt.id}
-                      onClick={isCorrect ? (e) => e.preventDefault() : undefined}
-                      className={`flex items-center gap-2 p-2 rounded-lg border transition-colors ${isCorrect ? "border-blue-500 bg-blue-50" : isSelected ? "border-primary1 bg-primary1/5" : "border-neutral4 hover:border-primary1/50"}`}
+                      className={`flex items-start gap-2.5 py-1.5 cursor-pointer text-sm text-[#475569] hover:text-[#1A73E8] transition-colors`}
                     >
                       <input
                         type="radio"
                         name={`question-${q.id}`}
-                        checked={isCorrect || isSelected}
-                        onChange={() => !isCorrect && handleSingleChoice(q.id, opt.label)}
-                        className="w-4 h-4 text-primary1"
+                        checked={isSelected}
+                        onChange={() => handleSingleChoice(q.id, opt.label)}
+                        className="w-4 h-4 mt-0.5 text-[#1A73E8] border-gray-300 focus:ring-[#1A73E8]"
                       />
-                      <span className={`text-sm ${isCorrect ? "text-neutral1 font-medium" : "text-neutral1"}`}>{opt.label}</span>
-                      {isCorrect && (
-                        <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
-                      )}
+                      <span className={`${isSelected ? "text-[#1A73E8] font-semibold" : ""}`}>
+                        {opt.label}
+                      </span>
                     </label>
                   );
                 })}
@@ -124,27 +222,45 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
 
             {/* Question type: Multiple Choice */}
             {q.type === "multiple" && q.options && (
-              <div className="space-y-1">
+              <div className={isAdminOrAsisten ? "space-y-3 mb-2" : "space-y-2 mb-2"}>
                 {q.options.map((opt) => {
                   const selectedOptions = (answers[q.id] as string[]) || [];
                   const isSelected = selectedOptions.includes(opt.label);
                   const isCorrect = isAdminOrAsisten && opt.is_correct === true;
+                  
+                  if (isAdminOrAsisten) {
+                    return (
+                      <label
+                        key={opt.id}
+                        className={`flex items-center gap-2.5 py-1.5 text-sm ${
+                          isCorrect ? "text-[#1A73E8] font-semibold" : "text-[#475569]"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isCorrect}
+                          disabled
+                          className="w-4 h-4 text-[#1A73E8] rounded"
+                        />
+                        <span>{opt.label}</span>
+                      </label>
+                    );
+                  }
+
                   return (
                     <label
                       key={opt.id}
-                      onClick={isCorrect ? (e) => e.preventDefault() : undefined}
-                      className={`flex items-center gap-2 p-2 rounded-lg border transition-colors ${isCorrect ? "border-blue-500 bg-blue-50" : isSelected ? "border-primary1 bg-primary1/5" : "border-neutral4 hover:border-primary1/50"}`}
+                      className={`flex items-start gap-2.5 py-1.5 cursor-pointer text-sm text-[#475569] hover:text-[#1A73E8] transition-colors`}
                     >
                       <input
                         type="checkbox"
-                        checked={isCorrect || isSelected}
-                        onChange={() => !isCorrect && handleMultipleChoice(q.id, opt.label, !isSelected)}
-                        className="w-4 h-4 text-primary1 rounded"
+                        checked={isSelected}
+                        onChange={() => handleMultipleChoice(q.id, opt.label, !isSelected)}
+                        className="w-4 h-4 mt-0.5 text-[#1A73E8] border-gray-300 focus:ring-[#1A73E8] rounded"
                       />
-                      <span className={`text-sm ${isCorrect ? "text-neutral1 font-medium" : "text-neutral1"}`}>{opt.label}</span>
-                      {isCorrect && (
-                        <span className="ml-auto text-xs text-blue-600 font-medium">Jawaban Benar</span>
-                      )}
+                      <span className={`${isSelected ? "text-[#1A73E8] font-semibold" : ""}`}>
+                        {opt.label}
+                      </span>
                     </label>
                   );
                 })}
@@ -153,42 +269,48 @@ export default function QuizForm({ questions, isAdminOrAsisten = false, onSubmit
 
             {/* Question type: Short Text */}
             {q.type === "shorttext" && (
-              <input
-                type="text"
-                placeholder="Ketik jawaban singkat..."
-                value={isAdminOrAsisten ? (q.correct_answer_text || "") : ((answers[q.id] as string) || "")}
-                readOnly={isAdminOrAsisten}
-                onChange={(e) => !isAdminOrAsisten && handleTextAnswer(q.id, e.target.value)}
-                className={`w-full border rounded-lg px-4 py-3 text-base outline-none transition-colors ${isAdminOrAsisten ? "border-blue-500 bg-blue-50 cursor-default" : "border-neutral4 focus:border-primary1"}`}
-              />
+              <div className="mb-2">
+                <input
+                  type="text"
+                  placeholder="Ketik jawaban singkat..."
+                  value={isAdminOrAsisten ? (q.correct_answer_text || "") : ((answers[q.id] as string) || "")}
+                  readOnly={isAdminOrAsisten}
+                  onChange={(e) => !isAdminOrAsisten && handleTextAnswer(q.id, e.target.value)}
+                  className={`w-full border rounded-lg px-4 py-2.5 text-sm outline-none transition-colors ${isAdminOrAsisten ? "border-blue-500 bg-blue-50 cursor-default" : "border-neutral4 focus:border-primary1"}`}
+                />
+              </div>
             )}
 
             {/* Question type: Long Text */}
             {q.type === "longtext" && (
-              <textarea
-                placeholder={isAdminOrAsisten ? "Tidak ada kunci jawaban — penilaian manual" : "Ketik jawaban panjang..."}
-                rows={4}
-                value={(answers[q.id] as string) || ""}
-                readOnly={isAdminOrAsisten}
-                disabled={isAdminOrAsisten}
-                onChange={(e) => !isAdminOrAsisten && handleTextAnswer(q.id, e.target.value)}
-                className={`w-full border rounded-lg px-4 py-3 text-base outline-none transition-colors resize-none ${isAdminOrAsisten
-                  ? "border-neutral4 bg-neutral5 text-neutral3 cursor-not-allowed"
-                  : "border-neutral4 focus:border-primary1"
-                  }`}
-              />
+              <div className="mb-2">
+                <textarea
+                  placeholder={isAdminOrAsisten ? "Tidak ada kunci jawaban — penilaian manual" : "Ketik jawaban panjang..."}
+                  rows={4}
+                  value={(answers[q.id] as string) || ""}
+                  readOnly={isAdminOrAsisten}
+                  disabled={isAdminOrAsisten}
+                  onChange={(e) => !isAdminOrAsisten && handleTextAnswer(q.id, e.target.value)}
+                  className={`w-full border rounded-lg px-4 py-2.5 text-sm outline-none transition-colors resize-none ${isAdminOrAsisten
+                    ? "border-neutral4 bg-neutral5 text-neutral3 cursor-not-allowed"
+                    : "border-neutral4 focus:border-primary1"
+                    }`}
+                />
+              </div>
             )}
 
             {/* Question type: Number */}
             {q.type === "number" && (
-              <input
-                type="number"
-                placeholder="0"
-                value={isAdminOrAsisten ? (q.correct_answer_text || "") : ((answers[q.id] as string) || "")}
-                readOnly={isAdminOrAsisten}
-                onChange={(e) => !isAdminOrAsisten && handleTextAnswer(q.id, e.target.value)}
-                className={`w-full border rounded-lg px-4 py-3 text-base outline-none transition-colors ${isAdminOrAsisten ? "border-blue-500 bg-blue-50 cursor-default" : "border-neutral4 focus:border-primary1"}`}
-              />
+              <div className="mb-2">
+                <input
+                  type="number"
+                  placeholder="0"
+                  value={isAdminOrAsisten ? (q.correct_answer_text || "") : ((answers[q.id] as string) || "")}
+                  readOnly={isAdminOrAsisten}
+                  onChange={(e) => !isAdminOrAsisten && handleTextAnswer(q.id, e.target.value)}
+                  className={`w-full border rounded-lg px-4 py-2.5 text-sm outline-none transition-colors ${isAdminOrAsisten ? "border-blue-500 bg-blue-50 cursor-default" : "border-neutral4 focus:border-primary1"}`}
+                />
+              </div>
             )}
           </div>
         ))}

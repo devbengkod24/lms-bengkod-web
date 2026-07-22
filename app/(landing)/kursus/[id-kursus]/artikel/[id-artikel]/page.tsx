@@ -411,7 +411,9 @@ const ArticlesPage = () => {
 
 const html = useMemo(() => {
     if (!detailArticle.content) return "";
-    return marked.parse(parseYoutube(detailArticle.content), {
+    // Strip h1 heading pertama dari konten markdown karena title sudah ada di header
+    const contentWithoutTitle = detailArticle.content.replace(/^#\s+[^\n]*\n?/, "");
+    return marked.parse(parseYoutube(contentWithoutTitle), {
       renderer,
       breaks: true,
       gfm: true,
@@ -478,7 +480,7 @@ const html = useMemo(() => {
         next: detailArticle.next,
       }}
     >
-      <div className="max-w-6xl mx-auto px-6 py-6">
+      <div className="max-w-4xl px-6 py-6">
         <div className="markdown-preview prose prose-slate">
           <MarkdownReader content={html} />
         </div>

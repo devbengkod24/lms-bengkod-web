@@ -170,17 +170,17 @@ function QuestionPreview({ question }: { question: QuizQuestion }) {
           return (
             <div
               key={i}
-              className={`flex items-center gap-2 text-sm ${isCorrect ? "text-primary1 font-medium" : "text-gray-400"}`}
+              className={`flex items-start gap-2.5 text-xs ${isCorrect ? "text-primary1 font-medium" : "text-[#888888]"}`}
             >
               <div
-                className={`w-3.5 h-3.5 border-2 ${isMultiple ? "rounded" : "rounded-full"} ${isCorrect ? "border-blue-500 bg-blue-500" : "border-gray-300"
+                className={`w-3.5 h-3.5 mt-0.5 border-2 flex-shrink-0 ${isMultiple ? "rounded" : "rounded-full"} ${isCorrect ? "border-blue-500 bg-white" : "border-gray-300"
                   } flex items-center justify-center`}
               >
                 {isCorrect && (
-                  <div className={`w-1.5 h-1.5 ${isMultiple ? "rounded-sm" : "rounded-full"} bg-white`} />
+                  <div className={`w-1.5 h-1.5 ${isMultiple ? "rounded-sm" : "rounded-full"} bg-blue-500`} />
                 )}
               </div>
-              <span>{o.text || `Opsi ${i + 1}`}</span>
+              <span className="leading-snug">{o.text || `Opsi ${i + 1}`}</span>
             </div>
           );
         })}
@@ -933,7 +933,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                                         })
                                       }
                                       onClick={(e) => e.stopPropagation()}
-                                      className="w-12 px-2 py-1 border border-gray-200 rounded text-sm text-center"
+                                      className="w-14 px-1 py-0.5 border border-gray-200 rounded text-sm text-center outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                       min="0"
                                     />
                                     <button
@@ -959,7 +959,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                                     </button>
                                   </div>
                                 </div>
-                                <p className="text-xs text-[#888888] mt-1">
+                                <p className="text-sm font-semibold text-[#0F172A] mt-1.5 leading-snug">
                                   {question.question || "Belum ada pertanyaan..."}
                                 </p>
                                 <QuestionPreview question={question} />
@@ -1182,15 +1182,15 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                                 : "rounded"
                                 } ${activeQuestion.type === "single"
                                   ? option.id === activeQuestion.correctAnswer
-                                    ? "border-blue-500 bg-blue-500"
+                                    ? "border-blue-500 bg-white"
                                     : "border-gray-300"
                                   : Array.isArray(activeQuestion.correctAnswer) &&
                                     activeQuestion.correctAnswer.includes(
                                       option.id,
                                     )
-                                    ? "border-blue-500 bg-blue-500"
+                                    ? "border-blue-500 bg-white"
                                     : "border-gray-300"
-                                } flex items-center justify-center`}
+                                } flex items-center justify-center p-0 box-border`}
                             >
                               {(activeQuestion.type === "single"
                                 ? option.id === activeQuestion.correctAnswer
@@ -1199,7 +1199,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                                   option.id,
                                 )) && (
                                   <div
-                                    className={`w-2 h-2 ${activeQuestion.type === "single" ? "rounded-full" : "rounded-sm"} bg-white`}
+                                    className={`w-2 h-2 ${activeQuestion.type === "single" ? "rounded-full" : "rounded-sm"} bg-blue-500`}
                                   />
                                 )}
                             </button>
