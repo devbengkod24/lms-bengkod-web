@@ -1,4 +1,4 @@
-﻿import { createDiscussionReply } from "@/app/api/student/course";
+import { createDiscussionReply } from "@/app/api/student/course";
 import { useRef, useState } from "react";
 import Image from "next/image";
 import EmojiPicker from "emoji-picker-react";
@@ -26,11 +26,13 @@ const DiscussionReplyForm = ({ idCourse, idDiscussion, onReplySubmit }) => {
       });
 
       try {
+        console.log("Reply submitted:", formData);
         await createDiscussionReply(Number(idCourse), idDiscussion, formData);
         setReplyText("");
         setReplyImages([]);
         onReplySubmit();
       } catch (error) {
+        
       }
     }
   };
@@ -91,7 +93,7 @@ const DiscussionReplyForm = ({ idCourse, idDiscussion, onReplySubmit }) => {
                 onClick={() => removeImage(index)}
                 className="absolute top-0 right-0 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-sm"
               >
-                Ã—
+                ×
               </button>
             </div>
           ))}

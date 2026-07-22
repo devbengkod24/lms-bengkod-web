@@ -1,4 +1,4 @@
-﻿import axios, { AxiosResponse } from "axios";
+import axios, { AxiosResponse } from "axios";
 import {
   createPatchRequest,
   createPostRequest,
@@ -273,10 +273,12 @@ export const exportAdminFinalExamTemplate = async () => {
     return response;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response) {
+      
       throw new Error(
         error.response.data.message || "Failed to export grades and attendance"
       );
     } else {
+      
       throw new Error("An unexpected error occurred");
     }
   }

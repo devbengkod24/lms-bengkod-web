@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import {
   getAdminDetailLearningPath2,
 } from "@/app/api/admin/learning-path";
@@ -56,6 +56,7 @@ const DashboardDetailLearningPathPage = () => {
           category: data.category || "",
         });
       } catch (err) {
+        
       }
     };
     fetchData();
@@ -84,6 +85,7 @@ const DashboardDetailLearningPathPage = () => {
       );
       setListLearningItem(responseArticle.data);
     } catch (err) {
+      
     }
   };
 

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import StudentDashboardEventSlider from "@/app/(dashboard)/dashboard/student/_components/StudentDashboardEventSlider";
 import React, { useEffect, useState } from "react";
 import Stats from "./_components/Stats";
@@ -19,6 +19,7 @@ const StudentPage = () => {
         const response = await getStudentDashboardV3();
         setDashboardData(response.data);
       } catch (err: any) {
+        
         setError(err?.message || "Gagal memuat dashboard");
       } finally {
         setLoading(false);

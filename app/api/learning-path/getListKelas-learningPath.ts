@@ -1,4 +1,4 @@
-﻿import axios, { AxiosResponse } from "axios";
+import axios, { AxiosResponse } from "axios";
 import {
   ListKelasPath,
   ListKelasPathResponse,
@@ -14,6 +14,7 @@ export const getListKelasLearningPath = async (
     );
     return response.data;
   } catch (error) {
+    
     throw error;
   }
 };

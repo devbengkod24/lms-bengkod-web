@@ -1,4 +1,4 @@
-﻿import axios, { AxiosResponse } from "axios";
+import axios, { AxiosResponse } from "axios";
 import { KelasRespon } from "@/app/interface/Kelas";
 
 const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
@@ -14,6 +14,7 @@ export const getDetaiLearningPath = async (
     );
     return response.data;
   } catch (error) {
+    
     throw error;
   }
 };

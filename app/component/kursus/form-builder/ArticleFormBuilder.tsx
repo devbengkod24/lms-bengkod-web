@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -330,6 +330,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
         !isNaN(Number(itemId)) &&
         Number(itemId) > 1e12;
 
+      console.log("[ArticleFormBuilder] Checking load condition:", {
         itemId,
         numericItemId,
         isTemporaryId,
@@ -365,6 +366,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
         numericItemId > 0 &&
         !skipApiFetch
       ) {
+        console.log(
           "[ArticleFormBuilder] Fetching from API for itemId:",
           numericItemId,
           isSectionLevel
@@ -377,6 +379,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
         isFetchingRef.current = true;
         fetchFn(numericItemId)
           .then((res) => {
+            console.log("[ArticleFormBuilder] API response:", res);
             // createRequest already returns response.data directly
             const data = res;
             if (data?.builder_fields && Array.isArray(data.builder_fields)) {
@@ -402,21 +405,19 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
                   };
                 },
               );
+              console.log("[ArticleFormBuilder] Loaded blocks:", loadedBlocks);
               setBlocks(loadedBlocks);
             }
             if (data?.title) {
               setTitle(data.title);
             }
           })
-          .catch((err) =>
-              "[ArticleFormBuilder] Failed to load sub-section:",
-              err,
-            ),
-          )
+          .catch(() => {})
           .finally(() => {
             isFetchingRef.current = false;
           });
       } else {
+        console.log(
           "[ArticleFormBuilder] Using localStorage fallback, storageKey:",
           storageKey,
         );
@@ -510,11 +511,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
             setTitle(data.title);
           }
         })
-        .catch((err) =>
-            "[ArticleFormBuilder] Failed to reload after template apply:",
-            err,
-          ),
-        );
+        .catch(() => {});
     }
   }, [itemId, subSectionId, parentSectionId, isSectionLevel]);
 
@@ -570,6 +567,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
         setActiveBlockId(loadedBlocks[0]?.id || null);
         toast.success("Template diterapkan ke canvas");
       } catch (error) {
+        
         toast.error("Gagal memuat template");
       }
       return;

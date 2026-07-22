@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -67,6 +67,7 @@ const HomeDashboardEventPage = () => {
         setTotalPages(response.meta.pagination.total_pages); // Set total halaman dari meta pagination API
       }
     } catch (error) {
+      
     } finally {
       setIsLoading(false);
     }
@@ -82,6 +83,7 @@ const HomeDashboardEventPage = () => {
       setSelectedImage(response.data); // Set the selected image
       setIsModalOpenEdit(true); // Open the modal
     } catch (error) {
+      
     }
   };
 
@@ -97,6 +99,7 @@ const HomeDashboardEventPage = () => {
       toast.success(getApiSuccessMessage(response, `Berhasil menghapus event`));
       fetchData();
     } catch (error) {
+      
       toast.error(getApiErrorMessage(error, `Gagal menghapus event`));
     }
   };

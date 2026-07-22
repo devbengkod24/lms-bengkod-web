@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -44,7 +44,7 @@ const DetailKelasPageSesi = () => {
   const [isKetModalOpen, setIsKetModalOpen] = useState(false);
   const [user, setUser] = useState<{ role: string | null }>({ role: null });
 
-  // â”€â”€ role â”€â”€
+  // ── role ──
   useEffect(() => {
     getRole()
       .then((res) => {
@@ -54,7 +54,7 @@ const DetailKelasPageSesi = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  // â”€â”€ session â”€â”€
+  // ── session ──
   const fetchDetailSession = useCallback(async () => {
     try {
       if (typeof sesi !== "string") throw new Error("sesi harus string");
@@ -78,7 +78,7 @@ const DetailKelasPageSesi = () => {
     if (sesi?.length > 0) fetchDetailSession();
   }, [sesi, fetchDetailSession]);
 
-  // â”€â”€ QR interval â”€â”€
+  // ── QR interval ──
   useEffect(() => {
     if (!qrText) return;
     if (countdownIntervalRef.current || generateIntervalRef.current) return;
@@ -106,6 +106,7 @@ const DetailKelasPageSesi = () => {
       const res = await getGenerateQr(sesi, role_user);
       setQrText(res.data.presence.qr_code);
     } catch (err) {
+      
     }
   };
 
@@ -123,6 +124,7 @@ const DetailKelasPageSesi = () => {
       await postManualPresence(Number(sesi), student, isAttend, role_user);
       fetchDetailSession();
     } catch (err) {
+      
     }
   };
 
@@ -178,7 +180,7 @@ const DetailKelasPageSesi = () => {
 
   return (
     <>
-      {/* â”€â”€ HERO â”€â”€ */}
+      {/* ── HERO ── */}
       <div
         className="relative rounded-2xl overflow-hidden mb-5 px-8 py-7 flex items-center justify-between"
         style={{
@@ -246,7 +248,7 @@ const DetailKelasPageSesi = () => {
         </div>
       </div>
 
-      {/* â”€â”€ STAT CARDS â”€â”€ */}
+      {/* ── STAT CARDS ── */}
       <div className="grid grid-cols-3 gap-4 mb-5">
         {[
           {
@@ -289,10 +291,10 @@ const DetailKelasPageSesi = () => {
         ))}
       </div>
 
-      {/* â”€â”€ CONTENT GRID â”€â”€ */}
+      {/* ── CONTENT GRID ── */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-4 items-start">
 
-        {/* â”€â”€ TABLE CARD â”€â”€ */}
+        {/* ── TABLE CARD ── */}
         <div className="bg-white rounded-2xl border border-[#E2E8FF] overflow-hidden shadow-sm">
           <div className="px-5 py-4 border-b border-[#E2E8FF] flex items-center gap-2">
             <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 0 24 24" width="18px" fill="#1D4ED8">
@@ -394,7 +396,7 @@ const DetailKelasPageSesi = () => {
           </div>
         </div>
 
-        {/* â”€â”€ SIDEBAR â”€â”€ */}
+        {/* ── SIDEBAR ── */}
         <div className="flex flex-col gap-4">
 
           {/* QR Card */}

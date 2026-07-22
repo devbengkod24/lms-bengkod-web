@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, useEffect, useCallback } from "react";
 import Cookies from "js-cookie";
 import ApexCharts from "apexcharts";
@@ -129,6 +129,7 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
                 image: d.image,
               } as Assistant;
             } catch (e) {
+              
               return null;
             }
           }),
@@ -163,6 +164,7 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
       setTotalPages(responseAssigment.data?.meta?.pagination?.total_pages ?? 1);
 
     } catch (err) {
+      
       setError("Failed to fetch classrooms");
     } finally {
       setLoading(false);
@@ -368,18 +370,22 @@ export function useClassroom({ classroomId, role_user, access }: UseClassroomOpt
       let results: Student[] = [];
       try {
         const dropdownRes = await getAdminDropdownStudents(term);
+        console.log("[addStudent] dropdown response:", dropdownRes?.data);
         results = normalize(dropdownRes?.data);
       } catch (err) {
+        console.warn("[addStudent] dropdown endpoint gagal, fallback ke list:", err);
       }
 
       // Fallback ke endpoint list admin jika dropdown tidak return hasil.
       if (results.length === 0) {
         const listRes = await getAllStudentData(term, 1, 5);
+        console.log("[addStudent] list response:", listRes?.data);
         results = normalize(listRes?.data);
       }
 
       setStudentSearchResults(results);
     } catch (error) {
+      
       setStudentSearchResults([]);
     }
   };

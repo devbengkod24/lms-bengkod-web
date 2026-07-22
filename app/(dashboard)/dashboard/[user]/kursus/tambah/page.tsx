@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React, { useEffect, useRef, useState } from "react";
 import Input from "@/app/component/general/Input";
 import Button from "@/app/component/general/Button";
@@ -62,6 +62,7 @@ const TambahKursusPage = () => {
       const response = await getSelectLecture();
       setSelectLectureApi(response.data);
     } catch (error) {
+      
     }
   };
 
@@ -118,6 +119,7 @@ const TambahKursusPage = () => {
       }));
       setSearchTerm(response.data.name);
     } catch (error) {
+      
     }
   };
 

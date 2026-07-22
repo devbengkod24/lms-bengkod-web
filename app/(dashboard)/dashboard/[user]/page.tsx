@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { getRole } from "@/app/api/general";
 import Cookies from "js-cookie";
 import Link from "next/link";
@@ -23,6 +23,7 @@ const HomeDashboardPage = () => {
         const responseUserRole = await getRole();
         setUserRole(responseUserRole.data);
       } catch (err) {
+        
       } finally {
         setIsLoading(false);
       }

@@ -1,4 +1,4 @@
-﻿import axios from "axios";
+import axios from "axios";
 import { MenuPath } from "@/app/interface/LearningPath";
 
 const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
@@ -10,6 +10,7 @@ export const getMenuLearningPath = async (): Promise<MenuPath[]> => {
     );
     return response.data.data;
   } catch (error) {
+    
     throw error;
   }
 };

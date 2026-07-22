@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -80,6 +80,7 @@ export default function PenilaianTugas() {
       window.URL.revokeObjectURL(url);
       toast.success(getApiSuccessMessage(response, "Semua file berhasil didownload!"));
     } catch (error: any) {
+      
       toast.error(getApiErrorMessage(error, "Gagal mendownload file."));
     } finally {
       setIsDownloading(false);
@@ -115,6 +116,7 @@ export default function PenilaianTugas() {
         }
       }
     } catch (error) {
+      
     }
   }, [searchTerm, currentPage, itemsPerPage]);
 
@@ -145,6 +147,7 @@ export default function PenilaianTugas() {
             getRolePath(role_user)
           );
         } catch (error) {
+          
         }
       }
       hasAutoForceSubmitted.current = true;

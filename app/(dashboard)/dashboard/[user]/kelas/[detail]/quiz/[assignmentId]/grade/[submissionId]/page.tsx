@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useSearchParams, useParams } from "next/navigation";
 import React, { useState, useEffect } from "react";
@@ -165,7 +165,7 @@ export default function QuizGradePage() {
                   <span className="text-base font-medium text-neutral1">
                     {index + 1}. {q.content || "Pertanyaan"}
                   </span>
-                  <span className="text-xs text-neutral3">Â· {answer?.score || "0"} poin</span>
+                  <span className="text-xs text-neutral3">· {answer?.score || "0"} poin</span>
                 </div>
                 {(q.type === "single" || q.type === "multiple" || q.type === "shorttext" || q.type === "number") && (
                   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${Number(answer?.score || 0) > 0 ? "bg-blue-100 text-blue-600" : "bg-red-100 text-red-600"}`}>

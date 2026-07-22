@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React, { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import "react-toastify/dist/ReactToastify.css";
@@ -131,6 +131,7 @@ export default function DetailTambahKelas() {
     }
 
     try {
+      console.log("[handleSave] data.blocks:", JSON.stringify(data.blocks, null, 2));
 
       const builderFields = data.blocks.map((block, idx) => {
         const isFileType = block.type === "file" || block.type === "file_upload";
@@ -192,6 +193,7 @@ export default function DetailTambahKelas() {
         end_time: data.deadline || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
       };
 
+      console.log("[handleSave] payload:", JSON.stringify(payload, null, 2));
 
       const response: any = isAdmin
         ? await createAssignmentAdmin(IdClassroom, payload)
@@ -201,6 +203,7 @@ export default function DetailTambahKelas() {
       const rolePath = getRolePath(role_user || "admin");
       router.replace(`/dashboard/${rolePath}/kelas/${IdClassroom}/tambah-tugas?idClassroom=${IdClassroom}`);
     } catch (error: any) {
+      
       toast.error(getApiErrorMessage(error, "Gagal menyimpan tugas"));
     }
   };

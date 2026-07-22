@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React, { useEffect, useRef, useState } from "react";
 import { SelectLecture, SelectPath } from "@/app/interface/SelectData";
 import {
@@ -111,6 +111,7 @@ const TambahKelasPremiumPage = () => {
         setSelectCategoryApi(categories.data);
         setAssistantList(assistants.data || []);
       } catch (error) {
+        
       }
     };
     fetchAll();

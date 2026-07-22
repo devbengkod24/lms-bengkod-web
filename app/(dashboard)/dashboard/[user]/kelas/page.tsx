@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
@@ -55,6 +55,7 @@ const HomeDashboardKelasPage = () => {
         const response = await getRole();
         setUser({ role: response.data.role });
       } catch (error) {
+        
       }
     };
     fetchRole();
@@ -79,6 +80,7 @@ const HomeDashboardKelasPage = () => {
         kategoriFilter
       );
 
+      console.log("[kelas] getAllClassroomV3 response:", response);
 
       const dataArr = Array.isArray(response?.data) ? response.data : [];
       const totalPagesVal =
@@ -97,6 +99,7 @@ const HomeDashboardKelasPage = () => {
       setTotalPages(totalPagesVal);
       setLoading(false);
     } catch (error) {
+      
       setError("Gagal mengambil data kelas");
     }
   }, [
@@ -139,7 +142,7 @@ const HomeDashboardKelasPage = () => {
           </p>
         </div>
 
-        {/* Searching + Button â€” mobile: stack vertikal (search full width -> filter 2 kolom -> tombol full width); desktop: sejajar seperti biasa */}
+        {/* Searching + Button — mobile: stack vertikal (search full width -> filter 2 kolom -> tombol full width); desktop: sejajar seperti biasa */}
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 sm:gap-2 pb-4 px-2 sm:px-0">
 
           {/* Search + Filter group */}
@@ -209,7 +212,7 @@ const HomeDashboardKelasPage = () => {
             )}
           </div>
 
-          {/* Tombol Tambah Kelas â€” full width di mobile */}
+          {/* Tombol Tambah Kelas — full width di mobile */}
           {role_user == "superadmin" || role_user == "admin" ? (
             <button
               onClick={() => setIsTypeModalOpen(true)}
@@ -293,7 +296,7 @@ const HomeDashboardKelasPage = () => {
                       ) : null}
                       {classroom.time_start && classroom.time_end ? (
                         <span className="bg-green-50 text-green-700 px-2.5 py-1 rounded-md text-[11px] font-medium">
-                          {classroom.time_start}â€“{classroom.time_end}
+                          {classroom.time_start}–{classroom.time_end}
                         </span>
                       ) : null}
                       {classroom.room ? (

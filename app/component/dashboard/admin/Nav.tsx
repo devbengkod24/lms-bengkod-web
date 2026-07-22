@@ -1,4 +1,4 @@
-﻿import { logout } from "@/app/api/auth";
+import { logout } from "@/app/api/auth";
 import { getProfile } from "@/app/api/general";
 import Avatar from "@/app/component/general/Avatar";
 import Link from "next/link";
@@ -82,6 +82,7 @@ const Nav = ({ open, setOpen, breadcrumbItems = [] }: NavProps) => {
       await logout();
       window.location.href = "/";
     } catch (error) {
+      
     }
   };
 
@@ -137,7 +138,7 @@ const Nav = ({ open, setOpen, breadcrumbItems = [] }: NavProps) => {
                     <React.Fragment key={index}>
                       {index > 0 && (
                         <span className={`mx-2 shrink-0 ${hideOnMobile ? "hidden lg:inline" : ""}`}>
-                          â€º
+                          ›
                         </span>
                       )}
                       {isFirst && hiddenItems.length > 0 && (

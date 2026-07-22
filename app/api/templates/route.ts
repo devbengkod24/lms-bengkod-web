@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { createRequest } from "../request";
 
 export async function GET(request: Request) {
@@ -15,6 +15,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json(response);
   } catch (error) {
+    
     return NextResponse.json(
       { message: "Failed to fetch templates", templates: [] },
       { status: 500 }

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import {
   getAdminDetailLearningPath,
   putAdminLearningPath,
@@ -54,6 +54,7 @@ const DashboardEditLearningPathPage = () => {
           type_path: data.type_path || "",
         });
       } catch (err) {
+        
       }
     };
     fetchData();

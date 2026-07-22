@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { getDetailCourse } from "@/app/api/courses";
 import Footer from "@/app/component/general/Footer";
 import Header from "@/app/component/general/Header";
@@ -134,6 +134,7 @@ const DetailKursusPage = () => {
         const responseDetailCourse = await getDetailCourse(idKursus);
         setDetailKursus(responseDetailCourse.data);
       } catch (err) {
+        
       } finally {
         setIsLoading(false);
       }
@@ -173,7 +174,7 @@ const DetailKursusPage = () => {
     return (
       <div className="bg-[#F8FAFF] min-h-screen">
         <Header />
-        {/* â”€â”€ HERO SKELETON â”€â”€ */}
+        {/* ── HERO SKELETON ── */}
         <section
           className="relative px-4 md:px-8 lg:px-16 pt-12 pb-8 md:pt-14 md:pb-10 bg-cover bg-no-repeat border-b border-slate-100"
           style={{ backgroundImage: "url('/img/bg-detail-kelas.png')" }}
@@ -219,7 +220,7 @@ const DetailKursusPage = () => {
           </div>
         </section>
 
-        {/* â”€â”€ KEUNTUNGAN SKELETON â”€â”€ */}
+        {/* ── KEUNTUNGAN SKELETON ── */}
         <section className="bg-white border-b border-slate-100">
           <div className="max-w-7xl mx-auto px-4 md:px-8 lg:px-16 py-12 md:py-14">
             <div className="h-6 w-64 bg-slate-200 rounded animate-pulse mb-7" />
@@ -236,7 +237,7 @@ const DetailKursusPage = () => {
           </div>
         </section>
 
-        {/* â”€â”€ TESTIMONI SKELETON â”€â”€ */}
+        {/* ── TESTIMONI SKELETON ── */}
         <section
           className="relative px-4 md:px-8 lg:px-16 py-16 md:py-20 overflow-hidden"
           style={{ background: "linear-gradient(135deg, #1E40AF 0%, #2563EB 50%, #3B82F6 100%)" }}
@@ -280,7 +281,7 @@ const DetailKursusPage = () => {
     <div className="bg-[#F8FAFF] min-h-screen">
       <Header />
 
-      {/* â”€â”€ HERO â”€â”€ */}
+      {/* ── HERO ── */}
       <section
         className="relative px-4 md:px-8 lg:px-16 pt-12 pb-8 md:pt-14 md:pb-10 bg-cover bg-no-repeat border-b border-slate-100"
         style={{ backgroundImage: "url('/img/bg-detail-kelas.png')" }}
@@ -299,10 +300,10 @@ const DetailKursusPage = () => {
         </Link>
 
         <div className="relative z-10 max-w-7xl mx-auto">
-          {/* MOBILE layout: thumbnail full-width banner â†’ meta â†’ CTA */}
+          {/* MOBILE layout: thumbnail full-width banner → meta → CTA */}
           {/* DESKTOP layout: thumbnail | meta | CTA side by side */}
 
-          {/* Thumbnail â€” centered card on mobile, fixed box on desktop */}
+          {/* Thumbnail — centered card on mobile, fixed box on desktop */}
           <div className="flex justify-center mb-6 lg:hidden">
             <div className="w-[90%] max-w-[360px] h-64 rounded-2xl overflow-hidden">
               {detailKursus.image ? (
@@ -399,7 +400,7 @@ const DetailKursusPage = () => {
         </div>
       </section>
 
-      {/* â”€â”€ KEUNTUNGAN â”€â”€ */}
+      {/* ── KEUNTUNGAN ── */}
       <section className="bg-white border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-4 md:px-8 lg:px-16 py-12 md:py-14">
           <h2 className="font-bold text-xl text-slate-900 mb-7">
@@ -427,7 +428,7 @@ const DetailKursusPage = () => {
         </div>
       </section>
 
-      {/* â”€â”€ TESTIMONI â”€â”€ */}
+      {/* ── TESTIMONI ── */}
       {detailKursus.testimonials && detailKursus.testimonials.length > 0 && (
         <section
           className="relative px-4 md:px-8 lg:px-16 py-16 md:py-20 overflow-hidden"

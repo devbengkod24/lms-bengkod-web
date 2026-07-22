@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import Cookies from "js-cookie";
@@ -52,6 +52,7 @@ const HomeDashboardFeedbackPage = () => {
         setTotalPages(response.meta.pagination.total_pages);
       }
     } catch (error) {
+      
     } finally {
       setIsLoading(false);
     }
@@ -81,8 +82,10 @@ const HomeDashboardFeedbackPage = () => {
       fetchData();
       handleCloseModal();
     } catch (error) {
+      
       toast.error(getApiErrorMessage(error, `Gagal Menghapus Feedback : ${feedbackName}`));
       if (error instanceof Error) {
+        
       }
     }
   };

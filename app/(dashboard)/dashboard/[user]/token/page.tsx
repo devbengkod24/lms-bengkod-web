@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import Button from "@/app/component/general/Button";
 import Input from "@/app/component/general/Input";
 import Modal from "@/app/component/general/Modal";
@@ -79,6 +79,7 @@ const HomeDashboardTokenPage = () => {
       setIsModalSendTokenByFormOpen(false);
     } catch (error) {
       // Log error and show toast message
+      console.log(error);
       toast.error(getApiErrorMessage(error, "Gagal Mengirimkan Token"));
     }
   };
@@ -99,6 +100,7 @@ const HomeDashboardTokenPage = () => {
       setIsModalSendTokenByExcelOpen(false);
     } catch (error) {
       // Log error and show toast message
+      console.log(error);
       toast.error(getApiErrorMessage(error, "Gagal Mengirimkan Token by Excel"));
     }
   };
@@ -124,6 +126,7 @@ const HomeDashboardTokenPage = () => {
         setTotalPages(response.meta.pagination.total_pages);
       }
     } catch (error) {
+      
     }
   }, [used, expired, role_user, access_token, currentPage, itemsPerPage]);
 
@@ -134,7 +137,9 @@ const HomeDashboardTokenPage = () => {
     try {
       const response = await getClassroomCategory();
       setClassroomCategory(response.data);
+      console.log(response.data);
     } catch (error) {
+      
     }
   };
 
@@ -188,6 +193,7 @@ const HomeDashboardTokenPage = () => {
       setIsModalGenerateTokenOpen(false);
     } catch (error) {
       // Log error and show toast message
+      
       toast.error(getApiErrorMessage(error, "Gagal Generate Token"));
     }
   };
@@ -202,6 +208,7 @@ const HomeDashboardTokenPage = () => {
       saveAs(blob, "activate_tokens.xlsx");
     } catch (error) {
       // Log error and show toast message
+      
       toast.error(getApiErrorMessage(error, "Gagal Export Token"));
     }
   };

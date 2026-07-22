@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
 import { getSubSubSectionDetail, getSubSectionDetail, getContentDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse } from "@/app/api/kursus";
 import { uploadFile } from "@/app/api/request";
@@ -119,7 +119,7 @@ export default function ContentPage() {
       if (!target) return;
       const code = decodeURIComponent(target.getAttribute("data-code"));
       navigator.clipboard.writeText(code);
-      target.innerHTML = "âœ…";
+      target.innerHTML = "✅";
       setTimeout(() => { target.innerHTML = copyIcon; }, 1000);
     };
     document.addEventListener("click", handleCopy);
@@ -167,7 +167,7 @@ export default function ContentPage() {
         sections.forEach((section: any) => {
           if (section.type && section.type !== "SECTION") {
             // Section top-level yang bukan container (mis. QUIZ/ASSIGNMENT langsung di top-level),
-            // jadi dia sendiri yang navigable â€” bukan isi sub_sections-nya.
+            // jadi dia sendiri yang navigable — bukan isi sub_sections-nya.
             allItems.push({ id: section.id, name: section.name ?? section.title, type: section.type });
             return;
           }
@@ -191,7 +191,7 @@ export default function ContentPage() {
         const prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
         const nextItem = currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
 
-        // â”€â”€ helper: apply assignment submission data â”€â”€
+        // ── helper: apply assignment submission data ──
         const applyAssignmentSubmission = (submissionData: any) => {
           setAssignmentSubmissionStatus(submissionData.status || "");
           setAssignmentSubmittedAt(submissionData.last_attempted_at || "");
@@ -377,6 +377,7 @@ export default function ContentPage() {
           setContent("");
         }
       } catch (error) {
+        
       }
     };
     fetchArticleContent();
@@ -392,6 +393,7 @@ export default function ContentPage() {
         await markContentComplete(idKursus, apiType, contentId);
         addCompletedItem(contentId);
       } catch (error) {
+        
       }
     };
     markAsComplete();
@@ -430,6 +432,7 @@ export default function ContentPage() {
       addCompletedItem(contentId);
       toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
     } catch (error: any) {
+      
       toast.error(getApiErrorMessage(error, "Gagal mengirim jawaban. Silakan coba lagi."));
     } finally {
       setIsAssignmentSubmitting(false);
@@ -458,11 +461,11 @@ export default function ContentPage() {
         .quiz-radio.correct::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background-color: #185FA5; }
         .quiz-checkbox { width: 18px; height: 18px; border-radius: 4px; border: 2px solid #d1d5db; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
         .quiz-checkbox.correct { border-color: #185FA5; background-color: #185FA5; }
-        .quiz-checkbox.correct::after { content: 'âœ“'; color: white; font-size: 12px; }
+        .quiz-checkbox.correct::after { content: '✓'; color: white; font-size: 12px; }
       `}</style>
       <div className="w-full">
 
-        {/* â”€â”€ QUIZ â”€â”€ */}
+        {/* ── QUIZ ── */}
         {itemType === "QUIZ" && (
           <>
             {quizStatus === "loading" && (
@@ -524,7 +527,7 @@ export default function ContentPage() {
                         addCompletedItem(contentId);
                       }
                     } catch (error) {
-                      console.error("Error submitting quiz:", error);
+                      
                       toast.error(getApiErrorMessage(error, "Gagal submitting quiz. Silakan coba lagi."));
                     }
                   }}
@@ -553,7 +556,7 @@ export default function ContentPage() {
           </>
         )}
 
-        {/* â”€â”€ ASSIGNMENT â”€â”€ */}
+        {/* ── ASSIGNMENT ── */}
         {itemType === "ASSIGNMENT" && (
           <AssignmentView
             title={contentTitle}
@@ -575,7 +578,7 @@ export default function ContentPage() {
           />
         )}
 
-        {/* â”€â”€ ARTICLE â”€â”€ */}
+        {/* ── ARTICLE ── */}
         {itemType === "ARTICLE" && (
           <>
             <div className="flex items-center gap-2 mb-3">

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { getAdminListCourses } from "@/app/api/admin/course";
 import { postAdminLearningPath } from "@/app/api/admin/learning-path";
 import { postAdminLearningPathItem } from "@/app/api/admin/learning-path-item";
@@ -51,6 +51,7 @@ const DashboardTambahLearningPathItemPage = () => {
 
         setCourse(allCourses);
       } catch (error) {
+        
       }
     };
     fetchData();

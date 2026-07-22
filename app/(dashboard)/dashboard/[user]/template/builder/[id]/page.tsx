@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Modal from "@/app/component/general/Modal";
@@ -292,7 +292,7 @@ export default function EditBuilderPage() {
     QUIZ: "quiz",
     ASSIGNMENT: "tugas",
     ARTICLE: "artikel",
-    SECTION: "artikel", // â† tambah ini untuk data seeder lama
+    SECTION: "artikel", // ← tambah ini untuk data seeder lama
   };
 
   useEffect(() => {
@@ -322,6 +322,7 @@ export default function EditBuilderPage() {
           },
         ]);
       } catch (err) {
+        
       } finally {
         setIsLoading(false);
       }
@@ -334,10 +335,10 @@ export default function EditBuilderPage() {
   const isCompChoiceType = (comp: Component) =>
     comp.type === "single_choice" || comp.type === "multiple_choice";
 
-  // â”€â”€ Drag from toolbox â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Drag from toolbox ──────────────────────────────────────
   const handleToolDragStart = (type: string) => setDraggingType(type);
 
-  // â”€â”€ Drop on section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Drop on section ───────────────────────────────────────
   const handleSectionDragOver = (e: React.DragEvent, sid: string) => {
     e.preventDefault();
     setDragOverSection(sid);
@@ -369,7 +370,7 @@ export default function EditBuilderPage() {
     setDraggingType(null);
   };
 
-  // â”€â”€ Reorder components via Seret & Lepaskan â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Reorder components via Seret & Lepaskan ───────────────────
   const handleDragEnd = (result: DropResult) => {
     if (!result.destination) return;
     const srcIdx = result.source.index;
@@ -387,10 +388,10 @@ export default function EditBuilderPage() {
     );
   };
 
-  // â”€â”€ Select component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Select component ─────────────────────────────────────
   const handleSelectComp = (id: string) => setActiveCompId(id);
 
-  // â”€â”€ Remove component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Remove component ────────────────────────────────────
   const handleRemoveComp = (id: string) => {
     setSections((prev) =>
       prev.map((s) => ({ ...s, comps: s.comps.filter((c) => c.id !== id) })),
@@ -398,7 +399,7 @@ export default function EditBuilderPage() {
     if (activeCompId === id) setActiveCompId(null);
   };
 
-  // â”€â”€ Update component label â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Update component label ──────────────────────────────
   const handleUpdateLabel = (id: string, value: string) => {
     setSections((prev) =>
       prev.map((s) => ({
@@ -408,7 +409,7 @@ export default function EditBuilderPage() {
     );
   };
 
-  // â”€â”€ Update component hint â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Update component hint ───────────────────────────────
   const handleUpdateHint = (id: string, value: string) => {
     setSections((prev) =>
       prev.map((s) => ({
@@ -418,7 +419,7 @@ export default function EditBuilderPage() {
     );
   };
 
-  // â”€â”€ Save template (tunggu endpoint PUT dari backend) â”€â”€â”€â”€â”€â”€â”€
+  // ── Save template (tunggu endpoint PUT dari backend) ───────
   const handleSaveTemplate = async () => {
     if (!formTitle.trim()) {
       toast.error("Nama template belum diisi");
@@ -470,6 +471,7 @@ export default function EditBuilderPage() {
     };
 
     try {
+      console.log(
         "payload builder_fields:",
         JSON.stringify(payload.builder_fields, null, 2),
       );
@@ -477,6 +479,7 @@ export default function EditBuilderPage() {
       sessionStorage.setItem("template_saved", getApiSuccessMessage(response, "Template berhasil diperbarui!"));
       router.push("/dashboard/admin/template");
     } catch (err) {
+      
       toast.error(getApiErrorMessage(err, "Gagal menyimpan template. Coba lagi."));
     }
   };

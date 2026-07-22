@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import {
   createDiscussion,
   getDiscussions,
@@ -131,6 +131,7 @@ const DiskusiPage = () => {
     e.preventDefault();
 
     if (!formData.article_id) {
+      
       toast.error("Pilih artikel sebelum menyimpan.");
       return;
     }
@@ -154,6 +155,7 @@ const DiskusiPage = () => {
       setDiscussionsComment("");
       fetchData(selectedArticle);
     } catch (error) {
+      
       toast.error(getApiErrorMessage(error, "Gagal menyimpan diskusi."));
     }
   };
@@ -184,6 +186,7 @@ const DiskusiPage = () => {
       const responseArticles = await getListArticles2(parseInt(idCourse));
       setArticles(responseArticles.data);
     } catch (error) {
+      
     }
 
     // Get Discussions
@@ -194,6 +197,7 @@ const DiskusiPage = () => {
       );
       setDiscussions(responseDiscussions.data);
     } catch (error) {
+      console.log("Error fetching discussions:", error);
     }
   };
 
@@ -245,7 +249,7 @@ const DiskusiPage = () => {
       {/* Back button */}
       <div className="container mx-auto px-4 py-2">
         <Link href="#" className="flex items-center text-md font-medium">
-          <span className="mr-2">â†</span> Kembali
+          <span className="mr-2">←</span> Kembali
         </Link>
       </div>
 
@@ -385,7 +389,7 @@ const DiskusiPage = () => {
                           onClick={() => removeImage(index)}
                           className="absolute top-0 right-0 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-sm"
                         >
-                          Ã—
+                          ×
                         </button>
                       </div>
                     ))}

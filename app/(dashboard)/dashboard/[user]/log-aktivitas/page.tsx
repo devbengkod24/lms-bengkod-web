@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import Link from "next/link";
 import React, { use, useCallback, useEffect, useState } from "react";
 import Cookies from "js-cookie";
@@ -56,6 +56,7 @@ const HomeDashboardLogAktifitasMahasiswa = () => {
         setTotalPages(response.meta.pagination.total_pages); // Set total halaman dari meta pagination API
       }
     } catch (error) {
+      
     }
   }, [
     role_user,
@@ -90,6 +91,7 @@ const HomeDashboardLogAktifitasMahasiswa = () => {
 
       handleCloseModal();
     } catch (error) {
+      
       toast.error(getApiErrorMessage(error, "Gagal Menghapus Log Aktifitas"));
     }
   };

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -64,6 +64,7 @@ const HomeDashboardClasroomCategoryPage = () => {
         setTotalPages(response.meta.pagination.total_pages); // Set total halaman dari meta pagination API
       }
     } catch (error) {
+      
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
@@ -77,6 +78,7 @@ const HomeDashboardClasroomCategoryPage = () => {
       toast.success(getApiSuccessMessage(response, "Berhasil menghapus kategori kelas"));
       fetchData();
     } catch (error: any) {
+      
       toast.error(getApiErrorMessage(error, "Gagal menghapus kategori kelas"));
     }
   };

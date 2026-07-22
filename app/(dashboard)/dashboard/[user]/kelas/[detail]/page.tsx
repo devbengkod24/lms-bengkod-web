@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Cookies from "js-cookie";
@@ -130,6 +130,7 @@ export default function DashboardDetailKelasPage() {
       setQuizLoading(true);
       try {
         const response = await getQuizListByCourse(classroomId, "QUIZ") as any;
+        console.log("Quiz API response:", response);
         const courses = response?.courses || [];
         setQuizCourses(courses);
         // Auto-expand first course with items
@@ -138,6 +139,7 @@ export default function DashboardDetailKelasPage() {
           setExpandedCourses(new Set([`course-${firstWithItems.course_id}`]));
         }
       } catch (err) {
+        
       } finally {
         setQuizLoading(false);
       }
@@ -154,6 +156,7 @@ export default function DashboardDetailKelasPage() {
       setAssignmentLoading(true);
       try {
         const response = await getQuizListByCourse(classroomId, "ASSIGNMENT") as any;
+        console.log("Assignment API response:", response);
         const courses = response?.courses || [];
         setAssignmentCourses(courses);
         // Auto-expand first course with items
@@ -162,6 +165,7 @@ export default function DashboardDetailKelasPage() {
           setExpandedCourses(new Set([`course-${firstWithItems.course_id}`]));
         }
       } catch (err) {
+        
       } finally {
         setAssignmentLoading(false);
       }
@@ -203,7 +207,7 @@ export default function DashboardDetailKelasPage() {
 
   const router = useRouter();
 
-  // V3 Classroom History â€” finish/reopen state & handlers
+  // V3 Classroom History — finish/reopen state & handlers
   const [isFinishLoading, setIsFinishLoading] = React.useState(false);
   const [isReopenOpen, setIsReopenOpen] = React.useState(false);
   const [reopenEndDate, setReopenEndDate] = React.useState<string>("");
@@ -373,7 +377,7 @@ export default function DashboardDetailKelasPage() {
             }}
           />
 
-          {/* V3 Classroom History â€” admin only action bar (premium classes only) */}
+          {/* V3 Classroom History — admin only action bar (premium classes only) */}
           {isAdmin && !historyIsFree && (
             <div className="mt-4 rounded-[10px] border border-neutral4/70 bg-white px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-2 text-sm text-neutral2">
@@ -939,7 +943,7 @@ export default function DashboardDetailKelasPage() {
         </div>
       ))}
 
-      {/* V3 Classroom History â€” finish confirmation modal */}
+      {/* V3 Classroom History — finish confirmation modal */}
       {isFinishConfirmOpen && (
         <div
           className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
@@ -959,7 +963,7 @@ export default function DashboardDetailKelasPage() {
                 disabled={isFinishLoading}
                 className="text-neutral3 hover:text-neutral1 disabled:opacity-50"
               >
-                Ã—
+                ×
               </button>
             </div>
             <div className="mt-4">
@@ -992,7 +996,7 @@ export default function DashboardDetailKelasPage() {
         </div>
       )}
 
-      {/* V3 Classroom History â€” reopen modal with date input */}
+      {/* V3 Classroom History — reopen modal with date input */}
       {isReopenOpen && (
         <div
           className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
@@ -1012,7 +1016,7 @@ export default function DashboardDetailKelasPage() {
                 disabled={isReopenLoading}
                 className="text-neutral3 hover:text-neutral1 disabled:opacity-50"
               >
-                Ã—
+                ×
               </button>
             </div>
             <div className="mt-4 space-y-3">

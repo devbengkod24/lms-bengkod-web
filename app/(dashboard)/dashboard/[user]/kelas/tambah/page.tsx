@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import "react-toastify/dist/ReactToastify.css";
 import React, { useEffect, useRef, useState } from "react";
 import { ClassFormData, EditFormClassroom, Assistant } from "@/app/interface/Kelas";
@@ -112,6 +112,7 @@ const DashboardTambahKelasPage: React.FC = () => {
       const response = await getSelectLecture();
       setSelectLectureApi(response.data);
     } catch (error) {
+      
     }
   };
 
@@ -120,6 +121,7 @@ const DashboardTambahKelasPage: React.FC = () => {
       const response = await getAllClassroomCategory();
       setSelectClasroomCategory(response.data);
     } catch (error) {
+      
     }
   };
 
@@ -128,6 +130,7 @@ const DashboardTambahKelasPage: React.FC = () => {
       const response = await getSelectPaths();
       setSelectPathApi(response.data);
     } catch (error) {
+      
     }
   };
 
@@ -137,6 +140,7 @@ const DashboardTambahKelasPage: React.FC = () => {
 
       setSelectPeriodApi(response.data);
     } catch (error) {
+      
     }
   };
 
@@ -148,6 +152,7 @@ const DashboardTambahKelasPage: React.FC = () => {
 
     if (lecture) {
     } else {
+      console.warn(`Dosen tidak ditemukan untuk ID: ${lectureId}`); // Tidak mencoba mengakses undefined
     }
 
     return lecture ? lecture.name : "Dosen tidak ditemukan"; // Mengembalikan pesan default jika tidak ditemukan
@@ -258,6 +263,7 @@ const DashboardTambahKelasPage: React.FC = () => {
     e.preventDefault();
 
     if (!formData.lecture_id) {
+      
       toast.error("Pilih dosen sebelum menyimpan.");
       return;
     }
@@ -405,7 +411,7 @@ useEffect(() => {
           setSearchTerm(mapLectureToName(classroomData.lecture_id));
           setSelectedDosenId(classroomData.lecture_id);
 
-          // âœ… Fetch asisten via getDetailClassroom
+          // ✅ Fetch asisten via getDetailClassroom
           try {
             const detailRes = await getDetailClassroom(IdClassroom, role_user);
             const assistants = detailRes?.data?.assistants ?? [];
@@ -417,6 +423,7 @@ useEffect(() => {
             setSelectedAssistants(mapped);
             setOriginalAssistants(mapped);
           } catch (err) {
+            
             setSelectedAssistants([]);
             setOriginalAssistants([]);
           }
@@ -448,6 +455,7 @@ useEffect(() => {
           }
         })
         .catch((error) => {
+          
           toast.error(getApiErrorMessage(error, "2Gagal memuat detail kelas catch 2"));
         });
     }
@@ -668,7 +676,7 @@ useEffect(() => {
                             onClick={() => handleRemoveAssistant(assistant.id)}
                             className="ml-1 text-gray-400 hover:text-gray-700 font-bold"
                           >
-                            Ã—
+                            ×
                           </button>
                         </div>
                       ))}

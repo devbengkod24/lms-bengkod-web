@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   getDetailUserAdmin,
@@ -152,6 +152,7 @@ const DashboardEditPenggunaAdminPage = () => {
           }
         })
         .catch((error) => {
+          
           toast.error(getApiErrorMessage(error, "Gagal memuat detail admin"));
         });
     }

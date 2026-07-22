@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Button from "../general/Button";
 
 import {
@@ -59,6 +59,7 @@ const ContentPath = ({ selectedMenu }) => {
       window.location.href = `./dashboard/student`;
     } catch (error) {
       // Log error and show toast message
+      
       toast.error(getApiErrorMessage(error, "Gagal Mengaktifkan Token"));
       setIsModalOpen(false);
     }
@@ -88,6 +89,7 @@ const ContentPath = ({ selectedMenu }) => {
         response = await getListKelasLearningPath(selectedMenu);
         setKelasPath(response);
       } catch (error) {
+        
         setError("Failed to fetch data");
       } finally {
         setLoading(false);

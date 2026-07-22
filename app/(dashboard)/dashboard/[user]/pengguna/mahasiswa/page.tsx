@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import Cookies from "js-cookie";
@@ -77,6 +77,7 @@ const HomeDashboardPenggunaMahasiswa = () => {
         setTotalPages(response.meta.pagination.total_pages); // Set total halaman dari meta pagination API
       }
     } catch (error) {
+      
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
@@ -99,8 +100,10 @@ const HomeDashboardPenggunaMahasiswa = () => {
       toast.success(getApiSuccessMessage(response, `Berhasil Menghapus Mahasiswa ${nameStudent}`));
       fetchData();
     } catch (error) {
+      
       toast.error(getApiErrorMessage(error, `Gagal Menghapus Mahasiswa : ${nameStudent}`));
       if (error instanceof Error) {
+        
       }
     }
   };

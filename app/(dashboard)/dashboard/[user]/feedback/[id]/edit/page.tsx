@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import {
   getAdminDropdownCourses,
   getAdminDropdownStudents,
@@ -66,6 +66,7 @@ const DashboardEditFeedbackPage = () => {
 
       setFeedback(response.data);
     } catch (error) {
+      
     }
   };
 
@@ -78,6 +79,7 @@ const DashboardEditFeedbackPage = () => {
 
       setStudentList(response.data);
     } catch (error) {
+      
     }
   };
 
@@ -87,6 +89,7 @@ const DashboardEditFeedbackPage = () => {
 
       setCourseList(response.data);
     } catch (error) {
+      
     }
   };
 

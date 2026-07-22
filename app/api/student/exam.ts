@@ -1,4 +1,4 @@
-﻿import axios, { AxiosResponse } from "axios";
+import axios, { AxiosResponse } from "axios";
 import { createRequest } from "../request";
 import Cookies from "js-cookie";
 import { ExamAnswer } from "@/app/interface/Exam";
@@ -37,8 +37,10 @@ export const startExam = async (course_id: number) => {
     return response.data;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response) {
+      
       throw new Error(error.response.data.message || "Failed to finish exam");
     } else {
+      
       throw new Error("An unexpected error occurred");
     }
   }
@@ -77,8 +79,10 @@ export const sendAnswer = async (course_id: number, data: ExamAnswer) => {
     return response.data;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response) {
+      
       throw new Error(error.response.data.message || "Failed to save answer");
     } else {
+      
       throw new Error("An unexpected error occurred");
     }
   }
@@ -105,8 +109,10 @@ export const finishExam = async (course_id: number) => {
     return response.data;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response) {
+      
       throw new Error(error.response.data.message || "Failed to finish exam");
     } else {
+      
       throw new Error("An unexpected error occurred");
     }
   }

@@ -1,4 +1,4 @@
-﻿import axios from "axios";
+import axios from "axios";
 import Cookies from "js-cookie";
 import { ClassRoomRespon, KelasRespon, Presence } from "@/app/interface/Kelas";
 
@@ -22,6 +22,7 @@ export const getGenerateQrAdmin = async (id: string): Promise<Presence> => {
     );
     return response.data.data.presence;
   } catch (error) {
+    
     throw error;
   }
 };

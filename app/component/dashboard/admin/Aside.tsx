@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect, usePathname } from "next/navigation";
 import React, { useEffect, useState, useMemo } from "react";
@@ -697,6 +697,7 @@ const Aside = ({ user, open, setOpen, isMobile }: asideProps) => {
         Cookies.remove("access_token");
         window.location.href = "/";
       } catch (error) {
+        
       }
     }
   };
@@ -715,6 +716,7 @@ const Aside = ({ user, open, setOpen, isMobile }: asideProps) => {
           setIsLoadingKelas(false);
         })
         .catch((error: any) => {
+          
           setIsLoadingKelas(false);
         });
     }

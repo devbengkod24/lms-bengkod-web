@@ -1,4 +1,4 @@
-﻿import axios, { AxiosResponse } from "axios";
+import axios, { AxiosResponse } from "axios";
 import Cookies from "js-cookie";
 
 const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
@@ -23,6 +23,7 @@ export const getDetailClassroomV2 = async (
     );
     return response.data;
   } catch (error) {
+    
     throw error;
   }
 };

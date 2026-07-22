@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React, { useEffect, useState } from "react";
 import { SelectPath } from "@/app/interface/SelectData";
 import { getSelectPaths, createClassroomV3 } from "@/app/api/kelas";
@@ -42,6 +42,7 @@ const TambahKelasFreePage = () => {
         const response = await getSelectPaths();
         setSelectPathApi(response.data);
       } catch (error) {
+        
       }
     };
     fetchPaths();

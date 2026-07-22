@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -7,6 +7,8 @@ export default function FooterNav() {
   const { currentArticle, courseId, isSidebarCollapsed, setSidebarCollapsed } = useKursusContext();
   const router = useRouter();
 
+  console.log("FooterNav currentArticle:", currentArticle);
+  console.log("FooterNav currentArticle.next:", currentArticle?.next);
 
   useEffect(() => {
     const stored = localStorage.getItem("sidebarCollapsed");
@@ -46,13 +48,9 @@ export default function FooterNav() {
         className="hidden md:flex absolute top-1/2 -translate-y-1/2 z-30 w-5 h-10 items-center justify-center transition-all duration-[0.22s] ease-in-out bg-[#1A73E8] border border-[#1A73E8] rounded-r-md shadow-sm hover:bg-[#185FA5] cursor-pointer"
         style={{ left: isSidebarCollapsed ? 0 : 260 }}
       >
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="3" stroke="currentColor" className="w-3.5 h-3.5 text-white">
-          {isSidebarCollapsed ? (
-            <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-          ) : (
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-          )}
-        </svg>
+        <span className="text-white" style={{ fontSize: "16px", fontWeight: 600 }}>
+          {isSidebarCollapsed ? "››" : "‹‹"}
+        </span>
       </button>
 
       {/* Footer */}
@@ -65,7 +63,7 @@ export default function FooterNav() {
             disabled={!currentArticle?.prev}
             onClick={handlePrev}
           >
-            <span>â€¹</span>
+            <span>‹</span>
             <span>{currentArticle?.prev?.name ?? "Sebelumnya"}</span>
           </button>
 
@@ -81,7 +79,7 @@ export default function FooterNav() {
             onClick={handleNext}
           >
             <span>{currentArticle?.next?.name ?? "Selanjutnya"}</span>
-            <span>â€º</span>
+            <span>›</span>
           </button>
         </div>
       </footer>

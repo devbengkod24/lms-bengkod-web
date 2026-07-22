@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import {
   getCourseSections,
   getSubSubSectionDetail,
@@ -190,10 +190,12 @@ const ArticlesPage = () => {
 
   // Fungsi untuk memulai ujian
   const handleStartExam = () => {
+    console.log("Memulai ujian...");
     try {
       startExam(idKursus);
       router.push(`/kursus/${idKursus}/exam`);
     } catch (error: any) {
+      
       return;
     }
   };
@@ -279,7 +281,7 @@ const ArticlesPage = () => {
       const code = decodeURIComponent(target.getAttribute("data-code"));
       navigator.clipboard.writeText(code);
 
-      target.innerHTML = "âœ…";
+      target.innerHTML = "✅";
       setTimeout(() => {
         target.innerHTML = copyIcon;
       }, 1000);
@@ -325,9 +327,11 @@ const ArticlesPage = () => {
 
   const fetchData = async () => {
     try {
+      console.log("Fetching course data for course:", idKursus, "article:", idArtikel);
 
       // Fetch 3-level course structure
       const responseSections = await getCourseSections(idKursus);
+      console.log("Sections response:", responseSections);
 
       const sectionsData = responseSections.data?.sections || responseSections.sections || [];
 
@@ -402,6 +406,7 @@ const ArticlesPage = () => {
         setHistoriesExam(responseHistoriesExam.data);
       }
     } catch (error) {
+      
     }
   };
 

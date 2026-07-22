@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React, { useEffect, useState } from "react";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
@@ -96,6 +96,7 @@ const ProfilePage = () => {
 
   if (isLoading) return <div>Loading...</div>;
 
+  console.log(profile);
 
   const roleLabel: Record<string, string> = {
     student: "Mahasiswa",

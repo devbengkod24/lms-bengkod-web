@@ -1,4 +1,4 @@
-﻿import axios from "axios";
+import axios from "axios";
 import Cookies from "js-cookie";
 import { ClassFormData } from "@/app/interface/Kelas";
 
@@ -25,10 +25,12 @@ export const createClassroom = async (data: ClassFormData) => {
     return response.data;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response) {
+      
       throw new Error(
         error.response.data.message || "Failed to create classroom"
       );
     } else {
+      
       throw new Error("An unexpected error occurred");
     }
   }

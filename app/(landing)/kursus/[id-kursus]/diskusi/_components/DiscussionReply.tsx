@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { getDiscussionReply } from "@/app/api/student/course";
 import DiscussionReplyForm from "./DiscussionReplyForm";
@@ -25,6 +25,7 @@ const DiscussionReply = ({ isOpen, idCourse, idDiscussion }) => {
       const response = await getDiscussionReply(idCourse, idDiscussion);
       setReplies(response.data);
     } catch (error) {
+      
     }
   };
 

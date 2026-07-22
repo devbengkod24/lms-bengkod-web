@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
 import { getContentDetail, submitQuizAnswer, getQuizSubmission } from "@/app/api/kursus";
 import { uploadFile } from "@/app/api/request";
@@ -84,6 +84,7 @@ export default function AssignmentPage() {
           }
         }
       } catch (error) {
+        
       }
     };
     fetchAssignmentDetail();
@@ -129,6 +130,7 @@ export default function AssignmentPage() {
       setIsSubmitted(true);
       toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
     } catch (error: any) {
+      
       toast.error(getApiErrorMessage(error, "Gagal mengirim jawaban. Silakan coba lagi."));
     } finally {
       setIsSubmitting(false);

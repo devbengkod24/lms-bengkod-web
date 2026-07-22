@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React, { useEffect, useRef, useState } from "react";
 import { SelectLecture, SelectPath } from "@/app/interface/SelectData";
 import {
@@ -141,6 +141,7 @@ const EditKelasPremiumPage = () => {
         setSelectCategoryApi(categories.data);
         setAssistantList(assistants.data || []);
       } catch (error) {
+        
       }
     };
     fetchAll();
@@ -181,6 +182,7 @@ const EditKelasPremiumPage = () => {
         setLectureSearch(classroom.lecture.name);
       }
     } catch (error: any) {
+      
       toast.error(getApiErrorMessage(error, "Gagal memuat data kelas. Silakan coba lagi."), { autoClose: 6000 });
       router.back();
     } finally {

@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "http://localhost:8000";
 
@@ -40,6 +40,7 @@ export async function GET(request: NextRequest) {
 
     // If 404, try without /api prefix
     if (!response.ok) {
+      console.log(`First attempt failed (${response.status}), trying without /api prefix`);
       backendUrl = `${API_URL}/v3/courses/${courseId}/sections?include_progress=true`;
       response = await fetch(backendUrl, {
         headers: {
@@ -101,6 +102,7 @@ export async function GET(request: NextRequest) {
       first_published_sub_section_id: firstPublishedSubSectionId,
     });
   } catch (error: any) {
+    
     return NextResponse.json(
       { error: error.message || "Failed to check section publish status" },
       { status: 500 }

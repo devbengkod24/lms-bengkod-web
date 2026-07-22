@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import {
@@ -52,6 +52,7 @@ export default function WeightsConfig({
           });
         }
       } catch (error) {
+        
       } finally {
         setLoading(false);
       }
@@ -157,9 +158,9 @@ export default function WeightsConfig({
               <p className="text-xs text-gray-500">Memuat bobot...</p>
             ) : weights ? (
               <p className="text-xs text-gray-500">
-                Kursus: <b>{weights.course_percent}%</b> Â· Tugas:{" "}
-                <b>{weights.assignment_percent}%</b> Â· Quiz Reguler:{" "}
-                <b>{weights.regular_quiz_pct}%</b> Â· Quiz Final:{" "}
+                Kursus: <b>{weights.course_percent}%</b> · Tugas:{" "}
+                <b>{weights.assignment_percent}%</b> · Quiz Reguler:{" "}
+                <b>{weights.regular_quiz_pct}%</b> · Quiz Final:{" "}
                 <b>{weights.final_quiz_pct}%</b>
               </p>
             ) : (

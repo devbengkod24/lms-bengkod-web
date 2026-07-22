@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import Cookies from "js-cookie";
@@ -44,6 +44,7 @@ const HomeDashboardPenggunaAdmin = () => {
         setTotalPages(response.meta.pagination.total_pages); // Set total halaman dari meta pagination API
       }
     } catch (error) {
+      
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
@@ -71,8 +72,10 @@ const HomeDashboardPenggunaAdmin = () => {
       fetchData();
       handleCloseModal();
     } catch (error) {
+      
       toast.error(getApiErrorMessage(error, `Gagal Menghapus Admin : ${adminName}`));
       if (error instanceof Error) {
+        
       }
     }
   };

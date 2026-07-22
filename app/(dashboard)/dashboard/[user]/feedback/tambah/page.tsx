@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import {
   getAdminDropdownCourses,
   getAdminDropdownStudents,
@@ -45,6 +45,7 @@ const DashboardTambahFeedbackPage = () => {
 
       setStudentList(response.data);
     } catch (error) {
+      
     }
   };
 
@@ -54,6 +55,7 @@ const DashboardTambahFeedbackPage = () => {
 
       setCourseList(response.data);
     } catch (error) {
+      
     }
   };
 
@@ -104,7 +106,7 @@ const DashboardTambahFeedbackPage = () => {
       {/* form */}
       <form onSubmit={handlePostFeedback} className="w-full">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* student â€” sama persis, cuma parent grid yang berubah */}
+          {/* student — sama persis, cuma parent grid yang berubah */}
           <div className="block relative" ref={dropdownRef}>
             <InputBasic
               type="text"

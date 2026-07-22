@@ -1,4 +1,4 @@
-﻿/* eslint-disable @next/next/no-img-element */
+/* eslint-disable @next/next/no-img-element */
 import { useState } from "react";
 import Image from "next/image";
 import DiscussionReply from "./DiscussionReply";
@@ -12,6 +12,7 @@ function DiscussionItem({ discussion, idCourse, afterLike }) {
       await postLikeDiscussion(idDiscussion);
       afterLike();
     } catch (error) {
+      
     }
   };
 
@@ -33,7 +34,7 @@ function DiscussionItem({ discussion, idCourse, afterLike }) {
               {discussion.student.name}
             </h3>
             <div className="text-sm sm:text-md text-gray-500 flex items-center">
-              <span className="hidden sm:inline mx-1">â€¢</span>
+              <span className="hidden sm:inline mx-1">•</span>
               <span>{discussion.created_ago}</span>
             </div>
           </div>

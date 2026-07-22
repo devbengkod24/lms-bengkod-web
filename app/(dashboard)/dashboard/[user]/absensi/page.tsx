@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import ViewModalPDF from "@/app/component/general/ViewModalPDF";
 import Modal from "@/app/component/general/Modal";
 import PDFView from "@/app/component/general/PDFView";
@@ -100,6 +100,7 @@ const HomeDashboardAbsensiPage = () => {
         }
         // setRole(response.data.role); // Simpan role di state
       } catch (error) {
+        
       }
     };
     fetchRole();
@@ -123,6 +124,7 @@ const HomeDashboardAbsensiPage = () => {
         countStatus(response.data);
       }
     } catch (error) {
+      
       window.location.reload();
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage, user]);
@@ -196,9 +198,11 @@ const HomeDashboardAbsensiPage = () => {
 
         setIsKetModalOpen(false);
       } catch (error) {
+        
         toast.error(getApiErrorMessage(error, `Absen Mahasiswa ${actionText}`));
       }
     } else {
+      
     }
   };
 

@@ -1,4 +1,4 @@
-﻿import axios from "axios";
+import axios from "axios";
 import Cookies from "js-cookie";
 
 import { detailSesi } from "@/app/interface/DetailSesi";
@@ -26,6 +26,7 @@ export const getDetailQrSessionLecture = async (
 
     return response.data.data;
   } catch (error) {
+    
     throw error;
   }
 };

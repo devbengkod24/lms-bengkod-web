@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
 import { getContentDetail, submitQuizAnswer, getQuizSubmission } from "@/app/api/kursus";
 import { usePathname, useRouter } from "next/navigation";
@@ -90,6 +90,7 @@ export default function QuizPage() {
         router.refresh();
       }
     } catch (error) {
+      
       setQuizStatus("submitted");
     }
   }, [pendingAnswers, idKursus, quizId, addCompletedItem, quizConfig.passingGrade, router, sections]);
@@ -180,6 +181,7 @@ export default function QuizPage() {
             const submissionData = await getQuizSubmission(idKursus, "section", quizId);
             if (submissionData.submission_id) {
               setSubmittedAnswers(submissionData.answers || []);
+              // [FIX 2] Fix typo submissikonData → submissionData
               setSubmittedAt(submissionData.last_attempted_at || "");
               setQuizScore(String(submissionData.score || "0"));
               setQuizTotalPoints(submissionData.total_points || 0);
@@ -190,14 +192,16 @@ export default function QuizPage() {
               return;
             }
           } catch {
-            // Belum ada submission
+            // Belum ada submission — set status ke start untuk siswa
+            setQuizStatus("start");
+            return;
           }
-          setQuizStatus("start");
         } else {
           // Admin/asisten/dosen langsung lihat quiz tanpa lock
           setQuizStatus("taking");
         }
       } catch (error) {
+        
       }
     };
     fetchQuizDetail();
@@ -353,6 +357,7 @@ export default function QuizPage() {
                   router.refresh();
                 }
               } catch (error: any) {
+                
                 toast.error(getApiErrorMessage(error, "Gagal submitting quiz. Silakan coba lagi."));
               }
             }}
