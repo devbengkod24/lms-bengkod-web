@@ -189,25 +189,25 @@ const StudentClassroomPage = () => {
 
       {/* V3 Classroom History — read-only banner */}
       {classroomData.is_history && (
-        <div className="flex items-start gap-3 px-4 py-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-900">
+        <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-center">
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="22"
-            height="22"
+            width="20"
+            height="20"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="shrink-0 mt-0.5"
+            className="shrink-0"
           >
             <circle cx="12" cy="12" r="10" />
             <line x1="12" y1="8" x2="12" y2="12" />
             <line x1="12" y1="16" x2="12.01" y2="16" />
           </svg>
           <div>
-            <p className="text-sm font-semibold">
+            <p className="text-sm font-semibold leading-none">
               Kelas ini sudah selesai
             </p>
           </div>
@@ -500,40 +500,42 @@ const StudentClassroomPage = () => {
               </h3>
               <div className="flex-1 pt-3 px-2 pb-2 border rounded-b-[12px] rounded-tr-[12px] bg-white">
                 {classroomData.courses && classroomData.courses.length > 0 ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                    {classroomData.courses.map((course) => {
-                      const subId =
-                        previewSubSectionIds[course.id] || course.first_article_id;
+                  <div className="max-h-[265px] overflow-y-auto pr-1.5 pt-1 pb-1 custom-scrollbar">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                      {classroomData.courses.map((course) => {
+                        const subId =
+                          previewSubSectionIds[course.id] || course.first_article_id;
 
-                      const href = subId
-                        ? `/kursus/${course.id}/sub-section/${subId}`
-                        : `/kursus/${course.id}`;
+                        const href = subId
+                          ? `/kursus/${course.id}/sub-section/${subId}`
+                          : `/kursus/${course.id}`;
 
-                      return (
-                        <Link
-                          key={course.id}
-                          href={href}
-                          target="_blank"
-                          className="group flex flex-col overflow-hidden rounded-[12px] border border-gray-200 bg-white shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1"
-                        >
-                          <div className="aspect-video w-full overflow-hidden">
-                            <Image
-                              src={course.image}
-                              alt={course.title}
-                              width={400}
-                              height={225}
-                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                            />
-                          </div>
+                        return (
+                          <Link
+                            key={course.id}
+                            href={href}
+                            target="_blank"
+                            className="group flex flex-col overflow-hidden rounded-[12px] border border-gray-200 bg-white shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1"
+                          >
+                            <div className="aspect-video w-full overflow-hidden">
+                              <Image
+                                src={course.image}
+                                alt={course.title}
+                                width={400}
+                                height={225}
+                                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                            </div>
 
-                          <div className="p-2">
-                            <p className="text-xs font-semibold text-center leading-tight text-[#1E3A8A] line-clamp-2">
-                              {course.title}
-                            </p>
-                          </div>
-                        </Link>
-                      );
-                    })}
+                            <div className="p-2">
+                              <p className="text-xs font-semibold text-center leading-tight text-[#1E3A8A] line-clamp-2">
+                                {course.title}
+                              </p>
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center py-8">

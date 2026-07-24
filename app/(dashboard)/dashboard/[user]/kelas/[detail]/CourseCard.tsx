@@ -29,30 +29,42 @@ export default function CourseCard({ courses }: CourseCardProps) {
         </svg>
         Kursus Tersedia
       </h3>
-      <div className="flex-1 pt-3 px-2 pb-2 border rounded-b-[12px] rounded-tr-[12px]">
+      <div className="flex-1 pt-3 px-2 pb-2 border rounded-b-[12px] rounded-tr-[12px] bg-white">
         {courses.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-            {courses.map((k) => (
-              <Link
-                href={`/kursus/${k.id}/sub-section/${k.first_article_id}`}
-                key={k.id}
-                target="_blank"
-                className="group flex flex-col rounded-[12px] overflow-hidden shadow-sm hover:shadow-lg border border-gray-200 transition-all duration-300 hover:-translate-y-1"
-              >
-                <div className="aspect-video w-full overflow-hidden">
-                  <Image
-                    src={k.image}
-                    alt={k.title}
-                    width={400}
-                    height={225}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                </div>
-                <p className="text-xs font-semibold text-center leading-tight text-[#1E3A8A] p-2.5">
-                  {k.title}
-                </p>
-              </Link>
-            ))}
+          <div className="max-h-[265px] overflow-y-auto pr-1.5 pt-1 pb-1 custom-scrollbar">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+              {courses.map((k) => {
+                const subId = k.first_article_id;
+                const href = subId
+                  ? `/kursus/${k.id}/sub-section/${subId}`
+                  : `/kursus/${k.id}`;
+
+                return (
+                  <Link
+                    key={k.id}
+                    href={href}
+                    target="_blank"
+                    className="group flex flex-col overflow-hidden rounded-[12px] border border-gray-200 bg-white shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1"
+                  >
+                    <div className="aspect-video w-full overflow-hidden">
+                      <Image
+                        src={k.image}
+                        alt={k.title}
+                        width={400}
+                        height={225}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
+
+                    <div className="p-2">
+                      <p className="text-xs font-semibold text-center leading-tight text-[#1E3A8A] line-clamp-2">
+                        {k.title}
+                      </p>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-8">
