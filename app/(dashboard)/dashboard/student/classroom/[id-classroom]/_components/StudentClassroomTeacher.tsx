@@ -67,8 +67,8 @@ const StudentClassroomTeacher = ({
   assistants,
 }: TeacherCardProps) => {
   return (
-    <div>
-      <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px]">
+    <div className="h-full flex flex-col">
+      <h3 className="self-start inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px]">
         <svg
           width="18"
           height="18"
@@ -90,7 +90,7 @@ const StudentClassroomTeacher = ({
         </svg>
         Informasi Pengajar
       </h3>
-      <div className="p-2 border rounded-b-[12px] rounded-tr-[12px]">
+      <div className="flex-1 pt-3 px-2 pb-2 border rounded-b-[12px] rounded-tr-[12px] bg-white">
         {lecture && (
           <TeacherItem
             name={lecture.name}

@@ -70,7 +70,7 @@ export default function PengajarCard({ lecture, assistants }: PengajarCardProps)
         </svg>
         Informasi Pengajar
       </h3>
-      <div className="flex-1 pt-3 px-2 pb-2 border rounded-b-[12px] rounded-tr-[12px]">
+      <div className="flex-1 pt-3 px-2 pb-2 border rounded-b-[12px] rounded-tr-[12px] bg-white">
         {lectureName && (
           <TeacherItem
             name={lectureName}

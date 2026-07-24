@@ -83,16 +83,16 @@ const Icon = ({ name, size = 15 }) => {
       return (
         <svg {...props}>
           <circle cx="12" cy="12" r="10" />
-          <line x1="12" y1="8" x2="12" y2="12" />
-          <line x1="12" y1="16" x2="12" y2="16" />
+          <line x1="12" y1="8" x2="12" y2="12" strokeLinecap="round" />
+          <circle cx="12" cy="16" r="1" fill="currentColor" />
         </svg>
       );
     case "info":
       return (
         <svg {...props}>
           <circle cx="12" cy="12" r="10" />
-          <line x1="12" y1="16" x2="12" y2="12" />
-          <line x1="12" y1="8" x2="12" y2="8" />
+          <line x1="12" y1="12" x2="12" y2="16" strokeLinecap="round" />
+          <circle cx="12" cy="8" r="1" fill="currentColor" />
         </svg>
       );
     case "lock":
@@ -222,7 +222,7 @@ const CertificateEligibilityBanner = ({ eligibility, pathName }) => {
   return (
     <div className="border border-amber-200 bg-amber-50 rounded-lg p-4 flex items-start gap-3 mb-4">
       <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0 text-amber-700">
-        <Icon name="info" size={20} />
+        <Icon name="alert-circle" size={20} />
       </div>
       <div className="flex-1 min-w-0">
         <h3 className="text-sm font-semibold text-amber-900">
