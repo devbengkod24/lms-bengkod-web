@@ -7,6 +7,7 @@ import {
 import Button from "@/app/component/general/Button";
 import Input from "@/app/component/general/Input";
 import Modal from "@/app/component/general/Modal";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -79,13 +80,13 @@ const HomeDashboardPilihPeriode = () => {
 
   const handlePostActivePeriod = async () => {
     try {
-      await postSetActivePeriod(selectedYear, selectedSemester);
-      toast.success("Successfully changed the period 😁");
+      const response = await postSetActivePeriod(selectedYear, selectedSemester);
+      toast.success(getApiSuccessMessage(response, "Successfully changed the period"));
 
       // Fetch updated active period after change
       await fetchData();
     } catch (error: any) {
-      toast.error(`Failed to change the period 😔: ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Failed to change the period"));
     } finally {
       handleCloseModal();
     }

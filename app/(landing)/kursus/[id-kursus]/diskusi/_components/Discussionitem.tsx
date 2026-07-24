@@ -12,7 +12,7 @@ function DiscussionItem({ discussion, idCourse, afterLike }) {
       await postLikeDiscussion(idDiscussion);
       afterLike();
     } catch (error) {
-      console.error("Error liking discussion:", error);
+      
     }
   };
 

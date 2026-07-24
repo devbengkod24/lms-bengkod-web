@@ -1,10 +1,11 @@
 "use client";
 import "react-toastify/dist/ReactToastify.css";
 import React, { useEffect, useRef, useState } from "react";
-import { ClassFormData, EditFormClassroom } from "@/app/interface/Kelas";
+import { ClassFormData, EditFormClassroom, Assistant } from "@/app/interface/Kelas";
 
 import Button from "@/app/component/general/Button";
 import { toast, ToastContainer } from "react-toastify";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import {
   SelectLecture,
   SelectPath,
@@ -16,15 +17,18 @@ import { useSearchParams } from "next/navigation";
 import InputBasic from "@/app/component/general/InputBasic";
 import {
   createClassroom,
+  deleteAssistant,
   getSelectLecture,
   getSelectPaths,
   getSelectPeriods,
+  postAssistant,
   updateClassroom,
 } from "@/app/api/kelas";
 import {
   findDetailClassroom,
   getDetailClassroom,
 } from "@/app/api/detailClassroom";
+import { getAllAssistantData } from "@/app/api/manageUser";
 
 import Cookies from "js-cookie";
 import { ClassroomCategoryResponse } from "@/app/interface/ClasroomCategory";
@@ -57,6 +61,7 @@ const DashboardTambahKelasPage: React.FC = () => {
     uts_percent: undefined,
     uas_percent: undefined,
     start_date: "",
+    end_class: "",
     max_absent: undefined,
     total_class_session: undefined,
   });
@@ -76,6 +81,15 @@ const DashboardTambahKelasPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+
+  // Assistant search state
+  const [selectedAssistants, setSelectedAssistants] = useState<{ id: string; name: string; nim: string }[]>([]);
+  const [originalAssistants, setOriginalAssistants] = useState<{ id: string; name: string; nim: string }[]>([]);
+  const [assistantSearch, setAssistantSearch] = useState("");
+  const [assistantResults, setAssistantResults] = useState<{ id: string; name: string; nim: string }[]>([]);
+  const [showAssistantDropdown, setShowAssistantDropdown] = useState(false);
+  const [assistantLoading, setAssistantLoading] = useState(false);
+  const assistantSearchRef = useRef<HTMLDivElement>(null);
 
   const [descriptionCharCount, setDescriptionCharCount] = useState<number>(0);
   const maxDescriptionLength = 255;
@@ -98,7 +112,7 @@ const DashboardTambahKelasPage: React.FC = () => {
       const response = await getSelectLecture();
       setSelectLectureApi(response.data);
     } catch (error) {
-      console.error("Gagal mengambil data dosen:", error);
+      
     }
   };
 
@@ -107,7 +121,7 @@ const DashboardTambahKelasPage: React.FC = () => {
       const response = await getAllClassroomCategory();
       setSelectClasroomCategory(response.data);
     } catch (error) {
-      console.error("Gagal mengambil data kategori kelas:", error);
+      
     }
   };
 
@@ -116,7 +130,7 @@ const DashboardTambahKelasPage: React.FC = () => {
       const response = await getSelectPaths();
       setSelectPathApi(response.data);
     } catch (error) {
-      console.error("error", error);
+      
     }
   };
 
@@ -126,7 +140,7 @@ const DashboardTambahKelasPage: React.FC = () => {
 
       setSelectPeriodApi(response.data);
     } catch (error) {
-      console.error("error", error);
+      
     }
   };
 
@@ -138,14 +152,20 @@ const DashboardTambahKelasPage: React.FC = () => {
 
     if (lecture) {
     } else {
-      console.warn(`Dosen tidak ditemukan untuk ID: ${lectureId}`); // Tidak mencoba mengakses undefined
+       // Tidak mencoba mengakses undefined
     }
 
     return lecture ? lecture.name : "Dosen tidak ditemukan"; // Mengembalikan pesan default jika tidak ditemukan
   };
 
   const changeFormatTime = (time: string) => {
-    return time.slice(0, 5);
+    if (!time) return "";
+    // Backend bisa mengirim "10.00" (titik) atau "10:00:00" (colon).
+    // <input type="time"> WAJIB format "HH:MM" dengan colon. Normalisasi ke colon.
+    const trimmed = String(time).slice(0, 5).replace(".", ":");
+    // Validasi sederhana: HH:MM
+    if (/^\d{1,2}:\d{2}$/.test(trimmed)) return trimmed;
+    return "";
   };
 
   // Fungsi untuk menangani perubahan pada input pencarian dosen
@@ -243,29 +263,44 @@ const DashboardTambahKelasPage: React.FC = () => {
     e.preventDefault();
 
     if (!formData.lecture_id) {
-      console.error("ID dosen tidak boleh kosong");
+      
       toast.error("Pilih dosen sebelum menyimpan.");
       return;
     }
 
+    if (StatusForm === "edit" ? !(formDataEdit as any)?.end_class : !formData.end_class) {
+      toast.error("Tanggal selesai kelas wajib diisi.");
+      return;
+    }
+
     try {
+      let response: any = null;
       if (StatusForm === "edit") {
-        await updateClassroom(formDataEdit, parseInt(IdClassroom));
-        toast.success("Berhasil mengubah kelas.");
+        response = await updateClassroom(formDataEdit, parseInt(IdClassroom));
+
+        // Sync assistants
+        const toAdd = selectedAssistants.filter(
+          (sa) => !originalAssistants.some((oa) => oa.id === sa.id)
+        );
+        const toRemove = originalAssistants.filter(
+          (oa) => !selectedAssistants.some((sa) => sa.id === oa.id)
+        );
+
+        for (const assistant of toAdd) {
+          await postAssistant(parseInt(IdClassroom), assistant.id);
+        }
+        for (const assistant of toRemove) {
+          await deleteAssistant(parseInt(IdClassroom), assistant.id);
+        }
+
+        toast.success(getApiSuccessMessage(response, "Berhasil mengubah kelas."));
       } else {
-        await createClassroom(formData);
-        toast.success("Berhasil menambahkan kelas.");
+        response = await createClassroom(formData);
+        toast.success(getApiSuccessMessage(response, "Berhasil menambahkan kelas."));
       }
       window.location.href = `./`; // Redirect setelah sukses
     } catch (error) {
-      if (error.status !== 500) {
-        // Jika error bukan dari server, tampilkan pesan error dari response
-        console.error("Error response data:", error.data);
-        console.error("Error status:", error.status);
-        toast.error(`${error.data.message}`);
-      }
-      console.error("Gagal menyimpan data:", error);
-      toast.error("Gagal menyimpan data. Terjadi kesalahn dalam sistem.");
+      toast.error(getApiErrorMessage(error, "Gagal menyimpan data. Terjadi kesalahan dalam sistem."));
     }
   };
 
@@ -285,6 +320,12 @@ const DashboardTambahKelasPage: React.FC = () => {
       ) {
         setIsDropdownOpen(false);
       }
+      if (
+        assistantSearchRef.current &&
+        !(assistantSearchRef.current as any).contains(event.target)
+      ) {
+        setShowAssistantDropdown(false);
+      }
     }
 
     document.addEventListener("mousedown", handleClickOutside);
@@ -293,66 +334,107 @@ const DashboardTambahKelasPage: React.FC = () => {
     };
   }, []);
 
+  // Debounced assistant search
   useEffect(() => {
-    if (StatusForm && IdClassroom) {
-      findDetailClassroom(IdClassroom, role_user)
-        .then((response) => {
-          // Pastikan ini sesuai dengan perubahan tipe response
-          if (response && response.data && response.data.length > 0) {
-            const classroomData = response.data[0]; // ambil dari array
+    const timer = setTimeout(async () => {
+      if (assistantSearch.length > 2) {
+        setAssistantLoading(true);
+        try {
+          const response = await getAllAssistantData(assistantSearch, 1, 10);
+          const data = response.data;
+          const assistants = Array.isArray(data) ? data : data?.data || [];
+          const filtered = assistants.filter(
+            (a: { id: string; name: string; nim: string }) => !selectedAssistants.some((sa) => sa.id === a.id)
+          );
+          setAssistantResults(filtered);
+          setShowAssistantDropdown(true);
+        } catch {
+          setAssistantResults([]);
+        } finally {
+          setAssistantLoading(false);
+        }
+      } else {
+        setAssistantResults([]);
+        setShowAssistantDropdown(false);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [assistantSearch, selectedAssistants]);
 
-            // setFormDataEdit dengan data yang sudah difetch
-            setFormDataEdit({
-              name: classroomData.name,
-              lecture_id: classroomData.lecture_id,
-              path_id: classroomData.path_id,
-              class_category_id: classroomData.class_category_id,
-              period_id: classroomData.period_id,
-              description: classroomData.description,
-              quota: classroomData.quota,
-              day: classroomData.day,
-              time_start: changeFormatTime(classroomData.time_start),
-              time_end: changeFormatTime(classroomData.time_end),
-              room: classroomData.room,
-              task_percent: classroomData.task_percent,
-              uts_percent: classroomData.uts_percent,
-              uas_percent: classroomData.uas_percent,
-              start_date: classroomData.start_date,
-              max_absent: classroomData.max_absent,
-            });
+  const handleAddAssistant = (assistant: { id: string; name: string; nim: string }) => {
+    setSelectedAssistants([...selectedAssistants, assistant]);
+    setAssistantSearch("");
+    setAssistantResults([]);
+    setShowAssistantDropdown(false);
+  };
 
-            const namaDosen = mapLectureToName(classroomData.lecture_id);
-            setSearchTerm(namaDosen);
-          } else {
-            toast.error("Data kelas tidak ditemukan");
+  const handleRemoveAssistant = (id: string) => {
+    setSelectedAssistants(selectedAssistants.filter((a) => a.id !== id));
+  };
+
+  const getAvatarInitials = (name: string) => {
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase();
+  };
+
+useEffect(() => {
+  if (StatusForm === "edit" && IdClassroom && selectLectureApi.length > 0) {
+    findDetailClassroom(IdClassroom, role_user)
+      .then(async (response) => {
+        if (response && response.data && response.data.length > 0) {
+          const classroomData = response.data[0];
+
+          setFormDataEdit({
+            name: classroomData.name,
+            lecture_id: classroomData.lecture_id,
+            path_id: classroomData.path_id,
+            class_category_id: classroomData.class_category_id,
+            period_id: classroomData.period_id,
+            description: classroomData.description,
+            quota: classroomData.quota,
+            day: classroomData.day,
+            time_start: changeFormatTime(classroomData.time_start),
+            time_end: changeFormatTime(classroomData.time_end),
+            room: classroomData.room,
+            task_percent: classroomData.task_percent,
+            uts_percent: classroomData.uts_percent,
+            uas_percent: classroomData.uas_percent,
+            start_date: classroomData.start_date,
+            end_class: (classroomData as any).end_class || "",
+            max_absent: classroomData.max_absent,
+          });
+
+          setSearchTerm(mapLectureToName(classroomData.lecture_id));
+          setSelectedDosenId(classroomData.lecture_id);
+
+          // ✅ Fetch asisten via getDetailClassroom
+          try {
+            const detailRes = await getDetailClassroom(IdClassroom, role_user);
+            const assistants = detailRes?.data?.assistants ?? [];
+            const mapped = assistants.map((a: Assistant) => ({
+              id: String(a.id ?? ""),
+              name: a.name,
+              nim: a.nim,
+            }));
+            setSelectedAssistants(mapped);
+            setOriginalAssistants(mapped);
+          } catch (err) {
+            
+            setSelectedAssistants([]);
+            setOriginalAssistants([]);
           }
-        })
-        .catch((error) => {
-          console.error("Error fetching classroom details:", error);
 
-          // Jika error berasal dari server, tampilkan pesan error dari response
-          if (error.response) {
-            console.error("1Error response data:", error.response.data);
-            console.error("1Error status:", error.response.status);
-            toast.error(
-              `1Gagal memuat detail kelas: ${
-                error.response.data.message || "Unknown error"
-              }`
-            );
-          } else if (error.request) {
-            // Jika request dibuat tetapi tidak ada respons
-            console.error("2Error request:", error.request);
-            toast.error(
-              "2Gagal memuat detail kelas: Tidak ada respons dari server."
-            );
-          } else {
-            // Kesalahan lain yang mungkin terjadi
-            console.error("3Error message:", error.message);
-            toast.error(`3Gagal memuat detail kelas: ${error.message}`);
-          }
-        });
-    }
-  }, [StatusForm, IdClassroom, selectLectureApi]);
+        } else {
+          toast.error(getApiErrorMessage(response, "Data kelas tidak ditemukan"));
+        }
+      })
+      .catch((error) => toast.error(getApiErrorMessage(error, "Gagal memuat detail kelas.")));
+  }
+}, [StatusForm, IdClassroom, selectLectureApi]);
 
   useEffect(() => {
     if (StatusForm === "edit" && selectLectureApi.length > 0 && IdClassroom) {
@@ -369,12 +451,12 @@ const DashboardTambahKelasPage: React.FC = () => {
             }));
             setSelectedDosenId(mappedLectureId);
           } else {
-            toast.error("Data kelas tidak ditemukan");
+            toast.error(getApiErrorMessage(response, "Data kelas tidak ditemukan"));
           }
         })
         .catch((error) => {
-          console.error("Error fetching classroom details:", error);
-          toast.error("2Gagal memuat detail kelas catch 2");
+          
+          toast.error(getApiErrorMessage(error, "2Gagal memuat detail kelas catch 2"));
         });
     }
   }, [StatusForm, selectLectureApi, IdClassroom]); // Dependensi termasuk selectLectureApi
@@ -522,14 +604,14 @@ const DashboardTambahKelasPage: React.FC = () => {
                 </div>
               </div>
               {/* deskripsi */}
-              <div className="h-full mt-3 mb-24 sm:mt-0 sm:mb-4">
+              <div className="h-full mt-3 mb-4 sm:mt-0 sm:mb-4">
                 <label htmlFor="description" className="block text-neutral2">
                   Deskripsi
                 </label>
                 <textarea
                   name="description"
                   id="description"
-                  className="h-[82%] mt-1  shadow-sm block w-full px-3 py-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+                  className="h-[35%] mt-1 shadow-sm block w-full px-3 py-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
                   value={
                     StatusForm === "edit"
                       ? formDataEdit?.description || ""
@@ -547,6 +629,59 @@ const DashboardTambahKelasPage: React.FC = () => {
                   }`}
                 >
                   {descriptionCharCount}/{maxDescriptionLength} karakter
+                </div>
+
+                {/* Asisten Pengampu */}
+                <div className="mt-4" ref={assistantSearchRef}>
+                  <InputBasic
+                    type="text"
+                    label="Asisten Pengampu"
+                    name="searchAssistant"
+                    value={assistantSearch}
+                    onChange={(e) => setAssistantSearch(e.target.value)}
+                    placeholder="Cari asisten (nama/NIM)..."
+                  />
+
+                  {showAssistantDropdown && assistantResults.length > 0 && (
+                    <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-32 overflow-auto">
+                      {assistantResults.map((assistant) => (
+                        <div
+                          key={assistant.id}
+                          className="cursor-pointer px-3 py-2 hover:bg-gray-100 text-sm"
+                          onClick={() => handleAddAssistant(assistant)}
+                        >
+                          <span className="font-medium">{assistant.name}</span>
+                          <span className="text-gray-500 ml-2">({assistant.nim})</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {showAssistantDropdown && assistantResults.length === 0 && assistantSearch.length > 2 && !assistantLoading && (
+                    <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg p-2 text-gray-500 text-sm">
+                      Tidak ada hasil
+                    </div>
+                  )}
+
+                  {selectedAssistants.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      {selectedAssistants.map((assistant) => (
+                        <div
+                          key={assistant.id}
+                          className="flex items-center gap-2 bg-[#EEF2FF] border border-[#C7D2FE] rounded-full px-3 py-1.5"
+                        >
+                          <span className="text-xs font-medium text-gray-900">{assistant.name}</span>
+                          <span className="text-xs text-gray-500">({assistant.nim})</span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveAssistant(assistant.id)}
+                            className="ml-1 text-gray-400 hover:text-gray-700 font-bold"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -735,6 +870,19 @@ const DashboardTambahKelasPage: React.FC = () => {
                   onChange={handleChange}
                   required
                 />
+
+                <InputBasic
+                  type="date"
+                  label="Tanggal Selesai Kelas"
+                  name="end_class"
+                  value={
+                    StatusForm === "edit"
+                      ? (formDataEdit as any)?.end_class || ""
+                      : formData.end_class
+                  }
+                  onChange={handleChange}
+                  required
+                />
               </div>
             </div>
           </div>
@@ -849,6 +997,9 @@ const DashboardTambahKelasPage: React.FC = () => {
                     (StatusForm === "edit"
                       ? formDataEdit?.start_date
                       : formData.start_date) &&
+                    (StatusForm === "edit"
+                      ? (formDataEdit as any)?.end_class
+                      : formData.end_class) &&
                     (StatusForm === "edit" ||
                       (formData.total_class_session !== undefined &&
                         formData.total_class_session !== null &&
@@ -874,6 +1025,9 @@ const DashboardTambahKelasPage: React.FC = () => {
                     (StatusForm === "edit"
                       ? formDataEdit?.start_date
                       : formData.start_date) &&
+                    (StatusForm === "edit"
+                      ? (formDataEdit as any)?.end_class
+                      : formData.end_class) &&
                     (StatusForm === "edit" ||
                       (formData.total_class_session !== undefined &&
                         formData.total_class_session !== null &&

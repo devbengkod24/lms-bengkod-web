@@ -17,6 +17,7 @@ import { loggedIn } from "@/app/api/checkAccessToken";
 import { postAktivasiToken } from "@/app/api/learning-path/aktivasiToken";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const ContentPath = ({ selectedMenu }) => {
   const [dataPath, setDataPath] = useState<PathResponse | null>();
@@ -53,13 +54,13 @@ const ContentPath = ({ selectedMenu }) => {
       const response = await postAktivasiToken(classroomId, token);
 
       // Success handling
-      toast.success("Anda Berhasil Mengaktifkan Token 😁");
+      toast.success(getApiSuccessMessage(response, "Anda Berhasil Mengaktifkan Token"));
       setIsModalOpen(false);
       window.location.href = `./dashboard/student`;
     } catch (error) {
       // Log error and show toast message
-      console.error("Failed to activate token", error);
-      toast.error("Gagal Mengaktifkan Token 😔");
+      
+      toast.error(getApiErrorMessage(error, "Gagal Mengaktifkan Token"));
       setIsModalOpen(false);
     }
   };
@@ -88,7 +89,7 @@ const ContentPath = ({ selectedMenu }) => {
         response = await getListKelasLearningPath(selectedMenu);
         setKelasPath(response);
       } catch (error) {
-        console.error("Error", error);
+        
         setError("Failed to fetch data");
       } finally {
         setLoading(false);

@@ -12,6 +12,8 @@ import { deleteImage, findImageData, getAllImage } from "@/app/api/imageAsset";
 import Pagination from "@/app/component/general/PaginationCustom";
 import Modal from "@/app/component/general/Modal";
 
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+
 const HomeDashboardAsetGambarPage = () => {
   const access_token = Cookies.get("access_token");
   const role_user = Cookies.get("user_role");
@@ -52,7 +54,7 @@ const HomeDashboardAsetGambarPage = () => {
           setCopied(null); // Reset after 2 seconds
         }, 2000);
       })
-      .catch((error) => console.error("Failed to copy", error));
+      .catch(() => {});
   };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -75,7 +77,7 @@ const HomeDashboardAsetGambarPage = () => {
         setTotalPages(response.meta.pagination.total_pages); // Set total halaman dari meta pagination API
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
@@ -89,7 +91,7 @@ const HomeDashboardAsetGambarPage = () => {
       setSelectedImage(response.data); // Set the selected image
       setIsModalOpenEdit(true); // Open the modal
     } catch (error) {
-      console.error("Error fetching image data:", error);
+      
     }
   };
 
@@ -101,12 +103,12 @@ const HomeDashboardAsetGambarPage = () => {
 
   const handleDelete = async (idImage) => {
     try {
-      await deleteImage(idImage);
-      toast.success(`Berhasil menghapus image 😁`);
+      const response = await deleteImage(idImage);
+      toast.success(getApiSuccessMessage(response, "Berhasil menghapus image"));
       fetchData();
-    } catch (error) {
-      console.error("Gagal menghapus tugas:", error);
-      toast.error(`Gagal menghapus image`);
+    } catch (error: any) {
+      
+      toast.error(getApiErrorMessage(error, "Gagal menghapus image"));
     }
   };
 
@@ -136,7 +138,7 @@ const HomeDashboardAsetGambarPage = () => {
                 <path
                   fill-rule="evenodd"
                   d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                  clip-rule="evenodd"
+                  clipRule="evenodd"
                 ></path>
               </svg>
             </div>

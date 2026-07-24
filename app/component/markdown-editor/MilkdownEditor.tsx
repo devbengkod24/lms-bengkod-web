@@ -41,11 +41,6 @@ export const MilkdownEditor: FC<MilkdownEditorProps> = ({
       features: {
         [Crepe.Feature.Toolbar]: true,
         [Crepe.Feature.BlockEdit]: true,
-        [Crepe.Feature.Latex]: true,
-        [Crepe.Feature.CodeMirror]: true,
-        [Crepe.Feature.ListItem]: true,
-        [Crepe.Feature.Cursor]: true,
-        [Crepe.Feature.ImageBlock]: true,
         [Crepe.Feature.Placeholder]: true,
       },
     });
@@ -126,3 +121,5 @@ export const MilkdownEditor: FC<MilkdownEditorProps> = ({
     />
   );
 };
+
+export default MilkdownEditor;

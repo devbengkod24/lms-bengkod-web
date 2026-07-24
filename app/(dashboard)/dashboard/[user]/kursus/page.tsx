@@ -1,5 +1,5 @@
 "use client";
-import { deleteAdminCourse, getAdminListCourses } from "@/app/api/admin/course";
+import { deleteAdminCourse, getAdminListCourses, getAdminSectionCourse } from "@/app/api/admin/course";
 import Button from "@/app/component/general/Button";
 import Modal from "@/app/component/general/Modal";
 import Image from "next/image";
@@ -11,6 +11,7 @@ import { toast, ToastContainer } from "react-toastify";
 import Input from "@/app/component/general/Input";
 import { CourseResponse } from "@/app/interface/dashboard/admin/Courses";
 import Pagination from "@/app/component/general/PaginationCustom";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const DashboardKursus = () => {
   const access_token = Cookies.get("access_token");
@@ -20,11 +21,23 @@ const DashboardKursus = () => {
   const [error, setError] = useState(null);
 
   const [listCourses, setListCourses] = useState<CourseResponse>();
+  const [previewSubSectionIds, setPreviewSubSectionIds] = useState<Record<number, number>>({});
 
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const itemsPerPage = 9;
+
+  const [isMobile, setIsMobile] = useState(false);
+  const [isMobileWarningOpen, setIsMobileWarningOpen] = useState(false);
+  const [pendingSectionUrl, setPendingSectionUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 1024);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -41,6 +54,24 @@ const DashboardKursus = () => {
         {d}
       </p>
     ));
+  };
+
+  // Get first sub-section ID for preview (using old endpoint - no CORS issue)
+  const getFirstSubSectionId = async (courseId: number): Promise<number | null> => {
+    try {
+      const response = await getAdminSectionCourse(String(courseId));
+      const sections = response.data || [];
+      // Just get first section's first sub-section (old endpoint doesn't have is_published)
+      for (const section of sections) {
+        if (section.sub_sections?.length > 0) {
+          return section.sub_sections[0].id;
+        }
+      }
+      return null;
+    } catch (error) {
+      
+      return null;
+    }
   };
 
   const fetchData = useCallback(async () => {
@@ -68,7 +99,7 @@ const DashboardKursus = () => {
         setIsLoading(false);
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
@@ -76,6 +107,22 @@ const DashboardKursus = () => {
   useEffect(() => {
     fetchData();
   }, [fetchData]); // Jalankan fetchData saat searchTerm berubah
+
+  // Fetch first sub-section IDs for preview buttons
+  useEffect(() => {
+    const fetchPreviewIds = async () => {
+      if (!listCourses?.data) return;
+      const newPreviewIds: Record<number, number> = {};
+      for (const k of listCourses.data) {
+        const subSectionId = await getFirstSubSectionId(k.id);
+        if (subSectionId) {
+          newPreviewIds[k.id] = subSectionId;
+        }
+      }
+      setPreviewSubSectionIds(newPreviewIds);
+    };
+    fetchPreviewIds();
+  }, [listCourses]);
 
   const [courseId, setCourseId] = useState(0);
   const [courseTitle, setCourseTitle] = useState("");
@@ -97,14 +144,14 @@ const DashboardKursus = () => {
       const response = await deleteAdminCourse(courseId);
 
       // Success handling
-      toast.success("Anda Berhasil Mengaktifkan Token 😁");
+      toast.success(getApiSuccessMessage(response, "Berhasil menghapus kursus"));
       setIsModalOpen(false);
 
       await fetchData();
     } catch (error) {
       // Log error and show toast message
-      console.error("Failed to activate token", error);
-      toast.error("Gagal Mengaktifkan Token 😔");
+      
+      toast.error(getApiErrorMessage(error, "Gagal menghapus kursus"));
       setIsModalOpen(false);
     }
   };
@@ -133,48 +180,52 @@ const DashboardKursus = () => {
 
   return (
     <div>
-      <section className="flex lg:max-w-screen-xl flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center justify-between pb-4">
+      <section className="flex lg:max-w-screen-xl flex-col sm:flex-row flex-wrap sm:items-center justify-between gap-3 sm:gap-4 pb-4 px-2 sm:px-0">
+
         {/* Search */}
-        <label className="sr-only">Search</label>
-        <div className="relative ml-2">
-          <div className="absolute inset-y-0 left-0 rtl:inset-r-0 rtl:right-0 flex items-center ps-3 pointer-events-none">
-            <svg
-              className="w-5 h-5 text-neutral3"
-              aria-hidden="true"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                fill-rule="evenodd"
-                d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                clip-rule="evenodd"
-              ></path>
+        <div className="relative w-full sm:w-auto">
+          <div className="absolute inset-y-0 left-0 flex items-center ps-3 pointer-events-none">
+            <svg className="w-5 h-5 text-neutral3" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
             </svg>
           </div>
+
           <input
             type="text"
             id="table-search"
             onChange={handleSearchChange}
-            className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+            className="block w-full sm:w-[220px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 text-sm"
             placeholder="Cari kursus"
           />
         </div>
-        <Link
-          href={"kursus/tambah"}
-          className="cursor-pointer flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            height="20px"
-            viewBox="0 0 24 24"
-            width="20px"
+
+        {/* Tombol */}
+        <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+
+          <Link
+            href={"/dashboard/admin/template"}
+            className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-secondary1 text-white fill-white hover:bg-secondary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium text-sm sm:text-base rounded-lg focus:ring-4 focus:outline-none transition-all duration-300"
           >
-            <path d="M0 0h24v24H0V0z" fill="none" />
-            <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
-          </svg>
-          <p>Kursus</p>
-        </Link>
+            <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 0 24 24" width="20px">
+              <path d="M0 0h24v24H0V0z" fill="none" />
+              <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
+            </svg>
+            <p>Template</p>
+          </Link>
+
+          <Link
+            href={"kursus/tambah"}
+            className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium text-sm sm:text-base rounded-lg focus:ring-4 focus:outline-none transition-all duration-300"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 0 24 24" width="20px">
+              <path d="M0 0h24v24H0V0z" fill="none" />
+              <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
+            </svg>
+            <p>Kursus</p>
+          </Link>
+
+        </div>
+
       </section>
       <section
         id="kursus"
@@ -185,17 +236,21 @@ const DashboardKursus = () => {
           listCourses.data.map((k, index) => (
             <div
               key={index}
-              className="max-w-[90%] lg:max-w-full mx-auto rounded-xl transition-all duration-200 ease-in-out transform hover:shadow-[rgba(7,_65,_210,_0.1)_0px_9px_30px] hover:scale-105"
+              className="w-full rounded-xl transition-all duration-200 ease-in-out transform hover:shadow-[rgba(7,_65,_210,_0.1)_0px_9px_30px] hover:scale-105 min-h-[420px] flex flex-col"
             >
-              <div className="h-full bg-white rounded-lg p-4">
-                <Image
-                  src={k.image}
-                  alt={k.title}
-                  width={800}
-                  height={500}
-                  className="w-full h-auto rounded-md"
-                />
-                <div className="mt-2 flex flex-col justify-between gap-1">
+              <div className="h-full bg-white rounded-lg p-4 flex flex-col">
+                <div className="relative w-full h-[200px] rounded-md overflow-hidden bg-neutral5 flex-shrink-0">
+                  <Image
+                    src={k.image}
+                    alt={k.title}
+                    fill
+                    className="object-cover rounded-md"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = "/placeholder-course.png";
+                    }}
+                  />
+                </div>
+                <div className="mt-2 flex flex-col justify-between flex-grow">
                   {/* Judul Kursus */}
                   <p className="font-semibold text-base md:text-lg">
                     {k.title}
@@ -221,7 +276,7 @@ const DashboardKursus = () => {
                     <div className="flex items-center gap-1 text-sm">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        enable-background="new 0 0 24 24"
+                        enableBackground="new 0 0 24 24"
                         height="18px"
                         viewBox="0 0 24 24"
                         width="18px"
@@ -262,9 +317,11 @@ const DashboardKursus = () => {
                 </div>
 
                 {/* Action Button */}
-                <div className="grid grid-cols-4 gap-2 mt-3">
-                  <Link
-                    href={`/kursus/${k.id}/artikel/${k.first_article_id}`}
+                <div className="grid grid-cols-4 gap-2 mt-auto pt-3">
+                  <a
+                    href={`/kursus/${k.id}/sub-section/${previewSubSectionIds[k.id] || k.first_article_id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="relative group flex gap-1 items-center justify-center py-1 rounded-md hover:bg-green-100 border-2 hover:border-green-300 hover:text-green-600 hover:fill-green-600 font-medium transition-all ease-in-out duration-150"
                     data-tooltip="Preview"
                   >
@@ -279,22 +336,28 @@ const DashboardKursus = () => {
                     <span className="absolute bottom-full mb-1 hidden px-2 py-1 text-xs text-white bg-black rounded-md shadow-lg opacity-0 group-hover:opacity-100 group-hover:block transition-opacity duration-150">
                       Preview
                     </span>
-                  </Link>
-                  <Link
-                    href={`kursus/${k.id}`}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      const url = `kursus/${k.id}/section`;
+                      if (isMobile) {
+                        setPendingSectionUrl(url);
+                        setIsMobileWarningOpen(true);
+                      } else {
+                        window.location.href = url;
+                      }
+                    }}
                     className="relative group flex gap-1 items-center justify-center py-1 rounded-md hover:bg-blue-100 border-2 hover:border-blue-300 hover:text-blue-600 hover:fill-blue-600 font-medium transition-all ease-in-out duration-150"
                   >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 -960 960 960"
-                      className="w-4"
-                    >
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" className="w-4">
                       <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm120-80h200q17 0 28.5-11.5T560-320q0-17-11.5-28.5T520-360H320q-17 0-28.5 11.5T280-320q0 17 11.5 28.5T320-280Zm0-160h320q17 0 28.5-11.5T680-480q0-17-11.5-28.5T640-520H320q-17 0-28.5 11.5T280-480q0 17 11.5 28.5T320-440Zm0-160h320q17 0 28.5-11.5T680-640q0-17-11.5-28.5T640-680H320q-17 0-28.5 11.5T280-640q0 17 11.5 28.5T320-600Zm160-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790ZM200-200v-560 560Z" />
                     </svg>
                     <span className="absolute bottom-full mb-1 hidden px-2 py-1 text-xs text-white bg-black rounded-md shadow-lg opacity-0 group-hover:opacity-100 group-hover:block transition-opacity duration-150">
-                      Detail
+                      List Section
                     </span>
-                  </Link>
+                  </button>
                   <Link
                     href={`kursus/${k.id}/edit`}
                     className="relative group flex gap-1 items-center justify-center py-1 rounded-md hover:bg-yellow-100 border-2 hover:border-yellow-300 hover:text-yellow-600 hover:fill-yellow-600 font-medium transition-all ease-in-out duration-150"
@@ -331,7 +394,7 @@ const DashboardKursus = () => {
           ))
         ) : (
           <div className="w-full mx-auto col-span-3 text-center">
-            <p className="text-2xl md:text-3xl my-4">😔</p>
+            <p className="text-2xl md:text-3xl my-4"></p>
             <h2 className="font-semibold text-lg md:text-xl">
               Upss, kursus tidak ditemukan
             </h2>
@@ -379,6 +442,38 @@ const DashboardKursus = () => {
               onClick={handleDeleteKursus}
             />
           )}
+        </div>
+      </Modal>
+      <Modal
+        title="Buka di Layar Lebih Besar"
+        isOpen={isMobileWarningOpen}
+        onClose={() => {
+          setIsMobileWarningOpen(false);
+          setPendingSectionUrl(null);
+        }}
+      >
+        <div className="mt-4">
+          <p className="text-sm text-neutral2 mb-4">
+            Mengelola konten kursus lebih nyaman di layar besar. Tetap lanjut di sini?          </p>
+          <div className="flex flex-row gap-2 justify-end">
+            <button
+              onClick={() => {
+                setIsMobileWarningOpen(false);
+                setPendingSectionUrl(null);
+              }}
+              className="flex-1 sm:flex-none px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-all"
+            >
+              Batal
+            </button>
+            <button
+              onClick={() => {
+                if (pendingSectionUrl) window.location.href = pendingSectionUrl;
+              }}
+              className="flex-1 sm:flex-none px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-lg text-sm font-medium transition-all"
+            >
+              Lanjutkan Saja
+            </button>
+          </div>
         </div>
       </Modal>
       <ToastContainer />

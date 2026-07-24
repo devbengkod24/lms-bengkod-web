@@ -24,21 +24,33 @@ export const getClassroomByPath = async (
   );
 
 export const getAllPathTaken = async (
-  query_status?: string
+  learning_status?: "belum dipelajari" | "dipelajari" | "selesai" | ""
 ): Promise<AxiosResponse> => {
-  const query = query_status ? `?learning_status=${query_status}` : "";
-  return createRequest(`/api/v2/path-students${query}`);
+  const query = learning_status ? `?learning_status=${learning_status}` : "";
+  try {
+    return await createRequest(`/api/v3/path-students${query}`);
+  } catch (error: any) {
+    if (error?.status === 500) {
+      
+      return await createRequest(`/api/v2/path-students${query}`);
+    }
+    throw error;
+  }
 };
 
 export const getDetailPathTaken = async (
   path_id: number
 ): Promise<AxiosResponse> =>
-  createRequest(`/api/v2/path-students/${path_id}/detail`);
+  createRequest(`/api/v3/path-students/${path_id}/detail`);
 
 export const getAllPivotCoursesPathTaken = async (
-  path_id: number
+  path_id: number,
+  per_page = 10,
+  page = 1
 ): Promise<AxiosResponse> =>
-  createRequest(`/api/v2/path-students/${path_id}/detail-path`);
+  createRequest(
+    `/api/v3/path-students/${path_id}/detail-path?per_page=${per_page}&page=${page}`
+  );
 
 export const enrollPath = async (path_id: number): Promise<AxiosResponse> =>
-  createPostRequest(`/api/v2/path-students/${path_id}`);
+  createPostRequest(`/api/v3/student/paths/${path_id}/enroll`, {});

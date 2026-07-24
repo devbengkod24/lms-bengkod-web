@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Header from "@/app/component/general/Header";
 import Footer from "@/app/component/general/Footer";
@@ -8,46 +8,43 @@ import { getPublicAllEvent } from "@/app/api/event";
 
 export default function EventPage() {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [events, setEvents] = useState([
     {
       id: 0,
       title: "",
       description: "",
       date_event: "",
-      images: [
-        {
-          id: 0,
-          image: "",
-        },
-      ],
+      images: [{ id: 0, image: "" }],
     },
   ]);
   const [isLoading, setIsLoading] = useState(true);
 
   const slides = events
     .slice()
-    .sort(
-      (a, b) =>
-        new Date(b.date_event).getTime() - new Date(a.date_event).getTime()
-    )
+    .sort((a, b) => new Date(b.date_event).getTime() - new Date(a.date_event).getTime())
     .slice(0, 3);
 
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % slides.length);
-  };
+  const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
+  const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+  const goToSlide = (index: number) => setCurrentSlide(index);
 
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
-  };
-
-  const goToSlide = (index: number) => {
-    setCurrentSlide(index);
-  };
+  // Auto-scroll carousel — jalan terus tiap 5 detik, kecuali sedang di-pause
+  // (hover/touch). currentSlide sengaja jadi dependency: setiap kali slide
+  // berubah (baik dari auto maupun klik manual), timer "reset" mulai dari 0
+  // lagi, jadi manual click nggak konflik/rebutan sama auto-scroll.
+  useEffect(() => {
+    if (slides.length <= 1 || isPaused) return;
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [slides.length, currentSlide, isPaused]);
 
   useEffect(() => {
     const fetchData = async () => {
-      const reponse = await getPublicAllEvent();
-      setEvents(reponse.data);
+      const response = await getPublicAllEvent();
+      setEvents(response.data);
       setIsLoading(false);
     };
     fetchData();
@@ -55,42 +52,41 @@ export default function EventPage() {
 
   if (isLoading) {
     return (
-      <div className="animate-pulse">
+      <div className="bg-[#F8FAFF] min-h-screen">
         <Header />
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          {/* Hero Carousel Skeleton */}
-          <section className="mb-12">
-            <div className="relative w-full h-80 md:h-96 bg-gray-200 rounded-xl overflow-hidden flex items-center justify-center">
-              <div className="w-2/3 h-10 bg-gray-300 rounded mb-4" />
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-16 py-10">
+          {/* Page header skeleton */}
+          <div className="mb-8 animate-pulse">
+            <div className="h-4 w-40 bg-slate-200 rounded-full mb-3" />
+            <div className="flex gap-2 items-center">
+              <div className="h-9 w-24 bg-slate-200 rounded" />
+              <div className="h-9 w-32 bg-slate-200 rounded" />
             </div>
-            <div className="flex justify-center space-x-2 mt-4">
-              {[...Array(3)].map((_, i) => (
-                <div key={i} className="w-3 h-3 rounded-full bg-gray-300" />
-              ))}
-            </div>
-          </section>
+          </div>
 
-          {/* Events Skeleton */}
-          <section>
-            <div className="h-8 w-48 bg-gray-300 rounded mb-8" />
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[...Array(3)].map((_, i) => (
-                <div
-                  key={i}
-                  className="bg-white rounded-lg shadow-sm overflow-hidden"
-                >
-                  <div className="w-full h-48 bg-gray-200" />
-                  <div className="p-6 flex flex-col items-start">
-                    <div className="h-6 w-40 bg-gray-300 rounded mb-2" />
-                    <div className="h-4 w-24 bg-gray-200 rounded mb-3" />
-                    <div className="h-4 w-full bg-gray-200 rounded mb-2" />
-                    <div className="h-4 w-3/4 bg-gray-200 rounded mb-4" />
-                    <div className="h-8 w-28 bg-gray-300 rounded" />
-                  </div>
+          {/* Hero carousel skeleton */}
+          <div className="w-full h-72 md:h-[420px] rounded-2xl bg-slate-200 mb-12 animate-pulse" />
+
+          {/* All events section header skeleton */}
+          <div className="flex items-center gap-3 mb-6 animate-pulse">
+            <div className="h-7 w-36 bg-slate-200 rounded" />
+            <div className="h-6 w-20 bg-slate-200 rounded-full" />
+          </div>
+
+          {/* Events grid skeleton */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="bg-white rounded-2xl overflow-hidden border border-slate-100 animate-pulse">
+                <div className="w-full h-44 bg-slate-200" />
+                <div className="p-5 flex flex-col gap-3">
+                  <div className="h-4 w-1/3 bg-slate-200 rounded" />
+                  <div className="h-5 w-3/4 bg-slate-200 rounded" />
+                  <div className="h-4 w-full bg-slate-200 rounded" />
+                  <div className="h-4 w-5/6 bg-slate-200 rounded" />
                 </div>
-              ))}
-            </div>
-          </section>
+              </div>
+            ))}
+          </div>
         </main>
         <Footer />
       </div>
@@ -98,104 +94,131 @@ export default function EventPage() {
   }
 
   return (
-    <div className="bg-[#f7f9fa] z-50">
+    <div className="bg-[#F8FAFF] min-h-screen">
       <Header />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-16 py-10">
+
+        {/* Page header */}
+        <div className="mb-8 text-center md:text-left">
+          <div className="inline-flex items-center gap-2 text-blue-600 font-semibold text-xs md:text-sm mb-3">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+            Dari Bengkel Koding
+          </div>
+          <h1
+            className="font-extrabold text-2xl md:text-4xl tracking-tight"
+          >
+            Event &{" "}
+            <span
+              className="text-transparent bg-clip-text"
+              style={{ backgroundImage: "linear-gradient(95deg, #1D4ED8 10%, #0891B2 90%)" }}
+            >
+              Kegiatan
+            </span>
+          </h1>
+        </div>
+
         {/* Hero Carousel */}
         <section className="mb-12">
-          <div className="relative w-full h-80 md:h-96 bg-black rounded-xl overflow-hidden">
-            {/* Carousel Track */}
+          <div
+            className="relative w-full h-72 md:h-[420px] rounded-2xl overflow-hidden shadow-lg"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onTouchStart={() => setIsPaused(true)}
+            onTouchEnd={() => setIsPaused(false)}
+          >
+            {/* Track */}
             <div
               className="flex w-full h-full transition-transform duration-500 ease-in-out"
               style={{ transform: `translateX(-${currentSlide * 100}%)` }}
             >
               {slides.map((slide, index) => (
-                <div
-                  key={index}
-                  className="w-full h-full flex-shrink-0 relative"
-                >
+                <div key={index} className="w-full h-full flex-shrink-0 relative">
                   <Image
                     src={slide.images[0].image}
                     alt={slide.title}
                     fill
                     className="object-cover"
+                    style={{ objectPosition: "center 40%" }}
+
                   />
-                  {/* <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-white text-xl font-semibold z-10">
-                      {slide.title}
+                  {/* Overlay gradient + title */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                  <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
+                    <div className="flex items-center gap-2 text-white/70 text-xs font-semibold mb-2">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
+                      </svg>
+                      {new Date(slide.date_event).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
                     </div>
-                  </div> */}
+                    <p className="text-white font-bold text-xl md:text-2xl leading-tight">
+                      {slide.title}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
 
-            {/* Navigation Buttons */}
+            {/* Nav buttons — tetap bisa manual klik kapan pun, auto-scroll cuma jeda selagi hover/touch */}
             <button
               onClick={prevSlide}
-              className="absolute left-4 top-1/2 transform -translate-y-1/2 w-10 h-10 bg-white bg-opacity-80 hover:bg-opacity-100 rounded-full flex items-center justify-center transition-all duration-200 z-10"
+              className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 bg-white/90 hover:bg-white rounded-full flex items-center justify-center shadow-md transition-all z-10"
             >
-              <svg
-                className="w-6 h-6 text-gray-800"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 19l-7-7 7-7"
-                />
+              <svg className="w-4 h-4 md:w-5 md:h-5 text-slate-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
             </button>
             <button
               onClick={nextSlide}
-              className="absolute right-4 top-1/2 transform -translate-y-1/2 w-10 h-10 bg-white bg-opacity-80 hover:bg-opacity-100 rounded-full flex items-center justify-center transition-all duration-200 z-10"
+              className="absolute right-3 md:right-4 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 bg-white/90 hover:bg-white rounded-full flex items-center justify-center shadow-md transition-all z-10"
             >
-              <svg
-                className="w-6 h-6 text-gray-800"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 5l7 7-7 7"
-                />
+              <svg className="w-4 h-4 md:w-5 md:h-5 text-slate-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
             </button>
+
+            {/* Slide counter pill */}
+            <div className="absolute top-3 md:top-4 right-3 md:right-4 bg-black/40 backdrop-blur-sm text-white text-[10px] md:text-xs font-semibold px-2.5 md:px-3 py-1 md:py-1.5 rounded-full z-10">
+              {currentSlide + 1} / {slides.length}
+            </div>
           </div>
 
-          {/* Carousel Dots */}
-          <div className="flex justify-center space-x-2 mt-4">
+          {/* Dots — dikecilin dari w-2.5/h-2.5 jadi w-1.5/h-1.5, active pill juga lebih ramping */}
+          <div className="flex justify-center gap-1.5 mt-4">
             {slides.map((_, index) => (
               <button
                 key={index}
                 onClick={() => goToSlide(index)}
-                className={`w-3 h-3 rounded-full transition-colors duration-200 ${
-                  index === currentSlide ? "bg-gray-800" : "bg-gray-300"
-                }`}
+                className={`rounded-full transition-all duration-200 ${index === currentSlide
+                    ? "bg-blue-600 w-4 h-1.5"
+                    : "bg-slate-300 w-1.5 h-1.5"
+                  }`}
               />
             ))}
           </div>
         </section>
 
-        {/* events Section */}
+        {/* All events grid */}
         <section>
-          <h2 className="text-2xl font-semibold text-gray-900 mb-8">
-            Kegiatan Prodi
-          </h2>
+          <div className="flex items-center gap-3 mb-6">
+            <h2
+              className="font-bold text-xl text-slate-900"
+            >
+              Semua Kegiatan
+            </h2>
+            <span className="bg-blue-50 text-blue-600 text-xs font-bold px-2.5 py-1 rounded-full border border-blue-100">
+              {events.length} Event
+            </span>
+          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {events.map((event) => (
               <div
                 key={event.id}
-                className="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden"
+                className="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:-translate-y-1 hover:shadow-md transition-all duration-200"
               >
-                {/* Card Image */}
-                <div className="w-full h-48 bg-gradient-to-br from-blue-900 to-blue-700 relative overflow-hidden">
+                {/* Image */}
+                <div className="relative w-full h-44 overflow-hidden">
                   <Image
                     src={event.images[0].image}
                     alt={event.title}
@@ -204,25 +227,12 @@ export default function EventPage() {
                   />
                 </div>
 
-                {/* Card Content */}
-                <div className="p-6 flex flex-col items-start">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    {event.title}
-                  </h3>
-
-                  <div className="flex items-center text-sm text-gray-500 mb-3">
-                    <svg
-                      className="w-4 h-4 mr-1"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                      />
+                {/* Content */}
+                <div className="p-5">
+                  {/* Date */}
+                  <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium mb-2">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
                     </svg>
                     {new Date(event.date_event).toLocaleDateString("id-ID", {
                       day: "numeric",
@@ -231,26 +241,23 @@ export default function EventPage() {
                     })}
                   </div>
 
-                  <p className="text-gray-600 text-sm leading-relaxed mb-4">
-                    {event.description.split(" ").slice(0, 15).join(" ")}
-                    {event.description.split(" ").length > 15 && "..."}
-                  </p>
+                  {/* Title */}
+                  <h3 className="font-bold text-slate-900 text-base leading-snug mb-2">
+                    {event.title}
+                  </h3>
 
-                  {/* <button className="flex self-end border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200">
-                    Selengkapnya
-                  </button> */}
-                  <button
-                    className="flex self-end border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 opacity-50 cursor-not-allowed"
-                    disabled
-                  >
-                    Selengkapnya
-                  </button>
+                  {/* Description */}
+                  <p className="text-slate-500 text-sm leading-relaxed">
+                    {event.description.split(" ").slice(0, 18).join(" ")}
+                    {event.description.split(" ").length > 18 && "…"}
+                  </p>
                 </div>
               </div>
             ))}
           </div>
         </section>
       </main>
+
       <Footer />
     </div>
   );

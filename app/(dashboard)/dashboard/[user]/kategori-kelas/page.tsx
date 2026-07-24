@@ -14,6 +14,7 @@ import {
   deleteClassroomCategory,
   getAllClassroomCategory,
 } from "@/app/api/clasroomCategory";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const HomeDashboardClasroomCategoryPage = () => {
   const access_token = Cookies.get("access_token");
@@ -63,7 +64,7 @@ const HomeDashboardClasroomCategoryPage = () => {
         setTotalPages(response.meta.pagination.total_pages); // Set total halaman dari meta pagination API
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
@@ -73,12 +74,12 @@ const HomeDashboardClasroomCategoryPage = () => {
 
   const handleDelete = async (idClassroomCategory) => {
     try {
-      await deleteClassroomCategory(idClassroomCategory);
-      toast.success(`Berhasil menghapus kategori kelas 😁`);
+      const response = await deleteClassroomCategory(idClassroomCategory);
+      toast.success(getApiSuccessMessage(response, "Berhasil menghapus kategori kelas"));
       fetchData();
-    } catch (error) {
-      console.error("Gagal menghapus kategori kelas:", error);
-      toast.error(`Gagal menghapus kategori kelas`);
+    } catch (error: any) {
+      
+      toast.error(getApiErrorMessage(error, "Gagal menghapus kategori kelas"));
     }
   };
 
@@ -93,10 +94,10 @@ const HomeDashboardClasroomCategoryPage = () => {
     <>
       <div className="relative overflow-x-auto">
         {/* Searching + Button */}
-        <div className="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center justify-between pb-4">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-0 items-stretch sm:items-center justify-between pb-4 px-2 sm:px-0">
           {/* Search */}
           <label className="sr-only">Search</label>
-          <div className="relative ml-2">
+          <div className="relative w-full sm:w-auto">
             <div className="absolute inset-y-0 left-0 rtl:inset-r-0 rtl:right-0 flex items-center ps-3 pointer-events-none">
               <svg
                 className="w-5 h-5 text-neutral3"
@@ -106,9 +107,9 @@ const HomeDashboardClasroomCategoryPage = () => {
                 xmlns="http://www.w3.org/2000/svg"
               >
                 <path
-                  fill-rule="evenodd"
+                  fillRule="evenodd"
                   d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                  clip-rule="evenodd"
+                  clipRule="evenodd"
                 ></path>
               </svg>
             </div>
@@ -116,13 +117,13 @@ const HomeDashboardClasroomCategoryPage = () => {
               type="text"
               id="table-search"
               onChange={handleSearchChange}
-              className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-              placeholder="Cari Gambar"
+              className="block w-full sm:w-[220px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 text-sm"
+              placeholder="Cari Kategori Kelas"
             />
           </div>
           <Link
             href={"kategori-kelas/tambah"}
-            className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium text-sm sm:text-base rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"

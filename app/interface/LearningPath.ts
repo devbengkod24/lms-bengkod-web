@@ -28,7 +28,7 @@ export interface Path {
 
 // Define the data interface for the response
 export interface DataPath {
-  path: Path;
+  path: DetailPathResponse;
   roadmap: RoadmapStep[];
 }
 
@@ -87,9 +87,21 @@ export interface DetailPathResponse {
   id: number;
   name: string;
   description: string;
-  type_path: string;
+  short_description: string | null;
+  type_path: "free" | "premium" | null;
   image: string;
-  last_course: LastCourse;
+  background_image: string | null;
+  author: string | null;
+  url_trailer: string | null;
+  category: string | null;
+  is_enrolled: boolean;
+  enrollment_path_status?:
+    | "enrolled"
+    | "available_free"
+    | "available_premium"
+    | "available_mixed"
+    | "not_eligible";
+  last_course: LastCourse | null;
   created_at: string;
   updated_at: string;
 }
@@ -113,15 +125,28 @@ export interface CourseDetails {
   level: string;
   category: string;
   description: string;
+  enrollment_status:
+    | "enrolled"
+    | "available_free"
+    | "enrolled_other_path"
+    | "requires_admin";
+  has_enrolled_in_course: boolean;
   course_progress: number;
   total_article: number;
-  last_article_id: number;
+  last_article_id: number | null;
 }
 
 export interface PivotCourseResponse {
   id: number;
   title: string;
   description: string;
+  short_description: string | null;
   sort_order: number;
+  is_free_eligible: boolean;
+  is_enrolled_by_path: boolean;
+  background_image: string | null;
+  author: string | null;
+  url_trailer: string | null;
+  category: string | null;
   course: CourseDetails;
 }

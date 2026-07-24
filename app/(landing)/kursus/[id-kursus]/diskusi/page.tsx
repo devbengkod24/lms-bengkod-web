@@ -12,6 +12,7 @@ import { useParams } from "next/navigation";
 import { Discussion } from "@/app/interface/Kelas";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import EmojiPicker from "emoji-picker-react";
 import StudentHeader from "@/app/component/dashboard/student/Header";
 import Nav from "@/app/component/dashboard/admin/Nav";
@@ -130,8 +131,8 @@ const DiskusiPage = () => {
     e.preventDefault();
 
     if (!formData.article_id) {
-      console.error("ID artikel tidak boleh kosong");
-      toast.error("Pilih dosen sebelum menyimpan.");
+      
+      toast.error("Pilih artikel sebelum menyimpan.");
       return;
     }
 
@@ -143,8 +144,8 @@ const DiskusiPage = () => {
         images: discussionCommentImages,
       };
 
-      await createDiscussion(parseInt(idCourse), form);
-      toast.success("Berhasil menambahkan kelas.");
+      const response = await createDiscussion(parseInt(idCourse), form);
+      toast.success(getApiSuccessMessage(response, "Berhasil menambahkan diskusi."));
       setFormData({
         article_id: undefined,
         title: undefined,
@@ -154,8 +155,8 @@ const DiskusiPage = () => {
       setDiscussionsComment("");
       fetchData(selectedArticle);
     } catch (error) {
-      console.error("Gagal menyimpan data:", error);
-      toast.error("Gagal menyimpan data.");
+      
+      toast.error(getApiErrorMessage(error, "Gagal menyimpan diskusi."));
     }
   };
 
@@ -185,7 +186,7 @@ const DiskusiPage = () => {
       const responseArticles = await getListArticles2(parseInt(idCourse));
       setArticles(responseArticles.data);
     } catch (error) {
-      console.error("Error fetching articles:", error);
+      
     }
 
     // Get Discussions
@@ -196,7 +197,7 @@ const DiskusiPage = () => {
       );
       setDiscussions(responseDiscussions.data);
     } catch (error) {
-      console.log("Error fetching discussions:", error);
+      
     }
   };
 

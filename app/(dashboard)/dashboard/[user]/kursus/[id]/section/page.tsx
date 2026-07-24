@@ -1,753 +1,1766 @@
 "use client";
+
 import {
   deleteAdminSectionCourses,
-  deleteAdminArticleCourses,
-  getAdminArticleCourse,
+  deleteAdminSubSection,
+  deleteAdminSubSubSection,
   getAdminSectionCourse,
   postAdminSectionCourses,
+  postAdminSubSection,
+  postAdminSubSubSection,
   putAdminSectionCourses,
-  putAdminSortSectionCourses,
-  putAdminSortArticleCourses,
-  postAdminArticleCourses,
+  putAdminSectionPublish,
+  patchReorderSections,
+  patchReorderSubSections,
+  patchReorderSubSubSections,
 } from "@/app/api/admin/course";
 import Button from "@/app/component/general/Button";
 import Input from "@/app/component/general/Input";
 import Modal from "@/app/component/general/Modal";
-import Link from "next/link";
+import SkeletonSectionPage from "@/app/component/skleton/SkeletonSectionPage";
 import { usePathname } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
-const SectionKursusPage = () => {
-  // ==================== STATES ====================
-  // Basic states
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [listSections, setListSections] = useState([
-    {
-      id: 0,
-      name: "",
-      sort_order: 0,
+// ==================== TYPES ====================
+
+export type CategoryType =
+  | "article"
+  | "tugas"
+  | "quiz"
+  | "SECTION"
+  | "QUIZ"
+  | "ASSIGNMENT"
+  | "ARTICLE";
+
+interface ContentItem {
+  id: number;
+  title: string;
+  type: CategoryType;
+  sort_order: number;
+}
+
+interface SubSection {
+  id: number;
+  name: string;
+  category: CategoryType | null;
+  sort_order: number;
+  subSections: SubSection[];
+  items: ContentItem[];
+}
+
+interface Section {
+  id: number;
+  name: string;
+  type: CategoryType;
+  sort_order: number;
+  is_published: boolean;
+  subSections: SubSection[];
+}
+
+// API Response types (snake_case from backend)
+interface ApiSection {
+  id: number;
+  title: string;
+  type: string;
+  is_published: boolean;
+  sort_order?: number;
+  sub_sections: ApiSubSection[];
+}
+
+interface ApiSubSection {
+  id: number;
+  title: string;
+  type: string;
+  sort_order?: number;
+  sub_sub_sections: ApiContentItem[];
+}
+
+interface ApiContentItem {
+  id: number;
+  title: string;
+  type: string;
+  sort_order?: number;
+}
+
+const mapApiToSection = (apiSections: ApiSection[]): Section[] => {
+  return apiSections.map((sec) => ({
+    id: sec.id,
+    name: sec.title,
+    type: sec.type as CategoryType,
+    sort_order: sec.sort_order ?? 0,
+    is_published: Boolean(sec.is_published ?? false),
+    subSections: sec.sub_sections.map(
+      (sub): SubSection => ({
+        id: sub.id,
+        name: sub.title,
+        category: sub.type as CategoryType,
+        sort_order: sub.sort_order ?? 0,
+        subSections: [],
+        items: sub.sub_sub_sections.map(
+          (item): ContentItem => ({
+            id: item.id,
+            title: item.title,
+            type: item.type as CategoryType,
+            sort_order: item.sort_order ?? 0,
+          }),
+        ),
+      }),
+    ),
+  }));
+};
+
+const mapApiToSubSections = (
+  apiSections: ApiSection[],
+): Record<number, SubSection[]> => {
+  const result: Record<number, SubSection[]> = {};
+  apiSections.forEach((sec) => {
+    result[sec.id] = sec.sub_sections.map(
+      (sub): SubSection => ({
+        id: sub.id,
+        name: sub.title,
+        category: sub.type as CategoryType,
+        sort_order: sub.sort_order ?? 0,
+        subSections: [],
+        items: sub.sub_sub_sections.map(
+          (item): ContentItem => ({
+            id: item.id,
+            title: item.title,
+            type: item.type as CategoryType,
+            sort_order: item.sort_order ?? 0,
+          }),
+        ),
+      }),
+    );
+  });
+  return result;
+};
+
+// ==================== DUMMY DATA (fallback) ====================
+// const dummySubSections: Record<number, SubSection[]> = {
+//   1: [
+//     {
+//       id: 1,
+//       name: "Pengenalan Data Science",
+//       category: "article",
+//       sort_order: 1,
+//       subSections: [],
+//       items: [
+//         {
+//           id: 1,
+//           title: "Apa itu Data Science",
+//           type: "article",
+//           sort_order: 1,
+//         },
+//         { id: 2, title: "Tugas Praktikum 1", type: "tugas", sort_order: 2 },
+//         { id: 3, title: "Quiz 1", type: "quiz", sort_order: 3 },
+//       ],
+//     },
+//     {
+//       id: 2,
+//       name: "Statistik Dasar",
+//       category: "article",
+//       sort_order: 2,
+//       subSections: [],
+//       items: [
+//         { id: 4, title: "Mean Median Mode", type: "article", sort_order: 1 },
+//       ],
+//     },
+//   ],
+// };
+
+// const dummySections: Section[] = [
+//   {
+//     id: 1,
+//     name: "Pengenalan Data Science",
+//     type: "article",
+//     sort_order: 1,
+//     is_published: true,
+//     subSections: dummySubSections[1] ?? [],
+//   },
+// ];
+
+// Cek apakah category ini "leaf type" (quiz/tugas/assignment) — gak boleh punya child item lagi
+const isLeafType = (category?: string | null): boolean => {
+  const normalized = category?.toLowerCase();
+  return normalized === "quiz" || normalized === "tugas" || normalized === "assignment";
+};
+
+// ==================== HELPER COMPONENTS ====================
+const CategoryBadge = ({ type }: { type: CategoryType }) => {
+  // Map API types to display config
+  const normalizedType = type?.toUpperCase();
+  const config: Record<string, { label: string; bg: string; text: string }> = {
+    ARTICLE: { label: "ARTIKEL", bg: "bg-blue-100", text: "text-blue-700" },
+    SECTION: { label: "SECTION", bg: "bg-green-100", text: "text-green-700" },
+    QUIZ: { label: "QUIZ", bg: "bg-purple-100", text: "text-purple-700" },
+    TUGAS: { label: "TUGAS", bg: "bg-orange-100", text: "text-orange-700" },
+    ASSIGNMENT: {
+      label: "TUGAS",
+      bg: "bg-orange-100",
+      text: "text-orange-700",
     },
-  ]);
+  };
 
-  // Article states - changed to object to store articles per section
-  const [sectionArticles, setSectionArticles] = useState({});
-  const [titleArticle, setTitleArticle] = useState("");
+  const { label, bg, text } = config[normalizedType] ?? config.ARTICLE;
+  return (
+    <span className={`px-2 py-0.5 rounded text-xs font-medium ${bg} ${text}`}>
+      {label}
+    </span>
+  );
+};
 
-  // UI states
-  const [expandedSections, setExpandedSections] = useState({});
-  const [changedSortSections, setChangedSortSections] = useState({});
+const ChevronIcon = ({ expanded }: { expanded: boolean }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="7"
+    height="12"
+    viewBox="0 0 7 12"
+    fill="none"
+    className={`transition-transform duration-200 ${expanded ? "rotate-90" : ""}`}
+  >
+    <path
+      d="M1 1L6 6L1 11"
+      stroke="black"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
 
-  // Form states
-  const [titleSection, setTitleSection] = useState("");
-  const [sectionId, setSectionId] = useState("");
-  const [articleId, setArticleId] = useState("");
+// Icon component based on type
+const TypeIcon = ({
+  type,
+  size = "sm",
+}: {
+  type: CategoryType;
+  size?: "sm" | "md";
+}) => {
+  const t = type?.toUpperCase();
+  const sizeClass = size === "sm" ? "w-6 h-6" : "w-8 h-8";
+  const iconSize = size === "sm" ? "w-3 h-3" : "w-4 h-4";
 
-  // Modal states
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isModalArticleOpen, setIsModalArticleOpen] = useState(false);
-  const [isModalOpenUpdate, setIsModalOpenUpdate] = useState(false);
-  const [isModalOpenDelete, setIsModalOpenDelete] = useState(false);
-  const [isChangedSort, setIsChangedSort] = useState(false);
-  const [isModalOpenSort, setIsModalOpenSort] = useState(false);
-  const [isModalOpenSortArticle, setIsModalOpenSortArticle] = useState(false);
+  if (t === "QUIZ") {
+    return (
+      <div
+        className={`${sizeClass} rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0`}
+      >
+        <span
+          className={`${size === "sm" ? "text-xs" : "text-sm"} font-bold text-purple-500`}
+        >
+          ?
+        </span>
+      </div>
+    );
+  }
+  if (t === "ASSIGNMENT" || t === "TUGAS") {
+    return (
+      <div
+        className={`${sizeClass} rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0`}
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          className={`${iconSize} text-orange-500`}
+        >
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+          <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+          <path d="M9 14l2 2 4-4" />
+        </svg>
+      </div>
+    );
+  }
+  // default ARTICLE
+  return (
+    <div
+      className={`${sizeClass} rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0`}
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        className={`${iconSize} text-blue-500`}
+      >
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+        <line x1="16" y1="13" x2="8" y2="13" />
+        <line x1="16" y1="17" x2="8" y2="17" />
+      </svg>
+    </div>
+  );
+};
 
-  // Additional states for operations
-  const [deleteType, setDeleteType] = useState(""); // "section" or "article"
-  const [sortArticleSectionId, setSortArticleSectionId] = useState("");
+const DragHandle = () => (
+  <span className="cursor-grab text-gray-400 hover:text-gray-600">⠿</span>
+);
 
-  // ==================== URL PARSING ====================
+// ==================== LOCAL STORAGE HELPERS ====================
+const STORAGE_KEY = (courseId: string) => `section_list_${courseId}`;
+const SECTION_TYPE_KEY = (sectionId: number) => `section_type_${sectionId}`;
+
+const saveSectionsToStorage = (courseId: string, sections: Section[]) => {
+  const data = {
+    course_id: courseId,
+    last_updated: new Date().toISOString(),
+    sections,
+  };
+  localStorage.setItem(STORAGE_KEY(courseId), JSON.stringify(data));
+};
+
+const getSectionTypeFromStorage = (sectionId: number): CategoryType | null => {
+  try {
+    const stored = localStorage.getItem(SECTION_TYPE_KEY(sectionId));
+    if (stored && ["article", "tugas", "quiz"].includes(stored)) {
+      return stored as CategoryType;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+};
+
+const saveSectionTypeToStorage = (sectionId: number, type: CategoryType) => {
+  localStorage.setItem(SECTION_TYPE_KEY(sectionId), type);
+};
+
+const loadSectionsFromStorage = (courseId: string): Section[] | null => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY(courseId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed.sections || null;
+  } catch {
+    return null;
+  }
+};
+
+// Helper to convert sections API response to sectionSubSections format
+const convertSectionsToSubSections = (
+  sections: Section[],
+): Record<number, SubSection[]> => {
+  const result: Record<number, SubSection[]> = {};
+  sections.forEach((section) => {
+    result[section.id] = section.subSections || [];
+  });
+  return result;
+};
+
+// ==================== MAIN COMPONENT ====================
+const SectionKursusPage = () => {
   const url = usePathname();
   const segments = url.split("/");
   const courseId = segments[segments.indexOf("kursus") + 1];
 
-  // ==================== DATA FETCHING FUNCTIONS ====================
+  // ==================== STATES ====================
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [listSections, setListSections] = useState<Section[]>([]);
+
+  const [expandedSections, setExpandedSections] = useState<
+    Record<number, boolean>
+  >({});
+  const [expandedSubSections, setExpandedSubSections] = useState<
+    Record<string, boolean>
+  >({});
+  const [hiddenSections, setHiddenSections] = useState<Record<number, boolean>>(
+    {},
+  );
+
+  // local UI-only (fallback)
+  const [sectionSubSections, setSectionSubSections] =
+    useState<Record<number, SubSection[]>>({});
+  // Forms / modals
+  const [titleSection, setTitleSection] = useState("");
+  const [sectionId, setSectionId] = useState("");
+  const [sectionType, setSectionType] = useState<CategoryType>("article");
+  const [finalQuizSectionId, setFinalQuizSectionId] = useState<number | null>(
+    null,
+  );
+
+  const [titleArticle, setTitleArticle] = useState("");
+  const [articleId, setArticleId] = useState("");
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalOpenUpdate, setIsModalOpenUpdate] = useState(false);
+  const [isModalOpenDelete, setIsModalOpenDelete] = useState(false);
+
+  const [isModalArticleOpen, setIsModalArticleOpen] = useState(false);
+
+  const [deleteType, setDeleteType] = useState<"section" | "article">(
+    "section",
+  );
+  const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [deleteParentId, setDeleteParentId] = useState<number | null>(null);
+
+  const [subSectionName, setSubSectionName] = useState("");
+  const [subSectionCategory, setSubSectionCategory] =
+    useState<CategoryType>("article");
+  const [subSectionParentId, setSubSectionParentId] = useState<number | null>(
+    null,
+  );
+  const [isModalSubSectionOpen, setIsModalSubSectionOpen] = useState(false);
+
+  // Sub Sub Section states
+  const [subSubSectionName, setSubSubSectionName] = useState("");
+  const [subSubSectionCategory, setSubSubSectionCategory] =
+    useState<CategoryType>("article");
+  const [subSubSectionParentId, setSubSubSectionParentId] = useState<
+    number | null
+  >(null);
+  const [subSubSectionSectionId, setSubSubSectionSectionId] = useState<
+    number | null
+  >(null);
+  const [isModalSubSubSectionOpen, setIsModalSubSubSectionOpen] =
+    useState(false);
+
+  // Keep old behavior: article and items are mostly UI here.
+  // (Your previous file had duplicated JSX and broken structure.)
   const fetchData = async () => {
+    // Always fetch from API - backend returns data ordered by sort_order
     try {
       const responseCourse = await getAdminSectionCourse(courseId);
-      setListSections(responseCourse.data);
+      setFinalQuizSectionId(
+        responseCourse.data?.final_quiz_section_id ?? null,
+      );
+      const apiData: ApiSection[] = responseCourse.data.sections;
+
+      if (!apiData || !Array.isArray(apiData)) {
+        throw new Error("Invalid API response");
+      }
+
+      // Map API response to component's Section format
+      const mappedSections = mapApiToSection(apiData);
+      const mappedSubSections = mapApiToSubSections(apiData);
+
+      // DEBUG
+      const section1 = mappedSections.find((s: any) => s.id === 1);
+      
+
+      setListSections(mappedSections);
+      setSectionSubSections(mappedSubSections);
+      setHiddenSections({});
+
       setIsLoading(false);
-    } catch (err) {
-      setError("Failed to load data. Please try again.");
+    } catch (err: any) {
+      
+
+      // Cek apakah ini 404 (course belum punya section sama sekali — bukan error beneran)
+      const status = err?.response?.status || err?.status;
+
+      if (status === 404) {
+        // Course baru / belum ada section — treat sebagai empty state, bukan error
+        setListSections([]);
+        setSectionSubSections({});
+        setError(null); // pastikan gak nampilin pesan error
+      } else {
+        // Error beneran (network gagal, 500, dll)
+        setError(err?.message ?? "Gagal memuat data section");
+        setListSections([]);
+        setSectionSubSections({});
+      }
+
       setIsLoading(false);
     }
   };
 
-  const fetchArticle = async (sectionId) => {
+  const fetchArticle = async (_sectionId: number) => {
     try {
-      const responseArticle = await getAdminArticleCourse(courseId, sectionId);
-      // Store articles specific to this section
-      setSectionArticles((prev) => ({
-        ...prev,
-        [sectionId]: responseArticle.data,
-      }));
-    } catch (err) {
-      console.error("Failed to load articles:", err);
+      // Deprecated: using sub-section detail API instead
+      // await getAdminArticleCourse(courseId, String(_sectionId));
+    } catch {
+      // ignore for now
     }
   };
 
-  // UseEffect to load data on component mount
   useEffect(() => {
     fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Add Section Modal Functions
-  const handleOpenModalArticle = () => {
-    setIsModalArticleOpen(true);
-  };
-
-  // ==================== SECTION OPERATIONS ====================
-  // Add Section Modal Functions
+  // ==================== ACTIONS ====================
   const handleOpenModal = () => {
+    setSectionType("article");
+    setTitleSection("");
     setIsModalOpen(true);
   };
-
   const handleCloseModal = () => {
     setIsModalOpen(false);
-    setTitleSection(""); // Clear input
+    setTitleSection("");
+    setSectionType("article");
   };
 
-  // Handle post article
-  const handlePostArticle = async () => {
-    if (!titleArticle.trim()) {
-      toast.error("Please enter a article title");
-      return;
-    }
-
-    try {
-      await postAdminArticleCourses(courseId, sectionId, titleArticle, "-");
-      toast.success("Successfully add article");
-
-      handleCloseModalArticle();
-      if (sectionArticles[sectionId]) {
-        fetchArticle(sectionId);
-      }
-    } catch (error) {
-      toast.error(`Failed to add article: ${error.message}`);
-    }
-  };
-
-  // Handle post section
-  const handlePostSection = async () => {
-    if (!titleSection.trim()) {
-      toast.error("Please enter a section title");
-      return;
-    }
-
-    try {
-      await postAdminSectionCourses(courseId, titleSection);
-      toast.success("Successfully add section");
-
-      handleCloseModal();
-      await fetchData();
-    } catch (error) {
-      toast.error(`Failed to add section: ${error.message}`);
-    }
-  };
-
-  // Update Section Modal Functions
-  const handleOpenUpdateModal = (section_id, currentName) => {
+  const handleOpenUpdateModal = (id: number, currentName: string) => {
     setIsModalOpenUpdate(true);
-    setSectionId(section_id);
-    setTitleSection(currentName); // Pre-fill with current name
+    setSectionId(String(id));
+    setTitleSection(currentName);
   };
-
   const handleCloseUpdateModal = () => {
     setIsModalOpenUpdate(false);
-    setTitleSection(""); // Clear input
+    setTitleSection("");
+    setSectionId("");
   };
 
-  const handleCloseModalArticle = () => {
-    setIsModalArticleOpen(false);
-    setTitleArticle(""); // Clear input
+  const handleOpenDeleteModal = (
+    id: number,
+    type: "section" | "article",
+    parentId?: number,
+  ) => {
+    setIsModalOpenDelete(true);
+    setDeleteType(type);
+    setDeleteId(id);
+    setDeleteParentId(parentId ?? null);
+  };
+  const handleCloseDeleteModal = () => {
+    setIsModalOpenDelete(false);
+    setDeleteType("section");
+    setDeleteId(null);
+    setDeleteParentId(null);
+  };
+
+  const handleToggleSection = (sid: number) => {
+    setExpandedSections((prev) => ({ ...prev, [sid]: !prev[sid] }));
+    if (!sectionSubSections[sid]) {
+      fetchArticle(sid);
+    }
+  };
+
+  const handleToggleSubSection = (key: string) => {
+    setExpandedSubSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const handleToggleVisibility = async (sid: number) => {
+    // Find current section
+    const section = listSections.find((s) => s.id === sid);
+    if (!section) return;
+
+    const newPublishedState = !section.is_published;
+
+    // Optimistic update
+    setListSections((prev) =>
+      prev.map((s) =>
+        s.id === sid ? { ...s, is_published: newPublishedState } : s,
+      ),
+    );
+    setHiddenSections((prev) => ({ ...prev, [sid]: !newPublishedState }));
+
+    try {
+      const response = await putAdminSectionPublish(sid, newPublishedState);
+      toast.success(
+        getApiSuccessMessage(
+          response,
+          newPublishedState ? "Section berhasil dipublikasi" : "Section berhasil disembunyikan"
+        )
+      );
+    } catch (error: any) {
+      // Revert on error
+      setListSections((prev) =>
+        prev.map((s) =>
+          s.id === sid ? { ...s, is_published: !newPublishedState } : s,
+        ),
+      );
+      setHiddenSections((prev) => {
+        const next = { ...prev };
+        delete next[sid];
+        return next;
+      });
+      toast.error(
+        getApiErrorMessage(error, "Gagal mengubah visibilitas")
+      );
+    }
+  };
+
+  const handlePostSection = async () => {
+    if (!titleSection.trim()) {
+      toast.error("Harap masukkan judul section");
+      return;
+    }
+
+    const url = window.location.pathname;
+    const segments = url.split("/");
+    const userRole = segments[2];
+    const selectedType = sectionType; // Store type before async operation
+
+    // Map category type to API type format
+    const apiType =
+      selectedType === "article"
+        ? "SECTION"
+        : selectedType === "tugas"
+          ? "ASSIGNMENT"
+          : selectedType === "quiz"
+            ? "QUIZ"
+            : "SECTION";
+
+    try {
+      const payload: { course_id: number; title: string; type: string; is_final_quiz?: boolean } = {
+        course_id: Number(courseId),
+        title: titleSection,
+        type: apiType,
+      };
+      if (apiType === "QUIZ") {
+        payload.is_final_quiz = true;
+      }
+      const response = await postAdminSectionCourses(payload);
+      
+      toast.success(getApiSuccessMessage(response, "Section berhasil ditambahkan"));
+      handleCloseModal();
+
+      // Get the newly created section ID from API response
+      // postAdminSectionCourses returns response.data directly, so id is at response.id
+      const newSectionId = response?.id || Date.now();
+      
+
+      // Save section type to localStorage for later use
+      saveSectionTypeToStorage(newSectionId, selectedType);
+
+      // Clear localStorage cache so fetchData gets fresh data from API
+      localStorage.removeItem(STORAGE_KEY(courseId));
+
+      // Tidak redirect ke form builder - tetap di halaman list section
+      // Biarkan user mengedit dari tombol edit yang ada di list section
+      await fetchData();
+    } catch (error: any) {
+      toast.error(getApiErrorMessage(error, "Gagal menambahkan section"));
+    }
   };
 
   const handleUpdateSection = async () => {
     if (!titleSection.trim()) {
-      toast.error("Please enter a section title");
+      toast.error("Harap masukkan judul section");
       return;
     }
 
     try {
-      await putAdminSectionCourses(courseId, sectionId, titleSection);
-      toast.success("Successfully change the section");
-
+      const response = await putAdminSectionCourses(Number(sectionId), { title: titleSection });
+      toast.success(getApiSuccessMessage(response, "Section berhasil diperbarui"));
       handleCloseUpdateModal();
       await fetchData();
-    } catch (error) {
-      toast.error(`Failed to change the section: ${error.message}`);
+    } catch (error: any) {
+      toast.error(getApiErrorMessage(error, "Gagal mengubah section"));
     }
   };
 
-  // ==================== DELETE OPERATIONS ====================
-  // Delete Modal Functions (for both section and article)
-  const handleOpenDeleteModal = (id, type = "section") => {
-    setIsModalOpenDelete(true);
-    setDeleteType(type);
-    if (type === "section") {
-      setSectionId(id);
-    } else {
-      setArticleId(id);
-    }
-  };
-
-  const handleCloseDeleteModal = () => {
-    setIsModalOpenDelete(false);
-    setDeleteType("");
-    setArticleId("");
-    setSectionId("");
-  };
-
-  const handleDeleteSection = async () => {
+  const handleDelete = async () => {
     try {
-      await deleteAdminSectionCourses(courseId, sectionId);
-      toast.success("Successfully delete the section");
+      if (
+        deleteType === "section" &&
+        deleteId != null &&
+        deleteParentId != null
+      ) {
+        // Deleting sub section
+        let response;
+        try {
+          response = await deleteAdminSubSection(deleteId);
+        } catch {
+          // fallback: update local state only
+        }
+        toast.success(getApiSuccessMessage(response, "Sub section berhasil dihapus"));
+        setSectionSubSections((prev) => {
+          const next = { ...prev };
+          for (const key of Object.keys(next)) {
+            const sid = Number(key);
+            const subs = next[sid] ?? [];
+            next[sid] = subs.filter((s) => s.id !== deleteId);
+          }
+          return next;
+        });
+        // Also update listSections and persist
+        setListSections((prev) => {
+          const updated = prev.map((section) => ({
+            ...section,
+            subSections: (section.subSections || []).filter(
+              (s) => s.id !== deleteId,
+            ),
+          }));
+          return updated;
+        });
+      } else if (deleteType === "section" && deleteId != null) {
+        // Deleting section
+        let response;
+        try {
+          response = await deleteAdminSectionCourses(deleteId);
+        } catch {
+          // fallback: update local state only
+        }
+        toast.success(getApiSuccessMessage(response, "Section berhasil dihapus"));
+        setListSections((prev) => {
+          const updated = prev.filter((s) => s.id !== deleteId);
+          return updated;
+        });
+        setExpandedSections((prev) => {
+          const next = { ...prev };
+          delete next[deleteId];
+          return next;
+        });
+      }
 
-      // Remove articles for this section from state
-      setSectionArticles((prev) => {
-        const newState = { ...prev };
-        delete newState[sectionId];
-        return newState;
-      });
-
-      // Remove from expanded sections
-      setExpandedSections((prev) => {
-        const newState = { ...prev };
-        delete newState[sectionId];
-        return newState;
-      });
-
-      // Remove from changed sort sections
-      setChangedSortSections((prev) => {
-        const newState = { ...prev };
-        delete newState[sectionId];
-        return newState;
-      });
+      if (
+        deleteType === "article" &&
+        deleteId != null &&
+        deleteParentId != null
+      ) {
+        let response;
+        try {
+          response = await deleteAdminSubSubSection(deleteId);
+        } catch {
+          // fallback: update local state only
+        }
+        toast.success(getApiSuccessMessage(response, "Konten berhasil dihapus"));
+        setSectionSubSections((prev) => {
+          const next = { ...prev };
+          for (const key of Object.keys(next)) {
+            const sid = Number(key);
+            const subs = next[sid] ?? [];
+            const idx = subs.findIndex((s) => s.id === deleteParentId);
+            if (idx === -1) continue;
+            const sub = subs[idx];
+            next[sid] = [
+              ...subs.slice(0, idx),
+              { ...sub, items: sub.items.filter((i) => i.id !== deleteId) },
+              ...subs.slice(idx + 1),
+            ];
+          }
+          return next;
+        });
+        // Also update listSections and persist
+        setListSections((prev) => {
+          const updated = prev.map((section) => ({
+            ...section,
+            subSections: (section.subSections || []).map((sub) => {
+              if (sub.id === deleteParentId) {
+                return {
+                  ...sub,
+                  items: sub.items.filter((i) => i.id !== deleteId),
+                };
+              }
+              return sub;
+            }),
+          }));
+          return updated;
+        });
+      }
 
       handleCloseDeleteModal();
       await fetchData();
-    } catch (error) {
-      toast.error(`Failed to delete the section: ${error.message}`);
+    } catch (error: any) {
+      toast.error(getApiErrorMessage(error, "Gagal menghapus"));
     }
   };
 
-  const handleDeleteArticle = async () => {
+  // Sub section creation (UI-only as in original file)
+  const handleOpenModalSubSection = (sid: number) => {
+    setSectionId(String(sid));
+    setSubSectionParentId(sid);
+    setSubSectionName("");
+    setSubSectionCategory("article");
+    setIsModalSubSectionOpen(true);
+  };
+
+  const handleCloseModalSubSection = () => {
+    setIsModalSubSectionOpen(false);
+    setSubSectionName("");
+    setSubSectionCategory("article");
+    setSubSectionParentId(null);
+  };
+
+  // Sub Sub Section handlers
+  const handleOpenModalSubSubSection = (
+    subSectionId: number,
+    sectionId: number,
+  ) => {
+    setSubSubSectionParentId(subSectionId);
+    setSubSubSectionSectionId(sectionId);
+    setSubSubSectionName("");
+    setSubSubSectionCategory("article");
+    setIsModalSubSubSectionOpen(true);
+  };
+
+  const handleCloseModalSubSubSection = () => {
+    setIsModalSubSubSectionOpen(false);
+    setSubSubSectionName("");
+    setSubSubSectionCategory("article");
+    setSubSubSectionParentId(null);
+  };
+
+  const handlePostSubSubSection = async () => {
+    if (!subSubSectionName.trim()) {
+      toast.error("Harap masukkan nama sub section");
+      return;
+    }
+
+    if (subSubSectionParentId == null) {
+      toast.error("Parent sub section tidak ditemukan");
+      return;
+    }
+
+    const newItem: ContentItem = {
+      id: Date.now(),
+      title: subSubSectionName,
+      type: subSubSectionCategory,
+      sort_order: 1,
+    };
+
+    // Optimistic update UI
+    setSectionSubSections((prev) => {
+      const next = { ...prev };
+      for (const key of Object.keys(next)) {
+        const sid = Number(key);
+        const subs = next[sid] ?? [];
+        const idx = subs.findIndex((s) => s.id === subSubSectionParentId);
+        if (idx === -1) continue;
+        const sub = subs[idx];
+        const updatedCategory = sub.category ?? subSubSectionCategory;
+        next[sid] = [
+          ...subs.slice(0, idx),
+          {
+            ...sub,
+            items: [...(sub.items ?? []), newItem],
+            category: updatedCategory,
+          },
+          ...subs.slice(idx + 1),
+        ];
+      }
+      return next;
+    });
+
+    setListSections((prev) => {
+      const updated = prev.map((section) => {
+        const hasTargetSubSection = (section.subSections || []).some(
+          (sub) => sub.id === subSubSectionParentId,
+        );
+        if (!hasTargetSubSection) return section;
+        return {
+          ...section,
+          subSections: (section.subSections || []).map((sub) => {
+            if (sub.id === subSubSectionParentId) {
+              return {
+                ...sub,
+                items: [...(sub.items || []), newItem],
+                category: sub.category ?? subSubSectionCategory,
+              };
+            }
+            return sub;
+          }),
+        };
+      });
+      return updated;
+    });
+
     try {
-      // Find which section this article belongs to
-      let targetSectionId = null;
-      Object.keys(sectionArticles).forEach((secId) => {
-        if (
-          sectionArticles[secId]?.some(
-            (article) => article.id.toString() === articleId
-          )
-        ) {
-          targetSectionId = secId;
-        }
+      // Call API to create sub sub section
+      const apiType =
+        subSubSectionCategory === "article"
+          ? "ARTICLE"
+          : subSubSectionCategory === "tugas"
+            ? "ASSIGNMENT"
+            : subSubSectionCategory === "quiz"
+              ? "QUIZ"
+              : "ARTICLE";
+
+      const response = await postAdminSubSubSection({
+        section_id: subSubSectionSectionId,
+        sub_section_id: subSubSectionParentId,
+        title: subSubSectionName,
+        type: apiType,
       });
 
-      if (targetSectionId) {
-        await deleteAdminArticleCourses(courseId, targetSectionId, articleId);
-        toast.success("Successfully delete the article");
+      // Update with real ID from API response
+      const realId = response?.data?.id ?? response?.id;
+      if (realId && realId !== newItem.id) {
+        // Save real ID mapping in localStorage
+        localStorage.setItem(`real_id_${newItem.id}`, realId);
 
-        // Remove article from state
-        setSectionArticles((prev) => ({
-          ...prev,
-          [targetSectionId]:
-            prev[targetSectionId]?.filter(
-              (article) => article.id.toString() !== articleId
-            ) || [],
-        }));
-
-        handleCloseDeleteModal();
+        // Replace temp item with real ID in state (so UI updates immediately without refresh)
+        setSectionSubSections((prev) => {
+          const next = { ...prev };
+          for (const key of Object.keys(next)) {
+            const sid = Number(key);
+            const subs = next[sid] ?? [];
+            const idx = subs.findIndex((s) => s.id === subSubSectionParentId);
+            if (idx === -1) continue;
+            const sub = subs[idx];
+            next[sid] = [
+              ...subs.slice(0, idx),
+              { ...sub, items: [...sub.items.filter((i: ContentItem) => i.id !== newItem.id), { ...newItem, id: realId }] },
+              ...subs.slice(idx + 1),
+            ];
+          }
+          return next;
+        });
+        // Update listSections - replace temp item with real ID
+        setListSections((prev) => {
+          const updated = prev.map((section) => ({
+            ...section,
+            subSections: (section.subSections || []).map((sub) => {
+              if (sub.id === subSubSectionParentId) {
+                return {
+                  ...sub,
+                  items: [...(sub.items || []).filter((i: ContentItem) => i.id !== newItem.id), { ...newItem, id: realId }],
+                };
+              }
+              return sub;
+            }),
+          }));
+          return updated;
+        });
+        
       }
-    } catch (error) {
-      toast.error(`Failed to delete the article: ${error.message}`);
+
+      toast.success(getApiSuccessMessage(response, "Konten berhasil ditambahkan"));
+    } catch (error: any) {
+      toast.error(getApiErrorMessage(error, "Gagal menambahkan konten"));
+      // Revert optimistic update on error
+      setSectionSubSections((prev) => {
+        const next = { ...prev };
+        for (const key of Object.keys(next)) {
+          const sid = Number(key);
+          const subs = next[sid] ?? [];
+          const idx = subs.findIndex((s) => s.id === subSubSectionParentId);
+          if (idx === -1) continue;
+          const sub = subs[idx];
+          next[sid] = [
+            ...subs.slice(0, idx),
+            {
+              ...sub,
+              items: sub.items.filter((i: ContentItem) => i.id !== newItem.id),
+            },
+            ...subs.slice(idx + 1),
+          ];
+        }
+        return next;
+      });
+      setListSections((prev) => {
+        const updated = prev.map((section) => ({
+          ...section,
+          subSections: (section.subSections || []).map((sub) => {
+            if (sub.id === subSubSectionParentId) {
+              return {
+                ...sub,
+                items: (sub.items || []).filter(
+                  (i: ContentItem) => i.id !== newItem.id,
+                ),
+              };
+            }
+            return sub;
+          }),
+        }));
+        return updated;
+      });
     }
+
+    handleCloseModalSubSubSection();
   };
 
-  const handleDelete = () => {
-    if (deleteType === "section") {
-      handleDeleteSection();
-    } else {
-      handleDeleteArticle();
+  const handlePostSubSection = async () => {
+    if (!subSectionName.trim()) {
+      toast.error("Harap masukkan nama sub section");
+      return;
     }
+
+    if (subSectionParentId == null) {
+      toast.error("Section parent tidak ditemukan");
+      return;
+    }
+
+    const newSubSection: SubSection = {
+      id: Date.now(),
+      name: subSectionName,
+      category: subSectionCategory,
+      sort_order: (sectionSubSections[subSectionParentId]?.length ?? 0) + 1,
+      items: [],
+      subSections: [],
+    };
+
+    // Optimistic update UI
+    setSectionSubSections((prev) => {
+      const next = {
+        ...prev,
+        [subSectionParentId]: [
+          ...(prev[subSectionParentId] ?? []),
+          newSubSection,
+        ],
+      };
+      return next;
+    });
+
+    setListSections((prev) => {
+      const updated = prev.map((section) => {
+        if (section.id === subSectionParentId) {
+          return {
+            ...section,
+            subSections: [...(section.subSections || []), newSubSection],
+          };
+        }
+        return section;
+      });
+      return updated;
+    });
+
+    try {
+      // Call API to create sub section
+      const apiType =
+        subSectionCategory === "article"
+          ? "ARTICLE"
+          : subSectionCategory === "tugas"
+            ? "ASSIGNMENT"
+            : subSectionCategory === "quiz"
+              ? "QUIZ"
+              : "ARTICLE";
+
+      const response = await postAdminSubSection({
+        section_id: subSectionParentId,
+        title: subSectionName,
+        type: apiType,
+      });
+
+      // Update with real ID from API response
+      const realId = response?.data?.id ?? response?.id;
+      if (realId && realId !== newSubSection.id) {
+        // Save real ID mapping in localStorage for sub-section level
+        localStorage.setItem(`real_id_sub_${newSubSection.id}`, realId);
+
+        // Update sectionSubSections with real ID
+        setSectionSubSections((prev) => {
+          const next = { ...prev };
+          const subs = next[subSectionParentId] ?? [];
+          const idx = subs.findIndex((s) => s.id === newSubSection.id);
+          if (idx !== -1) {
+            next[subSectionParentId] = [
+              ...subs.slice(0, idx),
+              { ...subs[idx], id: realId },
+              ...subs.slice(idx + 1),
+            ];
+          }
+          return next;
+        });
+        // Update listSections with real ID
+        setListSections((prev) => {
+          const updated = prev.map((section) => {
+            if (section.id === subSectionParentId) {
+              return {
+                ...section,
+                subSections: section.subSections.map((s) =>
+                  s.id === newSubSection.id ? { ...s, id: realId } : s,
+                ),
+              };
+            }
+            return section;
+          });
+          return updated;
+        });
+        
+      }
+
+      toast.success(getApiSuccessMessage(response, "Sub section berhasil ditambahkan"));
+    } catch (error: any) {
+      toast.error(getApiErrorMessage(error, "Gagal menambahkan sub section"));
+      // Revert optimistic update on error
+      setSectionSubSections((prev) => {
+        const next = { ...prev };
+        next[subSectionParentId] = (prev[subSectionParentId] ?? []).filter(
+          (s) => s.id !== newSubSection.id,
+        );
+        return next;
+      });
+      setListSections((prev) => {
+        const updated = prev.map((section) => {
+          if (section.id === subSectionParentId) {
+            return {
+              ...section,
+              subSections: (section.subSections || []).filter(
+                (s) => s.id !== newSubSection.id,
+              ),
+            };
+          }
+          return section;
+        });
+        return updated;
+      });
+    }
+
+    handleCloseModalSubSection();
   };
 
-  // ==================== SORTING OPERATIONS ====================
-  // Section Sort Modal Functions
-  const handleOpenSortModal = () => {
-    setIsModalOpenSort(true);
-  };
-
-  const handleCloseSortModal = () => {
-    setIsModalOpenSort(false);
-  };
-
-  // Article Sort Modal Functions
-  const handleOpenSortArticleModal = (sectionId) => {
-    setIsModalOpenSortArticle(true);
-    setSortArticleSectionId(sectionId);
-  };
-
-  const handleCloseSortArticleModal = () => {
-    setIsModalOpenSortArticle(false);
-    setSortArticleSectionId("");
-  };
-
-  // Drag and Drop Handler
-  const handleDragEnd = async (result) => {
+  // ==================== DRAG ====================
+  const handleDragEnd = async (result: any) => {
     const { source, destination, type } = result;
     if (!destination) return;
 
     if (type === "SECTION") {
-      const updatedSections = Array.from(listSections);
-      const [reorderedSection] = updatedSections.splice(source.index, 1);
-      updatedSections.splice(destination.index, 0, reorderedSection);
+      if (source.index !== destination.index) {
+        const updated = Array.from(listSections);
+        const [moved] = updated.splice(source.index, 1);
+        updated.splice(destination.index, 0, moved);
+        const reorderedSections = updated.map((s, i) => ({ ...s, sort_order: i + 1 }));
+        setListSections(reorderedSections);
 
-      // Update sort order for each section
-      const sortedSections = updatedSections.map((section, index) => ({
-        ...section,
-        sort_order: index + 1,
-      }));
-
-      setListSections(sortedSections);
-      setIsChangedSort(true);
-    } else if (type.startsWith("ARTICLE-")) {
-      const sectionId = type.replace("ARTICLE-", "");
-      const currentArticles = sectionArticles[sectionId] || [];
-      const updatedArticles = Array.from(currentArticles);
-      const [reorderedArticle] = updatedArticles.splice(source.index, 1);
-      updatedArticles.splice(destination.index, 0, reorderedArticle);
-
-      // Update sort order for each article
-      const sortedArticles = (updatedArticles as any[]).map(
-        (article, index) => ({
-          ...article,
-          sort_order: index + 1,
-        })
-      );
-
-      setSectionArticles((prev) => ({
-        ...prev,
-        [sectionId]: sortedArticles,
-      }));
-
-      // Mark this section as having changed sort order
-      setChangedSortSections((prev) => ({
-        ...prev,
-        [sectionId]: true,
-      }));
+        // Call API to reorder
+        const order = reorderedSections.map((s, i) => ({ id: s.id, sort_order: i + 1 }));
+        try {
+          const response = await patchReorderSections(Number(courseId), order);
+          toast.success(getApiSuccessMessage(response, "Urutan section berhasil diperbarui"));
+        } catch (error: any) {
+          toast.error(getApiErrorMessage(error, "Gagal mengurutkan section"));
+        }
+      }
+      return;
     }
-  };
 
-  const handlePostSortSection = async () => {
-    try {
-      // Send updated sort order to the API
-      const sections = listSections.map(({ id, sort_order }) => ({
-        id,
-        sort_order,
-      }));
-      await putAdminSortSectionCourses(courseId, sections);
-      toast.success("Section order updated successfully");
-      setIsChangedSort(false);
-      handleCloseSortModal();
-    } catch (error) {
-      toast.error(`Failed to update section order: ${error.message}`);
-    }
-  };
+    if (type === "SUBSECTION") {
+      const sid = Number(source.droppableId.replace("subsections-", ""));
+      const subs = [...(sectionSubSections[sid] ?? [])];
+      const [moved] = subs.splice(source.index, 1);
+      subs.splice(destination.index, 0, moved);
+      const reorderedSubs = subs.map((s, i) => ({ ...s, sort_order: i + 1 }));
 
-  const handlePostSortArticle = async () => {
-    try {
-      if (!sortArticleSectionId) return;
-
-      const articles =
-        sectionArticles[sortArticleSectionId]?.map(({ id, sort_order }) => ({
-          id,
-          sort_order,
-        })) || [];
-
-      await putAdminSortArticleCourses(
-        courseId,
-        sortArticleSectionId,
-        articles
-      );
-      toast.success("Article order updated successfully");
-
-      // Remove this section from changed sort sections
-      setChangedSortSections((prev) => {
-        const newState = { ...prev };
-        delete newState[sortArticleSectionId];
-        return newState;
+      // Calculate the updated listSections BEFORE setState to avoid stale closure
+      const updatedSections = listSections.map((section) => {
+        if (section.id === sid) {
+          return { ...section, subSections: reorderedSubs };
+        }
+        return section;
       });
 
-      handleCloseSortArticleModal();
-    } catch (error) {
-      toast.error(`Failed to update article order: ${error.message}`);
+      // Update both states
+      setSectionSubSections((prev) => ({ ...prev, [sid]: reorderedSubs }));
+      setListSections(updatedSections);
+
+      // Call API to reorder sub-sections
+      const order = reorderedSubs.map((s, i) => ({ id: s.id, sort_order: i + 1 }));
+      try {
+        const response = await patchReorderSubSections(sid, order);
+        toast.success(getApiSuccessMessage(response, "Urutan sub section berhasil diperbarui"));
+      } catch (error: any) {
+        toast.error(getApiErrorMessage(error, "Gagal mengurutkan sub section"));
+      }
+    }
+
+    if (type === "ITEM") {
+      const subId = Number(source.droppableId.replace("items-", ""));
+
+      // First calculate the new items order from current sectionSubSections
+      const subs = sectionSubSections[subId] ?? [];
+      const subIdx = subs.findIndex((s) => s.id === subId);
+      if (subIdx === -1) return;
+
+      const sub = subs[subIdx];
+      const items = [...(sub.items ?? [])];
+      const [moved] = items.splice(source.index, 1);
+      items.splice(destination.index, 0, moved);
+      const reorderedItems = items.map((item: any, i: number) => ({ ...item, sort_order: i + 1 }));
+
+      // Build the new sectionSubSections with updated items
+      const newSectionSubSections = { ...sectionSubSections };
+      const updatedSub = { ...sub, items: reorderedItems };
+      const updatedSubs = [...(newSectionSubSections[subId] ?? [])];
+      updatedSubs[subIdx] = updatedSub;
+      newSectionSubSections[subId] = updatedSubs;
+
+      // Calculate the updated listSections BEFORE setState to avoid stale closure
+      const updatedSections = listSections.map((section) => ({
+        ...section,
+        subSections: (section.subSections || []).map((subItem) => {
+          if (subItem.id === subId) {
+            return { ...subItem, items: reorderedItems };
+          }
+          return subItem;
+        }),
+      }));
+
+      // Update both states
+      setSectionSubSections(newSectionSubSections);
+      setListSections(updatedSections);
+
+      // Call API to reorder sub-sub-sections
+      const order = reorderedItems.map((item: any) => ({ id: item.id, sort_order: item.sort_order }));
+      if (order.length > 0) {
+        try {
+          const response = await patchReorderSubSubSections(subId, order);
+          toast.success(getApiSuccessMessage(response, "Urutan item berhasil diperbarui"));
+        } catch (error: any) {
+          toast.error(getApiErrorMessage(error, "Gagal mengurutkan item"));
+        }
+      }
     }
   };
 
-  // ==================== UI INTERACTION FUNCTIONS ====================
-  const handleToggleSection = (sectionId) => {
-    const isCurrentlyExpanded = expandedSections[sectionId];
+  // ==================== MEMO ====================
+  const hasSections = useMemo(() => listSections.length > 0, [listSections]);
 
-    setExpandedSections((prev) => ({
-      ...prev,
-      [sectionId]: !isCurrentlyExpanded,
-    }));
-
-    // Only fetch articles if expanding and not already loaded
-    if (!isCurrentlyExpanded && !sectionArticles[sectionId]) {
-      fetchArticle(sectionId);
-    }
-  };
-
-  // ==================== LOADING AND ERROR HANDLING ====================
+  // ==================== RENDER ====================
   if (isLoading) {
     return (
-      <div className="bg-[#f7f9fa]">
-        <div className="max-w-5xl mx-auto px-2 lg:px-4 py-4 min-h-screen">
-          <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg mb-6 md:mb-8" />
-          <div className="mx-auto grid lg:max-w-screen-lg grid-cols-1 gap-6 md:gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {[...Array(6)].map((_, idx) => (
-              <div
-                key={idx}
-                className="w-full min-h-72 mx-auto rounded-xl bg-neutral5 animate-pulse"
-              />
-            ))}
-          </div>
+      <div className="bg-[#f7f9fa] min-h-screen">
+        <div className="lg:max-w-screen-xl mx-auto px-2 lg:px-4 py-4">
+          <SkeletonSectionPage />
         </div>
       </div>
     );
   }
 
-  if (error) {
-    return <p>{error}</p>;
-  }
+  if (error) return <p>{error}</p>;
 
-  // ==================== MAIN RENDER ====================
   return (
     <>
       <div className="lg:max-w-screen-xl">
-        {/* ==================== HEADER SECTION ==================== */}
         <div className="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center justify-between pb-4">
           <p className="font-semibold text-lg">List Section</p>
-          {/* action button */}
           <div className="flex gap-2">
-            <div
+            <button
               onClick={handleOpenModal}
-              className="cursor-pointer flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+              className="cursor-pointer flex items-center gap-2 bg-primary1 text-white hover:bg-primary2 px-4 py-2 rounded-lg transition-all"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 height="20px"
                 viewBox="0 0 24 24"
                 width="20px"
+                fill="white"
               >
                 <path d="M0 0h24v24H0V0z" fill="none" />
                 <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
               </svg>
               <p>Section</p>
-            </div>
-            <div
-              onClick={handleOpenSortModal}
-              className={`${
-                isChangedSort ? "block" : "hidden"
-              } cursor-pointer flex items-center gap-2 bg-secondary1 text-white hover:bg-secondary2 focus:ring-secondary3 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300`}
-            >
-              <p>Ubah Urutan Section</p>
-            </div>
+            </button>
           </div>
         </div>
 
-        {/* ==================== DRAG DROP TABLE ==================== */}
         <DragDropContext onDragEnd={handleDragEnd}>
+          <div className="flex flex-row text-sm text-neutral2 bg-gray-100">
+            <div className="w-8" />
+            <div className="w-full px-6 py-3">Name</div>
+            <div className="w-80 px-6 py-3">Action</div>
+          </div>
+
           <Droppable droppableId="sections" type="SECTION">
             {(provided) => (
               <div
-                className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden"
                 {...provided.droppableProps}
                 ref={provided.innerRef}
+                className="w-full text-sm text-left text-neutral3 rounded-lg overflow-hidden"
               >
-                {/* Table Header */}
-                <div className="flex flex-row text-sm text-neutral2 bg-gray-100">
-                  <div className="w-8"></div>
-                  <div className="w-full px-6 py-3">Name</div>
-                  <div className="w-80 px-6 py-3">Action</div>
-                </div>
-
-                {/* Table Body - Sections */}
-                {listSections.length > 0 ? (
-                  listSections.map((section, index) => (
+                {hasSections ? (
+                  listSections.map((section, sectionIndex) => (
                     <Draggable
                       key={section.id}
                       draggableId={`section-${section.id}`}
-                      index={index}
+                      index={sectionIndex}
                     >
-                      {(provided, snapshot) => (
+                      {(providedDraggable, snapshot) => (
                         <div
-                          key={section.id}
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          className={`w-full flex flex-col bg-white border rounded pl-4 ${
-                            snapshot.isDragging
-                              ? "shadow-lg"
-                              : "hover:bg-gray-50"
-                          }`}
+                          ref={providedDraggable.innerRef}
+                          {...providedDraggable.draggableProps}
+                          className={`w-full flex flex-col bg-white border-b ${snapshot.isDragging ? "shadow-lg" : ""
+                            }`}
                         >
-                          {/* Section Row */}
-                          <div className="flex flex-row items-center">
-                            {/* Drag Handle */}
-                            <div
-                              className="w-8 fill-neutral3 flex flex-row items-center cursor-grab"
-                              {...provided.dragHandleProps}
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                height="24px"
-                                viewBox="0 -960 960 960"
-                                width="24px"
-                                className="block mx-auto"
+                          {/* ── Section Row ── */}
+                          <div className="grid grid-cols-[1fr_auto] items-center bg-white border-b">
+                            {/* LEFT: drag handle + name + visibility toggle */}
+                            <div className="flex items-center gap-2">
+                              <div
+                                className="w-8 flex items-center justify-center"
+                                {...providedDraggable.dragHandleProps}
                               >
-                                <path d="M360-160q-33 0-56.5-23.5T280-240q0-33 23.5-56.5T360-320q33 0 56.5 23.5T440-240q0 33-23.5 56.5T360-160Zm240 0q-33 0-56.5-23.5T520-240q0-33 23.5-56.5T600-320q33 0 56.5 23.5T680-240q0 33-23.5 56.5T600-160ZM360-400q-33 0-56.5-23.5T280-480q0-33 23.5-56.5T360-560q33 0 56.5 23.5T440-480q0 33-23.5 56.5T360-400Zm240 0q-33 0-56.5-23.5T520-480q0-33 23.5-56.5T600-560q33 0 56.5 23.5T680-480q0 33-23.5 56.5T600-400ZM360-640q-33 0-56.5-23.5T280-720q0-33 23.5-56.5T360-800q33 0 56.5 23.5T440-720q0 33-23.5 56.5T360-640Zm240 0q-33 0-56.5-23.5T520-720q0-33 23.5-56.5T600-800q33 0 56.5 23.5T680-720q0 33-23.5 56.5T600-640Z" />
-                              </svg>
-                            </div>
+                                <DragHandle />
+                              </div>
 
-                            {/* Section Name */}
-                            <div className="w-full px-6 py-4 flex flex-row items-center gap-2">
-                              <span
-                                onClick={() => handleToggleSection(section.id)}
-                                className="cursor-pointer p-2 transition-transform duration-200"
-                                style={{
-                                  transform: expandedSections[section.id]
-                                    ? "rotate(90deg)"
-                                    : "rotate(0deg)",
-                                }}
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  width="7"
-                                  height="12"
-                                  viewBox="0 0 7 12"
-                                  fill="none"
+                              <div className="px-6 py-4 flex items-center gap-2">
+                                {!["QUIZ", "ASSIGNMENT"].includes(
+                                  section.type?.toUpperCase(),
+                                ) && (
+                                    <span
+                                      onClick={() =>
+                                        handleToggleSection(section.id)
+                                      }
+                                      className="cursor-pointer p-1 hover:bg-gray-100 rounded"
+                                    >
+                                      <ChevronIcon
+                                        expanded={!!expandedSections[section.id]}
+                                      />
+                                    </span>
+                                  )}
+                                <span
+                                  className={`font-medium ${!section.is_published ? "line-through opacity-45" : ""}`}
                                 >
-                                  <path
-                                    d="M1 1L6 6L1 11"
-                                    stroke="black"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                  />
-                                </svg>
-                              </span>
-                              {section.name}
+                                  {section.name}
+                                </span>
+                                <button
+                                  onClick={() =>
+                                    handleToggleVisibility(section.id)
+                                  }
+                                  className={`p-1 hover:bg-gray-100 rounded transition-all ${!section.is_published ? "text-red-500" : "text-gray-500"}`}
+                                  title={
+                                    !section.is_published
+                                      ? "Show Section"
+                                      : "Hide Section"
+                                  }
+                                >
+                                  {!section.is_published ? (
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      height="14"
+                                      width="14"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                    >
+                                      <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24" />
+                                      <line x1="1" y1="1" x2="23" y2="23" />
+                                    </svg>
+                                  ) : (
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      height="14"
+                                      width="14"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                    >
+                                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                      <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                  )}
+                                </button>
+                              </div>
                             </div>
+                            {/* END LEFT */}
 
-                            {/* Section Actions */}
-                            <div className="px-6 py-4 flex gap-2">
+                            {/* RIGHT: action buttons */}
+                            <div className="flex items-center gap-2 w-[120px] justify-end flex-shrink-0 pr-2">
+                              {(!section.type ||
+                                !["QUIZ", "ASSIGNMENT"].includes(
+                                  section.type.toUpperCase(),
+                                )) && (
+                                  <button
+                                    onClick={() =>
+                                      handleOpenModalSubSection(section.id)
+                                    }
+                                    className="bg-green-500 hover:bg-green-600 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                    title="Tambah Sub Section"
+                                  >
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      height="16"
+                                      width="16"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                    >
+                                      <line x1="12" y1="5" x2="12" y2="19" />
+                                      <line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                  </button>
+                                )}
+
                               <button
                                 onClick={() => {
-                                  setSectionId(String(section.id));
-                                  handleOpenModalArticle();
+                                  const url = window.location.pathname;
+                                  const segments = url.split("/");
+                                  const courseId =
+                                    segments[segments.indexOf("kursus") + 1];
+                                  const userRole = segments[2];
+                                  const normalizedType =
+                                    section.type?.toUpperCase();
+                                  if (
+                                    normalizedType === "QUIZ" ||
+                                    normalizedType === "ASSIGNMENT"
+                                  ) {
+                                    window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${normalizedType.toLowerCase()}&itemId=${section.id}&name=${encodeURIComponent(section.name)}&subSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}&fromSection=true`;
+                                  } else {
+                                    handleOpenUpdateModal(
+                                      section.id,
+                                      section.name,
+                                    );
+                                  }
                                 }}
-                                className="bg-green-500 hover:bg-green-600 text-white p-1 rounded-md transition-all ease-in-out duration-150 flex items-center"
-                                title="Tambah Article"
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  height="18"
-                                  width="18"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                >
-                                  <line x1="12" y1="5" x2="12" y2="19" />
-                                  <line x1="5" y1="12" x2="19" y2="12" />
-                                </svg>
-                              </button>
-                              <button
-                                onClick={() =>
-                                  handleOpenUpdateModal(
-                                    section.id.toString(),
-                                    section.name
-                                  )
-                                }
-                                className="block bg-yellow2 p-1 rounded-md fill-white hover:bg-yellow1 transition-all ease-in-out duration-150"
+                                className="bg-yellow2 hover:bg-yellow1 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
                                 title="Edit Section"
                               >
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
-                                  height="18px"
                                   viewBox="0 0 24 24"
-                                  width="18px"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  className="w-4 h-4"
                                 >
-                                  <path d="M0 0h24v24H0V0z" fill="none" />
-                                  <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                                  <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                                  <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
                                 </svg>
                               </button>
+
                               <button
                                 onClick={() =>
-                                  handleOpenDeleteModal(
-                                    section.id.toString(),
-                                    "section"
-                                  )
+                                  handleOpenDeleteModal(section.id, "section")
                                 }
-                                className="block bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
+                                className="bg-red-500 hover:bg-red-600 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
                                 title="Delete Section"
                               >
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
-                                  height="18px"
                                   viewBox="0 0 24 24"
-                                  width="18px"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  className="w-4 h-4"
                                 >
-                                  <path d="M0 0h24v24H0V0z" fill="none" />
-                                  <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
+                                  <polyline points="3 6 5 6 21 6" />
+                                  <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                                  <path d="M10 11v6M14 11v6" />
+                                  <path d="M9 6V4h6v2" />
                                 </svg>
                               </button>
                             </div>
+                            {/* END RIGHT */}
                           </div>
+                          {/* ── END Section Row ── */}
 
-                          {/* Articles Section - Only show if expanded */}
+                          {/* ── Sub Sections ── */}
                           {expandedSections[section.id] && (
-                            <>
-                              {/* Article Sort Button */}
-                              {changedSortSections[section.id] && (
-                                <div className="px-10 pb-2">
-                                  <button
-                                    onClick={() =>
-                                      handleOpenSortArticleModal(section.id)
-                                    }
-                                    className="cursor-pointer flex items-center gap-2 bg-secondary1 text-white hover:bg-secondary2 focus:ring-secondary3 px-3 py-1.5 text-sm font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
-                                  >
-                                    <p>Ubah Urutan Article</p>
-                                  </button>
-                                </div>
-                              )}
-
-                              {/* Articles Droppable */}
+                            <div className="bg-gray-50">
                               <Droppable
-                                droppableId={`articles-${section.id}`}
-                                type={`ARTICLE-${section.id}`}
+                                droppableId={`subsections-${section.id}`}
+                                type="SUBSECTION"
                               >
-                                {(provided) => (
+                                {(provided2) => (
                                   <div
-                                    className="mb-4 mx-auto w-[92%] text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden"
-                                    {...provided.droppableProps}
-                                    ref={provided.innerRef}
+                                    {...provided2.droppableProps}
+                                    ref={provided2.innerRef}
+                                    className="pl-4"
                                   >
-                                    {sectionArticles[section.id] &&
-                                    sectionArticles[section.id].length > 0 ? (
-                                      sectionArticles[section.id].map(
-                                        (article, index) => (
+                                    {(sectionSubSections[section.id] ?? []).map(
+                                      (subSection, subIndex) => {
+                                        const subKey = `${section.id}-${subSection.id}`;
+                                        return (
                                           <Draggable
-                                            key={article.id}
-                                            draggableId={`article-${section.id}-${article.id}`}
-                                            index={index}
+                                            key={subSection.id}
+                                            draggableId={`subsection-${subSection.id}`}
+                                            index={subIndex}
                                           >
-                                            {(provided, snapshot) => (
+                                            {(provided3, snapshot3) => (
                                               <div
-                                                key={article.id}
-                                                ref={provided.innerRef}
-                                                {...provided.draggableProps}
-                                                className={`flex flex-row items-center pl-4 border rounded bg-white border-b ${
-                                                  snapshot.isDragging
-                                                    ? "shadow-lg"
-                                                    : "hover:bg-gray-50"
-                                                }`}
+                                                ref={provided3.innerRef}
+                                                {...provided3.draggableProps}
+                                                className={`border-b border-gray-200 last:border-b-0 ${snapshot3.isDragging
+                                                  ? "shadow-lg bg-white"
+                                                  : ""
+                                                  }`}
                                               >
-                                                {/* Article Drag Handle */}
-                                                <div
-                                                  className="w-6 fill-neutral3 cursor-grab"
-                                                  {...provided.dragHandleProps}
-                                                >
-                                                  <svg
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                    height="20px"
-                                                    viewBox="0 -960 960 960"
-                                                    width="20px"
-                                                    className="block mx-auto"
-                                                  >
-                                                    <path d="M360-160q-33 0-56.5-23.5T280-240q0-33 23.5-56.5T360-320q33 0 56.5 23.5T440-240q0 33-23.5 56.5T360-160Zm240 0q-33 0-56.5-23.5T520-240q0-33 23.5-56.5T600-320q33 0 56.5 23.5T680-240q0 33-23.5 56.5T600-160ZM360-400q-33 0-56.5-23.5T280-480q0-33 23.5-56.5T360-560q33 0 56.5 23.5T440-480q0 33-23.5 56.5T360-400Zm240 0q-33 0-56.5-23.5T520-480q0-33 23.5-56.5T600-560q33 0 56.5 23.5T680-480q0 33-23.5 56.5T600-400ZM360-640q-33 0-56.5-23.5T280-720q0-33 23.5-56.5T360-800q33 0 56.5 23.5T440-720q0 33-23.5 56.5T360-640Zm240 0q-33 0-56.5-23.5T520-720q0-33 23.5-56.5T600-800q33 0 56.5 23.5T680-720q0 33-23.5 56.5T600-640Z" />
-                                                  </svg>
-                                                </div>
-
-                                                {/* Article Title */}
-                                                <div className="w-full px-6 py-4">
-                                                  {article.title}
-                                                </div>
-
-                                                {/* Article Actions */}
-                                                <div className="px-6 py-4 flex gap-2">
-                                                  <Link
-                                                    href={`section/${section.id}/${article.id}`}
-                                                    className="block bg-yellow2 p-1 rounded-md fill-white hover:bg-yellow1 transition-all ease-in-out duration-150"
-                                                    title="Edit Article"
-                                                  >
-                                                    <svg
-                                                      xmlns="http://www.w3.org/2000/svg"
-                                                      height="18px"
-                                                      viewBox="0 0 24 24"
-                                                      width="18px"
+                                                {/* ── SubSection Row ── */}
+                                                <div className="grid grid-cols-[1fr_auto] items-center ml-8">
+                                                  {/* LEFT: drag handle + name */}
+                                                  <div className="flex items-center gap-2">
+                                                    <div
+                                                      className="w-6 flex items-center justify-center"
+                                                      {...provided3.dragHandleProps}
                                                     >
-                                                      <path
-                                                        d="M0 0h24v24H0V0z"
-                                                        fill="none"
+                                                      <DragHandle />
+                                                    </div>
+
+                                                    <div className="px-6 py-3 flex items-center gap-2">
+                                                      {subSection.items.length > 0 &&
+                                                        !isLeafType(subSection.category) && (
+                                                          <span
+                                                            onClick={() =>
+                                                              handleToggleSubSection(
+                                                                subKey,
+                                                              )
+                                                            }
+                                                            className="cursor-pointer p-1 hover:bg-gray-200 rounded"
+                                                          >
+                                                            <ChevronIcon
+                                                              expanded={
+                                                                !!expandedSubSections[
+                                                                subKey
+                                                                ]
+                                                              }
+                                                            />
+                                                          </span>
+                                                        )}
+                                                      <TypeIcon
+                                                        type={
+                                                          subSection.category
+                                                        }
                                                       />
-                                                      <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                                                    </svg>
-                                                  </Link>
-                                                  <button
-                                                    onClick={() =>
-                                                      handleOpenDeleteModal(
-                                                        article.id.toString(),
-                                                        "article"
-                                                      )
-                                                    }
-                                                    className="block bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
-                                                    title="Delete Article"
-                                                  >
-                                                    <svg
-                                                      xmlns="http://www.w3.org/2000/svg"
-                                                      height="18px"
-                                                      viewBox="0 0 24 24"
-                                                      width="18px"
+                                                      <span
+                                                        className={`font-medium ${!section.is_published ? "line-through opacity-45" : ""}`}
+                                                      >
+                                                        {subSection.name}
+                                                      </span>
+                                                    </div>
+                                                  </div>
+                                                  {/* END LEFT */}
+
+                                                  <div className="px-6 py-3 flex gap-1.5 ml-auto">
+                                                    {/* Hanya tampilkan tombol + jika subsection BUKAN quiz/tugas/assignment */}
+                                                    {!isLeafType(subSection.category) && (
+                                                      <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                          handleOpenModalSubSubSection(
+                                                            subSection.id,
+                                                            section.id,
+                                                          )
+                                                        }
+                                                        className="bg-green-500 hover:bg-green-600 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                                        title="Tambah Item"
+                                                      >
+                                                        <svg
+                                                          xmlns="http://www.w3.org/2000/svg"
+                                                          height="16"
+                                                          width="16"
+                                                          viewBox="0 0 24 24"
+                                                          fill="none"
+                                                          stroke="currentColor"
+                                                          strokeWidth="2.5"
+                                                        >
+                                                          <line
+                                                            x1="12"
+                                                            y1="5"
+                                                            x2="12"
+                                                            y2="19"
+                                                          />
+                                                          <line
+                                                            x1="5"
+                                                            y1="12"
+                                                            x2="19"
+                                                            y2="12"
+                                                          />
+                                                        </svg>
+                                                      </button>
+                                                    )}
+
+                                                    <button
+                                                      onClick={() => {
+                                                        const url = window.location.pathname;
+                                                        const segments = url.split("/");
+                                                        const courseId = segments[segments.indexOf("kursus") + 1];
+                                                        const userRole = segments[2];
+                                                        // Use subSection.category directly, normalized to lowercase
+                                                        const category = (subSection.category || "article").toLowerCase();
+                                                        // Check localStorage for real ID mapping first
+                                                        const storedRealId = localStorage.getItem(`real_id_sub_${subSection.id}`);
+                                                        const realItemId = storedRealId || subSection.id;
+                                                        window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${realItemId}&name=${encodeURIComponent(subSection.name)}&subSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}`;
+                                                      }}
+                                                      className="bg-yellow2 hover:bg-yellow1 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                                      title="Edit Sub Section"
                                                     >
-                                                      <path
-                                                        d="M0 0h24v24H0V0z"
+                                                      <svg
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                        viewBox="0 0 24 24"
                                                         fill="none"
-                                                      />
-                                                      <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
-                                                    </svg>
-                                                  </button>
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                        className="w-4 h-4"
+                                                      >
+                                                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                                                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                                      </svg>
+                                                    </button>
+
+                                                    <button
+                                                      onClick={() =>
+                                                        handleOpenDeleteModal(
+                                                          subSection.id,
+                                                          "section",
+                                                          section.id,
+                                                        )
+                                                      }
+                                                      className="bg-red-500 hover:bg-red-600 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                                      title="Delete Sub Section"
+                                                    >
+                                                      <svg
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                        className="w-4 h-4"
+                                                      >
+                                                        <polyline points="3 6 5 6 21 6" />
+                                                        <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                                                        <path d="M10 11v6M14 11v6" />
+                                                        <path d="M9 6V4h6v2" />
+                                                      </svg>
+                                                    </button>
+                                                  </div>
+                                                  {/* END RIGHT */}
                                                 </div>
+                                                {/* ── END SubSection Row ── */}
+
+                                                {/* ── Items ── */}
+                                                {expandedSubSections[
+                                                  subKey
+                                                ] && (
+                                                    <div className="ml-16 bg-white border-l-2 border-blue-200">
+                                                      <Droppable
+                                                        droppableId={`items-${subSection.id}`}
+                                                        type="ITEM"
+                                                      >
+                                                        {(provided4) => (
+                                                          <div
+                                                            {...provided4.droppableProps}
+                                                            ref={
+                                                              provided4.innerRef
+                                                            }
+                                                            className="space-y-1 p-2"
+                                                          >
+                                                            {subSection.items.map(
+                                                              (
+                                                                item,
+                                                                itemIndex,
+                                                              ) => (
+                                                                <Draggable
+                                                                  key={item.id}
+                                                                  draggableId={`item-${item.id}`}
+                                                                  index={
+                                                                    itemIndex
+                                                                  }
+                                                                >
+                                                                  {(
+                                                                    provided5,
+                                                                    snapshot5,
+                                                                  ) => (
+                                                                    <div
+                                                                      ref={
+                                                                        provided5.innerRef
+                                                                      }
+                                                                      {...provided5.draggableProps}
+                                                                      className={`flex items-center gap-2 bg-gray-50 rounded mb-1 px-2 py-2 ${snapshot5.isDragging
+                                                                        ? "shadow-lg"
+                                                                        : ""
+                                                                        }`}
+                                                                    >
+                                                                      <span
+                                                                        {...provided5.dragHandleProps}
+                                                                        className="cursor-grab text-gray-400 hover:text-gray-600 flex-shrink-0"
+                                                                      >
+                                                                        ⠿
+                                                                      </span>
+                                                                      <TypeIcon
+                                                                        type={
+                                                                          item.type
+                                                                        }
+                                                                      />
+                                                                      <span className={`flex-1 text-sm ${!section.is_published ? "line-through opacity-45" : ""}`}>
+                                                                        {
+                                                                          item.title
+                                                                        }
+                                                                      </span>
+                                                                      <div className="flex items-center gap-1 flex-shrink-0">
+                                                                        <button
+                                                                          onClick={() => {
+                                                                            const url = window.location.pathname;
+                                                                            const segments = url.split("/");
+                                                                            const courseId = segments[segments.indexOf("kursus") + 1];
+                                                                            const userRole = segments[2];
+                                                                            const category = (item.type || "article").toLowerCase();
+                                                                            const storedRealId = localStorage.getItem(`real_id_${item.id}`);
+                                                                            const realItemId = storedRealId || item.id;
+                                                                            window.location.href = `/dashboard/${userRole}/kursus/${courseId}/section/${section.id}/sub/form-builder?category=${category}&itemId=${realItemId}&name=${encodeURIComponent(item.title)}&subSectionId=${subSection.id}&parentSectionId=${section.id}&courseId=${courseId}&userRole=${userRole}`;
+                                                                          }}
+                                                                          className="bg-yellow2 hover:bg-yellow1 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                                                          title="Edit Item"
+                                                                        >
+                                                                          <svg
+                                                                            xmlns="http://www.w3.org/2000/svg"
+                                                                            viewBox="0 0 24 24"
+                                                                            fill="none"
+                                                                            stroke="currentColor"
+                                                                            strokeWidth="2"
+                                                                            className="w-4 h-4"
+                                                                          >
+                                                                            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                                                                            <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                                                          </svg>
+                                                                        </button>
+                                                                        <button
+                                                                          onClick={() =>
+                                                                            handleOpenDeleteModal(
+                                                                              item.id,
+                                                                              "article",
+                                                                              subSection.id,
+                                                                            )
+                                                                          }
+                                                                          className="bg-red-500 hover:bg-red-600 text-white w-7 h-7 rounded-md flex items-center justify-center transition-all"
+                                                                          title="Delete Item"
+                                                                        >
+                                                                          <svg
+                                                                            xmlns="http://www.w3.org/2000/svg"
+                                                                            viewBox="0 0 24 24"
+                                                                            fill="none"
+                                                                            stroke="currentColor"
+                                                                            strokeWidth="2"
+                                                                            className="w-4 h-4"
+                                                                          >
+                                                                            <polyline points="3 6 5 6 21 6" />
+                                                                            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                                                                            <path d="M10 11v6M14 11v6" />
+                                                                            <path d="M9 6V4h6v2" />
+                                                                          </svg>
+                                                                        </button>
+                                                                      </div>
+                                                                    </div>
+                                                                  )}
+                                                                </Draggable>
+                                                              ),
+                                                            )}
+                                                            {provided4.placeholder}
+                                                          </div>
+                                                        )}
+                                                      </Droppable>
+                                                    </div>
+                                                  )}
+                                                {/* ── END Items ── */}
                                               </div>
                                             )}
                                           </Draggable>
-                                        )
-                                      )
-                                    ) : (
-                                      <div className="text-center p-4 text-gray-500">
-                                        Tidak ada artikel
-                                      </div>
+                                        );
+                                      },
                                     )}
-                                    {provided.placeholder}
+                                    {provided2.placeholder}
+                                    {(sectionSubSections[section.id] ?? [])
+                                      .length === 0 && (
+                                        <p className="text-gray-400 text-sm italic px-6 py-4 ml-8">
+                                          Belum ada sub section
+                                        </p>
+                                      )}
                                   </div>
                                 )}
                               </Droppable>
-                            </>
+                            </div>
                           )}
+                          {/* ── END Sub Sections ── */}
                         </div>
                       )}
                     </Draggable>
                   ))
                 ) : (
-                  <div className="text-center p-4">Tidak ada data</div>
+                  <div className="flex flex-col items-center gap-3 py-16">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      height="48"
+                      width="48"
+                      viewBox="0 0 24 24"
+                      className="opacity-30 fill-current text-gray-400"
+                    >
+                      <path d="M3 7V5a2 2 0 0 1 2-2h5l2 2h5a2 2 0 0 1 2 2v1M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9M3 7l1-4h16l1 4" />
+                    </svg>
+                    <p className="text-gray-400 text-sm">Belum ada section di kursus ini</p>
+                  </div>
                 )}
                 {provided.placeholder}
               </div>
@@ -756,22 +1769,127 @@ const SectionKursusPage = () => {
         </DragDropContext>
       </div>
 
-      {/* Add Section */}
+      {/* ==================== MODALS ==================== */}
+
       <Modal
         title="Tambah Section"
         isOpen={isModalOpen}
         onClose={handleCloseModal}
       >
-        <div className="mt-4">
+        <div className="mt-4 space-y-4">
           <Input
-            label="Judul"
+            label="Nama Section"
             type="text"
             name="title"
-            placeholder="Masukkan Judul Section"
+            placeholder="Masukkan Nama Section"
             value={titleSection}
             required
             onChange={(e) => setTitleSection(e.target.value)}
           />
+
+          <div>
+            <div className="grid grid-cols-3 gap-3">
+              <button
+                type="button"
+                onClick={() => setSectionType("article")}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${sectionType === "article"
+                  ? "border-blue-500 bg-blue-50"
+                  : "border-gray-200 hover:border-blue-300"
+                  }`}
+              >
+                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="24"
+                    width="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="text-blue-600"
+                  >
+                    <path d="M4 6h16M4 12h16M4 18h16" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-blue-700">
+                  Section
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSectionType("tugas")}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${sectionType === "tugas"
+                  ? "border-green-500 bg-green-50"
+                  : "border-gray-200 hover:border-green-300"
+                  }`}
+              >
+                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="24"
+                    width="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="text-green-600"
+                  >
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <path d="M9 15l2 2 4-4" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-green-700">
+                  Tugas
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  finalQuizSectionId === null && setSectionType("quiz")
+                }
+                disabled={finalQuizSectionId !== null}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${sectionType === "quiz"
+                  ? "border-purple-500 bg-purple-50"
+                  : "border-gray-200 hover:border-purple-300"
+                  } ${finalQuizSectionId !== null ? "opacity-40 cursor-not-allowed" : ""}`}
+              >
+                <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="24"
+                    width="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="text-purple-600"
+                  >
+                    {/* Trofi / piala - ikon untuk Final Quiz */}
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                    <path d="M4 22h16" />
+                    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-purple-700">
+                  Kuis Akhir
+                </span>
+              </button>
+            </div>
+            {finalQuizSectionId !== null && (
+              <p className="text-xs text-amber-600 mt-2">
+                Kursus ini sudah memiliki Final Quiz.
+              </p>
+            )}
+          </div>
+
           <Button
             text="Tambah Section"
             className="w-full"
@@ -780,9 +1898,8 @@ const SectionKursusPage = () => {
         </div>
       </Modal>
 
-      {/* Update Section */}
       <Modal
-        title="Edit Section"
+        title="Edit"
         isOpen={isModalOpenUpdate}
         onClose={handleCloseUpdateModal}
       >
@@ -791,95 +1908,264 @@ const SectionKursusPage = () => {
             label="Judul"
             type="text"
             name="name"
-            placeholder="Masukkan Judul Section"
+            placeholder="Masukkan Judul"
             value={titleSection}
             required
             onChange={(e) => setTitleSection(e.target.value)}
           />
           <Button
-            text="Edit Section"
-            className="w-full"
+            text="Simpan"
+            className="w-full mt-4"
             onClick={handleUpdateSection}
           />
         </div>
       </Modal>
 
-      {/* Delete Section/Article */}
       <Modal
         title={deleteType === "section" ? "Hapus Section" : "Hapus Artikel"}
         isOpen={isModalOpenDelete}
         onClose={handleCloseDeleteModal}
       >
         <div className="mt-4">
-          <p className="mb-4">
-            {deleteType === "section"
-              ? "Apakah anda yakin ingin menghapus section ini?"
-              : "Apakah anda yakin ingin menghapus artikel ini?"}
-          </p>
-          <Button
-            text={deleteType === "section" ? "Hapus Section" : "Hapus Artikel"}
-            className="w-full"
-            onClick={handleDelete}
-          />
+          <p className="mb-4">Apakah anda yakin ingin menghapus ini?</p>
+          <Button text="Hapus" className="w-full" onClick={handleDelete} />
         </div>
       </Modal>
 
-      {/* Sort Section */}
       <Modal
-        title="Ubah Urutan Section"
-        isOpen={isModalOpenSort}
-        onClose={handleCloseSortModal}
+        title="Tambah Sub Section"
+        isOpen={isModalSubSectionOpen}
+        onClose={handleCloseModalSubSection}
       >
-        <div className="mt-4">
-          <p className="mb-4">
-            Apakah anda yakin ingin merubah urutan section?
-          </p>
-          <Button
-            text="Ubah Urutan Section"
-            className="w-full"
-            onClick={handlePostSortSection}
-          />
-        </div>
-      </Modal>
-
-      {/* Add Article */}
-      <Modal
-        title="Tambah Article"
-        isOpen={isModalArticleOpen}
-        onClose={handleCloseModalArticle}
-      >
-        <div className="mt-4">
+        <div className="mt-4 space-y-4">
           <Input
-            label="Judul"
+            label="Nama Sub Section"
             type="text"
-            name="title"
-            placeholder="Masukkan Judul Article"
-            value={titleArticle}
+            name="subSectionName"
+            placeholder="Masukkan Nama Sub Section"
+            value={subSectionName}
             required
-            onChange={(e) => setTitleArticle(e.target.value)}
+            onChange={(e) => setSubSectionName(e.target.value)}
           />
+
+          <div>
+            <label className="block text-sm font-medium text-neutral2 mb-2">
+              Kategori
+            </label>
+            <div className="grid grid-cols-3 gap-3">
+              <button
+                type="button"
+                onClick={() => setSubSectionCategory("article")}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${subSectionCategory === "article"
+                  ? "border-blue-500 bg-blue-50"
+                  : "border-gray-200 hover:border-blue-300"
+                  }`}
+              >
+                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="24"
+                    width="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="text-blue-600"
+                  >
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-blue-700">
+                  Artikel
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSubSectionCategory("tugas")}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${subSectionCategory === "tugas"
+                  ? "border-green-500 bg-green-50"
+                  : "border-gray-200 hover:border-green-300"
+                  }`}
+              >
+                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="24"
+                    width="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="text-green-600"
+                  >
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <path d="M9 15l2 2 4-4" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-green-700">
+                  Tugas
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSubSectionCategory("quiz")}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${subSectionCategory === "quiz"
+                  ? "border-purple-500 bg-purple-50"
+                  : "border-gray-200 hover:border-purple-300"
+                  }`}
+              >
+                <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="24"
+                    width="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="text-purple-600"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-purple-700">
+                  Kuis
+                </span>
+              </button>
+            </div>
+          </div>
+
           <Button
-            text="Tambah Article"
+            text="Tambah Sub Section"
             className="w-full"
-            onClick={handlePostArticle}
+            onClick={handlePostSubSection}
           />
         </div>
       </Modal>
 
-      {/* Sort Article */}
       <Modal
-        title="Ubah Urutan Artikel"
-        isOpen={isModalOpenSortArticle}
-        onClose={handleCloseSortArticleModal}
+        title="Tambah Item"
+        isOpen={isModalSubSubSectionOpen}
+        onClose={handleCloseModalSubSubSection}
       >
-        <div className="mt-4">
-          <p className="mb-4">
-            Apakah anda yakin ingin merubah urutan artikel?
-          </p>
+        <div className="mt-4 space-y-4">
+          <Input
+            label="Nama Item"
+            type="text"
+            name="subSubSectionName"
+            placeholder="Masukkan Nama Item"
+            value={subSubSectionName}
+            required
+            onChange={(e) => setSubSubSectionName(e.target.value)}
+          />
+
+          <div>
+            <label className="block text-sm font-medium text-neutral2 mb-2">
+              Kategori
+            </label>
+            <div className="grid grid-cols-3 gap-3">
+              <button
+                type="button"
+                onClick={() => setSubSubSectionCategory("article")}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${subSubSectionCategory === "article"
+                  ? "border-blue-500 bg-blue-50"
+                  : "border-gray-200 hover:border-blue-300"
+                  }`}
+              >
+                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="24"
+                    width="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="text-blue-600"
+                  >
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-blue-700">
+                  Artikel
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSubSubSectionCategory("tugas")}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${subSubSectionCategory === "tugas"
+                  ? "border-green-500 bg-green-50"
+                  : "border-gray-200 hover:border-green-300"
+                  }`}
+              >
+                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="24"
+                    width="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="text-green-600"
+                  >
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <path d="M9 15l2 2 4-4" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-green-700">
+                  Tugas
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSubSubSectionCategory("quiz")}
+                className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${subSubSectionCategory === "quiz"
+                  ? "border-purple-500 bg-purple-50"
+                  : "border-gray-200 hover:border-purple-300"
+                  }`}
+              >
+                <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="24"
+                    width="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="text-purple-600"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                </div>
+                <span className="text-sm font-medium text-purple-700">
+                  Kuis
+                </span>
+              </button>
+            </div>
+          </div>
+
           <Button
-            text="Ubah Urutan Artikel"
+            text="Tambah Item"
             className="w-full"
-            onClick={handlePostSortArticle}
+            onClick={handlePostSubSubSection}
           />
         </div>
       </Modal>

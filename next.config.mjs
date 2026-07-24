@@ -1,7 +1,42 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    domains: process.env.NEXT_PUBLIC_IMAGE_DOMAINS.split(","),
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'api-bengkelkoding.dinus.id',
+      },
+      {
+        protocol: 'https',
+        hostname: 'bengkod-api.rayhanashlikh.my.id',
+      },
+      {
+        protocol: 'https',
+        hostname: 'mahasiswa.dinus.ac.id',
+      },
+      {
+        protocol: 'https',
+        hostname: 'simpeg.dinus.ac.id',
+      },
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+      },
+      {
+        protocol: 'https',
+        hostname: 'api-lms.jong.my.id',
+      },
+      // Dynamically parse NEXT_PUBLIC_IMAGE_DOMAINS env var (comma-separated list)
+      // Example: bengkod-api.rayhanashlikh.my.id,mahasiswa.dinus.ac.id,api-bengkelkoding.dinus.id,images.unsplash.com
+      ...(process.env.NEXT_PUBLIC_IMAGE_DOMAINS || '')
+        .split(',')
+        .map((domain) => domain.trim())
+        .filter(Boolean)
+        .map((hostname) => ({
+          protocol: 'https',
+          hostname,
+        })),
+    ],
   },
 };
 

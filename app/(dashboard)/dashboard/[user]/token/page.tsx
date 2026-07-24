@@ -22,6 +22,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { saveAs } from "file-saver";
 import { getClassroomCategory } from "@/app/api/kelas";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const HomeDashboardTokenPage = () => {
   const access_token = Cookies.get("access_token");
@@ -74,12 +75,12 @@ const HomeDashboardTokenPage = () => {
       const response = await postSendTokenByForm(sendTokenForm);
 
       // Success handling
-      toast.success("Berhasil Mengirimkan Token");
+      toast.success(getApiSuccessMessage(response, "Berhasil Mengirimkan Token"));
       setIsModalSendTokenByFormOpen(false);
     } catch (error) {
       // Log error and show toast message
-      console.log(error.data.error);
-      toast.error("Gagal Mengirimkan Token");
+      
+      toast.error(getApiErrorMessage(error, "Gagal Mengirimkan Token"));
     }
   };
 
@@ -95,12 +96,12 @@ const HomeDashboardTokenPage = () => {
       const response = await postSendTokenByExcel(formData);
 
       // Success handling
-      toast.success("Berhasil Mengirimkan Token by Excel");
+      toast.success(getApiSuccessMessage(response, "Berhasil Mengirimkan Token by Excel"));
       setIsModalSendTokenByExcelOpen(false);
     } catch (error) {
       // Log error and show toast message
-      console.log(error.data.error);
-      toast.error("Gagal Mengirimkan Token by Excel");
+      
+      toast.error(getApiErrorMessage(error, "Gagal Mengirimkan Token by Excel"));
     }
   };
 
@@ -125,7 +126,7 @@ const HomeDashboardTokenPage = () => {
         setTotalPages(response.meta.pagination.total_pages);
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
     }
   }, [used, expired, role_user, access_token, currentPage, itemsPerPage]);
 
@@ -136,9 +137,9 @@ const HomeDashboardTokenPage = () => {
     try {
       const response = await getClassroomCategory();
       setClassroomCategory(response.data);
-      console.log(response.data);
+      
     } catch (error) {
-      console.error("Error fetching data:", error.message);
+      
     }
   };
 
@@ -175,7 +176,7 @@ const HomeDashboardTokenPage = () => {
           setCopied(null);
         }, 2000);
       })
-      .catch((error) => console.error("Failed to copy", error));
+      .catch(() => {});
   };
 
   // Handle post generate token
@@ -188,12 +189,12 @@ const HomeDashboardTokenPage = () => {
       );
 
       // Success handling
-      toast.success("Berhasil Generate Token");
+      toast.success(getApiSuccessMessage(response, "Berhasil Generate Token"));
       setIsModalGenerateTokenOpen(false);
     } catch (error) {
       // Log error and show toast message
-      console.error("Failed to generate token", error);
-      toast.error("Gagal Generate Token");
+      
+      toast.error(getApiErrorMessage(error, "Gagal Generate Token"));
     }
   };
 
@@ -207,33 +208,41 @@ const HomeDashboardTokenPage = () => {
       saveAs(blob, "activate_tokens.xlsx");
     } catch (error) {
       // Log error and show toast message
-      console.error("Failed to export token", error);
-      toast.error("Gagal Export Token");
+      
+      toast.error(getApiErrorMessage(error, "Gagal Export Token"));
     }
   };
 
   return (
     <>
       <div className="relative overflow-x-auto">
-        <div className="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center justify-between pb-4">
+        <div className="flex flex-col lg:flex-row flex-wrap gap-4 lg:items-center lg:justify-between pb-4">
           {/* Filter Status */}
-          <div className="ml-2">
-            <p className="text-xs text-neutral2">Filter Status</p>
-            <div className="flex gap-2 mt-1">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-row sm:gap-3">
+            <div className="flex flex-col gap-1 min-w-0">
+              <label htmlFor="isUsed" className="text-xs text-neutral2">
+                Status Penggunaan
+              </label>
               <select
-                className="py-1.5 px-2 bg-white border rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm border-neutral4"
-                name="isUsed"
                 id="isUsed"
+                name="isUsed"
+                className="w-full sm:w-auto py-1.5 px-2 bg-white border rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 text-sm border-neutral4"
                 onChange={(e) => setUsed(e.target.value)}
               >
                 <option value="">Semua</option>
                 <option value="true">Digunakan</option>
                 <option value="false">Belum Digunakan</option>
               </select>
+            </div>
+
+            <div className="flex flex-col gap-1 min-w-0">
+              <label htmlFor="expired" className="text-xs text-neutral2">
+                Status Kadaluarsa
+              </label>
               <select
-                className="py-1.5 px-2 bg-white border rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm border-neutral4"
-                name="expired"
                 id="expired"
+                name="expired"
+                className="w-full sm:w-auto py-1.5 px-2 bg-white border rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 text-sm border-neutral4"
                 onChange={(e) => setExpired(e.target.value)}
               >
                 <option value="">Semua</option>
@@ -242,27 +251,21 @@ const HomeDashboardTokenPage = () => {
               </select>
             </div>
           </div>
-          <div className="flex gap-2">
+
+          {/* Tombol aksi */}
+          <div className="flex flex-col sm:flex-row flex-wrap gap-2">
             <div className="relative">
               <button
-                className="cursor-pointer flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+                className="w-full sm:w-auto cursor-pointer flex items-center justify-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
                 onClick={() => {
-                  const dropdown = document.getElementById(
-                    "dropdown-send-token"
-                  );
+                  const dropdown = document.getElementById("dropdown-send-token");
                   if (dropdown) {
                     dropdown.classList.toggle("hidden");
                   }
                 }}
               >
                 <p>Send Token</p>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  height="20px"
-                  viewBox="0 0 24 24"
-                  width="20px"
-                  fill="white"
-                >
+                <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 0 24 24" width="20px" fill="white">
                   <path d="M7 10l5 5 5-5H7z" />
                 </svg>
               </button>
@@ -290,9 +293,10 @@ const HomeDashboardTokenPage = () => {
                 </button>
               </div>
             </div>
+
             <div
               onClick={() => handleOpenModalGenerateToken()}
-              className="cursor-pointer flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+              className="w-full sm:w-auto cursor-pointer flex items-center justify-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -304,9 +308,10 @@ const HomeDashboardTokenPage = () => {
               </svg>
               <p>Generate Token</p>
             </div>
+
             <div
               onClick={() => handleOpenModalExportToken()}
-              className="cursor-pointer flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+              className="w-full sm:w-auto cursor-pointer flex items-center justify-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -412,11 +417,10 @@ const HomeDashboardTokenPage = () => {
                     <td className="px-6 py-4 min-w-[80px]">
                       <div className="flex gap-1 justify-center">
                         <button
-                          className={`p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:outline-none ${
-                            copied === index
-                              ? "bg-green-500 hover:bg-green-600 focus:ring-green-500/50"
-                              : "bg-[#1E3A8A] hover:bg-[#152A66] focus:ring-[#1E3A8A]/50"
-                          }`}
+                          className={`p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:outline-none ${copied === index
+                            ? "bg-green-500 hover:bg-green-600 focus:ring-green-500/50"
+                            : "bg-[#1E3A8A] hover:bg-[#152A66] focus:ring-[#1E3A8A]/50"
+                            }`}
                           onClick={() => handleCopy(token.token, index)}
                           title={copied === index ? "Copied!" : "Copy Token"}
                         >

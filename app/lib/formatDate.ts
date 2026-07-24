@@ -28,6 +28,26 @@ export const dayFormated = (startTime: string | number | Date) => {
   return date.toLocaleDateString("id-ID", options);
 };
 
+export const formatPresenceDate = (dateString: string): string => {
+  if (!dateString) return "-";
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) return "-";
+  const days = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+  return days[date.getDay()];
+};
+
+export const formatPresenceDateLong = (dateString: string): string => {
+  if (!dateString) return "-";
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) return "-";
+  const hari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  const bulan = [
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+  ];
+  return `${hari[date.getDay()]}, ${date.getDate()} ${bulan[date.getMonth()]} ${date.getFullYear()}`;
+};
+
 // Fungsi untuk mengambil waktu (jam)
 export const hourFormated = (startTime) => {
   const date = new Date(startTime);
@@ -77,9 +97,10 @@ export function formatDateTime(dateTime: string): string {
   return `${namaHari}, ${tanggal} ${namaBulan} ${tahun}, ${jam}:${menit}`;
 }
 
-export function formatTimeRange(timeRange: string): string {
+export function formatTimeRange(timeRange: string | undefined | null): string {
+  if (!timeRange) return "-";
   return timeRange
     .split(" - ")
-    .map((time) => time.slice(0, 5))
+    .map((time) => time.slice(0, 5).replace(/:/g, "."))
     .join(" - ");
 }

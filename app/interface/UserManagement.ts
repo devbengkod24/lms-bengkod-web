@@ -17,11 +17,25 @@ export interface DosenData {
 export interface AssistantData {
   id: number;
   nim: string;
+  identity_code?: string;
   name: string;
   email: string;
-  is_active: number;
-  password: string;
+  is_active: number | boolean;
+  password?: string;
+  active_classrooms_count?: number;
+  active_students_count?: number;
+  active_classrooms?: Array<{ id: number; name: string }>;
 }
+
+
+export const getAssistantIdentityCode = (asst: AssistantData): string =>
+  asst.identity_code ?? asst.nim ?? "";
+
+export const stripAssistantPrefix = (code: string): string =>
+  code.replace(/^AST-/, "");
+
+export const ensureAssistantPrefix = (code: string): string =>
+  code.startsWith("AST-") ? code : `${code}`;
 
 export interface StudentData {
   id: number;

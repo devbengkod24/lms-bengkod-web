@@ -9,6 +9,7 @@ import { AdminResponse } from "@/app/interface/UserManagement";
 import Pagination from "@/app/component/general/PaginationCustom";
 import { deleteUserAdmin, getUserAdmin } from "@/app/api/superadmin/userAdmin";
 import Modal from "@/app/component/general/Modal";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import Input from "@/app/component/general/Input";
 import Button from "@/app/component/general/Button";
 
@@ -43,7 +44,7 @@ const HomeDashboardPenggunaAdmin = () => {
         setTotalPages(response.meta.pagination.total_pages); // Set total halaman dari meta pagination API
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
@@ -66,15 +67,15 @@ const HomeDashboardPenggunaAdmin = () => {
 
   const handleDelete = async () => {
     try {
-      await deleteUserAdmin(adminId);
-      toast.success(`Berhasil Menghapus Admin ${adminName} 😁`);
+      const response = await deleteUserAdmin(adminId);
+      toast.success(getApiSuccessMessage(response, `Berhasil Menghapus Admin ${adminName}`));
       fetchData();
       handleCloseModal();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
-      toast.error(`Gagal Menghapus Admin 😔: ${error.message}`);
+      
+      toast.error(getApiErrorMessage(error, `Gagal Menghapus Admin : ${adminName}`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
+        
       }
     }
   };
@@ -98,7 +99,7 @@ const HomeDashboardPenggunaAdmin = () => {
                 <path
                   fill-rule="evenodd"
                   d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                  clip-rule="evenodd"
+                  clipRule="evenodd"
                 ></path>
               </svg>
             </div>

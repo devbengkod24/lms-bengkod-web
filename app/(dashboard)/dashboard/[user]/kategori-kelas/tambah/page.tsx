@@ -8,6 +8,7 @@ import Image from "next/image";
 import TextArea from "@/app/component/general/TextArea";
 import { ClassroomCategoryRequest } from "@/app/interface/ClasroomCategory";
 import { createClassroomCategory } from "@/app/api/clasroomCategory";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const DashboardCreateClasroomCategoryPage = () => {
   const [form, setForm] = useState<ClassroomCategoryRequest>({
@@ -27,11 +28,11 @@ const DashboardCreateClasroomCategoryPage = () => {
     e.preventDefault();
 
     try {
-      await createClassroomCategory(form);
-      toast.success("Berhasil tambah kategori kelas");
+      const response = await createClassroomCategory(form);
+      toast.success(getApiSuccessMessage(response, "Berhasil tambah kategori kelas"));
       window.location.href = "./";
     } catch (error) {
-      toast.error(`Gagal tambah kategori kelas: ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Gagal tambah kategori kelas"));
     }
   };
 

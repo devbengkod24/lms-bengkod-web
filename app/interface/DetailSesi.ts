@@ -29,8 +29,15 @@ export interface Student {
   identity_code: string;
   name: string;
   email: string;
-  is_present: boolean;
-  is_present_label: string;
+  semester?: number;
+  is_present?: boolean;
+  is_present_label?: string;
+  course_score?: number | null;
+  task_score?: number | null;
+  uts_score?: number | null;
+  uas_score?: number | null;
+  calculated_score?: number | null;
+  saved_score?: number | null;
 }
 
 interface AbsenceStudent {

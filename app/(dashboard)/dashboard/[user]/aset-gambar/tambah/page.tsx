@@ -15,6 +15,7 @@ import "react-toastify/dist/ReactToastify.css";
 import Cookies from "js-cookie";
 import { addImage, findImageData, updateImage } from "@/app/api/imageAsset";
 import axios from "axios";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 export default function DashboardUploadImagePage() {
   const searchParams = useSearchParams();
@@ -89,8 +90,8 @@ export default function DashboardUploadImagePage() {
           // Tambahkan data lainnya jika diperlukan
         })
         .catch((error) => {
-          console.error("Error fetching image details:", error);
-          toast.error("Gagal memuat detail image", error);
+          
+          toast.error(getApiErrorMessage(error, "Gagal memuat detail image"));
         });
     }
   }, [IdImage, StatusForm]);
@@ -108,23 +109,18 @@ export default function DashboardUploadImagePage() {
     setIsStatus(true);
     try {
       if (StatusForm) {
-        await updateImage(formData, IdImage);
-        toast.success("Image berhasil diperbarui");
+        const response = await updateImage(formData, IdImage);
+        toast.success(getApiSuccessMessage(response, "Image berhasil diperbarui"));
       } else {
         // Tambah tugas baru jika tidak dalam mode edit
-        await addImage(formData);
+        const response = await addImage(formData);
 
-        toast.success("Image berhasil diperbarui");
+        toast.success(getApiSuccessMessage(response, "Image berhasil ditambahkan"));
       }
       window.location.href = `./`;
-    } catch (error) {
-      if (axios.isAxiosError(error) && error.response) {
-        console.error("Error response data:", error.response.data);
-        toast.error("Gagal menyimpan tugas");
-      } else {
-        console.error("Failed to save assignment:", error);
-        toast.error("Gagal menyimpan tugas");
-      }
+    } catch (error: any) {
+      
+      toast.error(getApiErrorMessage(error, "Gagal menyimpan image"));
     } finally {
       setIsStatus(false);
     }
@@ -182,7 +178,7 @@ export default function DashboardUploadImagePage() {
                     `File: ${file.name}`
                   ) : (
                     <>
-                      Drag & Drop your file here or click to upload.{" "}
+                      Seret file Anda di sini atau klik untuk mengunggah.{" "}
                       <strong className="text-red-500">Max 10MB</strong>
                     </>
                   )}

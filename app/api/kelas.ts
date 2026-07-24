@@ -1,5 +1,5 @@
 import axios, { AxiosResponse } from "axios";
-import { EditFormClassroom } from "@/app/interface/Kelas";
+import { EditFormClassroom, KelasV3, KelasV3Response } from "@/app/interface/Kelas";
 import { ClassFormData } from "@/app/interface/Kelas";
 import Cookies from "js-cookie";
 import {
@@ -32,13 +32,80 @@ const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
     if (period && period !== "all") {
     url += `&period_id=${period}`;
      }
-     
+
     if (sort) {
       url += `&sort=${sort}`;
     }
 
     return createRequest(url);
   };
+
+// V3: Get List Classroom (GET /v3/admin/classrooms)
+export const getAllClassroomV3 = async (
+  search: string,
+  page: number,
+  limit: number,
+  user: string,
+  status: string,
+  sort: string,
+  kategori: string
+): Promise<KelasV3Response> => {
+  let url = `/api/v3/${user}/classrooms?search=${search}&page=${page}&limit=${limit}`;
+
+  if (status && status !== "all") {
+    url += `&status=${status}`;
+  }
+  if (kategori === "free") {
+    url += `&is_free=true`;
+  } else if (kategori === "premium") {
+    url += `&is_free=false`;
+  }
+  if (sort) {
+    url += `&sort=${sort}`;
+  }
+
+  return createRequest(url) as unknown as Promise<KelasV3Response>;
+};
+
+// V3: Create Classroom Free / Premium (POST /v3/admin/classrooms/store)
+export const createClassroomV3 = async (
+  data: ClassFormData
+): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v3/admin/classrooms/store`, data);
+
+// V3: Update Classroom Free / Premium (PUT /v3/admin/classrooms/:id/update)
+export const putClassroomV3 = async (
+  classroomId: number | string,
+  data: ClassFormData
+): Promise<AxiosResponse> =>
+  createPutRequest(`/api/v3/admin/classrooms/${classroomId}/update`, data);
+
+// V3: Delete Classroom (DELETE /v3/admin/classrooms/:id)
+export const deleteClassroomV3 = async (
+  classroomId: number | string
+): Promise<AxiosResponse> =>
+  deleteRequest(`/api/v3/admin/classrooms/${classroomId}`);
+
+// V3: Selesaikan kelas lebih awal (POST /v3/admin/classrooms/:id/finish)
+export const finishClassroomV3 = async (
+  classroomId: number | string
+): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v3/admin/classrooms/${classroomId}/finish`, {});
+
+// V3: Buka kembali kelas yang di-finish (POST /v3/admin/classrooms/:id/reopen)
+// Body: { end_class: "YYYY-MM-DD" }
+export const reopenClassroomV3 = async (
+  classroomId: number | string,
+  endClass: string
+): Promise<AxiosResponse> =>
+  createPostRequest(`/api/v3/admin/classrooms/${classroomId}/reopen`, {
+    end_class: endClass,
+  });
+
+// Get Active Classes for Asisten (for sidebar menu)
+export const getAsistenActiveClasses = async (): Promise<AxiosResponse> => {
+  return createRequest(`/api/v1/assistant/classrooms?status=active&limit=100`);
+};
 // Create Kelas
 export const createClassroom = async (
   data: ClassFormData
@@ -141,12 +208,12 @@ export const exportGradesAndAttendance = async (idClassroom: number) => {
     return response;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
+      
       throw new Error(
         error.response.data.message || "Failed to export grades and attendance"
       );
     } else {
-      console.error("Error exporting grades and attendance:", error);
+      
       throw new Error("An unexpected error occurred");
     }
   }

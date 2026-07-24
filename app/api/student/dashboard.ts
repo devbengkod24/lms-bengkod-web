@@ -1,6 +1,17 @@
 import { AxiosResponse } from "axios";
 import { createPostRequest, createPutRequest, createRequest } from "../request";
 
+// Get Student Dashboard (v3 aggregated)
+export const getStudentDashboardV3 = async (
+  params?: { limit?: number; offset?: number }
+): Promise<AxiosResponse> => {
+  const search = new URLSearchParams();
+  if (params?.limit != null) search.set("limit", String(params.limit));
+  if (params?.offset != null) search.set("offset", String(params.offset));
+  const qs = search.toString();
+  return createRequest(`/api/v3/student/dashboards${qs ? `?${qs}` : ""}`);
+};
+
 // Get Statistics
 export const getStudentStatistics = async (): Promise<AxiosResponse> =>
   createRequest(`/api/v1/student/dashboard/statistics`);

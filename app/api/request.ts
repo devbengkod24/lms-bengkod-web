@@ -10,6 +10,7 @@ const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 // Access Token + URL
 export const createRequest = async (url: string): Promise<AxiosResponse> => {
   const access_token = Cookies.get("access_token");
+  
   // const access_token = cookies().get("access_token")?.value ?? "";
   if (!access_token) {
     throw new Error("Access token not found");
@@ -138,7 +139,22 @@ export const createPutRequest = async (
     );
     return response.data;
   } catch (error) {
-    throw new Error(`API POST Request for ${url} failed: ${error.message}`);
+    if (error.response) {
+      throw {
+        message: `API Request for ${url} failed with status ${error.response.status}`,
+        status: error.response.status,
+        data: error.response.data.meta,
+      };
+    } else if (error.request) {
+      throw {
+        message: `No response received for API Request to ${url}`,
+        request: error.request,
+      };
+    } else {
+      throw {
+        message: `Error setting up API Request to ${url}: ${error.message}`,
+      };
+    }
   }
 };
 
@@ -255,6 +271,49 @@ export const createPostRequestNoAuth = async (
       // Error saat mengatur request
       throw {
         message: `Error setting up API Request to ${url}: ${error.message}`,
+      };
+    }
+  }
+};
+
+
+export const uploadFile = async (file: File): Promise<{ url: string; file_name: string; file_size: number; mime_type: string }> => {
+  try {
+    const access_token = Cookies.get("access_token");
+    if (!access_token) {
+      throw new Error("Access token not found");
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response: AxiosResponse = await Axios.post(
+      `${API_URL}/api/v3/courses/upload`,
+      formData,
+      {
+        headers: {
+          Authorization: `Bearer ${access_token}`,
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+
+    return response.data;
+  } catch (error) {
+    if (error.response) {
+      throw {
+        message: `File upload failed with status ${error.response.status}`,
+        status: error.response.status,
+        data: error.response.data.meta,
+      };
+    } else if (error.request) {
+      throw {
+        message: `No response received for file upload`,
+        request: error.request,
+      };
+    } else {
+      throw {
+        message: `Error setting up file upload: ${error.message}`,
       };
     }
   }

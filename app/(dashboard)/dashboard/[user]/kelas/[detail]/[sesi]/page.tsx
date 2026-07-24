@@ -2,19 +2,14 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-
-import { QRCodeCanvas, QRCodeSVG } from "qrcode.react";
+import { QRCodeSVG } from "qrcode.react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Modal from "@/app/component/general/Modal";
-
 import Keterangan from "@/app/component/general/Keterangan";
 import { detailSesi, Student } from "@/app/interface/DetailSesi";
-
 import Cookies from "js-cookie";
-
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
-
 import {
   getDetailQrSession,
   getGenerateQr,
@@ -23,63 +18,116 @@ import {
 import { postUpdateStatusAbsence } from "@/app/api/absence";
 import { getRole } from "@/app/api/general";
 import SkeletonSesiKelas from "@/app/component/skleton/SkeletonSesiKelas";
-import Button from "@/app/component/general/Button";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const DetailKelasPageSesi = () => {
-  // const router = useRouter();
   const params = useParams();
   const sesi = params.sesi;
-  const detail = params.detail;
 
   const access_token = Cookies.get("access_token");
   let role_user = Cookies.get("user_role");
+  if (role_user === "superadmin") role_user = "admin";
 
-  if (role_user == "superadmin") {
-    role_user = "admin";
-  }
-
-  // state qr
   const [qrText, setQrText] = useState<string>("");
   const [countdown, setCountdown] = useState<number>(60);
-
   const generateIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const countdownIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  const [detailClassRoom, setdetailClassRoom] = useState<detailSesi>();
-  const [loading, setLoading] = useState(true); // State untuk indikator loading
-  const [error, setError] = useState(null); // State untuk menangani kesalahan
+  const [detailClassRoom, setDetailClassRoom] = useState<detailSesi>();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
-
-  // izin modal
   const [keterangan, setKeterangan] = useState("");
-  const [selectedIdClassroom, setSelectedIdClassroom] = useState<number | null>(
-    null
-  );
-  const [selectedIdAbsence, setSelectedIdAbsence] = useState<number | null>(
-    null
-  );
-  const [approvalAction, setApprovalAction] = useState<
-    "approve" | "reject" | null
-  >(null);
-  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [selectedIdClassroom, setSelectedIdClassroom] = useState<number | null>(null);
+  const [selectedIdAbsence, setSelectedIdAbsence] = useState<number | null>(null);
+  const [approvalAction, setApprovalAction] = useState<"approve" | "reject" | null>(null);
   const [isKetModalOpen, setIsKetModalOpen] = useState(false);
+  const [user, setUser] = useState<{ role: string | null }>({ role: null });
 
-  const [isMobile, setIsMobile] = useState<boolean>(false);
+  // ── role ──
+  useEffect(() => {
+    getRole()
+      .then((res) => {
+        if (res?.data?.role) setUser({ role: res.data.role });
+      })
+      .catch(() => setError("Failed to fetch user role."))
+      .finally(() => setLoading(false));
+  }, []);
+
+  // ── session ──
+  const fetchDetailSession = useCallback(async () => {
+    try {
+      if (typeof sesi !== "string") throw new Error("sesi harus string");
+      const res = await getDetailQrSession(parseInt(sesi), role_user);
+      setDetailClassRoom(res.data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [sesi, role_user]);
 
   useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth <= 650);
+    if (sesi === "preview") {
+      const sp = new URLSearchParams(window.location.search);
+      const idClassroom = sp.get("idClassroom") || "";
+      const idAssignment = sp.get("idAssignment") || "new";
+      window.location.href = `/dashboard/${role_user}/kelas/${idClassroom}/tugas/preview?idClassroom=${idClassroom}&idAssignment=${idAssignment}`;
+      return;
+    }
+    if (sesi?.length > 0) fetchDetailSession();
+  }, [sesi, fetchDetailSession]);
+
+  // ── QR interval ──
+  useEffect(() => {
+    if (!qrText) return;
+    if (countdownIntervalRef.current || generateIntervalRef.current) return;
+    setCountdown(60);
+
+    countdownIntervalRef.current = setInterval(() => {
+      setCountdown((p) => (p <= 1 ? 60 : p - 1));
+    }, 1000);
+
+    generateIntervalRef.current = setInterval(() => {
+      generateRandomText();
+    }, 60000);
+
+    return () => {
+      clearInterval(countdownIntervalRef.current);
+      countdownIntervalRef.current = null;
+      clearInterval(generateIntervalRef.current);
+      generateIntervalRef.current = null;
     };
+  }, [qrText]);
 
-    window.addEventListener("resize", handleResize);
-    handleResize();
+  const generateRandomText = async () => {
+    try {
+      if (typeof sesi !== "string") throw new Error("sesi harus string");
+      const res = await getGenerateQr(sesi, role_user);
+      setQrText(res.data.presence.qr_code);
+    } catch (err) {
+      
+    }
+  };
 
-    return () => window.removeEventListener("resize", handleResize);
-  });
+  const stopQr = () => {
+    clearInterval(countdownIntervalRef.current);
+    countdownIntervalRef.current = null;
+    clearInterval(generateIntervalRef.current);
+    generateIntervalRef.current = null;
+    setQrText("");
+    setCountdown(60);
+  };
 
-  // modal open
+  const handleSaveStatus = async (student: Student, isAttend: boolean) => {
+    try {
+      await postManualPresence(Number(sesi), student, isAttend, role_user);
+      fetchDetailSession();
+    } catch (err) {
+      
+    }
+  };
+
   const openModalForApproval = (idClassroom: number, idAbsence: number) => {
     setSelectedIdClassroom(idClassroom);
     setSelectedIdAbsence(idAbsence);
@@ -94,626 +142,407 @@ const DetailKelasPageSesi = () => {
     setIsKetModalOpen(true);
   };
 
-  const [user, setUser] = useState<{ role: string | null }>({ role: null });
-
-  useEffect(() => {
-    const fetchRole = async () => {
-      try {
-        const responseRole = await getRole();
-        if (responseRole?.data?.role) {
-          setUser({ role: responseRole.data.role });
-        } else {
-          console.error("Role data is missing in the API response.");
-          setError("Role data is missing.");
-        }
-      } catch (err) {
-        console.error("Error fetching role:", err);
-        setError("Failed to fetch user role.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchRole();
-  }, []);
-
-  useEffect(() => {
-    if (user.role) {
-      // console.log("User role:", user.role); // Log hanya ketika user.role berubah
-    }
-  }, [user.role]);
-
-  // save keterangan izin
   const handleSaveKeterangan = async () => {
-    if (
-      selectedIdClassroom !== null &&
-      selectedIdAbsence !== null &&
-      approvalAction !== null
-    ) {
-      const status = approvalAction === "approve" ? 2 : 3;
-      const actionText = approvalAction === "approve" ? "Diterima" : "Ditolak";
-
-      try {
-        const response = await postUpdateStatusAbsence(
-          selectedIdClassroom,
-          selectedIdAbsence,
-          status, // Status 2 for "Approved" and 3 for "Rejected"
-          keterangan,
-          user.role
-        );
-
-        toast.success(`Absen Mahasiswa ${actionText} 😁`);
-
-        // mari dapatkan datanya lagi
-        fetchDetailSession();
-
-        setIsKetModalOpen(false);
-      } catch (error) {
-        console.error(`Error ${actionText} absence:`, error);
-        toast.error(`Absen Mahasiswa ${actionText} 😁`);
-      }
-    } else {
-      console.error("Classroom ID, Absence ID, or Action is missing.");
-    }
-  };
-
-  const handleCloseKetModal = () => {
-    setIsKetModalOpen(false);
-  };
-
-  // end list izin confirm
-
-  const handleSaveStatus = async (student: Student, isAttend: boolean) => {
-    const updatedStatus: Student = {
-      ...student,
-    };
-
+    if (!selectedIdClassroom || !selectedIdAbsence || !approvalAction) return;
+    const status = approvalAction === "approve" ? 2 : 3;
+    const actionText = approvalAction === "approve" ? "Diterima" : "Ditolak";
     try {
-      let updateData;
-      updateData = await postManualPresence(
-        Number(sesi),
-        updatedStatus,
-        isAttend,
-        role_user
+      const response = await postUpdateStatusAbsence(
+        selectedIdClassroom,
+        selectedIdAbsence,
+        status,
+        keterangan,
+        user.role
       );
+      toast.success(getApiSuccessMessage(response, `Absen Mahasiswa ${actionText}`));
       fetchDetailSession();
-    } catch (error) {
-      console.error("Gagal memperbarui data", error);
+      setIsKetModalOpen(false);
+    } catch (err: any) {
+      toast.error(getApiErrorMessage(err, `Gagal: ${actionText}`));
     }
   };
 
-  const fetchDetailSession = useCallback(async () => {
-    try {
-      let presenceData;
-      //  get detail session for qr
-      if (typeof sesi !== "string") {
-        throw new Error("sesi harus bertipe string");
-      }
-      presenceData = await getDetailQrSession(parseInt(sesi), role_user);
-      setdetailClassRoom(presenceData.data);
-    } catch (error) {
-      setError(error.message); // Tangani kesalahan yang terjadi dan set pesan kesalahan
-    } finally {
-      setLoading(false); // Set loading menjadi false setelah pengambilan data selesai
-    }
-  }, [sesi, role_user]);
+  if (loading) return <SkeletonSesiKelas />;
+  if (error) return <span>Error: {error}</span>;
+  if (!detailClassRoom) return <span>Data tidak tersedia</span>;
 
-  useEffect(() => {
-    if (sesi && sesi.length > 0) {
-      fetchDetailSession();
-    }
-  }, [sesi, fetchDetailSession]);
+  const presentCount = detailClassRoom.students.filter((s) => s.is_present).length;
+  const totalCount = detailClassRoom.presence.student_count;
+  const izinDiterimaCount = detailClassRoom.absence_students.filter(
+    (s) => s.approve_status === 2
+  ).length;
+  const presentPct = totalCount > 0 ? Math.round((presentCount / totalCount) * 100) : 0;
 
-  // button generate qrcode
-  const generateRandomText = async () => {
-    try {
-      if (typeof sesi !== "string") {
-        throw new Error("sesi harus bertipe string");
-      }
-      let presenceQr;
-      presenceQr = await getGenerateQr(sesi, role_user);
-      setQrText(presenceQr.data.presence.qr_code);
-    } catch (error) {
-      console.error("Error generating QR code:", error);
-    }
-  };
-
-  useEffect(() => {
-  if (!qrText) return;
-
-  // jangan buat interval baru jika masih ada
-  if (countdownIntervalRef.current || generateIntervalRef.current) return;
-  // reset countdown setiap generate baru
-  setCountdown(60);
-
-  // countdown tiap 1 detik
-  countdownIntervalRef.current = setInterval(() => {
-    setCountdown((prev) => {
-      if (prev <= 1) {
-        return 60; // reset ke 60
-      }
-      return prev - 1;
-    });
-  }, 1000);
-
-  // generate ulang tiap 60 detik
-  generateIntervalRef.current = setInterval(() => {
-    generateRandomText();
-  }, 60000);
-
-  return () => {
-    if (countdownIntervalRef.current) {
-      clearInterval(countdownIntervalRef.current);
-      countdownIntervalRef.current = null;
-    }
-    if (generateIntervalRef.current) {
-      clearInterval(generateIntervalRef.current);
-      generateIntervalRef.current = null;
-    }
-  };
-}, [qrText]);
-
-const stopQr = () => {
-  if (countdownIntervalRef.current) {
-    clearInterval(countdownIntervalRef.current);
-    countdownIntervalRef.current = null;
-  }
-
-  if (generateIntervalRef.current) {
-    clearInterval(generateIntervalRef.current);
-    generateIntervalRef.current = null;
-  }
-
-  setQrText("");
-  setCountdown(60);
-};
-
-  if (loading) {
-    return <SkeletonSesiKelas />;
-  }
-
-  if (error) {
-    return <span>Error: {error}</span>;
-  }
-
-  if (!detailClassRoom) {
-    return <span>Data tidak tersedia</span>;
-  }
-
-  function countPresentStudents(students) {
-    return students.filter((student) => student.is_present).length;
-  }
-  const presentCount = countPresentStudents(detailClassRoom.students);
-
-  // 2024-07-15
-  // HAPUS ALIF
-  // test 2024-04-05
   const now = new Date();
-  const wibDate = new Date(now.getTime() + 7 * 60 * 60 * 1000); // Tambahkan offset 7 jam
+  const wibDate = new Date(now.getTime() + 7 * 60 * 60 * 1000);
   const today = wibDate.toISOString().split("T")[0];
-  // const today = "2024-04-04";
   const isDateMatching = detailClassRoom.presence.presence_date === today;
 
-  {
-    console.log(
-      "datenya",
-      isDateMatching,
-      detailClassRoom.presence.presence_date,
-      "sekarang",
-      today
-    );
-  }
-
-  let count = 1;
   return (
     <>
-      <div className=" flex flex-col w-full ">
-        <div className="flex flex-col lg:flex-row gap-4 justify-between  w-full  ">
-          {/* kiri */}
-          <div className="up-left flex flex-col gap-2 lg:w-2/3">
-            <div className="flex justify-between pb-4 mb-4  ">
-              <div className="flex items-center">
-                <div className="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center me-3">
-                  <svg
-                    className="w-6 h-6 text-gray-500 "
-                    aria-hidden="true"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="currentColor"
-                    viewBox="0 0 20 19"
-                  >
-                    <path d="M14.5 0A3.987 3.987 0 0 0 11 2.1a4.977 4.977 0 0 1 3.9 5.858A3.989 3.989 0 0 0 14.5 0ZM9 13h2a4 4 0 0 1 4 4v2H5v-2a4 4 0 0 1 4-4Z" />
-                    <path d="M5 19h10v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2ZM5 7a5.008 5.008 0 0 1 4-4.9 3.988 3.988 0 1 0-3.9 5.859A4.974 4.974 0 0 1 5 7Zm5 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm5-1h-.424a5.016 5.016 0 0 1-1.942 2.232A6.007 6.007 0 0 1 17 17h2a1 1 0 0 0 1-1v-2a5.006 5.006 0 0 0-5-5ZM5.424 9H5a5.006 5.006 0 0 0-5 5v2a1 1 0 0 0 1 1h2a6.007 6.007 0 0 1 4.366-5.768A5.016 5.016 0 0 1 5.424 9Z" />
+      {/* ── HERO ── */}
+      <div
+        className="relative rounded-2xl overflow-hidden mb-5 px-8 py-7 flex items-center justify-between"
+        style={{
+          background: "linear-gradient(110deg, #1B2F6E 0%, #2A4FC0 60%, #3B63E0 100%)",
+        }}
+      >
+        {/* blobs */}
+        <div
+          style={{
+            position: "absolute",
+            right: "-40px",
+            top: "-40px",
+            width: "200px",
+            height: "200px",
+            borderRadius: "50%",
+            background: "rgba(255,255,255,0.06)",
+            pointerEvents: "none",
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            right: "80px",
+            bottom: "-60px",
+            width: "150px",
+            height: "150px",
+            borderRadius: "50%",
+            background: "rgba(255,255,255,0.04)",
+            pointerEvents: "none",
+          }}
+        />
+
+        <div className="flex items-center gap-4 relative z-10">
+          <div
+            className="w-14 h-14 rounded-xl flex items-center justify-center text-3xl text-white"
+            style={{ background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.2)" }}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" height="28px" viewBox="0 0 24 24" width="28px" fill="white">
+              <path d="M0 0h24v24H0V0z" fill="none" />
+              <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z" />
+            </svg>
+          </div>
+          <div>
+            <p className="text-xs font-semibold tracking-widest uppercase mb-1 text-white/60">
+              Absensi Kelas
+            </p>
+            <h1 className="text-xl font-bold text-white leading-tight">
+              {detailClassRoom.presence.classroom_name}
+            </h1>
+            <p className="text-sm mt-0.5 text-white/55">
+              {detailClassRoom.presence.lecture.name}
+            </p>
+          </div>
+        </div>
+
+        <div
+          className="relative z-10 flex items-center gap-2 px-5 py-2 rounded-full text-white text-sm font-medium"
+          style={{ background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.2)" }}
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" fill="white">
+            <path d="M0 0h24v24H0V0z" fill="none" />
+            <path d="M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V8h16v13z" />
+          </svg>
+          Pertemuan {detailClassRoom.presence.week}
+        </div>
+      </div>
+
+      {/* ── STAT CARDS ── */}
+      <div className="grid grid-cols-3 gap-4 mb-5">
+        {[
+          {
+            color: "blue", num: totalCount, label: "Total Mahasiswa", pill: "Kelas aktif",
+            pillClass: "bg-[#EEF0F8] text-[#7A85A3]",
+            icon: <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />,
+            topGrad: "from-blue-600 to-cyan-400", iconBg: "bg-blue-50 text-blue-600",
+          },
+          {
+            color: "green", num: presentCount, label: "Hadir",
+            pill: `${presentPct}%`,
+            pillClass: presentPct >= 80 ? "bg-green-100 text-green-800" : presentPct >= 50 ? "bg-[#EEF0F8] text-[#7A85A3]" : "bg-red-100 text-red-800",
+            icon: <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />,
+            topGrad: "from-green-500 to-emerald-400", iconBg: "bg-green-50 text-green-600",
+          },
+          {
+            color: "amber", num: izinDiterimaCount, label: "Izin Diterima",
+            pill: izinDiterimaCount === 0 ? "0%" : `${Math.round((izinDiterimaCount / totalCount) * 100)}%`,
+            pillClass: "bg-red-100 text-red-800",
+            icon: <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />,
+            topGrad: "from-amber-500 to-yellow-400", iconBg: "bg-amber-50 text-amber-600",
+          },
+        ].map((s) => (
+          <div key={s.label} className="relative bg-white rounded-2xl border border-[#E2E8FF] p-5 flex items-center gap-4 overflow-hidden hover:-translate-y-1 transition-transform duration-200 shadow-sm">
+            <div className={`absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r ${s.topGrad}`} />
+            <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${s.iconBg}`}>
+              <svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 0 24 24" width="22px" fill="currentColor">
+                <path d="M0 0h24v24H0V0z" fill="none" />
+                {s.icon}
+              </svg>
+            </div>
+            <div>
+              <p className="text-3xl font-bold text-[#1E2A4A] leading-none">{s.num}</p>
+              <p className="text-xs text-[#7A85A3] mt-1">{s.label}</p>
+              <span className={`text-[10.5px] font-semibold px-2 py-0.5 rounded-full mt-1.5 inline-block ${s.pillClass}`}>
+                {s.pill}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* ── CONTENT GRID ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-4 items-start">
+
+        {/* ── TABLE CARD ── */}
+        <div className="bg-white rounded-2xl border border-[#E2E8FF] overflow-hidden shadow-sm">
+          <div className="px-5 py-4 border-b border-[#E2E8FF] flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 0 24 24" width="18px" fill="#1D4ED8">
+              <path d="M0 0h24v24H0V0z" fill="none" />
+              <path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z" />
+            </svg>
+            <span className="text-sm font-semibold text-[#1E2A4A]">Daftar Mahasiswa</span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-[#F7F9FF]">
+                  <th className="px-5 py-3 text-left text-[10.5px] font-semibold text-[#7A85A3] uppercase tracking-wider w-12">No</th>
+                  <th className="px-5 py-3 text-left text-[10.5px] font-semibold text-[#7A85A3] uppercase tracking-wider">Nama</th>
+                  <th className="px-5 py-3 text-left text-[10.5px] font-semibold text-[#7A85A3] uppercase tracking-wider">NIM</th>
+                  <th className="px-5 py-3 text-left text-[10.5px] font-semibold text-[#7A85A3] uppercase tracking-wider">Status</th>
+                  <th className="px-5 py-3 text-center text-[10.5px] font-semibold text-[#7A85A3] uppercase tracking-wider">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {detailClassRoom.students.map((mhs, index) => (
+                  <tr key={mhs.id} className="border-t border-[#E2E8FF] hover:bg-[#F7F9FF] transition-colors">
+                    <td className="px-5 py-3.5 text-xs text-[#7A85A3]">{index + 1}</td>
+                    <td className="px-5 py-3.5 font-medium text-[#1E2A4A]">{mhs.name}</td>
+                    <td className="px-5 py-3.5 font-mono text-xs text-[#7A85A3]">{mhs.identity_code}</td>
+                    <td className="px-5 py-3.5">
+                      {mhs.is_present ? (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-green-100 text-green-800">
+                          <svg xmlns="http://www.w3.org/2000/svg" height="12px" viewBox="0 0 24 24" width="12px" fill="currentColor">
+                            <path d="M0 0h24v24H0V0z" fill="none"/><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                          </svg>
+                          Hadir
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-red-100 text-red-800">
+                          <svg xmlns="http://www.w3.org/2000/svg" height="12px" viewBox="0 0 24 24" width="12px" fill="currentColor">
+                            <path d="M0 0h24v24H0V0z" fill="none"/><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                          </svg>
+                          Tidak Hadir
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <div className="flex gap-2 justify-center">
+                        <button
+                          onClick={() => handleSaveStatus(mhs, true)}
+                          disabled={mhs.is_present}
+                          title="Tandai Hadir"
+                          className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-150
+                            ${mhs.is_present
+                              ? "bg-gray-100 text-gray-300 cursor-not-allowed"
+                              : "bg-green-100 text-green-600 hover:bg-green-500 hover:text-white hover:scale-110 hover:shadow-lg hover:shadow-green-200"}`}
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 0 24 24" width="18px" fill="currentColor">
+                            <path d="M0 0h24v24H0V0z" fill="none"/>
+                            <path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/>
+                          </svg>
+                        </button>
+                        <button
+                          onClick={() => handleSaveStatus(mhs, false)}
+                          disabled={!mhs.is_present}
+                          title="Batalkan Kehadiran"
+                          className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-150
+                            ${!mhs.is_present
+                              ? "bg-gray-100 text-gray-300 cursor-not-allowed"
+                              : "bg-red-100 text-red-500 hover:bg-red-500 hover:text-white hover:scale-110 hover:shadow-lg hover:shadow-red-200"}`}
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 0 24 24" width="18px" fill="currentColor">
+                            <path d="M0 0h24v24H0V0z" fill="none"/>
+                            <path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/>
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* progress bar */}
+          <div className="px-5 py-4 border-t border-[#E2E8FF]">
+            <div className="flex justify-between text-xs text-[#7A85A3] mb-2">
+              <span>Kehadiran sesi ini</span>
+              <strong className="text-blue-600 font-semibold">
+                {presentCount} / {totalCount} hadir ({presentPct}%)
+              </strong>
+            </div>
+            <div className="h-2 bg-[#EEF0F8] rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-500"
+                style={{
+                  width: `${presentPct}%`,
+                  background: "linear-gradient(90deg, #1D4ED8, #06B6D4)",
+                }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* ── SIDEBAR ── */}
+        <div className="flex flex-col gap-4">
+
+          {/* QR Card */}
+          <div className="bg-white rounded-2xl border border-[#E2E8FF] overflow-hidden shadow-sm">
+            <div className="px-5 py-4 border-b border-[#E2E8FF] flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 0 24 24" width="18px" fill="#1D4ED8">
+                <path d="M0 0h24v24H0V0z" fill="none"/>
+                <path d="M3 11h8V3H3v8zm2-6h4v4H5V5zM3 21h8v-8H3v8zm2-6h4v4H5v-4zm8-12v8h8V3h-8zm6 6h-4V5h4v4zm-5.99 4h2v2h-2zm2 2h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2zm2 2h2v2h-2zm-4 0h2v2h-2zm2-6h2v2h-2zm2 2h2v2h-2z"/>
+              </svg>
+              <span className="text-sm font-semibold text-[#1E2A4A]">QR Code Absensi</span>
+            </div>
+            <div className="p-4">
+              {/* QR box */}
+              <div className={`rounded-xl mb-3 flex flex-col items-center justify-center min-h-[180px] transition-all duration-200
+                ${qrText
+                  ? "bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-300 p-4"
+                  : "bg-gradient-to-br from-blue-50 to-cyan-50 border-2 border-dashed border-[#C7D7FF]"}`}>
+                {qrText ? (
+                  <>
+                    <QRCodeSVG value={qrText} size={140} />
+                    <p className="text-xs text-green-700 font-medium mt-3 text-center">
+                      Refresh dalam {countdown} detik
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <svg xmlns="http://www.w3.org/2000/svg" height="44px" viewBox="0 0 24 24" width="44px" fill="#C7D7FF" className="mb-2">
+                      <path d="M0 0h24v24H0V0z" fill="none"/>
+                      <path d="M3 11h8V3H3v8zm2-6h4v4H5V5zM3 21h8v-8H3v8zm2-6h4v4H5v-4zm8-12v8h8V3h-8zm6 6h-4V5h4v4zm-5.99 4h2v2h-2zm2 2h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2zm2 2h2v2h-2zm-4 0h2v2h-2zm2-6h2v2h-2zm2 2h2v2h-2z"/>
+                    </svg>
+                    <p className="text-xs text-[#7A85A3] text-center">QR Code belum dihasilkan</p>
+                  </>
+                )}
+              </div>
+
+              {/* Generate / Stop btn */}
+              {!qrText ? (
+                <button
+                  onClick={isDateMatching ? generateRandomText : undefined}
+                  disabled={!isDateMatching}
+                  className={`w-full py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition-all duration-150 mb-2
+                    ${isDateMatching
+                      ? "text-white shadow-lg shadow-blue-200 hover:-translate-y-0.5 hover:shadow-blue-300"
+                      : "bg-gray-100 text-gray-400 cursor-not-allowed"}`}
+                  style={isDateMatching ? { background: "linear-gradient(135deg, #1D4ED8, #185FA5)" } : {}}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" height="17px" viewBox="0 0 24 24" width="17px" fill="currentColor">
+                    <path d="M0 0h24v24H0V0z" fill="none"/>
+                    <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
                   </svg>
-                </div>
-                <div>
-                  <h5 className="leading-none text-2xl font-bold text-gray-900 pb-1">
-                    {detailClassRoom.presence.classroom_name}
-                    {/* {detailClassRoom.} */}
-                  </h5>
-                  <p className="text-sm font-normal text-gray-500">
-                    {detailClassRoom.presence.lecture.name}
-                  </p>
-                </div>
-              </div>
-              <div>
-                <span className="bg-gradient-to-r from-blue-700 to-blue-600 text-neutral5 text-xs font-medium inline-flex items-center px-2.5 py-1 rounded-md">
-                  Pertemuan {detailClassRoom.presence.week}
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-3 mb-2">
-              <dl className="bg-gradient-to-r from-blue-700 to-blue-600 focus:ring-blue-100  rounded-lg flex flex-col items-center justify-center h-[78px]">
-                <dt className="w-8 h-8 rounded-full bg-white fill-white bg-opacity-10 text-neutral5  text-sm font-medium flex items-center justify-center mb-1">
-                  {detailClassRoom.presence.student_count}
-                </dt>
-                <dd className="text-neutral5 text-center text-xs md:text-sm font-medium">
-                  Total Mahasiswa
-                </dd>
-              </dl>
-              <dl className="bg-gradient-to-r from-red-700 to-red-600 focus:ring-red-100  rounded-lg flex flex-col items-center justify-center h-[78px]">
-                <dt className="w-8 h-8 rounded-full bg-white fill-white bg-opacity-10 text-neutral5  text-sm font-medium flex items-center justify-center mb-1">
-                  {
-                    detailClassRoom.absence_students.filter(
-                      (student) => student.approve_status === 2
-                    ).length
-                  }
-                </dt>
-                <dd className="text-neutral5  text-sm font-medium">Izin</dd>
-              </dl>
-              <dl className="bg-gradient-to-r from-orange-700 to-orange-600 focus:ring-orange-100  rounded-lg flex flex-col items-center justify-center h-[78px]">
-                <dt className="w-8 h-8 rounded-full bg-white fill-white bg-opacity-10 text-neutral5  text-sm font-medium flex items-center justify-center mb-1">
-                  {presentCount}
-                </dt>
-                <dd className="text-neutral5  text-sm font-medium">Hadir</dd>
-              </dl>
-            </div>
-
-            <div className="flex gap-3 mt-5">
-              <button
-                onClick={isDateMatching ? generateRandomText : null}
-                className={`w-1/2 lg:w-1/3 p-3 font-semibold text-white border-2 border-slate-200 
-                  ${
-                    isDateMatching && qrText === ""
-                      ? "bg-gradient-to-r from-blue-700 to-blue-600 hover:bg-[#3263de]"
-                      : "bg-gray-400 cursor-not-allowed"
-                  } 
-                  rounded-lg`}
-                disabled={!isDateMatching || qrText !== ""}
-              >
-                {isDateMatching ? "Generate QR" : "Terkunci"}
-              </button>
-
-              {qrText && (
+                  {isDateMatching ? "Generate QR Code" : "Terkunci"}
+                </button>
+              ) : (
                 <button
                   onClick={stopQr}
-                  className="w-1/2 lg:w-1/3 p-3 bg-red-600 text-white rounded-lg"
+                  className="w-full py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 mb-2 bg-red-50 text-red-600 border border-red-200 hover:bg-red-500 hover:text-white transition-all duration-150"
                 >
+                  <svg xmlns="http://www.w3.org/2000/svg" height="17px" viewBox="0 0 24 24" width="17px" fill="currentColor">
+                    <path d="M0 0h24v24H0V0z" fill="none"/>
+                    <path d="M6 6h12v12H6z"/>
+                  </svg>
                   Stop QR
                 </button>
               )}
             </div>
-          
           </div>
 
-          {/* kanan */}
-          <div className="up-right lg:w-1/3">
-            <div className="canvas-qr">
-              <div className=" flex items-center justify-center border-2 border-gray-200 border-dashed h-[40vh] rounded-lg dark:border-gray-700">
-                {/* <p>QR Code belum dihasilkan</p> */}
-                {qrText ? (
-                  <div className="w-full h-full  p-5 ">
-                    <QRCodeSVG className="w-full h-full" value={qrText} />
-                  </div>
-                ) : (
-                  <p>QR Code belum dihasilkan</p>
-                )}
-              </div>
-              {qrText ? (
-                <p className="pt-5 text-center">
-                  QR Code akan hilang dalam {countdown} detik
-                </p>
-              ) : (
-                <></>
-              )}
+          {/* Izin Card */}
+          <div className="bg-white rounded-2xl border border-[#E2E8FF] overflow-hidden shadow-sm">
+            <div className="px-5 py-4 border-b border-[#E2E8FF] flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 0 24 24" width="18px" fill="#1D4ED8">
+                <path d="M0 0h24v24H0V0z" fill="none"/>
+                <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+              </svg>
+              <span className="text-sm font-semibold text-[#1E2A4A]">Daftar Izin</span>
             </div>
-          </div>
-        </div>
 
-        <div className="list-mhs flex flex-col mt-5 ">
-          <div className="flex justify-between flex-wrap-reverse lg:flex-row gap-2">
-            {/* List Mhs */}
-            <div className="left-belumabsen w-full lg:w-[70%]">
-              <div className="flex items-center justify-between flex-column md:flex-row flex-wrap space-y-4 md:space-y-0 p-3 border-2 border-gray-200 border-dashed">
-                <div className="text-center w-full flex justify-left ">
-                  <p className="bg-yellow-200 p-1 w-3/12 rounded-lg mb-3 ">
-                    List mhs
-                  </p>
-                </div>
-
-                {isMobile ? (
-                  <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-                    {detailClassRoom.students.map((listMhs, index) => (
-                      <div
-                        key={listMhs.id}
-                        className="bg-white border rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow duration-300"
-                      >
-                        <div className="flex justify-between items-center mb-4">
-                          {/* No */}
-                          <div className="text-gray-600 font-semibold">
-                            No: {index + 1}
-                          </div>
-                        </div>
-
-                        {/* Nama */}
-                        <div className="flex flex-col ">
-                          <p className="font-medium text-lg  text-neutral2">
-                            {listMhs.name}
-                          </p>
-                          <div className=" w-full flex  items-center py-1 gap-2">
-                            <p className="font-normal text-neutral2 text-sm">
-                              {" "}
-                              {listMhs.identity_code}
-                            </p>
-
-                            {/* Status */}
-                            <div className="">
-                              {listMhs.is_present ? (
-                                <p className="inline-block text-sm rounded-full px-4 py-1 text-green-700 bg-green-100 font-medium">
-                                  Hadir
-                                </p>
-                              ) : (
-                                <p className="inline-block text-sm rounded-full px-4 py-2 text-red-700 bg-red-100 font-medium">
-                                  Tidak Hadir
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Aksi */}
-                        <div className="mt-4 flex justify-end items-center">
-                          {listMhs.is_present ? (
-                            <div className="flex gap-2">
-                              <div className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-all ease-in-out duration-150 cursor-pointer">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  height="24px"
-                                  viewBox="0 -960 960 960"
-                                  width="24px"
-                                  fill="#4B5563"
-                                >
-                                  <path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm240-120q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM240-160v-400 400Z" />
-                                </svg>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="flex gap-2">
-                              <button
-                                onClick={() => handleSaveStatus(listMhs, true)}
-                                className="p-2 rounded-full bg-green-100 hover:bg-green-200 transition-all ease-in-out duration-150"
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  height="24px"
-                                  viewBox="0 -960 960 960"
-                                  width="24px"
-                                  fill="#10B981"
-                                >
-                                  <path d="M720-120H320v-520l280-280 50 50q7 7 11.5 19t4.5 23v14l-44 174h218q32 0 56 24t24 56v80q0 7-1.5 15t-4.5 15L794-168q-9 20-30 34t-44 14ZM240-640v520H80v-520h160Z" />
-                                </svg>
-                              </button>
-                            </div>
-                          )}
-                        </div>
+            {detailClassRoom.absence_students.length === 0 ? (
+              <div className="py-8 flex flex-col items-center text-center px-4">
+                <svg xmlns="http://www.w3.org/2000/svg" height="32px" viewBox="0 0 24 24" width="32px" fill="#C7D7FF" className="mb-2">
+                  <path d="M0 0h24v24H0V0z" fill="none"/>
+                  <path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/>
+                </svg>
+                <p className="text-xs text-[#7A85A3]">Belum ada pengajuan izin</p>
+              </div>
+            ) : (
+              <div className="divide-y divide-[#E2E8FF]">
+                {detailClassRoom.absence_students.map((absen) => (
+                  <div key={absen.id} className="p-4 flex items-start gap-3">
+                    {/* avatar */}
+                    <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-600 text-xs font-semibold flex items-center justify-center flex-shrink-0">
+                      {absen.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-medium text-[#1E2A4A] truncate">{absen.name}</p>
+                      <p className="text-[11px] text-[#7A85A3] mb-1.5">{absen.identity_code}</p>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {absen.approve_status === 2 ? (
+                          <span className="text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-green-100 text-green-800">Diterima</span>
+                        ) : absen.approve_status === 3 ? (
+                          <span className="text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800">Ditolak</span>
+                        ) : (
+                          <span className="text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Menunggu</span>
+                        )}
+                        {absen.attachment && (
+                          <Link href={absen.attachment} target="_blank"
+                            className="text-[10.5px] text-blue-600 underline">
+                            Lihat file
+                          </Link>
+                        )}
                       </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="w-full overflow-x-auto">
-                    <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg ">
-                      <thead className="text-sm text-neutral2 bg-gray-100 rounded">
-                        <tr>
-                          <th scope="col" className="p-4">
-                            No
-                          </th>
-                          <th scope="col" className="px-6 py-3">
-                            Nama
-                          </th>
-                          <th scope="col" className="px-6 py-3">
-                            Nim
-                          </th>
-                          <th scope="col" className="px-6 py-3">
-                            Status
-                          </th>
-                          <th scope="col" className="px-6 py-3">
-                            Aksi
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {detailClassRoom.students.map((listMhs) => (
-                          <tr
-                            key={listMhs.id}
-                            className="bg-white border-b hover:bg-gray-50"
-                          >
-                            <td className="w-4 p-4">{count++}</td>
-                            <th
-                              scope="row"
-                              className="px-6 py-4 whitespace-nowrap "
-                            >
-                              <div className="text-xs flex flex-col gap-1">
-                                <p className="font-medium text-neutral2">
-                                  {listMhs.name}
-                                </p>
-                              </div>
-                            </th>
-                            <td className="px-6 py-4">
-                              {listMhs.identity_code}
-                            </td>
-
-                            <td className="px-6 py-4">
-                              {listMhs.is_present ? (
-                                <p className="w-max text-sm rounded-xl px-4 text-green-600 bg-green-100">
-                                  Hadir
-                                </p>
-                              ) : (
-                                <p className="w-max text-sm rounded-xl px-4 text-red-600 bg-red-100">
-                                  Tidak Hadir
-                                </p>
-                              )}
-                            </td>
-
-                            <td className="px-6 py-4">
-                              {listMhs.is_present ? (
-                                <Button
-                                  text="cancel"
-                                  onClick={() =>
-                                    handleSaveStatus(listMhs, false)
-                                  }
-                                  className="block bg-red-500 hover:bg-red-600 p-1 rounded-md fill-white "
-                                />
-                              ) : (
-                                <div className="flex gap-1">
-                                  <button
-                                    onClick={() =>
-                                      handleSaveStatus(listMhs, true)
-                                    }
-                                    className="block bg-green2 p-1 rounded-md fill-white "
-                                  >
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      height="24px"
-                                      viewBox="0 -960 960 960"
-                                      width="24px"
-                                    >
-                                      <path d="M720-120H320v-520l280-280 50 50q7 7 11.5 19t4.5 23v14l-44 174h218q32 0 56 24t24 56v80q0 7-1.5 15t-4.5 15L794-168q-9 20-30 34t-44 14ZM240-640v520H80v-520h160Z" />
-                                    </svg>
-                                  </button>
-                                </div>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* list izin */}
-
-            <div className="right-izin w-full md:w-1/2 lg:w-[25%]">
-              <div className="flex flex-col  flex-wrap space-y-4 md:space-y-0 p-3 border-2 border-gray-200 border-dashed">
-                <div className="text-center w-auto  flex justify-left ">
-                  <p className="bg-yellow-200 p-1 px-4 w-auto rounded-lg mb-3 ">
-                    List Izin
-                  </p>
-                </div>
-
-                {/* card izin */}
-                <div className="text-sm  text-left rtl:text-right text-neutral3 rounded-lg ">
-                  <div className="flex flex-col gap-2">
-                    {detailClassRoom.absence_students.map((absen, index) => (
-                      <div
-                        key={absen.id}
-                        className="bg-slate-100 p-3 rounded-md border-b hover:bg-gray-50"
-                      >
-                        <div className="text-xs flex flex-col gap-1">
-                          <p className="font-medium text-neutral2">
-                            {absen.name}
-                          </p>
-                          <div className="flex items-center flex-wrap py-1 gap-2">
-                            <p className="font-normal text-sm">
-                              {" "}
-                              {absen.identity_code}
-                            </p>
-                            {absen.approve_status === 2 ? (
-                              <p className="text-xs rounded-xl px-4 py-1 text-green-600 bg-green-100">
-                                Diterima
-                              </p>
-                            ) : absen.approve_status === 3 ? (
-                              <p className="text-xs text-center rounded-xl px-4 py-1 text-red-600 bg-red-100">
-                                Ditolak
-                              </p>
-                            ) : (
-                              <p className="text-xs text-center rounded-xl px-4 py-1 text-yellow-600 bg-yellow-100">
-                                Menunggu
-                              </p>
-                            )}
-                          </div>
-                          <div className="flex gap-3 items-center">
-                            <Link
-                              href={absen.attachment ? absen.attachment : "#"}
-                            >
-                              File
-                            </Link>
-                            <button
-                              onClick={() =>
-                                openModalForApproval(Number(sesi), absen.id)
-                              }
-                              className="block bg-green-500 p-1 rounded-md fill-white hover:bg-green-600 transition-all ease-in-out duration-150"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                height="18px"
-                                viewBox="0 0 24 24"
-                                width="18px"
-                              >
-                                <path
-                                  d="M0 0h24v24H0V0zm0 0h24v24H0V0z"
-                                  fill="none"
-                                />
-                                <path d="M13.12 2.06 7.58 7.6c-.37.37-.58.88-.58 1.41V19c0 1.1.9 2 2 2h9c.8 0 1.52-.48 1.84-1.21l3.26-7.61C23.94 10.2 22.49 8 20.34 8h-5.65l.95-4.58c.1-.5-.05-1.01-.41-1.37-.59-.58-1.53-.58-2.11.01zM3 21c1.1 0 2-.9 2-2v-8c0-1.1-.9-2-2-2s-2 .9-2 2v8c0 1.1.9 2 2 2z" />
-                              </svg>
-                            </button>
-                            <button
-                              onClick={() =>
-                                openModalForRejection(Number(sesi), absen.id)
-                              }
-                              className="block bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
-                            >
-                              <span className="sr-only">EditFormKelas</span>
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                height="18px"
-                                viewBox="0 0 24 24"
-                                width="18px"
-                              >
-                                <path
-                                  d="M0 0h24v24H0V0zm0 0h24v24H0V0z"
-                                  fill="none"
-                                />
-                                <path d="m10.88 21.94 5.53-5.54c.37-.37.58-.88.58-1.41V5c0-1.1-.9-2-2-2H6c-.8 0-1.52.48-1.83 1.21L.91 11.82C.06 13.8 1.51 16 3.66 16h5.65l-.95 4.58c-.1.5.05 1.01.41 1.37.59.58 1.53.58 2.11-.01zM21 3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2s2-.9 2-2V5c0-1.1-.9-2-2-2z" />
-                              </svg>
-                            </button>
-                          </div>
-                        </div>
+                      <div className="flex gap-1.5 mt-2">
+                        <button
+                          onClick={() => openModalForApproval(Number(sesi), absen.id)}
+                          title="Terima"
+                          className="w-7 h-7 rounded-full bg-green-100 text-green-600 flex items-center justify-center hover:bg-green-500 hover:text-white hover:scale-110 transition-all"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 0 24 24" width="15px" fill="currentColor">
+                            <path d="M0 0h24v24H0V0z" fill="none"/>
+                            <path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/>
+                          </svg>
+                        </button>
+                        <button
+                          onClick={() => openModalForRejection(Number(sesi), absen.id)}
+                          title="Tolak"
+                          className="w-7 h-7 rounded-full bg-red-100 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white hover:scale-110 transition-all"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 0 24 24" width="15px" fill="currentColor">
+                            <path d="M0 0h24v24H0V0z" fill="none"/>
+                            <path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/>
+                          </svg>
+                        </button>
                       </div>
-                    ))}
+                    </div>
                   </div>
-                </div>
+                ))}
               </div>
-
-              {/* IZIN PERLU DI PERBAIKI */}
-
-              <Modal
-                title="Keterangan"
-                isOpen={isKetModalOpen}
-                onClose={handleCloseKetModal}
-              >
-                <Keterangan
-                  setKeterangan={setKeterangan}
-                  onSave={handleSaveKeterangan}
-                />{" "}
-              </Modal>
-            </div>
-
-            {/* --- */}
+            )}
           </div>
         </div>
       </div>
+
+      <Modal title="Keterangan" isOpen={isKetModalOpen} onClose={() => setIsKetModalOpen(false)}>
+        <Keterangan setKeterangan={setKeterangan} onSave={handleSaveKeterangan} />
+      </Modal>
+
       <ToastContainer />
     </>
   );

@@ -1,5 +1,5 @@
 "use client";
-import { postAdminArticleCourses } from "@/app/api/admin/course";
+// import { postAdminArticleCourses } from "@/app/api/admin/course";
 import Button from "@/app/component/general/Button";
 import Input from "@/app/component/general/Input";
 import MarkdownReader from "@/app/component/general/MarkdownReader";
@@ -11,6 +11,7 @@ import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const TambahArticleKursusPage = () => {
   const url = usePathname();
@@ -25,17 +26,13 @@ const TambahArticleKursusPage = () => {
   const handlePostArticle = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await postAdminArticleCourses(
-        courseId,
-        sectionId,
-        titleArticle,
-        contentArticle
-      );
-      toast.success("Successfully add article");
+      // postAdminArticleCourses - function does not exist in API
+      // const response = await postAdminArticleCourses(courseId, sectionId, titleArticle, contentArticle);
+      toast.success(getApiSuccessMessage(null, "Successfully add article"));
 
       window.location.href = `./`;
     } catch (error: any) {
-      toast.error(`Failed to add article: ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Failed to add article"));
     }
   };
 

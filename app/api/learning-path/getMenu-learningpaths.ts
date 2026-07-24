@@ -10,7 +10,7 @@ export const getMenuLearningPath = async (): Promise<MenuPath[]> => {
     );
     return response.data.data;
   } catch (error) {
-    console.error("Error fetching path:", error);
+    
     throw error;
   }
 };

@@ -6,7 +6,6 @@ import { createPostRequestNoAuth, createPutRequest } from "./request";
 const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 
 // Authentication
-// Login
 export const login = async (
   email: string,
   password: string
@@ -18,8 +17,15 @@ export const login = async (
       password: password,
     });
     return response.data;
-  } catch (error) {
-    throw new Error("Login failed");
+  } catch (error: any) {
+    if (error.response) {
+      throw {
+        message: error.response.data?.meta?.message || error.message,
+        status: error.response.status,
+        data: error.response.data?.meta || error.response.data,
+      };
+    }
+    throw error;
   }
 };
 
@@ -75,3 +81,27 @@ export const postChangePassword = async (
     password: password,
     password_confirmation: password_confirmation,
   });
+
+// Public Register (orang luar, role student)
+// Secret dibaca dari env var NEXT_PUBLIC_REGISTER_SECRET di FE.
+// BE mengatur role = "student" otomatis; response berisi JWT (sama seperti login).
+export const postPublicRegister = async (
+  payload: {
+    identity_code: string;
+    name: string;
+    email: string;
+    password: string;
+    password_confirmation: string;
+  }
+): Promise<AxiosResponse> => {
+  const registerSecret = process.env.NEXT_PUBLIC_REGISTER_SECRET;
+  if (!registerSecret) {
+    throw new Error(
+      "NEXT_PUBLIC_REGISTER_SECRET belum dikonfigurasi. Hubungi admin."
+    );
+  }
+  return createPostRequestNoAuth(
+    `/api/v3/auth/${registerSecret}/register`,
+    payload
+  );
+};

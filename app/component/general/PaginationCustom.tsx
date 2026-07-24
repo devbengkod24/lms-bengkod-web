@@ -11,7 +11,7 @@ const Pagination: React.FC<PaginationProps> = ({
   currentPage,
   setCurrentPage,
 }) => {
-  const pageNumbersToShow = 5; // Number of pages to display at once
+  const pageNumbersToShow = 3; // Number of pages to display at once
 
   const getPaginationArray = () => {
     const pages = [];
@@ -51,56 +51,64 @@ const Pagination: React.FC<PaginationProps> = ({
 
   return (
     <nav
-      className="flex items-center flex-column flex-wrap md:flex-row justify-between pt-4"
+      className="flex items-center flex-column flex-wrap md:flex-row justify-between pt-2"
       aria-label="Table navigation"
     >
-      <span className="text-sm font-normal text-neutral3 mb-4 md:mb-0 block w-full md:inline md:w-auto">
-        Menampilkan halaman {currentPage} dari {totalPages}
-      </span>
-      <ul className="inline-flex -space-x-px rtl:space-x-reverse text-sm h-8">
-        <li>
-          <button
-            onClick={() => setCurrentPage(Math.max(currentPage - 1, 1))}
-            className="flex items-center justify-center px-3 h-8 ms-0 leading-tight text-neutral3 bg-white border border-gray-300 rounded-s-lg hover:bg-gray-100 hover:text-neutral2"
-            disabled={currentPage === 1}
-          >
-            Sebelumnya
-          </button>
-        </li>
-
-        {paginationArray.map((page, index) => (
-          <li key={index}>
-            {typeof page === "string" ? (
-              <span className="flex items-center justify-center px-3 h-8 leading-tight text-neutral3 bg-white border-gray-300">
-                ...
-              </span>
-            ) : (
+      {totalPages > 0 && (
+        <>
+          <span className="text-xs font-normal text-neutral3 mb-2 md:mb-0">
+            Menampilkan halaman {currentPage} dari {totalPages}
+          </span>
+          <ul className="inline-flex -space-x-px rtl:space-x-reverse text-xs h-7 ms-12">
+            <li>
               <button
-                onClick={() => setCurrentPage(page)}
-                className={`flex items-center justify-center px-3 h-8 leading-tight ${
-                  currentPage === page
-                    ? "text-blue-600 bg-blue-50 border-blue-300"
-                    : "text-neutral3 bg-white border-gray-300 hover:bg-gray-100 hover:text-neutral2"
-                }`}
+                onClick={() => setCurrentPage(Math.max(currentPage - 1, 1))}
+                className="flex items-center justify-center w-7 h-7 ms-0 leading-tight text-neutral3 bg-white border border-gray-300 rounded-s-lg hover:bg-gray-100 hover:text-neutral2 text-xs"
+                disabled={currentPage === 1}
               >
-                {page}
+                <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
               </button>
-            )}
-          </li>
-        ))}
+            </li>
 
-        <li>
-          <button
-            onClick={() =>
-              setCurrentPage(Math.min(currentPage + 1, totalPages))
-            }
-            className="flex items-center justify-center px-3 h-8 leading-tight text-neutral3 bg-white border border-gray-300 rounded-e-lg hover:bg-gray-100 hover:text-neutral2"
-            disabled={currentPage === totalPages}
-          >
-            Selanjutnya
-          </button>
-        </li>
-      </ul>
+            {paginationArray.map((page, index) => (
+              <li key={index}>
+                {typeof page === "string" ? (
+                  <span className="flex items-center justify-center px-2 h-7 leading-tight text-neutral3 bg-white border-gray-300 text-xs">
+                    ...
+                  </span>
+                ) : (
+                  <button
+                    onClick={() => setCurrentPage(page)}
+                    className={`flex items-center justify-center px-2 h-7 leading-tight ${
+                      currentPage === page
+                        ? "text-blue-600 bg-blue-50 border-blue-300 text-xs"
+                        : "text-neutral3 bg-white border-gray-300 hover:bg-gray-100 hover:text-neutral2 text-xs"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                )}
+              </li>
+            ))}
+
+            <li>
+              <button
+                onClick={() =>
+                  setCurrentPage(Math.min(currentPage + 1, totalPages))
+                }
+                className="flex items-center justify-center w-7 h-7 leading-tight text-neutral3 bg-white border border-gray-300 rounded-e-lg hover:bg-gray-100 hover:text-neutral2 text-xs"
+                disabled={currentPage === totalPages}
+              >
+                <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+            </li>
+          </ul>
+        </>
+      )}
     </nav>
   );
 };

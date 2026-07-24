@@ -8,6 +8,7 @@ import Button from "../../component/general/Button";
 import Cookies from "js-cookie";
 import { getFeedback, postFeedback } from "../../api/student/feedback";
 import { toast, ToastContainer } from "react-toastify";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import "react-toastify/dist/ReactToastify.css";
 
 const FeedbackPage = () => {
@@ -23,7 +24,7 @@ const FeedbackPage = () => {
   // Fetch initial data
   useEffect(() => {
     const courseId = Cookies.get("current_course_id");
-    console.log("Current Course ID from cookies:", courseId);
+    
     if (!courseId) {
       router.push("/not-found");
       return;
@@ -38,9 +39,9 @@ const FeedbackPage = () => {
           setIsSubmitted(true);
         }
         setFeedback(response.data);
-      } catch (err) {
-        console.error("Failed to fetch feedback data:", err);
-        toast.error("Gagal mendapatkan data feedback!");
+      } catch (err: any) {
+        
+        toast.error(getApiErrorMessage(err, "Gagal mendapatkan data feedback!"));
       }
     };
 
@@ -53,15 +54,15 @@ const FeedbackPage = () => {
     if (!currentCourseId) return;
 
     try {
-      await postFeedback(
+      const response = await postFeedback(
         Number(currentCourseId),
         feedback.rating,
         feedback.comment
       );
-      toast.success("Feedback berhasil dikirim 😁");
+      toast.success(getApiSuccessMessage(response, "Feedback berhasil dikirim"));
       setIsSubmitted(true);
     } catch (error: any) {
-      toast.error(`Gagal mengirim feedback 😔: ${error.data.error}`);
+      toast.error(getApiErrorMessage(error, "Gagal mengirim feedback"));
     }
   };
 

@@ -2,10 +2,9 @@
 import Aside from "@/app/component/dashboard/admin/Aside";
 import Footer from "@/app/component/dashboard/admin/Footer";
 import Nav from "@/app/component/dashboard/admin/Nav";
-import Breadcrumb from "@/app/component/general/Breadcrumb";
 import PageNotFound from "@/app/component/general/PageNotFound";
 import { usePathname } from "next/navigation";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -14,7 +13,11 @@ interface LayoutProps {
 interface BreadcrumbItem {
   text: string;
   href?: string;
+  alwaysShow?: boolean;
 }
+
+// kata kunci breadcrumb yang wajib selalu tampil di mobile, apapun rolenya
+const ALWAYS_SHOW_MOBILE = ["Student", "Admin", "Superadmin", "Dosen", "Asisten"];
 
 const Layout = ({ children }: LayoutProps) => {
   const url = usePathname();
@@ -24,22 +27,55 @@ const Layout = ({ children }: LayoutProps) => {
   const validRoles = ["superadmin", "admin", "dosen", "asisten"];
   const accessed = validRoles.includes(userRole);
 
-  const [sidebarIsOpen, setSidebarIsOpen] = useState(false);
+  const [sidebarIsOpen, setSidebarIsOpen] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      const mobile = window.innerWidth < 1024;
+      setIsMobile(mobile);
+
+      if (mobile) {
+        setSidebarIsOpen(false);
+      } else {
+        const stored = localStorage.getItem("sidebar_open");
+        if (stored === "false") {
+          setSidebarIsOpen(false);
+        } else {
+          setSidebarIsOpen(true);
+        }
+      }
+      setIsHydrated(true);
+    };
+
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+
+    return () => window.removeEventListener("resize", checkMobile);
+  }, [url]);
+
+  useEffect(() => {
+    if (isHydrated && !isMobile) {
+      localStorage.setItem("sidebar_open", String(sidebarIsOpen));
+    }
+  }, [sidebarIsOpen, isMobile, isHydrated]);
 
   const toggleSidebar = () => {
     setSidebarIsOpen(!sidebarIsOpen);
   };
 
-  // Split the URL path and remove the first empty string element
+  const closeSidebar = () => {
+    setSidebarIsOpen(false);
+  };
+
   const pathParts = url.split("/").filter(Boolean);
 
-  // Generate breadcrumb items based on the path parts
   const items: BreadcrumbItem[] = pathParts.map((part, index) => {
     const href = `/${pathParts.slice(0, index + 1).join("/")}`;
     return { text: part.charAt(0).toUpperCase() + part.slice(1), href };
   });
 
-  // Convert text slug minus to upercase with space
   function convertToTitleCase(input: string): string {
     return input
       .split("-")
@@ -51,23 +87,19 @@ const Layout = ({ children }: LayoutProps) => {
     const modifiedData: BreadcrumbItem[] = [];
 
     for (let i = 0; i < data.length; i++) {
-      // Ambil data pertama dari array awal
+      const text = convertToTitleCase(data[i].text);
+      const alwaysShow = ALWAYS_SHOW_MOBILE.includes(text);
+
       if (i === 0) {
-        const firstData = data[0];
-        modifiedData.push({ text: convertToTitleCase(firstData.text) });
+        modifiedData.push({ text, alwaysShow });
       } else {
         if (data[i].text == "Pengguna") {
-          modifiedData.push({ text: convertToTitleCase(data[i].text) });
+          modifiedData.push({ text, alwaysShow });
         } else {
-          // Tambahkan data terakhir dari array awal tanpa href
           if (data.length - 1 === i) {
-            const lastItem = data[data.length - 1];
-            modifiedData.push({ text: convertToTitleCase(lastItem.text) });
+            modifiedData.push({ text, alwaysShow });
           } else {
-            modifiedData.push({
-              text: convertToTitleCase(data[i].text),
-              href: data[i].href,
-            });
+            modifiedData.push({ text, href: data[i].href, alwaysShow });
           }
         }
       }
@@ -79,19 +111,38 @@ const Layout = ({ children }: LayoutProps) => {
   const modifiedData = modifyBreadcrumb(items);
 
   return accessed ? (
-    <div>
-      <Nav open={sidebarIsOpen} setOpen={toggleSidebar} />
+    <div className="flex min-h-screen [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]">
+      <Aside
+        user={userRole}
+        open={sidebarIsOpen}
+        setOpen={toggleSidebar}
+        isMobile={isMobile}
+      />
 
-      <Aside user={userRole} open={sidebarIsOpen} setOpen={toggleSidebar} />
+      {isMobile && sidebarIsOpen && (
+        <div
+          className="fixed inset-0 bg-black/40 z-[65] transition-opacity duration-300 ease-in-out"
+          onClick={closeSidebar}
+          aria-hidden="true"
+        />
+      )}
 
-      <div className="min-h-screen px-2 py-4 lg:p-4 sm:ml-64">
-        <div className="px-2 py-4 lg:p-4 mt-14">
-          <Breadcrumb items={modifiedData} />
-          <main className="mt-4 lg:mt-4">{children}</main>
+      <div
+        className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300 ease-in-out ${!isMobile && sidebarIsOpen ? "pl-64" : "pl-0"
+          }`}
+      >
+        <Nav
+          open={sidebarIsOpen}
+          setOpen={toggleSidebar}
+          breadcrumbItems={modifiedData}
+        />
+
+        <div className="flex-1 px-6 py-6">
+          <main>{children}</main>
         </div>
-      </div>
 
-      <Footer />
+        <Footer />
+      </div>
     </div>
   ) : (
     <PageNotFound />

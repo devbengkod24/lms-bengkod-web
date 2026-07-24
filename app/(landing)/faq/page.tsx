@@ -10,6 +10,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { postCreateQuestion } from "../../api/student/faq";
 import { getAllFaqs } from "../../api/faq";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const FAQPage = () => {
   const role_user = Cookies.get("user_role");
@@ -54,14 +55,14 @@ const FAQPage = () => {
 
   const handleAdd = async () => {
     try {
-      await postCreateQuestion(FAQQuestion);
-      toast.success(`Berhasil mengirimkan pertanyaan ${FAQQuestion}`);
+      const response = await postCreateQuestion(FAQQuestion);
+      toast.success(getApiSuccessMessage(response, `Berhasil mengirimkan pertanyaan ${FAQQuestion}`));
       handleCloseModalAdd();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
-      toast.error(`Gagal mengirimkan pertanyaan: ${error.message}`);
+      
+      toast.error(getApiErrorMessage(error, `Gagal mengirimkan pertanyaan`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
+        
       }
     }
   };
@@ -99,7 +100,7 @@ const FAQPage = () => {
                       <path
                         fill-rule="evenodd"
                         d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                        clip-rule="evenodd"
+                        clipRule="evenodd"
                       ></path>
                     </svg>
                   </div>

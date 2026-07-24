@@ -12,6 +12,7 @@ import { toast } from "react-toastify";
 import { startExam } from "@/app/api/student/exam";
 import { getFeedback } from "@/app/api/student/feedback";
 import Cookies from "js-cookie";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 export default function ExamInterface() {
   const router = useRouter();
@@ -54,19 +55,19 @@ export default function ExamInterface() {
       const response = await getCertificate(idCourse);
       const certificateUrl = response.data.certificate_url;
       router.push(certificateUrl);
-    } catch {
-      toast.error("Gagal mengunduh sertifikat");
+    } catch (error: any) {
+      toast.error(getApiErrorMessage(error, "Gagal mengunduh sertifikat"));
     }
   };
 
   const handleReTakeExam = async () => {
-    console.log("Memulai ujian...");
+    
     try {
       startExam(idCourse);
       router.push(`/kursus/${idCourse}/exam`);
     } catch (error: any) {
-      toast.error("Error saat memulai ujian");
-      console.error(error);
+      toast.error(getApiErrorMessage(error, "Error saat memulai ujian"));
+      
       return;
     }
   };
@@ -78,7 +79,7 @@ export default function ExamInterface() {
       const responseExamHistory = await getHistoriesExam(idCourse);
       setHistoriesExam(responseExamHistory.data);
     } catch (error) {
-      console.error("Error fetching exam data:", error);
+      
       // setError("Failed to load exam data. Please try again.");
       return;
     }
@@ -88,10 +89,10 @@ export default function ExamInterface() {
     try {
       const response = await getFeedback(idCourse);
       setFeedback(response.data);
-      console.log("Feedback:", response.data);
-    } catch (error) {
-      console.error("Error fetching certificate:", error);
-      toast.error("Gagal mendapatkan sertifikat");
+      
+    } catch (error: any) {
+      
+      toast.error(getApiErrorMessage(error, "Gagal mendapatkan sertifikat"));
     }
   };
 

@@ -13,6 +13,7 @@ import Pagination from "@/app/component/general/PaginationCustom";
 import Modal from "@/app/component/general/Modal";
 import { EventResponse } from "@/app/interface/Event";
 import { deleteAdminEvent, getAdminAllEvent } from "@/app/api/event";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const HomeDashboardEventPage = () => {
   const access_token = Cookies.get("access_token");
@@ -24,6 +25,7 @@ const HomeDashboardEventPage = () => {
   const itemsPerPage = 10; // Jumlah data per halaman
 
   const [eventData, setEventData] = useState<EventResponse[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState<ImageSimple | null>(null);
 
   const [isModalOpenEdit, setIsModalOpenEdit] = useState(false);
@@ -53,6 +55,7 @@ const HomeDashboardEventPage = () => {
     if (!access_token) {
       throw new Error("Access token not found");
     }
+    setIsLoading(true);
     try {
       let response;
       if (role_user && (role_user === "superadmin" || role_user === "admin")) {
@@ -64,7 +67,9 @@ const HomeDashboardEventPage = () => {
         setTotalPages(response.meta.pagination.total_pages); // Set total halaman dari meta pagination API
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
+    } finally {
+      setIsLoading(false);
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
@@ -78,7 +83,7 @@ const HomeDashboardEventPage = () => {
       setSelectedImage(response.data); // Set the selected image
       setIsModalOpenEdit(true); // Open the modal
     } catch (error) {
-      console.error("Error fetching image data:", error);
+      
     }
   };
 
@@ -90,12 +95,12 @@ const HomeDashboardEventPage = () => {
 
   const handleDelete = async (idImage) => {
     try {
-      await deleteAdminEvent(idImage);
-      toast.success(`Berhasil menghapus image 😁`);
+      const response = await deleteAdminEvent(idImage);
+      toast.success(getApiSuccessMessage(response, `Berhasil menghapus event`));
       fetchData();
     } catch (error) {
-      console.error("Gagal menghapus tugas:", error);
-      toast.error(`Gagal menghapus image`);
+      
+      toast.error(getApiErrorMessage(error, `Gagal menghapus event`));
     }
   };
 
@@ -123,9 +128,9 @@ const HomeDashboardEventPage = () => {
                 xmlns="http://www.w3.org/2000/svg"
               >
                 <path
-                  fill-rule="evenodd"
+                  fillRule="evenodd"
                   d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                  clip-rule="evenodd"
+                  clipRule="evenodd"
                 ></path>
               </svg>
             </div>
@@ -175,7 +180,33 @@ const HomeDashboardEventPage = () => {
               </tr>
             </thead>
             <tbody>
-              {eventData && eventData.length === 0 ? (
+              {isLoading ? (
+                [...Array(5)].map((_, idx) => (
+                  <tr key={idx} className="border-b border-gray-100 animate-pulse">
+                    <td className="px-6 py-4 w-16">
+                      <div className="h-4 bg-gray-200 rounded w-6" />
+                    </td>
+                    <td className="px-6 py-4 min-w-[120px]">
+                      <div className="w-24 h-16 bg-gray-200 rounded-[6px]" />
+                    </td>
+                    <td className="px-6 py-4 min-w-[250px]">
+                      <div className="h-4 bg-gray-200 rounded w-3/4" />
+                    </td>
+                    <td className="px-6 py-4 min-w-[300px]">
+                      <div className="space-y-2">
+                        <div className="h-4 bg-gray-200 rounded w-full" />
+                        <div className="h-3 bg-gray-200 rounded w-5/6" />
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 min-w-[120px]">
+                      <div className="flex gap-1 justify-center">
+                        <div className="h-8 w-8 bg-gray-200 rounded-[6px]" />
+                        <div className="h-8 w-8 bg-gray-200 rounded-[6px]" />
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : eventData && eventData.length === 0 ? (
                 <tr>
                   <td
                     colSpan={5}
@@ -205,14 +236,20 @@ const HomeDashboardEventPage = () => {
                       {index + 1}
                     </td>
                     <td className="px-6 py-4 min-w-[120px]">
-                      <Image
-                        src={`${event.images[0].image}`}
-                        alt="Event Image"
-                        width={96}
-                        height={64}
-                        className="w-24 h-16 object-cover rounded-[6px] transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-lg cursor-pointer"
-                        onClick={() => handleImageClick(event.id)}
-                      />
+                      {event.images && event.images[0] ? (
+                        <Image
+                          src={`${event.images[0].image}`}
+                          alt="Event Image"
+                          width={96}
+                          height={64}
+                          className="w-24 h-16 object-cover rounded-[6px] transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-lg cursor-pointer"
+                          onClick={() => handleImageClick(event.id)}
+                        />
+                      ) : (
+                        <div className="w-24 h-16 bg-gray-200 rounded-[6px] flex items-center justify-center text-gray-400 text-xs">
+                          No Image
+                        </div>
+                      )}
                     </td>
                     <td className="px-6 py-4 min-w-[250px]">
                       <div className="text-xs flex flex-col gap-1">

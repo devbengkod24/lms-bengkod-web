@@ -99,7 +99,7 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
       const response = await getStudentEvents();
       setEvents(response.data);
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
     }
     onLoadEnd();
   };
@@ -109,15 +109,15 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
     hasFetched.current = true;
 
     fetchData();
-    console.log("Fetching events data...");
-  }, []);
+    
+  }, [onLoadStart, onLoadEnd]);
 
   // Pause auto-play when hovering
   const handleMouseEnter = () => setIsAutoPlaying(false);
   const handleMouseLeave = () => setIsAutoPlaying(true);
 
   return (
-    <div className="mt-4">
+    <div className="w-full">
       <h3 className="inline-flex gap-2 bg-blue1 text-white items-center py-1 px-6 text-base rounded-t-[8px]">
         <svg
           width="18"
@@ -151,7 +151,12 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
                 <div key={event.id} className="w-full flex-shrink-0 relative">
                   <div className="relative w-full h-48 md:h-64 lg:h-72 aspect-16/9 object-cover">
                     <Image
-                      src={event.images[0].image}
+                      // src={event.images[0].image}
+                      src={
+                        event.images?.[0]?.image?.includes("hehe")
+                          ? "/img/kursus-image-1.png"
+                          : event.images?.[0]?.image || "/img/kursus-image-1.png"
+                      }
                       alt={event.title}
                       fill
                       className="object-cover rounded-lg"

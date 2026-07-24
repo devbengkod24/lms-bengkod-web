@@ -8,6 +8,7 @@ import { toast, ToastContainer } from "react-toastify";
 import { DosenRespon } from "@/app/interface/UserManagement";
 import { deleteLecture, getAllLectureData } from "@/app/api/manageUser";
 import Pagination from "@/app/component/general/PaginationCustom";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import Modal from "@/app/component/general/Modal";
 
 const HomeDashboardPenggunaDosen = () => {
@@ -69,7 +70,7 @@ const HomeDashboardPenggunaDosen = () => {
         setTotalPages(response.meta.pagination.total_pages); // Set total halaman dari meta pagination API
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
@@ -80,14 +81,14 @@ const HomeDashboardPenggunaDosen = () => {
 
   const handleDelete = async (idLecture: number, nameLecture: string) => {
     try {
-      await deleteLecture(idLecture);
-      toast.success(`Berhasil Menghapus Dosen ${nameLecture} 😁`);
+      const response = await deleteLecture(idLecture);
+      toast.success(getApiSuccessMessage(response, `Berhasil Menghapus Dosen ${nameLecture}`));
       fetchData();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
-      toast.error(`Gagal Menghapus Dosen 😔: ${error.message}`);
+      
+      toast.error(getApiErrorMessage(error, `Gagal Menghapus Dosen : ${nameLecture}`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
+        
       }
     }
   };
@@ -122,9 +123,9 @@ const HomeDashboardPenggunaDosen = () => {
                 xmlns="http://www.w3.org/2000/svg"
               >
                 <path
-                  fill-rule="evenodd"
+                  fillRule="evenodd"
                   d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                  clip-rule="evenodd"
+                  clipRule="evenodd"
                 ></path>
               </svg>
             </div>
@@ -208,7 +209,7 @@ const HomeDashboardPenggunaDosen = () => {
                         {(currentPage - 1) * itemsPerPage + index + 1}
                       </td>
                       <td className="px-6 py-4 min-w-[200px]">
-                        <p className="font-semibold text-[#1E3A8A] whitespace-normal break-words">
+                        <p className="font-semibold text-sm text-[#1E3A8A] whitespace-normal break-words">
                           {listDosen.name}
                         </p>
                       </td>

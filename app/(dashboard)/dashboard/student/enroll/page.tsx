@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import Breadcrumb from "@/app/component/general/Breadcrumb";
-import React, { use, useEffect, useState } from "react";
+import React, { use, useEffect, useState, useCallback } from "react";
 import Cookies from "js-cookie";
 import { getPathByCategories } from "@/app/api/student/path";
 import Link from "next/link";
@@ -48,11 +48,11 @@ const StudentClassroomPage = () => {
         setTokenEnroll(data.token);
       }
     } catch (error) {
-      console.error("Error fetching decrypted token:", error);
+      
     }
   };
 
-  const fetchLearningPathDataEnroll = async () => {
+  const fetchLearningPathDataEnroll = useCallback(async () => {
     try {
       const responseCategory = await getPathByCategories(classCategoryId);
       setPathData(responseCategory.data);
@@ -63,7 +63,7 @@ const StudentClassroomPage = () => {
         setError("Terjadi kesalahan saat mengambil data");
       }
     }
-  };
+  }, [classCategoryId]);
 
   useEffect(() => {
     if (!(encryptedTokenEnroll || (tokenEnroll && classCategoryId))) {
@@ -79,12 +79,12 @@ const StudentClassroomPage = () => {
       await fetchLearningPathDataEnroll();
       setIsLoadingPath(false);
       Cookies.remove("enrypted_enroll_token");
-      console.log("removed encrypted token");
+      
     };
 
     initializeData();
     setIsLoading(false);
-  }, [tokenEnroll, classCategoryId, encryptedTokenEnroll]);
+  }, [tokenEnroll, classCategoryId, encryptedTokenEnroll, router, fetchLearningPathDataEnroll]);
 
   const dataBreadcrumb = [{ text: "Enroll" }, { text: `Select Learning Path` }];
 

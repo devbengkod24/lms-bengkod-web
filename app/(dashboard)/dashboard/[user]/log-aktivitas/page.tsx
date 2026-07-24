@@ -5,6 +5,7 @@ import Cookies from "js-cookie";
 
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import Pagination from "@/app/component/general/PaginationCustom";
 import {
   deleteActivityLogs,
@@ -55,7 +56,7 @@ const HomeDashboardLogAktifitasMahasiswa = () => {
         setTotalPages(response.meta.pagination.total_pages); // Set total halaman dari meta pagination API
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
     }
   }, [
     role_user,
@@ -84,17 +85,14 @@ const HomeDashboardLogAktifitasMahasiswa = () => {
 
   const handleDelete = async () => {
     try {
-      await deleteActivityLogs(idActivityLog);
-      toast.success(`Berhasil Menghapus Log Aktifitas`);
+      const response = await deleteActivityLogs(idActivityLog);
+      toast.success(getApiSuccessMessage(response, "Berhasil Menghapus Log Aktifitas"));
       fetchData();
 
       handleCloseModal();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
-      toast.error(`Gagal Menghapus Log Aktifitas`);
-      if (error instanceof Error) {
-        console.error("Error message:", error.message);
-      }
+      
+      toast.error(getApiErrorMessage(error, "Gagal Menghapus Log Aktifitas"));
     }
   };
 
@@ -117,7 +115,7 @@ const HomeDashboardLogAktifitasMahasiswa = () => {
                   <path
                     fill-rule="evenodd"
                     d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                    clip-rule="evenodd"
+                    clipRule="evenodd"
                   ></path>
                 </svg>
               </div>

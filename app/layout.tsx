@@ -18,7 +18,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-color-mode="light">
+    <html lang="en" data-color-mode="light" suppressHydrationWarning>
       <body className={poppins.className}>{children}</body>
     </html>
   );

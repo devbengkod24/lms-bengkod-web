@@ -14,6 +14,7 @@ import {
   postAdminFAQ,
   putAdminFAQ,
 } from "@/app/api/admin/faq";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import Input from "@/app/component/general/Input";
 
 const HomeDashboardPertanyaan = () => {
@@ -21,6 +22,7 @@ const HomeDashboardPertanyaan = () => {
   const role_user = Cookies.get("user_role");
 
   const [FAQ, setFAQ] = useState<FAQResponse>();
+  const [isLoading, setIsLoading] = useState(true);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -37,6 +39,7 @@ const HomeDashboardPertanyaan = () => {
     if (!access_token) {
       throw new Error("Access token not found");
     }
+    setIsLoading(true);
     try {
       let response;
       if (role_user && (role_user === "superadmin" || role_user === "admin")) {
@@ -53,7 +56,9 @@ const HomeDashboardPertanyaan = () => {
         setTotalPages(response.meta.pagination.total_pages);
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
+    } finally {
+      setIsLoading(false);
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage, status]);
 
@@ -78,15 +83,15 @@ const HomeDashboardPertanyaan = () => {
 
   const handleAdd = async () => {
     try {
-      await postAdminFAQ(FAQQuestion, FAQAnswer, FAQStatus);
-      toast.success(`Berhasil menambahkan FAQ ${FAQQuestion}`);
+      const response = await postAdminFAQ(FAQQuestion, FAQAnswer, FAQStatus);
+      toast.success(getApiSuccessMessage(response, `Berhasil menambahkan FAQ ${FAQQuestion}`));
       fetchData();
       handleCloseModalAdd();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
-      toast.error(`Gagal menambahkan FAQ: ${error.message}`);
+      
+      toast.error(getApiErrorMessage(error, `Gagal menambahkan FAQ : ${FAQQuestion}`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
+        
       }
     }
   };
@@ -111,15 +116,15 @@ const HomeDashboardPertanyaan = () => {
 
   const handleEdit = async () => {
     try {
-      await putAdminFAQ(FAQId, FAQQuestion, FAQAnswer, FAQStatus);
-      toast.success(`Berhasil mengedit FAQ ${FAQQuestion}`);
+      const response = await putAdminFAQ(FAQId, FAQQuestion, FAQAnswer, FAQStatus);
+      toast.success(getApiSuccessMessage(response, `Berhasil mengedit FAQ ${FAQQuestion}`));
       fetchData();
       handleCloseModalEdit();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
-      toast.error(`Gagal mengedit FAQ: ${error.message}`);
+      
+      toast.error(getApiErrorMessage(error, `Gagal mengedit FAQ : ${FAQQuestion}`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
+        
       }
     }
   };
@@ -137,28 +142,28 @@ const HomeDashboardPertanyaan = () => {
 
   const handleDelete = async () => {
     try {
-      await deleteAdminFAQ(FAQId);
-      toast.success(`Berhasil menghapus FAQ ${FAQQuestion}`);
+      const response = await deleteAdminFAQ(FAQId);
+      toast.success(getApiSuccessMessage(response, `Berhasil menghapus FAQ ${FAQQuestion}`));
       fetchData();
       handleCloseModalDelete();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
-      toast.error(`Gagal menghapus FAQ: ${error.message}`);
+      
+      toast.error(getApiErrorMessage(error, `Gagal menghapus FAQ : ${FAQQuestion}`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
+        
       }
     }
   };
 
   return (
     <>
-      <div className="overflow-x-auto max-w-7xl">
+      <div className="overflow-x-auto w-full">
         {/* Searching + Button */}
-        <div className="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center justify-between pb-4">
-          <div className="flex gap-4 items-center">
-            {/* Search */}
+        <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:items-center sm:justify-between pb-4">
+          <div className="flex flex-row gap-2 w-full sm:w-auto">
+            {/* Search — lebih panjang */}
             <label className="sr-only">Search</label>
-            <div className="relative ml-2">
+            <div className="relative flex-1 sm:flex-none">
               <div className="absolute inset-y-0 left-0 rtl:inset-r-0 rtl:right-0 flex items-center ps-3 pointer-events-none">
                 <svg
                   className="w-5 h-5 text-neutral3"
@@ -168,9 +173,9 @@ const HomeDashboardPertanyaan = () => {
                   xmlns="http://www.w3.org/2000/svg"
                 >
                   <path
-                    fill-rule="evenodd"
+                    fillRule="evenodd"
                     d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                    clip-rule="evenodd"
+                    clipRule="evenodd"
                   ></path>
                 </svg>
               </div>
@@ -178,16 +183,16 @@ const HomeDashboardPertanyaan = () => {
                 type="text"
                 id="table-search"
                 onChange={handleSearchChange}
-                className="block w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+                className="block w-full sm:w-[280px] lg:w-[380px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 text-sm"
                 placeholder="Cari pertanyaan"
               />
             </div>
 
-            {/* Status Selector */}
+            {/* Status Selector — lebih pendek, shrink biar gak makan tempat search */}
             <select
               value={status}
               onChange={(e) => setStatus(Number(e.target.value))}
-              className="bg-white block p-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
+              className="shrink-0 w-[110px] sm:w-auto bg-white block p-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 text-sm"
             >
               <option value={0}>Semua</option>
               <option value={1}>Tidak Ditampilkan</option>
@@ -195,16 +200,12 @@ const HomeDashboardPertanyaan = () => {
               <option value={3}>Ditampilkan di Home Page</option>
             </select>
           </div>
+
           <button
             onClick={() => handleOpenModalAdd()}
-            className="flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              height="20px"
-              viewBox="0 0 24 24"
-              width="20px"
-            >
+            <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 0 24 24" width="20px">
               <path d="M0 0h24v24H0V0z" fill="none" />
               <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
             </svg>
@@ -233,7 +234,36 @@ const HomeDashboardPertanyaan = () => {
               </tr>
             </thead>
             <tbody>
-              {FAQ && FAQ.data && FAQ.data.length > 0 ? (
+              {isLoading ? (
+                [...Array(5)].map((_, idx) => (
+                  <tr key={idx} className="border-b border-gray-100 animate-pulse">
+                    <td className="px-6 py-4 w-16">
+                      <div className="h-4 bg-gray-200 rounded w-6" />
+                    </td>
+                    <td className="px-6 py-4 min-w-[300px]">
+                      <div className="space-y-2">
+                        <div className="h-4 bg-gray-200 rounded w-5/6" />
+                        <div className="h-3 bg-gray-200 rounded w-2/3" />
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 min-w-[300px]">
+                      <div className="space-y-2">
+                        <div className="h-4 bg-gray-200 rounded w-full" />
+                        <div className="h-3 bg-gray-200 rounded w-4/5" />
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-center w-24">
+                      <div className="h-6 bg-gray-200 rounded-[6px] w-16 mx-auto" />
+                    </td>
+                    <td className="px-6 py-4 min-w-[120px]">
+                      <div className="flex gap-1 justify-center">
+                        <div className="h-8 w-8 bg-gray-200 rounded-[6px]" />
+                        <div className="h-8 w-8 bg-gray-200 rounded-[6px]" />
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : FAQ && FAQ.data && FAQ.data.length > 0 ? (
                 FAQ.data.map((faq, index) => (
                   <tr
                     key={faq.id || index}
@@ -255,7 +285,7 @@ const HomeDashboardPertanyaan = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4 text-center w-24">
-                      {faq.status === 1 ? (
+                      {faq.status === 3 ? (
                         <span className="bg-green-100 text-green-700 px-3 py-1 rounded-[6px] text-xs font-medium whitespace-nowrap">
                           Aktif
                         </span>
@@ -266,56 +296,32 @@ const HomeDashboardPertanyaan = () => {
                       )}
                     </td>
                     <td className="px-6 py-4 min-w-[120px]">
-                      <div className="flex gap-1 justify-center flex-wrap">
-                        {faq.status === 0 ? (
-                          <button
-                            onClick={() =>
-                              handleOpenModalEdit(
-                                faq.id,
-                                faq.question,
-                                faq.answer,
-                                faq.status
-                              )
-                            }
-                            className="bg-[#1E3A8A] hover:bg-[#152A66] p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none group"
-                            title="Jawab"
+                      <div className="flex gap-1 justify-center flex-nowrap">
+
+                        <button
+                          onClick={() =>
+                            handleOpenModalEdit(
+                              faq.id,
+                              faq.question,
+                              faq.answer,
+                              faq.status
+                            )
+                          }
+                          className="bg-yellow-500 hover:bg-yellow-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none"
+                          title="Edit"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            height="16px"
+                            viewBox="0 0 24 24"
+                            width="16px"
+                            className="fill-white"
                           >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              height="16px"
-                              viewBox="0 0 24 24"
-                              width="16px"
-                              className="fill-white"
-                            >
-                              <path d="M0 0h24v24H0V0z" fill="none" />
-                              <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                            </svg>
-                          </button>
-                        ) : (
-                          <button
-                            onClick={() =>
-                              handleOpenModalEdit(
-                                faq.id,
-                                faq.question,
-                                faq.answer,
-                                faq.status
-                              )
-                            }
-                            className="bg-yellow-500 hover:bg-yellow-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none"
-                            title="Edit"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              height="16px"
-                              viewBox="0 0 24 24"
-                              width="16px"
-                              className="fill-white"
-                            >
-                              <path d="M0 0h24v24H0V0z" fill="none" />
-                              <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                            </svg>
-                          </button>
-                        )}
+                            <path d="M0 0h24v24H0V0z" fill="none" />
+                            <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                          </svg>
+                        </button>
+
                         <button
                           onClick={() =>
                             handleOpenModalDelete(faq.id, faq.question)
@@ -394,20 +400,21 @@ const HomeDashboardPertanyaan = () => {
             onChange={(e) => setFAQAnswer(e.target.value)}
           />
 
-          <div className="mb-4">
-            <label htmlFor="status"></label>
-            <select
-              onChange={(e) => setFAQStatus(Number(e.target.value))}
-              className="w-full bg-white block p-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-              required
+          <div className="mb-4 flex items-center justify-between">
+            <span className="text-sm font-medium text-neutral1">
+              Tampilkan di Home Page
+            </span>
+            <button
+              type="button"
+              onClick={() => setFAQStatus(FAQStatus === 3 ? 1 : 3)}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${FAQStatus === 3 ? "bg-primary1" : "bg-gray-300"
+                }`}
             >
-              <option value="" disabled selected>
-                Pilih Status
-              </option>
-              <option value={1}>Tidak Ditampilkan</option>
-              <option value={2}>Ditampilkan di FAQ</option>
-              <option value={3}>Ditampilkan di Home Page</option>
-            </select>
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-200 ${FAQStatus === 3 ? "translate-x-6" : "translate-x-1"
+                  }`}
+              />
+            </button>
           </div>
           <Button text="Tambah FAQ" className="w-full" onClick={handleAdd} />
         </div>
@@ -439,19 +446,23 @@ const HomeDashboardPertanyaan = () => {
             onChange={(e) => setFAQAnswer(e.target.value)}
           />
 
-          <div className="mb-4">
-            <label htmlFor="status"></label>
-            <select
-              onChange={(e) => setFAQStatus(Number(e.target.value))}
-              className="w-full bg-white block p-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-              required
-              value={FAQStatus}
+          <div className="mb-4 flex items-center justify-between">
+            <span className="text-sm font-medium text-neutral1">
+              Tampilkan di Home Page
+            </span>
+            <button
+              type="button"
+              onClick={() => setFAQStatus(FAQStatus === 3 ? 1 : 3)}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${FAQStatus === 3 ? "bg-primary1" : "bg-gray-300"
+                }`}
             >
-              <option value={1}>Tidak Ditampilkan</option>
-              <option value={2}>Ditampilkan di FAQ</option>
-              <option value={3}>Ditampilkan di Home Page</option>
-            </select>
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-200 ${FAQStatus === 3 ? "translate-x-6" : "translate-x-1"
+                  }`}
+              />
+            </button>
           </div>
+
           <Button text="Edit FAQ" className="w-full" onClick={handleEdit} />
         </div>
       </Modal>

@@ -1,7 +1,7 @@
 "use client";
 import Breadcrumb from "@/app/component/general/Breadcrumb";
 import { useParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import Cookies from "js-cookie";
 import Button from "@/app/component/general/Button";
 import { postAktivasiToken } from "@/app/api/learning-path/aktivasiToken";
@@ -11,6 +11,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { getClassroomByPath } from "@/app/api/student/path";
 import { getStudentClassroomsV2 } from "@/app/api/student/dashboard";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 const SelectClassEnrollPage = () => {
   const params = useParams<{ "id-path": string }>();
@@ -73,30 +74,30 @@ const SelectClassEnrollPage = () => {
           JSON.stringify(responseListClassroom.data)
         );
       } catch (error) {
-        console.error(error.message);
+        
       }
       Cookies.remove("token_enroll");
       Cookies.remove("class_category_id");
       setIsModalOpen(false);
       window.location.href = `/dashboard/student`;
-    } catch (error) {
+    } catch (error: any) {
       // Log error and show toast message
-      console.error("Failed to activate token", error);
-      toast.error("Gagal Mengaktifkan Token 😔");
+      
+      toast.error(getApiErrorMessage(error, "Gagal mengaktifkan token"));
       setIsModalOpen(false);
     }
   };
 
-  const fetchAllClassroom = async () => {
+  const fetchAllClassroom = useCallback(async () => {
     try {
       const response = await getClassroomByPath(pathId, classCategoryId);
       setClassrooms(response.data);
     } catch (error) {
-      console.error(error.message);
+      
     }
     setIsLoading(false);
     return;
-  };
+  }, [pathId, classCategoryId]);
 
   useEffect(() => {
     fetchAllClassroom();
@@ -105,7 +106,7 @@ const SelectClassEnrollPage = () => {
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [pathId]);
+  }, [pathId, fetchAllClassroom]);
 
   if (isLoading) {
     return (

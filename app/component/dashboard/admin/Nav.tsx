@@ -1,6 +1,6 @@
 import { logout } from "@/app/api/auth";
 import { getProfile } from "@/app/api/general";
-import Image from "next/image";
+import Avatar from "@/app/component/general/Avatar";
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import Cookies from "js-cookie";
@@ -8,9 +8,10 @@ import Cookies from "js-cookie";
 interface NavProps {
   open: boolean;
   setOpen: (isOpen: boolean) => void;
+  breadcrumbItems?: { text: string; href?: string; alwaysShow?: boolean }[];
 }
 
-const Nav = ({ open, setOpen }: NavProps) => {
+const Nav = ({ open, setOpen, breadcrumbItems = [] }: NavProps) => {
   let user_role = Cookies.get("user_role");
   if (user_role === "lecture") {
     user_role = "dosen";
@@ -39,8 +40,10 @@ const Nav = ({ open, setOpen }: NavProps) => {
   }, []);
 
   const [notificationIsOpen, setNotificationIsOpen] = useState(false);
+  const [breadcrumbDropdownOpen, setBreadcrumbDropdownOpen] = useState(false);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const breadcrumbRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -50,6 +53,12 @@ const Nav = ({ open, setOpen }: NavProps) => {
       ) {
         setProfileIsOpen(false);
         setNotificationIsOpen(false);
+      }
+      if (
+        breadcrumbRef.current &&
+        !breadcrumbRef.current.contains(event.target as Node)
+      ) {
+        setBreadcrumbDropdownOpen(false);
       }
     };
 
@@ -73,7 +82,7 @@ const Nav = ({ open, setOpen }: NavProps) => {
       await logout();
       window.location.href = "/";
     } catch (error) {
-      console.error("Logout failed:", error);
+      
     }
   };
 
@@ -85,55 +94,95 @@ const Nav = ({ open, setOpen }: NavProps) => {
   );
 
   return (
-    <nav className="fixed top-0 z-50 w-full bg-white border-b border-neutral4">
-      <div className="max-w-7xl mx-auto px-3 py-3 lg:px-5 lg:pl-3">
+    <nav className="sticky top-0 z-[60] bg-white border-b border-neutral4 shadow-sm">
+      <div className="w-full px-3 py-3 lg:px-5 lg:pl-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center justify-start gap-2">
+          <div className="flex items-center justify-start gap-3">
             <button
               data-drawer-target="logo-sidebar"
               data-drawer-toggle="logo-sidebar"
               aria-controls="logo-sidebar"
               type="button"
-              className="inline-flex items-center p-2 text-sm fill-neutral2 rounded-lg sm:hidden hover:bg-neutral5 focus:outline-none focus:ring-2 focus:ring-neutral4"
+              className="inline-flex items-center p-2 ml-1 text-sm fill-neutral2 rounded-lg hover:bg-neutral5 focus:outline-none"
               onClick={() => setOpen(!open)}
             >
-              <span className="sr-only">Open sidebar</span>
-              {open ? (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  height="24px"
-                  viewBox="0 0 24 24"
-                  width="24px"
-                >
-                  <path d="M0 0h24v24H0V0z" fill="none" />
-                  <path d="M18.3 5.71c-.39-.39-1.02-.39-1.41 0L12 10.59 7.11 5.7c-.39-.39-1.02-.39-1.41 0-.39.39-.39 1.02 0 1.41L10.59 12 5.7 16.89c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0L12 13.41l4.89 4.89c.39.39 1.02.39 1.41 0 .39-.39.39-1.02 0-1.41L13.41 12l4.89-4.89c.38-.38.38-1.02 0-1.4z" />
-                </svg>
-              ) : (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  height="24px"
-                  viewBox="0 0 24 24"
-                  width="24px"
-                >
-                  <path d="M0 0h24v24H0V0z" fill="none" />
-                  <path d="M20 11H4c-.55 0-1 .45-1 1s.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1zM4 18h10c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1s.45 1 1 1zM20 6H4c-.55 0-1 .45-1 1v.01c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V7c0-.55-.45-1-1-1z" />
-                </svg>
-              )}
+              <span className="sr-only">Toggle sidebar</span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                height="24px"
+                viewBox="0 0 24 24"
+                width="24px"
+              >
+                <path d="M0 0h24v24H0V0z" fill="none" />
+                <path d="M20 11H4c-.55 0-1 .45-1 1s.45 1 1 1h16c.55 0 1-.45 1-1s-.45-1-1-1zM4 18h10c.55 0 1-.45 1-1s-.45-1-1-1H4c-.55 0-1 .45-1 1s.45 1 1 1zM20 6H4c-.55 0-1 .45-1 1v.01c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V7c0-.55-.45-1-1-1z" />
+              </svg>
             </button>
-            {isLoading ? (
-              <div className="animate-pulse flex items-center gap-2">
-                <div className="w-[110px] h-8 bg-gray-200 rounded" />
-              </div>
-            ) : (
-              <Link href="/" className="flex items-center gap-2">
-                <Image
-                  src={"/logo/bengkelkoding-text.png"}
-                  alt="Bengkel Koding"
-                  width={110}
-                  height={110}
-                />
-              </Link>
-            )}
+            <div className="relative flex items-center text-sm text-neutral1 min-w-0 flex-1" ref={breadcrumbRef}>
+              {(() => {
+                const isMobileVisible = (index: number) => {
+                  const isFirst = index === 0;
+                  const isLast = index === breadcrumbItems.length - 1;
+                  const isSecondLast = index === breadcrumbItems.length - 2;
+                  return isFirst || isLast || isSecondLast || breadcrumbItems[index].alwaysShow;
+                };
+
+                const hiddenItems = breadcrumbItems.filter((_, index) => !isMobileVisible(index));
+
+                return breadcrumbItems.map((item, index) => {
+                  const isFirst = index === 0;
+                  const isLast = index === breadcrumbItems.length - 1;
+                  const shouldShowOnMobile = isMobileVisible(index);
+                  const hideOnMobile = hiddenItems.length > 0 && !shouldShowOnMobile;
+
+                  return (
+                    <React.Fragment key={index}>
+                      {index > 0 && (
+                        <span className={`mx-2 shrink-0 ${hideOnMobile ? "hidden lg:inline" : ""}`}>
+                          ›
+                        </span>
+                      )}
+                      {isFirst && hiddenItems.length > 0 && (
+                        <span className="relative mr-2 lg:hidden">
+                          <button
+                            type="button"
+                            onClick={() => setBreadcrumbDropdownOpen(!breadcrumbDropdownOpen)}
+                            className="text-neutral3 hover:text-primary1 px-1 rounded"
+                          >
+                            ...
+                          </button>
+                          {breadcrumbDropdownOpen && (
+                            <div className="absolute top-6 left-0 z-50 min-w-[160px] py-1.5 bg-white border border-neutral4/70 rounded-lg shadow-lg">
+                              {hiddenItems.map((hidden, hIdx) => (
+                                <a
+                                  key={hIdx}
+                                  href={hidden.href}
+                                  onClick={() => setBreadcrumbDropdownOpen(false)}
+                                  className="block px-3 py-1.5 text-xs whitespace-nowrap hover:bg-neutral5 hover:text-primary1"
+                                >
+                                  {hidden.text}
+                                </a>
+                              ))}
+                            </div>
+                          )}
+                        </span>
+                      )}
+                      <span
+                        className={`whitespace-nowrap ${isFirst ? "hidden lg:inline" : hideOnMobile ? "hidden lg:inline" : ""
+                          }`}
+                      >
+                        {item.href ? (
+                          <a href={item.href} className="hover:text-primary1">
+                            {item.text}
+                          </a>
+                        ) : (
+                          <span className="font-medium truncate">{item.text}</span>
+                        )}
+                      </span>
+                    </React.Fragment>
+                  );
+                });
+              })()}
+            </div>
           </div>
           <div className="flex items-center gap-3">
             <div className="relative flex items-center" ref={dropdownRef}>
@@ -160,64 +209,74 @@ const Nav = ({ open, setOpen }: NavProps) => {
                     onClick={toggleProfile}
                   >
                     <span className="sr-only">Open user menu</span>
-                    <div className="w-8 h-8 overflow-hidden rounded-full mx-auto">
-                      {profile.image ? (
-                        <Image
-                          src={profile.image}
-                          alt="Image Profile"
-                          className="w-full scale-110"
-                          width={100}
-                          height={100}
-                        />
-                      ) : (
-                        <Image
-                          src="/img/user.png"
-                          alt="Image Profile"
-                          className="w-full"
-                          width={100}
-                          height={100}
-                        />
-                      )}
+                    <div className="mx-auto">
+                      <Avatar
+                        src={profile.image}
+                        name={profile.name}
+                        alt="Image Profile"
+                        size="w-8 h-8"
+                        textSize="text-xs"
+                      />
                     </div>
                   </button>
                 )}
               </div>
               {profileIsOpen && !isLoading && (
                 <div
-                  className="absolute top-8 right-0 z-50 my-4 text-base list-none bg-white divide-y divide-gray-100 rounded shadow"
+                  className="absolute top-2 right-0 z-50 w-64 origin-top-right rounded-xl bg-white border border-neutral4/70 shadow-xl shadow-neutral1/10 overflow-hidden"
                   id="dropdown-profile"
                 >
-                  <div className="px-4 py-3 text-sm text-gray-900 flex flex-col gap-1">
-                    <p className="text-xs md:text-sm font-medium">
-                      {profile.name}
-                    </p>
-                    <p className="text-xs md:text-sm">{profile.email}</p>
-                    <p className="text-xs md:text-sm">
-                      {profile.identity_code}
-                    </p>
+                  <div className="px-4 pt-3.5 pb-3 bg-gradient-to-br from-primary1 via-primary2 to-primary3">
+                    <div className="flex items-center gap-2.5">
+                      <Avatar
+                        src={profile.image}
+                        name={profile.name}
+                        alt="Image Profile"
+                        size="w-9 h-9"
+                        textSize="text-xs"
+                        className="border-2 border-white shadow-sm shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-white truncate">
+                          {profile.name}
+                        </p>
+                        <p className="text-[11px] text-white/80 truncate">
+                          {profile.email}
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                  <ul
-                    className="py-2 text-sm text-gray-700"
-                    aria-labelledby="avatarButton"
-                  >
+                  <ul className="py-1.5 text-sm text-neutral1" aria-labelledby="avatarButton">
                     <li>
                       <a
                         href={`/dashboard/${user_role}/profile`}
-                        className="text-xs md:text-sm block px-4 py-2 hover:bg-gray-100"
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs md:text-sm hover:bg-primary5 transition-colors group"
                       >
-                        Pengaturan
+                        <span className="w-7 h-7 rounded-lg bg-primary5 text-primary2 flex items-center justify-center group-hover:bg-primary2 group-hover:text-white transition-colors">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="12" cy="12" r="3" />
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                          </svg>
+                        </span>
+                        <span>Pengaturan</span>
                       </a>
                     </li>
                   </ul>
-                  <div className="py-1">
-                    <a
-                      href="#"
-                      className="text-xs md:text-sm block px-4 py-2 text-red-700 hover:bg-red-100"
-                      onClick={handleLogout}
-                    >
-                      Keluar
-                    </a>
-                  </div>
+                  <div className="border-t border-neutral4/70" />
+                  {/* <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-2.5 px-4 py-2 text-xs md:text-sm text-red2 hover:bg-red3/40 transition-colors group"
+                  >
+                    <span className="w-7 h-7 rounded-lg bg-red3/60 text-red1 flex items-center justify-center group-hover:bg-red1 group-hover:text-white transition-colors">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                      </svg>
+                    </span>
+                    <span className="font-medium">Keluar</span>
+                  </button> */}
                 </div>
               )}
             </div>

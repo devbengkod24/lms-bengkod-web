@@ -7,7 +7,9 @@ import "react-toastify/dist/ReactToastify.css";
 import Image from "next/image";
 import { createAdminEvent } from "@/app/api/event";
 import { EventForm } from "@/app/interface/Event";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import TextArea from "@/app/component/general/TextArea";
+import ImageSelector from "@/app/component/general/ImageSelector";
 
 const DashboardCreateEventPage = () => {
   const [form, setForm] = useState<EventForm>({
@@ -18,6 +20,7 @@ const DashboardCreateEventPage = () => {
   });
   const [isValidDomainImage, setIsValidDomainImage] = useState(true);
   const [errorLoadingImage, setErrorLoadingImage] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const defaultImage = "/img/default-kursus/gambar-kosong.png";
   const errorImage = "/img/default-kursus/gambar-rusak.png";
@@ -65,100 +68,130 @@ const DashboardCreateEventPage = () => {
     }
 
     try {
-      await createAdminEvent(form);
-      toast.success("Berhasil tambah event");
+      const response = await createAdminEvent(form);
+      toast.success(getApiSuccessMessage(response, "Berhasil tambah event"));
       window.location.href = "./";
     } catch (error) {
-      toast.error(`Gagal tambah event: ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Gagal tambah event"));
     }
   };
 
   return (
     <>
-      <form onSubmit={handlePostEvent} className="max-w-7xl">
-        <div className="mb-4">
-          <Input
-            name="image"
-            label="Image URL"
-            type="text"
-            value={form.image}
-            onChange={handleImageChange}
-            required
-          />
-          <div className="border p-4 rounded-md">
-            {form.image[0] === "" ? (
-              <Image
-                src={defaultImage}
-                alt="Default preview"
-                className="w-full"
-                width={800}
-                height={500}
+      <form onSubmit={handlePostEvent} className="w-full">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 mb-4 items-stretch">
+          {/* Left column: Title, Date, Description */}
+          <div className="flex flex-col gap-4 min-w-0">
+            <Input
+              name="title"
+              label="Title"
+              type="text"
+              value={form.title}
+              onChange={handleTitleChange}
+              required
+            />
+
+            <Input
+              name="date_event"
+              label="Event Date"
+              type="date"
+              value={form.date_event}
+              onChange={handleDateEventChange}
+              required
+            />
+
+            <div className="flex-1 flex flex-col min-w-0">
+              <span className="text-gray-700 mb-1">Description</span>
+              <TextArea
+                name="description"
+                value={form.description}
+                onChange={handleDescriptionChange}
+                className={`block w-full px-3 py-2 border rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm flex-1 min-h-[260px] resize-none`}
               />
-            ) : !isValidDomainImage ? (
-              <Image
-                src={urlNotValidImage}
-                alt="URL Not Valid"
-                className="w-full"
-                width={800}
-                height={500}
-              />
-            ) : errorLoadingImage ? (
-              <Image
-                src={errorImage}
-                alt="Error preview"
-                className="w-full"
-                width={800}
-                height={500}
-              />
-            ) : (
-              <Image
-                src={form.image[0]}
-                alt="Preview"
-                className="w-full"
-                width={800}
-                height={500}
-                onError={() => setErrorLoadingImage(true)}
-              />
-            )}
+            </div>
           </div>
-        </div>
 
-        <div className="gap-x-4">
-          <Input
-            name="title"
-            label="Title"
-            type="text"
-            value={form.title}
-            onChange={handleTitleChange}
-            required
-          />
-        </div>
-
-        <div className="mb-4">
-          <Input
-            name="date_event"
-            label="Event Date"
-            type="date"
-            value={form.date_event}
-            onChange={handleDateEventChange}
-            required
-          />
-        </div>
-
-        <div className="mb-4">
-          <span className="text-gray-700">Description</span>
-          <TextArea
-            name="description"
-            value={form.description}
-            onChange={handleDescriptionChange}
-            className={`block w-full px-3 py-2 border rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm`}
-          />
+          {/* Right column: Image URL + Button + Preview */}
+          <div className="flex flex-col min-w-0">
+            <div className="flex flex-col lg:flex-row items-end gap-2 mb-2">
+              <div className="w-full lg:flex-1 min-w-0">
+                <Input
+                  name="image"
+                  label="Image URL"
+                  type="text"
+                  value={form.image}
+                  onChange={handleImageChange}
+                  required
+                />
+              </div>
+              <Button
+                className="mb-4 !py-[7px] w-full lg:w-auto"
+                text="Choose Image"
+                type="button"
+                onClick={() => setIsModalOpen(true)}
+              />
+            </div>
+            <div className="border p-4 rounded-md flex-1 relative overflow-hidden min-h-[320px] bg-gray-50">
+              {form.image[0] === "" ? (
+                <Image
+                  src={defaultImage}
+                  alt="Default preview"
+                  fill
+                  className="object-contain"
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                />
+              ) : !isValidDomainImage ? (
+                <Image
+                  src={urlNotValidImage}
+                  alt="URL Not Valid"
+                  fill
+                  className="object-contain"
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                />
+              ) : errorLoadingImage ? (
+                <Image
+                  src={errorImage}
+                  alt="Error preview"
+                  fill
+                  className="object-contain"
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                />
+              ) : (
+                <Image
+                  src={form.image[0]}
+                  alt="Preview"
+                  fill
+                  className="object-contain"
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  onError={() => setErrorLoadingImage(true)}
+                />
+              )}
+            </div>
+          </div>
         </div>
 
         <div className="text-end">
           <Button text="Tambah Event" type="submit" />
         </div>
       </form>
+
+      {isModalOpen && (
+        <ImageSelector
+          onClose={() => setIsModalOpen(false)}
+          onSelect={(img: {
+            title: string;
+            file: string;
+            path_name: string;
+            full_url: string;
+          }) => {
+            const url = img.full_url;
+            setForm((prev) => ({ ...prev, image: [url] }));
+            setIsValidDomainImage(validateDomain(url));
+            setErrorLoadingImage(false);
+            setIsModalOpen(false);
+          }}
+        />
+      )}
       <ToastContainer />
     </>
   );

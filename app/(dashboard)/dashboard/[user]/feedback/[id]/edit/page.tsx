@@ -9,6 +9,7 @@ import {
 } from "@/app/api/admin/feedback";
 import Button from "@/app/component/general/Button";
 import Input from "@/app/component/general/Input";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import InputBasic from "@/app/component/general/InputBasic";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
@@ -65,7 +66,7 @@ const DashboardEditFeedbackPage = () => {
 
       setFeedback(response.data);
     } catch (error) {
-      console.error("error", error);
+      
     }
   };
 
@@ -78,7 +79,7 @@ const DashboardEditFeedbackPage = () => {
 
       setStudentList(response.data);
     } catch (error) {
-      console.error("error", error);
+      
     }
   };
 
@@ -88,7 +89,7 @@ const DashboardEditFeedbackPage = () => {
 
       setCourseList(response.data);
     } catch (error) {
-      console.error("error", error);
+      
     }
   };
 
@@ -120,17 +121,17 @@ const DashboardEditFeedbackPage = () => {
   const handlePutFeedback = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await putAdminFeedback(
+      const response = await putAdminFeedback(
         feedbackId,
         feedback.course_id,
         feedback.student_id,
         feedback.rating,
         feedback.comment
       );
-      toast.success("Berhasil edit feedback");
+      toast.success(getApiSuccessMessage(response, "Berhasil edit feedback"));
       window.location.href = "./../";
     } catch (error: any) {
-      toast.error(`Gagal edit feedback 😔: ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Gagal edit feedback"));
     }
   };
 
@@ -142,7 +143,7 @@ const DashboardEditFeedbackPage = () => {
         <p className="text-neutral3 text-sm">Feedback</p>
       </div>
       {/* form */}
-      <form onSubmit={handlePutFeedback} className="max-w-5xl">
+      <form onSubmit={handlePutFeedback} className="w-full">
         <div className="grid grid-cols-3 gap-x-4">
           {/* student */}
           <div className="block" ref={dropdownRef}>

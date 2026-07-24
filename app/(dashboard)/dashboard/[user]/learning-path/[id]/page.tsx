@@ -1,6 +1,5 @@
 "use client";
 import {
-  getAdminDetailLearningPath,
   getAdminDetailLearningPath2,
 } from "@/app/api/admin/learning-path";
 import {
@@ -8,11 +7,11 @@ import {
   getAdminListLearningPathItem,
   putAdminSortLearningPathItem,
 } from "@/app/api/admin/learning-path-item";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import Link from "next/link";
 import Modal from "@/app/component/general/Modal";
@@ -29,8 +28,15 @@ const DashboardDetailLearningPathPage = () => {
   const [learningPath, setLearningPath] = useState({
     name: "",
     description: "",
+    short_description: "",
     image: "",
+    background_image: "",
+    author: "",
+    url_trailer: "",
+    category: "",
   });
+
+  const [activeTab, setActiveTab] = useState<"items" | "detail">("items");
 
   useEffect(() => {
     // Get Detail Learning Path
@@ -38,9 +44,19 @@ const DashboardDetailLearningPathPage = () => {
       try {
         // Response
         const response = await getAdminDetailLearningPath2(learningPathId);
-        setLearningPath(response.data);
+        const data = response.data;
+        setLearningPath({
+          name: data.name || "",
+          description: data.description || "",
+          short_description: data.short_description || "",
+          image: data.image || "",
+          background_image: data.background_image || "",
+          author: data.author || "",
+          url_trailer: data.url_trailer || "",
+          category: data.category || "",
+        });
       } catch (err) {
-        console.error("Failed to load data. Please try again.");
+        
       }
     };
     fetchData();
@@ -56,6 +72,7 @@ const DashboardDetailLearningPathPage = () => {
       course: {
         id: 0,
         title: "",
+        image: "",
         level: "",
       },
     },
@@ -68,7 +85,7 @@ const DashboardDetailLearningPathPage = () => {
       );
       setListLearningItem(responseArticle.data);
     } catch (err) {
-      console.error("Failed to load data. Please try again.");
+      
     }
   };
 
@@ -89,14 +106,14 @@ const DashboardDetailLearningPathPage = () => {
   };
   const handleDeleteLearningItem = async () => {
     try {
-      await deleteAdminLerningPathItem(learningPathId, learningItemId);
-      toast.success("Successfully delete the section");
+      const response = await deleteAdminLerningPathItem(learningPathId, learningItemId);
+      toast.success(getApiSuccessMessage(response, "Berhasil menghapus item"));
 
       handleCloseDeleteModal();
 
       await fetchData();
     } catch (error: any) {
-      toast.error(`Failed to delete the section: ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Gagal menghapus item"));
     }
   };
 
@@ -126,6 +143,7 @@ const DashboardDetailLearningPathPage = () => {
 
     setListLearningItem(sortedArticles);
     setIsChangedSort(true);
+    setIsModalOpenSort(true);
   };
 
   const handlePutSortLearningItem = async () => {
@@ -135,161 +153,360 @@ const DashboardDetailLearningPathPage = () => {
         id,
         sort_order,
       }));
-      await putAdminSortLearningPathItem(learningPathId, learning_items);
-      toast.success("Order updated successfully");
+      const response = await putAdminSortLearningPathItem(learningPathId, learning_items);
+      toast.success(getApiSuccessMessage(response, "Order updated successfully"));
       handleCloseSortModal();
     } catch (error: any) {
-      toast.error(`Failed to update order: ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Failed to update order"));
     }
   };
 
   return (
     <div className="max-w-7xl">
-      {/* Detail Learning Path */}
-      <div className="flex gap-6">
-        <Image
-          src={learningPath.image}
-          alt={learningPath.name}
-          width={300}
-          height={250}
-          className="rounded-xl"
-        />
-        <div>
-          <p className="font-semibold text-xl">{learningPath.name}</p>
-          <p className="text-md mt-2 text-neutral2">
-            {learningPath.description}
-          </p>
+      {/* Hero Card Banner */}
+      <div className="mb-6 rounded-xl overflow-hidden shadow-sm border border-black/5">
+        {/* Banner Background */}
+        <div
+          className="bg-cover bg-center bg-no-repeat px-7 py-6 flex gap-5 items-center"
+          style={{
+            backgroundImage: learningPath.background_image
+              ? `url(${learningPath.background_image})`
+              : undefined,
+            backgroundColor: learningPath.background_image ? undefined : "#f3f4f6",
+            minHeight: "180px",
+          }}
+        >
+          {/* Thumbnail */}
+          <div className="w-40 h-32 rounded-lg overflow-hidden flex-shrink-0 bg-gray-200 flex items-center justify-center">
+            <img
+              src={learningPath.image || "/gambar-kosong.png"}
+              alt={learningPath.name}
+              className="w-full h-full object-cover"
+            />
+          </div>
+
+          {/* Hero Body */}
+          <div className="flex-1 min-w-0">
+            <h1 className="text-xl font-semibold text-white mb-1 leading-tight">
+              {learningPath.name}
+            </h1>
+            <p className="text-sm text-white mb-3 line-clamp-2">
+              {learningPath.short_description}
+            </p>
+            <div className="flex flex-wrap items-center gap-4 text-white/75 text-xs">
+              {learningPath.author && (
+                <span className="flex items-center gap-1">
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+                  </svg>
+                  {learningPath.author}
+                </span>
+              )}
+              <span className="flex items-center gap-1">
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+                {listLearningItem.length} Kursus
+              </span>
+            </div>
+          </div>
+
+          {/* Action Button */}
+          <div className="flex-shrink-0">
+            <Link
+              href={`${learningPathId}/tambah`}
+              className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md text-white border border-white/30 hover:bg-white/30 hover:border-white/50 px-4 py-2 rounded-md text-sm font-medium transition-all shadow-sm"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Kursus
+            </Link>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex bg-white border-t border-gray-200">
+          <button
+            onClick={() => setActiveTab("items")}
+            className={`px-5 py-3 text-sm font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
+              activeTab === "items"
+                ? "text-blue-700 border-blue-700"
+                : "text-gray-500 border-transparent hover:text-gray-800"
+            }`}
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+            List Kursus
+          </button>
+          <button
+            onClick={() => setActiveTab("detail")}
+            className={`px-5 py-3 text-sm font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
+              activeTab === "detail"
+                ? "text-blue-700 border-blue-700"
+                : "text-gray-500 border-transparent hover:text-gray-800"
+            }`}
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="14" y="14" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+            </svg>
+            Detail Path
+          </button>
         </div>
       </div>
 
-      {/* Learning Path Item */}
-      <div className="mt-8 mb-2 flex justify-between">
-        <p className="font-semibold text-lg">Learning Path Item</p>
-        {/* action button */}
-        <div className="flex gap-2">
-          <Link
-            href={`${learningPathId}/tambah`}
-            className="cursor-pointer flex items-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              height="20px"
-              viewBox="0 0 24 24"
-              width="20px"
-            >
-              <path d="M0 0h24v24H0V0z" fill="none" />
-              <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
-            </svg>
-            <p>Learning Item</p>
-          </Link>
-          <div
-            onClick={handleOpenSortModal}
-            className={`${
-              isChangedSort ? "block" : "hidden"
-            } cursor-pointer flex items-center gap-2 bg-secondary1 text-white hover:bg-secondary2 focus:ring-secondary3 px-4 py-2 lg:px-5 lg:py-2.5 font-medium rounded-lg focus:ring-4 focus:outline-none transition-all ease-in-out duration-300`}
-          >
-            <p>Ubah Urutan Learning Item</p>
-          </div>
-        </div>
-      </div>
-      <DragDropContext onDragEnd={handleDragEnd}>
-        <Droppable droppableId="articles">
-          {(provided) => (
-            <table
-              className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden"
-              {...provided.droppableProps}
-              ref={provided.innerRef}
-            >
-              <thead className="text-sm text-neutral2 bg-gray-100">
-                <tr>
-                  <th className="w-6"></th>
-                  <th scope="col" className="px-6 py-3 max-w-4">
-                    Sort Order
-                  </th>
-                  <th scope="col" className="px-6 py-3">
-                    Nama
-                  </th>
-                  <th scope="col" className="px-6 py-3">
-                    Kursus
-                  </th>
-                  <th scope="col" className="px-6 py-3">
-                    Level
-                  </th>
-                  <th scope="col" className="px-6 py-3">
-                    Action
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {listLearningItem.map((item, index) => (
-                  <Draggable
-                    key={item.id}
-                    draggableId={item.id.toString()}
-                    index={index}
+      {/* Tab Content */}
+      {activeTab === "items" && (
+        <>
+          <div className="flex flex-col gap-3">
+            <DragDropContext onDragEnd={handleDragEnd}>
+              <Droppable droppableId="learning-items">
+                {(provided) => (
+                  <div
+                    {...provided.droppableProps}
+                    ref={provided.innerRef}
+                    className="flex flex-col gap-3"
                   >
-                    {(provided) => (
-                      <tr
+                    {listLearningItem.map((item, index) => (
+                      <Draggable
                         key={item.id}
-                        ref={provided.innerRef}
-                        {...provided.draggableProps}
-                        {...provided.dragHandleProps}
-                        className="bg-white border-b hover:bg-gray-50"
+                        draggableId={item.id.toString()}
+                        index={index}
                       >
-                        <td className="w-6 fill-neutral3">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            height="24px"
-                            viewBox="0 -960 960 960"
-                            width="24px"
-                            className="block mx-auto"
+                        {(provided) => (
+                          <div
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            className="bg-white border border-gray-200 rounded-xl px-4 py-3.5 flex items-center gap-3 hover:shadow-md hover:border-gray-300 transition-all"
                           >
-                            <path d="M360-160q-33 0-56.5-23.5T280-240q0-33 23.5-56.5T360-320q33 0 56.5 23.5T440-240q0 33-23.5 56.5T360-160Zm240 0q-33 0-56.5-23.5T520-240q0-33 23.5-56.5T600-320q33 0 56.5 23.5T680-240q0 33-23.5 56.5T600-160ZM360-400q-33 0-56.5-23.5T280-480q0-33 23.5-56.5T360-560q33 0 56.5 23.5T440-480q0 33-23.5 56.5T360-400Zm240 0q-33 0-56.5-23.5T520-480q0-33 23.5-56.5T600-560q33 0 56.5 23.5T680-480q0 33-23.5 56.5T600-400ZM360-640q-33 0-56.5-23.5T280-720q0-33 23.5-56.5T360-800q33 0 56.5 23.5T440-720q0 33-23.5 56.5T360-640Zm240 0q-33 0-56.5-23.5T520-720q0-33 23.5-56.5T600-800q33 0 56.5 23.5T680-720q0 33-23.5 56.5T600-640Z" />
-                          </svg>
-                        </td>
-                        <td className="px-6 py-4 min-w-6">{index + 1}</td>
-                        <td className="px-6 py-4">{item.title}</td>
-                        <td className="px-6 py-4">{item.course.title}</td>
-                        <td className="px-6 py-4">{item.course.level}</td>
-                        <td className="px-6 py-4 flex gap-2">
-                          <Link
-                            href={`${learningPathId}/${item.id}/edit`}
-                            className="block bg-yellow2 p-1 rounded-md fill-white hover:bg-yellow1 transition-all ease-in-out duration-150"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              height="18px"
-                              viewBox="0 0 24 24"
-                              width="18px"
-                            >
-                              <path d="M0 0h24v24H0V0z" fill="none" />
-                              <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                            </svg>
-                          </Link>
-                          <button
-                            onClick={() => handleOpenDeleteModal(item.id)}
-                            className="block bg-red2 p-1 rounded-md fill-white hover:bg-red1 transition-all ease-in-out duration-150"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              height="18px"
-                              viewBox="0 0 24 24"
-                              width="18px"
-                            >
-                              <path d="M0 0h24v24H0V0z" fill="none" />
-                              <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
-                            </svg>
-                          </button>
-                        </td>
-                      </tr>
-                    )}
-                  </Draggable>
-                ))}
-                {provided.placeholder}
-              </tbody>
-            </table>
-          )}
-        </Droppable>
-      </DragDropContext>
+                            {/* Drag Handle */}
+                            <div {...provided.dragHandleProps} className="flex flex-col items-center gap-1 cursor-grab text-gray-400 hover:text-gray-600">
+                              <div className="flex gap-0.5">
+                                <span className="w-1 h-1 rounded-full bg-current"></span>
+                                <span className="w-1 h-1 rounded-full bg-current"></span>
+                              </div>
+                              <div className="flex gap-0.5">
+                                <span className="w-1 h-1 rounded-full bg-current"></span>
+                                <span className="w-1 h-1 rounded-full bg-current"></span>
+                              </div>
+                              <div className="flex gap-0.5">
+                                <span className="w-1 h-1 rounded-full bg-current"></span>
+                                <span className="w-1 h-1 rounded-full bg-current"></span>
+                              </div>
+                            </div>
+
+                            {/* Order Number */}
+                            <div className="w-6 h-6 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-xs font-semibold text-gray-500 flex-shrink-0">
+                              {index + 1}
+                            </div>
+
+                            {/* Course Image */}
+                            <div className="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0 flex items-center justify-center">
+                              <img
+                                src={item.course.image || "/gambar-kosong.png"}
+                                alt={item.course.title}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+
+                            {/* Body */}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+                                <span className="text-sm font-medium text-gray-900">{item.title}</span>
+                                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                                  item.course.level === "Pemula" ? "bg-blue-100 text-blue-700" :
+                                  item.course.level === "Menengah" ? "bg-green-100 text-green-700" :
+                                  "bg-amber-100 text-amber-700"
+                                }`}>
+                                  {item.course.level}
+                                </span>
+                              </div>
+                              <div className="text-xs text-gray-500 flex items-center gap-1">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                                </svg>
+                                {item.course.title}
+                              </div>
+                            </div>
+
+                            {/* Actions */}
+                            <div className="flex gap-2 flex-shrink-0">
+                              <Link
+                                href={`${learningPathId}/${item.id}/edit`}
+                                className="w-8 h-8 rounded-lg bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-white transition-all"
+                              >
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                </svg>
+                              </Link>
+                              <button
+                                onClick={() => handleOpenDeleteModal(item.id)}
+                                className="w-8 h-8 rounded-lg bg-red-500 hover:bg-red-600 flex items-center justify-center text-white transition-all"
+                              >
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                  <polyline points="3 6 5 6 21 6" />
+                                  <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                                  <path d="M10 11v6M14 11v6" />
+                                  <path d="M9 6V4h6v2" />
+                                </svg>
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </Draggable>
+                    ))}
+                    {provided.placeholder}
+                  </div>
+                )}
+              </Droppable>
+            </DragDropContext>
+          </div>
+        </>
+      )}
+
+      {activeTab === "detail" && (
+        <>
+          {/* 2 Column Layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-5">
+            {/* Left: Description */}
+            <div className="bg-white border border-gray-200 rounded-xl p-5">
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Deskripsi</p>
+              <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+                {learningPath.description}
+              </p>
+            </div>
+
+            {/* Right: Sidebar */}
+            <div className="space-y-4">
+              {/* YouTube Trailer */}
+              <div className="bg-black rounded-xl overflow-hidden aspect-video flex flex-col items-center justify-center">
+                {learningPath.url_trailer ? (
+                  <iframe
+                    src={learningPath.url_trailer.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")}
+                    title="Trailer"
+                    frameBorder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="w-full h-full"
+                  />
+                ) : (
+                  <>
+                    <svg
+                      width="48"
+                      height="34"
+                      viewBox="0 0 48 34"
+                      fill="none"
+                      className="text-white/40"
+                    >
+                      <rect x="1" y="1" width="46" height="32" rx="8" stroke="currentColor" strokeWidth="1.5" />
+                      <path d="M19 11.5L31 17L19 22.5V11.5Z" fill="currentColor" />
+                    </svg>
+                    <span className="text-xs font-medium text-white/40 mt-2">Trailer belum tersedia</span>
+                  </>
+                )}
+              </div>
+                
+              {/* Info Card */}
+              <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                {/* Author */}
+                {learningPath.author && (
+                  <div className="flex items-start gap-3 px-4 py-3 border-b border-gray-100">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-400 flex-shrink-0 mt-0.5">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+                    </svg>
+                    <div>
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Penulis</p>
+                      <p className="text-sm text-gray-900">{learningPath.author}</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Kategori */}
+                {learningPath.category && (
+                  <div className="flex items-start gap-3 px-4 py-3 border-b border-gray-100">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-400 flex-shrink-0 mt-0.5">
+                      <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z" />
+                      <line x1="7" y1="7" x2="7.01" y2="7" />
+                    </svg>
+                    <div>
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Kategori</p>
+                      <div className="flex flex-wrap gap-1.5 mt-1">
+                        {learningPath.category.split(",").map((cat: string, i: number) => (
+                          <span key={i} className="text-xs px-2 py-0.5 bg-gray-100 border border-gray-200 rounded-full text-gray-700">
+                            {cat.trim()}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Total Kursus */}
+                <div className="flex items-start gap-3 px-4 py-3">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-400 flex-shrink-0 mt-0.5">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                  </svg>
+                  <div>
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Total Kursus</p>
+                    <p className="text-sm text-gray-900">{listLearningItem.length} kursus</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Delete Section */}
       <Modal

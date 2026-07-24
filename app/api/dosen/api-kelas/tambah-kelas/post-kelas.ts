@@ -25,12 +25,12 @@ export const createClassroom = async (data: ClassFormData) => {
     return response.data;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
+      
       throw new Error(
         error.response.data.message || "Failed to create classroom"
       );
     } else {
-      console.error("Error creating classroom:", error);
+      
       throw new Error("An unexpected error occurred");
     }
   }

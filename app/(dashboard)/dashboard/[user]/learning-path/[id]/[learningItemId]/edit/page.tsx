@@ -12,6 +12,7 @@ import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const DashboardEditLearningPathItemPage = () => {
   const url = usePathname();
@@ -51,21 +52,21 @@ const DashboardEditLearningPathItemPage = () => {
   const handlePutLearningItem = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await putAdminLearningPathItem(
+      const response = await putAdminLearningPathItem(
         learningPathId,
         learningItemId,
         learningItem.course_id,
         learningItem.title,
         learningItem.description
       );
-      toast.success("Berhasil edit learning path");
+      toast.success(getApiSuccessMessage(response, "Berhasil edit learning path"));
       window.location.href = "./../";
     } catch (error: any) {
-      toast.error(`Gagal edit learning path 😔: ${error.message}`);
+      toast.error(getApiErrorMessage(error, "Gagal edit learning path"));
     }
   };
 
-  console.log(learningItem)
+  
   return (
     <>
       {/* title */}
@@ -74,7 +75,7 @@ const DashboardEditLearningPathItemPage = () => {
         <p className="text-neutral3 text-sm">Learning Item</p>
       </div>
       {/* form */}
-      <form onSubmit={handlePutLearningItem} className="max-w-5xl">
+      <form onSubmit={handlePutLearningItem}>
         <div className="grid grid-cols-2 gap-x-4">
           <Input
             label="Judul"
