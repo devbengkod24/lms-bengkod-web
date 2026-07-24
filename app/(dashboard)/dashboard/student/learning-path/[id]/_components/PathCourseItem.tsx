@@ -9,6 +9,7 @@ interface PathCourseItemProps {
   course: CourseDetails;
   index: number;
   pathId: number;
+  isDisabled?: boolean;
 }
 
 const CircularProgress = ({ progress }: { progress: number }) => {
@@ -69,7 +70,12 @@ const CircularProgress = ({ progress }: { progress: number }) => {
   );
 };
 
-const PathCourseItem = ({ course, index, pathId }: PathCourseItemProps) => {
+const PathCourseItem = ({
+  course,
+  index,
+  pathId,
+  isDisabled = false,
+}: PathCourseItemProps) => {
   const [imgError, setImgError] = useState(false);
   const showImage = !!course.image && !imgError;
 
@@ -77,12 +83,18 @@ const PathCourseItem = ({ course, index, pathId }: PathCourseItemProps) => {
     ? course.tools.split(",").map((t) => t.trim()).filter(Boolean).slice(0, 3)
     : [];
 
-  const href = `/kursus/${course.id}/sub-section/${course.last_article_id ?? 1}?path_id=${pathId}`;
+  const href = isDisabled
+    ? "#"
+    : `/kursus/${course.id}/sub-section/${course.last_article_id ?? 1}?path_id=${pathId}`;
   const progress = course.course_progress ?? 0;
 
   const handleCourseClick = async (
     e: React.MouseEvent<HTMLAnchorElement>,
   ) => {
+    if (isDisabled) {
+      e.preventDefault();
+      return;
+    }
     e.preventDefault();
 
     try {
@@ -108,9 +120,14 @@ const PathCourseItem = ({ course, index, pathId }: PathCourseItemProps) => {
     <Link
       href={href}
       onClick={handleCourseClick}
-      target="_blank"
+      target={isDisabled ? "_self" : "_blank"}
       rel="noopener noreferrer"
-      className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-blue-300 hover:shadow-sm transition-all bg-white no-underline text-inherit"
+      aria-disabled={isDisabled}
+      className={
+        isDisabled
+          ? "flex items-center gap-3 p-4 border border-gray-200 rounded-lg bg-gray-50/80 opacity-70 cursor-not-allowed select-none no-underline text-inherit pointer-events-auto"
+          : "flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-blue-300 hover:shadow-sm transition-all bg-white no-underline text-inherit"
+      }
     >
       {/* Nomor urut */}
       <span className="text-xl font-bold text-gray-300 w-6 flex-shrink-0 text-center">
@@ -121,7 +138,7 @@ const PathCourseItem = ({ course, index, pathId }: PathCourseItemProps) => {
       <div className="w-16 h-14 rounded-md overflow-hidden bg-gray-100 flex-shrink-0">
         {showImage ? (
           <img
-              src={course.image}
+            src={course.image}
             alt={course.title}
             onError={() => setImgError(true)}
             className="w-full h-full object-cover"
@@ -171,8 +188,26 @@ const PathCourseItem = ({ course, index, pathId }: PathCourseItemProps) => {
         )}
       </div>
 
-      {/* Circular Progress */}
-      <CircularProgress progress={progress} />
+      {/* Circular Progress or Lock Icon when disabled */}
+      {isDisabled ? (
+        <div className="w-[72px] h-[72px] flex-shrink-0 flex items-center justify-center rounded-full bg-gray-100 text-gray-400 border border-gray-200">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+        </div>
+      ) : (
+        <CircularProgress progress={progress} />
+      )}
     </Link>
   );
 };
