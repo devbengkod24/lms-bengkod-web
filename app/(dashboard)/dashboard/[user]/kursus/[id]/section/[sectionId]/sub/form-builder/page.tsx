@@ -960,6 +960,7 @@ export default function SubSectionFormBuilderPage() {
             onSave={handleArticleSave}
             onCancel={handleCancel}
             showHeaderButtons={false}
+            isAdmin={true}
           />
         )}
         {normalizedCategory === "quiz" && (
@@ -974,6 +975,7 @@ export default function SubSectionFormBuilderPage() {
             onSave={handleQuizSave}
             onCancel={handleCancel}
             showHeaderButtons={false}
+            isAdmin={true}
           />
         )}
         {normalizedCategory === "tugas" && (
@@ -989,6 +991,7 @@ export default function SubSectionFormBuilderPage() {
             onSave={handleTugasSave}
             onCancel={handleCancel}
             showHeaderButtons={false}
+            isAdmin={true}
           />
         )}
       </div>

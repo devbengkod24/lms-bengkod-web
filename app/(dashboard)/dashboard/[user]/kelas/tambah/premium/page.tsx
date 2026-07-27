@@ -518,95 +518,156 @@ const TambahKelasPremiumPage = () => {
           <hr className="border-gray-100 mb-5" />
 
           {/* Section: Penilaian */}
-          <div className="flex items-center gap-2 mb-3">
-            <svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 0 24 24" width="15px" className="fill-gray-400">
-              <path d="M0 0h24v24H0V0z" fill="none" />
-              <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
-            </svg>
-            <span className="text-xs font-medium text-gray-400 uppercase tracking-wide">Penilaian</span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-5">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="task_percent" className="text-sm font-medium text-gray-700">
-                Tugas (%) <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="task_percent"
-                type="number"
-                name="task_percent"
-                placeholder="40"
-                value={formData.task_percent || ""}
-                onChange={(e) => setFormData((p) => ({ ...p, task_percent: Number(e.target.value) }))}
-                required
-                aria-label="Tugas"
-                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="uts_percent" className="text-sm font-medium text-gray-700">
-                UTS (%) <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="uts_percent"
-                type="number"
-                name="uts_percent"
-                placeholder="30"
-                value={formData.uts_percent || ""}
-                onChange={(e) => setFormData((p) => ({ ...p, uts_percent: Number(e.target.value) }))}
-                required
-                aria-label="UTS"
-                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="uas_percent" className="text-sm font-medium text-gray-700">
-                UAS (%) <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="uas_percent"
-                type="number"
-                name="uas_percent"
-                placeholder="30"
-                value={formData.uas_percent || ""}
-                onChange={(e) => setFormData((p) => ({ ...p, uas_percent: Number(e.target.value) }))}
-                required
-                aria-label="UAS"
-                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="course_percent" className="text-sm font-medium text-gray-700">
-                Course (%) <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="course_percent"
-                type="number"
-                name="course_percent"
-                placeholder="60"
-                value={formData.course_percent || ""}
-                onChange={(e) => setFormData((p) => ({ ...p, course_percent: Number(e.target.value) }))}
-                required
-                aria-label="Course"
-                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="assignment_percent" className="text-sm font-medium text-gray-700">
-                Assignment (%) <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="assignment_percent"
-                type="number"
-                name="assignment_percent"
-                placeholder="40"
-                value={formData.assignment_percent || ""}
-                onChange={(e) => setFormData((p) => ({ ...p, assignment_percent: Number(e.target.value) }))}
-                required
-                aria-label="Assignment"
-                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
-              />
-            </div>
-          </div>
+          {(() => {
+            const finalGradeSum = (formData.course_percent || 0) + (formData.assignment_percent || 0);
+            const classAssignmentSum = (formData.task_percent || 0) + (formData.uts_percent || 0) + (formData.uas_percent || 0);
+
+            return (
+              <>
+                <div className="flex items-center gap-2 mb-3">
+                  <svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 0 24 24" width="15px" className="fill-gray-400">
+                    <path d="M0 0h24v24H0V0z" fill="none" />
+                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                  </svg>
+                  <span className="text-xs font-medium text-gray-400 uppercase tracking-wide">Konfigurasi Penilaian & Bobot</span>
+                </div>
+
+                <div className="flex flex-col gap-4 mb-5">
+                  {/* Kelompok 1: Bobot Penilaian Akhir (Kursus vs Assignment) */}
+                  <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/50 space-y-3">
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <div>
+                        <h4 className="text-sm font-semibold text-[#1E3A8A]">1. Bobot Penilaian Akhir (Final Grade Weight)</h4>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          Perbandingan bobot antara Nilai Kursus LMS (Materi/Quiz) dan Nilai Akumulasi Kelas (Tugas + UTS + UAS).
+                        </p>
+                      </div>
+                      <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${
+                        finalGradeSum === 100 
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200" 
+                          : "bg-amber-50 text-amber-700 border-amber-200"
+                      }`}>
+                        Total: {finalGradeSum}% {finalGradeSum === 100 ? "✓" : "(Harus 100%)"}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                      <div className="flex flex-col gap-1.5 bg-white p-3 rounded-lg border border-gray-200">
+                        <label htmlFor="course_percent" className="text-sm font-medium text-gray-700">
+                          Course / Kursus LMS (%) <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="course_percent"
+                          type="number"
+                          name="course_percent"
+                          placeholder="60"
+                          value={formData.course_percent || ""}
+                          onChange={(e) => setFormData((p) => ({ ...p, course_percent: Number(e.target.value) }))}
+                          required
+                          aria-label="Course"
+                          className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+                        />
+                        <span className="text-[11px] text-gray-400">Kontribusi nilai aktivitas materi & quiz LMS</span>
+                      </div>
+
+                      <div className="flex flex-col gap-1.5 bg-white p-3 rounded-lg border border-gray-200">
+                        <label htmlFor="assignment_percent" className="text-sm font-medium text-gray-700">
+                          Assignment / Nilai Kelas (%) <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="assignment_percent"
+                          type="number"
+                          name="assignment_percent"
+                          placeholder="40"
+                          value={formData.assignment_percent || ""}
+                          onChange={(e) => setFormData((p) => ({ ...p, assignment_percent: Number(e.target.value) }))}
+                          required
+                          aria-label="Assignment"
+                          className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+                        />
+                        <span className="text-[11px] text-gray-400">Kontribusi nilai akumulasi Tugas + UTS + UAS</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Kelompok 2: Komponen Tugas Kelas (Tugas, UTS, UAS) */}
+                  <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/50 space-y-3">
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <div>
+                        <h4 className="text-sm font-semibold text-[#1E3A8A]">2. Rincian Komponen Tugas Kelas (Assignment Components)</h4>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          Perbandingan bobot komponen di dalam nilai tugas kelas (Assignment).
+                        </p>
+                      </div>
+                      <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${
+                        classAssignmentSum === 100 
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200" 
+                          : "bg-amber-50 text-amber-700 border-amber-200"
+                      }`}>
+                        Total: {classAssignmentSum}% {classAssignmentSum === 100 ? "✓" : "(Harus 100%)"}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                      <div className="flex flex-col gap-1.5 bg-white p-3 rounded-lg border border-gray-200">
+                        <label htmlFor="task_percent" className="text-sm font-medium text-gray-700">
+                          Tugas Harian (%) <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="task_percent"
+                          type="number"
+                          name="task_percent"
+                          placeholder="40"
+                          value={formData.task_percent || ""}
+                          onChange={(e) => setFormData((p) => ({ ...p, task_percent: Number(e.target.value) }))}
+                          required
+                          aria-label="Tugas"
+                          className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+                        />
+                        <span className="text-[11px] text-gray-400">Persentase dari total tugas kelas</span>
+                      </div>
+
+                      <div className="flex flex-col gap-1.5 bg-white p-3 rounded-lg border border-gray-200">
+                        <label htmlFor="uts_percent" className="text-sm font-medium text-gray-700">
+                          UTS (%) <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="uts_percent"
+                          type="number"
+                          name="uts_percent"
+                          placeholder="30"
+                          value={formData.uts_percent || ""}
+                          onChange={(e) => setFormData((p) => ({ ...p, uts_percent: Number(e.target.value) }))}
+                          required
+                          aria-label="UTS"
+                          className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+                        />
+                        <span className="text-[11px] text-gray-400">Ujian Tengah Semester</span>
+                      </div>
+
+                      <div className="flex flex-col gap-1.5 bg-white p-3 rounded-lg border border-gray-200">
+                        <label htmlFor="uas_percent" className="text-sm font-medium text-gray-700">
+                          UAS (%) <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="uas_percent"
+                          type="number"
+                          name="uas_percent"
+                          placeholder="30"
+                          value={formData.uas_percent || ""}
+                          onChange={(e) => setFormData((p) => ({ ...p, uas_percent: Number(e.target.value) }))}
+                          required
+                          aria-label="UAS"
+                          className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+                        />
+                        <span className="text-[11px] text-gray-400">Ujian Akhir Semester</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            );
+          })()}
 
           <hr className="border-gray-100 mb-5" />
 

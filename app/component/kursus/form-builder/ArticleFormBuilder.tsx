@@ -60,6 +60,7 @@ interface ArticleFormBuilderProps {
   onSave: (data: { title: string; blocks: Block[] }) => void;
   onCancel?: () => void;
   showHeaderButtons?: boolean;
+  isAdmin?: boolean; // true ketika dipanggil oleh admin, false untuk assistant
 }
 
 const RichTextIcon = () => (
@@ -287,6 +288,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
   onSave,
   onCancel,
   showHeaderButtons = true,
+  isAdmin = true,
 }) => {
   const [title, setTitle] = useState(initialTitle);
   const [blocks, setBlocks] = useState<Block[]>(initialBlocks);
@@ -673,6 +675,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
           category={category}
           courseId={courseId}
           subSectionId={subSectionId}
+          isAdmin={isAdmin}
           onDragStart={(type) => setDraggingType(type as ArticleBlockType)}
           onAddComponent={(type) => handleAddBlock(type as ArticleBlockType)}
           onApplyTemplate={(template) => {
