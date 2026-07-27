@@ -8,7 +8,7 @@ import {
 } from "@/app/api/kelas";
 import { getAllClassroomCategory } from "@/app/api/clasroomCategory";
 import { ClassroomCategoryResponse } from "@/app/interface/ClasroomCategory";
-import { getAllAssistantData } from "@/app/api/manageUser";
+import { findAssistantData, getAllAssistantData } from "@/app/api/manageUser";
 import { getDetailClassroomV3 } from "@/app/api/detailClassroom";
 import { useParams, useRouter } from "next/navigation";
 import SkeletonEditPremium from "@/app/component/skleton/SkeletonEditPremium";
@@ -119,29 +119,29 @@ const EditKelasPremiumPage = () => {
   const [selectCategoryApi, setSelectCategoryApi] = useState<
     ClassroomCategoryResponse[]
   >([]);
-  const [assistantList, setAssistantList] = useState<AssistantItem[]>([]);
   const [lectureSearch, setLectureSearch] = useState("");
   const [showLectureDropdown, setShowLectureDropdown] = useState(false);
   const lectureRef = useRef<HTMLDivElement>(null);
   const [assistantSearch, setAssistantSearch] = useState("");
+  const [assistantResults, setAssistantResults] = useState<AssistantItem[]>([]);
+  const [assistantLoading, setAssistantLoading] = useState(false);
+  const [selectedAssistantItems, setSelectedAssistantItems] = useState<AssistantItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
 
   useEffect(() => {
     const fetchAll = async () => {
       try {
-        const [paths, lectures, categories, assistants] = await Promise.all([
+        const [paths, lectures, categories] = await Promise.all([
           getSelectPaths(),
           getSelectLecture(),
           getAllClassroomCategory(),
-          getAllAssistantData("", 1, 100),
         ]);
         setSelectPathApi(paths.data);
         setSelectLectureApi(lectures.data);
         setSelectCategoryApi(categories.data);
-        setAssistantList(assistants.data || []);
       } catch (error) {
-        
+
       }
     };
     fetchAll();
@@ -152,6 +152,10 @@ const EditKelasPremiumPage = () => {
       const response: any = await getDetailClassroomV3(id);
       const data = response.data?.data ?? response.data;
       const classroom = data.classroom ?? data;
+      const rawAssistants: any[] = Array.isArray(classroom.assistants) ? classroom.assistants : [];
+      const assistantIds: number[] = rawAssistants
+        .map((a: any) => (typeof a === "number" ? a : a.id))
+        .filter((x: any) => x !== undefined && x !== null);
       setFormData({
         name: classroom.name || "",
         is_free: false,
@@ -171,9 +175,7 @@ const EditKelasPremiumPage = () => {
         uts_percent: parsePercent(classroom.uts_percent),
         uas_percent: parsePercent(classroom.uas_percent),
         description: classroom.description || "",
-        assistants: Array.isArray(classroom.assistants)
-          ? classroom.assistants.map((a: any) => (typeof a === "number" ? a : a.id)).filter(Boolean)
-          : [],
+        assistants: assistantIds,
         course_percent: classroom.course_percent ?? 60,
         assignment_percent: classroom.assignment_percent ?? 40,
         total_class_session: classroom.total_class_session ?? undefined,
@@ -181,8 +183,35 @@ const EditKelasPremiumPage = () => {
       if (classroom.lecture?.name) {
         setLectureSearch(classroom.lecture.name);
       }
+      // Resolve nama asisten existing untuk chip (skip kalau BE kirim object lengkap).
+      const isIdsOnly =
+        rawAssistants.length > 0 && typeof rawAssistants[0] !== "object";
+      if (isIdsOnly) {
+        try {
+          const fetched = await Promise.all(
+            assistantIds.map(async (aid) => {
+              try {
+                const r = await findAssistantData(String(aid));
+                const d: any = r?.data?.data ?? r?.data ?? r;
+                if (!d) return null;
+                return { id: Number(d.id ?? aid), name: d.name ?? "", nim: d.nim } as AssistantItem;
+              } catch {
+                return null;
+              }
+            })
+          );
+          setSelectedAssistantItems(fetched.filter((x): x is AssistantItem => !!x));
+        } catch {
+          
+        }
+      } else {
+        const mapped: AssistantItem[] = rawAssistants
+          .filter((a: any) => a && typeof a === "object")
+          .map((a: any) => ({ id: Number(a.id), name: a.name ?? "", nim: a.nim }));
+        setSelectedAssistantItems(mapped);
+      }
     } catch (error: any) {
-      
+
       toast.error(getApiErrorMessage(error, "Gagal memuat data kelas. Silakan coba lagi."), { autoClose: 6000 });
       router.back();
     } finally {
@@ -209,28 +238,50 @@ const EditKelasPremiumPage = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const toggleAssistant = (id: number) => {
+  // ponytail: skipped until pagination is needed — use API as source of truth so all DB rows are searchable
+  useEffect(() => {
+    const term = assistantSearch.trim();
+    if (term.length < 2) {
+      setAssistantResults([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setAssistantLoading(true);
+      try {
+        const res = await getAllAssistantData(term, 1, 100);
+        const data = res.data;
+        const list: AssistantItem[] = Array.isArray(data) ? data : data?.data || [];
+        setAssistantResults(list);
+      } catch {
+        setAssistantResults([]);
+      } finally {
+        setAssistantLoading(false);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [assistantSearch]);
+
+  const toggleAssistant = (a: AssistantItem) => {
     setFormData((p) => {
-      const exists = p.assistants.includes(id);
+      const exists = p.assistants.includes(a.id);
       return {
         ...p,
         assistants: exists
-          ? p.assistants.filter((a) => a !== id)
-          : [...p.assistants, id],
+          ? p.assistants.filter((id) => id !== a.id)
+          : [...p.assistants, a.id],
       };
     });
+    setSelectedAssistantItems((prev) =>
+      prev.some((x) => x.id === a.id) ? prev : [...prev, a]
+    );
   };
 
   const filteredLectures = selectLectureApi.filter((l) =>
     l.name.toLowerCase().includes(lectureSearch.toLowerCase())
   );
 
-  const filteredAssistants = assistantList.filter((a) =>
-    a.name.toLowerCase().includes(assistantSearch.toLowerCase())
-  );
-
   const getAssistantName = (id: number) =>
-    assistantList.find((a) => a.id === id);
+    selectedAssistantItems.find((a) => a.id === id);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -690,7 +741,7 @@ const EditKelasPremiumPage = () => {
                       {a.nim && <span className="text-blue-400">({a.nim})</span>}
                       <button
                         type="button"
-                        onClick={() => toggleAssistant(id)}
+                        onClick={() => toggleAssistant(a)}
                         className="ml-0.5 text-blue-500 hover:text-red-500 transition-colors"
                         aria-label={`Hapus ${a.name}`}
                       >
@@ -711,32 +762,36 @@ const EditKelasPremiumPage = () => {
               </div>
             )}
 
-            {assistantSearch && filteredAssistants.length > 0 && (
+            {assistantSearch.trim().length >= 2 && (
               <div className="mt-2 border border-gray-300 rounded-md bg-white shadow-sm max-h-48 overflow-y-auto">
-                {filteredAssistants
-                  .filter((a) => !formData.assistants.includes(a.id))
-                  .map((a) => (
-                    <div
-                      key={a.id}
-                      className="cursor-pointer p-2 text-sm hover:bg-gray-100 border-b border-gray-100 last:border-0"
-                      onClick={() => {
-                        toggleAssistant(a.id);
-                        setAssistantSearch("");
-                      }}
-                    >
-                      <div className="text-gray-800 font-medium">{a.name}</div>
-                      {a.nim && <div className="text-xs text-gray-500">NIM: {a.nim}</div>}
-                    </div>
-                  ))}
+                {assistantLoading && (
+                  <div className="p-2 text-xs text-gray-500">Mencari...</div>
+                )}
+                {!assistantLoading && assistantResults.length === 0 && (
+                  <div className="p-2 text-xs text-gray-500">Asisten tidak ditemukan.</div>
+                )}
+                {!assistantLoading &&
+                  assistantResults
+                    .filter((a) => !formData.assistants.includes(a.id))
+                    .map((a) => (
+                      <div
+                        key={a.id}
+                        className="cursor-pointer p-2 text-sm hover:bg-gray-100 border-b border-gray-100 last:border-0"
+                        onClick={() => {
+                          toggleAssistant(a);
+                          setAssistantSearch("");
+                        }}
+                      >
+                        <div className="text-gray-800 font-medium">{a.name}</div>
+                        {a.nim && <div className="text-xs text-gray-500">NIM: {a.nim}</div>}
+                      </div>
+                    ))}
               </div>
             )}
-            {assistantSearch && filteredAssistants.length === 0 && (
-              <p className="text-xs text-gray-500 mt-2">Asisten tidak ditemukan.</p>
-            )}
 
-            {formData.assistants.length === 0 && !assistantSearch && (
+            {assistantSearch.trim().length < 2 && (
               <p className="text-xs text-gray-500 mt-2">
-                Ketik nama asisten untuk mencari &amp; memilih.
+                Ketik minimal 2 karakter untuk mencari asisten.
               </p>
             )}
           </div>
