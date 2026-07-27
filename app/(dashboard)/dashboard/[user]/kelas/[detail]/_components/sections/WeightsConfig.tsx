@@ -232,11 +232,11 @@ export default function WeightsConfig({
 
             <div className="px-6 py-4 space-y-3">
               <WeightGroup
-                title="Kelompok 1: Kursus vs Assignment"
-                description="Pembobotan antara nilai kursus dan nilai tugas"
+                title="Kelompok 1: Bobot Penilaian Akhir (Final Grade)"
+                description="Perbandingan bobot antara Nilai Kursus LMS (Materi/Quiz) dan Nilai Akumulasi Kelas (Assignment)"
                 fields={[
-                  { key: "course_percent", label: "Kursus %" },
-                  { key: "assignment_percent", label: "Assignment %" },
+                  { key: "course_percent", label: "Course LMS %" },
+                  { key: "assignment_percent", label: "Assignment / Kelas %" },
                 ]}
                 form={form}
                 onChange={handleChange}
@@ -245,8 +245,8 @@ export default function WeightsConfig({
               />
 
               <WeightGroup
-                title="Kelompok 2: Komponen Assignment"
-                description="Pembobotan di dalam nilai tugas"
+                title="Kelompok 2: Rincian Komponen Tugas Kelas (Assignment)"
+                description="Perbandingan bobot internal antara Tugas Harian, UTS, dan UAS"
                 fields={[
                   { key: "task_percent", label: "Tugas %" },
                   { key: "uts_percent", label: "UTS %" },

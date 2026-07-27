@@ -272,6 +272,7 @@ export default function DetailTambahKelas() {
         showConfigPanel={true}
         assignmentType={initialAssignmentType}
         fromPreview={fromPreview}
+        isAdmin={isAdmin}
       />
 
       <ToastContainer />

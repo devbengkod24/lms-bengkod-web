@@ -431,6 +431,7 @@ export default function DetailEditKelas() {
         showConfigPanel={true}
         assignmentType={initialAssignmentType}
         fromPreview={fromPreview}
+        isAdmin={isAdmin}
       />
 
       <ToastContainer />

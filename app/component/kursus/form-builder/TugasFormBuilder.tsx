@@ -61,6 +61,7 @@ interface TugasFormBuilderProps {
   onPreview?: (data: { title: string; blocks: Block[]; startTime: string; deadline: string }) => void; // Called when preview button is clicked (instead of showing modal)
   showHeaderButtons?: boolean;
   showConfigPanel?: boolean; // Show right panel for type configuration (for kelas)
+  isAdmin?: boolean; // true ketika dipanggil oleh admin, false untuk assistant
 }
 
 // ==================== TOOLBOX ICONS ====================
@@ -211,6 +212,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   onPreview,
   showHeaderButtons = true,
   showConfigPanel = false,
+  isAdmin = true,
 }) => {
   const storageKey = itemId || courseId || "";
 
@@ -903,6 +905,7 @@ return (
           category={category}
           courseId={courseId}
           subSectionId={subSectionId}
+          isAdmin={isAdmin}
           onDragStart={(type) => handleToolDragStart(type as BlockType)}
           onAddComponent={(type) => handleAddBlock(type as BlockType)}
           onApplyTemplate={(template) => {

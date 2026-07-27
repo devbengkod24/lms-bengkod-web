@@ -3,7 +3,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { toast } from "react-toastify";
 import { FIELD_TYPE_LABELS } from "@/app/api/admin/course";
-import { getListTemplates } from "@/app/api/admin/template-builder";
+import { getListTemplates as getListTemplatesAdmin } from "@/app/api/admin/template-builder";
+import { getListTemplates as getListTemplatesAssistant } from "@/app/api/assistant/template-builder";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 // Re-export for backwards compatibility
@@ -261,6 +262,7 @@ interface ToolboxSidebarProps {
   courseId?: string;
   subSectionId?: string;
   isSectionLevel?: boolean;
+  isAdmin?: boolean;
   onDragStart: (type: string) => void;
   onAddComponent: (type: string) => void;
   onApplyTemplate?: (template: Template) => void;
@@ -274,6 +276,7 @@ export default function ToolboxSidebar({
   courseId,
   subSectionId,
   isSectionLevel = false,
+  isAdmin = true,
   onDragStart,
   onAddComponent,
   onApplyTemplate,
@@ -312,7 +315,8 @@ export default function ToolboxSidebar({
     try {
       // Fetch templates filtered by current category prop from API
       const apiType = getApiType(category);
-      const response = await getListTemplates(`type=${apiType}`);
+      const listTemplates = isAdmin ? getListTemplatesAdmin : getListTemplatesAssistant;
+      const response = await listTemplates(`type=${apiType}`);
       
 
       // Handle different response structures
@@ -338,7 +342,7 @@ export default function ToolboxSidebar({
     } finally {
       setLoading(false);
     }
-  }, [category]);
+  }, [category, isAdmin]);
 
   // Strip template IDs and fill empty content with space to pass backend validation
   const stripTemplateFields = (fields: any[]) => {
@@ -366,7 +370,6 @@ export default function ToolboxSidebar({
       if (onApplyTemplate) {
         onApplyTemplate(template);
       }
-      toast.success("Template berhasil diterapkan");
     } catch (error) {
       
       toast.error("Gagal menerapkan template");

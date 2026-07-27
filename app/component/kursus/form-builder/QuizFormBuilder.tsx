@@ -53,6 +53,7 @@ interface QuizFormBuilderProps {
   }) => void;
   onCancel?: () => void;
   showHeaderButtons?: boolean;
+  isAdmin?: boolean; // true ketika dipanggil oleh admin, false untuk assistant
 }
 
 const SingleChoiceIcon = () => (
@@ -266,6 +267,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
   onSave,
   onCancel,
   showHeaderButtons = true,
+  isAdmin = true,
 }) => {
   const [questions, setQuestions] = useState<QuizQuestion[]>(initialQuestions);
   const [quizTitle, setQuizTitle] = useState(initialTitle);
@@ -756,6 +758,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
           courseId={courseId}
           subSectionId={subSectionId}
           isSectionLevel={isSectionLevel}
+          isAdmin={isAdmin}
           onDragStart={(type) => setDraggingType(type as QuestionType)}
           onAddComponent={(type) => handleAddQuestion(type as QuestionType)}
           onApplyTemplate={(template) => {
