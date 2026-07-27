@@ -1,5 +1,4 @@
 import { getStudentDashboardV3 } from "@/app/api/student/dashboard";
-import Link from "next/link";
 
 interface Statistics {
   classroom_count: number;
@@ -16,7 +15,6 @@ const Stats = ({ statistics }: { statistics: Statistics | null }) => {
       sub: "Ikut serta",
       gradient: "linear-gradient(135deg,#5b21b6 0%,#7c3aed 100%)",
       labelColor: "#C4B5FD",
-      href: "/dashboard/student/classroom/bengkel-koding",
       icon: (
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
@@ -30,7 +28,6 @@ const Stats = ({ statistics }: { statistics: Statistics | null }) => {
       sub: "Path aktif",
       gradient: "linear-gradient(135deg,#0f766e 0%,#0d9488 100%)",
       labelColor: "#99F6E4",
-      href: "/dashboard/student/learning-path",
       icon: (
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
@@ -43,7 +40,6 @@ const Stats = ({ statistics }: { statistics: Statistics | null }) => {
       sub: "Aktif dikerjakan",
       gradient: "linear-gradient(135deg,#c2410c 0%,#f59e0b 100%)",
       labelColor: "#FED7AA",
-      href: "/dashboard/student/classroom/bengkel-koding",
       icon: (
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
           <path d="M9 11l3 3L22 4" />
@@ -57,7 +53,6 @@ const Stats = ({ statistics }: { statistics: Statistics | null }) => {
       sub: "Sudah diperoleh",
       gradient: "linear-gradient(135deg,#4338ca 0%,#6366f1 100%)",
       labelColor: "#C7D2FE",
-      href: "/dashboard/student/sertifikat",
       icon: (
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="8" r="6" />
@@ -70,10 +65,9 @@ const Stats = ({ statistics }: { statistics: Statistics | null }) => {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
       {cards.map((card, index) => (
-        <Link
+        <div
           key={index}
-          href={card.href}
-          className="relative rounded-2xl overflow-hidden p-4 cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl flex items-center gap-3"
+          className="relative rounded-2xl overflow-hidden p-4 transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl flex items-center gap-3"
           style={{ background: card.gradient }}
         >
           <span className="absolute -top-6 -right-6 w-20 h-20 rounded-full" style={{ background: "rgba(255,255,255,0.08)" }} />
@@ -95,7 +89,7 @@ const Stats = ({ statistics }: { statistics: Statistics | null }) => {
               {card.sub}
             </p>
           </div>
-        </Link>
+        </div>
       ))}
     </div>
   );
