@@ -176,6 +176,12 @@ const StudentClassroomTaskDetailPage = () => {
   const getSubmittedScore = (blockId: number) =>
     submittedAnswers.find((a) => a.builder_field_id === blockId)?.score ?? 0;
 
+  const getScoreColorClass = (score: number) => {
+    if (score > 70) return "text-green-600";
+    if (score >= 55) return "text-gray-900";
+    return "text-red-600";
+  };
+
   const getLampiran = (block: any) => {
     const content = block.content;
     if (!content || content === "-") return { hasFile: false, fileName: null, fileUrl: null };
@@ -362,17 +368,20 @@ const StudentClassroomTaskDetailPage = () => {
             </div>
 
             {/* Right: score besar (hanya jika sudah dinilai) */}
-            {isSubmitted && !isPendingGrading && (
-              <div className="text-right flex-shrink-0">
-                <div className="flex items-baseline justify-end gap-0.5">
-                  <span className="text-4xl font-bold text-green-600">
-                    {Number(submittedAnswers.reduce((sum, a) => sum + Number(a.score ?? 0), 0))}
-                  </span>
-                  <span className="text-xl text-neutral3">/ 100</span>
+            {isSubmitted && !isPendingGrading && (() => {
+              const totalScoreVal = Number(submittedAnswers.reduce((sum, a) => sum + Number(a.score ?? 0), 0));
+              return (
+                <div className="text-right flex-shrink-0">
+                  <div className="flex items-baseline justify-end gap-0.5">
+                    <span className={`text-4xl font-bold ${getScoreColorClass(totalScoreVal)}`}>
+                      {totalScoreVal}
+                    </span>
+                    <span className="text-xl text-neutral3">/ 100</span>
+                  </div>
+                  <p className="text-xs text-neutral3 mt-0.5">Sudah Dinilai</p>
                 </div>
-                <p className="text-xs text-neutral3 mt-0.5">Sudah Dinilai</p>
-              </div>
-            )}
+              );
+            })()}
           </div>
         </div>
 
@@ -454,9 +463,18 @@ const StudentClassroomTaskDetailPage = () => {
                       </svg>
                       Jawaban
                     </p>
-                    {block.points && (
+                    {(block.points !== undefined && block.points !== null) && (
                       <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
-                        {isSubmitted && !isEditMode ? `${Number(getSubmittedScore(block.id))} / ${block.points} poin` : `${block.points} poin`}
+                        {isSubmitted && !isPendingGrading && !isEditMode ? (
+                          <>
+                            <span className={`font-semibold ${getScoreColorClass((Number(getSubmittedScore(block.id)) / (block.points || 1)) * 100)}`}>
+                              {Number(getSubmittedScore(block.id))}
+                            </span>
+                            {` / ${block.points} poin`}
+                          </>
+                        ) : (
+                          `${block.points} poin`
+                        )}
                       </span>
                     )}
                   </div>
@@ -493,9 +511,18 @@ const StudentClassroomTaskDetailPage = () => {
                       </svg>
                       Kirim Jawaban
                     </p>
-                    {block.points && (
+                    {(block.points !== undefined && block.points !== null) && (
                       <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
-                        {isSubmitted ? `${Number(getSubmittedScore(block.id))} / ${block.points} poin` : `${block.points} poin`}
+                        {isSubmitted && !isPendingGrading ? (
+                          <>
+                            <span className={`font-semibold ${getScoreColorClass((Number(getSubmittedScore(block.id)) / (block.points || 1)) * 100)}`}>
+                              {Number(getSubmittedScore(block.id))}
+                            </span>
+                            {` / ${block.points} poin`}
+                          </>
+                        ) : (
+                          `${block.points} poin`
+                        )}
                       </span>
                     )}
                   </div>

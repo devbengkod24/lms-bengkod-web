@@ -82,18 +82,19 @@ export default function QuizStudentListPage() {
       </div>
 
       {/* Table */}
-      <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-        <thead className="text-sm text-neutral2 bg-gray-100">
-          <tr>
-            <th className="px-4 py-2.5 font-semibold w-[5%]">No</th>
-            <th className="px-6 py-2.5 font-semibold w-[25%]">Nama Mahasiswa</th>
-            <th className="px-6 py-2.5 font-semibold w-[15%]">Status Submit</th>
-            {hasManualGrading && <th className="px-6 py-2.5 font-semibold w-[15%]">Status Penilaian</th>}
-            <th className="px-6 py-2.5 font-semibold w-[15%]">Total Skor</th>
-            <th className="px-6 py-2.5 font-semibold w-[15%]">Waktu Submit</th>
-            <th className="px-6 py-2.5 font-semibold w-[10%]">Aksi</th>
-          </tr>
-        </thead>
+      <div className="bg-white rounded-[12px] shadow-sm border border-gray-200 overflow-x-auto">
+        <table className="w-full text-sm text-left rtl:text-right text-neutral3">
+          <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
+            <tr>
+              <th className="px-4 py-3 font-semibold w-[5%]">No</th>
+              <th className="px-6 py-3 font-semibold w-[25%]">Nama Mahasiswa</th>
+              <th className="px-6 py-3 font-semibold w-[15%]">Status Submit</th>
+              {hasManualGrading && <th className="px-6 py-3 font-semibold w-[15%]">Status Penilaian</th>}
+              <th className="px-6 py-3 font-semibold w-[15%]">Total Skor</th>
+              <th className="px-6 py-3 font-semibold w-[15%]">Waktu Submit</th>
+              <th className="px-6 py-3 font-semibold w-[10%]">Aksi</th>
+            </tr>
+          </thead>
  <tbody>
     {loading ? (
       <tr>
@@ -188,6 +189,7 @@ export default function QuizStudentListPage() {
     )}
   </tbody>
       </table>
+      </div>
     </div>
   );
 }
