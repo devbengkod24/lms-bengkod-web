@@ -4,6 +4,7 @@ type AnyError = any;
  * Mendapatkan pesan error dari response API BE (dengan prioritas error validasi dari localization BE).
  */
 const fieldMapping: Record<string, string> = {
+  file: "File",
   lecture_id: "Dosen",
   image: "Gambar",
   background_image: "Gambar Background",
@@ -38,6 +39,7 @@ const fieldOrder = [
   "description",
   "image",
   "background_image",
+  "file",
 
   // Quiz configuration fields
   "configuration.max_attempts",
@@ -63,7 +65,9 @@ export function getApiErrorMessage(
 ): string {
   // 1. Cek error validasi field-level dari BE (biasanya berupa object)
   const metaError = 
+    error?.error ||
     error?.data?.error || 
+    error?.response?.data?.error ||
     error?.response?.data?.meta?.error ||
     error?.data?.meta?.error;
 

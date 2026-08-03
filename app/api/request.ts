@@ -300,21 +300,6 @@ export const uploadFile = async (file: File): Promise<{ url: string; file_name: 
 
     return response.data;
   } catch (error) {
-    if (error.response) {
-      throw {
-        message: `File upload failed with status ${error.response.status}`,
-        status: error.response.status,
-        data: error.response.data.meta,
-      };
-    } else if (error.request) {
-      throw {
-        message: `No response received for file upload`,
-        request: error.request,
-      };
-    } else {
-      throw {
-        message: `Error setting up file upload: ${error.message}`,
-      };
-    }
+    throw error;
   }
 };

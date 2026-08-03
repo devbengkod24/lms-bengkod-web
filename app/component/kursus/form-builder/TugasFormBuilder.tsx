@@ -19,6 +19,7 @@ import {
   getAdminDetailSubSubSection,
 } from "@/app/api/admin/course";
 import { uploadFile } from "@/app/api/request";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 
 export interface Block {
@@ -367,13 +368,17 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       // Skip API fetch if just came back from preview (keep local changes)
       const skipApiFetch = isComingFromPreview;
 
-      // Fetch from API if valid numeric itemId AND not just came back from preview
+      // Classroom assignment fetch is handled by parent page (edit-tugas/page.tsx)
+      const isClassroomAssignment = showConfigPanel || (!subSectionId && !isSectionLevel && !parentSectionId);
+
+      // Fetch from API if valid numeric itemId AND not just came back from preview AND not classroom assignment
       if (
         itemId &&
         !isTemporaryId &&
         !isNaN(numericItemId) &&
         numericItemId > 0 &&
-        !skipApiFetch
+        !skipApiFetch &&
+        !isClassroomAssignment
       ) {
         
         isFetchingRef.current = true;
@@ -781,8 +786,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       handleUpdateBlock({ ...block, content: newContent });
       toast.success(`File "${file.name}" berhasil diupload`);
     } catch (err: any) {
-      
-      toast.error("Gagal mengupload file: " + (err?.message || "Unknown error"));
+      toast.error(getApiErrorMessage(err, "Gagal mengupload file"));
     }
   };
 
