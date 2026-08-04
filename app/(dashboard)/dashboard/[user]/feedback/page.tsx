@@ -52,7 +52,7 @@ const HomeDashboardFeedbackPage = () => {
         setTotalPages(response.meta.pagination.total_pages);
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
     } finally {
       setIsLoading(false);
     }
@@ -82,10 +82,10 @@ const HomeDashboardFeedbackPage = () => {
       fetchData();
       handleCloseModal();
     } catch (error) {
-      console.error("Failed to delete Feedback", error);
+      
       toast.error(getApiErrorMessage(error, `Gagal Menghapus Feedback : ${feedbackName}`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
+        
       }
     }
   };

@@ -26,13 +26,13 @@ const DiscussionReplyForm = ({ idCourse, idDiscussion, onReplySubmit }) => {
       });
 
       try {
-        console.log("Reply submitted:", formData);
+        
         await createDiscussionReply(Number(idCourse), idDiscussion, formData);
         setReplyText("");
         setReplyImages([]);
         onReplySubmit();
       } catch (error) {
-        console.error("Failed to submit reply:", error);
+        
       }
     }
   };

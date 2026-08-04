@@ -8,7 +8,7 @@ import {
 } from "@/app/api/kelas";
 import { getAllClassroomCategory } from "@/app/api/clasroomCategory";
 import { ClassroomCategoryResponse } from "@/app/interface/ClasroomCategory";
-import { getAllAssistantData } from "@/app/api/manageUser";
+import { findAssistantData, getAllAssistantData } from "@/app/api/manageUser";
 import { getDetailClassroomV3 } from "@/app/api/detailClassroom";
 import { useParams, useRouter } from "next/navigation";
 import SkeletonEditPremium from "@/app/component/skleton/SkeletonEditPremium";
@@ -119,29 +119,29 @@ const EditKelasPremiumPage = () => {
   const [selectCategoryApi, setSelectCategoryApi] = useState<
     ClassroomCategoryResponse[]
   >([]);
-  const [assistantList, setAssistantList] = useState<AssistantItem[]>([]);
   const [lectureSearch, setLectureSearch] = useState("");
   const [showLectureDropdown, setShowLectureDropdown] = useState(false);
   const lectureRef = useRef<HTMLDivElement>(null);
   const [assistantSearch, setAssistantSearch] = useState("");
+  const [assistantResults, setAssistantResults] = useState<AssistantItem[]>([]);
+  const [assistantLoading, setAssistantLoading] = useState(false);
+  const [selectedAssistantItems, setSelectedAssistantItems] = useState<AssistantItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
 
   useEffect(() => {
     const fetchAll = async () => {
       try {
-        const [paths, lectures, categories, assistants] = await Promise.all([
+        const [paths, lectures, categories] = await Promise.all([
           getSelectPaths(),
           getSelectLecture(),
           getAllClassroomCategory(),
-          getAllAssistantData("", 1, 100),
         ]);
         setSelectPathApi(paths.data);
         setSelectLectureApi(lectures.data);
         setSelectCategoryApi(categories.data);
-        setAssistantList(assistants.data || []);
       } catch (error) {
-        console.error("Gagal mengambil data:", error);
+
       }
     };
     fetchAll();
@@ -152,6 +152,10 @@ const EditKelasPremiumPage = () => {
       const response: any = await getDetailClassroomV3(id);
       const data = response.data?.data ?? response.data;
       const classroom = data.classroom ?? data;
+      const rawAssistants: any[] = Array.isArray(classroom.assistants) ? classroom.assistants : [];
+      const assistantIds: number[] = rawAssistants
+        .map((a: any) => (typeof a === "number" ? a : a.id))
+        .filter((x: any) => x !== undefined && x !== null);
       setFormData({
         name: classroom.name || "",
         is_free: false,
@@ -171,9 +175,7 @@ const EditKelasPremiumPage = () => {
         uts_percent: parsePercent(classroom.uts_percent),
         uas_percent: parsePercent(classroom.uas_percent),
         description: classroom.description || "",
-        assistants: Array.isArray(classroom.assistants)
-          ? classroom.assistants.map((a: any) => (typeof a === "number" ? a : a.id)).filter(Boolean)
-          : [],
+        assistants: assistantIds,
         course_percent: classroom.course_percent ?? 60,
         assignment_percent: classroom.assignment_percent ?? 40,
         total_class_session: classroom.total_class_session ?? undefined,
@@ -181,8 +183,35 @@ const EditKelasPremiumPage = () => {
       if (classroom.lecture?.name) {
         setLectureSearch(classroom.lecture.name);
       }
+      // Resolve nama asisten existing untuk chip (skip kalau BE kirim object lengkap).
+      const isIdsOnly =
+        rawAssistants.length > 0 && typeof rawAssistants[0] !== "object";
+      if (isIdsOnly) {
+        try {
+          const fetched = await Promise.all(
+            assistantIds.map(async (aid) => {
+              try {
+                const r = await findAssistantData(String(aid));
+                const d: any = r?.data?.data ?? r?.data ?? r;
+                if (!d) return null;
+                return { id: Number(d.id ?? aid), name: d.name ?? "", nim: d.nim } as AssistantItem;
+              } catch {
+                return null;
+              }
+            })
+          );
+          setSelectedAssistantItems(fetched.filter((x): x is AssistantItem => !!x));
+        } catch {
+          
+        }
+      } else {
+        const mapped: AssistantItem[] = rawAssistants
+          .filter((a: any) => a && typeof a === "object")
+          .map((a: any) => ({ id: Number(a.id), name: a.name ?? "", nim: a.nim }));
+        setSelectedAssistantItems(mapped);
+      }
     } catch (error: any) {
-      console.error("Gagal mengambil detail kelas:", error);
+
       toast.error(getApiErrorMessage(error, "Gagal memuat data kelas. Silakan coba lagi."), { autoClose: 6000 });
       router.back();
     } finally {
@@ -209,28 +238,50 @@ const EditKelasPremiumPage = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const toggleAssistant = (id: number) => {
+  // ponytail: skipped until pagination is needed — use API as source of truth so all DB rows are searchable
+  useEffect(() => {
+    const term = assistantSearch.trim();
+    if (term.length < 2) {
+      setAssistantResults([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setAssistantLoading(true);
+      try {
+        const res = await getAllAssistantData(term, 1, 100);
+        const data = res.data;
+        const list: AssistantItem[] = Array.isArray(data) ? data : data?.data || [];
+        setAssistantResults(list);
+      } catch {
+        setAssistantResults([]);
+      } finally {
+        setAssistantLoading(false);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [assistantSearch]);
+
+  const toggleAssistant = (a: AssistantItem) => {
     setFormData((p) => {
-      const exists = p.assistants.includes(id);
+      const exists = p.assistants.includes(a.id);
       return {
         ...p,
         assistants: exists
-          ? p.assistants.filter((a) => a !== id)
-          : [...p.assistants, id],
+          ? p.assistants.filter((id) => id !== a.id)
+          : [...p.assistants, a.id],
       };
     });
+    setSelectedAssistantItems((prev) =>
+      prev.some((x) => x.id === a.id) ? prev : [...prev, a]
+    );
   };
 
   const filteredLectures = selectLectureApi.filter((l) =>
     l.name.toLowerCase().includes(lectureSearch.toLowerCase())
   );
 
-  const filteredAssistants = assistantList.filter((a) =>
-    a.name.toLowerCase().includes(assistantSearch.toLowerCase())
-  );
-
   const getAssistantName = (id: number) =>
-    assistantList.find((a) => a.id === id);
+    selectedAssistantItems.find((a) => a.id === id);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -555,95 +606,156 @@ const EditKelasPremiumPage = () => {
           <hr className="border-gray-100 mb-5" />
 
           {/* Section: Penilaian */}
-          <div className="flex items-center gap-2 mb-3">
-            <svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 0 24 24" width="15px" className="fill-gray-400">
-              <path d="M0 0h24v24H0V0z" fill="none" />
-              <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
-            </svg>
-            <span className="text-xs font-medium text-gray-400 uppercase tracking-wide">Penilaian</span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-5">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="task_percent" className="text-sm font-medium text-gray-700">
-                Tugas (%) <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="task_percent"
-                type="number"
-                name="task_percent"
-                placeholder="40"
-                value={formData.task_percent || ""}
-                onChange={(e) => setFormData((p) => ({ ...p, task_percent: Number(e.target.value) }))}
-                required
-                aria-label="Tugas"
-                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="uts_percent" className="text-sm font-medium text-gray-700">
-                UTS (%) <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="uts_percent"
-                type="number"
-                name="uts_percent"
-                placeholder="30"
-                value={formData.uts_percent || ""}
-                onChange={(e) => setFormData((p) => ({ ...p, uts_percent: Number(e.target.value) }))}
-                required
-                aria-label="UTS"
-                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="uas_percent" className="text-sm font-medium text-gray-700">
-                UAS (%) <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="uas_percent"
-                type="number"
-                name="uas_percent"
-                placeholder="30"
-                value={formData.uas_percent || ""}
-                onChange={(e) => setFormData((p) => ({ ...p, uas_percent: Number(e.target.value) }))}
-                required
-                aria-label="UAS"
-                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="course_percent" className="text-sm font-medium text-gray-700">
-                Course (%) <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="course_percent"
-                type="number"
-                name="course_percent"
-                placeholder="60"
-                value={formData.course_percent || ""}
-                onChange={(e) => setFormData((p) => ({ ...p, course_percent: Number(e.target.value) }))}
-                required
-                aria-label="Course"
-                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="assignment_percent" className="text-sm font-medium text-gray-700">
-                Assignment (%) <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="assignment_percent"
-                type="number"
-                name="assignment_percent"
-                placeholder="40"
-                value={formData.assignment_percent || ""}
-                onChange={(e) => setFormData((p) => ({ ...p, assignment_percent: Number(e.target.value) }))}
-                required
-                aria-label="Assignment"
-                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
-              />
-            </div>
-          </div>
+          {(() => {
+            const finalGradeSum = (formData.course_percent || 0) + (formData.assignment_percent || 0);
+            const classAssignmentSum = (formData.task_percent || 0) + (formData.uts_percent || 0) + (formData.uas_percent || 0);
+
+            return (
+              <>
+                <div className="flex items-center gap-2 mb-3">
+                  <svg xmlns="http://www.w3.org/2000/svg" height="15px" viewBox="0 0 24 24" width="15px" className="fill-gray-400">
+                    <path d="M0 0h24v24H0V0z" fill="none" />
+                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                  </svg>
+                  <span className="text-xs font-medium text-gray-400 uppercase tracking-wide">Konfigurasi Penilaian & Bobot</span>
+                </div>
+
+                <div className="flex flex-col gap-4 mb-5">
+                  {/* Kelompok 1: Bobot Penilaian Akhir (Kursus vs Assignment) */}
+                  <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/50 space-y-3">
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <div>
+                        <h4 className="text-sm font-semibold text-[#1E3A8A]">1. Bobot Penilaian Akhir (Final Grade Weight)</h4>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          Perbandingan bobot antara Nilai Kursus LMS (Materi/Quiz) dan Nilai Akumulasi Kelas (Tugas + UTS + UAS).
+                        </p>
+                      </div>
+                      <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${
+                        finalGradeSum === 100 
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200" 
+                          : "bg-amber-50 text-amber-700 border-amber-200"
+                      }`}>
+                        Total: {finalGradeSum}% {finalGradeSum === 100 ? "✓" : "(Harus 100%)"}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                      <div className="flex flex-col gap-1.5 bg-white p-3 rounded-lg border border-gray-200">
+                        <label htmlFor="course_percent" className="text-sm font-medium text-gray-700">
+                          Course / Kursus LMS (%) <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="course_percent"
+                          type="number"
+                          name="course_percent"
+                          placeholder="60"
+                          value={formData.course_percent || ""}
+                          onChange={(e) => setFormData((p) => ({ ...p, course_percent: Number(e.target.value) }))}
+                          required
+                          aria-label="Course"
+                          className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+                        />
+                        <span className="text-[11px] text-gray-400">Kontribusi nilai aktivitas materi & quiz LMS</span>
+                      </div>
+
+                      <div className="flex flex-col gap-1.5 bg-white p-3 rounded-lg border border-gray-200">
+                        <label htmlFor="assignment_percent" className="text-sm font-medium text-gray-700">
+                          Assignment / Nilai Kelas (%) <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="assignment_percent"
+                          type="number"
+                          name="assignment_percent"
+                          placeholder="40"
+                          value={formData.assignment_percent || ""}
+                          onChange={(e) => setFormData((p) => ({ ...p, assignment_percent: Number(e.target.value) }))}
+                          required
+                          aria-label="Assignment"
+                          className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+                        />
+                        <span className="text-[11px] text-gray-400">Kontribusi nilai akumulasi Tugas + UTS + UAS</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Kelompok 2: Komponen Tugas Kelas (Tugas, UTS, UAS) */}
+                  <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/50 space-y-3">
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <div>
+                        <h4 className="text-sm font-semibold text-[#1E3A8A]">2. Rincian Komponen Tugas Kelas (Assignment Components)</h4>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          Perbandingan bobot komponen di dalam nilai tugas kelas (Assignment).
+                        </p>
+                      </div>
+                      <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${
+                        classAssignmentSum === 100 
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200" 
+                          : "bg-amber-50 text-amber-700 border-amber-200"
+                      }`}>
+                        Total: {classAssignmentSum}% {classAssignmentSum === 100 ? "✓" : "(Harus 100%)"}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                      <div className="flex flex-col gap-1.5 bg-white p-3 rounded-lg border border-gray-200">
+                        <label htmlFor="task_percent" className="text-sm font-medium text-gray-700">
+                          Tugas Harian (%) <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="task_percent"
+                          type="number"
+                          name="task_percent"
+                          placeholder="40"
+                          value={formData.task_percent || ""}
+                          onChange={(e) => setFormData((p) => ({ ...p, task_percent: Number(e.target.value) }))}
+                          required
+                          aria-label="Tugas"
+                          className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+                        />
+                        <span className="text-[11px] text-gray-400">Persentase dari total tugas kelas</span>
+                      </div>
+
+                      <div className="flex flex-col gap-1.5 bg-white p-3 rounded-lg border border-gray-200">
+                        <label htmlFor="uts_percent" className="text-sm font-medium text-gray-700">
+                          UTS (%) <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="uts_percent"
+                          type="number"
+                          name="uts_percent"
+                          placeholder="30"
+                          value={formData.uts_percent || ""}
+                          onChange={(e) => setFormData((p) => ({ ...p, uts_percent: Number(e.target.value) }))}
+                          required
+                          aria-label="UTS"
+                          className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+                        />
+                        <span className="text-[11px] text-gray-400">Ujian Tengah Semester</span>
+                      </div>
+
+                      <div className="flex flex-col gap-1.5 bg-white p-3 rounded-lg border border-gray-200">
+                        <label htmlFor="uas_percent" className="text-sm font-medium text-gray-700">
+                          UAS (%) <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="uas_percent"
+                          type="number"
+                          name="uas_percent"
+                          placeholder="30"
+                          value={formData.uas_percent || ""}
+                          onChange={(e) => setFormData((p) => ({ ...p, uas_percent: Number(e.target.value) }))}
+                          required
+                          aria-label="UAS"
+                          className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+                        />
+                        <span className="text-[11px] text-gray-400">Ujian Akhir Semester</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            );
+          })()}
 
           <hr className="border-gray-100 mb-5" />
 
@@ -690,7 +802,7 @@ const EditKelasPremiumPage = () => {
                       {a.nim && <span className="text-blue-400">({a.nim})</span>}
                       <button
                         type="button"
-                        onClick={() => toggleAssistant(id)}
+                        onClick={() => toggleAssistant(a)}
                         className="ml-0.5 text-blue-500 hover:text-red-500 transition-colors"
                         aria-label={`Hapus ${a.name}`}
                       >
@@ -711,32 +823,36 @@ const EditKelasPremiumPage = () => {
               </div>
             )}
 
-            {assistantSearch && filteredAssistants.length > 0 && (
+            {assistantSearch.trim().length >= 2 && (
               <div className="mt-2 border border-gray-300 rounded-md bg-white shadow-sm max-h-48 overflow-y-auto">
-                {filteredAssistants
-                  .filter((a) => !formData.assistants.includes(a.id))
-                  .map((a) => (
-                    <div
-                      key={a.id}
-                      className="cursor-pointer p-2 text-sm hover:bg-gray-100 border-b border-gray-100 last:border-0"
-                      onClick={() => {
-                        toggleAssistant(a.id);
-                        setAssistantSearch("");
-                      }}
-                    >
-                      <div className="text-gray-800 font-medium">{a.name}</div>
-                      {a.nim && <div className="text-xs text-gray-500">NIM: {a.nim}</div>}
-                    </div>
-                  ))}
+                {assistantLoading && (
+                  <div className="p-2 text-xs text-gray-500">Mencari...</div>
+                )}
+                {!assistantLoading && assistantResults.length === 0 && (
+                  <div className="p-2 text-xs text-gray-500">Asisten tidak ditemukan.</div>
+                )}
+                {!assistantLoading &&
+                  assistantResults
+                    .filter((a) => !formData.assistants.includes(a.id))
+                    .map((a) => (
+                      <div
+                        key={a.id}
+                        className="cursor-pointer p-2 text-sm hover:bg-gray-100 border-b border-gray-100 last:border-0"
+                        onClick={() => {
+                          toggleAssistant(a);
+                          setAssistantSearch("");
+                        }}
+                      >
+                        <div className="text-gray-800 font-medium">{a.name}</div>
+                        {a.nim && <div className="text-xs text-gray-500">NIM: {a.nim}</div>}
+                      </div>
+                    ))}
               </div>
             )}
-            {assistantSearch && filteredAssistants.length === 0 && (
-              <p className="text-xs text-gray-500 mt-2">Asisten tidak ditemukan.</p>
-            )}
 
-            {formData.assistants.length === 0 && !assistantSearch && (
+            {assistantSearch.trim().length < 2 && (
               <p className="text-xs text-gray-500 mt-2">
-                Ketik nama asisten untuk mencari &amp; memilih.
+                Ketik minimal 2 karakter untuk mencari asisten.
               </p>
             )}
           </div>

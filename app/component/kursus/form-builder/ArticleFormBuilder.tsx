@@ -60,6 +60,7 @@ interface ArticleFormBuilderProps {
   onSave: (data: { title: string; blocks: Block[] }) => void;
   onCancel?: () => void;
   showHeaderButtons?: boolean;
+  isAdmin?: boolean; // true ketika dipanggil oleh admin, false untuk assistant
 }
 
 const RichTextIcon = () => (
@@ -287,6 +288,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
   onSave,
   onCancel,
   showHeaderButtons = true,
+  isAdmin = true,
 }) => {
   const [title, setTitle] = useState(initialTitle);
   const [blocks, setBlocks] = useState<Block[]>(initialBlocks);
@@ -330,15 +332,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
         !isNaN(Number(itemId)) &&
         Number(itemId) > 1e12;
 
-      console.log("[ArticleFormBuilder] Checking load condition:", {
-        itemId,
-        numericItemId,
-        isTemporaryId,
-        storageKey,
-        isSectionLevel,
-        subSectionId,
-        parentSectionId,
-      });
+      
 
       // Determine which API to call based on level
       // - isSectionLevel=true: section level -> getAdminDetailSection
@@ -366,20 +360,11 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
         numericItemId > 0 &&
         !skipApiFetch
       ) {
-        console.log(
-          "[ArticleFormBuilder] Fetching from API for itemId:",
-          numericItemId,
-          isSectionLevel
-            ? "(section level)"
-            : !parentSectionId ||
-                String(subSectionId) === String(parentSectionId)
-              ? "(sub-section level)"
-              : "(sub-sub-section level)",
-        );
+        
         isFetchingRef.current = true;
         fetchFn(numericItemId)
           .then((res) => {
-            console.log("[ArticleFormBuilder] API response:", res);
+            
             // createRequest already returns response.data directly
             const data = res;
             if (data?.builder_fields && Array.isArray(data.builder_fields)) {
@@ -405,27 +390,19 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
                   };
                 },
               );
-              console.log("[ArticleFormBuilder] Loaded blocks:", loadedBlocks);
+              
               setBlocks(loadedBlocks);
             }
             if (data?.title) {
               setTitle(data.title);
             }
           })
-          .catch((err) =>
-            console.error(
-              "[ArticleFormBuilder] Failed to load sub-section:",
-              err,
-            ),
-          )
+          .catch(() => {})
           .finally(() => {
             isFetchingRef.current = false;
           });
       } else {
-        console.log(
-          "[ArticleFormBuilder] Using localStorage fallback, storageKey:",
-          storageKey,
-        );
+        
         // Fallback to localStorage for temp IDs
         const saved = localStorage.getItem(`article_builder_${storageKey}`);
         if (saved) {
@@ -516,12 +493,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
             setTitle(data.title);
           }
         })
-        .catch((err) =>
-          console.error(
-            "[ArticleFormBuilder] Failed to reload after template apply:",
-            err,
-          ),
-        );
+        .catch(() => {});
     }
   }, [itemId, subSectionId, parentSectionId, isSectionLevel]);
 
@@ -577,7 +549,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
         setActiveBlockId(loadedBlocks[0]?.id || null);
         toast.success("Template diterapkan ke canvas");
       } catch (error) {
-        console.error("Failed to apply template:", error);
+        
         toast.error("Gagal memuat template");
       }
       return;
@@ -703,6 +675,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
           category={category}
           courseId={courseId}
           subSectionId={subSectionId}
+          isAdmin={isAdmin}
           onDragStart={(type) => setDraggingType(type as ArticleBlockType)}
           onAddComponent={(type) => handleAddBlock(type as ArticleBlockType)}
           onApplyTemplate={(template) => {

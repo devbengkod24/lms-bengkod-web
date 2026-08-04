@@ -55,7 +55,7 @@ const HomeDashboardKelasPage = () => {
         const response = await getRole();
         setUser({ role: response.data.role });
       } catch (error) {
-        console.error("Error fetching role:", error);
+        
       }
     };
     fetchRole();
@@ -80,7 +80,7 @@ const HomeDashboardKelasPage = () => {
         kategoriFilter
       );
 
-      console.log("[kelas] getAllClassroomV3 response:", response);
+      
 
       const dataArr = Array.isArray(response?.data) ? response.data : [];
       const totalPagesVal =
@@ -99,7 +99,7 @@ const HomeDashboardKelasPage = () => {
       setTotalPages(totalPagesVal);
       setLoading(false);
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
       setError("Gagal mengambil data kelas");
     }
   }, [

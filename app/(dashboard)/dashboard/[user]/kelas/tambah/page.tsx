@@ -112,7 +112,7 @@ const DashboardTambahKelasPage: React.FC = () => {
       const response = await getSelectLecture();
       setSelectLectureApi(response.data);
     } catch (error) {
-      console.error("Gagal mengambil data dosen:", error);
+      
     }
   };
 
@@ -121,7 +121,7 @@ const DashboardTambahKelasPage: React.FC = () => {
       const response = await getAllClassroomCategory();
       setSelectClasroomCategory(response.data);
     } catch (error) {
-      console.error("Gagal mengambil data kategori kelas:", error);
+      
     }
   };
 
@@ -130,7 +130,7 @@ const DashboardTambahKelasPage: React.FC = () => {
       const response = await getSelectPaths();
       setSelectPathApi(response.data);
     } catch (error) {
-      console.error("error", error);
+      
     }
   };
 
@@ -140,7 +140,7 @@ const DashboardTambahKelasPage: React.FC = () => {
 
       setSelectPeriodApi(response.data);
     } catch (error) {
-      console.error("error", error);
+      
     }
   };
 
@@ -152,7 +152,7 @@ const DashboardTambahKelasPage: React.FC = () => {
 
     if (lecture) {
     } else {
-      console.warn(`Dosen tidak ditemukan untuk ID: ${lectureId}`); // Tidak mencoba mengakses undefined
+       // Tidak mencoba mengakses undefined
     }
 
     return lecture ? lecture.name : "Dosen tidak ditemukan"; // Mengembalikan pesan default jika tidak ditemukan
@@ -263,7 +263,7 @@ const DashboardTambahKelasPage: React.FC = () => {
     e.preventDefault();
 
     if (!formData.lecture_id) {
-      console.error("ID dosen tidak boleh kosong");
+      
       toast.error("Pilih dosen sebelum menyimpan.");
       return;
     }
@@ -423,7 +423,7 @@ useEffect(() => {
             setSelectedAssistants(mapped);
             setOriginalAssistants(mapped);
           } catch (err) {
-            console.error("Gagal fetch asisten:", err);
+            
             setSelectedAssistants([]);
             setOriginalAssistants([]);
           }
@@ -455,7 +455,7 @@ useEffect(() => {
           }
         })
         .catch((error) => {
-          console.error("Error fetching classroom details:", error);
+          
           toast.error(getApiErrorMessage(error, "2Gagal memuat detail kelas catch 2"));
         });
     }

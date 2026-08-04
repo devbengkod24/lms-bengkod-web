@@ -82,7 +82,7 @@ const Nav = ({ open, setOpen, breadcrumbItems = [] }: NavProps) => {
       await logout();
       window.location.href = "/";
     } catch (error) {
-      console.error("Logout failed:", error);
+      
     }
   };
 

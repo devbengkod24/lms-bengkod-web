@@ -54,7 +54,7 @@ const DashboardEditLearningPathPage = () => {
           type_path: data.type_path || "",
         });
       } catch (err) {
-        console.error("Failed to load data. Please try again.");
+        
       }
     };
     fetchData();

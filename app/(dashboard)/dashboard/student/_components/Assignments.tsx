@@ -68,7 +68,7 @@ const Assignments = ({ classroomAssignments, courseAssignments }: AssignmentsPro
           flat.map((assignment, index) => {
             const isClassroom = assignment.source === "classroom" && assignment.classroom;
             const href = isClassroom && assignment.classroom
-              ? `/dashboard/student/classroom/${assignment.classroom.id}/assignment/${assignment.submissionable.id}`
+              ? `/dashboard/student/classroom/${assignment.classroom.id}/assignment/${assignment.id}`
               : null;
             const contextLabel = isClassroom && assignment.classroom
               ? assignment.classroom.name

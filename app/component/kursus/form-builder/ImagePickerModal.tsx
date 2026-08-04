@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import { getAllImage, addImage, deleteImage } from "@/app/api/imageAsset";
 import { ImageSimple } from "@/app/interface/Image";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+import Pagination from "@/app/component/general/PaginationCustom";
 
 interface ImagePickerModalProps {
   isOpen: boolean;
@@ -48,7 +49,7 @@ export default function ImagePickerModal({
     setLoading(true);
     try {
       const response = await getAllImage(debouncedSearch, currentPage, 20);
-      console.log("API Response:", JSON.stringify(response, null, 2));
+      
       // response from createRequest is already unwrapped to response.data
       // so response = { data: ImageSimple[], meta: { pagination: { total_pages: number } } }
       const responseData = response as {
@@ -58,7 +59,7 @@ export default function ImagePickerModal({
       setImages(responseData.data || []);
       setTotalPages(responseData.meta?.pagination?.total_pages || 0);
     } catch (error) {
-      console.error("Error fetching images:", error);
+      
       toast.error(getApiErrorMessage(error, "Gagal memuat gambar"));
     } finally {
       setLoading(false);
@@ -151,9 +152,9 @@ export default function ImagePickerModal({
     formData.append("description", uploadDescription);
     formData.append("file", uploadFile);
 
-    console.log("=== FORM DATA UPLOAD ===");
+    
     for (let [key, value] of formData.entries()) {
-      console.log(key, value);
+      
     }
 
     try {
@@ -168,7 +169,7 @@ export default function ImagePickerModal({
       setUploadDescription("");
       setUploadFile(null);
     } catch (error: any) {
-      console.error("Error uploading image:", error);
+      
       toast.error(getApiErrorMessage(error, "Gagal mengupload gambar"));
     } finally {
       setIsUploading(false);
@@ -197,7 +198,7 @@ export default function ImagePickerModal({
       await fetchImages();
       if (selectedImage?.id === imageToDelete.id) setSelectedImage(null);
     } catch (error: any) {
-      console.error("Error deleting image:", error);
+      
       toast.error(getApiErrorMessage(error, "Gagal menghapus gambar"));
     } finally {
       setShowDeleteConfirm(false);
@@ -339,26 +340,12 @@ export default function ImagePickerModal({
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="flex items-center justify-center gap-2 p-3 border-t border-gray-100">
-                <button
-                  key="prev-btn"
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  disabled={currentPage === 1}
-                  className="px-3 py-1 text-sm border border-gray-200 rounded-md hover:bg-gray-50 disabled:opacity-50"
-                >
-                  Prev
-                </button>
-                <span key="page-indicator" className="text-sm text-gray-600">
-                  {currentPage} / {totalPages}
-                </span>
-                <button
-                  key="next-btn"
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={currentPage === totalPages}
-                  className="px-3 py-1 text-sm border border-gray-200 rounded-md hover:bg-gray-50 disabled:opacity-50"
-                >
-                  Next
-                </button>
+              <div className="px-6 py-2 border-t border-gray-100">
+                <Pagination
+                  totalPages={totalPages}
+                  currentPage={currentPage}
+                  setCurrentPage={setCurrentPage}
+                />
               </div>
             )}
 

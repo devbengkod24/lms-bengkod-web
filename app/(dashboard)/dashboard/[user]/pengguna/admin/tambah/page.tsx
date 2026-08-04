@@ -152,7 +152,7 @@ const DashboardEditPenggunaAdminPage = () => {
           }
         })
         .catch((error) => {
-          console.error("Error fetching admin details:", error);
+          
           toast.error(getApiErrorMessage(error, "Gagal memuat detail admin"));
         });
     }

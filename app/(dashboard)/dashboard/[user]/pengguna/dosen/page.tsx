@@ -70,7 +70,7 @@ const HomeDashboardPenggunaDosen = () => {
         setTotalPages(response.meta.pagination.total_pages); // Set total halaman dari meta pagination API
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
@@ -85,10 +85,10 @@ const HomeDashboardPenggunaDosen = () => {
       toast.success(getApiSuccessMessage(response, `Berhasil Menghapus Dosen ${nameLecture}`));
       fetchData();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
+      
       toast.error(getApiErrorMessage(error, `Gagal Menghapus Dosen : ${nameLecture}`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
+        
       }
     }
   };

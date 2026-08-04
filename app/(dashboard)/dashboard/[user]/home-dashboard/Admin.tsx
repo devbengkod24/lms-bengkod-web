@@ -271,7 +271,7 @@ const HomeDashboardAdmin = () => {
         const response = await getAdminDashboardV3(selectedYear);
         setDashboardData(response.data);
       } catch (error) {
-        console.error("Error fetching dashboard data:", error);
+        
       } finally {
         setLoading(false);
         setLoadingChart(false);
@@ -309,7 +309,7 @@ const HomeDashboardAdmin = () => {
         });
         setTrenTimeseries({ rows, top5Lps });
       } catch (error) {
-        console.error("Error fetching tren timeseries:", error);
+        
         setTrenTimeseries({ rows: [], top5Lps: [] });
       } finally {
         setLoadingTren(false);

@@ -25,7 +25,7 @@ const DiscussionReply = ({ isOpen, idCourse, idDiscussion }) => {
       const response = await getDiscussionReply(idCourse, idDiscussion);
       setReplies(response.data);
     } catch (error) {
-      console.error("Error fetching replies:", error);
+      
     }
   };
 

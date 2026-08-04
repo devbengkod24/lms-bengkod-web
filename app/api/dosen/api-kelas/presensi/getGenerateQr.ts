@@ -22,7 +22,7 @@ export const getGenerateQrAdmin = async (id: string): Promise<Presence> => {
     );
     return response.data.data.presence;
   } catch (error) {
-    console.error("Error fetching details:", error);
+    
     throw error;
   }
 };

@@ -66,7 +66,7 @@ export default function MahasiswaSection({
           setWeights(res.data);
         }
       } catch (error) {
-        console.error("Gagal memuat bobot nilai (MahasiswaSection):", error);
+        
       }
     };
     fetchWeights();
@@ -85,10 +85,7 @@ export default function MahasiswaSection({
           setGrades([]);
         }
       } catch (error) {
-        console.warn(
-          "[MahasiswaSection] Gagal memuat grades V3 asisten — fallback ke field V1:",
-          error
-        );
+        
         setGrades([]);
       }
     };

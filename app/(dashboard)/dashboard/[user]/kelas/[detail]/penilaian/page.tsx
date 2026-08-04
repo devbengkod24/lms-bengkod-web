@@ -80,7 +80,7 @@ export default function PenilaianTugas() {
       window.URL.revokeObjectURL(url);
       toast.success(getApiSuccessMessage(response, "Semua file berhasil didownload!"));
     } catch (error: any) {
-      console.error("Error saat mendownload file:", error);
+      
       toast.error(getApiErrorMessage(error, "Gagal mendownload file."));
     } finally {
       setIsDownloading(false);
@@ -116,7 +116,7 @@ export default function PenilaianTugas() {
         }
       }
     } catch (error) {
-      console.error("Error fetching submission:", error);
+      
     }
   }, [searchTerm, currentPage, itemsPerPage]);
 
@@ -147,7 +147,7 @@ export default function PenilaianTugas() {
             getRolePath(role_user)
           );
         } catch (error) {
-          console.error(`Gagal force submit untuk ID: ${lateSubmission.id}`, error);
+          
         }
       }
       hasAutoForceSubmitted.current = true;
@@ -238,17 +238,18 @@ export default function PenilaianTugas() {
         </div>
       </div>
 
-      <table className="w-full text-sm text-left rtl:text-right text-neutral3 rounded-lg overflow-hidden">
-        <thead className="text-sm text-neutral2 bg-gray-100">
-          <tr>
-            <th scope="col" className="px-6 py-3">No</th>
-            <th scope="col" className="px-6 py-3">Nama Mahasiswa</th>
-            <th scope="col" className="px-6 py-3">Status</th>
-            <th scope="col" className="px-6 py-3">Tanggal Submit</th>
-            <th scope="col" className="px-6 py-3">Nilai</th>
-            <th scope="col" className="px-6 py-3">Aksi</th>
-          </tr>
-        </thead>
+      <div className="bg-white rounded-[12px] shadow-sm border border-gray-200 overflow-x-auto">
+        <table className="w-full text-sm text-left rtl:text-right text-neutral3">
+          <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
+            <tr>
+              <th scope="col" className="px-6 py-4 font-semibold">No</th>
+              <th scope="col" className="px-6 py-4 font-semibold">Nama Mahasiswa</th>
+              <th scope="col" className="px-6 py-4 font-semibold">Status</th>
+              <th scope="col" className="px-6 py-4 font-semibold">Tanggal Submit</th>
+              <th scope="col" className="px-6 py-4 font-semibold">Nilai</th>
+              <th scope="col" className="px-6 py-4 font-semibold">Aksi</th>
+            </tr>
+          </thead>
         <tbody>
           {submission?.data && submission.data.length > 0 ? (
             submission.data.map((sub: any, index: number) => (
@@ -305,6 +306,7 @@ export default function PenilaianTugas() {
           )}
         </tbody>
       </table>
+      </div>
 
       <Pagination
         totalPages={totalPages}

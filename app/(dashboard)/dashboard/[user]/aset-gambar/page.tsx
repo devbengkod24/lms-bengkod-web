@@ -54,7 +54,7 @@ const HomeDashboardAsetGambarPage = () => {
           setCopied(null); // Reset after 2 seconds
         }, 2000);
       })
-      .catch((error) => console.error("Failed to copy", error));
+      .catch(() => {});
   };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -77,7 +77,7 @@ const HomeDashboardAsetGambarPage = () => {
         setTotalPages(response.meta.pagination.total_pages); // Set total halaman dari meta pagination API
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
@@ -91,7 +91,7 @@ const HomeDashboardAsetGambarPage = () => {
       setSelectedImage(response.data); // Set the selected image
       setIsModalOpenEdit(true); // Open the modal
     } catch (error) {
-      console.error("Error fetching image data:", error);
+      
     }
   };
 
@@ -107,7 +107,7 @@ const HomeDashboardAsetGambarPage = () => {
       toast.success(getApiSuccessMessage(response, "Berhasil menghapus image"));
       fetchData();
     } catch (error: any) {
-      console.error("Gagal menghapus tugas:", error);
+      
       toast.error(getApiErrorMessage(error, "Gagal menghapus image"));
     }
   };

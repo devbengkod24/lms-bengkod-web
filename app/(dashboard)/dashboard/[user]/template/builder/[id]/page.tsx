@@ -322,7 +322,7 @@ export default function EditBuilderPage() {
           },
         ]);
       } catch (err) {
-        console.error("Gagal load template:", err);
+        
       } finally {
         setIsLoading(false);
       }
@@ -471,15 +471,12 @@ export default function EditBuilderPage() {
     };
 
     try {
-      console.log(
-        "payload builder_fields:",
-        JSON.stringify(payload.builder_fields, null, 2),
-      );
+      
       const response = await updateTemplate(Number(editId), payload);
       sessionStorage.setItem("template_saved", getApiSuccessMessage(response, "Template berhasil diperbarui!"));
       router.push("/dashboard/admin/template");
     } catch (err) {
-      console.error("Gagal update template:", err);
+      
       toast.error(getApiErrorMessage(err, "Gagal menyimpan template. Coba lagi."));
     }
   };

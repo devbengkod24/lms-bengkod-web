@@ -56,7 +56,7 @@ export default function QuizGradePage() {
       }
     };
 
-    fetchBoth().catch((err) => console.error("Failed to fetch:", err)).finally(() => setLoading(false));
+    fetchBoth().catch(() => {}).finally(() => setLoading(false));
   }, [courseId, itemType, assignmentId, submissionId]);
 
   const getQuestionAnswer = (builderFieldId: number) =>
@@ -89,8 +89,45 @@ export default function QuizGradePage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[200px]">
-        <span className="text-slate-400">Memuat...</span>
+      <div className="max-w-6xl mx-auto px-6 py-6 space-y-6 animate-pulse">
+        {/* Header Card Skeleton */}
+        <div className="bg-white rounded-xl border border-neutral4 p-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-gray-200 rounded-full shrink-0"></div>
+            <div className="space-y-2">
+              <div className="w-48 h-5 bg-gray-200 rounded"></div>
+              <div className="w-32 h-3.5 bg-gray-200 rounded"></div>
+            </div>
+          </div>
+          <div className="w-16 h-8 bg-gray-200 rounded"></div>
+        </div>
+
+        {/* Builder Field Cards Skeleton */}
+        <div className="bg-white border border-gray-200 rounded-xl px-5 py-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="w-32 h-4 bg-gray-200 rounded"></div>
+            <div className="w-20 h-5 bg-gray-200 rounded-full"></div>
+          </div>
+          <div className="w-full h-12 bg-gray-100 rounded-lg"></div>
+          <div className="flex items-center gap-3 pt-3 border-t border-gray-100">
+            <div className="w-10 h-4 bg-gray-200 rounded"></div>
+            <div className="w-16 h-8 bg-gray-200 rounded-lg"></div>
+            <div className="w-16 h-4 bg-gray-200 rounded"></div>
+          </div>
+        </div>
+
+        <div className="bg-white border border-gray-200 rounded-xl px-5 py-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="w-28 h-4 bg-gray-200 rounded"></div>
+            <div className="w-20 h-5 bg-gray-200 rounded-full"></div>
+          </div>
+          <div className="w-full h-24 bg-gray-100 rounded-lg"></div>
+          <div className="flex items-center gap-3 pt-3 border-t border-gray-100">
+            <div className="w-10 h-4 bg-gray-200 rounded"></div>
+            <div className="w-16 h-8 bg-gray-200 rounded-lg"></div>
+            <div className="w-16 h-4 bg-gray-200 rounded"></div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -118,7 +155,7 @@ export default function QuizGradePage() {
   const totalMaxDisplay = 100;
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-6 space-y-6">
+    <div className="max-full mx-auto py-6 space-y-6">
       {/* Student Info Card */}
       <div className="bg-white rounded-xl border border-neutral4 p-4 flex items-center justify-between gap-4">
         {/* Left: initials avatar + name + date */}
@@ -141,7 +178,7 @@ export default function QuizGradePage() {
         </div>
         {/* Right: score */}
         <div className="flex items-baseline gap-1 shrink-0">
-          <span className="text-2xl font-bold text-neutral1">{totalScoreDisplay}</span>
+          <span className="text-4xl font-bold text-green-600">{totalScoreDisplay}</span>
           <span className="text-sm text-neutral3">/ {totalMaxDisplay}</span>
         </div>
       </div>

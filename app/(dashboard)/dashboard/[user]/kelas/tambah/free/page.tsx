@@ -42,7 +42,7 @@ const TambahKelasFreePage = () => {
         const response = await getSelectPaths();
         setSelectPathApi(response.data);
       } catch (error) {
-        console.error("Gagal mengambil data path:", error);
+        
       }
     };
     fetchPaths();

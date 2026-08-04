@@ -14,7 +14,7 @@ export const getListKelasLearningPath = async (
     );
     return response.data;
   } catch (error) {
-    console.error("Error fetching kelas:", error);
+    
     throw error;
   }
 };

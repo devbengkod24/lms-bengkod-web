@@ -45,7 +45,7 @@ const DashboardTambahFeedbackPage = () => {
 
       setStudentList(response.data);
     } catch (error) {
-      console.error("error", error);
+      
     }
   };
 
@@ -55,7 +55,7 @@ const DashboardTambahFeedbackPage = () => {
 
       setCourseList(response.data);
     } catch (error) {
-      console.error("error", error);
+      
     }
   };
 

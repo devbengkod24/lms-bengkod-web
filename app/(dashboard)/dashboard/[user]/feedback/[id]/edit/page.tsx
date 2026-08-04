@@ -66,7 +66,7 @@ const DashboardEditFeedbackPage = () => {
 
       setFeedback(response.data);
     } catch (error) {
-      console.error("error", error);
+      
     }
   };
 
@@ -79,7 +79,7 @@ const DashboardEditFeedbackPage = () => {
 
       setStudentList(response.data);
     } catch (error) {
-      console.error("error", error);
+      
     }
   };
 
@@ -89,7 +89,7 @@ const DashboardEditFeedbackPage = () => {
 
       setCourseList(response.data);
     } catch (error) {
-      console.error("error", error);
+      
     }
   };
 

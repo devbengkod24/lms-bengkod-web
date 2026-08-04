@@ -70,7 +70,7 @@ const EditKursusPage = () => {
       const response = await getSelectLecture();
       setSelectLectureApi(response.data);
     } catch (error) {
-      console.error("Gagal mengambil data dosen:", error);
+      
     }
   };
 

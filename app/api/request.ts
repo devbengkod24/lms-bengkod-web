@@ -10,7 +10,7 @@ const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 // Access Token + URL
 export const createRequest = async (url: string): Promise<AxiosResponse> => {
   const access_token = Cookies.get("access_token");
-  console.log("DEBUG createRequest:", { url, hasToken: !!access_token, allCookies: Cookies.get() });
+  
   // const access_token = cookies().get("access_token")?.value ?? "";
   if (!access_token) {
     throw new Error("Access token not found");
@@ -300,21 +300,6 @@ export const uploadFile = async (file: File): Promise<{ url: string; file_name: 
 
     return response.data;
   } catch (error) {
-    if (error.response) {
-      throw {
-        message: `File upload failed with status ${error.response.status}`,
-        status: error.response.status,
-        data: error.response.data.meta,
-      };
-    } else if (error.request) {
-      throw {
-        message: `No response received for file upload`,
-        request: error.request,
-      };
-    } else {
-      throw {
-        message: `Error setting up file upload: ${error.message}`,
-      };
-    }
+    throw error;
   }
 };

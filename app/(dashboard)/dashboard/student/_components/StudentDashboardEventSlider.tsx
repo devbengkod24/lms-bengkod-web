@@ -99,7 +99,7 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
       const response = await getStudentEvents();
       setEvents(response.data);
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
     }
     onLoadEnd();
   };
@@ -109,7 +109,7 @@ const Stats = ({ onLoadStart, onLoadEnd }) => {
     hasFetched.current = true;
 
     fetchData();
-    console.log("Fetching events data...");
+    
   }, [onLoadStart, onLoadEnd]);
 
   // Pause auto-play when hovering

@@ -500,7 +500,7 @@ export default function BuilderPage() {
       sessionStorage.setItem("template_saved", getApiSuccessMessage(response, "Template berhasil dibuat!"));
       router.push("/dashboard/admin/template");
     } catch (err) {
-      console.error("Gagal simpan template:", err);
+      
       toast.error(getApiErrorMessage(err, "Gagal menyimpan template. Coba lagi."));
     }
   };

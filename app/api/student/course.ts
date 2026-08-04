@@ -61,12 +61,12 @@ export const createDiscussion = async (course_id: number, data: Discussion) => {
     return response.data;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
+      
       throw new Error(
         error.response.data.message || "Failed to create classroom"
       );
     } else {
-      console.error("Error creating classroom:", error);
+      
       throw new Error("An unexpected error occurred");
     }
   }
@@ -110,12 +110,12 @@ export const createDiscussionReply = async (
     return response.data;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
+      
       throw new Error(
         error.response.data.message || "Failed to create discussion reply"
       );
     } else {
-      console.error("Error creating discussion reply:", error);
+      
       throw new Error("An unexpected error occurred");
     }
   }
@@ -156,9 +156,7 @@ export const getClassroomDetail3 = async (
     );
   } catch (error: any) {
     if (error?.status === 500) {
-      console.warn(
-        "[getClassroomDetail3] V3 endpoint 500 — fallback ke V2. Cek BE V3 bug."
-      );
+      
       return await createRequest(`/api/v2/classroom/${classroom_id}/detail`);
     }
     throw error;
@@ -192,9 +190,7 @@ export const getGradesByClassroom3 = async (
     );
   } catch (error: any) {
     if (error?.status === 500) {
-      console.warn(
-        "[getGradesByClassroom3] V3 endpoint 500 — fallback ke V2. Cek BE V3 bug."
-      );
+      
       return await createRequest(`/api/v2/classroom/${classroom_id}/grades`);
     }
     throw error;

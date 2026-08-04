@@ -134,7 +134,7 @@ const DetailKursusPage = () => {
         const responseDetailCourse = await getDetailCourse(idKursus);
         setDetailKursus(responseDetailCourse.data);
       } catch (err) {
-        console.error(err);
+        
       } finally {
         setIsLoading(false);
       }

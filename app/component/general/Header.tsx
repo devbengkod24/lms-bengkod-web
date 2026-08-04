@@ -38,7 +38,7 @@ const Header = () => {
           const responseRole = await getRole();
           setUser(responseRole.data);
         } catch (error) {
-          console.error("Failed to fetch user role:", error);
+          
         }
       };
       fetchData();
@@ -51,7 +51,7 @@ const Header = () => {
         await logout();
         window.location.href = "/";
       } catch (error) {
-        console.error("Logout failed:", error);
+        
       }
     }
   };

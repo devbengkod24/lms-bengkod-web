@@ -131,7 +131,7 @@ const DiskusiPage = () => {
     e.preventDefault();
 
     if (!formData.article_id) {
-      console.error("ID artikel tidak boleh kosong");
+      
       toast.error("Pilih artikel sebelum menyimpan.");
       return;
     }
@@ -155,7 +155,7 @@ const DiskusiPage = () => {
       setDiscussionsComment("");
       fetchData(selectedArticle);
     } catch (error) {
-      console.error("Gagal menyimpan data:", error);
+      
       toast.error(getApiErrorMessage(error, "Gagal menyimpan diskusi."));
     }
   };
@@ -186,7 +186,7 @@ const DiskusiPage = () => {
       const responseArticles = await getListArticles2(parseInt(idCourse));
       setArticles(responseArticles.data);
     } catch (error) {
-      console.error("Error fetching articles:", error);
+      
     }
 
     // Get Discussions
@@ -197,7 +197,7 @@ const DiskusiPage = () => {
       );
       setDiscussions(responseDiscussions.data);
     } catch (error) {
-      console.log("Error fetching discussions:", error);
+      
     }
   };
 

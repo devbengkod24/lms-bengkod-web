@@ -106,7 +106,7 @@ const DetailKelasPageSesi = () => {
       const res = await getGenerateQr(sesi, role_user);
       setQrText(res.data.presence.qr_code);
     } catch (err) {
-      console.error("Error generating QR:", err);
+      
     }
   };
 
@@ -124,7 +124,7 @@ const DetailKelasPageSesi = () => {
       await postManualPresence(Number(sesi), student, isAttend, role_user);
       fetchDetailSession();
     } catch (err) {
-      console.error("Gagal memperbarui data", err);
+      
     }
   };
 

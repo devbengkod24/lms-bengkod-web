@@ -79,7 +79,7 @@ const HomeDashboardTokenPage = () => {
       setIsModalSendTokenByFormOpen(false);
     } catch (error) {
       // Log error and show toast message
-      console.log(error);
+      
       toast.error(getApiErrorMessage(error, "Gagal Mengirimkan Token"));
     }
   };
@@ -100,7 +100,7 @@ const HomeDashboardTokenPage = () => {
       setIsModalSendTokenByExcelOpen(false);
     } catch (error) {
       // Log error and show toast message
-      console.log(error);
+      
       toast.error(getApiErrorMessage(error, "Gagal Mengirimkan Token by Excel"));
     }
   };
@@ -126,7 +126,7 @@ const HomeDashboardTokenPage = () => {
         setTotalPages(response.meta.pagination.total_pages);
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
     }
   }, [used, expired, role_user, access_token, currentPage, itemsPerPage]);
 
@@ -137,9 +137,9 @@ const HomeDashboardTokenPage = () => {
     try {
       const response = await getClassroomCategory();
       setClassroomCategory(response.data);
-      console.log(response.data);
+      
     } catch (error) {
-      console.error("Error fetching data:", error.message);
+      
     }
   };
 
@@ -176,7 +176,7 @@ const HomeDashboardTokenPage = () => {
           setCopied(null);
         }, 2000);
       })
-      .catch((error) => console.error("Failed to copy", error));
+      .catch(() => {});
   };
 
   // Handle post generate token
@@ -193,7 +193,7 @@ const HomeDashboardTokenPage = () => {
       setIsModalGenerateTokenOpen(false);
     } catch (error) {
       // Log error and show toast message
-      console.error("Failed to generate token", error);
+      
       toast.error(getApiErrorMessage(error, "Gagal Generate Token"));
     }
   };
@@ -208,7 +208,7 @@ const HomeDashboardTokenPage = () => {
       saveAs(blob, "activate_tokens.xlsx");
     } catch (error) {
       // Log error and show toast message
-      console.error("Failed to export token", error);
+      
       toast.error(getApiErrorMessage(error, "Gagal Export Token"));
     }
   };

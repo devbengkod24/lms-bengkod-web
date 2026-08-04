@@ -77,7 +77,7 @@ const HomeDashboardPenggunaMahasiswa = () => {
         setTotalPages(response.meta.pagination.total_pages); // Set total halaman dari meta pagination API
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
@@ -100,10 +100,10 @@ const HomeDashboardPenggunaMahasiswa = () => {
       toast.success(getApiSuccessMessage(response, `Berhasil Menghapus Mahasiswa ${nameStudent}`));
       fetchData();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
+      
       toast.error(getApiErrorMessage(error, `Gagal Menghapus Mahasiswa : ${nameStudent}`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
+        
       }
     }
   };

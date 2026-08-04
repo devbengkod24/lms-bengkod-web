@@ -343,7 +343,7 @@ export default function PreviewTemplatePage() {
         const res = await getDetailTemplate(Number(id));
         setTemplate(res.data);
       } catch (err) {
-        console.error("Gagal load template:", err);
+        
         setTemplate(null);
       } finally {
         setLoading(false);

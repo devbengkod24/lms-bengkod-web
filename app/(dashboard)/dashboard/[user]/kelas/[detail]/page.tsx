@@ -130,7 +130,7 @@ export default function DashboardDetailKelasPage() {
       setQuizLoading(true);
       try {
         const response = await getQuizListByCourse(classroomId, "QUIZ") as any;
-        console.log("Quiz API response:", response);
+        
         const courses = response?.courses || [];
         setQuizCourses(courses);
         // Auto-expand first course with items
@@ -139,7 +139,7 @@ export default function DashboardDetailKelasPage() {
           setExpandedCourses(new Set([`course-${firstWithItems.course_id}`]));
         }
       } catch (err) {
-        console.error("Failed to fetch quiz data:", err);
+        
       } finally {
         setQuizLoading(false);
       }
@@ -156,7 +156,7 @@ export default function DashboardDetailKelasPage() {
       setAssignmentLoading(true);
       try {
         const response = await getQuizListByCourse(classroomId, "ASSIGNMENT") as any;
-        console.log("Assignment API response:", response);
+        
         const courses = response?.courses || [];
         setAssignmentCourses(courses);
         // Auto-expand first course with items
@@ -165,7 +165,7 @@ export default function DashboardDetailKelasPage() {
           setExpandedCourses(new Set([`course-${firstWithItems.course_id}`]));
         }
       } catch (err) {
-        console.error("Failed to fetch assignment data:", err);
+        
       } finally {
         setAssignmentLoading(false);
       }

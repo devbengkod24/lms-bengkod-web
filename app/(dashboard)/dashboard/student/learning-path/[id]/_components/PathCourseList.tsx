@@ -4,9 +4,14 @@ import PathCourseItem from "./PathCourseItem";
 interface PathCourseListProps {
   courses: PivotCourseResponse[] | null;
   pathId: number;
+  isDisabled?: boolean;
 }
 
-const PathCourseList = ({ courses, pathId }: PathCourseListProps) => {
+const PathCourseList = ({
+  courses,
+  pathId,
+  isDisabled = false,
+}: PathCourseListProps) => {
   const list = courses ?? [];
 
   return (
@@ -27,6 +32,7 @@ const PathCourseList = ({ courses, pathId }: PathCourseListProps) => {
               course={pivot.course}
               index={i}
               pathId={pathId}
+              isDisabled={isDisabled}
             />
           ))}
         </ol>

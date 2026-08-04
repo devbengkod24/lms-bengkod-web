@@ -96,7 +96,7 @@ const ProfilePage = () => {
 
   if (isLoading) return <div>Loading...</div>;
 
-  console.log(profile);
+  
 
   const roleLabel: Record<string, string> = {
     student: "Mahasiswa",

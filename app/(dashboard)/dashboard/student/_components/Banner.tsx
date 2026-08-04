@@ -23,7 +23,7 @@ const Banner = ({ onLoadStart, onLoadEnd }) => {
         const responseProfile = await getProfile();
         setProfile(responseProfile.data);
       } catch (error) {
-        console.error("Error fetching profile:", error);
+        
       }
       onLoadEnd();
     };

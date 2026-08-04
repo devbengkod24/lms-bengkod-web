@@ -31,9 +31,7 @@ export const getAllPathTaken = async (
     return await createRequest(`/api/v3/path-students${query}`);
   } catch (error: any) {
     if (error?.status === 500) {
-      console.warn(
-        "[getAllPathTaken] V3 endpoint 500 — fallback ke V2. Cek BE V3 bug."
-      );
+      
       return await createRequest(`/api/v2/path-students${query}`);
     }
     throw error;

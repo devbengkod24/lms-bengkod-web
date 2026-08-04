@@ -153,14 +153,14 @@ const HomeDosenAsisten = () => {
         if (responseProfile.data.role === "assistant") {
           setAssistantLoading(true);
           const responseAssistant = await getAssistantDashboard();
-          console.log("Assistant Dashboard Response:", responseAssistant);
+          
           setAssistantDashboardData(responseAssistant);
         } else {
           const responseData = await getDataDashboard(responseProfile.data.role);
           setDashboardData(responseData.data);
         }
       } catch (err) {
-        console.error("Error fetching data:", err);
+        
       } finally {
         setLoading(false);
         setAssistantLoading(false);
@@ -184,7 +184,7 @@ const HomeDosenAsisten = () => {
             }
           }
         } catch (e) {
-          console.log("Failed to fetch first sub-section for course", c.id, e);
+          
         }
       }
       setPreviewSubSectionIds(map);

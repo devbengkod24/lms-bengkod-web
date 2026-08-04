@@ -56,7 +56,7 @@ const HomeDashboardLogAktifitasMahasiswa = () => {
         setTotalPages(response.meta.pagination.total_pages); // Set total halaman dari meta pagination API
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
     }
   }, [
     role_user,
@@ -91,7 +91,7 @@ const HomeDashboardLogAktifitasMahasiswa = () => {
 
       handleCloseModal();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
+      
       toast.error(getApiErrorMessage(error, "Gagal Menghapus Log Aktifitas"));
     }
   };

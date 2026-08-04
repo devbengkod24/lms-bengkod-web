@@ -139,7 +139,7 @@ export default function DetailEditKelas() {
 
     fetchFn(IdClassroom, idAssignment)
       .then((response: any) => {
-        console.log("[fetchAssignmentDetail] response:", response);
+        
         const data = response.data?.data ?? response.data;
 
         setInitialTitle(data.title || "");
@@ -200,7 +200,7 @@ export default function DetailEditKelas() {
         }
       })
       .catch((error) => {
-        console.error("Error fetching assignment details:", error);
+        
         toast.error(getApiErrorMessage(error, "Gagal memuat detail tugas"));
       })
       .finally(() => setIsLoading(false));
@@ -220,7 +220,7 @@ export default function DetailEditKelas() {
     }
 
     try {
-      console.log("[handleSave] data.blocks:", JSON.stringify(data.blocks, null, 2));
+      
 
       const builderFields = data.blocks.map((block, idx) => {
         const isFileType = block.type === "file" || block.type === "file_upload";
@@ -276,7 +276,7 @@ export default function DetailEditKelas() {
         end_time: data.deadline || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
       };
 
-      console.log("[handleSave] payload:", JSON.stringify(payload, null, 2));
+      
 
       const response: any = isAdmin
         ? await updateAssignmentAdmin(IdClassroom, idAssignment, payload)
@@ -286,7 +286,7 @@ export default function DetailEditKelas() {
       const rolePath = getRolePath(role_user || "admin");
       router.replace(`/dashboard/${rolePath}/kelas/${IdClassroom}/edit-tugas?idClassroom=${IdClassroom}&idAssignment=${idAssignment}`);
     } catch (error: any) {
-      console.error("Error saving assignment:", error);
+      
       toast.error(getApiErrorMessage(error, "Gagal menyimpan tugas"));
     }
   };
@@ -431,6 +431,7 @@ export default function DetailEditKelas() {
         showConfigPanel={true}
         assignmentType={initialAssignmentType}
         fromPreview={fromPreview}
+        isAdmin={isAdmin}
       />
 
       <ToastContainer />

@@ -48,7 +48,7 @@ const StudentClassroomPage = () => {
         setTokenEnroll(data.token);
       }
     } catch (error) {
-      console.error("Error fetching decrypted token:", error);
+      
     }
   };
 
@@ -79,7 +79,7 @@ const StudentClassroomPage = () => {
       await fetchLearningPathDataEnroll();
       setIsLoadingPath(false);
       Cookies.remove("enrypted_enroll_token");
-      console.log("removed encrypted token");
+      
     };
 
     initializeData();

@@ -90,7 +90,7 @@ export default function DashboardUploadImagePage() {
           // Tambahkan data lainnya jika diperlukan
         })
         .catch((error) => {
-          console.error("Error fetching image details:", error);
+          
           toast.error(getApiErrorMessage(error, "Gagal memuat detail image"));
         });
     }
@@ -119,7 +119,7 @@ export default function DashboardUploadImagePage() {
       }
       window.location.href = `./`;
     } catch (error: any) {
-      console.error("Failed to save image asset:", error);
+      
       toast.error(getApiErrorMessage(error, "Gagal menyimpan image"));
     } finally {
       setIsStatus(false);

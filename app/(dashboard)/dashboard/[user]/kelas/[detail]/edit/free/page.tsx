@@ -45,7 +45,7 @@ const EditKelasFreePage = () => {
       const response = await getSelectPaths();
       setSelectPathApi(response.data);
     } catch (error) {
-      console.error("Gagal mengambil data path:", error);
+      
     }
   };
 
@@ -64,7 +64,7 @@ const EditKelasFreePage = () => {
         assignment_percent: data.assignment_percent ?? 0,
       });
     } catch (error: any) {
-      console.error("Gagal mengambil detail kelas:", error);
+      
       toast.error(getApiErrorMessage(error, "Gagal memuat data kelas. Silakan coba lagi."), { autoClose: 6000 });
       router.back();
     } finally {

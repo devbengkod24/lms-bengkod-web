@@ -55,7 +55,7 @@ export default function QuizGradePage() {
       }
     };
 
-    fetchBoth().catch((err) => console.error("Failed to fetch:", err)).finally(() => setLoading(false));
+    fetchBoth().catch(() => {}).finally(() => setLoading(false));
   }, [courseId, itemType, assignmentId, submissionId]);
 
   const isManualQuestion = (q: any) =>
@@ -144,9 +144,19 @@ export default function QuizGradePage() {
           </div>
         </div>
         {/* Right: score */}
-        <div className="flex items-baseline gap-1 shrink-0">
-          <span className="text-2xl font-bold text-neutral1">{totalScoreDisplay}</span>
-          <span className="text-sm text-neutral3">/ {totalMaxDisplay}</span>
+        <div className="text-right flex-shrink-0">
+          <div className="flex items-baseline justify-end gap-0.5">
+            <span className={`text-4xl font-bold ${(() => {
+              const scoreNum = Number(totalScoreDisplay);
+              if (scoreNum > 70) return "text-green-600";
+              if (scoreNum >= 55) return "text-gray-900";
+              return "text-red-600";
+            })()}`}>
+              {totalScoreDisplay}
+            </span>
+            <span className="text-xl text-neutral3">/ {totalMaxDisplay}</span>
+          </div>
+          <p className="text-xs text-neutral3 mt-0.5">Sudah Dinilai</p>
         </div>
       </div>
 

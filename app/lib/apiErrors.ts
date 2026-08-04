@@ -4,6 +4,7 @@ type AnyError = any;
  * Mendapatkan pesan error dari response API BE (dengan prioritas error validasi dari localization BE).
  */
 const fieldMapping: Record<string, string> = {
+  file: "File",
   lecture_id: "Dosen",
   image: "Gambar",
   background_image: "Gambar Background",
@@ -38,6 +39,7 @@ const fieldOrder = [
   "description",
   "image",
   "background_image",
+  "file",
 
   // Quiz configuration fields
   "configuration.max_attempts",
@@ -63,7 +65,9 @@ export function getApiErrorMessage(
 ): string {
   // 1. Cek error validasi field-level dari BE (biasanya berupa object)
   const metaError = 
+    error?.error ||
     error?.data?.error || 
+    error?.response?.data?.error ||
     error?.response?.data?.meta?.error ||
     error?.data?.meta?.error;
 
@@ -120,8 +124,12 @@ export function getApiErrorMessage(
     error?.response?.data?.message ||
     error?.message;
 
-  // Hindari mengembalikan pesan internal axios/request.ts seperti "API Request for..."
-  if (metaMessage && typeof metaMessage === "string" && !metaMessage.startsWith("API Request for")) {
+  // Hindari mengembalikan pesan internal axios/request.ts seperti "API Request for..." / "API POST Request for..."
+  const isInternalMsg = (s: string) =>
+    /^API\s+(GET|POST|PUT|DELETE|PATCH)?\s*Request for/.test(s) ||
+    s.startsWith("API Request for");
+
+  if (metaMessage && typeof metaMessage === "string" && !isInternalMsg(metaMessage)) {
     return translateAttempts(metaMessage);
   }
 

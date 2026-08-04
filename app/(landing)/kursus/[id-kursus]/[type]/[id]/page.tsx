@@ -377,7 +377,7 @@ export default function ContentPage() {
           setContent("");
         }
       } catch (error) {
-        console.error("Error fetching article:", error);
+        
       }
     };
     fetchArticleContent();
@@ -393,7 +393,7 @@ export default function ContentPage() {
         await markContentComplete(idKursus, apiType, contentId);
         addCompletedItem(contentId);
       } catch (error) {
-        console.error("❌ Error marking content complete:", error);
+        
       }
     };
     markAsComplete();
@@ -432,7 +432,7 @@ export default function ContentPage() {
       addCompletedItem(contentId);
       toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
     } catch (error: any) {
-      console.error("Submit error:", error);
+      
       toast.error(getApiErrorMessage(error, "Gagal mengirim jawaban. Silakan coba lagi."));
     } finally {
       setIsAssignmentSubmitting(false);
@@ -527,7 +527,7 @@ export default function ContentPage() {
                         addCompletedItem(contentId);
                       }
                     } catch (error) {
-                      console.error("Error submitting quiz:", error);
+                      
                       toast.error(getApiErrorMessage(error, "Gagal submitting quiz. Silakan coba lagi."));
                     }
                   }}

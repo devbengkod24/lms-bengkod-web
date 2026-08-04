@@ -56,7 +56,7 @@ const HomeDashboardPertanyaan = () => {
         setTotalPages(response.meta.pagination.total_pages);
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
     } finally {
       setIsLoading(false);
     }
@@ -88,10 +88,10 @@ const HomeDashboardPertanyaan = () => {
       fetchData();
       handleCloseModalAdd();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
+      
       toast.error(getApiErrorMessage(error, `Gagal menambahkan FAQ : ${FAQQuestion}`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
+        
       }
     }
   };
@@ -121,10 +121,10 @@ const HomeDashboardPertanyaan = () => {
       fetchData();
       handleCloseModalEdit();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
+      
       toast.error(getApiErrorMessage(error, `Gagal mengedit FAQ : ${FAQQuestion}`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
+        
       }
     }
   };
@@ -147,10 +147,10 @@ const HomeDashboardPertanyaan = () => {
       fetchData();
       handleCloseModalDelete();
     } catch (error) {
-      console.error("Failed to delete classroom", error);
+      
       toast.error(getApiErrorMessage(error, `Gagal menghapus FAQ : ${FAQQuestion}`));
       if (error instanceof Error) {
-        console.error("Error message:", error.message);
+        
       }
     }
   };

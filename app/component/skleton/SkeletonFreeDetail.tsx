@@ -49,8 +49,8 @@ export default function SkeletonFreeDetail() {
           </h3>
 
           <div className="flex-1 pt-3 px-2 pb-2 border rounded-b-[12px] rounded-tr-[12px] bg-white">
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-              {[...Array(4)].map((_, i) => (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+              {[...Array(5)].map((_, i) => (
                 <div key={i} className="flex flex-col overflow-hidden rounded-[12px] border border-gray-200 bg-white p-2">
                   <div className="aspect-video w-full rounded-[8px] bg-gray-200 animate-pulse" />
                   <div className="p-2 space-y-1">

@@ -23,7 +23,7 @@ const HomeDashboardPage = () => {
         const responseUserRole = await getRole();
         setUserRole(responseUserRole.data);
       } catch (err) {
-        console.error("Error fetching role:", err);
+        
       } finally {
         setIsLoading(false);
       }

@@ -24,7 +24,7 @@ export const getSelectLecture = async (): Promise<SelectDosenRespon> => {
 
     return response.data;
   } catch (error) {
-    console.error("Error fetching dosen:", error);
+    
     throw error;
   }
 };

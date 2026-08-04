@@ -273,12 +273,12 @@ export const exportAdminFinalExamTemplate = async () => {
     return response;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response) {
-      console.error("Error response data:", error.response.data);
+      
       throw new Error(
         error.response.data.message || "Failed to export grades and attendance"
       );
     } else {
-      console.error("Error exporting grades and attendance:", error);
+      
       throw new Error("An unexpected error occurred");
     }
   }

@@ -15,7 +15,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json(response);
   } catch (error) {
-    console.error("Error fetching templates:", error);
+    
     return NextResponse.json(
       { message: "Failed to fetch templates", templates: [] },
       { status: 500 }

@@ -19,6 +19,7 @@ import {
   getAdminDetailSubSubSection,
 } from "@/app/api/admin/course";
 import { uploadFile } from "@/app/api/request";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 
 export interface Block {
@@ -61,6 +62,7 @@ interface TugasFormBuilderProps {
   onPreview?: (data: { title: string; blocks: Block[]; startTime: string; deadline: string }) => void; // Called when preview button is clicked (instead of showing modal)
   showHeaderButtons?: boolean;
   showConfigPanel?: boolean; // Show right panel for type configuration (for kelas)
+  isAdmin?: boolean; // true ketika dipanggil oleh admin, false untuk assistant
 }
 
 // ==================== TOOLBOX ICONS ====================
@@ -211,6 +213,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   onPreview,
   showHeaderButtons = true,
   showConfigPanel = false,
+  isAdmin = true,
 }) => {
   const storageKey = itemId || courseId || "";
 
@@ -350,15 +353,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         !isNaN(Number(itemId)) &&
         Number(itemId) > 1e12;
 
-      console.log("[TugasFormBuilder] Checking load condition:", {
-        itemId,
-        numericItemId,
-        isTemporaryId,
-        storageKey,
-        isSectionLevel,
-        subSectionId,
-        parentSectionId,
-      });
+      
 
       // Determine which API to call based on level
       let fetchFn;
@@ -373,28 +368,23 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       // Skip API fetch if just came back from preview (keep local changes)
       const skipApiFetch = isComingFromPreview;
 
-      // Fetch from API if valid numeric itemId AND not just came back from preview
+      // Classroom assignment fetch is handled by parent page (edit-tugas/page.tsx)
+      const isClassroomAssignment = showConfigPanel || (!subSectionId && !isSectionLevel && !parentSectionId);
+
+      // Fetch from API if valid numeric itemId AND not just came back from preview AND not classroom assignment
       if (
         itemId &&
         !isTemporaryId &&
         !isNaN(numericItemId) &&
         numericItemId > 0 &&
-        !skipApiFetch
+        !skipApiFetch &&
+        !isClassroomAssignment
       ) {
-        console.log(
-          "[TugasFormBuilder] Fetching from API for itemId:",
-          numericItemId,
-          isSectionLevel
-            ? "(section level)"
-            : !parentSectionId ||
-                String(subSectionId) === String(parentSectionId)
-              ? "(sub-section level)"
-              : "(sub-sub-section level)",
-        );
+        
         isFetchingRef.current = true;
         fetchFn(numericItemId)
           .then((res) => {
-            console.log("[TugasFormBuilder] API response:", res);
+            
             // createRequest already returns response.data directly
             const data = res;
             if (
@@ -423,7 +413,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                   is_locked: f.is_locked ?? true, // Default true (locked/hanya baca) untuk komponen baru
                 };
               });
-              console.log("[TugasFormBuilder] Loaded blocks:", loadedBlocks);
+              
               setBlocks(loadedBlocks);
             }
             if (data?.title) {
@@ -456,20 +446,12 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
               setDeadline(formatted);
             }
           })
-          .catch((err) =>
-            console.error(
-              "[TugasFormBuilder] Failed to load sub-section:",
-              err,
-            ),
-          )
+          .catch(() => {})
           .finally(() => {
             isFetchingRef.current = false;
           });
       } else {
-        console.log(
-          "[TugasFormBuilder] Using localStorage fallback, storageKey:",
-          storageKey,
-        );
+        
         // Fallback to localStorage for temp IDs
         const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
         if (saved) {
@@ -640,12 +622,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
             setDeadline(formatted);
           }
         })
-        .catch((err) =>
-          console.error(
-            "[TugasFormBuilder] Failed to reload after template apply:",
-            err,
-          ),
-        );
+        .catch(() => {});
     }
   }, [itemId, subSectionId, parentSectionId, isSectionLevel]);
 
@@ -706,7 +683,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         setActiveBlockId(loadedBlocks[0]?.id || null);
         toast.success("Template diterapkan ke canvas");
       } catch (error) {
-        console.error("Failed to apply template:", error);
+        
         toast.error("Gagal memuat template");
       }
       return;
@@ -779,7 +756,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   const handleFileUpload = async (blockId: string, file: File) => {
     const block = blocks.find((b) => b.id === blockId);
     if (!block) {
-      console.error("[handleFileUpload] Block not found:", blockId);
+      
       toast.error("Block tidak ditemukan");
       return;
     }
@@ -787,7 +764,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       const uploadResult = await uploadFile(file);
       // API returns flat response: { url, file_name, file_size, mime_type }
       const data = uploadResult;
-      console.log("[handleFileUpload] Upload result:", data, "block.content before:", block.content);
+      
 
       // Parse existing content or initialize with label
       let config: Record<string, any> = {};
@@ -804,13 +781,12 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       config.uploadedFileUrl = data.url || "";
 
       const newContent = JSON.stringify(config);
-      console.log("[handleFileUpload] New content:", newContent);
+      
 
       handleUpdateBlock({ ...block, content: newContent });
       toast.success(`File "${file.name}" berhasil diupload`);
     } catch (err: any) {
-      console.error("[handleFileUpload] Upload failed:", err);
-      toast.error("Gagal mengupload file: " + (err?.message || "Unknown error"));
+      toast.error(getApiErrorMessage(err, "Gagal mengupload file"));
     }
   };
 
@@ -933,6 +909,7 @@ return (
           category={category}
           courseId={courseId}
           subSectionId={subSectionId}
+          isAdmin={isAdmin}
           onDragStart={(type) => handleToolDragStart(type as BlockType)}
           onAddComponent={(type) => handleAddBlock(type as BlockType)}
           onApplyTemplate={(template) => {

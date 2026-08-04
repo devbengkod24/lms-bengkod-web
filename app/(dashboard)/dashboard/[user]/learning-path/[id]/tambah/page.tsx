@@ -51,7 +51,7 @@ const DashboardTambahLearningPathItemPage = () => {
 
         setCourse(allCourses);
       } catch (error) {
-        console.error("Failed to fetch courses:", error);
+        
       }
     };
     fetchData();

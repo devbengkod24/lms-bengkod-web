@@ -56,7 +56,7 @@ const DashboardDetailLearningPathPage = () => {
           category: data.category || "",
         });
       } catch (err) {
-        console.error("Failed to load data. Please try again.");
+        
       }
     };
     fetchData();
@@ -85,7 +85,7 @@ const DashboardDetailLearningPathPage = () => {
       );
       setListLearningItem(responseArticle.data);
     } catch (err) {
-      console.error("Failed to load data. Please try again.");
+      
     }
   };
 

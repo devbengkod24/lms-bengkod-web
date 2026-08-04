@@ -23,7 +23,7 @@ export const getDetailClassroomV2 = async (
     );
     return response.data;
   } catch (error) {
-    console.error("Error fetching classroom details v2:", error);
+    
     throw error;
   }
 };

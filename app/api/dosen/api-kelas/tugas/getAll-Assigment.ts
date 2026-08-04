@@ -27,7 +27,7 @@ export const getAssigment = async (id: string): Promise<AssignmentResponse> => {
     );
     return response.data;
   } catch (error) {
-    console.error("Error fetching classroom details:", error);
+    
     throw error;
   }
 };

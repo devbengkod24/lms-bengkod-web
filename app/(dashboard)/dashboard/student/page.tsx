@@ -19,7 +19,7 @@ const StudentPage = () => {
         const response = await getStudentDashboardV3();
         setDashboardData(response.data);
       } catch (err: any) {
-        console.error("Error fetching dashboard:", err);
+        
         setError(err?.message || "Gagal memuat dashboard");
       } finally {
         setLoading(false);

@@ -127,7 +127,7 @@ export default function KelasTugasPreviewPage() {
         if (parsed.startTime) setStartTime(parsed.startTime);
         if (parsed.deadline) setDeadline(parsed.deadline);
       } catch (error) {
-        console.error("Error parsing saved tugas data:", error);
+        
       }
     }
     setLoading(false);

@@ -18,7 +18,7 @@ const PostFormAsisten: React.FC<PostFormProps> = ({
 }) => {
   const handleSave = () => {
     if (!selectedAssistantId) {
-      console.error("Assistant belum dipilih");
+      
       return;
     }
 
@@ -31,7 +31,7 @@ const PostFormAsisten: React.FC<PostFormProps> = ({
 
       onSave(postedUser, "post"); // Panggil fungsi onSave dengan objek Assistant dan status
     } else {
-      console.error("Asisten belum dipilih");
+      
     }
   };
 
@@ -65,7 +65,7 @@ const PostFormAsisten: React.FC<PostFormProps> = ({
 
       setSelectAssistantApi(response.data);
     } catch (error) {
-      console.error("Gagal mengambil data assistant:", error);
+      
     }
   };
 

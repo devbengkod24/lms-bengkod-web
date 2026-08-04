@@ -67,7 +67,7 @@ const HomeDashboardEventPage = () => {
         setTotalPages(response.meta.pagination.total_pages); // Set total halaman dari meta pagination API
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      
     } finally {
       setIsLoading(false);
     }
@@ -83,7 +83,7 @@ const HomeDashboardEventPage = () => {
       setSelectedImage(response.data); // Set the selected image
       setIsModalOpenEdit(true); // Open the modal
     } catch (error) {
-      console.error("Error fetching image data:", error);
+      
     }
   };
 
@@ -99,7 +99,7 @@ const HomeDashboardEventPage = () => {
       toast.success(getApiSuccessMessage(response, `Berhasil menghapus event`));
       fetchData();
     } catch (error) {
-      console.error("Gagal menghapus tugas:", error);
+      
       toast.error(getApiErrorMessage(error, `Gagal menghapus event`));
     }
   };

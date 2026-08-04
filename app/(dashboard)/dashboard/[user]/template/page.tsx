@@ -102,7 +102,7 @@ const TemplateListPage = () => {
         setTotalItems(pagination.total || 0);
       } catch (err: any) {
         if (!isLatest) return;
-        console.error("Gagal fetch templates:", err);
+        
 
         // Cek apakah ini 404 (belum ada template — bukan error beneran)
         const status = err?.response?.status || err?.status;
@@ -183,7 +183,7 @@ const TemplateListPage = () => {
         setRefreshFlag((prev) => prev + 1);
       }
     } catch (error) {
-      console.error("Gagal menghapus template:", error);
+      
       toast.error(getApiErrorMessage(error, "Gagal menghapus template."));
     } finally {
       setIsDeleteModalOpen(false);
