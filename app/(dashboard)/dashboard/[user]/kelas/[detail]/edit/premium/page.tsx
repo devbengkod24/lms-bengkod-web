@@ -286,21 +286,6 @@ const EditKelasPremiumPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const requiredFields: (keyof PremiumClassForm)[] = [
-      "name",
-      "path_id",
-      "class_category_id",
-      "lecture_id",
-      "end_class",
-    ];
-    const missing = requiredFields.filter((f) => !formData[f]);
-    if (missing.length > 0 || formData.assistants.length === 0) {
-      toast.error(
-        "Mohon lengkapi semua field wajib (termasuk minimal 1 asisten)"
-      );
-      return;
-    }
-
     setIsLoading(true);
     try {
       const { is_free: _isFree, start_class: _startClass, ...editableData } = formData;
