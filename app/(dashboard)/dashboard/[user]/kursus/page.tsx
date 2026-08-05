@@ -158,17 +158,33 @@ const DashboardKursus = () => {
 
   if (isLoading) {
     return (
-      <div className="bg-[#f7f9fa]">
-        <div className="max-w-5xl mx-auto px-2 lg:px-4 py-4 min-h-screen">
-          <div className="w-full min-h-36 bg-neutral5 animate-pulse rounded-lg mb-6 md:mb-8" />
-          <div className="mx-auto grid lg:max-w-screen-lg grid-cols-1 gap-6 md:gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="w-full min-h-72 mx-auto rounded-xl bg-neutral5 animate-pulse" />
-            <div className="w-full min-h-72 mx-auto rounded-xl bg-neutral5 animate-pulse" />
-            <div className="w-full min-h-72 mx-auto rounded-xl bg-neutral5 animate-pulse" />
-            <div className="w-full min-h-72 mx-auto rounded-xl bg-neutral5 animate-pulse" />
-            <div className="w-full min-h-72 mx-auto rounded-xl bg-neutral5 animate-pulse" />
-            <div className="w-full min-h-72 mx-auto rounded-xl bg-neutral5 animate-pulse" />
+      <div>
+        {/* Skeleton search bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 px-2 sm:px-0">
+          <div className="w-full sm:w-[220px] lg:w-[300px] h-10 bg-neutral5 animate-pulse rounded-md" />
+          <div className="flex gap-3">
+            <div className="w-28 h-10 bg-neutral5 animate-pulse rounded-lg" />
+            <div className="w-28 h-10 bg-neutral5 animate-pulse rounded-lg" />
           </div>
+        </div>
+        {/* Skeleton grid */}
+        <div className="grid grid-cols-1 gap-6 md:gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="w-full rounded-xl bg-white p-4 flex flex-col gap-3 min-h-[420px]">
+              <div className="w-full h-[200px] bg-neutral5 animate-pulse rounded-md" />
+              <div className="h-5 bg-neutral5 animate-pulse rounded w-3/4" />
+              <div className="h-4 bg-neutral5 animate-pulse rounded w-1/2" />
+              <div className="flex gap-2 mt-1">
+                <div className="h-5 w-16 bg-neutral5 animate-pulse rounded-sm" />
+                <div className="h-5 w-16 bg-neutral5 animate-pulse rounded-sm" />
+              </div>
+              <div className="mt-auto grid grid-cols-4 gap-2 pt-3">
+                {Array.from({ length: 4 }).map((_, j) => (
+                  <div key={j} className="h-8 bg-neutral5 animate-pulse rounded-md" />
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -180,7 +196,7 @@ const DashboardKursus = () => {
 
   return (
     <div>
-      <section className="flex lg:max-w-screen-xl flex-col sm:flex-row flex-wrap sm:items-center justify-between gap-3 sm:gap-4 pb-4 px-2 sm:px-0">
+      <section className="flex flex-col sm:flex-row flex-wrap sm:items-center justify-between gap-3 sm:gap-4 pb-4 px-2 sm:px-0">
 
         {/* Search */}
         <div className="relative w-full sm:w-auto">
@@ -230,7 +246,7 @@ const DashboardKursus = () => {
       <section
         id="kursus"
         aria-label="Kursus Bengkel Koding"
-        className="grid lg:max-w-screen-xl grid-cols-1 gap-6 md:gap-8 sm:grid-cols-2 lg:grid-cols-3"
+        className="grid grid-cols-1 gap-6 md:gap-8 sm:grid-cols-2 lg:grid-cols-3"
       >
         {listCourses.data ? (
           listCourses.data.map((k, index) => (

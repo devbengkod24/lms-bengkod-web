@@ -36,17 +36,20 @@ const TAHUN_LIST = [2022, 2023, 2024, 2025, 2026];
 const BLUE_GRADIENT = ["#1E3A8A", "#1D4ED8", "#3B82F6", "#60A5FA", "#93C5FD", "#BFDBFE", "#DBEAFE", "#EFF6FF"];
 const RANK_GRADIENT = ["#16a34a", "#16a34a", "#16a34a", "#d97706", "#d97706", "#d97706", "#dc2626", "#dc2626", "#dc2626", "#dc2626"];
 
-const GreetingBanner = () => {
+const GreetingBanner = ({ userRole }: { userRole: string }) => {
   const today = new Date().toLocaleDateString("id-ID", {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
   });
+  const displayRole = userRole === "superadmin" ? "Superadmin" : "Admin";
   return (
     <div className="relative rounded-2xl overflow-hidden" style={{ background: "url('/img/h6-large.png') center/cover no-repeat", minHeight: 90 }}>
       <div className="px-8 py-5 flex flex-col justify-center">
         <p className="text-[10px] font-semibold uppercase tracking-widest text-white/60 mb-1">{today}</p>
-        <h1 className="text-xl font-bold text-white mb-1 leading-tight">Halo, Admin! 👋</h1>
+        <h1 className="text-xl font-bold text-white mb-1 leading-tight">Halo, {displayRole}! 👋</h1>
         <p className="text-[12px] text-white/70 max-w-md leading-relaxed">
-          Semua konten platform dalam kendalimu — kelola kursus, learning path, dan mahasiswa dari satu tempat.
+          {userRole === "superadmin"
+            ? "Kendali penuh atas seluruh platform — kelola admin, kursus, learning path, mahasiswa, token, aset, log aktivitas, dan periode dari satu tempat."
+            : "Semua konten platform dalam kendalimu — kelola kursus, learning path, dan mahasiswa dari satu tempat."}
         </p>
       </div>
     </div>
@@ -243,7 +246,8 @@ const EmptyState = ({ msg }: { msg: string }) => (
   <div className="h-[200px] flex items-center justify-center text-[11px] text-gray-400">{msg}</div>
 );
 
-const HomeDashboardAdmin = () => {
+const HomeDashboardAdmin = ({ userRole = "admin" }: { userRole?: string }) => {
+  const basePath = `/dashboard/${userRole === "superadmin" ? "superadmin" : "admin"}`;
   const [loading, setLoading] = useState(true);
   const [loadingChart, setLoadingChart] = useState(false);
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
@@ -352,13 +356,13 @@ const HomeDashboardAdmin = () => {
 
   return (
     <div className="space-y-3">
-      <GreetingBanner />
+      <GreetingBanner userRole={userRole} />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatCard label="Total Mahasiswa" sub="Terdaftar aktif" value={dashboardData?.cards.total_students?.toString() || "0"} gradient="linear-gradient(135deg,#5b21b6 0%,#7c3aed 100%)" labelColor="#C4B5FD" href="/dashboard/admin/pengguna/mahasiswa" icon={<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>} />
-        <StatCard label="Total Kursus" sub="Konten tersedia" value={dashboardData?.cards.total_courses?.toString() || "0"} gradient="linear-gradient(135deg,#0f766e 0%,#0d9488 100%)" labelColor="#99F6E4" href="/dashboard/admin/kursus" icon={<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>} />
-        <StatCard label="Learning Path" sub="Path aktif" value={dashboardData?.cards.total_learning_paths?.toString() || "0"} gradient="linear-gradient(135deg,#9a3412 0%,#ea580c 100%)" labelColor="#FED7AA" href="/dashboard/admin/learning-path" icon={<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>} />
-        <StatCard label="Kelas Aktif" sub="Semester ini" value={dashboardData?.cards.active_classes?.toString() || "0"} gradient="linear-gradient(135deg,#9f1239 0%,#e11d48 100%)" labelColor="#FECDD3" href="/dashboard/admin/kelas" icon={<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg>} />
+        <StatCard label="Total Mahasiswa" sub="Terdaftar aktif" value={dashboardData?.cards.total_students?.toString() || "0"} gradient="linear-gradient(135deg,#5b21b6 0%,#7c3aed 100%)" labelColor="#C4B5FD" href={`${basePath}/pengguna/mahasiswa`} icon={<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>} />
+        <StatCard label="Total Kursus" sub="Konten tersedia" value={dashboardData?.cards.total_courses?.toString() || "0"} gradient="linear-gradient(135deg,#0f766e 0%,#0d9488 100%)" labelColor="#99F6E4" href={`${basePath}/kursus`} icon={<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>} />
+        <StatCard label="Learning Path" sub="Path aktif" value={dashboardData?.cards.total_learning_paths?.toString() || "0"} gradient="linear-gradient(135deg,#9a3412 0%,#ea580c 100%)" labelColor="#FED7AA" href={`${basePath}/learning-path`} icon={<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>} />
+        <StatCard label="Kelas Aktif" sub="Semester ini" value={dashboardData?.cards.active_classes?.toString() || "0"} gradient="linear-gradient(135deg,#9f1239 0%,#e11d48 100%)" labelColor="#FECDD3" href={`${basePath}/kelas`} icon={<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg>} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -380,8 +384,8 @@ const HomeDashboardAdmin = () => {
                 key={c.id}
                 href={
                   c.type === "learning_path"
-                    ? `/dashboard/admin/learning-path/${c.id}`
-                    : `/dashboard/admin/kursus/${c.id}`
+                    ? `${basePath}/learning-path/${c.id}`
+                    : `${basePath}/kursus/${c.id}`
                 }
                 className="flex items-center gap-3 px-3 py-2 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
               >

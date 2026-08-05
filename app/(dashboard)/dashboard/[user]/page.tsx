@@ -35,7 +35,7 @@ const HomeDashboardPage = () => {
   // During loading, render based on cookie role (not always Admin)
   if (isLoading) {
     if (userRole.role === "admin" || userRole.role === "superadmin") {
-      return <HomeDashboardAdmin />;
+      return <HomeDashboardAdmin userRole={userRole.role} />;
     } else if (userRole.role === "lecture" || userRole.role === "assistant") {
       return <HomeDosenAsisten />;
     }
@@ -44,7 +44,7 @@ const HomeDashboardPage = () => {
   }
 
   if (userRole.role === "admin" || userRole.role === "superadmin") {
-    return <HomeDashboardAdmin />;
+    return <HomeDashboardAdmin userRole={userRole.role} />;
   } else if (userRole.role === "lecture" || userRole.role === "assistant") {
     return <HomeDosenAsisten />;
   }
