@@ -8,8 +8,9 @@ import Cookies from "js-cookie";
 import SkletonListKelas from "@/app/component/skleton/SkletonListKelas";
 import {
   getAllClassroomV3,
+  deleteClassroom,
 } from "@/app/api/kelas";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getRole } from "@/app/api/general";
 import Pagination from "@/app/component/general/PaginationCustom";
@@ -24,6 +25,11 @@ const HomeDashboardKelasPage = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [isTypeModalOpen, setIsTypeModalOpen] = useState(false);
+  const [deleteModal, setDeleteModal] = useState<{
+    open: boolean;
+    classroomId: number | null;
+    classroomName: string;
+  }>({ open: false, classroomId: null, classroomName: "" });
 
   // search feature
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -125,6 +131,23 @@ const HomeDashboardKelasPage = () => {
 
     return () => window.removeEventListener("resize", handleResize);
   }, [fetchData]);
+
+  const handleDeleteKelas = async () => {
+    if (!deleteModal.classroomId) return;
+    try {
+      await deleteClassroom(deleteModal.classroomId);
+      toast.success(`Kelas "${deleteModal.classroomName}" berhasil dihapus.`);
+      setDeleteModal({ open: false, classroomId: null, classroomName: "" });
+      fetchData();
+    } catch (error: any) {
+      const msg =
+        error?.response?.data?.meta?.message ||
+        error?.response?.data?.message ||
+        "Gagal menghapus kelas.";
+      toast.error(msg);
+      setDeleteModal({ open: false, classroomId: null, classroomName: "" });
+    }
+  };
 
   if (loading) return SkletonListKelas();
   if (error) return <p>{error}</p>;
@@ -343,6 +366,32 @@ const HomeDashboardKelasPage = () => {
                           Edit
                         </Link>
                       )}
+                      {role_user === "superadmin" && (
+                        <button
+                          disabled={classroom.student_count > 0}
+                          onClick={() => {
+                            if (classroom.student_count === 0) {
+                              setDeleteModal({
+                                open: true,
+                                classroomId: classroom.id,
+                                classroomName: classroom.name,
+                              });
+                            }
+                          }}
+                          title={
+                            classroom.student_count > 0
+                              ? `Tidak bisa dihapus — masih ada ${classroom.student_count} mahasiswa`
+                              : "Hapus Kelas"
+                          }
+                          className={`col-span-2 py-2.5 px-3 rounded-lg text-xs font-medium transition-all duration-300 text-center ${
+                            classroom.student_count > 0
+                              ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                              : "bg-red-500 hover:bg-red-600 text-white hover:scale-[1.02] focus:ring-2 focus:ring-red-500/50 focus:outline-none"
+                          }`}
+                        >
+                          Hapus Kelas
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))
@@ -545,6 +594,42 @@ const HomeDashboardKelasPage = () => {
                                 </svg>
                               </Link>
                             )}
+
+                            {role_user === "superadmin" && (
+                              <button
+                                disabled={classroom.student_count > 0}
+                                onClick={() => {
+                                  if (classroom.student_count === 0) {
+                                    setDeleteModal({
+                                      open: true,
+                                      classroomId: classroom.id,
+                                      classroomName: classroom.name,
+                                    });
+                                  }
+                                }}
+                                title={
+                                  classroom.student_count > 0
+                                    ? `Tidak bisa dihapus — masih ada ${classroom.student_count} mahasiswa`
+                                    : "Hapus Kelas"
+                                }
+                                className={`p-1.5 rounded-[6px] transition-all duration-300 focus:outline-none ${
+                                  classroom.student_count > 0
+                                    ? "bg-gray-200 cursor-not-allowed"
+                                    : "bg-red-500 hover:bg-red-600 hover:scale-105 focus:ring-2 focus:ring-red-500/50"
+                                }`}
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  height="16px"
+                                  viewBox="0 0 24 24"
+                                  width="16px"
+                                  className={classroom.student_count > 0 ? "fill-gray-400" : "fill-white"}
+                                >
+                                  <path d="M0 0h24v24H0z" fill="none" />
+                                  <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+                                </svg>
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -617,6 +702,46 @@ const HomeDashboardKelasPage = () => {
       </Modal>
 
       <ToastContainer />
+
+      {/* Modal Konfirmasi Hapus Kelas (superadmin only) */}
+      <Modal
+        isOpen={deleteModal.open}
+        onClose={() => setDeleteModal({ open: false, classroomId: null, classroomName: "" })}
+        title="Hapus Kelas"
+      >
+        <div className="p-2 sm:p-4">
+          <div className="flex flex-col items-center gap-3 text-center">
+            <div className="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" height="28px" viewBox="0 0 24 24" width="28px" className="fill-red-600">
+                <path d="M0 0h24v24H0z" fill="none" />
+                <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+              </svg>
+            </div>
+            <div>
+              <p className="font-semibold text-[#1E2A4A] text-base">
+                Hapus kelas ini?
+              </p>
+              <p className="text-sm text-[#7A85A3] mt-1">
+                Kelas <span className="font-medium text-[#1E3A8A]">&quot;{deleteModal.classroomName}&quot;</span> akan dihapus permanen dan tidak dapat dikembalikan.
+              </p>
+            </div>
+            <div className="flex gap-3 w-full mt-2">
+              <button
+                onClick={() => setDeleteModal({ open: false, classroomId: null, classroomName: "" })}
+                className="flex-1 border border-gray-300 text-gray-700 py-2 px-4 rounded-lg text-sm font-medium hover:bg-gray-50 transition-all"
+              >
+                Batal
+              </button>
+              <button
+                onClick={handleDeleteKelas}
+                className="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded-lg text-sm font-medium transition-all"
+              >
+                Ya, Hapus
+              </button>
+            </div>
+          </div>
+        </div>
+      </Modal>
     </>
   );
 };

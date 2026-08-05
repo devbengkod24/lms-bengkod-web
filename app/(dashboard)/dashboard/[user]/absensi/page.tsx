@@ -13,7 +13,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import PdfViewer from "@/app/component/general/PDFView";
-import { getAllAbsence, postUpdateStatusAbsence } from "@/app/api/absence";
+import { getAllAbsence, postUpdateStatusAbsence, getAbsenceStats } from "@/app/api/absence";
 import Pagination from "@/app/component/general/PaginationCustom";
 import { getRole } from "@/app/api/general";
 
@@ -23,7 +23,7 @@ const StatusFilterDropdown = ({
 }: {
   onFilterChange: (status: string) => void;
 }) => {
-  const [selectedStatus, setSelectedStatus] = useState<string>("menunggu");
+  const [selectedStatus, setSelectedStatus] = useState<string>("semua");
 
   const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;
@@ -37,6 +37,7 @@ const StatusFilterDropdown = ({
       onChange={handleStatusChange}
       className="w-full  p-2 pl-3 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
     >
+      <option value="semua">Semua Status</option>
       <option value="menunggu">Menunggu</option>
       <option value="approved">Diterima</option>
       <option value="rejected">Ditolak</option>
@@ -63,12 +64,13 @@ const HomeDashboardAbsensiPage = () => {
   const [approvalAction, setApprovalAction] = useState<
     "approve" | "reject" | null
   >(null);
-  const [filteredStatus, setFilteredStatus] = useState<string>("menunggu");
+  const [filteredStatus, setFilteredStatus] = useState<string>("semua");
 
   const [totalAll, setTotalAll] = useState(0);
   const [totalMenunggu, setTotalMenunggu] = useState(0);
   const [totalApproved, setTotalApproved] = useState(0);
   const [totalRejected, setTotalRejected] = useState(0);
+  const [totalAbsensi, setTotalAbsensi] = useState(0);
 
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [isKetModalOpen, setIsKetModalOpen] = useState(false);
@@ -121,7 +123,7 @@ const HomeDashboardAbsensiPage = () => {
       if (response) {
         setDataAbsence(response.data);
         setTotalPages(response.meta.pagination.total_pages);
-        countStatus(response.data);
+        setTotalAbsensi(response.meta.pagination.total); // total semua data dari BE
       }
     } catch (error) {
       
@@ -142,19 +144,24 @@ const HomeDashboardAbsensiPage = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, [fetchData]);
 
-  const countStatus = (data: Absence[] | undefined) => {
-    const totalApproved =
-      data?.filter((izin) => izin.approve_status === 2).length || 0;
-    const totalRejected =
-      data?.filter((izin) => izin.approve_status === 3).length || 0;
-    const totalMenunggu =
-      data?.filter((izin) => izin.approve_status === 1).length || 0;
+  const fetchStats = useCallback(async () => {
+    if (!user.role) return;
+    try {
+      const response = await getAbsenceStats(user.role);
+      if (response) {
+        setTotalAll(response.data.total);
+        setTotalMenunggu(response.data.menunggu);
+        setTotalApproved(response.data.diterima);
+        setTotalRejected(response.data.ditolak);
+      }
+    } catch (error) {
+      // gagal ambil stats tidak perlu reload paksa seperti fetchData
+    }
+  }, [user.role]);
 
-    setTotalAll(data?.length || 0);
-    setTotalMenunggu(totalMenunggu);
-    setTotalApproved(totalApproved);
-    setTotalRejected(totalRejected);
-  };
+  useEffect(() => {
+    fetchStats();
+  }, [fetchStats]);
 
   // update status
   const openModalForApproval = (idClassroom: number, idAbsence: number) => {
@@ -195,6 +202,7 @@ const HomeDashboardAbsensiPage = () => {
 
         // mari dapatkan datanya lagi
         fetchData();
+        fetchStats();
 
         setIsKetModalOpen(false);
       } catch (error) {
@@ -227,6 +235,8 @@ const HomeDashboardAbsensiPage = () => {
 
   const getStatusLabel = (status: string) => {
     switch (status) {
+      case "semua":
+        return "Absensi";
       case "approved":
         return "Diterima";
       case "rejected":
@@ -238,13 +248,16 @@ const HomeDashboardAbsensiPage = () => {
 
   const filteredData =
     DataAbsence?.filter((izin) => {
+      if (filteredStatus === "semua") {
+        return true; // Tampilkan semua data
+      }
       if (filteredStatus === "approved") {
         return izin.approve_status === 2;
       }
       if (filteredStatus === "rejected") {
         return izin.approve_status === 3;
       }
-      return izin.approve_status === 1; // Default "Menunggu"
+      return izin.approve_status === 1; // "Menunggu"
     }) || [];
 
   return (
@@ -347,7 +360,39 @@ const HomeDashboardAbsensiPage = () => {
         </div>
 
         {/* STAT CARDS */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3.5">
+
+          <div className="bg-white rounded-[14px] p-4 border border-gray-200 flex items-center gap-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md relative overflow-hidden">
+            <div
+              className="absolute top-0 left-0 right-0 h-[3px]"
+              style={{ background: "linear-gradient(90deg, #8B5CF6, #A78BFA)" }}
+            />
+            <div className="w-12 h-12 rounded-[9px] bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+                <path d="M9 12h6" />
+                <path d="M9 16h6" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-[30px] font-bold text-[#1E2A4A] leading-none">
+                {totalAbsensi}
+              </p>
+              <p className="text-xs text-[#7A85A3] mt-1">Total Absensi</p>
+            </div>
+          </div>
+          
           <div className="bg-white rounded-[14px] p-4 border border-gray-200 flex items-center gap-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md relative overflow-hidden">
             <div
               className="absolute top-0 left-0 right-0 h-[3px]"
@@ -376,7 +421,6 @@ const HomeDashboardAbsensiPage = () => {
                 {totalAll}
               </p>
               <p className="text-xs text-[#7A85A3] mt-1">Total Pengajuan</p>
-
             </div>
           </div>
 
@@ -406,7 +450,6 @@ const HomeDashboardAbsensiPage = () => {
                 {totalMenunggu}
               </p>
               <p className="text-xs text-[#7A85A3] mt-1">Menunggu</p>
-
             </div>
           </div>
 
@@ -436,7 +479,6 @@ const HomeDashboardAbsensiPage = () => {
                 {totalApproved}
               </p>
               <p className="text-xs text-[#7A85A3] mt-1">Diterima</p>
-
             </div>
           </div>
 
@@ -467,10 +509,10 @@ const HomeDashboardAbsensiPage = () => {
                 {totalRejected}
               </p>
               <p className="text-xs text-[#7A85A3] mt-1">Ditolak</p>
-
             </div>
           </div>
         </div>
+
 
         {/* Search + Filter */}
         <div className="flex flex-col w-full md:flex-row sm:justify-between items-center gap-2">
@@ -670,11 +712,8 @@ const HomeDashboardAbsensiPage = () => {
                     <th className="px-6 py-4 text-left font-medium min-w-[150px]">
                       Mata Kuliah
                     </th>
-                    <th className="px-6 py-4 text-center font-medium w-32">
-                      Pertemuan
-                    </th>
-                    <th className="px-6 py-4 text-center font-medium min-w-[120px]">
-                      Tanggal
+                    <th className="px-4 py-4 text-center font-medium min-w-[150px]">
+                      Pertemuan &amp; Tanggal
                     </th>
                     <th className="px-6 py-4 text-left font-medium min-w-[150px]">
                       Keterangan
@@ -716,14 +755,14 @@ const HomeDashboardAbsensiPage = () => {
                         <td className="px-6 py-4 text-sm text-[#888888] min-w-[150px] whitespace-normal break-words">
                           {izin.presence?.classroom_name}
                         </td>
-                        <td className="px-6 py-4 text-center w-32">
-                          <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-[6px] text-xs font-medium whitespace-nowrap">
-                            Pertemuan {izin.presence.week}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-center min-w-[120px]">
-                          <div className="bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs whitespace-nowrap">
-                            {izin.approve_changed_at_formatted}
+                        <td className="px-4 py-4 text-center min-w-[150px]">
+                          <div className="flex flex-col items-center gap-1">
+                            <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-[6px] text-xs font-medium whitespace-nowrap">
+                              Pertemuan {izin.presence.week}
+                            </span>
+                            <div className="bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs whitespace-nowrap">
+                              {izin.approve_changed_at_formatted}
+                            </div>
                           </div>
                         </td>
                         <td className="px-6 py-4 text-sm text-[#888888] min-w-[150px] whitespace-normal break-words">
@@ -841,7 +880,7 @@ const HomeDashboardAbsensiPage = () => {
                   ) : (
                     <tr>
                       <td
-                        colSpan={10}
+                        colSpan={9}
                         className="px-6 py-8 text-center text-[#888888]"
                       >
                         <div className="flex flex-col items-center gap-2">
