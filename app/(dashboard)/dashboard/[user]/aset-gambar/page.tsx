@@ -180,7 +180,7 @@ const HomeDashboardAsetGambarPage = () => {
                 </th>
                 <th
                   className="px-4 py-4 text-left font-medium"
-                  style={{ width: "120px" }}
+                  style={{ width: "112px", minWidth: "112px", maxWidth: "112px" }}
                 >
                   Image
                 </th>
@@ -212,14 +212,14 @@ const HomeDashboardAsetGambarPage = () => {
                     >
                       {index + 1}
                     </td>
-                    <td className="px-4 py-4" style={{ width: "120px" }}>
+                    <td className="px-4 py-4" style={{ width: "112px", minWidth: "112px", maxWidth: "112px" }}>
                       <div className="flex justify-center">
                         <Image
                           src={`${listImage.full_url}`}
                           alt="Aset Image"
-                          width={96}
-                          height={64}
-                          className="w-24 h-16 object-cover rounded-[6px] transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-lg cursor-pointer"
+                          width={80}
+                          height={56}
+                          className="w-20 h-14 flex-shrink-0 object-cover rounded-[6px] transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-lg cursor-pointer"
                           onClick={() => handleImageClick(listImage.id)}
                         />
                       </div>

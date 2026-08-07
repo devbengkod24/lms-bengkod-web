@@ -51,11 +51,6 @@ const TambahKelasFreePage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.name || !formData.path_id || !formData.start_class || !formData.end_class) {
-      toast.error("Mohon lengkapi field wajib");
-      return;
-    }
-
     setIsLoading(true);
     try {
       const response = await createClassroomV3({

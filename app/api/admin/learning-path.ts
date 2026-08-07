@@ -111,8 +111,37 @@ export const putAdminLearningPath2 = async (
     type_path: typePath,
   });
 
-// Delete Lerning Path
+// Delete / Arsipkan Learning Path (admin — sekarang soft delete / arsip di BE)
 export const deleteAdminLerningPath = async (
   learning_path_id: number
 ): Promise<AxiosResponse> =>
   deleteRequest(`/api/v1/admin/learning-paths/${learning_path_id}`);
+
+// Pulihkan Learning Path dari arsip (admin & superadmin)
+export const restoreAdminLearningPath = async (
+  learning_path_id: number
+): Promise<AxiosResponse> =>
+  createPostRequest(
+    `/api/v1/admin/learning-paths/${learning_path_id}/restore`,
+    {}
+  );
+
+// Hapus Permanen Learning Path (superadmin only — hanya untuk path yang benar-benar kosong)
+export const permanentDeleteLearningPath = async (
+  learning_path_id: number
+): Promise<AxiosResponse> =>
+  deleteRequest(
+    `/api/v1/superadmin/learning-paths/${learning_path_id}/destroy`
+  );
+
+// List Learning Path dengan filter status (aktif | arsip | semua)
+export const getAdminListLearningPathByStatus = async (
+  search: string,
+  page: number,
+  limit: number,
+  status: "active" | "archived" | "all" = "active"
+): Promise<AxiosResponse> =>
+  createRequest(
+    `/api/v1/admin/learning-paths?search=${search}&page=${page}&limit=${limit}${status !== "active" ? `&status=${status}` : ""}`
+  );
+

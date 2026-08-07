@@ -178,22 +178,6 @@ const TambahKelasPremiumPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const requiredFields: (keyof PremiumClassForm)[] = [
-      "name",
-      "path_id",
-      "class_category_id",
-      "lecture_id",
-      "start_class",
-      "end_class",
-    ];
-    const missing = requiredFields.filter((f) => !formData[f]);
-    if (missing.length > 0 || formData.assistants.length === 0) {
-      toast.error(
-        "Mohon lengkapi semua field wajib (termasuk minimal 1 asisten)"
-      );
-      return;
-    }
-
     setIsLoading(true);
     try {
       const response = await createClassroomV3({
@@ -305,13 +289,37 @@ const TambahKelasPremiumPage = () => {
                   value={lectureSearch}
                   onChange={(e) => {
                     setLectureSearch(e.target.value);
+                    // Reset lecture_id jika user mengedit ulang teks
+                    setFormData((p) => ({ ...p, lecture_id: undefined }));
                     setShowLectureDropdown(true);
                   }}
                   onFocus={() => setShowLectureDropdown(true)}
                   placeholder="Cari dosen..."
                   aria-label="Dosen Pengampu"
-                  className="px-3 py-2 text-sm border border-gray-200 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+                  className={`px-3 py-2 text-sm border rounded-lg w-full focus:outline-none focus:ring-2 transition-all ${
+                    lectureSearch && !formData.lecture_id
+                      ? "border-red-400 focus:ring-red-100 focus:border-red-500"
+                      : formData.lecture_id
+                      ? "border-green-400 focus:ring-green-100 focus:border-green-500"
+                      : "border-gray-200 focus:ring-blue-100 focus:border-[#185FA5]"
+                  }`}
                 />
+                {/* Ikon status: centang hijau jika sudah pilih, silang merah jika belum */}
+                {lectureSearch && (
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs">
+                    {formData.lecture_id ? (
+                      <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" className="fill-green-500">
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                      </svg>
+                    ) : (
+                      <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" className="fill-red-400">
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                      </svg>
+                    )}
+                  </span>
+                )}
                 {showLectureDropdown && lectureSearch && filteredLectures.length > 0 && (
                   <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-48 overflow-y-auto">
                     {filteredLectures.map((l) => (
@@ -330,6 +338,11 @@ const TambahKelasPremiumPage = () => {
                   </div>
                 )}
               </div>
+              {lectureSearch && !formData.lecture_id && (
+                <p className="text-xs text-red-500 mt-0.5">
+                  Pilih dosen dari dropdown ↑
+                </p>
+              )}
             </div>
           </div>
 

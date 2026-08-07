@@ -82,11 +82,6 @@ const EditKelasFreePage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.name || !formData.path_id || !formData.end_class) {
-      toast.error("Mohon lengkapi field wajib");
-      return;
-    }
-
     setIsLoading(true);
     try {
       const { is_free: _isFree, start_class: _startClass, ...editableData } = formData;

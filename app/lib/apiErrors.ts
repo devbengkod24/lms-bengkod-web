@@ -124,8 +124,12 @@ export function getApiErrorMessage(
     error?.response?.data?.message ||
     error?.message;
 
-  // Hindari mengembalikan pesan internal axios/request.ts seperti "API Request for..."
-  if (metaMessage && typeof metaMessage === "string" && !metaMessage.startsWith("API Request for")) {
+  // Hindari mengembalikan pesan internal axios/request.ts seperti "API Request for..." / "API POST Request for..."
+  const isInternalMsg = (s: string) =>
+    /^API\s+(GET|POST|PUT|DELETE|PATCH)?\s*Request for/.test(s) ||
+    s.startsWith("API Request for");
+
+  if (metaMessage && typeof metaMessage === "string" && !isInternalMsg(metaMessage)) {
     return translateAttempts(metaMessage);
   }
 

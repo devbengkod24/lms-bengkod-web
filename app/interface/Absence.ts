@@ -35,6 +35,13 @@ export interface statusAbsence {
   approve_note: string;
 }
 
+export interface AbsenceStats {
+  total: number;
+  menunggu: number;
+  diterima: number;
+  ditolak: number;
+}
+
 // export interface ResponAbsence {
 //   absence: Absence[];
 //   presence: Presence[];
