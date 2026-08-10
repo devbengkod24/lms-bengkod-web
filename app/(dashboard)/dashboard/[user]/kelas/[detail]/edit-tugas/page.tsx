@@ -270,7 +270,6 @@ export default function DetailEditKelas() {
 
       const payload = {
         title: data.title,
-        type: data.assignmentType || "task",
         builder_fields: builderFields,
         start_time: data.startTime || new Date().toISOString(),
         end_time: data.deadline || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
@@ -389,10 +388,6 @@ export default function DetailEditKelas() {
           {/* RIGHT: PROPERTIES PANEL (width 72) */}
           <div className="w-72 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 h-full flex flex-col overflow-hidden">
             <div className="p-4 border-b border-[#e2e8f0]">
-              <div className="w-32 h-4 bg-gray-200 rounded" />
-              <div className="w-full h-10 bg-gray-100 rounded-[8px] mt-3" />
-            </div>
-            <div className="p-4 border-b border-[#e2e8f0]">
               <div className="w-24 h-4 bg-gray-200 rounded" />
               <div className="w-36 h-5 bg-gray-100 rounded mt-2" />
             </div>
@@ -429,6 +424,7 @@ export default function DetailEditKelas() {
         onPreview={handlePreview}
         showHeaderButtons={true}
         showConfigPanel={true}
+        showTypeSelector={false}
         assignmentType={initialAssignmentType}
         fromPreview={fromPreview}
         isAdmin={isAdmin}
