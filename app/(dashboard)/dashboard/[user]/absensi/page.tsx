@@ -45,6 +45,12 @@ const StatusFilterDropdown = ({
   );
 };
 
+const STATUS_MAP: Record<string, number | undefined> = {
+  menunggu: 1,
+  approved: 2,
+  rejected: 3,
+};
+
 const HomeDashboardAbsensiPage = () => {
   const access_token = Cookies.get("access_token");
   const role_user = Cookies.get("user_role");
@@ -111,25 +117,29 @@ const HomeDashboardAbsensiPage = () => {
   const fetchData = useCallback(async () => {
     if (!user.role) return;
     try {
-      let response;
-
-      response = await getAllAbsence(
+      const approveStatus = STATUS_MAP[filteredStatus];
+      const response: any = await getAllAbsence(
         searchTerm,
         currentPage,
         itemsPerPage,
-        user.role
+        user.role,
+        approveStatus
       );
 
       if (response) {
-        setDataAbsence(response.data);
+        const data: Absence[] = response.data || [];
+        setDataAbsence(data);
         setTotalPages(response.meta.pagination.total_pages);
-        setTotalAbsensi(response.meta.pagination.total); // total semua data dari BE
+        setTotalAbsensi(data.length);
+        setTotalMenunggu(data.filter((item: Absence) => item.approve_status === 1).length);
+        setTotalApproved(data.filter((item: Absence) => item.approve_status === 2).length);
+        setTotalRejected(data.filter((item: Absence) => item.approve_status === 3).length);
       }
     } catch (error) {
       
       window.location.reload();
     }
-  }, [role_user, searchTerm, access_token, currentPage, itemsPerPage, user]);
+  }, [role_user, searchTerm, access_token, currentPage, itemsPerPage, user, filteredStatus]);
 
   useEffect(() => {
     fetchData();
@@ -144,18 +154,16 @@ const HomeDashboardAbsensiPage = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, [fetchData]);
 
+  // fetchStats — Total Perizinan global, tidak terpengaruh filter/halaman
   const fetchStats = useCallback(async () => {
     if (!user.role) return;
     try {
       const response = await getAbsenceStats(user.role);
       if (response) {
         setTotalAll(response.data.total);
-        setTotalMenunggu(response.data.menunggu);
-        setTotalApproved(response.data.diterima);
-        setTotalRejected(response.data.ditolak);
       }
     } catch (error) {
-      // gagal ambil stats tidak perlu reload paksa seperti fetchData
+      // gagal ambil stats tidak perlu reload paksa
     }
   }, [user.role]);
 
@@ -163,7 +171,7 @@ const HomeDashboardAbsensiPage = () => {
     fetchStats();
   }, [fetchStats]);
 
-  // update status
+
   const openModalForApproval = (idClassroom: number, idAbsence: number) => {
     setSelectedIdClassroom(idClassroom);
     setSelectedIdAbsence(idAbsence);
@@ -231,6 +239,7 @@ const HomeDashboardAbsensiPage = () => {
 
   const handleFilterChange = (status: string) => {
     setFilteredStatus(status);
+    setCurrentPage(1);
   };
 
   const getStatusLabel = (status: string) => {
@@ -246,19 +255,8 @@ const HomeDashboardAbsensiPage = () => {
     }
   };
 
-  const filteredData =
-    DataAbsence?.filter((izin) => {
-      if (filteredStatus === "semua") {
-        return true; // Tampilkan semua data
-      }
-      if (filteredStatus === "approved") {
-        return izin.approve_status === 2;
-      }
-      if (filteredStatus === "rejected") {
-        return izin.approve_status === 3;
-      }
-      return izin.approve_status === 1; // "Menunggu"
-    }) || [];
+  // Filter dilakukan server-side via ?approve_status param — data dari BE sudah terfilter
+  const filteredData = DataAbsence || [];
 
   return (
     <>
@@ -365,37 +363,6 @@ const HomeDashboardAbsensiPage = () => {
           <div className="bg-white rounded-[14px] p-4 border border-gray-200 flex items-center gap-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md relative overflow-hidden">
             <div
               className="absolute top-0 left-0 right-0 h-[3px]"
-              style={{ background: "linear-gradient(90deg, #8B5CF6, #A78BFA)" }}
-            />
-            <div className="w-12 h-12 rounded-[9px] bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-                <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
-                <path d="M9 12h6" />
-                <path d="M9 16h6" />
-              </svg>
-            </div>
-            <div>
-              <p className="text-[30px] font-bold text-[#1E2A4A] leading-none">
-                {totalAbsensi}
-              </p>
-              <p className="text-xs text-[#7A85A3] mt-1">Total Absensi</p>
-            </div>
-          </div>
-          
-          <div className="bg-white rounded-[14px] p-4 border border-gray-200 flex items-center gap-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md relative overflow-hidden">
-            <div
-              className="absolute top-0 left-0 right-0 h-[3px]"
               style={{ background: "linear-gradient(90deg, #1D4ED8, #06B6D4)" }}
             />
             <div className="w-12 h-12 rounded-[9px] bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
@@ -419,6 +386,37 @@ const HomeDashboardAbsensiPage = () => {
             <div>
               <p className="text-[30px] font-bold text-[#1E2A4A] leading-none">
                 {totalAll}
+              </p>
+              <p className="text-xs text-[#7A85A3] mt-1">Total Perizinan</p>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-[14px] p-4 border border-gray-200 flex items-center gap-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md relative overflow-hidden">
+            <div
+              className="absolute top-0 left-0 right-0 h-[3px]"
+              style={{ background: "linear-gradient(90deg, #8B5CF6, #A78BFA)" }}
+            />
+            <div className="w-12 h-12 rounded-[9px] bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+                <path d="M9 12h6" />
+                <path d="M9 16h6" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-[30px] font-bold text-[#1E2A4A] leading-none">
+                {totalAbsensi}
               </p>
               <p className="text-xs text-[#7A85A3] mt-1">Total Pengajuan</p>
             </div>
