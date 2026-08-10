@@ -118,7 +118,7 @@ const HomeDashboardAbsensiPage = () => {
     if (!user.role) return;
     try {
       const approveStatus = STATUS_MAP[filteredStatus];
-      const response = await getAllAbsence(
+      const response: any = await getAllAbsence(
         searchTerm,
         currentPage,
         itemsPerPage,

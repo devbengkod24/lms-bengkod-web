@@ -1,6 +1,6 @@
 // "use server";
 "use client";
-import Axios, { AxiosRequestConfig, ResponseType } from "axios";
+import Axios, { AxiosResponse, AxiosRequestConfig, ResponseType } from "axios";
 import { cookies } from "next/headers";
 import Cookies from "js-cookie";
 
