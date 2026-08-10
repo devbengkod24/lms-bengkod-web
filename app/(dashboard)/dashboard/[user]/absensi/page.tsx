@@ -127,9 +127,13 @@ const HomeDashboardAbsensiPage = () => {
       );
 
       if (response) {
-        setDataAbsence(response.data);
+        const data: Absence[] = response.data || [];
+        setDataAbsence(data);
         setTotalPages(response.meta.pagination.total_pages);
-        setTotalAbsensi(response.meta.pagination.count);
+        setTotalAbsensi(data.length);
+        setTotalMenunggu(data.filter((item: Absence) => item.approve_status === 1).length);
+        setTotalApproved(data.filter((item: Absence) => item.approve_status === 2).length);
+        setTotalRejected(data.filter((item: Absence) => item.approve_status === 3).length);
       }
     } catch (error) {
       
@@ -150,18 +154,16 @@ const HomeDashboardAbsensiPage = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, [fetchData]);
 
+  // fetchStats — Total Perizinan global, tidak terpengaruh filter/halaman
   const fetchStats = useCallback(async () => {
     if (!user.role) return;
     try {
       const response = await getAbsenceStats(user.role);
       if (response) {
         setTotalAll(response.data.total);
-        setTotalMenunggu(response.data.menunggu);
-        setTotalApproved(response.data.diterima);
-        setTotalRejected(response.data.ditolak);
       }
     } catch (error) {
-      // gagal ambil stats tidak perlu reload paksa seperti fetchData
+      // gagal ambil stats tidak perlu reload paksa
     }
   }, [user.role]);
 
@@ -169,7 +171,7 @@ const HomeDashboardAbsensiPage = () => {
     fetchStats();
   }, [fetchStats]);
 
-  // update status
+
   const openModalForApproval = (idClassroom: number, idAbsence: number) => {
     setSelectedIdClassroom(idClassroom);
     setSelectedIdAbsence(idAbsence);
