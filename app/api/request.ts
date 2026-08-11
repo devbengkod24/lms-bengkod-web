@@ -8,7 +8,7 @@ const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 
 // Request
 // Access Token + URL
-export const createRequest = async (url: string): Promise<AxiosResponse> => {
+export const createRequest = async (url: string): Promise<any> => {
   const access_token = Cookies.get("access_token");
   
   // const access_token = cookies().get("access_token")?.value ?? "";
@@ -47,7 +47,7 @@ export const createRequest = async (url: string): Promise<AxiosResponse> => {
 export const createRequestDownload = async (
   url: string,
   config: AxiosRequestConfig = {}
-): Promise<AxiosResponse> => {
+): Promise<any> => {
   const access_token = Cookies.get("access_token");
   // const access_token = cookies().get("access_token")?.value ?? "";
 
@@ -76,7 +76,7 @@ export const createRequestDownload = async (
 export const createPostRequest = async (
   url: string,
   data?: Record<string, any> | FormData
-): Promise<AxiosResponse> => {
+): Promise<any> => {
   try {
     const access_token = Cookies.get("access_token");
     // const access_token = cookies().get("access_token")?.value ?? "";
@@ -127,7 +127,7 @@ export const createPutRequest = async (
   url: string,
   data: any,
   access_token?: string
-): Promise<AxiosResponse> => {
+): Promise<any> => {
   try {
     const access_token = Cookies.get("access_token");
     // const access_token = cookies().get("access_token")?.value ?? "";
@@ -163,7 +163,7 @@ export const createPatchRequest = async (
   url: string,
   data: any,
   access_token?: string
-): Promise<AxiosResponse> => {
+): Promise<any> => {
   try {
     const access_token = Cookies.get("access_token");
     // const access_token = cookies().get("access_token")?.value ?? "";
@@ -198,7 +198,7 @@ export const createPatchRequest = async (
 };
 
 // Delete
-export const deleteRequest = async (url: string): Promise<AxiosResponse> => {
+export const deleteRequest = async (url: string): Promise<any> => {
   try {
     const access_token = Cookies.get("access_token");
     // const access_token = cookies().get("access_token")?.value ?? "";
@@ -218,7 +218,7 @@ export const deleteRequest = async (url: string): Promise<AxiosResponse> => {
 // No Auth
 export const createRequestNoAuth = async (
   url: string
-): Promise<AxiosResponse> => {
+): Promise<any> => {
   try {
     const response: AxiosResponse = await Axios.get(`${API_URL}${url}`);
     return response.data;
@@ -249,7 +249,7 @@ export const createRequestNoAuth = async (
 export const createPostRequestNoAuth = async (
   url: string,
   data?: Record<string, any> | FormData
-): Promise<AxiosResponse> => {
+): Promise<any> => {
   try {
     const response: AxiosResponse = await Axios.post(`${API_URL}${url}`, data);
     return response.data;

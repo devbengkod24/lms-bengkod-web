@@ -110,6 +110,7 @@ export const MilkdownEditor: FC<MilkdownEditorProps> = ({
         update: () => {},
       });
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onChange, setCrepeAPI]);
 
   return (

@@ -62,6 +62,7 @@ interface TugasFormBuilderProps {
   onPreview?: (data: { title: string; blocks: Block[]; startTime: string; deadline: string }) => void; // Called when preview button is clicked (instead of showing modal)
   showHeaderButtons?: boolean;
   showConfigPanel?: boolean; // Show right panel for type configuration (for kelas)
+  showTypeSelector?: boolean; // Show type selector (Tipe Penugasan) in config panel — hide on edit mode
   isAdmin?: boolean; // true ketika dipanggil oleh admin, false untuk assistant
 }
 
@@ -213,6 +214,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   onPreview,
   showHeaderButtons = true,
   showConfigPanel = false,
+  showTypeSelector = true,
   isAdmin = true,
 }) => {
   const storageKey = itemId || courseId || "";
@@ -1171,7 +1173,7 @@ return (
         {/* RIGHT: PROPERTIES PANEL */}
         <div className="w-72 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-140px)] flex flex-col overflow-hidden">
           {/* Assignment Type Configuration - for kelas */}
-          {showConfigPanel && (
+          {showConfigPanel && showTypeSelector && (
             <div className="px-4 pt-4 pb-3 border-b border-[#e2e8f0]">
               <p className="text-xs font-bold text-[#888888] uppercase tracking-wider">Tipe Penugasan</p>
               <select
