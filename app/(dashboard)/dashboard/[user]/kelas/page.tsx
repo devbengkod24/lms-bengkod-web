@@ -44,10 +44,10 @@ const HomeDashboardKelasPage = () => {
   const [user, setUser] = useState({
     role: "",
   });
-  const itemsPerPage = 10;
-
   // mobile size
   const [isMobile, setIsMobile] = useState<boolean>(false);
+
+  const itemsPerPage = isMobile ? 1000 : 10;
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -119,17 +119,19 @@ const HomeDashboardKelasPage = () => {
     kategoriFilter,
   ]);
 
+  // Set isMobile on mount + resize (run once)
   useEffect(() => {
-    fetchData();
-
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 650);
     };
-
     window.addEventListener("resize", handleResize);
     handleResize();
-
     return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Fetch data setiap kali fetchData berubah (termasuk saat itemsPerPage berubah karena isMobile)
+  useEffect(() => {
+    fetchData();
   }, [fetchData]);
 
   const handleDeleteKelas = async () => {
@@ -642,12 +644,14 @@ const HomeDashboardKelasPage = () => {
         )}
       </div>
 
-      {/* Pagination Controls */}
-      <Pagination
-        totalPages={totalPages}
-        currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
-      />
+      {/* Pagination Controls — hanya tampil di desktop/table view */}
+      {!isMobile && (
+        <Pagination
+          totalPages={totalPages}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+        />
+      )}
 
       {/* Pilih Tipe Kelas (Free / Premium) */}
       <Modal

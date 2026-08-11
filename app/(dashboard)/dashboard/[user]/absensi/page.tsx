@@ -130,10 +130,6 @@ const HomeDashboardAbsensiPage = () => {
         const data: Absence[] = response.data || [];
         setDataAbsence(data);
         setTotalPages(response.meta.pagination.total_pages);
-        setTotalAbsensi(data.length);
-        setTotalMenunggu(data.filter((item: Absence) => item.approve_status === 1).length);
-        setTotalApproved(data.filter((item: Absence) => item.approve_status === 2).length);
-        setTotalRejected(data.filter((item: Absence) => item.approve_status === 3).length);
       }
     } catch (error) {
       
@@ -154,13 +150,18 @@ const HomeDashboardAbsensiPage = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, [fetchData]);
 
-  // fetchStats — Total Perizinan global, tidak terpengaruh filter/halaman
+  // fetchStats — Total global per status, tidak terpengaruh filter/paginasi
   const fetchStats = useCallback(async () => {
     if (!user.role) return;
     try {
       const response = await getAbsenceStats(user.role);
-      if (response) {
-        setTotalAll(response.data.total);
+      if (response?.data) {
+        const stats: { total: number; menunggu: number; diterima: number; ditolak: number } = response.data;
+        setTotalAll(stats.total ?? 0);
+        setTotalMenunggu(stats.menunggu ?? 0);
+        setTotalApproved(stats.diterima ?? 0);
+        setTotalRejected(stats.ditolak ?? 0);
+        setTotalAbsensi((stats.menunggu ?? 0) + (stats.diterima ?? 0) + (stats.ditolak ?? 0));
       }
     } catch (error) {
       // gagal ambil stats tidak perlu reload paksa
@@ -358,7 +359,7 @@ const HomeDashboardAbsensiPage = () => {
         </div>
 
         {/* STAT CARDS */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3.5">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
 
           <div className="bg-white rounded-[14px] p-4 border border-gray-200 flex items-center gap-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md relative overflow-hidden">
             <div
@@ -366,37 +367,6 @@ const HomeDashboardAbsensiPage = () => {
               style={{ background: "linear-gradient(90deg, #1D4ED8, #06B6D4)" }}
             />
             <div className="w-12 h-12 rounded-[9px] bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
-            </div>
-            <div>
-              <p className="text-[30px] font-bold text-[#1E2A4A] leading-none">
-                {totalAll}
-              </p>
-              <p className="text-xs text-[#7A85A3] mt-1">Total Perizinan</p>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-[14px] p-4 border border-gray-200 flex items-center gap-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md relative overflow-hidden">
-            <div
-              className="absolute top-0 left-0 right-0 h-[3px]"
-              style={{ background: "linear-gradient(90deg, #8B5CF6, #A78BFA)" }}
-            />
-            <div className="w-12 h-12 rounded-[9px] bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="22"
@@ -416,7 +386,7 @@ const HomeDashboardAbsensiPage = () => {
             </div>
             <div>
               <p className="text-[30px] font-bold text-[#1E2A4A] leading-none">
-                {totalAbsensi}
+                {totalAll}
               </p>
               <p className="text-xs text-[#7A85A3] mt-1">Total Pengajuan</p>
             </div>
