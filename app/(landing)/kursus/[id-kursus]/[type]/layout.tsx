@@ -88,23 +88,23 @@ async function getCourseInfo(courseId: number) {
   }
 }
 
-async function buildCompletedItems(sectionsData: any[]): Promise<number[]> {
-  
-  
-  const completed: number[] = [];
+async function buildCompletedItems(sectionsData: any[]): Promise<string[]> {
+
+
+  const completed: string[] = [];
   sectionsData.forEach((section: any) => {
-    if (section.is_completed) completed.push(section.id);
+    if (section.is_completed) completed.push(`section:${section.id}`);
     (section.sub_sections || []).forEach((sub: any) => {
-      if (sub.is_completed) completed.push(sub.id);
+      if (sub.is_completed) completed.push(`sub_section:${sub.id}`);
       (sub.sub_sub_sections || []).forEach((subSub: any) => {
         if (subSub.is_completed) {
-          
-          completed.push(subSub.id);
+
+          completed.push(`sub_sub_section:${subSub.id}`);
         }
       });
     });
   });
-  
+
   return completed;
 }
 

@@ -86,11 +86,11 @@ export default function QuizPage() {
       const effectivePassingGrade =
         quizConfig.passingGrade ?? fallbackPassingGrade ?? null;
       if (isQuizPassed(submissionData, effectivePassingGrade)) {
-        addCompletedItem(quizId);
+        addCompletedItem(quizId, "section");
         router.refresh();
       }
     } catch (error) {
-      
+
       setQuizStatus("submitted");
     }
   }, [pendingAnswers, idKursus, quizId, addCompletedItem, quizConfig.passingGrade, router, sections]);
@@ -353,7 +353,7 @@ export default function QuizPage() {
                   detailData?.is_passed === true ||
                   isQuizPassed(submissionData, effectivePassingGrade);
                 if (hasPassed) {
-                  addCompletedItem(quizId);
+                  addCompletedItem(quizId, "section");
                   router.refresh();
                 }
               } catch (error: any) {
