@@ -39,6 +39,7 @@ const HomeDashboardKelasPage = () => {
   const [kategoriFilter, setKategoriFilter] = useState("all");
   const [sortOrder, setSortOrder] = useState("latest");
   // pagination
+  const [pageSize, setPageSize] = useState<number>(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [user, setUser] = useState({
@@ -47,7 +48,7 @@ const HomeDashboardKelasPage = () => {
   // mobile size
   const [isMobile, setIsMobile] = useState<boolean>(false);
 
-  const itemsPerPage = isMobile ? 1000 : 10;
+  const itemsPerPage = isMobile ? 1000 : pageSize;
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -75,37 +76,48 @@ const HomeDashboardKelasPage = () => {
       if (roleForApi == "superadmin") {
         roleForApi = "admin";
       }
+      
+      // pemfilteran status dan paginasi menghasilkan jumlah data yang tepat sesuai pageSize (10, 25, 50).
+      const needsClientFilter = statusFilter !== "all";
+      const apiPage = needsClientFilter ? 1 : currentPage;
+      const apiLimit = needsClientFilter ? 1000 : itemsPerPage;
 
       const response: any = await getAllClassroomV3(
         searchTerm,
-        currentPage,
-        itemsPerPage,
+        apiPage,
+        apiLimit,
         roleForApi,
         statusFilter,
         sortOrder,
         kategoriFilter
       );
 
-      
+      let dataArr = Array.isArray(response?.data) ? response.data : [];
 
-      const dataArr = Array.isArray(response?.data) ? response.data : [];
-      const totalPagesVal =
-        response?.meta?.pagination?.total_pages ?? 1;
+      // Filter status pasti hanya meloloskan status yang dipilih
+      if (statusFilter === "active") {
+        dataArr = dataArr.filter((c: any) => c?.is_active === true);
+      } else if (statusFilter === "inactive") {
+        dataArr = dataArr.filter((c: any) => c?.is_active === false);
+      }
 
-      // Filter client-side sebagai safety net agar dropdown status
-      // langsung berfungsi walau BE belum handle ?status=active|inactive.
-      const filteredByStatus =
-        statusFilter === "active"
-          ? dataArr.filter((c: any) => c?.is_active === true)
-          : statusFilter === "inactive"
-            ? dataArr.filter((c: any) => c?.is_active === false)
-            : dataArr;
+      if (needsClientFilter && !isMobile) {
+        const totalItems = dataArr.length;
+        const totalPagesVal = Math.ceil(totalItems / itemsPerPage) || 1;
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const pagedData = dataArr.slice(startIndex, startIndex + itemsPerPage);
 
-      setKelas(filteredByStatus);
-      setTotalPages(totalPagesVal);
+        setKelas(pagedData);
+        setTotalPages(totalPagesVal);
+      } else {
+        const totalPagesVal =
+          response?.meta?.pagination?.total_pages ?? (Math.ceil(dataArr.length / itemsPerPage) || 1);
+        setKelas(dataArr);
+        setTotalPages(totalPagesVal);
+      }
+
       setLoading(false);
     } catch (error) {
-      
       setError("Gagal mengambil data kelas");
     }
   }, [
@@ -117,6 +129,7 @@ const HomeDashboardKelasPage = () => {
     statusFilter,
     sortOrder,
     kategoriFilter,
+    isMobile,
   ]);
 
   // Set isMobile on mount + resize (run once)
@@ -468,7 +481,7 @@ const HomeDashboardKelasPage = () => {
                         className="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200"
                       >
                         <td className="px-6 py-4 text-[#888888] w-16">
-                          {index + 1}
+                          {(currentPage - 1) * itemsPerPage + index + 1}
                         </td>
                         <td className="px-6 py-4 min-w-[250px]">
                           <div className="text-xs flex flex-col gap-1">
@@ -650,6 +663,9 @@ const HomeDashboardKelasPage = () => {
           totalPages={totalPages}
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
+          pageSize={pageSize}
+          setPageSize={setPageSize}
+          pageSizeOptions={[10, 25, 50]}
         />
       )}
 
