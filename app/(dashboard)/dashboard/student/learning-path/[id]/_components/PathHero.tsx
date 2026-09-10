@@ -338,9 +338,13 @@ const PathHero = ({ detail, pivotCourses, idPath, onEnrollSuccess, children }: P
               Tutup
             </button>
             <a
-              href={`mailto:bengkelkoding@fasilkom.dinus.ac.id?subject=${encodeURIComponent(
+              href={`https://mail.google.com/mail/?view=cm&fs=1&to=bengkelkodingdev@gmail.com&su=${encodeURIComponent(
                 `Daftar Learning Path: ${detail?.name ?? ""}`
+              )}&body=${encodeURIComponent(
+                `Halo Admin Bengkel Koding,\n\nSaya ingin mendaftar Learning Path berikut:\nLearning Path: ${detail?.name ?? ""}\n\nBerikut data saya:\nNama: \nNIM: \nEmail: \nNo. HP: \n\nTerima kasih.`
               )}`}
+              target="_blank"
+              rel="noopener noreferrer"
               className="px-4 py-2 text-sm font-medium text-white bg-[#1E3A8A] rounded-md hover:bg-[#16306f] transition-colors"
             >
               Buka Email
