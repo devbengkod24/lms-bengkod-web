@@ -6,6 +6,7 @@ import Cookies from "js-cookie";
 import { getPathByCategories } from "@/app/api/student/path";
 import Link from "next/link";
 import { getDecryptedToken } from "@/app/api/student/dashboard";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 const StudentClassroomPage = () => {
   const router = useRouter();
@@ -57,11 +58,7 @@ const StudentClassroomPage = () => {
       const responseCategory = await getPathByCategories(classCategoryId);
       setPathData(responseCategory.data);
     } catch (error) {
-      if (error.status == 404) {
-        setError(error.data.error);
-      } else {
-        setError("Terjadi kesalahan saat mengambil data");
-      }
+      setError(getApiErrorMessage(error, "Terjadi kesalahan saat mengambil data"));
     }
   }, [classCategoryId]);
 

@@ -1759,7 +1759,7 @@ const SectionKursusPage = () => {
                     >
                       <path d="M3 7V5a2 2 0 0 1 2-2h5l2 2h5a2 2 0 0 1 2 2v1M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9M3 7l1-4h16l1 4" />
                     </svg>
-                    <p className="text-gray-400 text-sm">Belum ada section di kursus ini</p>
+                    <p className="text-gray-400 text-sm">Tidak ada materi untuk kursus ini</p>
                   </div>
                 )}
                 {provided.placeholder}

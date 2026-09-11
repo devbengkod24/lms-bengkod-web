@@ -112,12 +112,7 @@ const HomeDashboardLearningPathPage = () => {
       );
       // Kalau 422 (masih ada kelas aktif), tampilkan pesan dari BE di dalam modal
       if (error?.response?.status === 422) {
-        const beMsg =
-          error?.response?.data?.meta?.error ||
-          error?.response?.data?.meta?.message ||
-          error?.response?.data?.message ||
-          msg;
-        setArchiveErrorMsg(beMsg);
+        setArchiveErrorMsg(getApiErrorMessage(error, msg));
       } else {
         toast.error(msg);
         handleCloseArchiveModal();
@@ -184,12 +179,7 @@ const HomeDashboardLearningPathPage = () => {
         `Gagal menghapus permanen: ${learningPathName}`
       );
       if (error?.response?.status === 422) {
-        const beMsg =
-          error?.response?.data?.meta?.error ||
-          error?.response?.data?.meta?.message ||
-          error?.response?.data?.message ||
-          msg;
-        setPermanentDeleteError(beMsg);
+        setPermanentDeleteError(getApiErrorMessage(error, msg));
       } else {
         toast.error(msg);
         setIsPermanentDeleteModalOpen(false);

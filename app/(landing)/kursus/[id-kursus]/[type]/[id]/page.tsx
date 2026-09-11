@@ -175,10 +175,14 @@ export default function ContentPage() {
             return;
           }
           (section.sub_sections || []).forEach((sub: any) => {
-            allItems.push({ id: sub.id, name: sub.title, type: "SUB_SECTION" });
-            (sub.sub_sub_sections || []).forEach((subSub: any) => {
-              allItems.push({ id: subSub.id, name: subSub.title, type: "SUB_SUB_SECTION" });
-            });
+            const hasSubSub = sub.sub_sub_sections && sub.sub_sub_sections.length > 0;
+            if (!hasSubSub) {
+              allItems.push({ id: sub.id, name: sub.title, type: "SUB_SECTION" });
+            } else {
+              (sub.sub_sub_sections || []).forEach((subSub: any) => {
+                allItems.push({ id: subSub.id, name: subSub.title, type: "SUB_SUB_SECTION" });
+              });
+            }
           });
         });
 
@@ -204,6 +208,22 @@ export default function ContentPage() {
         };
 
         if (contentType === "sub-section") {
+          // Jika sub-section ini punya child sub-sub-section (berfungsi sebagai container/folder),
+          // redirect langsung ke child pertama
+          let matchedSub: any = null;
+          sections.forEach((section: any) => {
+            (section.sub_sections || []).forEach((sub: any) => {
+              if (sub.id === contentId) matchedSub = sub;
+            });
+          });
+          if (matchedSub && matchedSub.sub_sub_sections && matchedSub.sub_sub_sections.length > 0) {
+            const firstSubSub = matchedSub.sub_sub_sections[0];
+            if (firstSubSub?.id) {
+              router.replace(`/kursus/${idKursus}/sub-sub-section/${firstSubSub.id}`);
+              return;
+            }
+          }
+
           const responseDetail = await getSubSectionDetail(idKursus, contentId);
           if (ignore) return;
           const detailData = responseDetail.data || responseDetail;
@@ -252,21 +272,45 @@ export default function ContentPage() {
             setQuizQuestions([]);
             setAssignmentBlocks([]);
             setContentTitle(detailData.title || "");
-            if (detailData.builder_fields && detailData.builder_fields.length > 0) {
-              const blocks: { type: string; content: string; sort_order: number }[] = [];
-              detailData.builder_fields.forEach((field: any) => {
-                if (field.type === "richtext" && field.content) {
-                  blocks.push({ type: "richtext", content: field.content, sort_order: field.sort_order });
-                } else if (field.type === "video" && field.content) {
-                  const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtu.be\/)([a-zA-Z0-9_-]{11})/)?.[1];
-                  if (videoId) blocks.push({ type: "video", content: videoId, sort_order: field.sort_order });
+            const blocks: { type: string; content: string; sort_order: number }[] = [];
+            const rawFields = detailData.builder_fields || detailData.blocks || [];
+            if (rawFields && rawFields.length > 0) {
+              rawFields.forEach((field: any, idx: number) => {
+                const order = field.sort_order ?? field.order ?? (idx + 1);
+                if (field.type === "video" && field.content) {
+                  const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtu.be\/)([a-zA-Z0-9_-]{11})/)?.[1] || field.content;
+                  blocks.push({ type: "video", content: videoId, sort_order: order });
                 } else if (field.type === "image" && field.content) {
-                  blocks.push({ type: "image", content: field.content, sort_order: field.sort_order });
+                  blocks.push({ type: "image", content: field.content, sort_order: order });
+                } else if (field.type === "file_upload" || field.type === "file") {
+                  blocks.push({ type: "file_upload", content: field.content || "", sort_order: order });
+                } else if (field.content) {
+                  blocks.push({ type: "richtext", content: field.content, sort_order: order });
                 }
               });
-              blocks.sort((a, b) => a.sort_order - b.sort_order);
-              setContentBlocks(blocks);
+            } else if (detailData.content || detailData.body) {
+              blocks.push({ type: "richtext", content: detailData.content || detailData.body, sort_order: 1 });
+            } else if (typeof window !== "undefined") {
+              const localData =
+                localStorage.getItem(`article_builder_${contentId}`) ||
+                localStorage.getItem(`saved_article_${contentId}`) ||
+                localStorage.getItem(`article_builder_${idKursus}`);
+              if (localData) {
+                try {
+                  const parsed = JSON.parse(localData);
+                  const loadedBlocks = parsed.blocks || (Array.isArray(parsed) ? parsed : []);
+                  loadedBlocks.forEach((b: any, idx: number) => {
+                    blocks.push({
+                      type: b.type || "richtext",
+                      content: b.content || "",
+                      sort_order: b.order || b.sort_order || (idx + 1),
+                    });
+                  });
+                } catch {}
+              }
             }
+            blocks.sort((a, b) => a.sort_order - b.sort_order);
+            setContentBlocks(blocks);
           }
           setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
           setContent("");
@@ -369,21 +413,45 @@ export default function ContentPage() {
             setQuizQuestions([]);
             setAssignmentBlocks([]);
             setContentTitle(detailData.title || "");
-            if (detailData.builder_fields && detailData.builder_fields.length > 0) {
-              const blocks: { type: string; content: string; sort_order: number }[] = [];
-              detailData.builder_fields.forEach((field: any) => {
-                if (field.type === "richtext" && field.content) {
-                  blocks.push({ type: "richtext", content: field.content, sort_order: field.sort_order });
-                } else if (field.type === "video" && field.content) {
-                  const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtu.be\/)([a-zA-Z0-9_-]{11})/)?.[1];
-                  if (videoId) blocks.push({ type: "video", content: videoId, sort_order: field.sort_order });
+            const blocks: { type: string; content: string; sort_order: number }[] = [];
+            const rawFields = detailData.builder_fields || detailData.blocks || [];
+            if (rawFields && rawFields.length > 0) {
+              rawFields.forEach((field: any, idx: number) => {
+                const order = field.sort_order ?? field.order ?? (idx + 1);
+                if (field.type === "video" && field.content) {
+                  const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtu.be\/)([a-zA-Z0-9_-]{11})/)?.[1] || field.content;
+                  blocks.push({ type: "video", content: videoId, sort_order: order });
                 } else if (field.type === "image" && field.content) {
-                  blocks.push({ type: "image", content: field.content, sort_order: field.sort_order });
+                  blocks.push({ type: "image", content: field.content, sort_order: order });
+                } else if (field.type === "file_upload" || field.type === "file") {
+                  blocks.push({ type: "file_upload", content: field.content || "", sort_order: order });
+                } else if (field.content) {
+                  blocks.push({ type: "richtext", content: field.content, sort_order: order });
                 }
               });
-              blocks.sort((a, b) => a.sort_order - b.sort_order);
-              setContentBlocks(blocks);
+            } else if (detailData.content || detailData.body) {
+              blocks.push({ type: "richtext", content: detailData.content || detailData.body, sort_order: 1 });
+            } else if (typeof window !== "undefined") {
+              const localData =
+                localStorage.getItem(`article_builder_${contentId}`) ||
+                localStorage.getItem(`saved_article_${contentId}`) ||
+                localStorage.getItem(`article_builder_${idKursus}`);
+              if (localData) {
+                try {
+                  const parsed = JSON.parse(localData);
+                  const loadedBlocks = parsed.blocks || (Array.isArray(parsed) ? parsed : []);
+                  loadedBlocks.forEach((b: any, idx: number) => {
+                    blocks.push({
+                      type: b.type || "richtext",
+                      content: b.content || "",
+                      sort_order: b.order || b.sort_order || (idx + 1),
+                    });
+                  });
+                } catch {}
+              }
             }
+            blocks.sort((a, b) => a.sort_order - b.sort_order);
+            setContentBlocks(blocks);
           }
           setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
           setContent("");
@@ -494,7 +562,27 @@ export default function ContentPage() {
                 <div className="animate-pulse text-neutral2">Loading...</div>
               </div>
             )}
-            {quizStatus === "start" && (
+            {quizStatus !== "loading" && quizQuestions.length === 0 && (
+              <div className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 md:p-8 flex-1 flex flex-col">
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="px-2.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold tracking-wider rounded uppercase">
+                    QUIZ
+                  </span>
+                  <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
+                    ID {contentId}
+                  </span>
+                </div>
+
+                <div className="min-h-[200px] flex flex-col items-center justify-center text-center px-4">
+                  <svg className="w-12 h-12 text-neutral3 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z" />
+                  </svg>
+                  <p className="text-sm font-medium text-neutral2">Materi belum tersedia</p>
+                  <p className="text-xs text-neutral3 mt-1">Konten untuk quiz ini belum ditambahkan.</p>
+                </div>
+              </div>
+            )}
+            {quizStatus === "start" && quizQuestions.length > 0 && (
               <StartAttemptScreen
                 quizTitle={quizTitle}
                 questionCount={quizQuestions.length}
@@ -509,7 +597,7 @@ export default function ContentPage() {
                 contentId={contentId}
               />
             )}
-            {quizStatus === "taking" && (
+            {quizStatus === "taking" && quizQuestions.length > 0 && (
               <div className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 md:p-8 flex-1 flex flex-col">
                 <QuizForm
                   itemId={contentId}

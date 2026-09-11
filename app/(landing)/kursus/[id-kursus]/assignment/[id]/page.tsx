@@ -156,7 +156,7 @@ export default function AssignmentPage() {
   const totalScore = Number(submittedAnswers.reduce((sum, a) => sum + Number(a.score ?? 0), 0));
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-6">
+    <div className="w-full">
       <AssignmentView
         title={assignmentData.title}
         blocks={assignmentData.builder_fields || []}
@@ -174,6 +174,7 @@ export default function AssignmentPage() {
         showSubmitModal={showSubmitModal}
         setShowSubmitModal={setShowSubmitModal}
         onConfirmSubmit={handleSubmit}
+        contentId={assignmentId}
       />
       <ToastContainer />
     </div>

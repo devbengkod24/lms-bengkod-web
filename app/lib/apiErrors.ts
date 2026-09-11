@@ -3,33 +3,6 @@ type AnyError = any;
 /**
  * Mendapatkan pesan error dari response API BE (dengan prioritas error validasi dari localization BE).
  */
-const fieldMapping: Record<string, string> = {
-  file: "File",
-  lecture_id: "Dosen",
-  image: "Gambar",
-  background_image: "Gambar Background",
-  title: "Judul",
-  description: "Deskripsi",
-  short_description: "Deskripsi Singkat",
-  email: "Email",
-  password: "Kata Sandi",
-  name: "Nama",
-  subject: "Subjek",
-  comment: "Komentar",
-  rating: "Rating",
-  date_event: "Tanggal Event",
-  is_active: "Status Aktif",
-  identity_code: "NIM/NIDN/Identity Code",
-  course_id: "Kursus",
-  classroom_id: "Kelas",
-  path_id: "Alur Pembelajaran",
-  "configuration.max_attempts": " ",
-  "configuration.duration": " ",
-  "configuration.duration_minutes": " ",
-  "configuration.passing_grade": " ",
-  "configuration.passing_percentage": " ",
-};
-
 const fieldOrder = [
   // Kursus / Course fields
   "title",
@@ -89,16 +62,8 @@ export function getApiErrorMessage(
       const msgs = Array.isArray(val) ? val : [val];
       for (const msg of msgs) {
         if (msg) {
-          const msgStr = String(msg);
-          const cleanField = fieldMapping[field] || field;
-          const lowerMsg = msgStr.toLowerCase();
-          const lowerField = cleanField.toLowerCase();
-          
-          if (lowerMsg.includes(lowerField) || (lowerField === "dosen" && lowerMsg.includes("lecture"))) {
-            return msgStr;
-          } else {
-            return `${cleanField}: ${msgStr}`;
-          }
+          // BE sudah dipastikan selalu mengirim pesan yang self-explanatory
+          return String(msg);
         }
       }
     }
