@@ -63,27 +63,27 @@ const DashboardDetailLearningPathPage = () => {
   }, [learningPathId]);
 
   // Learning Path Items
-  const [listLearningItem, setListLearningItem] = useState([
+  const [listLearningItem, setListLearningItem] = useState<
     {
-      id: 0,
-      title: "",
-      description: "",
-      sort_order: 0,
+      id: number;
+      title: string;
+      description: string;
+      sort_order: number;
       course: {
-        id: 0,
-        title: "",
-        image: "",
-        level: "",
-      },
-    },
-  ]);
+        id: number;
+        title: string;
+        image: string;
+        level: string;
+      };
+    }[]
+  >([]);
 
   const fetchData = async () => {
     try {
       const responseArticle = await getAdminListLearningPathItem(
         learningPathId
       );
-      setListLearningItem(responseArticle.data);
+      setListLearningItem(responseArticle.data || []);
     } catch (err) {
       
     }
@@ -314,96 +314,112 @@ const DashboardDetailLearningPathPage = () => {
                     ref={provided.innerRef}
                     className="flex flex-col gap-3"
                   >
-                    {listLearningItem.map((item, index) => (
-                      <Draggable
-                        key={item.id}
-                        draggableId={item.id.toString()}
-                        index={index}
-                      >
-                        {(provided) => (
-                          <div
-                            ref={provided.innerRef}
-                            {...provided.draggableProps}
-                            className="bg-white border border-gray-200 rounded-xl px-4 py-3.5 flex items-center gap-3 hover:shadow-md hover:border-gray-300 transition-all"
-                          >
-                            {/* Drag Handle */}
-                            <div {...provided.dragHandleProps} className="flex flex-col items-center gap-1 cursor-grab text-gray-400 hover:text-gray-600">
-                              <div className="flex gap-0.5">
-                                <span className="w-1 h-1 rounded-full bg-current"></span>
-                                <span className="w-1 h-1 rounded-full bg-current"></span>
+                    {listLearningItem && listLearningItem.length > 0 ? (
+                      listLearningItem.map((item, index) => (
+                        <Draggable
+                          key={item.id}
+                          draggableId={item.id.toString()}
+                          index={index}
+                        >
+                          {(provided) => (
+                            <div
+                              ref={provided.innerRef}
+                              {...provided.draggableProps}
+                              className="bg-white border border-gray-200 rounded-xl px-4 py-3.5 flex items-center gap-3 hover:shadow-md hover:border-gray-300 transition-all"
+                            >
+                              {/* Drag Handle */}
+                              <div {...provided.dragHandleProps} className="flex flex-col items-center gap-1 cursor-grab text-gray-400 hover:text-gray-600">
+                                <div className="flex gap-0.5">
+                                  <span className="w-1 h-1 rounded-full bg-current"></span>
+                                  <span className="w-1 h-1 rounded-full bg-current"></span>
+                                </div>
+                                <div className="flex gap-0.5">
+                                  <span className="w-1 h-1 rounded-full bg-current"></span>
+                                  <span className="w-1 h-1 rounded-full bg-current"></span>
+                                </div>
+                                <div className="flex gap-0.5">
+                                  <span className="w-1 h-1 rounded-full bg-current"></span>
+                                  <span className="w-1 h-1 rounded-full bg-current"></span>
+                                </div>
                               </div>
-                              <div className="flex gap-0.5">
-                                <span className="w-1 h-1 rounded-full bg-current"></span>
-                                <span className="w-1 h-1 rounded-full bg-current"></span>
-                              </div>
-                              <div className="flex gap-0.5">
-                                <span className="w-1 h-1 rounded-full bg-current"></span>
-                                <span className="w-1 h-1 rounded-full bg-current"></span>
-                              </div>
-                            </div>
 
-                            {/* Order Number */}
-                            <div className="w-6 h-6 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-xs font-semibold text-gray-500 flex-shrink-0">
-                              {index + 1}
-                            </div>
-
-                            {/* Course Image */}
-                            <div className="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0 flex items-center justify-center">
-                              <img
-                                src={item.course.image || "/gambar-kosong.png"}
-                                alt={item.course.title}
-                                className="w-full h-full object-cover"
-                              />
-                            </div>
-
-                            {/* Body */}
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                                <span className="text-sm font-medium text-gray-900">{item.title}</span>
-                                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                                  item.course.level === "Pemula" ? "bg-blue-100 text-blue-700" :
-                                  item.course.level === "Menengah" ? "bg-green-100 text-green-700" :
-                                  "bg-amber-100 text-amber-700"
-                                }`}>
-                                  {item.course.level}
-                                </span>
+                              {/* Order Number */}
+                              <div className="w-6 h-6 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-xs font-semibold text-gray-500 flex-shrink-0">
+                                {index + 1}
                               </div>
-                              <div className="text-xs text-gray-500 flex items-center gap-1">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                                </svg>
-                                {item.course.title}
+
+                              {/* Course Image */}
+                              <div className="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0 flex items-center justify-center">
+                                <img
+                                  src={item.course.image || "/gambar-kosong.png"}
+                                  alt={item.course.title}
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+
+                              {/* Body */}
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+                                  <span className="text-sm font-medium text-gray-900">{item.title}</span>
+                                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                                    item.course.level === "Pemula" ? "bg-blue-100 text-blue-700" :
+                                    item.course.level === "Menengah" ? "bg-green-100 text-green-700" :
+                                    "bg-amber-100 text-amber-700"
+                                  }`}>
+                                    {item.course.level}
+                                  </span>
+                                </div>
+                                <div className="text-xs text-gray-500 flex items-center gap-1">
+                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                                  </svg>
+                                  {item.course.title}
+                                </div>
+                              </div>
+
+                              {/* Actions */}
+                              <div className="flex gap-2 flex-shrink-0">
+                                <Link
+                                  href={`${learningPathId}/${item.id}/edit`}
+                                  className="w-8 h-8 rounded-lg bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-white transition-all"
+                                >
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                  </svg>
+                                </Link>
+                                <button
+                                  onClick={() => handleOpenDeleteModal(item.id)}
+                                  className="w-8 h-8 rounded-lg bg-red-500 hover:bg-red-600 flex items-center justify-center text-white transition-all"
+                                >
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <polyline points="3 6 5 6 21 6" />
+                                    <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                                    <path d="M10 11v6M14 11v6" />
+                                    <path d="M9 6V4h6v2" />
+                                  </svg>
+                                </button>
                               </div>
                             </div>
-
-                            {/* Actions */}
-                            <div className="flex gap-2 flex-shrink-0">
-                              <Link
-                                href={`${learningPathId}/${item.id}/edit`}
-                                className="w-8 h-8 rounded-lg bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-white transition-all"
-                              >
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                                </svg>
-                              </Link>
-                              <button
-                                onClick={() => handleOpenDeleteModal(item.id)}
-                                className="w-8 h-8 rounded-lg bg-red-500 hover:bg-red-600 flex items-center justify-center text-white transition-all"
-                              >
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                  <polyline points="3 6 5 6 21 6" />
-                                  <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
-                                  <path d="M10 11v6M14 11v6" />
-                                  <path d="M9 6V4h6v2" />
-                                </svg>
-                              </button>
-                            </div>
-                          </div>
-                        )}
-                      </Draggable>
-                    ))}
+                          )}
+                        </Draggable>
+                      ))
+                    ) : (
+                      <div className="flex flex-col items-center justify-center py-16 bg-white border border-gray-200 rounded-xl text-gray-400 gap-3">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          height="48"
+                          width="48"
+                          viewBox="0 0 24 24"
+                          className="opacity-30 fill-current text-gray-400"
+                        >
+                          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                        </svg>
+                        <p className="text-gray-500 text-sm font-medium">Tidak ada materi untuk kursus ini</p>
+                      </div>
+                    )}
                     {provided.placeholder}
                   </div>
                 )}

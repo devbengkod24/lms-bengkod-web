@@ -140,7 +140,12 @@ const ContentPath = ({ selectedMenu }) => {
 
       {/* Path content */}
       <section className=" max-w-5xl mx-auto my-2 lg:my-10 2xl:my-12 h-full flex flex-col gap-4 sm:mt-14 p-2">
-        {dataPath.data.roadmap.map((_, index) => (
+        {!dataPath?.data?.roadmap || dataPath.data.roadmap.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-12 text-gray-400">
+            <p className="text-base text-gray-500">Tidak ada materi untuk kursus ini</p>
+          </div>
+        ) : (
+          dataPath.data.roadmap.map((_, index) => (
           <div
             className="card-kursus flex flex-col sm:flex-row gap-0 sm:gap-12"
             key={index}
@@ -364,7 +369,8 @@ const ContentPath = ({ selectedMenu }) => {
               </>
             )}
           </div>
-        ))}
+        ))
+      )}
       </section>
 
       {/* daftar kelas */}

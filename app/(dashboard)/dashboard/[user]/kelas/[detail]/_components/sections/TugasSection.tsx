@@ -32,6 +32,13 @@ const getTypeBadgeColor = (type: string) => {
   }
 };
 
+const TYPE_LABEL: Record<string, string> = {
+  task: "Tugas",
+  uts: "UTS",
+  uas: "UAS",
+};
+const getTypeLabel = (type: string) => TYPE_LABEL[type.toLowerCase()] ?? type;
+
 export default function TugasSection({
   tugas,
   kelasItem,
@@ -72,7 +79,7 @@ export default function TugasSection({
                 <div className="flex flex-col gap-2 flex-1">
                   <div className="flex flex-col gap-1">
                     <p className="font-semibold text-sm text-[#1E3A8A]">{tugasItem.title}</p>
-                    <span className={`inline-block px-2 py-1 rounded-[6px] text-xs font-medium w-fit ${getTypeBadgeColor(tugasItem.type)}`}>{tugasItem.type}</span>
+                    <span className={`inline-block px-2 py-1 rounded-[6px] text-xs font-medium w-fit ${getTypeBadgeColor(tugasItem.type)}`}>{getTypeLabel(tugasItem.type)}</span>
                   </div>
                 </div>
               </div>
@@ -159,7 +166,7 @@ export default function TugasSection({
                     <td className="px-6 py-4"><p className="font-semibold text-sm text-[#1E3A8A]">{tugasItem.title}</p></td>
                     <td className="px-6 py-4 text-center"><span className="inline-flex items-center gap-1.5 bg-green-100 text-green-700 px-2.5 py-1 rounded-full text-xs whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" height="12px" viewBox="0 -960 960 960" width="12px" className="fill-current"><path d="M320-160h320v-120q0-66-47-113t-113-47q-66 0-113 47t-47 113v120ZM160-80v-80h80v-120q0-61 28.5-114.5T348-480q-51-32-79.5-85.5T240-680v-120h-80v-80h640v80h-80v120q0 61-28.5 114.5T612-480q51 32 79.5 85.5T720-280v120h80v80H160Z" /></svg><span className="font-semibold">{tugasItem.start_time ? new Date(tugasItem.start_time).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-"}</span><span className="opacity-60">•</span><span>{tugasItem.start_time ? new Date(tugasItem.start_time).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "-"}</span></span></td>
                     <td className="px-6 py-4 text-center"><span className="inline-flex items-center gap-1.5 bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-xs whitespace-nowrap"><svg xmlns="http://www.w3.org/2000/svg" height="12px" viewBox="0 -960 960 960" width="12px" className="fill-current"><path d="M480-516q65 0 110.5-45.5T636-672v-120H324v120q0 65 45.5 110.5T480-516ZM192-96v-72h60v-120q0-59 28-109.5t78-82.5q-49-32-77.5-82.5T252-672v-120h-60v-72h576v72h-60v120q0 59-28.5 109.5T602-480q50 32 78 82.5T708-288v120h60v72H192Z" /></svg><span className="font-semibold">{(tugasItem as any).end_time ? new Date((tugasItem as any).end_time).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-"}</span><span className="opacity-60">•</span><span>{(tugasItem as any).end_time ? new Date((tugasItem as any).end_time).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "-"}</span></span></td>
-                    <td className="px-6 py-4 text-center"><span className={`px-3 py-1 rounded-[6px] text-xs font-medium ${getTypeBadgeColor(tugasItem.type)}`}>{tugasItem.type}</span></td>
+                    <td className="px-6 py-4 text-center"><span className={`px-3 py-1 rounded-[6px] text-xs font-medium ${getTypeBadgeColor(tugasItem.type)}`}>{getTypeLabel(tugasItem.type)}</span></td>
                     {role_user !== "admin" && (
                       <td className="px-6 py-4">
                         {(() => {

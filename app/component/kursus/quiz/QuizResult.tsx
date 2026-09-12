@@ -161,11 +161,8 @@ export default function QuizResult({
 
           return (
             <div key={q.id} className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 flex flex-col">
-              {/* Card Header - Number + Badges */}
-              <div className="flex items-center justify-between mb-3">
-                <div className="text-sm font-bold text-[#0F172A]">
-                  {index + 1}.
-                </div>
+              {/* Card Header - Badges only */}
+              <div className="flex items-center justify-end mb-3">
                 <div className="flex items-center gap-2">
                   <div className="px-3 py-1 bg-[#E8F0FE] text-[#1A73E8] text-xs font-semibold rounded-full">
                     {formatScore(studentScore)} / {q.points} poin
@@ -178,9 +175,10 @@ export default function QuizResult({
                 </div>
               </div>
 
-              {/* Question Content - separate div like QuizForm */}
-              <div className="text-sm font-semibold text-[#0F172A] mb-4 leading-relaxed">
-                {q.content || "Pertanyaan"}
+              {/* Question Content (number inline with question) */}
+              <div className="text-sm font-semibold text-[#0F172A] mb-4 leading-relaxed flex gap-1.5">
+                <span>{index + 1}.</span>
+                <span>{q.content || "Pertanyaan"}</span>
               </div>
 
               {/* Answer based on type */}

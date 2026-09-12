@@ -24,6 +24,15 @@ export default function KursusShell({ children }: { children: React.ReactNode })
     }
   }, []);
 
+  const hasAnyMaterial =
+    sections &&
+    sections.length > 0 &&
+    sections.some(
+      (s) =>
+        ["QUIZ", "ASSIGNMENT"].includes(s.type?.toUpperCase() || "") ||
+        (s.sub_sections && s.sub_sections.length > 0)
+    );
+
   return (
     <CourseLockGuard courseId={Number(courseId)}>
       <div className="fixed inset-0 w-screen h-screen flex flex-col bg-[#F7F9FA]">
@@ -129,28 +138,55 @@ export default function KursusShell({ children }: { children: React.ReactNode })
                 </div>
 
                 {!currentArticle && (
-                  // Loading Skeleton for content
-                  <div className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 md:p-8 flex-1 flex flex-col space-y-6">
-                    {/* Badge & Title Skeleton */}
-                    <div className="flex gap-2">
-                      <div className="h-5 bg-neutral4 rounded w-16 animate-pulse" />
-                      <div className="h-5 bg-neutral4 rounded w-12 animate-pulse" />
+                  !hasAnyMaterial ? (
+                    <div className="bg-white rounded-xl shadow-sm border border-neutral4 p-8 md:p-12 flex-1 flex flex-col items-center justify-center text-center">
+                      <div className="w-16 h-16 bg-neutral5 rounded-full flex items-center justify-center mb-4 text-neutral3">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          height="32"
+                          width="32"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                        </svg>
+                      </div>
+                      <h3 className="text-base font-semibold text-neutral1 mb-1">
+                        Tidak ada materi untuk kursus ini
+                      </h3>
+                      <p className="text-xs text-neutral3 max-w-sm">
+                        Materi atau section pembelajaran untuk kursus ini belum tersedia.
+                      </p>
                     </div>
-                    <div className="h-8 bg-neutral4 rounded-lg w-1/3 animate-pulse" />
+                  ) : (
+                    // Loading Skeleton for content
+                    <div className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 md:p-8 flex-1 flex flex-col space-y-6">
+                      {/* Badge & Title Skeleton */}
+                      <div className="flex gap-2">
+                        <div className="h-5 bg-neutral4 rounded w-16 animate-pulse" />
+                        <div className="h-5 bg-neutral4 rounded w-12 animate-pulse" />
+                      </div>
+                      <div className="h-8 bg-neutral4 rounded-lg w-1/3 animate-pulse" />
 
-                    {/* Content paragraphs Skeletons */}
-                    <div className="space-y-3 mt-4">
-                      <div className="h-4 bg-neutral4 rounded w-full animate-pulse" />
-                      <div className="h-4 bg-neutral4 rounded w-5/6 animate-pulse" />
-                      <div className="h-4 bg-neutral4 rounded w-4/5 animate-pulse" />
-                      <div className="h-4 bg-neutral4 rounded w-11/12 animate-pulse" />
-                    </div>
+                      {/* Content paragraphs Skeletons */}
+                      <div className="space-y-3 mt-4">
+                        <div className="h-4 bg-neutral4 rounded w-full animate-pulse" />
+                        <div className="h-4 bg-neutral4 rounded w-5/6 animate-pulse" />
+                        <div className="h-4 bg-neutral4 rounded w-4/5 animate-pulse" />
+                        <div className="h-4 bg-neutral4 rounded w-11/12 animate-pulse" />
+                      </div>
 
-                    <div className="space-y-3 mt-6">
-                      <div className="h-4 bg-neutral4 rounded w-full animate-pulse" />
-                      <div className="h-4 bg-neutral4 rounded w-2/3 animate-pulse" />
+                      <div className="space-y-3 mt-6">
+                        <div className="h-4 bg-neutral4 rounded w-full animate-pulse" />
+                        <div className="h-4 bg-neutral4 rounded w-2/3 animate-pulse" />
+                      </div>
                     </div>
-                  </div>
+                  )
                 )}
               </div>
             </div>

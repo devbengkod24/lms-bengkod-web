@@ -509,7 +509,7 @@ const FinalSummarySection = ({ summary, weights, isFree = false }) => {
   const assignmentPct = weights?.assignment?.assignment_pct ?? 0;
 
   return (
-    <div className="border border-gray-200 rounded-lg overflow-hidden">
+    <div className="border border-gray-200 rounded-lg">
       <div className="px-4 py-2.5 border-b border-gray-200">
         <h3 className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">
           Ringkasan Nilai
@@ -517,8 +517,29 @@ const FinalSummarySection = ({ summary, weights, isFree = false }) => {
       </div>
       <div className="divide-y divide-gray-200">
         <div className="px-4 py-2.5 flex items-center justify-between">
-          <span className="text-sm text-gray-600">
+          <span className="text-sm text-gray-600 flex items-center gap-1.5">
             Kursus <span className="text-gray-400">({coursePct}%)</span>
+            <span className="relative inline-flex group">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="text-gray-400 cursor-help"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+              <span className="pointer-events-none absolute left-0 top-full z-10 mt-2 w-56 max-w-[80vw] rounded-md bg-gray-900 px-2.5 py-1.5 text-xs font-normal leading-snug text-white opacity-0 transition-opacity group-hover:opacity-100 group-active:opacity-100">
+                Dihitung dari gabungan seluruh kuis di semua materi, bukan dari rata-rata nilai per materi.
+              </span>
+            </span>
           </span>
           <span className={`text-sm font-medium ${scoreColor(summary.course_score)}`}>
             {summary.course_score != null
@@ -540,7 +561,7 @@ const FinalSummarySection = ({ summary, weights, isFree = false }) => {
             </span>
           </div>
         )}
-        <div className="px-4 py-3 flex items-center justify-between bg-blue-50">
+        <div className="px-4 py-3 flex items-center justify-between bg-blue-50 rounded-b-lg">
           <span className="text-sm font-semibold text-gray-900">
             Nilai Akhir
           </span>

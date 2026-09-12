@@ -136,6 +136,31 @@ export default function QuizForm({
   const answeredCount = Object.keys(answers).length;
   const totalQuestions = questions.length;
 
+  if (!questions || questions.length === 0) {
+    return (
+      <div className="w-full">
+        <div className="flex items-center gap-2 mb-3">
+          <span className="px-2.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold tracking-wider rounded uppercase">
+            QUIZ
+          </span>
+          {itemId && (
+            <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
+              ID {itemId}
+            </span>
+          )}
+        </div>
+
+        <div className="min-h-[200px] flex flex-col items-center justify-center text-center px-4">
+          <svg className="w-12 h-12 text-neutral3 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z" />
+          </svg>
+          <p className="text-sm font-medium text-neutral2">Materi belum tersedia</p>
+          <p className="text-xs text-neutral3 mt-1">Konten untuk quiz ini belum ditambahkan.</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full">
       {/* Quiz Title */}
@@ -158,19 +183,17 @@ export default function QuizForm({
       <div className="space-y-6">
         {questions.map((q, index) => (
           <div key={q.id} className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 flex flex-col">
-            {/* Card Header (Index & Points Badge) */}
-            <div className="flex items-center justify-between mb-3">
-              <div className="text-sm font-bold text-[#0F172A]">
-                {index + 1}.
-              </div>
+            {/* Card Header (Points Badge only) */}
+            <div className="flex items-center justify-end mb-3">
               <div className="px-3 py-1 bg-[#E8F0FE] text-[#1A73E8] text-xs font-semibold rounded-full">
                 {q.points} poin
               </div>
             </div>
-            
-            {/* Question Content */}
-            <div className="text-sm font-semibold text-[#0F172A] mb-4 leading-relaxed">
-              {q.content || "Pertanyaan"}
+
+            {/* Question Content (number inline with question) */}
+            <div className="text-sm font-semibold text-[#0F172A] mb-4 leading-relaxed flex gap-1.5">
+              <span>{index + 1}.</span>
+              <span>{q.content || "Pertanyaan"}</span>
             </div>
 
             {/* Question type: Single Choice */}
