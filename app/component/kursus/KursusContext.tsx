@@ -52,10 +52,10 @@ interface KursusContextType {
   sections: Section[];
   courseTitle: string;
   courseProgress: number;
-  completedItems: number[];
+  completedItems: string[];
   currentArticle: CurrentArticle | null;
   setCurrentArticle: (article: CurrentArticle | null) => void;
-  addCompletedItem: (itemId: number) => void;
+  addCompletedItem: (itemId: number, itemLevel: "section" | "sub_section" | "sub_sub_section") => void;
   isSidebarCollapsed: boolean;
   setSidebarCollapsed: (collapsed: boolean) => void;
   toggleSidebar: () => void;
@@ -85,33 +85,33 @@ export function KursusProvider({
   initialSections?: Section[];
   initialTitle?: string;
   initialProgress?: number;
-  initialCompletedItems?: number[];
+  initialCompletedItems?: string[];
   isClassExpired?: boolean;
 }) {
   const [courseTitle] = useState(initialTitle);
-  const [completedItems, setCompletedItems] = useState<number[]>(initialCompletedItems);
+  const [completedItems, setCompletedItems] = useState<string[]>(initialCompletedItems);
 
   // Compute progress dynamically from completedItems so it updates without a page refresh
   const courseProgress = (() => {
-    // Collect all trackable leaf-item IDs from sections
-    const allItemIds: number[] = [];
+    // Collect all trackable leaf-item keys from sections (namespaced by level to avoid cross-level id collisions)
+    const allItemKeys: string[] = [];
     for (const section of initialSections) {
       if (section.type?.toUpperCase() === "QUIZ" || section.type?.toUpperCase() === "ASSIGNMENT") {
-        allItemIds.push(section.id);
+        allItemKeys.push(`section:${section.id}`);
       } else {
         for (const sub of section.sub_sections) {
           const subSubs = sub.sub_sub_sections ?? [];
           if (subSubs.length > 0) {
-            subSubs.forEach((ss) => allItemIds.push(ss.id));
+            subSubs.forEach((ss) => allItemKeys.push(`sub_sub_section:${ss.id}`));
           } else {
-            allItemIds.push(sub.id);
+            allItemKeys.push(`sub_section:${sub.id}`);
           }
         }
       }
     }
-    if (allItemIds.length === 0) return initialProgress;
-    const done = allItemIds.filter((id) => completedItems.includes(id)).length;
-    return Math.round((done / allItemIds.length) * 100);
+    if (allItemKeys.length === 0) return initialProgress;
+    const done = allItemKeys.filter((key) => completedItems.includes(key)).length;
+    return Math.round((done / allItemKeys.length) * 100);
   })();
   const [currentArticle, setCurrentArticle] = useState<CurrentArticle | null>(null);
   const [isSidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -119,8 +119,9 @@ export function KursusProvider({
   const pathIdFromUrl = searchParams.get("path_id");
   const [isClassExpired, setIsClassExpired] = useState(initialIsClassExpired);
 
-  const addCompletedItem = (itemId: number) => {
-    setCompletedItems((prev) => (prev.includes(itemId) ? prev : [...prev, itemId]));
+  const addCompletedItem = (itemId: number, itemLevel: "section" | "sub_section" | "sub_sub_section") => {
+    const key = `${itemLevel}:${itemId}`;
+    setCompletedItems((prev) => (prev.includes(key) ? prev : [...prev, key]));
   };
 
   const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);

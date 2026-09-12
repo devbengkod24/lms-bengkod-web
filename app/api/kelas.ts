@@ -50,10 +50,15 @@ export const getAllClassroomV3 = async (
   sort: string,
   kategori: string
 ): Promise<KelasV3Response> => {
-  let url = `/api/v3/${user}/classrooms?search=${search}&page=${page}&limit=${limit}`;
+  let url = `/api/v3/${user}/classrooms?search=${search}&page=${page}&limit=${limit}&per_page=${limit}`;
 
   if (status && status !== "all") {
     url += `&status=${status}`;
+    if (status === "active") {
+      url += `&is_active=true`;
+    } else if (status === "inactive") {
+      url += `&is_active=false`;
+    }
   }
   if (kategori === "free") {
     url += `&is_free=true`;

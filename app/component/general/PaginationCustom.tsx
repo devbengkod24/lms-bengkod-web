@@ -4,12 +4,18 @@ interface PaginationProps {
   totalPages: number;
   currentPage: number;
   setCurrentPage: (page: number) => void;
+  pageSize?: number;
+  setPageSize?: (size: number) => void;
+  pageSizeOptions?: number[];
 }
 
 const Pagination: React.FC<PaginationProps> = ({
   totalPages,
   currentPage,
   setCurrentPage,
+  pageSize,
+  setPageSize,
+  pageSizeOptions = [10, 25, 50],
 }) => {
   const pageNumbersToShow = 3; // Number of pages to display at once
 
@@ -56,14 +62,32 @@ const Pagination: React.FC<PaginationProps> = ({
     >
       {totalPages > 0 && (
         <>
-          <span className="text-xs font-normal text-neutral3 mb-2 md:mb-0">
-            Menampilkan halaman {currentPage} dari {totalPages}
-          </span>
+          <div className="flex items-center gap-3 mb-2 md:mb-0">
+            <span className="text-xs font-normal text-neutral3">
+              Menampilkan halaman {currentPage} dari {totalPages}
+            </span>
+            {setPageSize && (
+              <select
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setCurrentPage(1);
+                }}
+                className="border border-neutral4 rounded-md py-1 px-2 text-xs text-neutral1 bg-white hover:border-primary1 focus:outline-none focus:ring-2 focus:ring-primary5 cursor-pointer shadow-sm"
+              >
+                {pageSizeOptions.map((opt) => (
+                  <option key={opt} value={opt}>
+                    Show {opt} items
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
           <ul className="inline-flex -space-x-px rtl:space-x-reverse text-xs h-7 ms-12">
             <li>
               <button
                 onClick={() => setCurrentPage(Math.max(currentPage - 1, 1))}
-                className="flex items-center justify-center w-7 h-7 ms-0 leading-tight text-neutral3 bg-white border border-gray-300 rounded-s-lg hover:bg-gray-100 hover:text-neutral2 text-xs"
+                className="flex items-center justify-center w-7 h-7 ms-0 leading-tight text-neutral3 bg-white border border-gray-300 rounded-s-lg hover:bg-gray-100 hover:text-neutral2 text-xs disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={currentPage === 1}
               >
                 <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -98,7 +122,7 @@ const Pagination: React.FC<PaginationProps> = ({
                 onClick={() =>
                   setCurrentPage(Math.min(currentPage + 1, totalPages))
                 }
-                className="flex items-center justify-center w-7 h-7 leading-tight text-neutral3 bg-white border border-gray-300 rounded-e-lg hover:bg-gray-100 hover:text-neutral2 text-xs"
+                className="flex items-center justify-center w-7 h-7 leading-tight text-neutral3 bg-white border border-gray-300 rounded-e-lg hover:bg-gray-100 hover:text-neutral2 text-xs disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={currentPage === totalPages}
               >
                 <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">

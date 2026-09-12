@@ -36,7 +36,7 @@ interface NavigationSidebarProps {
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
   courseId?: string;
-  completedItems?: number[];
+  completedItems?: string[];
   courseTitle?: string;
 }
 
@@ -242,7 +242,7 @@ const NavigationSidebar = ({
                   }`}
                 >
                   {isStudent ? (
-                    <SubSectionCircle completed={completedItems.includes(section.id)} active={isSpecialActive} />
+                    <SubSectionCircle completed={completedItems.includes(`section:${section.id}`)} active={isSpecialActive} />
                   ) : (
                     <svg width="16" height="16" viewBox="0 0 16 16" className="flex-shrink-0">
                       <circle cx="8" cy="8" r="6" fill="none" stroke="#cbd5e1" strokeWidth="2" />
@@ -276,7 +276,7 @@ const NavigationSidebar = ({
                     const isParentOfCurrent = currentType === "sub-sub-section" && subSubSections.some((ss) => ss.id === currentIdFromUrl);
                     // Calculate progress: (completed subsub / total subsub) * 100
                     const subsubProgress = subSubSections.length > 0
-                      ? Math.round((subSubSections.filter((ss) => completedItems.includes(ss.id)).length / subSubSections.length) * 100)
+                      ? Math.round((subSubSections.filter((ss) => completedItems.includes(`sub_sub_section:${ss.id}`)).length / subSubSections.length) * 100)
                       : undefined;
 
                     return (
@@ -292,8 +292,8 @@ const NavigationSidebar = ({
                             <SubSectionCircle
                               completed={
                                 subSubSections.length > 0
-                                  ? subSubSections.every((ss) => completedItems.includes(ss.id))
-                                  : completedItems.includes(subSection.id)
+                                  ? subSubSections.every((ss) => completedItems.includes(`sub_sub_section:${ss.id}`))
+                                  : completedItems.includes(`sub_section:${subSection.id}`)
                               }
                               active={isDirectlySelected}
                               progress={subsubProgress}
@@ -309,7 +309,7 @@ const NavigationSidebar = ({
                           {subSubSections.length > 0 && (
                             <div className="flex items-center gap-1">
                               <span className="text-[10px] text-neutral3 font-medium">
-                                {subSubSections.filter((ss) => completedItems.includes(ss.id)).length}/{subSubSections.length}
+                                {subSubSections.filter((ss) => completedItems.includes(`sub_sub_section:${ss.id}`)).length}/{subSubSections.length}
                               </span>
                               <span
                                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleSubSection(subSection.id); }}
@@ -338,7 +338,7 @@ const NavigationSidebar = ({
                                 >
                                   <div className="w-4 h-4 flex items-center justify-center flex-shrink-0">
                                     {isStudent ? (
-                                      <SubSubCircle completed={completedItems.includes(subSub.id)} active={isSubSubActive} />
+                                      <SubSubCircle completed={completedItems.includes(`sub_sub_section:${subSub.id}`)} active={isSubSubActive} />
                                     ) : (
                                       <svg width="16" height="16" viewBox="0 0 16 16" className="flex-shrink-0">
                                         <circle cx="8" cy="8" r="6" fill="none" stroke="#cbd5e1" strokeWidth="2" />
