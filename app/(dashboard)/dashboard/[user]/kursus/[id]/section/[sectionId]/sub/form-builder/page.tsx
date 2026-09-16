@@ -173,10 +173,12 @@ export default function SubSectionFormBuilderPage() {
             // Has parentSectionId = sub-sub-section level
             endpoint = `/api/v3/admin/sub-sub-sections/${itemId}`;
             apiFn = putAdminSubSubSection;
+            apiPayload.sub_section_id = Number(subSectionId);
           } else {
             // No parentSectionId = sub-section level (direct child of section)
             endpoint = `/api/v3/admin/sub-sections/${itemId}`;
             apiFn = putAdminSubSection;
+            apiPayload.section_id = Number(sectionId);
           }
 
           // Convert blocks to builder_fields format for article
@@ -350,10 +352,12 @@ export default function SubSectionFormBuilderPage() {
             // Has parentSectionId = sub-sub-section level
             endpoint = `/api/v3/admin/sub-sub-sections/${itemId}`;
             apiFn = putAdminSubSubSection;
+            apiPayload.sub_section_id = Number(subSectionId);
           } else {
             // No parentSectionId = sub-section level (direct child of section)
             endpoint = `/api/v3/admin/sub-sections/${itemId}`;
             apiFn = putAdminSubSection;
+            apiPayload.section_id = Number(sectionId);
           }
 
           // Convert quiz questions to builder_fields format
@@ -579,10 +583,12 @@ export default function SubSectionFormBuilderPage() {
             // Has parentSectionId = sub-sub-section level
             endpoint = `/api/v3/admin/sub-sub-sections/${itemId}`;
             apiFn = putAdminSubSubSection;
+            apiPayload.sub_section_id = Number(subSectionId);
           } else {
             // No parentSectionId = sub-section level (direct child of section)
             endpoint = `/api/v3/admin/sub-sections/${itemId}`;
             apiFn = putAdminSubSection;
+            apiPayload.section_id = Number(sectionId);
             // Always send type to preserve it — backend may otherwise reset it to NULL
             apiPayload.type = mapCategoryToApiType(normalizedCategory);
           }
