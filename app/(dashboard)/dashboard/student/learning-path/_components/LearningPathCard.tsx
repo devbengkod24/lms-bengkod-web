@@ -239,7 +239,7 @@ const LearningPathCard = ({ path, index = 0 }: LearningPathCardProps) => {
   const showFallback = !path.image || imgError;
   const author = path.author ?? "—";
   const isDisabled = path.enrollment_path_status === "not_eligible";
-  const isSelesai = path.learning_status === "selesai";
+  const hasCertificate = path.certificate !== null;
   const crownHalfGradientId = `${useId()}-crown-half`;
   const badge = getEnrollmentBadge(path, crownHalfGradientId);
 
@@ -263,7 +263,7 @@ const LearningPathCard = ({ path, index = 0 }: LearningPathCardProps) => {
           className="w-full h-[136px] object-cover block"
         />
       )}
-      {badge && !isSelesai && (
+      {badge && !hasCertificate && (
         <div
           className={`absolute top-0 right-0 z-10 w-9 h-9 rounded-bl-lg flex items-center justify-center shadow-md text-white ${badge.bgClass}`}
         >
@@ -282,13 +282,33 @@ const LearningPathCard = ({ path, index = 0 }: LearningPathCardProps) => {
         {path.short_description}
       </p>
 
-      {isSelesai ? (
-        <div className="mt-3 flex items-center gap-1.5 text-[11px] text-blue-600">
-          <AwardIcon />
-          <span>Sertifikat sudah tersedia</span>
+      {path.is_enrolled && (
+        <div className="mt-3 flex items-center gap-2">
+          <div className="flex-1 h-1.5 rounded-full bg-neutral5 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-blue1"
+              style={{ width: `${Math.min(100, Math.max(0, path.progress_percentage))}%` }}
+            />
+          </div>
+          <span className="text-[11px] text-neutral3 shrink-0">
+            {path.progress_percentage}%
+          </span>
         </div>
+      )}
+
+      {hasCertificate ? (
+        <a
+          href={path.certificate!.certificate_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="relative z-20 pointer-events-auto mt-2 flex items-center gap-1.5 text-[11px] text-blue-600 hover:underline w-fit"
+        >
+          <AwardIcon />
+          <span>Lihat Sertifikat</span>
+        </a>
       ) : (
-        <div className="mt-3 flex items-center gap-1.5 text-[11px] text-neutral3">
+        <div className="mt-2 flex items-center gap-1.5 text-[11px] text-neutral3">
           <UserIcon />
           <span className="truncate">{author}</span>
         </div>

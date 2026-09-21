@@ -110,7 +110,7 @@ const PathCourseItem = ({
         }
       }
     } catch (err) {
-      
+
     }
 
     window.open(href, "_blank", "noopener,noreferrer");

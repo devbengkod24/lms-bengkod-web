@@ -3,6 +3,10 @@ import Aside from "@/app/component/dashboard/admin/Aside";
 import Footer from "@/app/component/dashboard/admin/Footer";
 import Nav from "@/app/component/dashboard/admin/Nav";
 import PageNotFound from "@/app/component/general/PageNotFound";
+import {
+  BreadcrumbLabelProvider,
+  useBreadcrumbLabels,
+} from "@/app/component/dashboard/admin/BreadcrumbLabelContext";
 import { usePathname } from "next/navigation";
 import React, { useState, useEffect } from "react";
 
@@ -14,15 +18,17 @@ interface BreadcrumbItem {
   text: string;
   href?: string;
   alwaysShow?: boolean;
+  isCustomLabel?: boolean;
 }
 
 // kata kunci breadcrumb yang wajib selalu tampil di mobile, apapun rolenya
 const ALWAYS_SHOW_MOBILE = ["Student", "Admin", "Superadmin", "Dosen", "Asisten"];
 
-const Layout = ({ children }: LayoutProps) => {
+const LayoutInner = ({ children }: LayoutProps) => {
   const url = usePathname();
   const parts = url.split("/");
   const userRole = parts[2];
+  const { labels } = useBreadcrumbLabels();
 
   const validRoles = ["superadmin", "admin", "dosen", "asisten"];
   const accessed = validRoles.includes(userRole);
@@ -73,6 +79,10 @@ const Layout = ({ children }: LayoutProps) => {
 
   const items: BreadcrumbItem[] = pathParts.map((part, index) => {
     const href = `/${pathParts.slice(0, index + 1).join("/")}`;
+    const label = labels[part];
+    if (label) {
+      return { text: label, href, isCustomLabel: true };
+    }
     return { text: part.charAt(0).toUpperCase() + part.slice(1), href };
   });
 
@@ -87,7 +97,9 @@ const Layout = ({ children }: LayoutProps) => {
     const modifiedData: BreadcrumbItem[] = [];
 
     for (let i = 0; i < data.length; i++) {
-      const text = convertToTitleCase(data[i].text);
+      const text = data[i].isCustomLabel
+        ? data[i].text
+        : convertToTitleCase(data[i].text);
       const alwaysShow = ALWAYS_SHOW_MOBILE.includes(text);
 
       if (i === 0) {
@@ -148,5 +160,11 @@ const Layout = ({ children }: LayoutProps) => {
     <PageNotFound />
   );
 };
+
+const Layout = ({ children }: LayoutProps) => (
+  <BreadcrumbLabelProvider>
+    <LayoutInner>{children}</LayoutInner>
+  </BreadcrumbLabelProvider>
+);
 
 export default Layout;

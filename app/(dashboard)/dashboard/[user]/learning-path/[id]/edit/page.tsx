@@ -8,6 +8,7 @@ import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import ImageSelector from "@/app/component/general/ImageSelector";
 import Input from "@/app/component/general/Input";
 import { LearningPathData } from "@/app/interface/dashboard/admin/LearningPath";
+import { useRegisterBreadcrumbLabel } from "@/app/component/dashboard/admin/BreadcrumbLabelContext";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
@@ -59,6 +60,8 @@ const DashboardEditLearningPathPage = () => {
     };
     fetchData();
   }, [learningPathId]);
+
+  useRegisterBreadcrumbLabel(learningPathId, learningPath.name || undefined);
 
   // Update Learning Path
   const handlePutLearningPath = async (e: React.FormEvent) => {

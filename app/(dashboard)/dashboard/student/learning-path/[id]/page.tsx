@@ -10,7 +10,7 @@ import { DetailPathResponse, PivotCourseResponse } from "@/app/interface/Learnin
 import PathHero from "./_components/PathHero";
 import PathDescription from "./_components/PathDescription";
 import PathTrailer from "./_components/PathTrailer";
-import PathCourseList from "./_components/PathCourseList";
+import PathCourseSummaryCard from "./_components/PathCourseSummaryCard";
 
 const StudentPathDetailPage = () => {
   const params = useParams<{ id: string }>();
@@ -22,7 +22,6 @@ const StudentPathDetailPage = () => {
   );
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"items" | "detail">("items");
 
   const fetchData = useCallback(async () => {
     try {
@@ -98,72 +97,21 @@ const StudentPathDetailPage = () => {
         idPath={idPath}
         onEnrollSuccess={fetchData}
       >
-        <div className="flex bg-white border-t border-gray-200">
-          <button
-            onClick={() => setActiveTab("items")}
-            className={`px-5 py-3 text-sm font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
-              activeTab === "items"
-                ? "text-blue-700 border-blue-700"
-                : "text-gray-500 border-transparent hover:text-gray-800"
-            }`}
-          >
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <line x1="8" y1="6" x2="21" y2="6" />
-              <line x1="8" y1="12" x2="21" y2="12" />
-              <line x1="8" y1="18" x2="21" y2="18" />
-              <line x1="3" y1="6" x2="3.01" y2="6" />
-              <line x1="3" y1="12" x2="3.01" y2="12" />
-              <line x1="3" y1="18" x2="3.01" y2="18" />
-            </svg>
-            List Kursus
-          </button>
-          <button
-            onClick={() => setActiveTab("detail")}
-            className={`px-5 py-3 text-sm font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
-              activeTab === "detail"
-                ? "text-blue-700 border-blue-700"
-                : "text-gray-500 border-transparent hover:text-gray-800"
-            }`}
-          >
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <rect x="3" y="3" width="7" height="7" />
-              <rect x="14" y="3" width="7" height="7" />
-              <rect x="14" y="14" width="7" height="7" />
-              <rect x="3" y="14" width="7" height="7" />
-            </svg>
-            Detail Path
-          </button>
-        </div>
-      </PathHero>
-
-      {activeTab === "items" ? (
-        <PathCourseList
-          courses={pivotCourses}
-          pathId={idPath}
-          isDisabled={!detailPath?.is_enrolled}
-        />
-      ) : (
-        <div className="flex flex-col gap-4">
+        <div id="section-tentang" className="flex flex-col gap-4 scroll-mt-40">
           <div className="max-w-[360px] mx-auto w-full">
             <PathTrailer urlTrailer={detailPath?.url_trailer} />
           </div>
           <PathDescription description={description} />
         </div>
-      )}
+
+        <div id="section-kursus" className="scroll-mt-40">
+          <PathCourseSummaryCard
+            courses={pivotCourses}
+            pathId={idPath}
+            isDisabled={!detailPath?.is_enrolled}
+          />
+        </div>
+      </PathHero>
     </div>
   );
 };

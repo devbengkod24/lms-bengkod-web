@@ -83,6 +83,11 @@ export interface LastCourse {
   last_read_article: LastReadArticle;
 }
 
+export interface PathCertificate {
+  certificate_url: string;
+  certificate_code: string;
+}
+
 export interface DetailPathResponse {
   id: number;
   name: string;
@@ -102,6 +107,8 @@ export interface DetailPathResponse {
     | "available_mixed"
     | "not_eligible";
   last_course: LastCourse | null;
+  progress_percentage: number;
+  certificate: PathCertificate | null;
   created_at: string;
   updated_at: string;
 }
