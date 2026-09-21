@@ -38,18 +38,15 @@ const StudentClassroomPage = () => {
     fetchData();
   }, []);
 
-  // Filter data sesuai tab aktif — sebagai backup agar konsisten dengan backend
+  // learning_status sudah dihitung backend berdasarkan status aktif kelas (bukan progress materi),
+  // jadi FE tinggal filter apa adanya sesuai nilai yang dikirim.
   const filteredData = useMemo(() => {
     if (!allPathData) return [];
     switch (activeSection) {
       case "dipelajari":
-        // Sudah di-enroll tapi belum selesai
-        return allPathData.filter((p) => p.is_enrolled && p.learning_status !== "selesai");
       case "belum dipelajari":
-        // Belum di-enroll sama sekali
-        return allPathData.filter((p) => !p.is_enrolled);
       case "selesai":
-        return allPathData.filter((p) => p.learning_status === "selesai");
+        return allPathData.filter((p) => p.learning_status === activeSection);
       case "semua":
       default:
         return allPathData;

@@ -2,6 +2,7 @@
 import {
   getAdminDetailLearningPath2,
 } from "@/app/api/admin/learning-path";
+import { useRegisterBreadcrumbLabel } from "@/app/component/dashboard/admin/BreadcrumbLabelContext";
 import {
   deleteAdminLerningPathItem,
   getAdminListLearningPathItem,
@@ -20,6 +21,7 @@ import Button from "@/app/component/general/Button";
 const DashboardDetailLearningPathPage = () => {
   const url = usePathname();
   const segments = url.split("/");
+  const userRole = segments[2];
   const learningPathId = Number(
     segments[segments.indexOf("learning-path") + 1]
   );
@@ -92,6 +94,8 @@ const DashboardDetailLearningPathPage = () => {
   useEffect(() => {
     fetchData();
   }, []);
+
+  useRegisterBreadcrumbLabel(learningPathId, learningPath.name || undefined);
 
   const [learningItemId, setLearningItemId] = useState(0);
 
@@ -226,27 +230,6 @@ const DashboardDetailLearningPathPage = () => {
               </span>
             </div>
           </div>
-
-          {/* Action Button */}
-          <div className="flex-shrink-0">
-            <Link
-              href={`${learningPathId}/tambah`}
-              className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md text-white border border-white/30 hover:bg-white/30 hover:border-white/50 px-4 py-2 rounded-md text-sm font-medium transition-all shadow-sm"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-              >
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              Kursus
-            </Link>
-          </div>
         </div>
 
         {/* Tabs */}
@@ -305,14 +288,33 @@ const DashboardDetailLearningPathPage = () => {
       {/* Tab Content */}
       {activeTab === "items" && (
         <>
-          <div className="flex flex-col gap-3">
+          <div className="flex justify-end mb-3">
+            <Link
+              href={`${learningPathId}/tambah`}
+              className="inline-flex items-center gap-1.5 bg-[#1E3A8A] hover:bg-[#152A66] text-white px-4 py-2 rounded-md text-sm font-medium transition-all shadow-sm"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Tambah Kursus
+            </Link>
+          </div>
+          <div className="flex flex-col gap-4 bg-gray-50 rounded-2xl p-4">
             <DragDropContext onDragEnd={handleDragEnd}>
               <Droppable droppableId="learning-items">
                 {(provided) => (
                   <div
                     {...provided.droppableProps}
                     ref={provided.innerRef}
-                    className="flex flex-col gap-3"
+                    className="flex flex-col gap-4"
                   >
                     {listLearningItem && listLearningItem.length > 0 ? (
                       listLearningItem.map((item, index) => (
@@ -325,7 +327,7 @@ const DashboardDetailLearningPathPage = () => {
                             <div
                               ref={provided.innerRef}
                               {...provided.draggableProps}
-                              className="bg-white border border-gray-200 rounded-xl px-4 py-3.5 flex items-center gap-3 hover:shadow-md hover:border-gray-300 transition-all"
+                              className="bg-white border border-gray-200 rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.08)] px-4 py-3.5 flex items-center gap-3 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(0,0,0,0.12)] transition-all"
                             >
                               {/* Drag Handle */}
                               <div {...provided.dragHandleProps} className="flex flex-col items-center gap-1 cursor-grab text-gray-400 hover:text-gray-600">
@@ -349,7 +351,7 @@ const DashboardDetailLearningPathPage = () => {
                               </div>
 
                               {/* Course Image */}
-                              <div className="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0 flex items-center justify-center">
+                              <div className="w-16 h-16 rounded-xl overflow-hidden bg-gray-100 flex-shrink-0 flex items-center justify-center">
                                 <img
                                   src={item.course.image || "/gambar-kosong.png"}
                                   alt={item.course.title}
@@ -381,7 +383,18 @@ const DashboardDetailLearningPathPage = () => {
                               {/* Actions */}
                               <div className="flex gap-2 flex-shrink-0">
                                 <Link
+                                  href={`/dashboard/${userRole}/kursus/${item.course.id}`}
+                                  title="Lihat Kursus"
+                                  className="w-8 h-8 rounded-lg bg-blue-600 hover:bg-blue-700 flex items-center justify-center text-white transition-all"
+                                >
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                  </svg>
+                                </Link>
+                                <Link
                                   href={`${learningPathId}/${item.id}/edit`}
+                                  title="Edit"
                                   className="w-8 h-8 rounded-lg bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-white transition-all"
                                 >
                                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -406,7 +419,7 @@ const DashboardDetailLearningPathPage = () => {
                         </Draggable>
                       ))
                     ) : (
-                      <div className="flex flex-col items-center justify-center py-16 bg-white border border-gray-200 rounded-xl text-gray-400 gap-3">
+                      <div className="flex flex-col items-center justify-center py-16 bg-white border border-gray-200 rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.08)] text-gray-400 gap-3">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           height="48"
@@ -431,10 +444,22 @@ const DashboardDetailLearningPathPage = () => {
 
       {activeTab === "detail" && (
         <>
+          <div className="flex justify-end mb-3">
+            <Link
+              href={`${learningPathId}/edit`}
+              className="inline-flex items-center gap-1.5 bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-all shadow-sm"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+              </svg>
+              Edit Learning Path
+            </Link>
+          </div>
           {/* 2 Column Layout */}
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-5">
             {/* Left: Description */}
-            <div className="bg-white border border-gray-200 rounded-xl p-5">
+            <div className="bg-white border border-gray-100 rounded-2xl shadow-md p-5">
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Deskripsi</p>
               <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
                 {learningPath.description}
@@ -472,7 +497,7 @@ const DashboardDetailLearningPathPage = () => {
               </div>
                 
               {/* Info Card */}
-              <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+              <div className="bg-white border border-gray-100 rounded-2xl shadow-md overflow-hidden">
                 {/* Author */}
                 {learningPath.author && (
                   <div className="flex items-start gap-3 px-4 py-3 border-b border-gray-100">
