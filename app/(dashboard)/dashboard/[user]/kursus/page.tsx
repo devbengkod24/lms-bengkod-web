@@ -13,6 +13,43 @@ import { CourseResponse } from "@/app/interface/dashboard/admin/Courses";
 import Pagination from "@/app/component/general/PaginationCustom";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
+// Course Thumbnail with Fallback
+const CourseImageThumbnail = ({ src, alt }: { src?: string; alt?: string }) => {
+  const [hasError, setHasError] = useState(false);
+
+  if (!src || hasError) {
+    return (
+      <div className="w-full h-full bg-slate-100 border border-slate-200/60 rounded-xl flex flex-col items-center justify-center text-slate-400 gap-2 p-4 select-none">
+        <svg
+          width="32"
+          height="32"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          className="text-slate-300"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <polyline points="21 15 16 10 5 21" />
+        </svg>
+        <span className="text-xs font-normal text-slate-400">Belum ada background</span>
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      src={src}
+      alt={alt || "Kursus"}
+      fill
+      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+      className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+      onError={() => setHasError(true)}
+    />
+  );
+};
+
 const DashboardKursus = () => {
   const access_token = Cookies.get("access_token");
   const role_user = Cookies.get("user_role");
@@ -26,6 +63,7 @@ const DashboardKursus = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
+  const [activeLevel, setActiveLevel] = useState<string>("Semua");
   const itemsPerPage = 9;
 
   const [isMobile, setIsMobile] = useState(false);
@@ -44,24 +82,11 @@ const DashboardKursus = () => {
     setCurrentPage(1);
   };
 
-  const toolsArray = (tools: string) => {
-    const data = tools?.split(", ");
-    return data?.map((d, index) => (
-      <p
-        key={index}
-        className="text-xs bg-primary5 text-primary1 px-2 py-0.5 rounded-sm"
-      >
-        {d}
-      </p>
-    ));
-  };
-
-  // Get first sub-section ID for preview (using old endpoint - no CORS issue)
+  // Get first sub-section ID for preview
   const getFirstSubSectionId = async (courseId: number): Promise<number | null> => {
     try {
       const response = await getAdminSectionCourse(String(courseId));
       const sections = response.data || [];
-      // Just get first section's first sub-section (old endpoint doesn't have is_published)
       for (const section of sections) {
         if (section.sub_sections?.length > 0) {
           return section.sub_sections[0].id;
@@ -69,7 +94,6 @@ const DashboardKursus = () => {
       }
       return null;
     } catch (error) {
-      
       return null;
     }
   };
@@ -99,16 +123,15 @@ const DashboardKursus = () => {
         setIsLoading(false);
       }
     } catch (error) {
-      
+      //
     }
   }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
 
-  // useEffect untuk memanggil fetchData setiap kali searchTerm berubah
   useEffect(() => {
     fetchData();
-  }, [fetchData]); // Jalankan fetchData saat searchTerm berubah
+  }, [fetchData]);
 
-  // Fetch first sub-section IDs for preview buttons
+  // Fetch preview IDs
   useEffect(() => {
     const fetchPreviewIds = async () => {
       if (!listCourses?.data) return;
@@ -128,7 +151,7 @@ const DashboardKursus = () => {
   const [courseTitle, setCourseTitle] = useState("");
   const [confirmCourseDelete, setConfirmCourseDelete] = useState("");
 
-  // Modal generate token
+  // Modal delete kursus
   const [isModalOpen, setIsModalOpen] = useState(false);
   const handleOpenModal = (id_course: number, title_course: string) => {
     setIsModalOpen(true);
@@ -142,46 +165,55 @@ const DashboardKursus = () => {
   const handleDeleteKursus = async () => {
     try {
       const response = await deleteAdminCourse(courseId);
-
-      // Success handling
       toast.success(getApiSuccessMessage(response, "Berhasil menghapus kursus"));
       setIsModalOpen(false);
-
       await fetchData();
     } catch (error) {
-      // Log error and show toast message
-      
       toast.error(getApiErrorMessage(error, "Gagal menghapus kursus"));
       setIsModalOpen(false);
     }
   };
 
+  // Filter courses by activeLevel
+  const filteredCourses = React.useMemo(() => {
+    if (!listCourses?.data) return [];
+    if (activeLevel === "Semua") return listCourses.data;
+    return listCourses.data.filter(
+      (c) => c.level?.toLowerCase() === activeLevel.toLowerCase()
+    );
+  }, [listCourses, activeLevel]);
+
+  // Available levels
+  const levelOptions = React.useMemo(() => {
+    const set = new Set<string>();
+    (listCourses?.data ?? []).forEach((c) => {
+      if (c.level) set.add(c.level.trim());
+    });
+    return ["Semua", ...Array.from(set)];
+  }, [listCourses]);
+
   if (isLoading) {
     return (
-      <div>
+      <div className="space-y-6">
         {/* Skeleton search bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 px-2 sm:px-0">
-          <div className="w-full sm:w-[220px] lg:w-[300px] h-10 bg-neutral5 animate-pulse rounded-md" />
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4">
+          <div className="w-full sm:w-[260px] h-10 bg-slate-100 animate-pulse rounded-xl" />
           <div className="flex gap-3">
-            <div className="w-28 h-10 bg-neutral5 animate-pulse rounded-lg" />
-            <div className="w-28 h-10 bg-neutral5 animate-pulse rounded-lg" />
+            <div className="w-28 h-10 bg-slate-100 animate-pulse rounded-xl" />
+            <div className="w-28 h-10 bg-slate-100 animate-pulse rounded-xl" />
           </div>
         </div>
         {/* Skeleton grid */}
-        <div className="grid grid-cols-1 gap-6 md:gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="w-full rounded-xl bg-white p-4 flex flex-col gap-3 min-h-[420px]">
-              <div className="w-full h-[200px] bg-neutral5 animate-pulse rounded-md" />
-              <div className="h-5 bg-neutral5 animate-pulse rounded w-3/4" />
-              <div className="h-4 bg-neutral5 animate-pulse rounded w-1/2" />
-              <div className="flex gap-2 mt-1">
-                <div className="h-5 w-16 bg-neutral5 animate-pulse rounded-sm" />
-                <div className="h-5 w-16 bg-neutral5 animate-pulse rounded-sm" />
-              </div>
-              <div className="mt-auto grid grid-cols-4 gap-2 pt-3">
-                {Array.from({ length: 4 }).map((_, j) => (
-                  <div key={j} className="h-8 bg-neutral5 animate-pulse rounded-md" />
-                ))}
+            <div key={i} className="w-full rounded-2xl bg-white p-4 flex flex-col gap-3 border border-slate-200/70">
+              <div className="w-full h-[160px] bg-slate-100 animate-pulse rounded-xl" />
+              <div className="h-4 bg-slate-100 animate-pulse rounded w-1/3 mt-2" />
+              <div className="h-5 bg-slate-100 animate-pulse rounded w-3/4" />
+              <div className="h-4 bg-slate-100 animate-pulse rounded w-1/2" />
+              <div className="flex gap-2 mt-2">
+                <div className="h-6 w-16 bg-slate-100 animate-pulse rounded-full" />
+                <div className="h-6 w-16 bg-slate-100 animate-pulse rounded-full" />
               </div>
             </div>
           ))}
@@ -195,230 +227,259 @@ const DashboardKursus = () => {
   }
 
   return (
-    <div>
-      <section className="flex flex-col sm:flex-row flex-wrap sm:items-center justify-between gap-3 sm:gap-4 pb-4 px-2 sm:px-0">
+    <div className="space-y-6">
+      {/* Action Bar */}
+      <section className="space-y-4">
+        <div className="flex flex-col sm:flex-row flex-wrap sm:items-center justify-between gap-3">
+          {/* Search */}
+          <div className="relative w-full sm:w-auto">
+            <div className="absolute inset-y-0 left-0 flex items-center ps-3.5 pointer-events-none text-slate-400">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+            </div>
 
-        {/* Search */}
-        <div className="relative w-full sm:w-auto">
-          <div className="absolute inset-y-0 left-0 flex items-center ps-3 pointer-events-none">
-            <svg className="w-5 h-5 text-neutral3" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
-            </svg>
+            <input
+              type="text"
+              id="table-search"
+              onChange={handleSearchChange}
+              className="block w-full sm:w-[240px] lg:w-[320px] py-2.5 ps-10 pe-4 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#1E3A8A] text-sm bg-white shadow-sm transition-all"
+              placeholder="Cari kursus..."
+            />
           </div>
 
-          <input
-            type="text"
-            id="table-search"
-            onChange={handleSearchChange}
-            className="block w-full sm:w-[220px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 text-sm"
-            placeholder="Cari kursus"
-          />
+          {/* Action Buttons */}
+          <div className="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
+            <Link
+              href={"/dashboard/admin/template"}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white px-4 py-2.5 text-xs sm:text-sm font-medium rounded-xl transition-all shadow-sm"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 0 24 24" width="18px" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>Template</span>
+            </Link>
+
+            <Link
+              href={"kursus/tambah"}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 bg-[#1E3A8A] hover:bg-[#162d6b] text-white px-4 py-2.5 text-xs sm:text-sm font-medium rounded-xl transition-all shadow-sm"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 0 24 24" width="18px" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>Kursus</span>
+            </Link>
+          </div>
         </div>
-
-        {/* Tombol */}
-        <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
-
-          <Link
-            href={"/dashboard/admin/template"}
-            className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-secondary1 text-white fill-white hover:bg-secondary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium text-sm sm:text-base rounded-lg focus:ring-4 focus:outline-none transition-all duration-300"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 0 24 24" width="20px">
-              <path d="M0 0h24v24H0V0z" fill="none" />
-              <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
-            </svg>
-            <p>Template</p>
-          </Link>
-
-          <Link
-            href={"kursus/tambah"}
-            className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-primary1 text-white fill-white hover:bg-primary2 focus:ring-primary5 px-4 py-2 lg:px-5 lg:py-2.5 font-medium text-sm sm:text-base rounded-lg focus:ring-4 focus:outline-none transition-all duration-300"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 0 24 24" width="20px">
-              <path d="M0 0h24v24H0V0z" fill="none" />
-              <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
-            </svg>
-            <p>Kursus</p>
-          </Link>
-
-        </div>
-
       </section>
+
+      {/* Cards Grid Kursus */}
       <section
         id="kursus"
         aria-label="Kursus Bengkel Koding"
-        className="grid grid-cols-1 gap-6 md:gap-8 sm:grid-cols-2 lg:grid-cols-3"
+        className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
       >
-        {listCourses.data ? (
-          listCourses.data.map((k, index) => (
-            <div
-              key={index}
-              className="w-full rounded-xl transition-all duration-200 ease-in-out transform hover:shadow-[rgba(7,_65,_210,_0.1)_0px_9px_30px] hover:scale-105 min-h-[420px] flex flex-col"
-            >
-              <div className="h-full bg-white rounded-lg p-4 flex flex-col">
-                <div className="relative w-full h-[200px] rounded-md overflow-hidden bg-neutral5 flex-shrink-0">
-                  <Image
-                    src={k.image}
-                    alt={k.title}
-                    fill
-                    className="object-cover rounded-md"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = "/placeholder-course.png";
-                    }}
-                  />
-                </div>
-                <div className="mt-2 flex flex-col justify-between flex-grow">
-                  {/* Judul Kursus */}
-                  <p className="font-semibold text-base md:text-lg">
-                    {k.title}
-                  </p>
+        {filteredCourses && filteredCourses.length > 0 ? (
+          filteredCourses.map((k, index) => {
+            const toolsList = (k.tools || "")
+              .split(",")
+              .map((t) => t.trim())
+              .filter(Boolean);
 
-                  {/* Informasi Jumlah Mahasiswa dan Rating */}
-                  <div className="flex gap-4 mt-2">
-                    <div className="flex items-center gap-1 text-sm">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        height="18px"
-                        viewBox="0 0 24 24"
-                        width="18px"
-                        className="fill-blue-500"
-                      >
-                        <path d="M0 0h24v24H0V0z" fill="none" />
-                        <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V18c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05.02.01.03.03.04.04 1.14.83 1.93 1.94 1.93 3.41V18c0 .35-.07.69-.18 1H22c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5z" />
-                      </svg>
-                      <p className="text-neutral1 font-semibold text-sm md:text-base">
-                        {k.student_count}
-                      </p>
+            return (
+              <div
+                key={k.id || index}
+                className="group bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden"
+              >
+                <div>
+                  {/* Image Banner */}
+                  <div className="p-4 pb-0">
+                    <div className="relative w-full h-[200px] rounded-xl overflow-hidden bg-slate-100 flex-shrink-0">
+                      <CourseImageThumbnail src={k.image} alt={k.title} />
                     </div>
-                    <div className="flex items-center gap-1 text-sm">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        enableBackground="new 0 0 24 24"
-                        height="18px"
-                        viewBox="0 0 24 24"
-                        width="18px"
-                        className="fill-yellow-500"
-                      >
-                        <g>
+                  </div>
+
+                  {/* Card Body */}
+                  <div className="p-4 pt-3 flex flex-col gap-1.5">
+
+                    {/* Course Title */}
+                    <Link
+                      href={`kursus/${k.id}`}
+                      className="text-[15px] sm:text-[16px] font-semibold text-slate-900 leading-snug line-clamp-2 mt-0.5 group-hover:text-blue-700 transition-colors"
+                      title={k.title}
+                    >
+                      {k.title}
+                    </Link>
+
+                    {/* Informasi Jumlah Mahasiswa, Rating, dan Level dengan Icon */}
+                    <div className="flex items-center gap-3.5 pt-1 text-xs">
+                      {/* Mahasiswa */}
+                      <div className="flex items-center gap-1">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          height="16px"
+                          viewBox="0 0 24 24"
+                          width="16px"
+                          className="fill-blue-500"
+                        >
                           <path d="M0 0h24v24H0V0z" fill="none" />
-                          <path d="M0 0h24v24H0V0z" fill="none" />
-                        </g>
-                        <g>
+                          <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V18c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05.02.01.03.03.04.04 1.14.83 1.93 1.94 1.93 3.41V18c0 .35-.07.69-.18 1H22c.55 0 1-.45 1-1v-1.5c0-2.33-4.67-3.5-7-3.5z" />
+                        </svg>
+                        <span className="text-slate-700 font-semibold text-xs">
+                          {k.student_count || 0}
+                        </span>
+                      </div>
+
+                      {/* Rating */}
+                      <div className="flex items-center gap-1">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          height="16px"
+                          viewBox="0 0 24 24"
+                          width="16px"
+                          className="fill-amber-400"
+                        >
                           <path d="m12 17.27 4.15 2.51c.76.46 1.69-.22 1.49-1.08l-1.1-4.72 3.67-3.18c.67-.58.31-1.68-.57-1.75l-4.83-.41-1.89-4.46c-.34-.81-1.5-.81-1.84 0L9.19 8.63l-4.83.41c-.88.07-1.24 1.17-.57 1.75l3.67 3.18-1.1 4.72c-.2.86.73 1.54 1.49 1.08l4.15-2.5z" />
-                        </g>
-                      </svg>
-                      <p className="text-neutral1 font-semibold text-sm md:text-base">
-                        {k.rating}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1 text-sm">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        height="18px"
-                        viewBox="0 -960 960 960"
-                        width="18px"
-                        className="fill-green-500"
-                      >
-                        <path d="M120-200q-17 0-28.5-11.5T80-240q0-17 11.5-28.5T120-280h200v-200q0-17 11.5-28.5T360-520h200v-200q0-17 11.5-28.5T600-760h240q17 0 28.5 11.5T880-720q0 17-11.5 28.5T840-680H640v200q0 17-11.5 28.5T600-440H400v200q0 17-11.5 28.5T360-200H120Z" />
-                      </svg>
-                      <p className="text-neutral1 font-semibold text-sm md:text-base">
-                        {k.level}
-                      </p>
-                    </div>
-                  </div>
+                        </svg>
+                        <span className="text-slate-700 font-semibold text-xs">
+                          {k.rating || 0}
+                        </span>
+                      </div>
 
-                  {/* Tools yang digunakan */}
-                  <div className="flex flex-wrap gap-1 mt-2">
-                    {toolsArray(k.tools)}
+                      {/* Level dengan icon tangga hijau */}
+                      <div className="flex items-center gap-1">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          height="16px"
+                          viewBox="0 -960 960 960"
+                          width="16px"
+                          className="fill-emerald-500"
+                        >
+                          <path d="M120-200q-17 0-28.5-11.5T80-240q0-17 11.5-28.5T120-280h200v-200q0-17 11.5-28.5T360-520h200v-200q0-17 11.5-28.5T600-760h240q17 0 28.5 11.5T880-720q0 17-11.5 28.5T840-680H640v200q0 17-11.5 28.5T600-440H400v200q0 17-11.5 28.5T360-200H120Z" />
+                        </svg>
+                        <span className="text-slate-700 font-semibold text-xs">
+                          {k.level || "Pemula"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Tools / Tag Pills */}
+                    {toolsList.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-2">
+                        {toolsList.slice(0, 5).map((tool, tIdx) => (
+                          <span
+                            key={tIdx}
+                            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600 border border-slate-200/70"
+                          >
+                            {tool}
+                          </span>
+                        ))}
+                        {toolsList.length > 5 && (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-normal bg-slate-50 text-slate-400 border border-slate-200/50">
+                            +{toolsList.length - 5}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                {/* Action Button */}
-                <div className="grid grid-cols-4 gap-2 mt-auto pt-3">
-                  <a
-                    href={`/kursus/${k.id}/sub-section/${previewSubSectionIds[k.id] || k.first_article_id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="relative group flex gap-1 items-center justify-center py-1 rounded-md bg-green-100 border-2 border-green-300 text-green-600 fill-green-600 hover:bg-green-200 hover:border-green-400 font-medium transition-all ease-in-out duration-150"
-                    data-tooltip="Preview"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      className="w-4"
+                {/* Footer Action Buttons */}
+                <div className="px-4 pb-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 mt-2">
+                  <span className="text-xs text-slate-400 font-normal">
+                    {k.student_count || 0} Mahasiswa
+                  </span>
+
+                  <div className="flex items-center gap-1.5">
+                    {/* Preview Web (Globe) */}
+                    <a
+                      href={`/kursus/${k.id}/sub-section/${previewSubSectionIds[k.id] || k.first_article_id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100 hover:text-emerald-700 hover:border-emerald-300 flex items-center justify-center transition-all duration-150"
+                      title="Preview Materi"
                     >
-                      <path d="M0 0h24v24H0V0z" fill="none" />
-                      <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z" />
-                    </svg>
-                    <span className="absolute bottom-full mb-1 hidden px-2 py-1 text-xs text-white bg-black rounded-md shadow-lg opacity-0 group-hover:opacity-100 group-hover:block transition-opacity duration-150">
-                      Preview
-                    </span>
-                  </a>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      const url = `kursus/${k.id}/section`;
-                      if (isMobile) {
-                        setPendingSectionUrl(url);
-                        setIsMobileWarningOpen(true);
-                      } else {
-                        window.location.href = url;
-                      }
-                    }}
-                    className="relative group flex gap-1 items-center justify-center py-1 rounded-md bg-blue-100 border-2 border-blue-300 text-blue-600 fill-blue-600 hover:bg-blue-200 hover:border-blue-400 font-medium transition-all ease-in-out duration-150"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" className="w-4">
-                      <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm120-80h200q17 0 28.5-11.5T560-320q0-17-11.5-28.5T520-360H320q-17 0-28.5 11.5T280-320q0 17 11.5 28.5T320-280Zm0-160h320q17 0 28.5-11.5T680-480q0-17-11.5-28.5T640-520H320q-17 0-28.5 11.5T280-480q0 17 11.5 28.5T320-440Zm0-160h320q17 0 28.5-11.5T680-640q0-17-11.5-28.5T640-680H320q-17 0-28.5 11.5T280-640q0 17 11.5 28.5T320-600Zm160-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790ZM200-200v-560 560Z" />
-                    </svg>
-                    <span className="absolute bottom-full mb-1 hidden px-2 py-1 text-xs text-white bg-black rounded-md shadow-lg opacity-0 group-hover:opacity-100 group-hover:block transition-opacity duration-150">
-                      List Section
-                    </span>
-                  </button>
-                  <Link
-                    href={`kursus/${k.id}/edit`}
-                    className="relative group flex gap-1 items-center justify-center py-1 rounded-md bg-yellow-100 border-2 border-yellow-300 text-yellow-600 fill-yellow-600 hover:bg-yellow-200 hover:border-yellow-400 font-medium transition-all ease-in-out duration-150"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      className="w-4"
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="2" y1="12" x2="22" y2="12" />
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                      </svg>
+                    </a>
+
+                    {/* List Section / Materi */}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        const url = `kursus/${k.id}/section`;
+                        if (isMobile) {
+                          setPendingSectionUrl(url);
+                          setIsMobileWarningOpen(true);
+                        } else {
+                          window.location.href = url;
+                        }
+                      }}
+                      className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 hover:text-blue-700 hover:border-blue-300 flex items-center justify-center transition-all duration-150"
+                      title="Kelola Silabus & Section"
                     >
-                      <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                    </svg>
-                    <span className="absolute bottom-full mb-1 hidden px-2 py-1 text-xs text-white bg-black rounded-md shadow-lg opacity-0 group-hover:opacity-100 group-hover:block transition-opacity duration-150">
-                      Edit
-                    </span>
-                  </Link>
-                  <div
-                    onClick={() => handleOpenModal(k.id, k.title)}
-                    className="relative group cursor-pointer flex gap-1 items-center justify-center py-1 rounded-md bg-red-100 border-2 border-red-300 text-red-600 fill-red-600 hover:bg-red-200 hover:border-red-400 font-medium transition-all ease-in-out duration-150"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 -960 960 960"
-                      className="w-4"
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                        <polyline points="10 9 9 9 8 9" />
+                      </svg>
+                    </button>
+
+                    {/* Edit */}
+                    <Link
+                      href={`kursus/${k.id}/edit`}
+                      className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 border border-amber-200 hover:bg-amber-100 hover:text-amber-700 hover:border-amber-300 flex items-center justify-center transition-all duration-150"
+                      title="Edit Kursus"
                     >
-                      <path d="M280-120q-33 0-56.5-23.5T200-200v-520q-17 0-28.5-11.5T160-760q0-17 11.5-28.5T200-800h160q0-17 11.5-28.5T400-840h160q17 0 28.5 11.5T600-800h160q17 0 28.5 11.5T800-760q0 17-11.5 28.5T760-720v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM400-280q17 0 28.5-11.5T440-320v-280q0-17-11.5-28.5T400-640q-17 0-28.5 11.5T360-600v280q0 17 11.5 28.5T400-280Zm160 0q17 0 28.5-11.5T600-320v-280q0-17-11.5-28.5T560-640q-17 0-28.5 11.5T520-600v280q0 17 11.5 28.5T560-280ZM280-720v520-520Z" />
-                    </svg>
-                    <span className="absolute bottom-full mb-1 hidden px-2 py-1 text-xs text-white bg-black rounded-md shadow-lg opacity-0 group-hover:opacity-100 group-hover:block transition-opacity duration-150">
-                      Hapus
-                    </span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                      </svg>
+                    </Link>
+
+                    {/* Hapus */}
+                    <button
+                      onClick={() => handleOpenModal(k.id, k.title)}
+                      className="w-8 h-8 rounded-lg bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 hover:text-red-700 hover:border-red-300 flex items-center justify-center transition-all duration-150"
+                      title="Hapus Kursus"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                        <path d="M10 11v6M14 11v6" />
+                        <path d="M9 6V4h6v2" />
+                      </svg>
+                    </button>
                   </div>
                 </div>
               </div>
-            </div>
-          ))
+            );
+          })
         ) : (
-          <div className="w-full mx-auto col-span-3 text-center">
-            <p className="text-2xl md:text-3xl my-4"></p>
-            <h2 className="font-semibold text-lg md:text-xl">
-              Upss, kursus tidak ditemukan
-            </h2>
+          <div className="w-full mx-auto col-span-1 sm:col-span-2 lg:col-span-3 text-center py-16 bg-white rounded-2xl border border-slate-200/80 shadow-sm">
+            <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#1E3A8A] mx-auto mb-3">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+            </div>
+            <h3 className="text-base font-semibold text-slate-800">Kursus Tidak Ditemukan</h3>
+            <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+              Tidak ada kursus yang cocok dengan pencarian atau filter yang dipilih.
+            </p>
           </div>
         )}
       </section>
-      <div className="overflow-x-auto max-w-7xl">
-        {/* pagination */}
+
+      {/* Pagination */}
+      <div className="overflow-x-auto max-w-7xl pt-2">
         <Pagination
           totalPages={totalPages}
           currentPage={currentPage}
@@ -426,15 +487,16 @@ const DashboardKursus = () => {
         />
       </div>
 
+      {/* Delete Modal */}
       <Modal
         title="Hapus Kursus"
         isOpen={isModalOpen}
         onClose={handleCloseModal}
       >
         <div className="mt-4">
-          <p className="mb-4 text-sm">
+          <p className="mb-4 text-sm text-slate-600">
             Konfirmasi hapus kursus dengan menginputkan teks berikut:{" "}
-            <b>{courseTitle}</b>
+            <b className="text-slate-900">{courseTitle}</b>
           </p>
           <Input
             label=""
@@ -444,22 +506,26 @@ const DashboardKursus = () => {
             required
             onChange={(e) => setConfirmCourseDelete(e.target.value)}
           />
-          {courseTitle !== confirmCourseDelete ? (
-            <Button
-              text="Hapus Kursus"
-              className="w-full hover:bg-white"
-              theme="tertiary"
-              disabled
-            />
-          ) : (
-            <Button
-              text="Hapus Kursus"
-              className="w-full"
-              onClick={handleDeleteKursus}
-            />
-          )}
+          <div className="mt-4">
+            {courseTitle !== confirmCourseDelete ? (
+              <Button
+                text="Hapus Kursus"
+                className="w-full hover:bg-white"
+                theme="tertiary"
+                disabled
+              />
+            ) : (
+              <Button
+                text="Hapus Kursus"
+                className="w-full"
+                onClick={handleDeleteKursus}
+              />
+            )}
+          </div>
         </div>
       </Modal>
+
+      {/* Mobile Screen Warning Modal */}
       <Modal
         title="Buka di Layar Lebih Besar"
         isOpen={isMobileWarningOpen}
@@ -470,7 +536,8 @@ const DashboardKursus = () => {
       >
         <div className="mt-4">
           <p className="text-sm text-neutral2 mb-4">
-            Mengelola konten kursus lebih nyaman di layar besar. Tetap lanjut di sini?          </p>
+            Mengelola konten kursus lebih nyaman di layar besar. Tetap lanjut di sini?
+          </p>
           <div className="flex flex-row gap-2 justify-end">
             <button
               onClick={() => {
@@ -492,6 +559,7 @@ const DashboardKursus = () => {
           </div>
         </div>
       </Modal>
+
       <ToastContainer />
     </div>
   );
