@@ -111,11 +111,6 @@ export default function QuizResult({
           <span className="px-2.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold tracking-wider rounded uppercase">
             QUIZ
           </span>
-          {contentId && (
-            <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
-              ID {contentId}
-            </span>
-          )}
         </div>
         <div className="flex items-start justify-between gap-4">
           <div>

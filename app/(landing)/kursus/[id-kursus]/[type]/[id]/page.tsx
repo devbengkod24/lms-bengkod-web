@@ -293,8 +293,7 @@ export default function ContentPage() {
             } else if (typeof window !== "undefined") {
               const localData =
                 localStorage.getItem(`article_builder_${contentId}`) ||
-                localStorage.getItem(`saved_article_${contentId}`) ||
-                localStorage.getItem(`article_builder_${idKursus}`);
+                localStorage.getItem(`saved_article_${contentId}`);
               if (localData) {
                 try {
                   const parsed = JSON.parse(localData);
@@ -434,8 +433,7 @@ export default function ContentPage() {
             } else if (typeof window !== "undefined") {
               const localData =
                 localStorage.getItem(`article_builder_${contentId}`) ||
-                localStorage.getItem(`saved_article_${contentId}`) ||
-                localStorage.getItem(`article_builder_${idKursus}`);
+                localStorage.getItem(`saved_article_${contentId}`);
               if (localData) {
                 try {
                   const parsed = JSON.parse(localData);
@@ -568,9 +566,6 @@ export default function ContentPage() {
                   <span className="px-2.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold tracking-wider rounded uppercase">
                     QUIZ
                   </span>
-                  <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
-                    ID {contentId}
-                  </span>
                 </div>
 
                 <div className="min-h-[200px] flex flex-col items-center justify-center text-center px-4">
@@ -699,9 +694,6 @@ export default function ContentPage() {
             <div className="flex items-center gap-2 mb-3">
               <span className="px-2.5 py-0.5 bg-[#E8F0FE] text-[#1A73E8] text-[10px] font-bold tracking-wider rounded uppercase">
                 ARTICLE
-              </span>
-              <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
-                ID {contentId}
               </span>
             </div>
 

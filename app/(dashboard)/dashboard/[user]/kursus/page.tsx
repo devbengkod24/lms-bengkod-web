@@ -338,7 +338,7 @@ const DashboardKursus = () => {
                     href={`/kursus/${k.id}/sub-section/${previewSubSectionIds[k.id] || k.first_article_id}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="relative group flex gap-1 items-center justify-center py-1 rounded-md hover:bg-green-100 border-2 hover:border-green-300 hover:text-green-600 hover:fill-green-600 font-medium transition-all ease-in-out duration-150"
+                    className="relative group flex gap-1 items-center justify-center py-1 rounded-md bg-green-100 border-2 border-green-300 text-green-600 fill-green-600 hover:bg-green-200 hover:border-green-400 font-medium transition-all ease-in-out duration-150"
                     data-tooltip="Preview"
                   >
                     <svg
@@ -365,7 +365,7 @@ const DashboardKursus = () => {
                         window.location.href = url;
                       }
                     }}
-                    className="relative group flex gap-1 items-center justify-center py-1 rounded-md hover:bg-blue-100 border-2 hover:border-blue-300 hover:text-blue-600 hover:fill-blue-600 font-medium transition-all ease-in-out duration-150"
+                    className="relative group flex gap-1 items-center justify-center py-1 rounded-md bg-blue-100 border-2 border-blue-300 text-blue-600 fill-blue-600 hover:bg-blue-200 hover:border-blue-400 font-medium transition-all ease-in-out duration-150"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" className="w-4">
                       <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q13-36 43.5-58t68.5-22q38 0 68.5 22t43.5 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm120-80h200q17 0 28.5-11.5T560-320q0-17-11.5-28.5T520-360H320q-17 0-28.5 11.5T280-320q0 17 11.5 28.5T320-280Zm0-160h320q17 0 28.5-11.5T680-480q0-17-11.5-28.5T640-520H320q-17 0-28.5 11.5T280-480q0 17 11.5 28.5T320-440Zm0-160h320q17 0 28.5-11.5T680-640q0-17-11.5-28.5T640-680H320q-17 0-28.5 11.5T280-640q0 17 11.5 28.5T320-600Zm160-190q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790ZM200-200v-560 560Z" />
@@ -376,14 +376,14 @@ const DashboardKursus = () => {
                   </button>
                   <Link
                     href={`kursus/${k.id}/edit`}
-                    className="relative group flex gap-1 items-center justify-center py-1 rounded-md hover:bg-yellow-100 border-2 hover:border-yellow-300 hover:text-yellow-600 hover:fill-yellow-600 font-medium transition-all ease-in-out duration-150"
+                    className="relative group flex gap-1 items-center justify-center py-1 rounded-md bg-yellow-100 border-2 border-yellow-300 text-yellow-600 fill-yellow-600 hover:bg-yellow-200 hover:border-yellow-400 font-medium transition-all ease-in-out duration-150"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 -960 960 960"
+                      viewBox="0 0 24 24"
                       className="w-4"
                     >
-                      <path d="M160-479q0 85 42.5 158T318-204q14 9 19.5 24.5T335-150q-8 15-24.5 19.5T279-134q-93-54-146-146T80-479q0-26 3.5-51t9.5-50l-13 8q-14 9-30 4.5T26-586q-8-14-3.5-30.5T41-641l121-70q14-8 30.5-3.5T217-696l70 120q8 14 3.5 30.5T272-521q-14 8-30.5 3.5T217-536l-34-59q-11 28-17 57t-6 59Zm320-321q-41 0-81 10.5T323-759q-15 8-31.5 5.5T267-770q-9-16-4-32.5t21-25.5q45-26 94.5-39T480-880q79 0 151.5 29.5T761-765v-15q0-17 11.5-28.5T801-820q17 0 28.5 11.5T841-780v140q0 17-11.5 28.5T801-600H661q-17 0-28.5-11.5T621-640q0-17 11.5-28.5T661-680h69q-46-57-111-88.5T480-800Zm242 531q38-44 58-97t20-111q0-17 11.5-30t28.5-13q17 0 28.5 13t11.5 30q0 65-20.5 125.5T800-239q-39 52-92.5 89T591-95l10 6q14 8 18 24.5T615-34q-8 14-24 18t-30-4L439-90q-14-8-18.5-24.5T424-145l70-121q8-14 24-18t30 4q14 8 18.5 24.5T563-225l-37 63q57-8 107.5-35.5T722-269Z" />
+                      <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
                     </svg>
                     <span className="absolute bottom-full mb-1 hidden px-2 py-1 text-xs text-white bg-black rounded-md shadow-lg opacity-0 group-hover:opacity-100 group-hover:block transition-opacity duration-150">
                       Edit
@@ -391,7 +391,7 @@ const DashboardKursus = () => {
                   </Link>
                   <div
                     onClick={() => handleOpenModal(k.id, k.title)}
-                    className="relative group cursor-pointer flex gap-1 items-center justify-center py-1 rounded-md hover:bg-red-100 border-2 hover:border-red-300 hover:text-red-600 hover:fill-red-600 font-medium transition-all ease-in-out duration-150"
+                    className="relative group cursor-pointer flex gap-1 items-center justify-center py-1 rounded-md bg-red-100 border-2 border-red-300 text-red-600 fill-red-600 hover:bg-red-200 hover:border-red-400 font-medium transition-all ease-in-out duration-150"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
