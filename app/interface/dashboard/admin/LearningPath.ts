@@ -11,6 +11,12 @@ export interface LearningPathData {
   url_trailer: string | null;
   category: string | null;
   type_path: string | null;
+  path_category?: {
+    id: number;
+    name: string;
+    description?: string | null;
+  } | null;
+  path_category_id?: number | null;
 }
 
 export interface LearningPathResponse {

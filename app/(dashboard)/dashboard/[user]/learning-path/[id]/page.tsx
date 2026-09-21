@@ -18,6 +18,40 @@ import Link from "next/link";
 import Modal from "@/app/component/general/Modal";
 import Button from "@/app/component/general/Button";
 
+// Course thumbnail with error handling fallback
+const CourseThumbnail = ({ src, alt }: { src?: string; alt?: string }) => {
+  const [hasError, setHasError] = useState(false);
+
+  if (!src || hasError) {
+    return (
+      <div className="w-full h-full bg-gradient-to-br from-blue-600 to-indigo-800 flex items-center justify-center text-white p-2">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt || "Course"}
+      onError={() => setHasError(true)}
+      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+    />
+  );
+};
+
 const DashboardDetailLearningPathPage = () => {
   const url = usePathname();
   const segments = url.split("/");
@@ -36,6 +70,7 @@ const DashboardDetailLearningPathPage = () => {
     author: "",
     url_trailer: "",
     category: "",
+    path_category: null as { id: number; name: string } | null,
   });
 
   const [activeTab, setActiveTab] = useState<"items" | "detail">("items");
@@ -44,7 +79,6 @@ const DashboardDetailLearningPathPage = () => {
     // Get Detail Learning Path
     const fetchData = async () => {
       try {
-        // Response
         const response = await getAdminDetailLearningPath2(learningPathId);
         const data = response.data;
         setLearningPath({
@@ -56,6 +90,7 @@ const DashboardDetailLearningPathPage = () => {
           author: data.author || "",
           url_trailer: data.url_trailer || "",
           category: data.category || "",
+          path_category: data.path_category || null,
         });
       } catch (err) {
         
@@ -121,32 +156,30 @@ const DashboardDetailLearningPathPage = () => {
     }
   };
 
-  // Modal sort article
-  const [isChangedSort, setIsChangedSort] = useState(false);
+  // Drag End
   const [isModalOpenSort, setIsModalOpenSort] = useState(false);
-  const handleOpenSortModal = () => {
-    setIsModalOpenSort(true);
-  };
   const handleCloseSortModal = () => {
     setIsModalOpenSort(false);
   };
+  const handleDragEnd = (result: any) => {
+    if (!result.destination) return;
 
-  const handleDragEnd = async (result: any) => {
-    const { source, destination } = result;
-    if (!destination) return;
+    const items = Array.from(listLearningItem);
+    const [reorderedItem] = items.splice(result.source.index, 1);
+    items.splice(result.destination.index, 0, reorderedItem);
 
-    const updatedArticles = Array.from(listLearningItem);
-    const [reorderedArticle] = updatedArticles.splice(source.index, 1);
-    updatedArticles.splice(destination.index, 0, reorderedArticle);
-
-    // Update sort order for each article
-    const sortedArticles = updatedArticles.map((article, index) => ({
-      ...article,
+    // Update the sort_order of the items
+    const updatedArticles = items.map((item, index) => ({
+      ...item,
       sort_order: index + 1,
     }));
 
+    // Sort the updatedArticles array by sort_order
+    const sortedArticles = updatedArticles.sort(
+      (a, b) => a.sort_order - b.sort_order
+    );
+
     setListLearningItem(sortedArticles);
-    setIsChangedSort(true);
     setIsModalOpenSort(true);
   };
 
@@ -158,30 +191,32 @@ const DashboardDetailLearningPathPage = () => {
         sort_order,
       }));
       const response = await putAdminSortLearningPathItem(learningPathId, learning_items);
-      toast.success(getApiSuccessMessage(response, "Order updated successfully"));
+      toast.success(getApiSuccessMessage(response, "Urutan berhasil diperbarui"));
       handleCloseSortModal();
     } catch (error: any) {
-      toast.error(getApiErrorMessage(error, "Failed to update order"));
+      toast.error(getApiErrorMessage(error, "Gagal memperbarui urutan"));
     }
   };
 
   return (
-    <div className="max-w-7xl">
+    <div className="w-full max-w-7xl mx-auto space-y-6">
       {/* Hero Card Banner */}
-      <div className="mb-6 rounded-xl overflow-hidden shadow-sm border border-black/5">
+      <div className="rounded-2xl overflow-hidden shadow-sm border border-slate-200/70 bg-white">
         {/* Banner Background */}
         <div
-          className="bg-cover bg-center bg-no-repeat px-7 py-6 flex gap-5 items-center"
+          className="relative bg-cover bg-center bg-no-repeat px-6 sm:px-8 py-7 flex flex-col sm:flex-row gap-6 items-center overflow-hidden"
           style={{
             backgroundImage: learningPath.background_image
               ? `url(${learningPath.background_image})`
-              : undefined,
-            backgroundColor: learningPath.background_image ? undefined : "#f3f4f6",
+              : "linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%)",
             minHeight: "180px",
           }}
         >
+          {/* Subtle backdrop overlay */}
+          <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-[2px]"></div>
+
           {/* Thumbnail */}
-          <div className="w-40 h-32 rounded-lg overflow-hidden flex-shrink-0 bg-gray-200 flex items-center justify-center">
+          <div className="relative w-36 h-28 sm:w-44 sm:h-32 rounded-xl overflow-hidden flex-shrink-0 bg-white/10 border border-white/20 shadow-md flex items-center justify-center backdrop-blur-md">
             <img
               src={learningPath.image || "/gambar-kosong.png"}
               alt={learningPath.name}
@@ -190,23 +225,31 @@ const DashboardDetailLearningPathPage = () => {
           </div>
 
           {/* Hero Body */}
-          <div className="flex-1 min-w-0">
-            <h1 className="text-xl font-semibold text-white mb-1 leading-tight">
+          <div className="relative flex-1 min-w-0 text-center sm:text-left">
+            {/* Category badge */}
+            {learningPath.path_category?.name && (
+              <span className="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-normal bg-white/20 text-white backdrop-blur-md border border-white/30 mb-2">
+                {learningPath.path_category.name}
+              </span>
+            )}
+            <h1 className="text-xl sm:text-2xl font-normal text-white mb-2 leading-tight">
               {learningPath.name}
             </h1>
-            <p className="text-sm text-white mb-3 line-clamp-2">
-              {learningPath.short_description}
-            </p>
-            <div className="flex flex-wrap items-center gap-4 text-white/75 text-xs">
+            {learningPath.short_description && (
+              <p className="text-sm font-normal text-white/85 mb-3 line-clamp-2 leading-relaxed">
+                {learningPath.short_description}
+              </p>
+            )}
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-white/90 text-xs font-normal">
               {learningPath.author && (
-                <span className="flex items-center gap-1">
+                <span className="flex items-center gap-1.5 bg-black/20 px-3 py-1 rounded-lg backdrop-blur-sm border border-white/10">
                   <svg
-                    width="13"
-                    height="13"
+                    width="14"
+                    height="14"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2"
+                    strokeWidth="1.5"
                   >
                     <circle cx="12" cy="8" r="4" />
                     <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
@@ -214,14 +257,14 @@ const DashboardDetailLearningPathPage = () => {
                   {learningPath.author}
                 </span>
               )}
-              <span className="flex items-center gap-1">
+              <span className="flex items-center gap-1.5 bg-black/20 px-3 py-1 rounded-lg backdrop-blur-sm border border-white/10">
                 <svg
-                  width="13"
-                  height="13"
+                  width="14"
+                  height="14"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2"
+                  strokeWidth="1.5"
                 >
                   <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
                   <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
@@ -233,13 +276,13 @@ const DashboardDetailLearningPathPage = () => {
         </div>
 
         {/* Tabs */}
-        <div className="flex bg-white border-t border-gray-200">
-          <button
-            onClick={() => setActiveTab("items")}
-            className={`px-5 py-3 text-sm font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
-              activeTab === "items"
-                ? "text-blue-700 border-blue-700"
-                : "text-gray-500 border-transparent hover:text-gray-800"
+        <div className="flex bg-white border-t border-slate-100 px-4 sm:px-6">
+                    <button
+            onClick={() => setActiveTab("detail")}
+            className={`px-5 py-3 text-sm flex items-center gap-2 border-b-2 transition-all duration-200 ${
+              activeTab === "detail"
+                ? "text-[#1E3A8A] border-[#1E3A8A] font-medium"
+                : "text-slate-500 border-transparent hover:text-slate-800 font-normal"
             }`}
           >
             <svg
@@ -248,7 +291,30 @@ const DashboardDetailLearningPathPage = () => {
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.8"
+            >
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="14" y="14" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+            </svg>
+            Detail Path
+          </button>
+          <button
+            onClick={() => setActiveTab("items")}
+            className={`px-5 py-3 text-sm flex items-center gap-2 border-b-2 transition-all duration-200 ${
+              activeTab === "items"
+                ? "text-[#1E3A8A] border-[#1E3A8A] font-medium"
+                : "text-slate-500 border-transparent hover:text-slate-800 font-normal"
+            }`}
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
             >
               <line x1="8" y1="6" x2="21" y2="6" />
               <line x1="8" y1="12" x2="21" y2="12" />
@@ -258,48 +324,38 @@ const DashboardDetailLearningPathPage = () => {
               <line x1="3" y1="18" x2="3.01" y2="18" />
             </svg>
             List Kursus
-          </button>
-          <button
-            onClick={() => setActiveTab("detail")}
-            className={`px-5 py-3 text-sm font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
-              activeTab === "detail"
-                ? "text-blue-700 border-blue-700"
-                : "text-gray-500 border-transparent hover:text-gray-800"
-            }`}
-          >
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
+            <span
+              className={`text-xs px-2 py-0.5 rounded-full font-normal ${
+                activeTab === "items"
+                  ? "bg-blue-50 text-[#1E3A8A] border border-blue-100"
+                  : "bg-slate-100 text-slate-500"
+              }`}
             >
-              <rect x="3" y="3" width="7" height="7" />
-              <rect x="14" y="3" width="7" height="7" />
-              <rect x="14" y="14" width="7" height="7" />
-              <rect x="3" y="14" width="7" height="7" />
-            </svg>
-            Detail Path
+              {listLearningItem.length}
+            </span>
           </button>
         </div>
       </div>
 
-      {/* Tab Content */}
+      {/* Tab Content: List Kursus */}
       {activeTab === "items" && (
-        <>
-          <div className="flex justify-end mb-3">
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+            <div>
+              <h2 className="text-sm sm:text-base font-medium text-slate-800">Alur Belajar Kursus</h2>
+              <p className="text-xs font-normal text-slate-400 mt-0.5">Tarik dan lepas item untuk mengatur urutan langkah pembelajaran</p>
+            </div>
             <Link
               href={`${learningPathId}/tambah`}
-              className="inline-flex items-center gap-1.5 bg-[#1E3A8A] hover:bg-[#152A66] text-white px-4 py-2 rounded-md text-sm font-medium transition-all shadow-sm"
+              className="inline-flex items-center justify-center gap-2 bg-[#1E3A8A] hover:bg-[#162d6b] text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-normal transition-all shadow-sm hover:shadow"
             >
               <svg
-                width="14"
-                height="14"
+                width="15"
+                height="15"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2.5"
+                strokeWidth="2"
               >
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />
@@ -307,169 +363,247 @@ const DashboardDetailLearningPathPage = () => {
               Tambah Kursus
             </Link>
           </div>
-          <div className="flex flex-col gap-4 bg-gray-50 rounded-2xl p-4">
-            <DragDropContext onDragEnd={handleDragEnd}>
-              <Droppable droppableId="learning-items">
-                {(provided) => (
-                  <div
-                    {...provided.droppableProps}
-                    ref={provided.innerRef}
-                    className="flex flex-col gap-4"
-                  >
-                    {listLearningItem && listLearningItem.length > 0 ? (
-                      listLearningItem.map((item, index) => (
-                        <Draggable
-                          key={item.id}
-                          draggableId={item.id.toString()}
-                          index={index}
-                        >
-                          {(provided) => (
+
+          <DragDropContext onDragEnd={handleDragEnd}>
+            <Droppable droppableId="learning-items">
+              {(provided) => (
+                <div
+                  {...provided.droppableProps}
+                  ref={provided.innerRef}
+                  className="flex flex-col gap-3"
+                >
+                  {listLearningItem && listLearningItem.length > 0 ? (
+                    listLearningItem.map((item, index) => (
+                      <Draggable
+                        key={item.id}
+                        draggableId={item.id.toString()}
+                        index={index}
+                      >
+                        {(provided, snapshot) => (
+                          <div
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            className={`bg-white border rounded-xl p-3 sm:p-3.5 flex items-center gap-3 sm:gap-3.5 transition-all duration-200 group ${
+                              snapshot.isDragging
+                                ? "shadow-lg border-blue-300 ring-2 ring-blue-50 scale-[1.01]"
+                                : "border-slate-200/70 shadow-[0_1px_4px_rgba(0,0,0,0.02)] hover:shadow-sm hover:border-blue-200/80 hover:-translate-y-0.5"
+                            }`}
+                          >
+                            {/* Drag Handle */}
                             <div
-                              ref={provided.innerRef}
-                              {...provided.draggableProps}
-                              className="bg-white border border-gray-200 rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.08)] px-4 py-3.5 flex items-center gap-3 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(0,0,0,0.12)] transition-all"
+                              {...provided.dragHandleProps}
+                              className="p-1 rounded-md text-slate-300 group-hover:text-slate-400 hover:bg-slate-50 cursor-grab active:cursor-grabbing transition-colors shrink-0"
+                              title="Tarik untuk urutkan"
                             >
-                              {/* Drag Handle */}
-                              <div {...provided.dragHandleProps} className="flex flex-col items-center gap-1 cursor-grab text-gray-400 hover:text-gray-600">
-                                <div className="flex gap-0.5">
-                                  <span className="w-1 h-1 rounded-full bg-current"></span>
-                                  <span className="w-1 h-1 rounded-full bg-current"></span>
-                                </div>
-                                <div className="flex gap-0.5">
-                                  <span className="w-1 h-1 rounded-full bg-current"></span>
-                                  <span className="w-1 h-1 rounded-full bg-current"></span>
-                                </div>
-                                <div className="flex gap-0.5">
-                                  <span className="w-1 h-1 rounded-full bg-current"></span>
-                                  <span className="w-1 h-1 rounded-full bg-current"></span>
-                                </div>
-                              </div>
+                              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                                <circle cx="9" cy="5" r="1.5" />
+                                <circle cx="15" cy="5" r="1.5" />
+                                <circle cx="9" cy="12" r="1.5" />
+                                <circle cx="15" cy="12" r="1.5" />
+                                <circle cx="9" cy="19" r="1.5" />
+                                <circle cx="15" cy="19" r="1.5" />
+                              </svg>
+                            </div>
 
-                              {/* Order Number */}
-                              <div className="w-6 h-6 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-xs font-semibold text-gray-500 flex-shrink-0">
-                                {index + 1}
-                              </div>
+                            {/* Order Number Badge */}
+                            <div className="w-6 h-6 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center justify-center text-xs font-normal text-slate-500 group-hover:bg-[#1E3A8A] group-hover:text-white group-hover:border-[#1E3A8A] transition-all duration-200 shrink-0">
+                              {index + 1}
+                            </div>
 
-                              {/* Course Image */}
-                              <div className="w-16 h-16 rounded-xl overflow-hidden bg-gray-100 flex-shrink-0 flex items-center justify-center">
-                                <img
-                                  src={item.course.image || "/gambar-kosong.png"}
-                                  alt={item.course.title}
-                                  className="w-full h-full object-cover"
-                                />
-                              </div>
+                            {/* Course Image / Fallback Thumbnail */}
+                            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden bg-slate-50 border border-slate-200/60 shrink-0 flex items-center justify-center relative">
+                              <CourseThumbnail
+                                src={item.course?.image}
+                                alt={item.course?.title || item.title}
+                              />
+                            </div>
 
-                              {/* Body */}
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                                  <span className="text-sm font-medium text-gray-900">{item.title}</span>
-                                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                                    item.course.level === "Pemula" ? "bg-blue-100 text-blue-700" :
-                                    item.course.level === "Menengah" ? "bg-green-100 text-green-700" :
-                                    "bg-amber-100 text-amber-700"
-                                  }`}>
+                            {/* Body Info */}
+                            <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-sm font-normal text-slate-800 leading-snug group-hover:text-blue-600 transition-colors line-clamp-1">
+                                  {item.title}
+                                </span>
+                                {item.course?.level && (
+                                  <span
+                                    className={`text-[11px] px-2 py-0.2 rounded-full font-normal border ${
+                                      item.course.level === "Pemula"
+                                        ? "bg-emerald-50 text-emerald-700 border-emerald-200/70"
+                                        : item.course.level === "Menengah"
+                                        ? "bg-blue-50 text-blue-700 border-blue-200/70"
+                                        : "bg-purple-50 text-purple-700 border-purple-200/70"
+                                    }`}
+                                  >
                                     {item.course.level}
                                   </span>
-                                </div>
-                                <div className="text-xs text-gray-500 flex items-center gap-1">
-                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                )}
+                              </div>
+
+                              <div className="flex items-center gap-2 text-xs text-slate-400 font-normal">
+                                <span className="flex items-center gap-1 text-slate-500 line-clamp-1">
+                                  <svg
+                                    width="12"
+                                    height="12"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.6"
+                                    className="shrink-0 text-slate-400"
+                                  >
                                     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
                                     <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                                   </svg>
-                                  {item.course.title}
-                                </div>
-                              </div>
-
-                              {/* Actions */}
-                              <div className="flex gap-2 flex-shrink-0">
-                                <Link
-                                  href={`/dashboard/${userRole}/kursus/${item.course.id}`}
-                                  title="Lihat Kursus"
-                                  className="w-8 h-8 rounded-lg bg-blue-600 hover:bg-blue-700 flex items-center justify-center text-white transition-all"
-                                >
-                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                                    <circle cx="12" cy="12" r="3" />
-                                  </svg>
-                                </Link>
-                                <Link
-                                  href={`${learningPathId}/${item.id}/edit`}
-                                  title="Edit"
-                                  className="w-8 h-8 rounded-lg bg-yellow-400 hover:bg-yellow-500 flex items-center justify-center text-white transition-all"
-                                >
-                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                                  </svg>
-                                </Link>
-                                <button
-                                  onClick={() => handleOpenDeleteModal(item.id)}
-                                  className="w-8 h-8 rounded-lg bg-red-500 hover:bg-red-600 flex items-center justify-center text-white transition-all"
-                                >
-                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <polyline points="3 6 5 6 21 6" />
-                                    <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
-                                    <path d="M10 11v6M14 11v6" />
-                                    <path d="M9 6V4h6v2" />
-                                  </svg>
-                                </button>
+                                  {item.course?.title || "Kursus"}
+                                </span>
+                                {item.description && (
+                                  <>
+                                    <span className="text-slate-300">•</span>
+                                    <span className="text-slate-400 line-clamp-1 text-xs">
+                                      {item.description}
+                                    </span>
+                                  </>
+                                )}
                               </div>
                             </div>
-                          )}
-                        </Draggable>
-                      ))
-                    ) : (
-                      <div className="flex flex-col items-center justify-center py-16 bg-white border border-gray-200 rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.08)] text-gray-400 gap-3">
+
+                            {/* Action Buttons */}
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <Link
+                                href={`/dashboard/${userRole}/kursus/${item.course?.id}`}
+                                title="Lihat Detail Kursus"
+                                className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 hover:text-blue-700 hover:border-blue-300 flex items-center justify-center transition-all duration-150"
+                              >
+                                <svg
+                                  width="14"
+                                  height="14"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.8"
+                                >
+                                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                  <circle cx="12" cy="12" r="3" />
+                                </svg>
+                              </Link>
+                              <Link
+                                href={`${learningPathId}/${item.id}/edit`}
+                                title="Edit Langkah"
+                                className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 border border-amber-200 hover:bg-amber-100 hover:text-amber-700 hover:border-amber-300 flex items-center justify-center transition-all duration-150"
+                              >
+                                <svg
+                                  width="14"
+                                  height="14"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.8"
+                                >
+                                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                </svg>
+                              </Link>
+                              <button
+                                onClick={() => handleOpenDeleteModal(item.id)}
+                                title="Hapus Dari Learning Path"
+                                className="w-8 h-8 rounded-lg bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 hover:text-red-700 hover:border-red-300 flex items-center justify-center transition-all duration-150"
+                              >
+                                <svg
+                                  width="14"
+                                  height="14"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.8"
+                                >
+                                  <polyline points="3 6 5 6 21 6" />
+                                  <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                                  <path d="M10 11v6M14 11v6" />
+                                  <path d="M9 6V4h6v2" />
+                                </svg>
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </Draggable>
+                    ))
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-14 px-4 bg-white border border-slate-200/70 rounded-xl text-center gap-2.5">
+                      <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#1E3A8A]">
                         <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          height="48"
-                          width="48"
+                          width="24"
+                          height="24"
                           viewBox="0 0 24 24"
-                          className="opacity-30 fill-current text-gray-400"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
                         >
                           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
                           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                         </svg>
-                        <p className="text-gray-500 text-sm font-medium">Tidak ada materi untuk kursus ini</p>
                       </div>
-                    )}
-                    {provided.placeholder}
-                  </div>
-                )}
-              </Droppable>
-            </DragDropContext>
-          </div>
-        </>
+                      <div>
+                        <h4 className="text-sm font-medium text-slate-800">Belum Ada Kursus</h4>
+                        <p className="text-xs font-normal text-slate-400 mt-0.5 max-w-sm">
+                          Tambahkan kursus ke learning path ini untuk menyusun alur pembelajaran siswa.
+                        </p>
+                      </div>
+                      <Link
+                        href={`${learningPathId}/tambah`}
+                        className="mt-1.5 inline-flex items-center gap-1.5 bg-[#1E3A8A] hover:bg-[#162d6b] text-white px-3.5 py-1.5 rounded-lg text-xs font-normal transition-all shadow-sm"
+                      >
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <line x1="12" y1="5" x2="12" y2="19" />
+                          <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        Tambah Kursus Pertama
+                      </Link>
+                    </div>
+                  )}
+                  {provided.placeholder}
+                </div>
+              )}
+            </Droppable>
+          </DragDropContext>
+        </div>
       )}
 
+      {/* Tab Content: Detail Path */}
       {activeTab === "detail" && (
-        <>
-          <div className="flex justify-end mb-3">
+        <div className="space-y-4">
+          <div className="flex justify-end">
             <Link
               href={`${learningPathId}/edit`}
-              className="inline-flex items-center gap-1.5 bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-all shadow-sm"
+              className="inline-flex items-center gap-1.5 bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-normal transition-all shadow-sm"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                 <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
               </svg>
               Edit Learning Path
             </Link>
           </div>
+
           {/* 2 Column Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5">
             {/* Left: Description */}
-            <div className="bg-white border border-gray-100 rounded-2xl shadow-md p-5">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Deskripsi</p>
-              <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
-                {learningPath.description}
+            <div className="bg-white border border-slate-200/70 rounded-xl p-5 space-y-2.5">
+              <h3 className="text-xs font-medium text-slate-400 uppercase tracking-wider">Deskripsi Lengkap</h3>
+              <p className="text-sm font-normal text-slate-600 leading-relaxed whitespace-pre-wrap">
+                {learningPath.description || "Belum ada deskripsi lengkap."}
               </p>
             </div>
 
             {/* Right: Sidebar */}
             <div className="space-y-4">
               {/* YouTube Trailer */}
-              <div className="bg-black rounded-xl overflow-hidden aspect-video flex flex-col items-center justify-center">
+              <div className="bg-slate-900 rounded-xl overflow-hidden aspect-video flex flex-col items-center justify-center border border-slate-200/70 relative">
                 {learningPath.url_trailer ? (
                   <iframe
                     src={learningPath.url_trailer.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")}
@@ -480,53 +614,59 @@ const DashboardDetailLearningPathPage = () => {
                     className="w-full h-full"
                   />
                 ) : (
-                  <>
+                  <div className="text-center p-4">
                     <svg
-                      width="48"
-                      height="34"
-                      viewBox="0 0 48 34"
+                      width="36"
+                      height="36"
+                      viewBox="0 0 24 24"
                       fill="none"
-                      className="text-white/40"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      className="text-white/30 mx-auto mb-1.5"
                     >
-                      <rect x="1" y="1" width="46" height="32" rx="8" stroke="currentColor" strokeWidth="1.5" />
-                      <path d="M19 11.5L31 17L19 22.5V11.5Z" fill="currentColor" />
+                      <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18" />
+                      <line x1="7" y1="2" x2="7" y2="22" />
+                      <line x1="17" y1="2" x2="17" y2="22" />
+                      <line x1="2" y1="12" x2="22" y2="12" />
+                      <line x1="2" y1="7" x2="7" y2="7" />
+                      <line x1="2" y1="17" x2="7" y2="17" />
+                      <line x1="17" y1="17" x2="22" y2="17" />
+                      <line x1="17" y1="7" x2="22" y2="7" />
                     </svg>
-                    <span className="text-xs font-medium text-white/40 mt-2">Trailer belum tersedia</span>
-                  </>
+                    <span className="text-xs font-normal text-white/40">Trailer belum tersedia</span>
+                  </div>
                 )}
               </div>
                 
               {/* Info Card */}
-              <div className="bg-white border border-gray-100 rounded-2xl shadow-md overflow-hidden">
+              <div className="bg-white border border-slate-200/70 rounded-xl divide-y divide-slate-100 overflow-hidden">
                 {/* Author */}
                 {learningPath.author && (
-                  <div className="flex items-start gap-3 px-4 py-3 border-b border-gray-100">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-400 flex-shrink-0 mt-0.5">
+                  <div className="flex items-start gap-3 px-4 py-3">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="text-slate-400 shrink-0 mt-0.5">
                       <circle cx="12" cy="8" r="4" />
                       <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
                     </svg>
                     <div>
-                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Penulis</p>
-                      <p className="text-sm text-gray-900">{learningPath.author}</p>
+                      <p className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Penulis</p>
+                      <p className="text-sm font-normal text-slate-700 mt-0.5">{learningPath.author}</p>
                     </div>
                   </div>
                 )}
 
-                {/* Kategori */}
-                {learningPath.category && (
-                  <div className="flex items-start gap-3 px-4 py-3 border-b border-gray-100">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-400 flex-shrink-0 mt-0.5">
+                {/* Kategori Master */}
+                {learningPath.path_category?.name && (
+                  <div className="flex items-start gap-3 px-4 py-3">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="text-slate-400 shrink-0 mt-0.5">
                       <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z" />
                       <line x1="7" y1="7" x2="7.01" y2="7" />
                     </svg>
                     <div>
-                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Kategori</p>
-                      <div className="flex flex-wrap gap-1.5 mt-1">
-                        {learningPath.category.split(",").map((cat: string, i: number) => (
-                          <span key={i} className="text-xs px-2 py-0.5 bg-gray-100 border border-gray-200 rounded-full text-gray-700">
-                            {cat.trim()}
-                          </span>
-                        ))}
+                      <p className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Kategori Learning Path</p>
+                      <div className="mt-1">
+                        <span className="text-xs font-normal px-2.5 py-0.5 bg-blue-50 border border-blue-100 rounded-full text-[#1E3A8A]">
+                          {learningPath.path_category.name}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -534,19 +674,19 @@ const DashboardDetailLearningPathPage = () => {
 
                 {/* Total Kursus */}
                 <div className="flex items-start gap-3 px-4 py-3">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-400 flex-shrink-0 mt-0.5">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="text-slate-400 shrink-0 mt-0.5">
                     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
                     <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                   </svg>
                   <div>
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Total Kursus</p>
-                    <p className="text-sm text-gray-900">{listLearningItem.length} kursus</p>
+                    <p className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Total Kursus</p>
+                    <p className="text-sm font-normal text-slate-700 mt-0.5">{listLearningItem.length} kursus</p>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </>
+        </div>
       )}
 
       {/* Delete Section */}

@@ -120,6 +120,12 @@ const LearningPathContent = ({ selectedMenu }: { selectedMenu: number }) => {
     <>
       {/* Header */}
       <div className="w-full max-w-4xl mx-auto text-center px-4 my-10 lg:my-14">
+        {(dataPath.data.path.path_category?.name || dataPath.data.path.category) && (
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-xs font-semibold mb-3">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+            {dataPath.data.path.path_category?.name || dataPath.data.path.category}
+          </div>
+        )}
         <h1 className="font-bold text-3xl lg:text-5xl tracking-tight mb-4 bg-gradient-to-r from-blue-700 to-cyan-600 bg-clip-text text-transparent">
           {dataPath.data.path.name}
         </h1>

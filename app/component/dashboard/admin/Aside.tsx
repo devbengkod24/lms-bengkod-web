@@ -140,7 +140,28 @@ const navigations = {
         },
       ],
     },
-    // kategori kelas
+    // Kategori Learning Path
+    {
+      icon: (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          height="22px"
+          viewBox="0 0 22 20"
+          fill="none"
+        >
+          <path
+            d="M15.518 8.50002H19.5337C20.1228 8.50002 20.6004 8.97759 20.6004 9.56669V15.7981V16.1C20.6004 17.2046 19.705 18.1 18.6004 18.1H3.80039M1.40039 2.96669V16C1.40039 17.1598 2.34059 18.1 3.50039 18.1V18.1C4.66019 18.1 5.60039 17.1598 5.60039 16V9.56669C5.60039 8.97759 6.07795 8.50002 6.66706 8.50002H18.4671V5.97846C18.4671 5.38935 17.9895 4.91179 17.4004 4.91179H10.3729L8.74299 2.388C8.54651 2.08378 8.2091 1.90002 7.84695 1.90002H2.46706C1.87795 1.90002 1.40039 2.37759 1.40039 2.96669Z"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ),
+      title: "Kategori Learning Path",
+      link: "/dashboard/superadmin/kategori-learning-path",
+    },
+    // Learning Path
     {
       icon: (
         <svg
@@ -422,6 +443,28 @@ const navigations = {
       child: false,
     },
 
+    // Kategori Learning Path
+    {
+      icon: (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          height="22px"
+          viewBox="0 0 22 20"
+          fill="none"
+        >
+          <path
+            d="M15.518 8.50002H19.5337C20.1228 8.50002 20.6004 8.97759 20.6004 9.56669V15.7981V16.1C20.6004 17.2046 19.705 18.1 18.6004 18.1H3.80039M1.40039 2.96669V16C1.40039 17.1598 2.34059 18.1 3.50039 18.1V18.1C4.66019 18.1 5.60039 17.1598 5.60039 16V9.56669C5.60039 8.97759 6.07795 8.50002 6.66706 8.50002H18.4671V5.97846C18.4671 5.38935 17.9895 4.91179 17.4004 4.91179H10.3729L8.74299 2.388C8.54651 2.08378 8.2091 1.90002 7.84695 1.90002H2.46706C1.87795 1.90002 1.40039 2.37759 1.40039 2.96669Z"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ),
+      title: "Kategori Learning Path",
+      link: "/dashboard/admin/kategori-learning-path",
+      child: false,
+    },
     // Learning Path
     {
       icon: (

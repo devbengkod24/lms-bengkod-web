@@ -1,41 +1,59 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import React from "react";
 
+// Modern Lucide-style outline icons
 const EyeIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    height="16px"
+    width="15"
+    height="15"
     viewBox="0 0 24 24"
-    width="16px"
-    className="fill-white"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
   >
-    <path d="M0 0h24v24H0V0z" fill="none" />
-    <path d="M12 4C7 4 2.73 7.11 1 11.5 2.73 15.89 7 19 12 19s9.27-3.11 11-7.5C21.27 7.11 17 4 12 4zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
+    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+    <circle cx="12" cy="12" r="3" />
   </svg>
 );
 
 const EditIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    height="16px"
+    width="15"
+    height="15"
     viewBox="0 0 24 24"
-    width="16px"
-    className="fill-white"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
   >
-    <path d="M0 0h24v24H0V0z" fill="none" />
-    <path d="M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+    <path d="m15 5 4 4" />
   </svg>
 );
 
 const ArchiveIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    height="16px"
-    viewBox="0 -960 960 960"
-    width="16px"
-    className="fill-white"
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
   >
-    <path d="M200-120q-33 0-56.5-23.5T120-200v-499q0-14 4.5-27t13.5-24l50-61q11-14 27.5-21.5T248-840h464q18 0 34.5 7.5T774-811l50 61q9 11 12.5 24t3.5 27v499q0 33-23.5 56.5T760-120H200Zm16-600h528l-34-40H250l-34 40Zm-16 80v400h560v-400H200Zm280 320 160-160-56-56-64 64v-168h-80v168l-64-64-56 56 160 160Zm-280 80h560-560Z" />
+    <rect width="20" height="5" x="2" y="3" rx="1" />
+    <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
+    <path d="M10 12h4" />
   </svg>
 );
 
@@ -56,69 +74,92 @@ const ListLearningPath = ({ allLearningPath, onClickArchive, userRole }) => {
 
   if (!allLearningPath || !allLearningPath.data || allLearningPath.data.length === 0) {
     return (
-      <div className="bg-white rounded-[12px] shadow-sm border border-gray-200 px-6 py-12 flex flex-col items-center gap-3 text-gray-400">
+      <div className="bg-white rounded-[16px] shadow-sm border border-gray-200 px-6 py-16 flex flex-col items-center gap-3 text-gray-400">
         <EmptyIcon />
-        <p className="text-sm">Tidak ada learning path tersedia</p>
+        <p className="text-sm font-medium">Tidak ada learning path tersedia</p>
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-5">
       {allLearningPath.data.map((learningPath, index) => {
-        const categories = (learningPath.category || "")
+        const legacyCategories = (learningPath.category || "")
           .split(",")
           .map((c: string) => c.trim())
           .filter(Boolean);
 
+        const categoryName = learningPath.path_category?.name;
+
         return (
           <div
-            key={index}
-            className="bg-white rounded-2xl overflow-hidden shadow-md border border-gray-100 flex flex-col"
+            key={learningPath.id || index}
+            className="group bg-white rounded-2xl overflow-hidden border border-slate-200/90 shadow-[0_2px_10px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
           >
-            <div className="w-full h-[120px] bg-gray-100 flex-shrink-0">
-              <Image
-                src={learningPath.image || "/gambar-kosong.png"}
-                alt={learningPath.name}
-                width={300}
-                height={120}
-                className="w-full h-full object-cover"
-              />
-            </div>
-
-            <div className="p-3.5 flex flex-col gap-2 flex-1">
-              <p className="text-sm font-semibold text-[#1E3A8A] leading-[1.35] line-clamp-2">
-                {learningPath.name}
-              </p>
-              <p className="text-xs text-gray-500 leading-[1.5] line-clamp-2 flex-1">
-                {learningPath.short_description}
-              </p>
-
-              {categories.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {categories.map((cat: string, i: number) => (
-                    <span
-                      key={i}
-                      className="text-[11px] px-2 py-0.5 bg-[#F0F5FE] border border-[#DCE7FB] rounded-full text-[#1E3A8A]"
-                    >
-                      {cat}
-                    </span>
-                  ))}
+            <div>
+              {/* Image Banner */}
+              <div className="p-3 pb-0">
+                <div className="relative w-full h-[155px] bg-slate-100 rounded-xl overflow-hidden">
+                  <Image
+                    src={learningPath.image || "/gambar-kosong.png"}
+                    alt={learningPath.name}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 300px"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                  />
                 </div>
-              )}
+              </div>
 
-              <div className="flex gap-1.5 justify-end pt-1">
+              {/* Card Body */}
+              <div className="p-4 pt-3.5 flex flex-col gap-2">
+                {/* Title */}
                 <Link
                   href={`learning-path/${learningPath.id}`}
-                  title="Lihat"
-                  className="bg-[#1E3A8A] hover:bg-[#152A66] p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none"
+                  className="text-[16px] font-bold text-slate-900 leading-[1.35] line-clamp-2 group-hover:text-blue-600 transition-colors"
+                  title={learningPath.name}
+                >
+                  {learningPath.name}
+                </Link>
+
+                {/* Short Description */}
+                {learningPath.short_description && (
+                  <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                    {learningPath.short_description}
+                  </p>
+                )}
+
+                {/* Badge Kategori Learning Path */}
+                {categoryName && (
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#1E3A8A] border border-blue-100">
+                      {categoryName}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Footer Action Buttons */}
+            <div className="px-4 pb-4 pt-2.5 border-t border-slate-100/80 flex items-center justify-between gap-2 mt-2">
+              <Link
+                href={`learning-path/${learningPath.id}`}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline"
+              >
+                Lihat Silabus →
+              </Link>
+
+              <div className="flex items-center gap-1.5">
+                <Link
+                  href={`learning-path/${learningPath.id}`}
+                  title="Lihat Detail"
+                  className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 text-blue-600 hover:bg-blue-100 hover:text-blue-700 hover:border-blue-300 flex items-center justify-center transition-all duration-200"
                 >
                   <EyeIcon />
                 </Link>
                 <Link
                   href={`learning-path/${learningPath.id}/edit`}
                   title="Edit"
-                  className="bg-yellow-500 hover:bg-yellow-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none"
+                  className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 text-amber-600 hover:bg-amber-100 hover:text-amber-700 hover:border-amber-300 flex items-center justify-center transition-all duration-200"
                 >
                   <EditIcon />
                 </Link>
@@ -126,7 +167,7 @@ const ListLearningPath = ({ allLearningPath, onClickArchive, userRole }) => {
                   <button
                     onClick={() => onClickArchive(learningPath.id, learningPath.name)}
                     title="Arsipkan"
-                    className="bg-gray-500 hover:bg-gray-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-gray-400/50 focus:outline-none"
+                    className="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 hover:text-rose-700 hover:border-rose-300 flex items-center justify-center transition-all duration-200"
                   >
                     <ArchiveIcon />
                   </button>
