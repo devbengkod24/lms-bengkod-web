@@ -210,12 +210,13 @@ export default function FreeClassDetailView(
                 today={props.today}
                 onDownloadRecap={props.handleDownloadRecap}
                 onScoreConfirmation={props.handleScoreConfirmation}
-                onOpenDeleteStudentModal={(student) =>
+                onOpenDeleteStudentModal={(student) => {
                   props.setStudentToDelete({
                     student,
                     classroomId: kelasItem.classroom.id,
-                  })
-                }
+                  });
+                  props.setIsDeleteStudentModalOpen(true);
+                }}
                 onOpenMoveStudentModal={(student) => {
                   props.setStudentToMove({
                     student,
