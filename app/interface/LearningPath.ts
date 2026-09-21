@@ -99,6 +99,11 @@ export interface DetailPathResponse {
   author: string | null;
   url_trailer: string | null;
   category: string | null;
+  path_category?: {
+    id: number;
+    name: string;
+  } | null;
+  path_category_id?: number | null;
   is_enrolled: boolean;
   enrollment_path_status?:
     | "enrolled"
