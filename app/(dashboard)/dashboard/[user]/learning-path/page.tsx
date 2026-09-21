@@ -33,7 +33,32 @@ const HomeDashboardLearningPathPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [activeTab, setActiveTab] = useState<TabType>("active");
+  const [activeCategory, setActiveCategory] = useState<string>("Semua");
   const itemsPerPage = 10;
+
+  const categories = React.useMemo(() => {
+    const all = (listLearningPath?.data ?? []).flatMap((lp) =>
+      (lp.category || "")
+        .split(",")
+        .map((c) => c.trim())
+        .filter(Boolean)
+    );
+    return ["Semua", ...Array.from(new Set(all))];
+  }, [listLearningPath]);
+
+  const filteredLearningPath = React.useMemo(() => {
+    if (!listLearningPath) return listLearningPath;
+    if (activeCategory === "Semua") return listLearningPath;
+    return {
+      ...listLearningPath,
+      data: listLearningPath.data.filter((lp) =>
+        (lp.category || "")
+          .split(",")
+          .map((c) => c.trim())
+          .includes(activeCategory)
+      ),
+    };
+  }, [listLearningPath, activeCategory]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -229,6 +254,25 @@ const HomeDashboardLearningPathPage = () => {
           </button>
         </div>
 
+        {/* Kategori (hanya tab aktif) */}
+        {activeTab === "active" && categories.length > 1 && (
+          <div className="flex flex-nowrap gap-2 overflow-x-auto pb-4 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-3 py-1.5 rounded-full text-sm whitespace-nowrap shrink-0 border transition-all ${
+                  activeCategory === cat
+                    ? "bg-[#1E3A8A] text-white border-[#1E3A8A]"
+                    : "bg-white text-gray-600 border-gray-200 hover:border-[#1E3A8A]/40"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* Searching + Button */}
         <div className="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center justify-between pb-4">
           {/* Search */}
@@ -254,10 +298,10 @@ const HomeDashboardLearningPathPage = () => {
           )}
         </div>
 
-        {/* Tab Aktif — tabel biasa */}
+        {/* Tab Aktif — card grid */}
         {activeTab === "active" && (
           <ListLearningPath
-            allLearningPath={listLearningPath}
+            allLearningPath={filteredLearningPath}
             onClickArchive={handleOpenArchiveModal}
             userRole={role_user}
           />
