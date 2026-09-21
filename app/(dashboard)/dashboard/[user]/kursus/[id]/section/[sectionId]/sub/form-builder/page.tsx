@@ -727,14 +727,7 @@ export default function SubSectionFormBuilderPage() {
     const courseId = searchParams.get("courseId") || "";
 
     if (normalizedCategory === "article") {
-      // Try itemId first, then courseId (same logic as ArticleFormBuilder)
-      const blocksDataByItem = localStorage.getItem(
-        `article_builder_${itemId}`,
-      );
-      const blocksDataByCourse = localStorage.getItem(
-        `article_builder_${courseId}`,
-      );
-      const blocksData = blocksDataByItem || blocksDataByCourse;
+      const blocksData = localStorage.getItem(`article_builder_${itemId}`);
       if (blocksData) {
         const blocks = JSON.parse(blocksData);
         localStorage.setItem(
@@ -744,9 +737,7 @@ export default function SubSectionFormBuilderPage() {
         localStorage.setItem(`saved_title_${itemId}`, itemName);
       }
     } else if (normalizedCategory === "quiz") {
-      const quizDataByItem = localStorage.getItem(`quiz_builder_${itemId}`);
-      const quizDataByCourse = localStorage.getItem(`quiz_builder_${courseId}`);
-      const quizData = quizDataByItem || quizDataByCourse;
+      const quizData = localStorage.getItem(`quiz_builder_${itemId}`);
       if (quizData) {
         const parsed = JSON.parse(quizData);
         // QuizFormBuilder saves as array directly, not object with questions property
@@ -760,11 +751,7 @@ export default function SubSectionFormBuilderPage() {
         localStorage.setItem(`saved_title_${itemId}`, itemName);
       }
     } else if (normalizedCategory === "tugas") {
-      const tugasDataByItem = localStorage.getItem(`tugas_builder_${itemId}`);
-      const tugasDataByCourse = localStorage.getItem(
-        `tugas_builder_${courseId}`,
-      );
-      const tugasData = tugasDataByItem || tugasDataByCourse;
+      const tugasData = localStorage.getItem(`tugas_builder_${itemId}`);
       if (tugasData) {
         const parsed = JSON.parse(tugasData);
         // Handle both array format and object format
@@ -809,8 +796,12 @@ export default function SubSectionFormBuilderPage() {
         timestamp: Date.now(),
       }),
     );
+    const parentSectionId = searchParams.get("parentSectionId") || "";
+    const parentSectionIdParam = parentSectionId ? `&parentSectionId=${parentSectionId}` : "";
+    const isSectionLevel = searchParams.get("isSectionLevel") === "true" || isFromSection;
+    const isSectionLevelParam = isSectionLevel ? `&isSectionLevel=true` : "";
     router.push(
-      `/dashboard/${searchParams.get("userRole") || "admin"}/kursus/${courseId}/section/${sectionId}/sub/preview?itemId=${itemId}&category=${category}&courseId=${courseId}&subSectionId=${subSectionId}&userRole=${searchParams.get("userRole") || "admin"}`,
+      `/dashboard/${searchParams.get("userRole") || "admin"}/kursus/${courseId}/section/${sectionId}/sub/preview?itemId=${itemId}&category=${category}&courseId=${courseId}&subSectionId=${subSectionId}&userRole=${searchParams.get("userRole") || "admin"}${parentSectionIdParam}${isSectionLevelParam}`,
     );
   };
 
@@ -818,39 +809,24 @@ export default function SubSectionFormBuilderPage() {
     // Get title from localStorage based on category
     let finalTitle = itemName;
     if (normalizedCategory === "article") {
-      const storedTitle =
-        localStorage.getItem(`title_${itemId}`) ||
-        localStorage.getItem(`title_${searchParams.get("courseId")}`);
+      const storedTitle = localStorage.getItem(`title_${itemId}`);
       if (storedTitle) {
         finalTitle = storedTitle;
-        
       }
     } else if (normalizedCategory === "quiz") {
-      const storedTitle =
-        localStorage.getItem(`title_${itemId}`) ||
-        localStorage.getItem(`title_${searchParams.get("courseId")}`);
+      const storedTitle = localStorage.getItem(`title_${itemId}`);
       if (storedTitle) {
         finalTitle = storedTitle;
-        
       }
     } else if (normalizedCategory === "tugas") {
-      const storedTitle =
-        localStorage.getItem(`title_${itemId}`) ||
-        localStorage.getItem(`title_${searchParams.get("courseId")}`);
+      const storedTitle = localStorage.getItem(`title_${itemId}`);
       if (storedTitle) {
         finalTitle = storedTitle;
-        
       }
     }
 
     if (normalizedCategory === "article") {
-      const blocksDataByItem = localStorage.getItem(
-        `article_builder_${itemId}`,
-      );
-      const blocksDataByCourse = localStorage.getItem(
-        `article_builder_${searchParams.get("courseId")}`,
-      );
-      const blocksData = blocksDataByItem || blocksDataByCourse;
+      const blocksData = localStorage.getItem(`article_builder_${itemId}`);
       if (blocksData) {
         handleArticleSave({
           title: finalTitle,
@@ -858,25 +834,15 @@ export default function SubSectionFormBuilderPage() {
         });
       }
     } else if (normalizedCategory === "quiz") {
-      const quizDataByItem = localStorage.getItem(`quiz_builder_${itemId}`);
-      const quizDataByCourse = localStorage.getItem(
-        `quiz_builder_${searchParams.get("courseId")}`,
-      );
-      const quizData = quizDataByItem || quizDataByCourse;
+      const quizData = localStorage.getItem(`quiz_builder_${itemId}`);
       if (quizData) {
         // Load config from localStorage
-        const configDataByItem = localStorage.getItem(`quiz_config_${itemId}`);
-        const configDataByCourse = localStorage.getItem(`quiz_config_${searchParams.get("courseId")}`);
-        const configData = configDataByItem || configDataByCourse;
+        const configData = localStorage.getItem(`quiz_config_${itemId}`);
         const config = configData ? JSON.parse(configData) : undefined;
         handleQuizSave({ title: finalTitle, questions: JSON.parse(quizData), config });
       }
     } else if (normalizedCategory === "tugas") {
-      const tugasDataByItem = localStorage.getItem(`tugas_builder_${itemId}`);
-      const tugasDataByCourse = localStorage.getItem(
-        `tugas_builder_${searchParams.get("courseId")}`,
-      );
-      const tugasData = tugasDataByItem || tugasDataByCourse;
+      const tugasData = localStorage.getItem(`tugas_builder_${itemId}`);
       if (tugasData) {
         const parsed = JSON.parse(tugasData);
         handleTugasSave({
@@ -892,8 +858,8 @@ export default function SubSectionFormBuilderPage() {
 
   return (
     <>
-      {/* Header with Title, Badge, and Action Buttons in ONE row */}
-      <div className="lg:max-w-screen-xl mx-auto px-2 lg:px-4 pt-4">
+      {/* Top Bar with Title, Category, and Action Buttons */}
+      <div className="w-full px-2 lg:px-4 pt-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <h1 className="text-xl font-semibold text-primary1">{itemName}</h1>
@@ -953,7 +919,7 @@ export default function SubSectionFormBuilderPage() {
       </div>
 
       {/* Form Builder - full width */}
-      <div className="lg:max-w-screen-xl mx-auto px-2 lg:px-4 pb-4 pt-4">
+      <div className="w-full px-2 lg:px-4 pb-4 pt-4">
         {normalizedCategory === "article" && (
           <ArticleFormBuilder
             initialTitle={title}
