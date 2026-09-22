@@ -73,7 +73,7 @@ const DashboardDetailLearningPathPage = () => {
     path_category: null as { id: number; name: string } | null,
   });
 
-  const [activeTab, setActiveTab] = useState<"items" | "detail">("items");
+  const [activeTab, setActiveTab] = useState<"items" | "detail">("detail");
 
   useEffect(() => {
     // Get Detail Learning Path

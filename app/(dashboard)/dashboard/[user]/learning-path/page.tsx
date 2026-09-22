@@ -70,7 +70,7 @@ const HomeDashboardLearningPathPage = () => {
     // Kategori HANYA diambil dari master data Kategori Learning Path (Sidebar Kategori Learning Path)
     const masterNames = pathCategories
       .map((c) => c.name?.trim())
-      .filter(Boolean) as string[];
+      .filter((c: string) => Boolean(c) && c.toLowerCase() !== "lainnya") as string[];
 
     return ["Semua", ...Array.from(new Set(masterNames))];
   }, [pathCategories]);
