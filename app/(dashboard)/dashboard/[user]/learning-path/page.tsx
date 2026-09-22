@@ -66,14 +66,36 @@ const HomeDashboardLearningPathPage = () => {
     fetchCategories();
   }, []);
 
+  const categoryNavRef = React.useRef<HTMLDivElement>(null);
+
+  const scrollNavLeft = () => {
+    categoryNavRef.current?.scrollBy({ left: -200, behavior: "smooth" });
+  };
+
+  const scrollNavRight = () => {
+    categoryNavRef.current?.scrollBy({ left: 200, behavior: "smooth" });
+  };
+
   const categories = React.useMemo(() => {
-    // Kategori HANYA diambil dari master data Kategori Learning Path (Sidebar Kategori Learning Path)
+    // Kumpulkan hanya master kategori terdaftar (path_category), abaikan category legacy & Lainnya
     const masterNames = pathCategories
       .map((c) => c.name?.trim())
       .filter((c: string) => Boolean(c) && c.toLowerCase() !== "lainnya") as string[];
 
-    return ["Semua", ...Array.from(new Set(masterNames))];
-  }, [pathCategories]);
+    const lpNames: string[] = [];
+    if (listLearningPath?.data && Array.isArray(listLearningPath.data)) {
+      listLearningPath.data.forEach((lp) => {
+        if (lp.path_category?.name) {
+          const trimmed = lp.path_category.name.trim();
+          if (trimmed && trimmed.toLowerCase() !== "lainnya") {
+            lpNames.push(trimmed);
+          }
+        }
+      });
+    }
+
+    return ["Semua", ...Array.from(new Set([...masterNames, ...lpNames]))];
+  }, [pathCategories, listLearningPath]);
 
   const filteredLearningPath = React.useMemo(() => {
     if (!listLearningPath) return listLearningPath;
@@ -82,7 +104,10 @@ const HomeDashboardLearningPathPage = () => {
     return {
       ...listLearningPath,
       data: listLearningPath.data.filter((lp) => {
-        return lp.path_category?.name && lp.path_category.name.toLowerCase() === target;
+        return (
+          lp.path_category?.name &&
+          lp.path_category.name.trim().toLowerCase() === target
+        );
       }),
     };
   }, [listLearningPath, activeCategory]);
@@ -281,25 +306,75 @@ const HomeDashboardLearningPathPage = () => {
           </button>
         </div>
 
-        {/* Kategori Pills (sesuai color palette Bengkel Koding) */}
+        {/* Kategori Pills (sesuai color palette Bengkel Koding dengan Prev/Next Scroll) */}
         {categories.length > 1 && (
-          <div className="flex flex-nowrap gap-2.5 overflow-x-auto pb-4 pt-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]">
-            {categories.map((cat) => {
-              const isActive = activeCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  onClick={() => setActiveCategory(cat)}
-                  className={`px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 transition-all duration-200 ${
-                    isActive
-                      ? "bg-[#1E3A8A] text-white shadow-sm border border-[#1E3A8A] hover:bg-[#162d6b]"
-                      : "bg-white text-slate-700 border border-slate-200 hover:border-blue-300 hover:text-[#1E3A8A] hover:bg-blue-50/50"
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-2 pb-4 pt-1">
+            {/* Tombol Prev (<) */}
+            <button
+              type="button"
+              onClick={scrollNavLeft}
+              className="flex w-8 h-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 text-slate-600 hover:text-[#1E3A8A] transition-all shadow-sm active:scale-95"
+              aria-label="Kategori Sebelumnya"
+              title="Kategori Sebelumnya"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+
+            {/* Container Pills */}
+            <div
+              ref={categoryNavRef}
+              className="flex-1 flex flex-nowrap gap-2.5 overflow-x-auto py-1 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]"
+            >
+              {categories.map((cat) => {
+                const isActive = activeCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    onClick={() => setActiveCategory(cat)}
+                    className={`px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 transition-all duration-200 ${
+                      isActive
+                        ? "bg-[#1E3A8A] text-white shadow-sm border border-[#1E3A8A] hover:bg-[#162d6b]"
+                        : "bg-white text-slate-700 border border-slate-200 hover:border-blue-300 hover:text-[#1E3A8A] hover:bg-blue-50/50"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Tombol Next (>) */}
+            <button
+              type="button"
+              onClick={scrollNavRight}
+              className="flex w-8 h-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 text-slate-600 hover:text-[#1E3A8A] transition-all shadow-sm active:scale-95"
+              aria-label="Kategori Berikutnya"
+              title="Kategori Berikutnya"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
           </div>
         )}
 

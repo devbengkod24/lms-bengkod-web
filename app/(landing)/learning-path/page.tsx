@@ -8,6 +8,7 @@ import { getHomeListPath, getHomeListPathV3 } from "../../api/homePage";
 import { getMenuLearningPath } from "../../api/learning-path/getMenu-learningpaths";
 import { getAllPathCategories, getDropdownPathCategories } from "../../api/pathCategory";
 import { getDetailLearningPaths } from "../../api/learning-path/API-LearningPath";
+import Pagination from "@/app/component/general/PaginationCustom";
 
 interface PathItem {
   id: number;
@@ -274,6 +275,22 @@ export default function LearningPathPage() {
     });
   }, [paths, activeCategory, searchTerm]);
 
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(9);
+
+  // Reset page ke 1 saat kategori atau pencarian berubah
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeCategory, searchTerm]);
+
+  const totalPages = Math.ceil(filteredPaths.length / pageSize) || 1;
+
+  const paginatedPaths = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    return filteredPaths.slice(startIndex, startIndex + pageSize);
+  }, [filteredPaths, currentPage, pageSize]);
+
   const scrollNavLeft = () => {
     if (pathNavRef.current) {
       pathNavRef.current.scrollBy({ left: -250, behavior: "smooth" });
@@ -437,94 +454,113 @@ export default function LearningPathPage() {
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredPaths.map((item, index) => {
-                const categoryLabel = item.path_category?.name || item.category || "General";
-                const levelLabel = item.level || "Pemula";
-                const ratingValue = item.rating || 5.0;
-                const studentCount = item.student_count ?? 0;
+            <div className="space-y-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {paginatedPaths.map((item, index) => {
+                  const categoryLabel = item.path_category?.name || item.category || "General";
+                  const levelLabel = item.level || "Pemula";
+                  const ratingValue = item.rating || 5.0;
+                  const studentCount = item.student_count ?? 0;
 
-                return (
-                  <Link
-                    key={item.id || index}
-                    href={`/learning-path/${item.id}`}
-                    className="group bg-white rounded-2xl overflow-hidden border border-slate-200/90 shadow-[0_2px_10px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between cursor-pointer"
-                  >
-                    <div>
-                      {/* Image Banner */}
-                      <div className="relative w-full h-[180px] bg-slate-100 overflow-hidden flex items-center justify-center">
-                        {item.image ? (
-                          <img
-                            src={item.image}
-                            alt={item.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                          />
-                        ) : (
-                          <div className="flex flex-col items-center justify-center gap-1.5 p-4 text-center">
-                            <EmptyImageIcon />
-                            <span className="text-xs font-medium text-slate-400">
-                              Belum ada background
-                            </span>
-                          </div>
-                        )}
-                      </div>
+                  return (
+                    <Link
+                      key={item.id || index}
+                      href={`/learning-path/${item.id}`}
+                      className="group bg-white rounded-2xl overflow-hidden border border-slate-200/90 shadow-[0_2px_10px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between cursor-pointer"
+                    >
+                      <div>
+                        {/* Image Banner */}
+                        <div className="relative w-full h-[180px] bg-slate-100 overflow-hidden flex items-center justify-center">
+                          {item.image ? (
+                            <img
+                              src={item.image}
+                              alt={item.name}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                            />
+                          ) : (
+                            <div className="flex flex-col items-center justify-center gap-1.5 p-4 text-center">
+                              <EmptyImageIcon />
+                              <span className="text-xs font-medium text-slate-400">
+                                Belum ada background
+                              </span>
+                            </div>
+                          )}
+                        </div>
 
-                      {/* Card Body */}
-                      <div className="p-5 flex flex-col gap-2.5">
-                        {/* Title */}
-                        <h3
-                          className="text-[16px] font-semibold text-slate-900 leading-[1.35] line-clamp-2 group-hover:text-[#1E3A8A] transition-colors"
-                          title={item.name}
-                        >
-                          {item.name}
-                        </h3>
+                        {/* Card Body */}
+                        <div className="p-5 flex flex-col gap-2.5">
+                          {/* Title */}
+                          <h3
+                            className="text-[16px] font-semibold text-slate-900 leading-[1.35] line-clamp-2 group-hover:text-[#1E3A8A] transition-colors"
+                            title={item.name}
+                          >
+                            {item.name}
+                          </h3>
 
-                        {/* Short Description */}
-                        {item.short_description && (
-                          <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
-                            {item.short_description}
-                          </p>
-                        )}
+                          {/* Short Description */}
+                          {item.short_description && (
+                            <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                              {item.short_description}
+                            </p>
+                          )}
 
-                        {/* Metadata Row: Siswa, Rating, Level */}
-                        <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-slate-600">
-                          {/* Siswa */}
-                          <div className="flex items-center gap-1.5">
-                            <StudentIcon />
-                            <span>{studentCount}</span>
-                          </div>
+                          {/* Metadata Row: Siswa, Rating, Level */}
+                          <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-slate-600">
+                            {/* Siswa */}
+                            <div className="flex items-center gap-1.5">
+                              <StudentIcon />
+                              <span>{studentCount}</span>
+                            </div>
 
-                          {/* Rating */}
-                          <div className="flex items-center gap-1.5">
-                            <StarIcon />
-                            <span>{ratingValue}</span>
-                          </div>
+                            {/* Rating */}
+                            <div className="flex items-center gap-1.5">
+                              <StarIcon />
+                              <span>{ratingValue}</span>
+                            </div>
 
-                          {/* Level Badge */}
-                          <div className="flex items-center gap-1 text-green-700 bg-green-50 border border-green-200/80 px-2 py-0.5 rounded-full text-[11px] font-medium">
-                            <LevelIcon />
-                            <span>{levelLabel}</span>
+                            {/* Level Badge */}
+                            <div className="flex items-center gap-1 text-green-700 bg-green-50 border border-green-200/80 px-2 py-0.5 rounded-full text-[11px] font-medium">
+                              <LevelIcon />
+                              <span>{levelLabel}</span>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
 
-                    {/* Card Footer: Tag Kategori */}
-                    <div className="px-5 pb-5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-[#1E3A8A] border border-blue-100">
-                        {categoryLabel}
-                      </span>
+                      {/* Card Footer: Tag Kategori */}
+                      <div className="px-5 pb-5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-[#1E3A8A] border border-blue-100">
+                          {categoryLabel}
+                        </span>
 
-                      <span className="text-xs font-medium text-blue-600 group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
-                        Lihat Info
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                          <polyline points="9 18 15 12 9 6" />
-                        </svg>
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
+                        <span className="text-xs font-medium text-blue-600 group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
+                          Lihat Info
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="9 18 15 12 9 6" />
+                          </svg>
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              {/* Pagination */}
+              {totalPages > 0 && (
+                <div className="pt-4 border-t border-slate-200/80">
+                  <Pagination
+                    totalPages={totalPages}
+                    currentPage={currentPage}
+                    setCurrentPage={(page) => {
+                      setCurrentPage(page);
+                      window.scrollTo({ top: 350, behavior: "smooth" });
+                    }}
+                    pageSize={pageSize}
+                    setPageSize={setPageSize}
+                    pageSizeOptions={[6, 9, 12, 24]}
+                  />
+                </div>
+              )}
             </div>
           )}
         </main>

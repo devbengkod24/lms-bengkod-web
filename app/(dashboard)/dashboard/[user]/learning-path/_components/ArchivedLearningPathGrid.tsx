@@ -79,12 +79,11 @@ const ArchivedLearningPathGrid = ({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-5">
       {data.data.map((learningPath: any, index: number) => {
-        const legacyCategories = (learningPath.category || "")
-          .split(",")
-          .map((c: string) => c.trim())
-          .filter(Boolean);
-
-        const categoryName = learningPath.path_category?.name;
+        const pathCategoryName =
+          learningPath.path_category?.name &&
+          learningPath.path_category.name.trim().toLowerCase() !== "lainnya"
+            ? learningPath.path_category.name.trim()
+            : null;
 
         return (
           <div
@@ -128,11 +127,11 @@ const ArchivedLearningPathGrid = ({
                   </p>
                 )}
 
-                {/* Badge Kategori Learning Path */}
-                {categoryName && (
+                {/* Badge Category */}
+                {pathCategoryName && (
                   <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
                     <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#1E3A8A] border border-blue-100">
-                      {categoryName}
+                      {pathCategoryName}
                     </span>
                   </div>
                 )}
