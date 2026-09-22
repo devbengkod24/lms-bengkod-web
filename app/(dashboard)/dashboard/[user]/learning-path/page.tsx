@@ -38,7 +38,7 @@ const HomeDashboardLearningPathPage = () => {
   const [totalPages, setTotalPages] = useState(0);
   const [activeTab, setActiveTab] = useState<TabType>("active");
   const [activeCategory, setActiveCategory] = useState<string>("Semua");
-  const itemsPerPage = 10;
+  const [pageSize, setPageSize] = useState<number>(8);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -128,14 +128,14 @@ const HomeDashboardLearningPathPage = () => {
           response = await getAdminListLearningPathByStatus(
             searchTerm,
             currentPage,
-            itemsPerPage,
+            pageSize,
             "archived"
           );
         } else {
           response = await getAdminListLearningPath(
             searchTerm,
             currentPage,
-            itemsPerPage
+            pageSize
           );
         }
       }
@@ -147,7 +147,7 @@ const HomeDashboardLearningPathPage = () => {
     } catch (error) {
       //
     }
-  }, [role_user, searchTerm, access_token, currentPage, itemsPerPage, activeTab]);
+  }, [role_user, searchTerm, access_token, currentPage, pageSize, activeTab]);
 
   useEffect(() => {
     fetchData();
@@ -427,6 +427,9 @@ const HomeDashboardLearningPathPage = () => {
           totalPages={totalPages}
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
+          pageSize={pageSize}
+          setPageSize={setPageSize}
+          pageSizeOptions={[8, 12, 16, 24, 32]}
         />
       </div>
 
