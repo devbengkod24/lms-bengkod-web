@@ -24,7 +24,7 @@ const HomeDashboardPathCategoryPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
-  const itemsPerPage = 10;
+  const [pageSize, setPageSize] = useState<number>(10);
 
   const [categoryData, setCategoryData] = useState<PathCategoryItem[]>();
   const [isLoading, setIsLoading] = useState(true);
@@ -54,7 +54,7 @@ const HomeDashboardPathCategoryPage = () => {
     if (!access_token) return;
     try {
       setIsLoading(true);
-      const response = await getAllPathCategories(currentPage, searchTerm, itemsPerPage);
+      const response = await getAllPathCategories(currentPage, searchTerm, pageSize);
       if (response && response.data) {
         setCategoryData(response.data);
         if (response.meta?.pagination) {
@@ -68,7 +68,7 @@ const HomeDashboardPathCategoryPage = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [access_token, currentPage, searchTerm, itemsPerPage]);
+  }, [access_token, currentPage, searchTerm, pageSize]);
 
   useEffect(() => {
     fetchData();
@@ -286,6 +286,9 @@ const HomeDashboardPathCategoryPage = () => {
           totalPages={totalPages}
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
+          pageSize={pageSize}
+          setPageSize={setPageSize}
+          pageSizeOptions={[10, 25, 50]}
         />
       </div>
       <ToastContainer />

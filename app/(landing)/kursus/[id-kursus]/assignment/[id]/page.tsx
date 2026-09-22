@@ -1,0 +1,182 @@
+"use client";
+import { useKursusContext } from "@/app/component/kursus/KursusContext";
+import { getContentDetail, submitQuizAnswer, getQuizSubmission } from "@/app/api/kursus";
+import { uploadFile } from "@/app/api/request";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import Cookies from "js-cookie";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+import AssignmentView from "@/app/component/kursus/assignment/AssignmentView";
+
+export default function AssignmentPage() {
+  const { courseId, sections, setCurrentArticle } = useKursusContext();
+  const pathname = usePathname();
+  const pathParts = pathname.split("/");
+  const idKursus = Number(pathParts[2]);
+  const assignmentId = Number(pathParts[4]);
+
+  const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [assignmentData, setAssignmentData] = useState<any>(null);
+  const [uploadedFiles, setUploadedFiles] = useState<Record<string, File | null>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionStatus, setSubmissionStatus] = useState<string>("");
+  const [submittedAt, setSubmittedAt] = useState<string>("");
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submittedAnswers, setSubmittedAnswers] = useState<{ builder_field_id: number; value_text: string; score?: string | number }[]>([]);
+
+  let userRole = Cookies.get("user_role") || "unknown";
+  if (userRole === "assistant") userRole = "asisten";
+  if (userRole === "lecture") userRole = "dosen";
+  const isStudent = userRole === "student";
+
+  useEffect(() => {
+    setCurrentArticle(null);
+    const fetchAssignmentDetail = async () => {
+      try {
+        const allItems: { id: number; name: string; type: string }[] = [];
+        const sortedSections = [...sections].sort((a: any, b: any) => a.sort_order - b.sort_order);
+        sortedSections.forEach((section: any) => {
+          const isSectionLevel = section.type?.toUpperCase() === "QUIZ" || section.type?.toUpperCase() === "ASSIGNMENT";
+          if (isSectionLevel) {
+            allItems.push({ id: section.id, name: section.title || section.name, type: section.type?.toUpperCase() || "ASSIGNMENT" });
+            return;
+          }
+          const sortedSubs = [...(section.sub_sections || [])].sort((a: any, b: any) => a.sort_order - b.sort_order);
+          sortedSubs.forEach((sub: any) => {
+            allItems.push({ id: sub.id, name: sub.title, type: "SUB_SECTION" });
+            const sortedSubSubs = [...(sub.sub_sub_sections || [])].sort((a: any, b: any) => a.sort_order - b.sort_order);
+            sortedSubSubs.forEach((subSub: any) => {
+              allItems.push({ id: subSub.id, name: subSub.title, type: "SUB_SUB_SECTION" });
+            });
+          });
+        });
+
+        const currentIndex = allItems.findIndex(
+          (a) => a.id === assignmentId && a.type === "ASSIGNMENT"
+        );
+        const prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
+        const nextItem = currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
+
+        const response = await getContentDetail(idKursus, "section", assignmentId);
+        const data = response.data || response;
+        setAssignmentData(data);
+        setCurrentArticle({
+          id: data.id,
+          title: data.title,
+          type: "ASSIGNMENT",
+          prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null,
+          next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null,
+        });
+
+        if (isStudent) {
+          try {
+            const submissionData = await getQuizSubmission(idKursus, "section", assignmentId);
+            if (submissionData.submission_id) {
+              setSubmissionStatus(submissionData.status || "");
+              setSubmittedAt(submissionData.last_attempted_at || "");
+              setSubmittedAnswers(submissionData.answers || []);
+              setIsSubmitted(true);
+            }
+          } catch {
+            // Belum ada submission
+          }
+        }
+      } catch (error) {
+        
+      }
+    };
+    fetchAssignmentDetail();
+  }, [idKursus, assignmentId, sections]);
+
+  const handleSubmit = async () => {
+    setIsSubmitting(true);
+    try {
+      const answers: { builder_field_id: number; value_text: string }[] = [];
+
+      if (assignmentData?.builder_fields) {
+        for (const block of assignmentData.builder_fields) {
+          if (block.is_locked) continue;
+          const blockKey = String(block.id);
+
+          if (block.type === "file") {
+            const file = uploadedFiles[blockKey];
+            if (file) {
+              const uploadData = await uploadFile(file);
+              answers.push({ builder_field_id: block.id, value_text: uploadData.url });
+            }
+          }
+
+          if (block.type === "longtext") {
+            const textarea = document.querySelector<HTMLTextAreaElement>(
+              `textarea[data-block-id="${block.id}"]`
+            );
+            if (textarea?.value) {
+              answers.push({ builder_field_id: block.id, value_text: textarea.value });
+            }
+          }
+        }
+      }
+
+      const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
+      const response = await submitQuizAnswer(idKursus, "section", assignmentId, answers, classroomId);
+
+      // Re-fetch my-submission untuk data lengkap
+      const submissionData = await getQuizSubmission(idKursus, "section", assignmentId);
+      setSubmissionStatus(submissionData.status || "");
+      setSubmittedAt(submissionData.last_attempted_at || "");
+      setSubmittedAnswers(submissionData.answers || []);
+      setIsSubmitted(true);
+      toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
+    } catch (error: any) {
+      
+      toast.error(getApiErrorMessage(error, "Gagal mengirim jawaban. Silakan coba lagi."));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (!assignmentData) {
+    return (
+      <div className="max-w-6xl mx-auto px-6 py-6">
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-neutral4 rounded w-1/4"></div>
+          <div className="h-32 bg-neutral4 rounded"></div>
+        </div>
+      </div>
+    );
+  }
+
+  const isPendingGrading = submissionStatus === "PENDING_GRADING";
+  const getSubmittedAnswer = (blockId: number) =>
+    submittedAnswers.find((a) => a.builder_field_id === blockId)?.value_text || "";
+  const getSubmittedScore = (blockId: number) =>
+    submittedAnswers.find((a) => a.builder_field_id === blockId)?.score ?? 0;
+  const totalScore = Number(submittedAnswers.reduce((sum, a) => sum + Number(a.score ?? 0), 0));
+
+  return (
+    <div className="w-full">
+      <AssignmentView
+        title={assignmentData.title}
+        blocks={assignmentData.builder_fields || []}
+        isStudent={isStudent}
+        isSubmitted={isSubmitted}
+        submittedAt={submittedAt}
+        isPendingGrading={isPendingGrading}
+        score={totalScore}
+        totalPoints={100}
+        getSubmittedAnswer={getSubmittedAnswer}
+        getSubmittedScore={getSubmittedScore}
+        uploadedFiles={uploadedFiles}
+        setUploadedFiles={setUploadedFiles}
+        isSubmitting={isSubmitting}
+        showSubmitModal={showSubmitModal}
+        setShowSubmitModal={setShowSubmitModal}
+        onConfirmSubmit={handleSubmit}
+        contentId={assignmentId}
+      />
+      <ToastContainer />
+    </div>
+  );
+}
