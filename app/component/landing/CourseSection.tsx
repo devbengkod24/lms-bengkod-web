@@ -19,6 +19,10 @@ interface PathDetail {
   course_count: number;
   classroom_count: number;
   student_count: number;
+  path_category?: {
+    id: number;
+    name: string;
+  } | null;
   courses: Course[];
 }
 
@@ -27,6 +31,10 @@ interface Path {
   name: string;
   description: string;
   image: string;
+  path_category?: {
+    id: number;
+    name: string;
+  } | null;
 }
 
 interface CourseSectionProps {
@@ -35,6 +43,7 @@ interface CourseSectionProps {
   activeIdPath: number;
   onPathChange: (id: number) => void;
   isLoading?: boolean;
+  categories?: string[];
 }
 
 const thumbGradients = [
@@ -208,7 +217,13 @@ export default function CourseSection({
             </h3>
 
             {/* Badges */}
-            <div className="flex flex-wrap gap-3 md:gap-4 mb-3">
+            <div className="flex flex-wrap gap-2.5 md:gap-3.5 mb-3 items-center">
+              {pathDetail.path_category?.name && (
+                <span className="flex items-center gap-1.5 text-xs text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+                  {pathDetail.path_category.name}
+                </span>
+              )}
               <span className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5B6478" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />

@@ -518,12 +518,13 @@ export default function DashboardDetailKelasPage() {
                     today={today}
                     onDownloadRecap={handleDownloadRecap}
                     onScoreConfirmation={handleScoreConfirmation}
-                    onOpenDeleteStudentModal={(student) =>
+                    onOpenDeleteStudentModal={(student) => {
                       setStudentToDelete({
                         student,
                         classroomId: kelasItem.classroom.id,
-                      })
-                    }
+                      });
+                      setIsDeleteStudentModalOpen(true);
+                    }}
                     onOpenMoveStudentModal={(student) => {
                       setStudentToMove({
                         student,

@@ -2,15 +2,23 @@
 import {
   postAdminLearningPath,
 } from "@/app/api/admin/learning-path";
+import { getDropdownPathCategories } from "@/app/api/pathCategory";
+import { PathCategoryDropdownItem } from "@/app/interface/PathCategory";
 import Button from "@/app/component/general/Button";
 import ImageSelector from "@/app/component/general/ImageSelector";
 import Input from "@/app/component/general/Input";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
 
 const DashboardTambahLearningPathPage = () => {
+  const router = useRouter();
+  const params = useParams();
+  const userRole = (params?.user as string) || "admin";
+
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [shortDescription, setShortDescription] = useState("");
@@ -19,14 +27,32 @@ const DashboardTambahLearningPathPage = () => {
   const [author, setAuthor] = useState("");
   const [urlTrailer, setUrlTrailer] = useState("");
   const [category, setCategory] = useState("");
+  const [pathCategoryId, setPathCategoryId] = useState<number | null>(null);
+  const [categoryOptions, setCategoryOptions] = useState<PathCategoryDropdownItem[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isBackgroundModalOpen, setIsBackgroundModalOpen] = useState(false);
   const [imageUrl, setImageUrl] = useState("");
   const [backgroundImageUrl, setBackgroundImageUrl] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await getDropdownPathCategories();
+        if (response && response.data) {
+          setCategoryOptions(response.data);
+        }
+      } catch (error) {
+        // silently fallback
+      }
+    };
+    fetchCategories();
+  }, []);
 
   const handlePostLearningPath = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      setIsSubmitting(true);
       const response = await postAdminLearningPath(
         name,
         description,
@@ -36,12 +62,16 @@ const DashboardTambahLearningPathPage = () => {
         backgroundImage || null,
         author || null,
         urlTrailer || null,
-        category || null
+        category || null,
+        pathCategoryId
       );
       toast.success(getApiSuccessMessage(response, "Berhasil tambah learning path"));
-      window.location.href = "./";
+      setTimeout(() => {
+        router.push(`/dashboard/${userRole}/learning-path`);
+      }, 1000);
     } catch (error: any) {
       toast.error(getApiErrorMessage(error, "Gagal tambah learning path"));
+      setIsSubmitting(false);
     }
   };
 
@@ -52,9 +82,9 @@ const DashboardTambahLearningPathPage = () => {
         <p className="font-semibold text-neutral2 text-base">Tambah Data</p>
         <p className="text-neutral3 text-sm">Learning Path</p>
       </div>
-      {/* form */}
-      <form onSubmit={handlePostLearningPath}>
-        <div className="grid grid-cols-2 gap-x-4">
+      {/* form card */}
+      <form onSubmit={handlePostLearningPath} className="w-full bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
 
           {/* Kolom Kiri */}
           <div className="flex flex-col">
@@ -82,6 +112,25 @@ const DashboardTambahLearningPathPage = () => {
                 type="button"
                 onClick={() => setIsModalOpen(true)}
               />
+            </div>
+            <div className="mb-4">
+              <label className="block text-md font-medium text-neutral2 mb-1">
+                Kategori Learning Path
+              </label>
+              <select
+                value={pathCategoryId || ""}
+                onChange={(e) =>
+                  setPathCategoryId(e.target.value ? Number(e.target.value) : null)
+                }
+                className="w-full p-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 text-sm bg-white"
+              >
+                <option value="">Pilih Kategori</option>
+                {categoryOptions.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
             </div>
             <Input
               label="Short Description"
@@ -141,8 +190,18 @@ const DashboardTambahLearningPathPage = () => {
 
         </div>
 
-        <div className="text-end mt-4">
-          <Button text="Tambah Learning Path" type="submit" />
+        <div className="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-gray-100">
+          <Link
+            href={`/dashboard/${userRole}/learning-path`}
+            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium"
+          >
+            Batal
+          </Link>
+          <Button
+            text={isSubmitting ? "Menyimpan..." : "Tambah Learning Path"}
+            type="submit"
+            disabled={isSubmitting}
+          />
         </div>
       </form>
 

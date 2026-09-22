@@ -111,6 +111,65 @@ body {
   overflow: auto !important;
 }
 
+/* =========================================================
+   FORCE POPPINS & MATCH SIDEBAR FONT SIZE ON PROSE / MARKDOWN
+========================================================= */
+
+.prose,
+.prose *,
+.markdown-preview,
+.markdown-preview * {
+  font-family: inherit !important;
+}
+
+.markdown-preview,
+.markdown-preview p,
+.markdown-preview ul,
+.markdown-preview ol,
+.markdown-preview li,
+.markdown-preview blockquote {
+  font-size: 0.875rem !important; /* 14px - text-sm untuk keterbacaan yang lebih nyaman */
+  line-height: 1.7 !important;
+  color: #334155 !important;
+}
+
+.markdown-preview p {
+  margin-top: 0.75rem !important;
+  margin-bottom: 0.75rem !important;
+}
+
+.markdown-preview h1 {
+  font-size: 1.25rem !important; /* 20px */
+  font-weight: 700 !important;
+  margin-top: 1.5rem !important;
+  margin-bottom: 0.625rem !important;
+  color: #0f172a !important;
+}
+
+.markdown-preview h2 {
+  font-size: 1.125rem !important; /* 18px */
+  font-weight: 700 !important;
+  margin-top: 1.25rem !important;
+  margin-bottom: 0.5rem !important;
+  color: #0f172a !important;
+}
+
+.markdown-preview h3 {
+  font-size: 1rem !important; /* 16px */
+  font-weight: 600 !important;
+  margin-top: 1rem !important;
+  margin-bottom: 0.375rem !important;
+  color: #0f172a !important;
+}
+
+.markdown-preview h4,
+.markdown-preview h5,
+.markdown-preview h6 {
+  font-size: 0.875rem !important; /* 14px */
+  font-weight: 600 !important;
+  color: #0f172a !important;
+}
+
 /* Hide scrollbar globally */
 html {
   scrollbar-width: none; /* Firefox */

@@ -14,9 +14,12 @@ import {
 } from "@/app/api/admin/learning-path";
 import { LearningPathResponse } from "@/app/interface/dashboard/admin/LearningPath";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+import { getAllPathCategories, getDropdownPathCategories } from "@/app/api/pathCategory";
+import { PathCategoryItem, PathCategoryDropdownItem } from "@/app/interface/PathCategory";
 import ListLearningPathSearchBar from "./_components/ListLearningPathSearchBar";
 import ListLearningPath from "./_components/ListLearningPath";
 import ListLearningPathDeleteModal from "./_components/ListLearningPathDeleteModal";
+import ArchivedLearningPathGrid from "./_components/ArchivedLearningPathGrid";
 import Modal from "@/app/component/general/Modal";
 
 type TabType = "active" | "archived";
@@ -28,12 +31,86 @@ const HomeDashboardLearningPathPage = () => {
 
   const [listLearningPath, setListLearningPath] =
     useState<LearningPathResponse>();
+  const [pathCategories, setPathCategories] = useState<(PathCategoryItem | PathCategoryDropdownItem)[]>([]);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [activeTab, setActiveTab] = useState<TabType>("active");
+  const [activeCategory, setActiveCategory] = useState<string>("Semua");
   const itemsPerPage = 10;
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await getAllPathCategories(1, "", 100);
+        if (res && res.data && Array.isArray(res.data)) {
+          setPathCategories(res.data);
+        } else {
+          const dropdownRes = await getDropdownPathCategories();
+          if (dropdownRes && dropdownRes.data && Array.isArray(dropdownRes.data)) {
+            setPathCategories(dropdownRes.data);
+          }
+        }
+      } catch (err) {
+        try {
+          const dropdownRes = await getDropdownPathCategories();
+          if (dropdownRes && dropdownRes.data && Array.isArray(dropdownRes.data)) {
+            setPathCategories(dropdownRes.data);
+          }
+        } catch {
+          // fallback
+        }
+      }
+    };
+    fetchCategories();
+  }, []);
+
+  const categoryNavRef = React.useRef<HTMLDivElement>(null);
+
+  const scrollNavLeft = () => {
+    categoryNavRef.current?.scrollBy({ left: -200, behavior: "smooth" });
+  };
+
+  const scrollNavRight = () => {
+    categoryNavRef.current?.scrollBy({ left: 200, behavior: "smooth" });
+  };
+
+  const categories = React.useMemo(() => {
+    // Kumpulkan hanya master kategori terdaftar (path_category), abaikan category legacy & Lainnya
+    const masterNames = pathCategories
+      .map((c) => c.name?.trim())
+      .filter((c: string) => Boolean(c) && c.toLowerCase() !== "lainnya") as string[];
+
+    const lpNames: string[] = [];
+    if (listLearningPath?.data && Array.isArray(listLearningPath.data)) {
+      listLearningPath.data.forEach((lp) => {
+        if (lp.path_category?.name) {
+          const trimmed = lp.path_category.name.trim();
+          if (trimmed && trimmed.toLowerCase() !== "lainnya") {
+            lpNames.push(trimmed);
+          }
+        }
+      });
+    }
+
+    return ["Semua", ...Array.from(new Set([...masterNames, ...lpNames]))];
+  }, [pathCategories, listLearningPath]);
+
+  const filteredLearningPath = React.useMemo(() => {
+    if (!listLearningPath) return listLearningPath;
+    if (activeCategory === "Semua") return listLearningPath;
+    const target = activeCategory.toLowerCase();
+    return {
+      ...listLearningPath,
+      data: listLearningPath.data.filter((lp) => {
+        return (
+          lp.path_category?.name &&
+          lp.path_category.name.trim().toLowerCase() === target
+        );
+      }),
+    };
+  }, [listLearningPath, activeCategory]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -229,6 +306,78 @@ const HomeDashboardLearningPathPage = () => {
           </button>
         </div>
 
+        {/* Kategori Pills (sesuai color palette Bengkel Koding dengan Prev/Next Scroll) */}
+        {categories.length > 1 && (
+          <div className="flex items-center gap-2 pb-4 pt-1">
+            {/* Tombol Prev (<) */}
+            <button
+              type="button"
+              onClick={scrollNavLeft}
+              className="flex w-8 h-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 text-slate-600 hover:text-[#1E3A8A] transition-all shadow-sm active:scale-95"
+              aria-label="Kategori Sebelumnya"
+              title="Kategori Sebelumnya"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+
+            {/* Container Pills */}
+            <div
+              ref={categoryNavRef}
+              className="flex-1 flex flex-nowrap gap-2.5 overflow-x-auto py-1 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]"
+            >
+              {categories.map((cat) => {
+                const isActive = activeCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    onClick={() => setActiveCategory(cat)}
+                    className={`px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 transition-all duration-200 ${
+                      isActive
+                        ? "bg-[#1E3A8A] text-white shadow-sm border border-[#1E3A8A] hover:bg-[#162d6b]"
+                        : "bg-white text-slate-700 border border-slate-200 hover:border-blue-300 hover:text-[#1E3A8A] hover:bg-blue-50/50"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Tombol Next (>) */}
+            <button
+              type="button"
+              onClick={scrollNavRight}
+              className="flex w-8 h-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 text-slate-600 hover:text-[#1E3A8A] transition-all shadow-sm active:scale-95"
+              aria-label="Kategori Berikutnya"
+              title="Kategori Berikutnya"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </div>
+        )}
+
         {/* Searching + Button */}
         <div className="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center justify-between pb-4">
           {/* Search */}
@@ -254,19 +403,19 @@ const HomeDashboardLearningPathPage = () => {
           )}
         </div>
 
-        {/* Tab Aktif — tabel biasa */}
+        {/* Tab Aktif — card grid */}
         {activeTab === "active" && (
           <ListLearningPath
-            allLearningPath={listLearningPath}
+            allLearningPath={filteredLearningPath}
             onClickArchive={handleOpenArchiveModal}
             userRole={role_user}
           />
         )}
 
-        {/* Tab Diarsipkan */}
+        {/* Tab Diarsipkan — card grid modern */}
         {activeTab === "archived" && (
-          <ArchivedLearningPathTable
-            data={listLearningPath}
+          <ArchivedLearningPathGrid
+            data={filteredLearningPath}
             isSuperadmin={isSuperadmin}
             onRestore={handleOpenRestoreModal}
             onPermanentDelete={handleOpenPermanentDeleteModal}
@@ -397,133 +546,5 @@ const HomeDashboardLearningPathPage = () => {
   );
 };
 
-// ─── Komponen tabel tab Diarsipkan ───────────────────────────────
-const ArchivedLearningPathTable = ({
-  data,
-  isSuperadmin,
-  onRestore,
-  onPermanentDelete,
-}: {
-  data: LearningPathResponse | undefined;
-  isSuperadmin: boolean;
-  onRestore: (id: number, name: string) => void;
-  onPermanentDelete: (id: number, name: string) => void;
-}) => {
-  if (!data || !data.data || data.data.length === 0) {
-    return (
-      <div className="overflow-x-auto bg-white rounded-[12px] shadow-sm border border-gray-200">
-        <div className="px-6 py-12 flex flex-col items-center gap-3 text-gray-400">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            height="48"
-            viewBox="0 -960 960 960"
-            width="48"
-            className="opacity-30 fill-current"
-          >
-            <path d="M200-120q-33 0-56.5-23.5T120-200v-499q0-14 4.5-27t13.5-24l50-61q11-14 27.5-21.5T248-840h464q18 0 34.5 7.5T774-811l50 61q9 11 12.5 24t3.5 27v499q0 33-23.5 56.5T760-120H200Zm16-600h528l-34-40H250l-34 40Zm-16 80v400h560v-400H200Zm280 320 160-160-56-56-64 64v-168h-80v168l-64-64-56 56 160 160Zm-280 80h560-560Z" />
-          </svg>
-          <p className="text-sm">Tidak ada learning path yang diarsipkan</p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="overflow-x-auto bg-white rounded-[12px] shadow-sm border border-gray-200">
-      <table className="min-w-full text-sm">
-        <thead className="bg-amber-50 text-amber-800">
-          <tr className="text-center">
-            <th className="px-6 py-4 text-left font-medium w-16">No</th>
-            <th className="px-6 py-4 text-left font-medium min-w-[120px]">
-              Gambar
-            </th>
-            <th className="px-6 py-4 text-left font-medium min-w-[200px]">
-              Learning Path
-            </th>
-            <th className="px-6 py-4 text-left font-medium min-w-[200px]">
-              Diarsipkan Pada
-            </th>
-            <th className="px-6 py-4 text-center font-medium min-w-[160px]">
-              Aksi
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.data.map((lp: any, index: number) => (
-            <tr
-              key={index}
-              className="border-b border-gray-100 hover:bg-amber-50/50 transition-colors duration-200"
-            >
-              <td className="px-6 py-4 text-[#888888] w-16">{index + 1}</td>
-              <td className="px-6 py-4 min-w-[120px]">
-                <img
-                  src={lp.image}
-                  alt={lp.name}
-                  className="w-20 h-12 rounded-[6px] object-cover opacity-60"
-                />
-              </td>
-              <td className="px-6 py-4 min-w-[200px]">
-                <p className="font-semibold text-gray-500 whitespace-normal break-words">
-                  {lp.name}
-                </p>
-              </td>
-              <td className="px-6 py-4 text-[#888888] min-w-[200px]">
-                {lp.archived_at
-                  ? new Date(lp.archived_at).toLocaleDateString("id-ID", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })
-                  : "—"}
-              </td>
-              <td className="px-6 py-4 min-w-[160px]">
-                <div className="flex gap-1 justify-center">
-                  {/* Tombol Pulihkan */}
-                  <button
-                    onClick={() => onRestore(lp.id, lp.name)}
-                    title="Pulihkan"
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-[6px] transition-all duration-300 hover:scale-105"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      height="14px"
-                      viewBox="0 -960 960 960"
-                      width="14px"
-                      className="fill-white"
-                    >
-                      <path d="M440-122q-121-15-200.5-105.5T160-440q0-66 26-124.5T260-672l57 57q-38 34-57.5 79T240-440q0 88 56 155.5T440-202v80Zm80 0v-80q87-16 143.5-83T720-440q0-100-70-170t-170-70h-3l44 44-56 56-140-140 140-140 56 56-44 44h3q134 0 227 93t93 227q0 121-79.5 211.5T520-122Z" />
-                    </svg>
-                    Pulihkan
-                  </button>
-
-                  {/* Tombol Hapus Permanen — hanya superadmin */}
-                  {isSuperadmin && (
-                    <button
-                      onClick={() => onPermanentDelete(lp.id, lp.name)}
-                      title="Hapus Permanen"
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-medium rounded-[6px] transition-all duration-300 hover:scale-105"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        height="14px"
-                        viewBox="0 0 24 24"
-                        width="14px"
-                        className="fill-white"
-                      >
-                        <path d="M0 0h24v24H0V0z" fill="none" />
-                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
-                      </svg>
-                      Hapus
-                    </button>
-                  )}
-                </div>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-};
-
 export default HomeDashboardLearningPathPage;
+

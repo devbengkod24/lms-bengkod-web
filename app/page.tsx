@@ -12,6 +12,7 @@ import FaqSection from "./component/landing/FaqSection";
 import {
   getFaqs,
   getHomeListPath,
+  getHomeListPathV3,
   getHomePathDetail,
   getStatistics,
   getTestimonies,
@@ -45,7 +46,7 @@ const HomePage = () => {
       answer: "",
     },
   ]);
-  const [listPaths, setListPaths] = useState([
+  const [listPaths, setListPaths] = useState<any[]>([
     {
       id: 0,
       name: "",
@@ -53,6 +54,7 @@ const HomePage = () => {
       image: "",
     },
   ]);
+  const [pathCategories, setPathCategories] = useState<string[]>([]);
   const [pathDetail, setPathDetail] = useState({
     id: 0,
     name: "",
@@ -90,11 +92,84 @@ const HomePage = () => {
       // Response FAQs
       const responseFaqs = await getFaqs();
       setFaqs(responseFaqs.data);
-      // Response List Paths
-      const responseListPaths = await getHomeListPath();
-      setListPaths(responseListPaths.data);
+
+      // Response Path Categories & Paths dari V3
+      let masterCategories: string[] = [];
+      let v3Paths: any[] = [];
+      try {
+        const resV3 = await getHomeListPathV3();
+        if (resV3?.data && Array.isArray(resV3.data)) {
+          resV3.data.forEach((cat: any) => {
+            const catName = cat.name?.trim();
+            if (catName && catName.toLowerCase() !== "lainnya" && cat.id) {
+              masterCategories.push(catName);
+            }
+            if (Array.isArray(cat.paths)) {
+              cat.paths.forEach((p: any) => {
+                v3Paths.push({
+                  ...p,
+                  path_category:
+                    catName === "Lainnya" || !cat.id
+                      ? null
+                      : { id: cat.id, name: catName },
+                });
+              });
+            }
+          });
+        }
+      } catch {
+        // fallback
+      }
+
+      // Response List Paths V1
+      let rawPaths: any[] = [...v3Paths];
+      try {
+        const responseListPaths = await getHomeListPath();
+        if (responseListPaths?.data && Array.isArray(responseListPaths.data)) {
+          if (rawPaths.length === 0) {
+            rawPaths = responseListPaths.data;
+          } else {
+            rawPaths = rawPaths.map((vp) => {
+              const matchedV1 = responseListPaths.data.find((p: any) => p.id === vp.id);
+              if (matchedV1) {
+                return {
+                  ...matchedV1,
+                  ...vp,
+                  path_category: vp.path_category || matchedV1.path_category,
+                  image: vp.image || matchedV1.image,
+                  short_description: vp.short_description || matchedV1.short_description,
+                };
+              }
+              return vp;
+            });
+          }
+        }
+      } catch {
+        // fallback
+      }
+
+      setListPaths(rawPaths);
+
+      // Kumpulkan kategori gabungan (tanpa "Lainnya")
+      const pathsCatNames = rawPaths
+        .map((p: any) => p.path_category?.name)
+        .filter((c: string) => Boolean(c) && c.toLowerCase() !== "lainnya") as string[];
+
+      const combinedCategories = Array.from(
+        new Set(
+          [...masterCategories, ...pathsCatNames]
+            .map((c) => c.trim())
+            .filter((c) => Boolean(c) && c.toLowerCase() !== "lainnya")
+        )
+      );
+
+      if (combinedCategories.length > 0) {
+        setPathCategories(["Semua", ...combinedCategories]);
+      }
+
       // Response Path Detail
-      const responsePathDetail = await getHomePathDetail(activeIdPath);
+      const targetId = activeIdPath || (rawPaths[0]?.id ? rawPaths[0].id : 1);
+      const responsePathDetail = await getHomePathDetail(targetId);
       setPathDetail(responsePathDetail.data);
       setCourseLoading(false);
     };
@@ -146,7 +221,14 @@ const HomePage = () => {
       <Header />
       <HeroSection statistics={statistics} />
       <WhySection />
-      <CourseSection listPaths={listPaths} pathDetail={pathDetail} activeIdPath={activeIdPath} onPathChange={handleActivePath} isLoading={courseLoading} /> 
+      <CourseSection
+        listPaths={listPaths}
+        pathDetail={pathDetail}
+        activeIdPath={activeIdPath}
+        onPathChange={handleActivePath}
+        isLoading={courseLoading}
+        categories={pathCategories}
+      /> 
       <TestimonialSection testimonies={testimonies} />
       <FaqSection faqs={faqs} openIndex={openIndex} toggleFAQ={toggleFAQ} />
       <Footer />

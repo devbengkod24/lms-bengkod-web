@@ -9,6 +9,11 @@ export type EnrollmentPathStatus =
 
 export type LearningStatus = "belum dipelajari" | "dipelajari" | "selesai";
 
+export interface PathCertificate {
+  certificate_url: string;
+  certificate_code: string;
+}
+
 export interface LearningPathResponse {
   id: number;
   name: string;
@@ -23,6 +28,8 @@ export interface LearningPathResponse {
   author: string | null;
   url_trailer: string | null;
   category: string | null;
+  progress_percentage: number;
+  certificate: PathCertificate | null;
 }
 
 export interface LearningPathPagination {
