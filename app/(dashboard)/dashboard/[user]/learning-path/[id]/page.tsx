@@ -654,8 +654,8 @@ const DashboardDetailLearningPathPage = () => {
                   </div>
                 )}
 
-                {/* Category */}
-                {(learningPath.category || learningPath.path_category?.name) && (
+                {/* Category (hanya dari field category) */}
+                {learningPath.category && (
                   <div className="flex items-start gap-3 px-4 py-3">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="text-slate-400 shrink-0 mt-0.5">
                       <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z" />
@@ -664,24 +664,18 @@ const DashboardDetailLearningPathPage = () => {
                     <div>
                       <p className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Kategori</p>
                       <div className="mt-1 flex flex-wrap gap-1.5">
-                        {learningPath.category ? (
-                          learningPath.category
-                            .split(",")
-                            .map((c: string) => c.trim())
-                            .filter(Boolean)
-                            .map((c: string, idx: number) => (
-                              <span
-                                key={idx}
-                                className="text-xs font-normal px-2.5 py-0.5 bg-blue-50 border border-blue-100 rounded-full text-[#1E3A8A]"
-                              >
-                                {c}
-                              </span>
-                            ))
-                        ) : (
-                          <span className="text-xs font-normal px-2.5 py-0.5 bg-blue-50 border border-blue-100 rounded-full text-[#1E3A8A]">
-                            {learningPath.path_category?.name}
-                          </span>
-                        )}
+                        {learningPath.category
+                          .split(",")
+                          .map((c: string) => c.trim())
+                          .filter(Boolean)
+                          .map((c: string, idx: number) => (
+                            <span
+                              key={idx}
+                              className="text-xs font-normal px-2.5 py-0.5 bg-blue-50 border border-blue-100 rounded-full text-[#1E3A8A]"
+                            >
+                              {c}
+                            </span>
+                          ))}
                       </div>
                     </div>
                   </div>

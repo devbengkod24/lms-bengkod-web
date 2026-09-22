@@ -270,18 +270,16 @@ export default function PublicLearningPathDetailPage() {
   const path = dataPath.data.path;
   const roadmap = dataPath.data.roadmap || [];
   
-  // Ambil daftar kategori dari string category (dipecah per koma) persis seperti di admin
+  // Ambil daftar kategori HANYA dari field category (string bebas dipecah per koma)
   const categoriesList: string[] =
     typeof path.category === "string" && path.category.trim()
       ? path.category
           .split(",")
           .map((c: string) => c.trim())
           .filter(Boolean)
-      : (path as any).path_category?.name
-      ? [(path as any).path_category.name.trim()]
       : [];
 
-  const categoryName = (path as any).path_category?.name || categoriesList[0] || "";
+  const categoryName = (path as any).path_category?.name || "";
 
   // Ambil URL gambar learning path dari field image atau background_image
   const pathImage =
