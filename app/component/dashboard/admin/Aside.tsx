@@ -182,27 +182,6 @@ const navigations = {
       title: "Learning Path",
       link: "/dashboard/superadmin/learning-path",
     },
-    // kursus
-    {
-      icon: (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          height="27px"
-          viewBox="0 0 20 22"
-          fill="none"
-        >
-          <path
-            d="M18.4924 14.6922H4.46166C2.83029 14.6922 1.50781 16.0147 1.50781 17.6461M18.4924 14.6922V19.123C18.4924 19.9387 17.8312 20.5999 17.0155 20.5999H4.46166C2.83029 20.5999 1.50781 19.2774 1.50781 17.6461M18.4924 14.6922V2.87683C18.4924 2.06114 17.8312 1.3999 17.0155 1.3999H6.30781H4.46166C2.83029 1.3999 1.50781 2.72238 1.50781 4.35375V17.6461"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ),
-      title: "Kursus",
-      link: "/dashboard/superadmin/kursus",
-    },
     // Manajemen Konten
     {
       icon: (
@@ -500,27 +479,6 @@ const navigations = {
       title: "Learning Path",
       link: "/dashboard/admin/learning-path",
     },
-    // Kursus
-    {
-      icon: (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          height="27px"
-          viewBox="0 0 20 22"
-          fill="none"
-        >
-          <path
-            d="M18.4924 14.6922H4.46166C2.83029 14.6922 1.50781 16.0147 1.50781 17.6461M18.4924 14.6922V19.123C18.4924 19.9387 17.8312 20.5999 17.0155 20.5999H4.46166C2.83029 20.5999 1.50781 19.2774 1.50781 17.6461M18.4924 14.6922V2.87683C18.4924 2.06114 17.8312 1.3999 17.0155 1.3999H6.30781H4.46166C2.83029 1.3999 1.50781 2.72238 1.50781 4.35375V17.6461"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ),
-      title: "Kursus",
-      link: "/dashboard/admin/kursus",
-    },
 
     // Manajemen Konten
     {
@@ -632,27 +590,6 @@ const navigations = {
       title: "Absensi",
       link: "/dashboard/dosen/absensi",
       child: false,
-    },
-    // Kursus
-    {
-      icon: (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          height="27px"
-          viewBox="0 0 20 22"
-          fill="none"
-        >
-          <path
-            d="M18.4924 14.6922H4.46166C2.83029 14.6922 1.50781 16.0147 1.50781 17.6461M18.4924 14.6922V19.123C18.4924 19.9387 17.8312 20.5999 17.0155 20.5999H4.46166C2.83029 20.5999 1.50781 19.2774 1.50781 17.6461M18.4924 14.6922V2.87683C18.4924 2.06114 17.8312 1.3999 17.0155 1.3999H6.30781H4.46166C2.83029 1.3999 1.50781 2.72238 1.50781 4.35375V17.6461"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ),
-      title: "Kursus",
-      link: "/dashboard/dosen/kursus",
     },
   ],
   asisten: [

@@ -126,7 +126,7 @@ const LearningPathContent = ({ selectedMenu }: { selectedMenu: number }) => {
             {dataPath.data.path.path_category?.name || dataPath.data.path.category}
           </div>
         )}
-        <h1 className="font-bold text-3xl lg:text-5xl tracking-tight mb-4 bg-gradient-to-r from-blue-700 to-cyan-600 bg-clip-text text-transparent">
+        <h1 className="font-semibold text-3xl lg:text-4xl tracking-tight mb-4 bg-gradient-to-r from-blue-700 to-cyan-600 bg-clip-text text-transparent">
           {dataPath.data.path.name}
         </h1>
         <p className="text-slate-500 text-sm lg:text-base leading-relaxed max-w-2xl mx-auto mb-8">
@@ -146,13 +146,13 @@ const LearningPathContent = ({ selectedMenu }: { selectedMenu: number }) => {
           const Card = (
             <div className="bg-white border border-slate-100 rounded-2xl p-5 lg:p-6 shadow-sm hover:border-blue-200 hover:shadow-md transition-all duration-200 w-full">
               <div className="flex items-center justify-between mb-3">
-                <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border ${level.color} ${level.bg}`}>
+                <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border ${level.color} ${level.bg}`}>
                   {level.icon}
                   {course.level}
                 </span>
                 <StarRating rating={course.rating} />
               </div>
-              <p className="font-bold text-slate-900 text-sm lg:text-base leading-snug mb-3">
+              <p className="font-medium text-slate-900 text-sm lg:text-base leading-snug mb-3">
                 {course.title}
               </p>
               <div className="flex items-center gap-5">
