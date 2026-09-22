@@ -43,6 +43,7 @@ interface CourseSectionProps {
   activeIdPath: number;
   onPathChange: (id: number) => void;
   isLoading?: boolean;
+  categories?: string[];
 }
 
 const thumbGradients = [

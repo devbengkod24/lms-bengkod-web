@@ -270,15 +270,18 @@ export default function PublicLearningPathDetailPage() {
   const path = dataPath.data.path;
   const roadmap = dataPath.data.roadmap || [];
   
-  // Ambil nama kategori dinamis dari object path_category atau category
-  const categoryName =
-    (path as any).path_category?.name ||
-    (path as any).pathCategory?.name ||
-    (path as any).path_category_name ||
-    (dataPath as any).data?.path_category?.name ||
-    (dataPath as any).data?.path_category ||
-    (typeof path.category === "string" ? path.category : (path.category as any)?.name) ||
-    "";
+  // Ambil daftar kategori dari string category (dipecah per koma) persis seperti di admin
+  const categoriesList: string[] =
+    typeof path.category === "string" && path.category.trim()
+      ? path.category
+          .split(",")
+          .map((c: string) => c.trim())
+          .filter(Boolean)
+      : (path as any).path_category?.name
+      ? [(path as any).path_category.name.trim()]
+      : [];
+
+  const categoryName = (path as any).path_category?.name || categoriesList[0] || "";
 
   // Ambil URL gambar learning path dari field image atau background_image
   const pathImage =
@@ -356,6 +359,15 @@ export default function PublicLearningPathDetailPage() {
               
               {/* Kolom Kiri: Info Utama & CTA */}
               <div className="lg:col-span-8 flex flex-col gap-5">
+                {/* Path Category Badge (Atas Judul seperti di Admin) */}
+                {(path as any).path_category?.name && (
+                  <div>
+                    <span className="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-[#1E3A8A] border border-blue-200">
+                      {(path as any).path_category.name}
+                    </span>
+                  </div>
+                )}
+
                 {/* Judul Besar Learning Path */}
                 <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
                   {path.name}
@@ -557,12 +569,23 @@ export default function PublicLearningPathDetailPage() {
                         <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z" />
                         <path d="M7 7h.01" />
                       </svg>
-                      <span>CATEGORY</span>
+                      <span>Kategori</span>
                     </div>
-                    <div>
-                      <span className="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#1E3A8A] border border-blue-100">
-                        {categoryName || "Umum"}
-                      </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {categoriesList.length > 0 ? (
+                        categoriesList.map((cat: string, idx: number) => (
+                          <span
+                            key={idx}
+                            className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#1E3A8A] border border-blue-100"
+                          >
+                            {cat}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#1E3A8A] border border-blue-100">
+                          Umum
+                        </span>
+                      )}
                     </div>
                   </div>
 
