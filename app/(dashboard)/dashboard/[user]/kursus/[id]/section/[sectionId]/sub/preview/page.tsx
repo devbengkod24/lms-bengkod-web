@@ -5,6 +5,11 @@ import { useRouter } from "next/navigation";
 import { marked } from "marked";
 import hljs from "highlight.js";
 import "highlight.js/styles/github-dark.css";
+import {
+  getAdminDetailSection,
+  getAdminDetailSubSection,
+  getAdminDetailSubSubSection,
+} from "@/app/api/admin/course";
 
 type CategoryType = "article" | "tugas" | "quiz";
 
@@ -351,6 +356,8 @@ export default function SubSectionPreviewPage() {
   const courseId = searchParams.get("courseId") || "";
   const sectionId = (params.sectionId as string) || searchParams.get("sectionId") || "";
   const userRole = searchParams.get("userRole") || "admin";
+  const parentSectionId = searchParams.get("parentSectionId") || "";
+  const isSectionLevel = searchParams.get("isSectionLevel") === "true";
 
   const [title, setTitle] = useState("");
   const [blocks, setBlocks] = useState<ArticleBlock[]>([]);
@@ -366,70 +373,188 @@ export default function SubSectionPreviewPage() {
   } | null>(null);
 
   useEffect(() => {
-    if (!itemId) {
-      setLoading(false);
-      return;
+    let isMounted = true;
+
+    async function loadData() {
+      if (!itemId) {
+        setLoading(false);
+        return;
+      }
+
+      const savedTitle = localStorage.getItem(`saved_title_${itemId}`) || itemName;
+      if (savedTitle && savedTitle !== "Untitled") {
+        setTitle(savedTitle);
+      }
+
+      let hasLocalData = false;
+
+      if (category === "quiz") {
+        const quizData = localStorage.getItem(`quiz_builder_${itemId}`);
+        if (quizData) {
+          try {
+            const parsed = JSON.parse(quizData);
+            // QuizFormBuilder saves as direct array, not {questions: []}
+            const loadedQuestions = Array.isArray(parsed) ? parsed : (parsed.questions || []);
+            if (Array.isArray(loadedQuestions) && loadedQuestions.length > 0) {
+              setQuestions(loadedQuestions);
+              hasLocalData = true;
+            }
+          } catch { }
+        }
+        // Load quiz config
+        const configData = localStorage.getItem(`quiz_config_${itemId}`);
+        if (configData) {
+          try {
+            setQuizConfig(JSON.parse(configData));
+          } catch { }
+        }
+      } else if (category === "tugas") {
+        // Try saved_tugas first (written by handlePreview), then fallback to tugas_builder
+        const tugasDataBySaved =
+          localStorage.getItem(`saved_tugas_${itemId}`) ||
+          localStorage.getItem(`tugas_builder_${itemId}`) ||
+          localStorage.getItem(`assignment_builder_${itemId}`);
+        if (tugasDataBySaved) {
+          try {
+            const parsed = JSON.parse(tugasDataBySaved);
+            const loadedBlocks = parsed.blocks || (Array.isArray(parsed) ? parsed : []);
+            if (Array.isArray(loadedBlocks) && loadedBlocks.length > 0) {
+              setBlocks(loadedBlocks);
+              hasLocalData = true;
+            }
+            // Load schedule data (startTime and deadline)
+            if (parsed.startTime) setStartTime(parsed.startTime);
+            if (parsed.deadline) setDeadline(parsed.deadline);
+          } catch { }
+        }
+      } else {
+        const blocksData = localStorage.getItem(`article_builder_${itemId}`);
+        if (blocksData) {
+          try {
+            const parsed = JSON.parse(blocksData);
+            const loadedBlocks = parsed.blocks || (Array.isArray(parsed) ? parsed : []);
+            if (Array.isArray(loadedBlocks) && loadedBlocks.length > 0) {
+              setBlocks(loadedBlocks);
+              hasLocalData = true;
+            }
+          } catch { }
+        }
+      }
+
+      // Fallback: If no data in localStorage and itemId is valid numeric ID, fetch from backend API
+      const numericItemId = Number(itemId);
+      if (!hasLocalData && !isNaN(numericItemId) && numericItemId > 0) {
+        try {
+          let fetchFn: (id: number) => Promise<any>;
+          if (isSectionLevel) {
+            fetchFn = getAdminDetailSection;
+          } else if (parentSectionId) {
+            fetchFn = getAdminDetailSubSubSection;
+          } else {
+            fetchFn = getAdminDetailSubSection;
+          }
+
+          const res = await fetchFn(numericItemId);
+          if (!isMounted) return;
+
+          const data = res?.data?.data || res?.data || res;
+          if (data) {
+            if (data.title) {
+              setTitle(data.title);
+            }
+
+            const rawFields = data.builder_fields || [];
+            if (category === "quiz") {
+              const loadedQuestions: QuizQuestion[] = rawFields.map((f: any, idx: number) => {
+                const isChoiceType = ["single", "single_choice", "multiple", "multiple_choice"].includes(f.type);
+                const options = isChoiceType
+                  ? (f.options || []).map((opt: any, optIdx: number) => ({
+                      id: opt.id ? String(opt.id) : `opt_${idx}_${optIdx}`,
+                      text: opt.label || opt.text || "",
+                      is_correct: opt.is_correct === true || opt.is_correct === 1,
+                    }))
+                  : undefined;
+
+                let correctAnswer: any = undefined;
+                if (isChoiceType && options) {
+                  if (["multiple", "multiple_choice"].includes(f.type)) {
+                    correctAnswer = options.filter((o: any) => o.is_correct).map((o: any) => o.id);
+                  } else {
+                    const correctOpt = options.find((o: any) => o.is_correct);
+                    correctAnswer = correctOpt ? correctOpt.id : undefined;
+                  }
+                } else {
+                  correctAnswer = f.correct_answer_text || f.correct_answer || f.correctAnswer;
+                }
+
+                return {
+                  id: f.id ? String(f.id) : `q_${Date.now()}_${idx}`,
+                  type: f.type,
+                  question: f.question || f.content || "",
+                  options,
+                  points: f.points ?? 0,
+                  correctAnswer,
+                };
+              });
+              setQuestions(loadedQuestions);
+
+              if (data.configuration) {
+                setQuizConfig({
+                  max_attempts: data.configuration.max_attempts ?? null,
+                  duration_minutes: data.configuration.duration_minutes ?? null,
+                  passing_grade: data.configuration.passing_grade ?? null,
+                });
+              }
+            } else if (category === "tugas") {
+              const loadedBlocks: ArticleBlock[] = rawFields.map((f: any, idx: number) => ({
+                id: f.id ? `block_${f.id}` : `block_${Date.now()}_${idx}`,
+                type: f.type,
+                content: f.content ?? "",
+                uploadInstruction: f.upload_instruction || f.uploadInstruction,
+                is_locked: f.is_locked ?? true,
+                points: f.points ?? 0,
+              }));
+              setBlocks(loadedBlocks);
+
+              if (data.configuration) {
+                if (data.configuration.start_time) setStartTime(data.configuration.start_time);
+                if (data.configuration.end_time || data.configuration.deadline) {
+                  setDeadline(data.configuration.end_time || data.configuration.deadline);
+                }
+              }
+            } else {
+              const loadedBlocks: ArticleBlock[] = rawFields.map((f: any, idx: number) => ({
+                id: f.id ? `block_${f.id}` : `block_${Date.now()}_${idx}`,
+                type: f.type,
+                content: f.content ?? "",
+                uploadInstruction: f.upload_instruction || f.uploadInstruction,
+                is_locked: f.is_locked ?? true,
+                points: f.points ?? 0,
+              }));
+              setBlocks(loadedBlocks);
+            }
+          }
+        } catch (err) {
+          console.error("Failed to fetch preview from API:", err);
+        }
+      }
+
+      if (isMounted) {
+        setLoading(false);
+      }
     }
 
-    const savedTitle = localStorage.getItem(`saved_title_${itemId}`) || itemName;
-    setTitle(savedTitle);
+    loadData();
 
-    if (category === "quiz") {
-      const quizDataByItem = localStorage.getItem(`quiz_builder_${itemId}`);
-      const quizDataByCourse = localStorage.getItem(`quiz_builder_${courseId}`);
-      const quizData = quizDataByItem || quizDataByCourse;
-      if (quizData) {
-        try {
-          const parsed = JSON.parse(quizData);
-          // QuizFormBuilder saves as direct array, not {questions: []}
-          const loadedQuestions = Array.isArray(parsed) ? parsed : (parsed.questions || []);
-          setQuestions(Array.isArray(loadedQuestions) ? loadedQuestions : []);
-        } catch { }
-      }
-      // Load quiz config
-      const configDataByItem = localStorage.getItem(`quiz_config_${itemId}`);
-      const configDataByCourse = localStorage.getItem(`quiz_config_${courseId}`);
-      const configData = configDataByItem || configDataByCourse;
-      if (configData) {
-        try {
-          setQuizConfig(JSON.parse(configData));
-        } catch { }
-      }
-    } else if (category === "tugas") {
-      // Try saved_tugas first (written by handlePreview), then fallback to tugas_builder
-      const tugasDataBySaved =
-        localStorage.getItem(`saved_tugas_${itemId}`) ||
-        localStorage.getItem(`tugas_builder_${itemId}`) ||
-        localStorage.getItem(`assignment_builder_${itemId}`) ||
-        localStorage.getItem(`tugas_builder_${courseId}`) ||
-        localStorage.getItem(`assignment_builder_${courseId}`);
-      if (tugasDataBySaved) {
-        try {
-          const parsed = JSON.parse(tugasDataBySaved);
-          const loadedBlocks = parsed.blocks || (Array.isArray(parsed) ? parsed : []);
-          setBlocks(Array.isArray(loadedBlocks) ? loadedBlocks : []);
-          // Load schedule data (startTime and deadline)
-          if (parsed.startTime) setStartTime(parsed.startTime);
-          if (parsed.deadline) setDeadline(parsed.deadline);
-        } catch { }
-      }
-    } else {
-      const blocksDataByItem = localStorage.getItem(`article_builder_${itemId}`);
-      const blocksDataByCourse = localStorage.getItem(`article_builder_${courseId}`);
-      const blocksData = blocksDataByItem || blocksDataByCourse;
-      if (blocksData) {
-        try {
-          const parsed = JSON.parse(blocksData);
-          const loadedBlocks = parsed.blocks || (Array.isArray(parsed) ? parsed : []);
-          setBlocks(Array.isArray(loadedBlocks) ? loadedBlocks : []);
-        } catch { }
-      }
-    }
-    setLoading(false);
-  }, [itemId, category, itemName]);
+    return () => {
+      isMounted = false;
+    };
+  }, [itemId, category, itemName, courseId, parentSectionId, isSectionLevel]);
 
   const getBackUrl = () => {
-    return `/dashboard/${userRole}/kursus/${courseId}/section/${sectionId}/sub/form-builder?itemId=${itemId}&category=${category}&courseId=${courseId}&sectionId=${sectionId}&fromPreview=true`;
+    const parentSectionIdParam = parentSectionId ? `&parentSectionId=${parentSectionId}` : "";
+    const isSectionLevelParam = isSectionLevel ? `&isSectionLevel=true` : "";
+    return `/dashboard/${userRole}/kursus/${courseId}/section/${sectionId}/sub/form-builder?itemId=${itemId}&category=${category}&courseId=${courseId}&sectionId=${sectionId}&fromPreview=true${parentSectionIdParam}${isSectionLevelParam}`;
   };
 
   const handleBack = () => router.push(getBackUrl());
@@ -462,11 +587,6 @@ export default function SubSectionPreviewPage() {
           <span className="px-2.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold tracking-wider rounded uppercase">
             QUIZ
           </span>
-          {itemId && (
-            <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
-              ID {itemId}
-            </span>
-          )}
         </div>
         <h2 className="text-2xl font-bold text-[#0F172A]">{title || "Tanpa Judul"}</h2>
         {/* Quiz Config Info */}
@@ -628,11 +748,6 @@ export default function SubSectionPreviewPage() {
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-3">
             <CategoryBadge type={category} />
-            {itemId && (
-              <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
-                ID {itemId}
-              </span>
-            )}
           </div>
           <h2 className="text-2xl font-bold text-[#0F172A] mb-1">{title || "Tanpa Judul"}</h2>
           {/* Date Pills - Outlined style */}
@@ -820,11 +935,6 @@ export default function SubSectionPreviewPage() {
         <span className="px-2.5 py-0.5 bg-[#E8F0FE] text-[#1A73E8] text-[10px] font-bold tracking-wider rounded uppercase">
           ARTICLE
         </span>
-        {itemId && (
-          <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
-            ID {itemId}
-          </span>
-        )}
       </div>
 
       {/* Blocks */}
@@ -878,16 +988,6 @@ export default function SubSectionPreviewPage() {
 
   return (
     <div className="w-full space-y-3">
-      {/* Tombol Kembali — di luar box */}
-      <button
-        onClick={handleBack}
-        className="flex items-center gap-2 text-sm text-neutral2 hover:text-primary1 transition-colors"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px" fill="currentColor">
-          <path d="m313-440 196 196q12 12 11.5 28T508-188q-12 11-28 11.5T452-188L188-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l264-264q11-11 27.5-11t28.5 11q12 12 12 28.5T508-715L313-520h447q17 0 28.5 11.5T800-480q0 17-11.5 28.5T760-440H313Z" />
-        </svg>
-        Kembali ke Form Builder
-      </button>
 
       {/* Konten — dibungkus white card persis seperti /kursus */}
       <div className="bg-white rounded-xl shadow-sm border border-neutral4 p-4 md:p-6">

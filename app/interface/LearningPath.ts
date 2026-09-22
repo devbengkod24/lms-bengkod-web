@@ -83,6 +83,11 @@ export interface LastCourse {
   last_read_article: LastReadArticle;
 }
 
+export interface PathCertificate {
+  certificate_url: string;
+  certificate_code: string;
+}
+
 export interface DetailPathResponse {
   id: number;
   name: string;
@@ -94,6 +99,11 @@ export interface DetailPathResponse {
   author: string | null;
   url_trailer: string | null;
   category: string | null;
+  path_category?: {
+    id: number;
+    name: string;
+  } | null;
+  path_category_id?: number | null;
   is_enrolled: boolean;
   enrollment_path_status?:
     | "enrolled"
@@ -102,6 +112,8 @@ export interface DetailPathResponse {
     | "available_mixed"
     | "not_eligible";
   last_course: LastCourse | null;
+  progress_percentage: number;
+  certificate: PathCertificate | null;
   created_at: string;
   updated_at: string;
 }
@@ -149,4 +161,47 @@ export interface PivotCourseResponse {
   url_trailer: string | null;
   category: string | null;
   course: CourseDetails;
+}
+
+// V3 Public Path Detail Interfaces
+export interface CourseV3Item {
+  id: number;
+  image: string;
+  level: string;
+  title: string;
+  rating: number;
+  brief_description: string | null;
+  description?: string | null;
+  student_count: number;
+  module_count?: number;
+}
+
+export interface PathCategoryV3 {
+  id: number;
+  name: string;
+}
+
+export interface PublicPathDetailV3Data {
+  id: number;
+  name: string;
+  description: string;
+  short_description: string | null;
+  image: string;
+  background_image: string | null;
+  url_trailer: string | null;
+  type_path: "free" | "premium" | null;
+  path_category: PathCategoryV3 | null;
+  course_count: number;
+  classroom_count: number;
+  student_count: number;
+  courses: CourseV3Item[];
+}
+
+export interface PublicPathDetailV3Response {
+  data: PublicPathDetailV3Data;
+  meta: {
+    status_code: number;
+    success: boolean;
+    message: string;
+  };
 }

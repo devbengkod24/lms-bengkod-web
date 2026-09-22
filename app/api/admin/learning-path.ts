@@ -43,7 +43,8 @@ export const postAdminLearningPath = async (
   backgroundImage: string | null,
   author: string | null,
   urlTrailer: string | null,
-  category: string | null
+  category: string | null,
+  pathCategoryId?: number | null
 ): Promise<AxiosResponse> =>
   createPostRequest(`/api/v1/admin/learning-paths`, {
     name: name,
@@ -55,6 +56,7 @@ export const postAdminLearningPath = async (
     author: author,
     url_trailer: urlTrailer,
     category: category,
+    path_category_id: pathCategoryId ?? null,
   });
 
 // Update Learning Path
@@ -68,7 +70,8 @@ export const putAdminLearningPath = async (
   backgroundImage: string | null,
   author: string | null,
   urlTrailer: string | null,
-  category: string | null
+  category: string | null,
+  pathCategoryId?: number | null
 ): Promise<AxiosResponse> =>
   createPutRequest(`/api/v1/admin/learning-paths/${learning_path_id}`, {
     name: name,
@@ -80,6 +83,7 @@ export const putAdminLearningPath = async (
     author: author,
     url_trailer: urlTrailer,
     category: category,
+    path_category_id: pathCategoryId ?? null,
   });
 
 // Create Learning Path

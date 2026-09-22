@@ -143,11 +143,6 @@ export default function QuizForm({
           <span className="px-2.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold tracking-wider rounded uppercase">
             QUIZ
           </span>
-          {itemId && (
-            <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
-              ID {itemId}
-            </span>
-          )}
         </div>
 
         <div className="min-h-[200px] flex flex-col items-center justify-center text-center px-4">
@@ -170,11 +165,6 @@ export default function QuizForm({
             <span className="px-2.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold tracking-wider rounded uppercase">
               QUIZ
             </span>
-            {itemId && (
-              <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
-                ID {itemId}
-              </span>
-            )}
           </div>
           <h2 className="text-2xl font-bold text-[#0F172A]">{quizTitle}</h2>
         </div>

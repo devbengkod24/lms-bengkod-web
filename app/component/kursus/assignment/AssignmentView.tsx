@@ -63,11 +63,6 @@ export default function AssignmentView({
           <span className="px-2.5 py-0.5 bg-orange-100 text-orange-700 text-[10px] font-bold tracking-wider rounded uppercase">
             ASSIGNMENT
           </span>
-          {contentId && (
-            <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
-              ID {contentId}
-            </span>
-          )}
         </div>
 
         <div className="min-h-[200px] flex flex-col items-center justify-center text-center px-4">
@@ -89,11 +84,6 @@ export default function AssignmentView({
           <span className="px-2.5 py-0.5 bg-orange-100 text-orange-700 text-[10px] font-bold tracking-wider rounded uppercase">
             ASSIGNMENT
           </span>
-          {contentId && (
-            <span className="px-2.5 py-0.5 bg-[#F1F5F9] text-[#64748B] text-[10px] font-bold tracking-wider rounded uppercase">
-              ID {contentId}
-            </span>
-          )}
         </div>
         {isSubmitted ? (
           <div className="flex items-start justify-between gap-3 sm:gap-4">
