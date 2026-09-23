@@ -13,7 +13,7 @@ export const getAdminListLearningPath = async (
   limit: number
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/admin/learning-paths?search=${search}&page=${page}&limit=${limit}`
+    `/api/v1/admin/learning-paths?search=${search}&page=${page}&limit=${limit}&per_page=${limit}`
   );
 
 export const getAdminListLearningPath2 = async (
@@ -146,6 +146,6 @@ export const getAdminListLearningPathByStatus = async (
   status: "active" | "archived" | "all" = "active"
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/admin/learning-paths?search=${search}&page=${page}&limit=${limit}${status !== "active" ? `&status=${status}` : ""}`
+    `/api/v1/admin/learning-paths?search=${search}&page=${page}&limit=${limit}&per_page=${limit}${status !== "active" ? `&status=${status}` : ""}`
   );
 

@@ -429,7 +429,7 @@ const HomeDashboardLearningPathPage = () => {
           setCurrentPage={setCurrentPage}
           pageSize={pageSize}
           setPageSize={setPageSize}
-          pageSizeOptions={[8, 12, 16, 24, 32]}
+          pageSizeOptions={[8, 12, 20, 40, 100]}
         />
       </div>
 
