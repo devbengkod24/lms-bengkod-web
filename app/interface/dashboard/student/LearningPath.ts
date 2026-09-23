@@ -28,6 +28,7 @@ export interface LearningPathResponse {
   author: string | null;
   url_trailer: string | null;
   category: string | null;
+  path_category?: { id: number; name: string } | null;
   progress_percentage: number;
   certificate: PathCertificate | null;
 }
