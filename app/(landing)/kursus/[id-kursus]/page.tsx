@@ -4,8 +4,10 @@ import Footer from "@/app/component/general/Footer";
 import Header from "@/app/component/general/Header";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
+import Cookies from "js-cookie";
+import { getCourseSectionsClient } from "@/app/api/kursus";
 
 const keuntunganCards = [
   {
@@ -97,9 +99,12 @@ const DetailKursusPage = () => {
   const pathParts = url.split("/");
   const idKursus = Number(pathParts[2]);
 
+  const router = useRouter();
   const keuntunganRef = useRef<HTMLDivElement>(null);
 
   const [isLoading, setIsLoading] = useState(true);
+  const [isLogin, setIsLogin] = useState(false);
+  const [firstSubSectionId, setFirstSubSectionId] = useState<number | null>(null);
   const [detailKursus, setDetailKursus] = useState({
     id: 0,
     title: "",
@@ -129,6 +134,9 @@ const DetailKursusPage = () => {
   };
 
   useEffect(() => {
+    const logged = !!Cookies.get("access_token");
+    setIsLogin(logged);
+
     const fetchData = async () => {
       try {
         const responseDetailCourse = await getDetailCourse(idKursus);
@@ -140,6 +148,30 @@ const DetailKursusPage = () => {
       }
     };
     fetchData();
+
+    if (logged && idKursus) {
+      const fetchSections = async () => {
+        try {
+          const res = await getCourseSectionsClient(idKursus);
+          const sections = res?.data?.sections || res?.sections || [];
+          for (const s of sections) {
+            if (s.sub_sections && s.sub_sections.length > 0) {
+              const uncompleted = s.sub_sections.find(
+                (sub: any) => !sub.is_completed && !sub.completed
+              );
+              const target = uncompleted || s.sub_sections[0];
+              if (target?.id) {
+                setFirstSubSectionId(target.id);
+                break;
+              }
+            }
+          }
+        } catch {
+          // fallback
+        }
+      };
+      fetchSections();
+    }
   }, [idKursus]);
 
   useEffect(() => {
@@ -389,12 +421,24 @@ const DetailKursusPage = () => {
 
             {/* CTA */}
             <div className="w-full sm:w-auto lg:min-w-[180px] lg:pt-10">
-              <Link
-                href="/masuk"
-                className="flex items-center justify-center gap-2 bg-primary1 text-white font-semibold text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-primary1/30 hover:-translate-y-0.5 hover:shadow-xl transition-all"
-              >
-                Belajar Sekarang
-              </Link>
+              {isLogin ? (
+                <button
+                  onClick={() => {
+                    const targetSubId = firstSubSectionId || 1;
+                    router.push(`/kursus/${idKursus}/sub-section/${targetSubId}`);
+                  }}
+                  className="flex items-center justify-center gap-2 bg-primary1 text-white font-semibold text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-primary1/30 hover:-translate-y-0.5 hover:shadow-xl transition-all w-full cursor-pointer"
+                >
+                  Lanjutkan Belajar →
+                </button>
+              ) : (
+                <Link
+                  href="/masuk"
+                  className="flex items-center justify-center gap-2 bg-primary1 text-white font-semibold text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-primary1/30 hover:-translate-y-0.5 hover:shadow-xl transition-all"
+                >
+                  Belajar Sekarang
+                </Link>
+              )}
             </div>
           </div>
         </div>

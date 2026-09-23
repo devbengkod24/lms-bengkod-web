@@ -228,3 +228,7 @@ export const getAssignmentUrl = (
   courseId: number,
   assignmentId: number
 ): string => `/kursus/${courseId}/assignment/${assignmentId}`;
+
+// Get Course Sections (Client Side)
+export const getCourseSectionsClient = async (course_id: number): Promise<any> =>
+  createRequest(`/api/v3/courses/${course_id}/sections?include_progress=true`);

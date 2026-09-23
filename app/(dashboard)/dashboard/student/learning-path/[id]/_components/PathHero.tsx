@@ -9,6 +9,7 @@ import "react-toastify/dist/ReactToastify.css";
 import Modal from "@/app/component/general/Modal";
 import { useClassroom } from "@/app/component/dashboard/student/ClassroomContext";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+import { getCourseSectionsClient } from "@/app/api/kursus";
 
 interface PathHeroProps {
   detail: DetailPathResponse | null;
@@ -102,6 +103,7 @@ const PathHero = ({
   const [isEnrolling, setIsEnrolling] = useState(false);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const [activeTab, setActiveTab] = useState<"detail" | "courses">("detail");
+  const [firstSubSectionMap, setFirstSubSectionMap] = useState<Record<number, number>>({});
   const router = useRouter();
   const { refresh: refreshClassrooms } = useClassroom();
 
@@ -114,6 +116,54 @@ const PathHero = ({
   const level = firstPivot?.course?.level || "Pemula";
   const rating = 5.0;
   const studentCount = 120;
+
+  // Resolusi target sub_section id untuk kursus
+  const resolveSubSectionId = async (
+    courseId: number,
+    lastArticleId?: number | null
+  ): Promise<number | null> => {
+    if (lastArticleId && lastArticleId > 0) return lastArticleId;
+    if (firstSubSectionMap[courseId]) return firstSubSectionMap[courseId];
+    try {
+      const res = await getCourseSectionsClient(courseId);
+      const sections = res?.data?.sections || res?.sections || [];
+      for (const s of sections) {
+        if (s.sub_sections && s.sub_sections.length > 0) {
+          const uncompleted = s.sub_sections.find(
+            (sub: any) => !sub.is_completed && !sub.completed
+          );
+          const target = uncompleted || s.sub_sections[0];
+          if (target?.id) {
+            setFirstSubSectionMap((prev) => ({ ...prev, [courseId]: target.id }));
+            return target.id;
+          }
+        }
+      }
+    } catch {
+      // fallback
+    }
+    return null;
+  };
+
+  const handleOpenCourse = async (
+    courseId: number,
+    lastArticleId?: number | null
+  ) => {
+    const subId = await resolveSubSectionId(courseId, lastArticleId);
+    if (subId) {
+      window.open(
+        `/kursus/${courseId}/sub-section/${subId}?path_id=${idPath}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
+    } else {
+      window.open(
+        `/kursus/${courseId}/sub-section/1?path_id=${idPath}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
+    }
+  };
 
   // Categories list HANYA dari field category (string bebas dipecah per koma)
   const categoriesList: string[] =
@@ -170,18 +220,20 @@ const PathHero = ({
 
     // Already enrolled
     if (detail.is_enrolled === true || firstPivot?.is_enrolled_by_path) {
-      const firstCourse = firstPivot?.course;
-      const href = firstCourse?.last_article_id
-        ? `/kursus/${firstCourse.id}/sub-section/${firstCourse.last_article_id}`
-        : firstCourse?.id
-        ? `/kursus/${firstCourse.id}`
-        : null;
+      // Prioritaskan kursus yang belum selesai, atau fallback ke kursus pertama
+      const targetPivot =
+        pivotCourses?.find((p) => (p.course?.course_progress ?? 0) < 100) ||
+        firstPivot;
+      const targetCourse = targetPivot?.course;
 
       return (
         <button
-          onClick={() => {
-            if (href) {
-              window.open(href, "_blank", "noopener,noreferrer");
+          onClick={async () => {
+            if (targetCourse?.id) {
+              await handleOpenCourse(
+                targetCourse.id,
+                targetCourse.last_article_id || detail.last_course?.last_read_article?.id
+              );
             } else {
               setActiveTab("courses");
             }
@@ -559,13 +611,19 @@ const PathHero = ({
                             <span className="text-xs font-semibold text-blue-700">
                               {pivot.course?.course_progress ?? 0}% Selesai
                             </span>
-                            <Link
-                              href={`/kursus/${pivot.course?.id}/sub-section/${pivot.course?.last_article_id ?? 1}?path_id=${idPath}`}
-                              target="_blank"
-                              className="px-4 py-2 bg-[#1E3A8A] hover:bg-[#162d6b] text-white rounded-xl text-xs font-semibold transition-all shadow-sm"
+                            <button
+                              onClick={() => {
+                                if (pivot.course?.id) {
+                                  handleOpenCourse(
+                                    pivot.course.id,
+                                    pivot.course.last_article_id
+                                  );
+                                }
+                              }}
+                              className="px-4 py-2 bg-[#1E3A8A] hover:bg-[#162d6b] text-white rounded-xl text-xs font-semibold transition-all shadow-sm cursor-pointer"
                             >
                               Buka Kursus →
-                            </Link>
+                            </button>
                           </div>
                         ) : (
                           <span className="px-3.5 py-1.5 bg-slate-100 text-slate-500 rounded-xl text-xs font-medium border border-slate-200">

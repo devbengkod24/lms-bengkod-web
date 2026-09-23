@@ -277,7 +277,7 @@ export default function LearningPathPage() {
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [pageSize, setPageSize] = useState<number>(9);
+  const [pageSize, setPageSize] = useState<number>(8);
 
   // Reset page ke 1 saat kategori atau pencarian berubah
   useEffect(() => {
@@ -557,7 +557,7 @@ export default function LearningPathPage() {
                     }}
                     pageSize={pageSize}
                     setPageSize={setPageSize}
-                    pageSizeOptions={[6, 9, 12, 24]}
+                    pageSizeOptions={[8, 12, 20, 40, 100]}
                   />
                 </div>
               )}
