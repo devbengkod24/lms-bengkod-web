@@ -21,7 +21,10 @@ export const getAdminListCourses = async (
   const params = new URLSearchParams();
   if (search) params.append("search", search);
   if (page) params.append("page", String(page));
-  if (limit) params.append("limit", String(limit));
+  if (limit) {
+    params.append("limit", String(limit));
+    params.append("per_page", String(limit));
+  }
   return createRequest(`/api/v2/courses?${params.toString()}`);
 };
 
