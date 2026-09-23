@@ -7,6 +7,7 @@ import {
   LearningStatus,
 } from "@/app/interface/dashboard/student/LearningPath";
 import LearningPathFilter from "./_components/LearningPathFilter";
+import LearningPathCategoryFilter from "./_components/LearningPathCategoryFilter";
 
 type FilterId = LearningStatus | "semua";
 
@@ -20,6 +21,7 @@ const StudentClassroomPage = () => {
     { id: "selesai", label: "Selesai" },
   ];
   const [activeSection, setActiveSection] = useState<FilterId>(sections[0].id);
+  const [activeCategory, setActiveCategory] = useState<string>("Semua");
 
   const [allPathData, setAllPathData] = useState<LearningPathResponse[]>([]);
 
@@ -40,7 +42,7 @@ const StudentClassroomPage = () => {
 
   // learning_status sudah dihitung backend berdasarkan status aktif kelas (bukan progress materi),
   // jadi FE tinggal filter apa adanya sesuai nilai yang dikirim.
-  const filteredData = useMemo(() => {
+  const sectionFilteredData = useMemo(() => {
     if (!allPathData) return [];
     switch (activeSection) {
       case "dipelajari":
@@ -52,6 +54,22 @@ const StudentClassroomPage = () => {
         return allPathData;
     }
   }, [allPathData, activeSection]);
+
+  const categories = useMemo(() => {
+    const names = allPathData
+      .map((p) => p.path_category?.name?.trim())
+      .filter((c): c is string => Boolean(c) && c.toLowerCase() !== "lainnya");
+    return ["Semua", ...Array.from(new Set(names))];
+  }, [allPathData]);
+
+  const filteredData = useMemo(() => {
+    if (activeCategory === "Semua") return sectionFilteredData;
+    return sectionFilteredData.filter(
+      (p) =>
+        p.path_category?.name?.trim().toLowerCase() ===
+        activeCategory.toLowerCase()
+    );
+  }, [sectionFilteredData, activeCategory]);
 
   if (isLoading) {
     return (
@@ -112,6 +130,13 @@ const StudentClassroomPage = () => {
                 Kelola dan pantau seluruh aktivitas pembelajaran yang sedang maupun telah kamu ikuti.
               </p>
             </div>
+
+            {/* Slider Kategori */}
+            <LearningPathCategoryFilter
+              categories={categories}
+              activeCategory={activeCategory}
+              setActiveCategory={setActiveCategory}
+            />
 
             <div className="flex flex-row justify-between items-center">
               {/* Filter */}
