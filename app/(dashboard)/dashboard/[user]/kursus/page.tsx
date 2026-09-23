@@ -64,7 +64,7 @@ const DashboardKursus = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [activeLevel, setActiveLevel] = useState<string>("Semua");
-  const itemsPerPage = 9;
+  const [pageSize, setPageSize] = useState<number>(9);
 
   const [isMobile, setIsMobile] = useState(false);
   const [isMobileWarningOpen, setIsMobileWarningOpen] = useState(false);
@@ -113,7 +113,7 @@ const DashboardKursus = () => {
         response = await getAdminListCourses(
           searchTerm,
           currentPage,
-          itemsPerPage
+          pageSize
         );
       }
 
@@ -125,7 +125,7 @@ const DashboardKursus = () => {
     } catch (error) {
       //
     }
-  }, [role_user, searchTerm, access_token, currentPage, itemsPerPage]);
+  }, [role_user, searchTerm, access_token, currentPage, pageSize]);
 
   useEffect(() => {
     fetchData();
@@ -370,13 +370,13 @@ const DashboardKursus = () => {
                         {toolsList.slice(0, 5).map((tool, tIdx) => (
                           <span
                             key={tIdx}
-                            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600 border border-slate-200/70"
+                            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-blue-600 border border-sky-100"
                           >
                             {tool}
                           </span>
                         ))}
                         {toolsList.length > 5 && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-normal bg-slate-50 text-slate-400 border border-slate-200/50">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-sky-50/70 text-blue-500 border border-sky-100">
                             +{toolsList.length - 5}
                           </span>
                         )}
@@ -484,6 +484,9 @@ const DashboardKursus = () => {
           totalPages={totalPages}
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
+          pageSize={pageSize}
+          setPageSize={setPageSize}
+          pageSizeOptions={[9, 18, 27, 45]}
         />
       </div>
 
