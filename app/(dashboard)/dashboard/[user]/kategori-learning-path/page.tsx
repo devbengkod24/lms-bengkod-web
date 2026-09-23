@@ -186,7 +186,7 @@ const HomeDashboardPathCategoryPage = () => {
                       className="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200"
                     >
                       <td className="px-6 py-4 text-[#888888] w-16">
-                        {(currentPage - 1) * itemsPerPage + index + 1}
+                        {(currentPage - 1) * pageSize + index + 1}
                       </td>
                       <td className="px-6 py-4 min-w-[250px]">
                         <div className="text-xs flex flex-col gap-1">
