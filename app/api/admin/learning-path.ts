@@ -10,10 +10,11 @@ import {
 export const getAdminListLearningPath = async (
   search: string,
   page: number,
-  limit: number
+  limit: number,
+  pathCategoryId: number | null = null
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/admin/learning-paths?search=${search}&page=${page}&limit=${limit}&per_page=${limit}`
+    `/api/v1/admin/learning-paths?search=${search}&page=${page}&limit=${limit}&per_page=${limit}${pathCategoryId ? `&path_category_id=${pathCategoryId}` : ""}`
   );
 
 export const getAdminListLearningPath2 = async (
@@ -143,9 +144,10 @@ export const getAdminListLearningPathByStatus = async (
   search: string,
   page: number,
   limit: number,
-  status: "active" | "archived" | "all" = "active"
+  status: "active" | "archived" | "all" = "active",
+  pathCategoryId: number | null = null
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/admin/learning-paths?search=${search}&page=${page}&limit=${limit}&per_page=${limit}${status !== "active" ? `&status=${status}` : ""}`
+    `/api/v1/admin/learning-paths?search=${search}&page=${page}&limit=${limit}&per_page=${limit}${status !== "active" ? `&status=${status}` : ""}${pathCategoryId ? `&path_category_id=${pathCategoryId}` : ""}`
   );
 
