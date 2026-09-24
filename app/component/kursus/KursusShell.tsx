@@ -237,46 +237,48 @@ export default function KursusShell({ children }: { children: React.ReactNode })
           {/* Middle Column: Course Content Card */}
           <div className="flex-1 bg-white rounded-2xl md:rounded-3xl border border-neutral-200/80 shadow-xs flex flex-col overflow-hidden min-w-0 transition-all duration-300 ease-in-out">
             {/* Scrollable Content Container */}
-            <div className="flex-1 overflow-y-auto p-6 md:p-10 flex flex-col justify-between scrollbar-thin">
-              <div className="w-full flex-1 flex flex-col">
-                {/* Title */}
-                {currentArticle?.title && (
-                  <h1 className="text-2xl md:text-3xl font-bold text-neutral-900 mb-6 leading-tight">
-                    {currentArticle.title}
-                  </h1>
-                )}
+            <div className="flex-1 overflow-y-auto p-6 md:p-10 flex flex-col scrollbar-thin">
+              <div className="w-full max-w-[650px] mx-auto min-h-full flex flex-col justify-between">
+                <div className="w-full flex-1 flex flex-col">
+                  {/* Title */}
+                  {currentArticle?.title && (
+                    <h1 className="text-2xl md:text-3xl font-bold text-neutral-900 mb-6 leading-tight">
+                      {currentArticle.title}
+                    </h1>
+                  )}
 
-                {/* Content Body */}
-                <div className="flex-1 w-full">
-                  {children}
+                  {/* Content Body */}
+                  <div className="flex-1 w-full">
+                    {children}
+                  </div>
                 </div>
-              </div>
 
-              {/* Bottom Navigation Buttons */}
-              <div className="flex items-center justify-between pt-6 pb-2 border-t border-neutral-100 mt-8">
-                <button
-                  onClick={handlePrev}
-                  disabled={!currentArticle?.prev}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A1931] hover:bg-[#06122C] text-white text-xs md:text-sm font-semibold transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="19" y1="12" x2="5" y2="12" />
-                    <polyline points="12 19 5 12 12 5" />
-                  </svg>
-                  <span>Sebelumnya</span>
-                </button>
+                {/* Bottom Navigation Buttons */}
+                <div className="flex items-center justify-between pt-6 pb-6 border-t border-neutral-100 mt-8 w-full">
+                  <button
+                    onClick={handlePrev}
+                    disabled={!currentArticle?.prev}
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A1931] hover:bg-[#06122C] text-white text-xs md:text-sm font-semibold transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="19" y1="12" x2="5" y2="12" />
+                      <polyline points="12 19 5 12 12 5" />
+                    </svg>
+                    <span>Sebelumnya</span>
+                  </button>
 
-                <button
-                  onClick={handleNext}
-                  disabled={!currentArticle?.next}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A1931] hover:bg-[#06122C] text-white text-xs md:text-sm font-semibold transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                >
-                  <span>Selanjutnya</span>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                    <polyline points="12 5 19 12 12 19" />
-                  </svg>
-                </button>
+                  <button
+                    onClick={handleNext}
+                    disabled={!currentArticle?.next}
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A1931] hover:bg-[#06122C] text-white text-xs md:text-sm font-semibold transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    <span>Selanjutnya</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
