@@ -37,7 +37,8 @@ const HomeDashboardLearningPathPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [activeTab, setActiveTab] = useState<TabType>("active");
-  const [activeCategory, setActiveCategory] = useState<string>("Semua");
+  // null = "Semua"
+  const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null);
   const [pageSize, setPageSize] = useState<number>(8);
 
   useEffect(() => {
@@ -77,43 +78,25 @@ const HomeDashboardLearningPathPage = () => {
   };
 
   const categories = React.useMemo(() => {
-    // Kumpulkan hanya master kategori terdaftar (path_category), abaikan category legacy & Lainnya
-    const masterNames = pathCategories
-      .map((c) => c.name?.trim())
-      .filter((c: string) => Boolean(c) && c.toLowerCase() !== "lainnya") as string[];
+    // Hanya master kategori terdaftar (path_category), abaikan category legacy & Lainnya.
+    // Filter dilakukan di BE (path_category_id) supaya total halaman ikut data yang terfilter.
+    const master = pathCategories
+      .filter((c) => {
+        const name = c.name?.trim();
+        return Boolean(name) && name.toLowerCase() !== "lainnya";
+      })
+      .map((c) => ({ id: c.id as number | null, name: c.name.trim() }));
 
-    const lpNames: string[] = [];
-    if (listLearningPath?.data && Array.isArray(listLearningPath.data)) {
-      listLearningPath.data.forEach((lp) => {
-        if (lp.path_category?.name) {
-          const trimmed = lp.path_category.name.trim();
-          if (trimmed && trimmed.toLowerCase() !== "lainnya") {
-            lpNames.push(trimmed);
-          }
-        }
-      });
-    }
-
-    return ["Semua", ...Array.from(new Set([...masterNames, ...lpNames]))];
-  }, [pathCategories, listLearningPath]);
-
-  const filteredLearningPath = React.useMemo(() => {
-    if (!listLearningPath) return listLearningPath;
-    if (activeCategory === "Semua") return listLearningPath;
-    const target = activeCategory.toLowerCase();
-    return {
-      ...listLearningPath,
-      data: listLearningPath.data.filter((lp) => {
-        return (
-          lp.path_category?.name &&
-          lp.path_category.name.trim().toLowerCase() === target
-        );
-      }),
-    };
-  }, [listLearningPath, activeCategory]);
+    return [{ id: null, name: "Semua" }, ...master];
+  }, [pathCategories]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
+    setCurrentPage(1);
+  };
+
+  const handleCategoryChange = (categoryId: number | null) => {
+    setActiveCategoryId(categoryId);
     setCurrentPage(1);
   };
 
@@ -129,13 +112,15 @@ const HomeDashboardLearningPathPage = () => {
             searchTerm,
             currentPage,
             pageSize,
-            "archived"
+            "archived",
+            activeCategoryId
           );
         } else {
           response = await getAdminListLearningPath(
             searchTerm,
             currentPage,
-            pageSize
+            pageSize,
+            activeCategoryId
           );
         }
       }
@@ -147,7 +132,15 @@ const HomeDashboardLearningPathPage = () => {
     } catch (error) {
       //
     }
-  }, [role_user, searchTerm, access_token, currentPage, pageSize, activeTab]);
+  }, [
+    role_user,
+    searchTerm,
+    access_token,
+    currentPage,
+    pageSize,
+    activeTab,
+    activeCategoryId,
+  ]);
 
   useEffect(() => {
     fetchData();
@@ -337,18 +330,18 @@ const HomeDashboardLearningPathPage = () => {
               className="flex-1 flex flex-nowrap gap-2.5 overflow-x-auto py-1 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]"
             >
               {categories.map((cat) => {
-                const isActive = activeCategory === cat;
+                const isActive = activeCategoryId === cat.id;
                 return (
                   <button
-                    key={cat}
-                    onClick={() => setActiveCategory(cat)}
+                    key={cat.id ?? "semua"}
+                    onClick={() => handleCategoryChange(cat.id)}
                     className={`px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 transition-all duration-200 ${
                       isActive
                         ? "bg-[#1E3A8A] text-white shadow-sm border border-[#1E3A8A] hover:bg-[#162d6b]"
                         : "bg-white text-slate-700 border border-slate-200 hover:border-blue-300 hover:text-[#1E3A8A] hover:bg-blue-50/50"
                     }`}
                   >
-                    {cat}
+                    {cat.name}
                   </button>
                 );
               })}
@@ -406,7 +399,7 @@ const HomeDashboardLearningPathPage = () => {
         {/* Tab Aktif — card grid */}
         {activeTab === "active" && (
           <ListLearningPath
-            allLearningPath={filteredLearningPath}
+            allLearningPath={listLearningPath}
             onClickArchive={handleOpenArchiveModal}
             userRole={role_user}
           />
@@ -415,7 +408,7 @@ const HomeDashboardLearningPathPage = () => {
         {/* Tab Diarsipkan — card grid modern */}
         {activeTab === "archived" && (
           <ArchivedLearningPathGrid
-            data={filteredLearningPath}
+            data={listLearningPath}
             isSuperadmin={isSuperadmin}
             onRestore={handleOpenRestoreModal}
             onPermanentDelete={handleOpenPermanentDeleteModal}
