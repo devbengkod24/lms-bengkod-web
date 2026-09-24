@@ -1,198 +1,288 @@
 "use client";
+
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
 import NavigationSidebar from "@/app/component/kursus/NavigationSidebar";
-import FooterNav from "@/app/component/kursus/FooterNav";
+import VionaChat from "@/app/component/kursus/chatbot/VionaChat";
 import CourseLockGuard from "@/app/component/kursus/CourseLockGuard";
-import { useEffect } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useRef } from "react";
 
 export default function KursusShell({ children }: { children: React.ReactNode }) {
   const {
     isSidebarCollapsed,
     toggleSidebar,
     setSidebarCollapsed,
-    sections,
-    courseProgress,
+    isVionaCollapsed,
+    toggleViona,
+    setVionaCollapsed,
     courseId,
     courseTitle,
-    completedItems,
-    currentArticle
+    currentArticle,
+    flattenedLessons,
+    searchQuery,
+    setSearchQuery,
   } = useKursusContext();
 
+  const router = useRouter();
+  const [isSearchDropdownOpen, setIsSearchDropdownOpen] = useState(false);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+
+  // Auto-collapse on mobile screens
   useEffect(() => {
-    if (window.innerWidth < 768) {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
       setSidebarCollapsed(true);
+      setVionaCollapsed(true);
     }
+  }, [setSidebarCollapsed, setVionaCollapsed]);
+
+  // Close search dropdown on click outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        searchContainerRef.current &&
+        !searchContainerRef.current.contains(e.target as Node)
+      ) {
+        setIsSearchDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const hasAnyMaterial =
-    sections &&
-    sections.length > 0 &&
-    sections.some(
-      (s) =>
-        ["QUIZ", "ASSIGNMENT"].includes(s.type?.toUpperCase() || "") ||
-        (s.sub_sections && s.sub_sections.length > 0)
-    );
+  // Filter lessons for live search
+  const searchResults = searchQuery.trim()
+    ? flattenedLessons.filter((lesson) =>
+        lesson.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        lesson.sectionName.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : [];
+
+  const handleSearchSubmit = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (searchResults.length > 0) {
+      const target = searchResults[0];
+      router.push(`/kursus/${courseId}/${target.urlType}/${target.id}`);
+      setIsSearchDropdownOpen(false);
+      setSearchQuery("");
+    }
+  };
+
+  const handlePrev = () => {
+    if (currentArticle?.prev) {
+      let prevType = "sub-section";
+      if (currentArticle.prev.type === "SUB_SUB_SECTION") prevType = "sub-sub-section";
+      else if (currentArticle.prev.type === "QUIZ") prevType = "quiz";
+      else if (currentArticle.prev.type === "ASSIGNMENT") prevType = "assignment";
+      router.push(`/kursus/${courseId}/${prevType}/${currentArticle.prev.id}`);
+    }
+  };
+
+  const handleNext = () => {
+    if (currentArticle?.next) {
+      let nextType = "sub-section";
+      if (currentArticle.next.type === "SUB_SUB_SECTION") nextType = "sub-sub-section";
+      else if (currentArticle.next.type === "QUIZ") nextType = "quiz";
+      else if (currentArticle.next.type === "ASSIGNMENT") nextType = "assignment";
+      router.push(`/kursus/${courseId}/${nextType}/${currentArticle.next.id}`);
+    }
+  };
+
+  const handleBackToCourse = () => {
+    if (courseId) {
+      router.push(`/kursus/${courseId}`);
+    } else {
+      router.push("/kursus");
+    }
+  };
 
   return (
     <CourseLockGuard courseId={Number(courseId)}>
-      <div className="fixed inset-0 w-screen h-screen flex flex-col bg-[#F7F9FA]">
-        <main className="flex flex-1 overflow-hidden relative h-full">
-          {/* Mobile overlay */}
-          {!isSidebarCollapsed && (
-            <div
-              className="md:hidden absolute inset-0 z-10 bg-black/40"
+      <div className="fixed inset-0 w-screen h-screen flex flex-col bg-[#F4F6F9] overflow-hidden select-text">
+        {/* ── Top Header Navbar ── */}
+        <header className="h-16 bg-white border-b border-neutral-200/80 px-4 md:px-7 flex items-center justify-between gap-4 z-30 flex-shrink-0">
+          {/* Left: Bengkel Koding Logo */}
+          <div className="flex items-center gap-3 flex-shrink-0">
+            {/* Mobile Sidebar toggle button */}
+            <button
               onClick={toggleSidebar}
-            />
-          )}
+              className="lg:hidden p-1.5 rounded-lg text-neutral-600 hover:bg-neutral-100 transition-colors"
+              title="Menu Kursus"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
 
-
-          {/* Sidebar */}
-          <div
-            className={`
-            h-full flex-shrink-0 border-r border-neutral4 transition-[width] duration-[0.22s] ease-in-out overflow-hidden
-            md:relative fixed z-20
-            ${isSidebarCollapsed ? "w-0" : "w-[260px]"}
-          `}
-          >
-            <NavigationSidebar sections={sections} courseProgress={courseProgress} courseId={courseId} completedItems={completedItems} courseTitle={courseTitle} />
+            <Link href="/" className="flex items-center">
+              <Image
+                src="/logo/bengkelkoding-text.png"
+                alt="Bengkel Koding"
+                width={125}
+                height={34}
+                className="h-7 md:h-8 w-auto object-contain"
+                priority
+              />
+            </Link>
           </div>
 
-          {/* Content */}
-          <div className="flex-1 flex flex-col overflow-hidden bg-[#F7F9FA]">
-            {/* Inner Header Block */}
-            <div className="flex-shrink-0 h-[73px] bg-white border-b border-neutral4 px-4 md:px-8 flex items-center justify-between shadow-sm">
-              {!currentArticle ? (
-                <>
-                  <div className="flex items-center gap-3">
-                    {/* Mobile hamburger - inline, tidak floating */}
-                    <button
-                      onClick={toggleSidebar}
-                      className="md:hidden p-1.5 rounded-lg hover:bg-neutral5 text-neutral2 flex-shrink-0"
+          {/* Center: Search Bar */}
+          <div ref={searchContainerRef} className="flex-1 max-w-xl mx-2 md:mx-6 relative">
+            <form onSubmit={handleSearchSubmit} className="relative w-full">
+              <div className="flex items-center bg-white border border-neutral-200 rounded-xl px-4 py-1.5 shadow-2xs focus-within:border-neutral-400 focus-within:ring-2 focus-within:ring-neutral-100 transition-all">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setIsSearchDropdownOpen(true);
+                  }}
+                  onFocus={() => setIsSearchDropdownOpen(true)}
+                  placeholder="Cari materi atau judul di course ini"
+                  className="w-full bg-transparent text-xs md:text-sm text-neutral-800 placeholder-neutral-400 outline-none pr-2"
+                />
+                <button
+                  type="submit"
+                  title="Cari materi"
+                  className="w-8 h-8 rounded-lg bg-[#0A1931] hover:bg-[#06122C] text-white flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer shadow-2xs"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                </button>
+              </div>
+            </form>
+
+            {/* Instant Search Results Dropdown */}
+            {isSearchDropdownOpen && searchQuery.trim().length > 0 && (
+              <div className="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl shadow-xl border border-neutral-200 max-h-80 overflow-y-auto z-50 p-2 space-y-1 scrollbar-thin">
+                {searchResults.length === 0 ? (
+                  <div className="p-4 text-center text-xs text-neutral-400">
+                    Tidak ditemukan materi dengan kata kunci "{searchQuery}"
+                  </div>
+                ) : (
+                  searchResults.map((item) => (
+                    <Link
+                      key={`${item.urlType}-${item.id}`}
+                      href={`/kursus/${courseId}/${item.urlType}/${item.id}`}
+                      onClick={() => {
+                        setIsSearchDropdownOpen(false);
+                        setSearchQuery("");
+                      }}
+                      className="flex items-center justify-between p-2.5 rounded-xl hover:bg-[#F0F4F8] transition-colors group cursor-pointer"
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" className="fill-neutral2">
-                        <path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z" />
-                      </svg>
-                    </button>
-                    <div>
-                      <div className="text-[10px] font-bold text-neutral3 tracking-wider uppercase mb-1">
-                        Bengkel Koding LMS
+                      <div className="min-w-0 pr-3">
+                        <p className="text-xs font-semibold text-neutral-800 group-hover:text-neutral-900 truncate">
+                          {item.title}
+                        </p>
+                        <p className="text-[11px] text-neutral-400 truncate">
+                          {item.sectionName}
+                        </p>
                       </div>
-                      {courseTitle
-                        ? <h2 className="text-lg font-bold text-[#1A202C]">{courseTitle}</h2>
-                        : <div className="h-5 bg-neutral4 rounded w-40 animate-pulse" />
-                      }
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    {courseProgress !== undefined && courseProgress !== null
-                      ? <div className="px-3 py-1 bg-[#E8F0FE] text-[#1A73E8] text-xs font-semibold rounded-full">{courseProgress}% selesai</div>
-                      : <div className="h-6 bg-neutral4 rounded-full w-20 animate-pulse" />
-                    }
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="flex items-center gap-3">
-                    {/* Mobile hamburger - inline, tidak floating */}
-                    <button
-                      onClick={toggleSidebar}
-                      className="md:hidden p-1.5 rounded-lg hover:bg-neutral5 text-neutral2 flex-shrink-0"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" className="fill-neutral2">
-                        <path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z" />
-                      </svg>
-                    </button>
-                    <div>
-                      <div className="text-[10px] font-bold text-neutral3 tracking-wider uppercase mb-0.5">
-                        Bengkel Koding LMS
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <span className="text-[10px] px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-600 font-medium">
+                          {item.type}
+                        </span>
+                        {item.completed && (
+                          <span className="w-3.5 h-3.5 rounded-full bg-[#16A34A] text-white flex items-center justify-center text-[8px]">
+                            ✓
+                          </span>
+                        )}
                       </div>
-                      <h2 className="text-lg font-bold text-[#1A202C]">
-                        {currentArticle.title}
-                      </h2>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <div className="px-3 py-1 bg-[#E8F0FE] text-[#1A73E8] text-xs font-semibold rounded-full">
-                      {courseProgress}% selesai
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-
-            {/* Main content slot */}
-            <div className="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col justify-between">
-              <div className="w-full flex-1 flex flex-col">
-                {/* Always render children so their mounting effects can run and fetch data */}
-                <div className={!currentArticle ? "hidden" : "flex-1 flex flex-col"}>
-                  {currentArticle?.type === "QUIZ" ? (
-                    <div className="flex-1 flex flex-col">
-                      {children}
-                    </div>
-                  ) : (
-                    <div className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 md:p-8 flex-1 flex flex-col">
-                      {children}
-                    </div>
-                  )}
-                </div>
-
-                {!currentArticle && (
-                  !hasAnyMaterial ? (
-                    <div className="bg-white rounded-xl shadow-sm border border-neutral4 p-8 md:p-12 flex-1 flex flex-col items-center justify-center text-center">
-                      <div className="w-16 h-16 bg-neutral5 rounded-full flex items-center justify-center mb-4 text-neutral3">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          height="32"
-                          width="32"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                        </svg>
-                      </div>
-                      <h3 className="text-base font-semibold text-neutral1 mb-1">
-                        Tidak ada materi untuk kursus ini
-                      </h3>
-                      <p className="text-xs text-neutral3 max-w-sm">
-                        Materi atau section pembelajaran untuk kursus ini belum tersedia.
-                      </p>
-                    </div>
-                  ) : (
-                    // Loading Skeleton for content
-                    <div className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 md:p-8 flex-1 flex flex-col space-y-6">
-                      {/* Badge & Title Skeleton */}
-                      <div className="flex gap-2">
-                        <div className="h-5 bg-neutral4 rounded w-16 animate-pulse" />
-                        <div className="h-5 bg-neutral4 rounded w-12 animate-pulse" />
-                      </div>
-                      <div className="h-8 bg-neutral4 rounded-lg w-1/3 animate-pulse" />
-
-                      {/* Content paragraphs Skeletons */}
-                      <div className="space-y-3 mt-4">
-                        <div className="h-4 bg-neutral4 rounded w-full animate-pulse" />
-                        <div className="h-4 bg-neutral4 rounded w-5/6 animate-pulse" />
-                        <div className="h-4 bg-neutral4 rounded w-4/5 animate-pulse" />
-                        <div className="h-4 bg-neutral4 rounded w-11/12 animate-pulse" />
-                      </div>
-
-                      <div className="space-y-3 mt-6">
-                        <div className="h-4 bg-neutral4 rounded w-full animate-pulse" />
-                        <div className="h-4 bg-neutral4 rounded w-2/3 animate-pulse" />
-                      </div>
-                    </div>
-                  )
+                    </Link>
+                  ))
                 )}
               </div>
-            </div>
-
-            <FooterNav />
+            )}
           </div>
+
+          {/* Right: "← Kembali ke Kursus" Button & Mobile Viona Toggle */}
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <button
+              onClick={handleBackToCourse}
+              className="flex items-center gap-2 px-3.5 md:px-4 py-2 rounded-xl bg-[#0A1931] hover:bg-[#06122C] text-white text-xs md:text-sm font-semibold transition-all shadow-2xs cursor-pointer"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+              <span className="hidden sm:inline">Kembali ke Kursus</span>
+            </button>
+
+            {/* Mobile Viona Toggle Button */}
+            <button
+              onClick={toggleViona}
+              className="lg:hidden p-2 rounded-xl text-neutral-600 hover:bg-neutral-100 transition-colors"
+              title="Viona AI"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <rect width="18" height="18" x="3" y="3" rx="4" />
+                <line x1="8" y1="9" x2="16" y2="9" />
+                <line x1="8" y1="13" x2="16" y2="13" />
+                <line x1="8" y1="17" x2="12" y2="17" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        {/* ── Main Layout Body (3 Columns) ── */}
+        <main className="flex-1 flex overflow-hidden p-3 md:p-5 gap-3 md:gap-5 bg-[#F4F6F9] relative">
+          {/* Left Column: Course Sidebar */}
+          <NavigationSidebar />
+
+          {/* Middle Column: Course Content Card */}
+          <div className="flex-1 bg-white rounded-2xl md:rounded-3xl border border-neutral-200/80 shadow-xs flex flex-col overflow-hidden min-w-0 transition-all duration-300 ease-in-out">
+            {/* Scrollable Content Container */}
+            <div className="flex-1 overflow-y-auto p-6 md:p-10 flex flex-col justify-between scrollbar-thin">
+              <div className="w-full flex-1 flex flex-col">
+                {/* Title */}
+                {currentArticle?.title && (
+                  <h1 className="text-2xl md:text-3xl font-bold text-neutral-900 mb-6 leading-tight">
+                    {currentArticle.title}
+                  </h1>
+                )}
+
+                {/* Content Body */}
+                <div className="flex-1 w-full">
+                  {children}
+                </div>
+              </div>
+
+              {/* Bottom Navigation Buttons */}
+              <div className="flex items-center justify-between pt-6 pb-2 border-t border-neutral-100 mt-8">
+                <button
+                  onClick={handlePrev}
+                  disabled={!currentArticle?.prev}
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A1931] hover:bg-[#06122C] text-white text-xs md:text-sm font-semibold transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12" />
+                    <polyline points="12 19 5 12 12 5" />
+                  </svg>
+                  <span>Sebelumnya</span>
+                </button>
+
+                <button
+                  onClick={handleNext}
+                  disabled={!currentArticle?.next}
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A1931] hover:bg-[#06122C] text-white text-xs md:text-sm font-semibold transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <span>Selanjutnya</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                    <polyline points="12 5 19 12 12 19" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Viona AI Assistant */}
+          <VionaChat />
         </main>
       </div>
     </CourseLockGuard>
