@@ -74,7 +74,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
 
   const courseId = props.courseId || context.courseId;
   const sections = props.sections && props.sections.length > 0 ? props.sections : context.sections;
-  const courseTitle = props.courseTitle || context.courseTitle || "Web Developer Pemula";
+  const courseTitle = props.courseTitle || context.courseTitle || "Course";
   const courseCategory = context.courseCategory || "Web Developer";
   const courseProgress = props.courseProgress !== undefined ? props.courseProgress : context.courseProgress;
   const completedItems = props.completedItems || context.completedItems;

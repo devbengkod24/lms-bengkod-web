@@ -128,7 +128,8 @@ export default function ContentPage() {
 
   useEffect(() => {
     let ignore = false;
-    setCurrentArticle(null);
+    let prevItem: any = null;
+    let nextItem: any = null;
     const fetchArticleContent = async () => {
       try {
         let parentSectionPublished = true;
@@ -195,8 +196,8 @@ export default function ContentPage() {
                 ? "ASSIGNMENT"
                 : "SUB_SUB_SECTION";
         const currentIndex = allItems.findIndex((a) => a.id === contentId && a.type === currentTypeFilter);
-        const prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
-        const nextItem = currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
+        prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
+        nextItem = currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
 
         // ── helper: apply assignment submission data ──
         const applyAssignmentSubmission = (submissionData: any) => {
@@ -543,6 +544,12 @@ export default function ContentPage() {
     <>
       <style>{`
         .markdown-preview img { max-width: 720px !important; width: 100% !important; display: block !important; margin-left: auto !important; margin-right: auto !important; }
+        .markdown-preview h1, .markdown-preview h2, .markdown-preview h3, .markdown-preview h4 { color: #111827; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+        .markdown-preview p { color: #374151; line-height: 1.75; margin-bottom: 1.25rem; font-size: 0.9375rem; }
+        .markdown-preview ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 1.25rem; }
+        .markdown-preview ol { list-style-type: decimal; padding-left: 1.25rem; margin-bottom: 1.25rem; }
+        .markdown-preview li { color: #374151; margin-bottom: 0.375rem; line-height: 1.6; font-size: 0.9375rem; }
+        .markdown-preview strong { color: #111827; font-weight: 700; }
         .quiz-radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #d1d5db; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
         .quiz-radio.correct { border-color: #185FA5; }
         .quiz-radio.correct::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background-color: #185FA5; }
@@ -691,12 +698,6 @@ export default function ContentPage() {
         {/* ── ARTICLE ── */}
         {itemType === "ARTICLE" && (
           <>
-            <div className="flex items-center gap-2 mb-3">
-              <span className="px-2.5 py-0.5 bg-[#E8F0FE] text-[#1A73E8] text-[10px] font-bold tracking-wider rounded uppercase">
-                ARTICLE
-              </span>
-            </div>
-
             {contentBlocks.length === 0 ? (
               <div className="min-h-[200px] flex flex-col items-center justify-center text-center px-4">
                 <svg className="w-12 h-12 text-neutral3 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
