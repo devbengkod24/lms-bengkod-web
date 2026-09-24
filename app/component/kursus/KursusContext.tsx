@@ -25,6 +25,7 @@ interface SubSection {
   title: string;
   sort_order: number;
   completed: boolean;
+  type?: string;
   sub_sub_sections?: SubSubSection[];
 }
 
@@ -190,7 +191,7 @@ export function KursusProvider({
           list.push({
             id: sub.id,
             title: sub.title,
-            type: "ARTICLE",
+            type: (sub.type?.toUpperCase() as any) || "ARTICLE",
             urlType: "sub-section",
             sectionId: section.id,
             sectionIndex: sIdx,

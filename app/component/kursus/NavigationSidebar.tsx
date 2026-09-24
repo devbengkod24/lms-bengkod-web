@@ -19,6 +19,7 @@ interface SubSection {
   title: string;
   sort_order: number;
   completed: boolean;
+  type?: string;
   sub_sub_sections?: SubSubSection[];
 }
 
@@ -42,7 +43,15 @@ interface NavigationSidebarProps {
   courseTitle?: string;
 }
 
-// ── Status Indicator Icons matching Figma mockup ──
+// ── Helper to resolve display label for content type ──
+function getItemTypeLabel(type?: string): string {
+  const upper = type?.toUpperCase();
+  if (upper === "QUIZ") return "Quiz";
+  if (upper === "ASSIGNMENT") return "Assignment";
+  return "Article";
+}
+
+// ── Status Indicator Icons ──
 function CompletedIcon() {
   return (
     <div className="w-4 h-4 rounded-full bg-[#16A34A] flex items-center justify-center flex-shrink-0 text-white shadow-2xs">
@@ -144,7 +153,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
     ? sections.filter((s) => s.is_published === true || (s.is_published as any) === 1)
     : sections;
 
-  // ── COLLAPSED VIEW (Screenshot 2) ──
+  // ── COLLAPSED VIEW ──
   if (isSidebarCollapsed) {
     return (
       <aside className="w-14 md:w-16 h-full bg-white rounded-2xl md:rounded-3xl border border-neutral-200/80 shadow-xs flex flex-col items-center py-4 flex-shrink-0 transition-all duration-300 ease-in-out select-none overflow-hidden">
@@ -192,7 +201,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
     );
   }
 
-  // ── EXPANDED VIEW (Screenshot 1) ──
+  // ── EXPANDED VIEW ──
   return (
     <aside className="w-[280px] lg:w-[290px] h-full bg-white rounded-2xl md:rounded-3xl border border-neutral-200/80 shadow-xs flex flex-col overflow-hidden flex-shrink-0 transition-all duration-300 ease-in-out select-none">
       {/* Top Header of Sidebar */}
@@ -201,7 +210,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
           Course
         </h2>
 
-        {/* Toggle Collapse Button [<|] */}
+        {/* Toggle Collapse Button */}
         <button
           onClick={toggleSidebar}
           title="Tutup Sidebar"
@@ -220,7 +229,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
         <span className="text-xs font-semibold text-[#2563EB] block mb-1">
           {courseCategory}
         </span>
-        <h3 className="text-sm font-bold text-neutral-900 mb-2.5 truncate" title={courseTitle}>
+        <h3 className="text-sm font-bold text-neutral-900 mb-2.5 break-words leading-snug" title={courseTitle}>
           {courseTitle}
         </h3>
         {/* Progress Bar */}
@@ -261,18 +270,18 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                     isSpecialActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
                   }`}
                 >
-                  <div className="min-w-0 pr-2">
+                  <div className="flex-1 min-w-0 pr-2">
                     <span className="text-[11px] font-semibold text-neutral-400 block tracking-wider uppercase">
                       Bab {sIdx + 1}
                     </span>
-                    <h4 className="text-xs font-bold text-neutral-900 truncate">
+                    <h4 className="text-xs font-bold text-neutral-900 break-words leading-snug">
                       {section.name}
                     </h4>
                     <span className="text-[11px] text-neutral-400 block mt-0.5">
-                      {isQuiz ? "Quiz" : "Tugas"}
+                      {isQuiz ? "Quiz" : "Assignment"}
                     </span>
                   </div>
-                  <div>
+                  <div className="flex-shrink-0">
                     {isCompletedSection ? (
                       <CompletedIcon />
                     ) : isSpecialActive ? (
@@ -286,13 +295,13 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                 <button
                   type="button"
                   onClick={() => toggleSection(section.id)}
-                  className="w-full text-left py-1 px-1 flex items-center justify-between group cursor-pointer"
+                  className="w-full text-left py-1.5 px-1 flex items-center justify-between group cursor-pointer"
                 >
-                  <div className="min-w-0 pr-2">
+                  <div className="flex-1 min-w-0 pr-2">
                     <span className="text-[11px] font-semibold text-neutral-400 block tracking-wider uppercase">
                       Bab {sIdx + 1}
                     </span>
-                    <h4 className="text-xs font-bold text-neutral-900 truncate group-hover:text-neutral-700">
+                    <h4 className="text-xs font-bold text-neutral-900 break-words leading-snug group-hover:text-neutral-700">
                       {section.name}
                     </h4>
                   </div>
@@ -338,15 +347,15 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                             onClick={() => toggleSubSection(sub.id)}
                             className="py-1.5 px-3 rounded-xl flex items-center justify-between hover:bg-neutral-50 cursor-pointer transition-colors"
                           >
-                            <div className="min-w-0 pr-2">
-                              <span className="text-xs font-semibold text-neutral-800 truncate block">
+                            <div className="flex-1 min-w-0 pr-2">
+                              <span className="text-xs font-semibold text-neutral-800 break-words leading-snug block">
                                 {sub.title}
                               </span>
                               <span className="text-[11px] text-neutral-400 block mt-0.5">
-                                Reading
+                                {getItemTypeLabel(sub.type)}
                               </span>
                             </div>
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 flex-shrink-0">
                               <span className="text-[11px] text-neutral-400 font-medium">
                                 {completedSubSubCount}/{subSubs.length}
                               </span>
@@ -356,7 +365,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                                 viewBox="0 0 24 24"
                                 strokeWidth="2.5"
                                 stroke="currentColor"
-                                className={`w-3 h-3 text-neutral-400 transition-transform duration-200 ${
+                                className={`w-3 h-3 text-neutral-400 transition-transform duration-200 flex-shrink-0 ${
                                   isSubExpanded ? "" : "-rotate-90"
                                 }`}
                               >
@@ -383,9 +392,9 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                                       isSubSubActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
                                     }`}
                                   >
-                                    <div className="min-w-0 pr-2">
+                                    <div className="flex-1 min-w-0 pr-2">
                                       <span
-                                        className={`text-xs block truncate ${
+                                        className={`text-xs block break-words leading-snug ${
                                           isSubSubActive
                                             ? "font-bold text-neutral-900"
                                             : "font-medium text-neutral-700"
@@ -394,10 +403,10 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                                         {subSub.title}
                                       </span>
                                       <span className="text-[11px] text-neutral-400 block mt-0.5">
-                                        Reading
+                                        {getItemTypeLabel(subSub.type)}
                                       </span>
                                     </div>
-                                    <div>
+                                    <div className="flex-shrink-0">
                                       {isSubSubCompleted ? (
                                         <CompletedIcon />
                                       ) : isSubSubActive ? (
@@ -424,9 +433,9 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                           isDirectlyActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
                         }`}
                       >
-                        <div className="min-w-0 pr-2">
+                        <div className="flex-1 min-w-0 pr-2">
                           <span
-                            className={`text-xs block truncate ${
+                            className={`text-xs block break-words leading-snug ${
                               isDirectlyActive
                                 ? "font-bold text-neutral-900"
                                 : "font-medium text-neutral-700"
@@ -435,10 +444,10 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                             {sub.title}
                           </span>
                           <span className="text-[11px] text-neutral-400 block mt-0.5">
-                            Reading
+                            {getItemTypeLabel(sub.type)}
                           </span>
                         </div>
-                        <div>
+                        <div className="flex-shrink-0">
                           {isSubCompleted ? (
                             <CompletedIcon />
                           ) : isDirectlyActive ? (

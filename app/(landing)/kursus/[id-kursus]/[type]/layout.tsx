@@ -15,6 +15,7 @@ interface SubSection {
   title: string;
   sort_order: number;
   completed: boolean;
+  type?: string;
   sub_sub_sections?: SubSubSection[];
 }
 
@@ -49,11 +50,13 @@ async function getSectionsData(courseId: number) {
         title: sub.title,
         sort_order: sub.sort_order,
         completed: sub.is_completed || false,
+        type: sub.type,
         sub_sub_sections: (sub.sub_sub_sections || []).map((subSub: any) => ({
           id: subSub.id,
           title: subSub.title,
           sort_order: subSub.sort_order,
           completed: subSub.is_completed || false,
+          type: subSub.type,
         })),
       })),
     })) as Section[];
