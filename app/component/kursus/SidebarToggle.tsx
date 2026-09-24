@@ -1,37 +1,24 @@
 "use client";
-import { useState, useEffect } from "react";
-
-const SIDEBAR_WIDTH = 260;
+import { useKursusContext } from "@/app/component/kursus/KursusContext";
 
 export default function SidebarToggle() {
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    const stored = localStorage.getItem("sidebarCollapsed");
-    if (stored === "true") setIsSidebarCollapsed(true);
-  }, []);
-
-  const toggleSidebar = () => {
-    setIsSidebarCollapsed((prev) => {
-      const newValue = !prev;
-      localStorage.setItem("sidebarCollapsed", String(newValue));
-      return newValue;
-    });
-  };
-
-  const sidebarCollapsed = mounted ? isSidebarCollapsed : false;
+  const { isSidebarCollapsed, toggleSidebar } = useKursusContext();
 
   return (
     <button
       onClick={toggleSidebar}
-      className="hidden lg:block absolute top-1/2 -translate-y-1/2 z-10 w-6 h-12 flex items-center justify-center transition-all duration-[0.22s] ease-in-out bg-[#185FA5] border-t border-r border-b border-[#185FA5] rounded-r-md"
-      style={{ left: sidebarCollapsed ? 0 : SIDEBAR_WIDTH }}
+      title={isSidebarCollapsed ? "Buka Sidebar" : "Tutup Sidebar"}
+      className="p-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
     >
-      <span className="text-white" style={{ fontSize: "16px", fontWeight: 600 }}>
-        {sidebarCollapsed ? "››" : "‹‹"}
-      </span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect width="18" height="18" x="3" y="3" rx="3" />
+        <path d="M9 3v18" />
+        {isSidebarCollapsed ? (
+          <path d="m13 15 3-3-3-3" />
+        ) : (
+          <path d="m14 9-3 3 3 3" />
+        )}
+      </svg>
     </button>
   );
 }
