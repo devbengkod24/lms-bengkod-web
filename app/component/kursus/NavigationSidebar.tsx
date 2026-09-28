@@ -340,37 +340,73 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                       : completedItems.includes(`sub_section:${sub.id}`);
 
                     if (hasSubSubs) {
+                      const isParentActive = currentType === "sub-section" && sub.id === currentIdFromUrl;
+
                       return (
                         <div key={sub.id} className="space-y-1">
-                          {/* Folder-like parent row */}
+                          {/* Parent row: Click row to navigate to sub-section, chevron to toggle */}
                           <div
-                            onClick={() => toggleSubSection(sub.id)}
-                            className="py-1.5 px-3 rounded-xl flex items-center justify-between hover:bg-neutral-50 cursor-pointer transition-colors"
+                            className={`py-1.5 px-3 rounded-xl flex items-center justify-between transition-all group ${
+                              isParentActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
+                            }`}
                           >
-                            <div className="flex-1 min-w-0 pr-2">
-                              <span className="text-xs font-semibold text-neutral-800 break-words leading-snug block">
+                            <Link
+                              href={`/kursus/${courseId}/sub-section/${sub.id}`}
+                              onClick={() => {
+                                setExpandedSubSections((prev) => new Set([...prev, sub.id]));
+                              }}
+                              className="flex-1 min-w-0 pr-2 cursor-pointer"
+                            >
+                              <span
+                                className={`text-xs block break-words leading-snug ${
+                                  isParentActive
+                                    ? "font-bold text-neutral-900"
+                                    : "font-semibold text-neutral-800 group-hover:text-neutral-900"
+                                }`}
+                              >
                                 {sub.title}
                               </span>
                               <span className="text-[11px] text-neutral-400 block mt-0.5">
                                 {getItemTypeLabel(sub.type)}
                               </span>
-                            </div>
+                            </Link>
+
                             <div className="flex items-center gap-1.5 flex-shrink-0">
                               <span className="text-[11px] text-neutral-400 font-medium">
                                 {completedSubSubCount}/{subSubs.length}
                               </span>
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                strokeWidth="2.5"
-                                stroke="currentColor"
-                                className={`w-3 h-3 text-neutral-400 transition-transform duration-200 flex-shrink-0 ${
-                                  isSubExpanded ? "" : "-rotate-90"
-                                }`}
+                              <div className="flex-shrink-0">
+                                {isSubCompleted ? (
+                                  <CompletedIcon />
+                                ) : isParentActive ? (
+                                  <ActivePlayIcon />
+                                ) : (
+                                  <UncompletedIcon />
+                                )}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  toggleSubSection(sub.id);
+                                }}
+                                className="p-1 hover:bg-neutral-200/50 rounded-md transition-colors cursor-pointer text-neutral-400 hover:text-neutral-700"
+                                title={isSubExpanded ? "Tutup materi" : "Buka materi"}
                               >
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                              </svg>
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  strokeWidth="2.5"
+                                  stroke="currentColor"
+                                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                                    isSubExpanded ? "" : "-rotate-90"
+                                  }`}
+                                >
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                                </svg>
+                              </button>
                             </div>
                           </div>
 

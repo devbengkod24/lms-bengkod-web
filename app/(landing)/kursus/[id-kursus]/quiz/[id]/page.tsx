@@ -115,7 +115,7 @@ export default function QuizPage() {
     setCurrentArticle(null);
     const fetchQuizDetail = async () => {
       try {
-        const allItems: { id: number; name: string; type: string }[] = [];
+        const allItems: { id: number; name: string; type: string; routeType: string }[] = [];
         const sortedSections = [...sections].sort((a: any, b: any) => a.sort_order - b.sort_order);
         sortedSections.forEach((section: any) => {
           const isSectionLevel = section.type?.toUpperCase() === "QUIZ" || section.type?.toUpperCase() === "ASSIGNMENT";
@@ -130,24 +130,21 @@ export default function QuizPage() {
           }
           const sortedSubs = [...(section.sub_sections || [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
           sortedSubs.forEach((sub: any) => {
+            allItems.push({
+              id: sub.id,
+              name: sub.title,
+              type: sub.type?.toUpperCase() || "SUB_SECTION",
+              routeType: "sub-section",
+            });
             const sortedSubSubs = [...(sub.sub_sub_sections || [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-            if (sortedSubSubs.length > 0) {
-              sortedSubSubs.forEach((subSub: any) => {
-                allItems.push({
-                  id: subSub.id,
-                  name: subSub.title,
-                  type: subSub.type?.toUpperCase() || "SUB_SUB_SECTION",
-                  routeType: "sub-sub-section",
-                });
-              });
-            } else {
+            sortedSubSubs.forEach((subSub: any) => {
               allItems.push({
-                id: sub.id,
-                name: sub.title,
-                type: sub.type?.toUpperCase() || "SUB_SECTION",
-                routeType: "sub-section",
+                id: subSub.id,
+                name: subSub.title,
+                type: subSub.type?.toUpperCase() || "SUB_SUB_SECTION",
+                routeType: "sub-sub-section",
               });
-            }
+            });
           });
         });
 
@@ -174,8 +171,8 @@ export default function QuizPage() {
           id: data.id,
           title: data.title,
           type: "QUIZ",
-          prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type, routeType: (prevItem as any).routeType } : null,
-          next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type, routeType: (nextItem as any).routeType } : null,
+          prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type, routeType: prevItem.routeType } : null,
+          next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type, routeType: nextItem.routeType } : null,
         });
 
         if (isStudent) {

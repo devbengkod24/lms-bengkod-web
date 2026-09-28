@@ -50,24 +50,21 @@ export default function AssignmentPage() {
           }
           const sortedSubs = [...(section.sub_sections || [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
           sortedSubs.forEach((sub: any) => {
+            allItems.push({
+              id: sub.id,
+              name: sub.title,
+              type: sub.type?.toUpperCase() || "SUB_SECTION",
+              routeType: "sub-section",
+            });
             const sortedSubSubs = [...(sub.sub_sub_sections || [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-            if (sortedSubSubs.length > 0) {
-              sortedSubSubs.forEach((subSub: any) => {
-                allItems.push({
-                  id: subSub.id,
-                  name: subSub.title,
-                  type: subSub.type?.toUpperCase() || "SUB_SUB_SECTION",
-                  routeType: "sub-sub-section",
-                });
-              });
-            } else {
+            sortedSubSubs.forEach((subSub: any) => {
               allItems.push({
-                id: sub.id,
-                name: sub.title,
-                type: sub.type?.toUpperCase() || "SUB_SECTION",
-                routeType: "sub-section",
+                id: subSub.id,
+                name: subSub.title,
+                type: subSub.type?.toUpperCase() || "SUB_SUB_SECTION",
+                routeType: "sub-sub-section",
               });
-            }
+            });
           });
         });
 

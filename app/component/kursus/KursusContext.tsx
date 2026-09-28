@@ -170,38 +170,36 @@ export function KursusProvider({
 
       const sortedSubs = [...(section.sub_sections || [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
       sortedSubs.forEach((sub) => {
+        const isCompleted = completedItems.includes(`sub_section:${sub.id}`);
+        const isActive = currentArticle?.id === sub.id;
+        list.push({
+          id: sub.id,
+          title: sub.title,
+          type: (sub.type?.toUpperCase() as any) || "ARTICLE",
+          urlType: "sub-section",
+          sectionId: section.id,
+          sectionIndex: sIdx,
+          sectionName: section.name,
+          completed: isCompleted,
+          active: isActive,
+        });
+
         const sortedSubSubs = [...(sub.sub_sub_sections || [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-        if (sortedSubSubs.length > 0) {
-          sortedSubSubs.forEach((ss) => {
-            const isCompleted = completedItems.includes(`sub_sub_section:${ss.id}`);
-            const isActive = currentArticle?.id === ss.id;
-            list.push({
-              id: ss.id,
-              title: ss.title,
-              type: (ss.type?.toUpperCase() as any) || "ARTICLE",
-              urlType: "sub-sub-section",
-              sectionId: section.id,
-              sectionIndex: sIdx,
-              sectionName: section.name,
-              completed: isCompleted,
-              active: isActive,
-            });
-          });
-        } else {
-          const isCompleted = completedItems.includes(`sub_section:${sub.id}`);
-          const isActive = currentArticle?.id === sub.id;
+        sortedSubSubs.forEach((ss) => {
+          const isSsCompleted = completedItems.includes(`sub_sub_section:${ss.id}`);
+          const isSsActive = currentArticle?.id === ss.id;
           list.push({
-            id: sub.id,
-            title: sub.title,
-            type: (sub.type?.toUpperCase() as any) || "ARTICLE",
-            urlType: "sub-section",
+            id: ss.id,
+            title: ss.title,
+            type: (ss.type?.toUpperCase() as any) || "ARTICLE",
+            urlType: "sub-sub-section",
             sectionId: section.id,
             sectionIndex: sIdx,
             sectionName: section.name,
-            completed: isCompleted,
-            active: isActive,
+            completed: isSsCompleted,
+            active: isSsActive,
           });
-        }
+        });
       });
     });
     return list;
