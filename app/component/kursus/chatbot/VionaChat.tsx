@@ -143,7 +143,7 @@ export default function VionaChat() {
       <div className="flex-1 overflow-y-auto p-4 space-y-3.5 scrollbar-thin">
         {messages.length === 0 ? (
           <div className="h-full flex flex-col justify-center items-center text-center px-2 py-6">
-            <div className="w-12 h-12 rounded-2xl bg-[#0A1931] text-white flex items-center justify-center mb-3 shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-primary1 text-white flex items-center justify-center mb-3 shadow-sm">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
               </svg>
@@ -185,11 +185,10 @@ export default function VionaChat() {
               className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"}`}
             >
               <div
-                className={`text-xs md:text-sm leading-relaxed px-3.5 py-2.5 rounded-2xl shadow-2xs ${
-                  msg.sender === "user"
-                    ? "bg-[#0A1931] text-white rounded-tr-xs max-w-[85%]"
-                    : "bg-[#F1F4F9] text-neutral-800 rounded-tl-xs max-w-[92%]"
-                }`}
+                className={`text-xs md:text-sm leading-relaxed px-3.5 py-2.5 rounded-2xl shadow-2xs ${msg.sender === "user"
+                  ? "bg-[#0A1931] text-white rounded-tr-xs max-w-[85%]"
+                  : "bg-[#F1F4F9] text-neutral-800 rounded-tl-xs max-w-[92%]"
+                  }`}
               >
                 <div className="whitespace-pre-line break-words">{msg.text}</div>
               </div>
@@ -226,7 +225,7 @@ export default function VionaChat() {
         <button
           onClick={() => handleSendMessage()}
           disabled={!inputValue.trim() || isTyping}
-          className="w-9 h-9 rounded-xl bg-[#0A1931] hover:bg-[#06122C] text-white flex items-center justify-center flex-shrink-0 transition-colors shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="w-9 h-9 rounded-xl bg-primary1 hover:bg-primary2 text-white flex items-center justify-center flex-shrink-0 transition-colors shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           title="Kirim pesan"
         >
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">

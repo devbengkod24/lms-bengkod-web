@@ -55,9 +55,9 @@ export default function KursusShell({ children }: { children: React.ReactNode })
   // Filter lessons for live search
   const searchResults = searchQuery.trim()
     ? flattenedLessons.filter((lesson) =>
-        lesson.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        lesson.sectionName.toLowerCase().includes(searchQuery.toLowerCase())
-      )
+      lesson.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      lesson.sectionName.toLowerCase().includes(searchQuery.toLowerCase())
+    )
     : [];
 
   const handleSearchSubmit = (e?: React.FormEvent) => {
@@ -102,10 +102,10 @@ export default function KursusShell({ children }: { children: React.ReactNode })
         (currentArticle.prev.type === "SUB_SUB_SECTION"
           ? "sub-sub-section"
           : currentArticle.prev.type === "QUIZ"
-          ? "quiz"
-          : currentArticle.prev.type === "ASSIGNMENT"
-          ? "assignment"
-          : "sub-section");
+            ? "quiz"
+            : currentArticle.prev.type === "ASSIGNMENT"
+              ? "assignment"
+              : "sub-section");
       router.push(`/kursus/${courseId}/${prevType}/${currentArticle.prev.id}`);
     }
   };
@@ -121,10 +121,10 @@ export default function KursusShell({ children }: { children: React.ReactNode })
         (currentArticle.next.type === "SUB_SUB_SECTION"
           ? "sub-sub-section"
           : currentArticle.next.type === "QUIZ"
-          ? "quiz"
-          : currentArticle.next.type === "ASSIGNMENT"
-          ? "assignment"
-          : "sub-section");
+            ? "quiz"
+            : currentArticle.next.type === "ASSIGNMENT"
+              ? "assignment"
+              : "sub-section");
       router.push(`/kursus/${courseId}/${nextType}/${currentArticle.next.id}`);
     }
   };
@@ -141,13 +141,25 @@ export default function KursusShell({ children }: { children: React.ReactNode })
     <CourseLockGuard courseId={Number(courseId)}>
       <div className="fixed inset-0 w-screen h-screen flex flex-col bg-[#F4F6F9] overflow-hidden select-text">
         {/* ── Top Header Navbar ── */}
-        <header className="h-16 bg-white border-b border-neutral-200/80 px-4 md:px-7 flex items-center justify-between gap-4 z-30 flex-shrink-0">
-          {/* Left: Bengkel Koding Logo */}
-          <div className="flex items-center gap-3 flex-shrink-0">
+        <header className="h-16 bg-white border-b border-neutral-200/80 px-4 md:px-7 grid grid-cols-[auto_1fr_auto] items-center gap-4 z-30 flex-shrink-0">
+          {/* Left: Back icon + Logo */}
+          <div className="flex items-center gap-2 flex-shrink-0">
+            {/* Back to course icon button */}
+            <button
+              onClick={handleBackToCourse}
+              title="Kembali ke Kursus"
+              className="p-2 rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-primary1 transition-colors cursor-pointer"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+            </button>
+
             {/* Mobile Sidebar toggle button */}
             <button
               onClick={toggleSidebar}
-              className="lg:hidden p-1.5 rounded-lg text-neutral-600 hover:bg-neutral-100 transition-colors"
+              className="lg:hidden p-2 rounded-lg text-neutral-500 hover:bg-neutral-100 transition-colors"
               title="Menu Kursus"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -161,16 +173,16 @@ export default function KursusShell({ children }: { children: React.ReactNode })
               <Image
                 src="/logo/bengkelkoding-text.png"
                 alt="Bengkel Koding"
-                width={125}
-                height={34}
-                className="h-7 md:h-8 w-auto object-contain"
+                width={140}
+                height={38}
+                className="h-8 md:h-9 w-auto object-contain"
                 priority
               />
             </Link>
           </div>
 
           {/* Center: Search Bar */}
-          <div ref={searchContainerRef} className="flex-1 max-w-xl mx-2 md:mx-6 relative">
+          <div ref={searchContainerRef} className="w-full max-w-xl mx-auto relative">
             <form onSubmit={handleSearchSubmit} className="relative w-full">
               <div className="flex items-center bg-white border border-neutral-200 rounded-xl px-4 py-1.5 shadow-2xs focus-within:border-neutral-400 focus-within:ring-2 focus-within:ring-neutral-100 transition-all">
                 <input
@@ -187,7 +199,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
                 <button
                   type="submit"
                   title="Cari materi"
-                  className="w-8 h-8 rounded-lg bg-[#0A1931] hover:bg-[#06122C] text-white flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer shadow-2xs"
+                  className="w-8 h-8 rounded-lg bg-primary1 hover:bg-primary2 text-white flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer shadow-2xs"
                 >
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="11" cy="11" r="8" />
@@ -242,16 +254,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
 
           {/* Right: "← Kembali ke Kursus" Button & Mobile Viona Toggle */}
           <div className="flex items-center gap-2 flex-shrink-0">
-            <button
-              onClick={handleBackToCourse}
-              className="flex items-center gap-2 px-3.5 md:px-4 py-2 rounded-xl bg-[#0A1931] hover:bg-[#06122C] text-white text-xs md:text-sm font-semibold transition-all shadow-2xs cursor-pointer"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="19" y1="12" x2="5" y2="12" />
-                <polyline points="12 19 5 12 12 5" />
-              </svg>
-              <span className="hidden sm:inline">Kembali ke Kursus</span>
-            </button>
+
 
             {/* Mobile Viona Toggle Button */}
             <button
@@ -298,7 +301,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
                   <button
                     onClick={handlePrev}
                     disabled={!prevLesson && !currentArticle?.prev}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A1931] hover:bg-[#06122C] text-white text-xs md:text-sm font-semibold transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary1 hover:bg-primary2 text-white text-xs md:text-sm font-semibold transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <line x1="19" y1="12" x2="5" y2="12" />
@@ -310,7 +313,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
                   <button
                     onClick={handleNext}
                     disabled={!nextLesson && !currentArticle?.next}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A1931] hover:bg-[#06122C] text-white text-xs md:text-sm font-semibold transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary1 hover:bg-primary2 text-white text-xs md:text-sm font-semibold transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <span>Selanjutnya</span>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
