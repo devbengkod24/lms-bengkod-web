@@ -201,7 +201,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
     <CourseLockGuard courseId={Number(courseId)}>
       <div className="fixed inset-0 w-screen h-screen flex flex-col bg-[#F4F6F9] overflow-hidden select-text">
         {/* ── Top Header Navbar ── */}
-        <header className="h-16 bg-white border-b border-neutral-200/80 px-4 md:px-7 grid grid-cols-[auto_1fr_auto] items-center gap-4 z-30 flex-shrink-0">
+        <header className="h-16 bg-white border-b border-neutral-200/80 px-4 md:px-6 grid grid-cols-[auto_1fr_auto] items-center gap-4 z-30 flex-shrink-0">
           {/* Left: Back icon + Logo */}
           <div className="flex items-center gap-2 flex-shrink-0">
             {/* Back to course icon button */}
@@ -216,8 +216,6 @@ export default function KursusShell({ children }: { children: React.ReactNode })
               </svg>
             </button>
 
-
-
             <Link href="/" className="flex items-center">
               <Image
                 src="/logo/bengkelkoding-text.png"
@@ -230,8 +228,8 @@ export default function KursusShell({ children }: { children: React.ReactNode })
             </Link>
           </div>
 
-          {/* Search bar desktop: di sebelah kiri, setelah logo */}
-          <div ref={searchContainerRef} className="hidden md:block md:ml-auto w-full max-w-sm lg:max-w-md relative">
+          {/* Search bar desktop: di tengah navbar */}
+          <div ref={searchContainerRef} className="hidden md:block mx-auto w-full max-w-sm lg:max-w-md relative">
             <form onSubmit={handleSearchSubmit} className="relative w-full">
               <div className="flex items-center bg-white border border-neutral-200 rounded-xl px-4 py-1.5 shadow-2xs focus-within:border-neutral-400 focus-within:ring-2 focus-within:ring-neutral-100 transition-all">
                 <input
@@ -334,7 +332,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
 
 
         {/* ── Main Layout Body (3 Columns) ── */}
-        <main className="flex-1 flex overflow-hidden p-3 md:p-5 gap-3 md:gap-5 bg-[#F4F6F9] relative">
+        <main className="flex-1 flex overflow-hidden p-4 md:p-6 gap-4 md:gap-6 bg-[#F4F6F9] relative">
           {/* Left Column: Course Sidebar — hidden on mobile, shown on lg+ */}
           <div className="hidden lg:flex">
             <NavigationSidebar />
@@ -349,29 +347,43 @@ export default function KursusShell({ children }: { children: React.ReactNode })
                 onClick={toggleSidebar}
               />
               {/* Drawer */}
-              <div className="relative z-10 w-[300px] h-full bg-white shadow-2xl flex flex-col overflow-hidden">
+              <div className="relative z-10 w-fit h-full bg-white shadow-2xl flex flex-col overflow-hidden">
                 <NavigationSidebar />
               </div>
             </div>
           )}
 
-          {/* Mobile FAB: Floating sidebar toggle button */}
-          <button
-            onClick={toggleSidebar}
-            className="lg:hidden fixed top-20 left-3 z-30 w-8 h-8 rounded-full bg-primary1 hover:bg-primary2 text-white shadow-lg flex items-center justify-center transition-all active:scale-95"
-            title="Menu Kursus"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-          </button>
 
           {/* Middle Column: Course Content Card */}
-          <div className="flex-1 bg-white rounded-2xl md:rounded-3xl border border-neutral-200/80 shadow-xs flex flex-col overflow-hidden min-w-0 transition-all duration-300 ease-in-out">
+          <div className="relative flex-1 bg-white rounded-2xl md:rounded-3xl border border-neutral-200/80 shadow-xs flex flex-col overflow-hidden min-w-0 transition-all duration-300 ease-in-out">
+            {/* Mobile: sidebar toggle — top-left corner of the card */}
+            <button
+              onClick={toggleSidebar}
+              title="Menu Kursus"
+              className="lg:hidden absolute top-3 left-3 z-10 w-8 h-8 rounded-xl bg-neutral-100 hover:bg-neutral-200 active:bg-neutral-200 text-neutral-600 hover:text-neutral-900 flex items-center justify-center transition-colors shadow-xs cursor-pointer"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect width="18" height="18" x="3" y="3" rx="3" />
+                <path d="M9 3v18" />
+                <path d="m13 15 3-3-3-3" />
+              </svg>
+            </button>
+
+            {/* Mobile: Viona toggle — top-right corner of the card */}
+            <button
+              onClick={toggleViona}
+              title="Viona AI"
+              className="lg:hidden absolute top-3 right-3 z-10 w-8 h-8 rounded-xl bg-neutral-100 hover:bg-neutral-200 active:bg-neutral-200 text-neutral-600 hover:text-neutral-900 flex items-center justify-center transition-colors shadow-xs cursor-pointer"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <rect width="18" height="18" x="3" y="3" rx="4" />
+                <line x1="8" y1="9" x2="16" y2="9" />
+                <line x1="8" y1="13" x2="16" y2="13" />
+                <line x1="8" y1="17" x2="12" y2="17" />
+              </svg>
+            </button>
             {/* Scrollable Content Container */}
-            <div className="flex-1 overflow-y-auto p-6 md:p-10 flex flex-col scrollbar-thin">
+            <div className="flex-1 overflow-y-auto pt-14 px-5 pb-6 sm:px-6 md:px-8 lg:p-10 flex flex-col scrollbar-thin">
               <div className="w-full max-w-[650px] mx-auto min-h-full flex flex-col justify-between">
                 <div className="w-full flex-1 flex flex-col">
                   {/* Title */}
@@ -388,7 +400,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
                 </div>
 
                 {/* Bottom Navigation Buttons */}
-                <div className="flex items-center justify-between pt-6 pb-6 border-t border-neutral-100 mt-8 w-full">
+                <div className="flex items-center justify-between pt-6 border-t border-neutral-100 mt-8 w-full">
                   <button
                     onClick={handlePrev}
                     disabled={!prevLesson && !currentArticle?.prev}
@@ -431,25 +443,12 @@ export default function KursusShell({ children }: { children: React.ReactNode })
                 onClick={toggleViona}
               />
               {/* Drawer from right */}
-              <div className="relative z-10 w-[300px] h-full bg-white shadow-2xl flex flex-col overflow-hidden">
+              <div className="relative z-10 w-fit h-full bg-white shadow-2xl flex flex-col overflow-hidden">
                 <VionaChat />
               </div>
             </div>
           )}
 
-          {/* Mobile FAB: Floating Viona toggle button — top right */}
-          <button
-            onClick={toggleViona}
-            className="lg:hidden fixed top-20 right-3 z-30 w-8 h-8 rounded-full bg-primary1 hover:bg-primary2 text-white shadow-lg flex items-center justify-center transition-all active:scale-95"
-            title="Viona AI"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <rect width="18" height="18" x="3" y="3" rx="4" />
-              <line x1="8" y1="9" x2="16" y2="9" />
-              <line x1="8" y1="13" x2="16" y2="13" />
-              <line x1="8" y1="17" x2="12" y2="17" />
-            </svg>
-          </button>
         </main>
       </div>
     </CourseLockGuard >
