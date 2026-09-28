@@ -229,7 +229,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
         <span className="text-xs font-semibold text-[#2563EB] block mb-1">
           {courseCategory}
         </span>
-        <h3 className="text-sm font-bold text-neutral-900 mb-2.5 break-words leading-snug" title={courseTitle}>
+        <h3 className="text-sm font-semibold text-neutral-900 mb-2.5 break-words leading-snug" title={courseTitle}>
           {courseTitle}
         </h3>
         {/* Progress Bar */}
@@ -280,10 +280,14 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <span className="text-[11px] font-semibold text-neutral-400 block tracking-wider uppercase">
+                    <span className="text-[11px] font-medium text-neutral-400 block tracking-wider uppercase">
                       Bab {sIdx + 1}
                     </span>
-                    <h4 className="text-xs font-bold text-neutral-900 break-words leading-snug">
+                    <h4
+                      className={`text-xs font-semibold break-words leading-snug ${
+                        isSpecialActive ? "text-[#0047FF]" : "text-neutral-800"
+                      }`}
+                    >
                       {section.name}
                     </h4>
                     <span className="text-[11px] text-neutral-400 block mt-0.5">
@@ -298,10 +302,10 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                   className="w-full text-left py-1.5 px-1 flex items-center justify-between group cursor-pointer"
                 >
                   <div className="flex-1 min-w-0 pr-2">
-                    <span className="text-[11px] font-semibold text-neutral-400 block tracking-wider uppercase">
+                    <span className="text-[11px] font-medium text-neutral-400 block tracking-wider uppercase">
                       Bab {sIdx + 1}
                     </span>
-                    <h4 className="text-xs font-bold text-neutral-900 break-words leading-snug group-hover:text-neutral-700">
+                    <h4 className="text-xs font-semibold text-neutral-800 break-words leading-snug group-hover:text-neutral-900">
                       {section.name}
                     </h4>
                   </div>
@@ -370,8 +374,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                                 <span
                                   className={`text-xs block break-words leading-snug ${
                                     isParentActive
-                                      ? "font-bold text-neutral-900"
-                                      : "font-semibold text-neutral-800 group-hover:text-neutral-900"
+                                      ? "font-semibold text-[#0047FF]"
+                                      : "font-medium text-neutral-700 group-hover:text-neutral-900"
                                   }`}
                                 >
                                   {sub.title}
@@ -443,8 +447,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                                       <span
                                         className={`text-xs block break-words leading-snug ${
                                           isSubSubActive
-                                            ? "font-bold text-neutral-900"
-                                            : "font-medium text-neutral-700"
+                                            ? "font-semibold text-[#0047FF]"
+                                            : "font-normal text-neutral-600 group-hover:text-neutral-900"
                                         }`}
                                       >
                                         {subSub.title}
@@ -484,8 +488,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                           <span
                             className={`text-xs block break-words leading-snug ${
                               isDirectlyActive
-                                ? "font-bold text-neutral-900"
-                                : "font-medium text-neutral-700"
+                                ? "font-semibold text-[#0047FF]"
+                                : "font-normal text-neutral-600 group-hover:text-neutral-900"
                             }`}
                           >
                             {sub.title}
