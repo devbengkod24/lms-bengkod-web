@@ -2,7 +2,7 @@
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
 import { getContentDetail, submitQuizAnswer, getQuizSubmission } from "@/app/api/kursus";
 import { uploadFile } from "@/app/api/request";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import { toast, ToastContainer } from "react-toastify";
@@ -13,6 +13,7 @@ import AssignmentView from "@/app/component/kursus/assignment/AssignmentView";
 export default function AssignmentPage() {
   const { courseId, sections, setCurrentArticle } = useKursusContext();
   const pathname = usePathname();
+  const router = useRouter();
   const pathParts = pathname.split("/");
   const idKursus = Number(pathParts[2]);
   const assignmentId = Number(pathParts[4]);
@@ -71,6 +72,19 @@ export default function AssignmentPage() {
         const currentIndex = allItems.findIndex(
           (a) => a.id === assignmentId && (a.routeType === "assignment" || a.type === "ASSIGNMENT")
         );
+
+        if (currentIndex === -1) {
+          if (allItems.length > 0) {
+            const first = allItems[0];
+            const routeType = first.type === "QUIZ" ? "quiz" : first.type === "ASSIGNMENT" ? "assignment" : first.type === "SUB_SUB_SECTION" ? "sub-sub-section" : "sub-section";
+            router.replace(`/kursus/${idKursus}/${routeType}/${first.id}`);
+            return;
+          }
+          setCurrentArticle(null);
+          setAssignmentData(null);
+          return;
+        }
+
         const prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
         const nextItem = currentIndex >= 0 && currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
 

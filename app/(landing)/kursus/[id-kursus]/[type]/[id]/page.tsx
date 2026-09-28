@@ -132,44 +132,12 @@ export default function ContentPage() {
     let nextItem: any = null;
     const fetchArticleContent = async () => {
       try {
-        let parentSectionPublished = true;
-        let currentItemFound = true;
-
-        try {
-          const checkResponse = await fetch(
-            `/api/check-section-publish?course_id=${idKursus}&sub_section_id=${contentId}`
-          );
-          if (ignore) return;
-          if (checkResponse.ok) {
-            const checkData = await checkResponse.json();
-            if (ignore) return;
-            parentSectionPublished = checkData.parent_section_published;
-            currentItemFound = checkData.sub_section_found;
-            if (currentItemFound && !parentSectionPublished && checkData.first_published_sub_section_id) {
-              router.push(`/kursus/${idKursus}/sub-section/${checkData.first_published_sub_section_id}`);
-              return;
-            }
-          }
-        } catch (e) {
-          sections.forEach((section: any) => {
-            (section.sub_sections || []).forEach((sub: any) => {
-              if (sub.id === contentId) {
-                currentItemFound = true;
-                parentSectionPublished = section.is_published === 1 || section.is_published === true;
-              }
-              (sub.sub_sub_sections || []).forEach((subSub: any) => {
-                if (subSub.id === contentId) {
-                  currentItemFound = true;
-                  parentSectionPublished = section.is_published === 1 || section.is_published === true;
-                }
-              });
-            });
-          });
-        }
-
         const allItems: { id: number; name: string; type: string; routeType: string }[] = [];
         const sortedSections = [...sections].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
         sortedSections.forEach((section: any) => {
+          const isPublished = section.is_published === true || section.is_published === 1;
+          if (!isPublished) return;
+
           const isSectionQuiz = section.type?.toUpperCase() === "QUIZ";
           const isSectionAssignment = section.type?.toUpperCase() === "ASSIGNMENT";
           if (isSectionQuiz || isSectionAssignment) {
@@ -212,6 +180,20 @@ export default function ContentPage() {
                 ? "ASSIGNMENT"
                 : "SUB_SUB_SECTION";
         const currentIndex = allItems.findIndex((a) => a.id === contentId && (a.routeType === contentType || a.type === currentTypeFilter));
+
+        // Jika item/section saat ini di-hide atau tidak ada di daftar published:
+        if (currentIndex === -1) {
+          if (allItems.length > 0) {
+            router.replace(`/kursus/${idKursus}/${allItems[0].routeType}/${allItems[0].id}`);
+            return;
+          }
+          setCurrentArticle(null);
+          setContent("");
+          setContentBlocks([]);
+          setItemType("");
+          return;
+        }
+
         prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
         nextItem = currentIndex >= 0 && currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
 
