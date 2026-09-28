@@ -62,11 +62,12 @@ function CompletedIcon() {
   );
 }
 
-function ActivePlayIcon() {
+function ActiveDotCircleIcon() {
   return (
-    <div className="w-4 h-4 rounded-full bg-black flex items-center justify-center flex-shrink-0 text-white shadow-2xs">
-      <svg width="7" height="7" viewBox="0 0 24 24" fill="currentColor">
-        <polygon points="6 3 20 12 6 21 6 3" />
+    <div className="w-4 h-4 flex items-center justify-center flex-shrink-0 text-[#0047FF]">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+        <circle cx="8" cy="8" r="6.75" stroke="currentColor" strokeWidth="2.2" />
+        <circle cx="8" cy="8" r="3" fill="currentColor" />
       </svg>
     </div>
   );
@@ -183,8 +184,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                 <CompletedIcon />
               ) : item.active ? (
                 <div className="relative flex items-center justify-center">
-                  <ActivePlayIcon />
-                  <span className="absolute -inset-1 rounded-full border border-black/20 animate-pulse pointer-events-none" />
+                  <ActiveDotCircleIcon />
+                  <span className="absolute -inset-1 rounded-full border border-[#0047FF]/20 animate-pulse pointer-events-none" />
                 </div>
               ) : (
                 <UncompletedIcon />
@@ -274,7 +275,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                     {isCompletedSection ? (
                       <CompletedIcon />
                     ) : isSpecialActive ? (
-                      <ActivePlayIcon />
+                      <ActiveDotCircleIcon />
                     ) : (
                       <UncompletedIcon />
                     )}
@@ -365,7 +366,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                                 {isSubCompleted ? (
                                   <CompletedIcon />
                                 ) : isParentActive ? (
-                                  <ActivePlayIcon />
+                                  <ActiveDotCircleIcon />
                                 ) : (
                                   <UncompletedIcon />
                                 )}
@@ -438,7 +439,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                                       {isSubSubCompleted ? (
                                         <CompletedIcon />
                                       ) : isSubSubActive ? (
-                                        <ActivePlayIcon />
+                                        <ActiveDotCircleIcon />
                                       ) : (
                                         <UncompletedIcon />
                                       )}
@@ -479,7 +480,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                           {isSubCompleted ? (
                             <CompletedIcon />
                           ) : isDirectlyActive ? (
-                            <ActivePlayIcon />
+                            <ActiveDotCircleIcon />
                           ) : (
                             <UncompletedIcon />
                           )}

@@ -201,7 +201,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
     <CourseLockGuard courseId={Number(courseId)}>
       <div className="fixed inset-0 w-screen h-screen flex flex-col bg-[#F4F6F9] overflow-hidden select-text">
         {/* ── Top Header Navbar ── */}
-        <header className="h-16 bg-white border-b border-neutral-200/80 px-4 md:px-6 grid grid-cols-[auto_1fr_auto] items-center gap-4 z-30 flex-shrink-0">
+        <header className="h-16 bg-white border-b border-neutral-200/80 px-4 md:px-6 flex items-center justify-between gap-4 z-30 flex-shrink-0">
           {/* Left: Back icon + Logo */}
           <div className="flex items-center gap-2 flex-shrink-0">
             {/* Back to course icon button */}
@@ -228,46 +228,47 @@ export default function KursusShell({ children }: { children: React.ReactNode })
             </Link>
           </div>
 
-          {/* Search bar desktop: di tengah navbar */}
-          <div ref={searchContainerRef} className="hidden md:block mx-auto w-full max-w-sm lg:max-w-md relative">
-            <form onSubmit={handleSearchSubmit} className="relative w-full">
-              <div className="flex items-center bg-white border border-neutral-200 rounded-xl px-4 py-1.5 shadow-2xs focus-within:border-neutral-400 focus-within:ring-2 focus-within:ring-neutral-100 transition-all">
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    setIsSearchDropdownOpen(true);
-                  }}
-                  onFocus={() => setIsSearchDropdownOpen(true)}
-                  placeholder="Cari materi atau judul di course ini"
-                  className="w-full bg-transparent text-xs md:text-sm text-neutral-800 placeholder-neutral-400 outline-none pr-2"
-                />
+          {/* Right: Search bar desktop di pojok kanan & tombol search mobile */}
+          <div className="flex items-center gap-2 flex-shrink-0">
+            {/* Search bar desktop: pojok kanan */}
+            <div ref={searchContainerRef} className="hidden md:block w-72 lg:w-80 xl:w-96 relative">
+              <form onSubmit={handleSearchSubmit} className="relative w-full flex items-center gap-2">
+                <div className="flex-1 h-10 flex items-center bg-white border border-neutral-200 rounded-xl px-3.5 shadow-2xs focus-within:border-neutral-400 focus-within:ring-2 focus-within:ring-neutral-100 transition-all">
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setIsSearchDropdownOpen(true);
+                    }}
+                    onFocus={() => setIsSearchDropdownOpen(true)}
+                    placeholder="Cari materi atau judul di course ini"
+                    className="w-full bg-transparent text-xs md:text-sm text-neutral-800 placeholder-neutral-400 outline-none"
+                  />
+                </div>
                 <button
                   type="submit"
                   title="Cari materi"
-                  className="w-8 h-8 rounded-lg bg-primary1 hover:bg-primary2 text-white flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer shadow-2xs"
+                  className="w-10 h-10 rounded-xl bg-primary1 hover:bg-primary2 text-white flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer shadow-2xs active:scale-95"
                 >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="11" cy="11" r="8" />
                     <line x1="21" y1="21" x2="16.65" y2="16.65" />
                   </svg>
                 </button>
-              </div>
-            </form>
+              </form>
 
-            {isSearchDropdownOpen && searchQuery.trim().length > 0 && (
-              <div className="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl shadow-xl border border-neutral-200 max-h-80 overflow-y-auto z-50 p-2 space-y-1 scrollbar-thin">
-                {renderSearchResultItems(() => {
-                  setIsSearchDropdownOpen(false);
-                  setSearchQuery("");
-                })}
-              </div>
-            )}
-          </div>
+              {isSearchDropdownOpen && searchQuery.trim().length > 0 && (
+                <div className="absolute right-0 top-full mt-2 w-full min-w-[320px] bg-white rounded-2xl shadow-xl border border-neutral-200 max-h-80 overflow-y-auto z-50 p-2 space-y-1 scrollbar-thin">
+                  {renderSearchResultItems(() => {
+                    setIsSearchDropdownOpen(false);
+                    setSearchQuery("");
+                  })}
+                </div>
+              )}
+            </div>
 
-          {/* Right: tombol search mobile, didorong ke kanan */}
-          <div className="ml-auto flex items-center gap-2 flex-shrink-0">
+            {/* Tombol search mobile */}
             <button
               type="button"
               onClick={() => setIsMobileSearchOpen(true)}
