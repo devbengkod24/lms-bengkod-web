@@ -44,8 +44,8 @@ interface CurrentArticle {
   id: number;
   title: string;
   type?: string;
-  prev?: { id: number; name: string; type?: string } | null;
-  next?: { id: number; name: string; type?: string } | null;
+  prev?: { id: number; name: string; type?: string; routeType?: string } | null;
+  next?: { id: number; name: string; type?: string; routeType?: string } | null;
 }
 
 export interface FlattenedLesson {
@@ -149,7 +149,8 @@ export function KursusProvider({
   // Flatten all navigable lessons for navigation, status lists, and search
   const flattenedLessons: FlattenedLesson[] = (() => {
     const list: FlattenedLesson[] = [];
-    initialSections.forEach((section, sIdx) => {
+    const sortedSections = [...initialSections].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+    sortedSections.forEach((section, sIdx) => {
       const isQuiz = section.type?.toUpperCase() === "QUIZ";
       const isAssignment = section.type?.toUpperCase() === "ASSIGNMENT";
       if (isQuiz || isAssignment) {
@@ -167,10 +168,11 @@ export function KursusProvider({
         return;
       }
 
-      (section.sub_sections || []).forEach((sub) => {
-        const subSubs = sub.sub_sub_sections || [];
-        if (subSubs.length > 0) {
-          subSubs.forEach((ss) => {
+      const sortedSubs = [...(section.sub_sections || [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+      sortedSubs.forEach((sub) => {
+        const sortedSubSubs = [...(sub.sub_sub_sections || [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+        if (sortedSubSubs.length > 0) {
+          sortedSubSubs.forEach((ss) => {
             const isCompleted = completedItems.includes(`sub_sub_section:${ss.id}`);
             const isActive = currentArticle?.id === ss.id;
             list.push({

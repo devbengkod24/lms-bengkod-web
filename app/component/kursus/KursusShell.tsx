@@ -6,7 +6,7 @@ import VionaChat from "@/app/component/kursus/chatbot/VionaChat";
 import CourseLockGuard from "@/app/component/kursus/CourseLockGuard";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 
 export default function KursusShell({ children }: { children: React.ReactNode }) {
@@ -26,6 +26,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
   } = useKursusContext();
 
   const router = useRouter();
+  const pathname = usePathname();
   const [isSearchDropdownOpen, setIsSearchDropdownOpen] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
@@ -69,22 +70,61 @@ export default function KursusShell({ children }: { children: React.ReactNode })
     }
   };
 
+  // Derive active index in flattenedLessons for accurate Next/Previous sequential navigation
+  const pathParts = pathname ? pathname.split("/") : [];
+  const currentUrlType = pathParts[3] || "";
+  const currentUrlId = Number(pathParts[4]) || 0;
+
+  const currentLessonIndex = flattenedLessons.findIndex((item) => {
+    if (currentUrlType && currentUrlId) {
+      return item.id === currentUrlId && item.urlType === currentUrlType;
+    }
+    if (currentArticle?.id) {
+      return item.id === currentArticle.id;
+    }
+    return false;
+  });
+
+  const prevLesson = currentLessonIndex > 0 ? flattenedLessons[currentLessonIndex - 1] : null;
+  const nextLesson =
+    currentLessonIndex >= 0 && currentLessonIndex < flattenedLessons.length - 1
+      ? flattenedLessons[currentLessonIndex + 1]
+      : null;
+
   const handlePrev = () => {
+    if (prevLesson) {
+      router.push(`/kursus/${courseId}/${prevLesson.urlType}/${prevLesson.id}`);
+      return;
+    }
     if (currentArticle?.prev) {
-      let prevType = "sub-section";
-      if (currentArticle.prev.type === "SUB_SUB_SECTION") prevType = "sub-sub-section";
-      else if (currentArticle.prev.type === "QUIZ") prevType = "quiz";
-      else if (currentArticle.prev.type === "ASSIGNMENT") prevType = "assignment";
+      const prevType =
+        (currentArticle.prev as any).routeType ||
+        (currentArticle.prev.type === "SUB_SUB_SECTION"
+          ? "sub-sub-section"
+          : currentArticle.prev.type === "QUIZ"
+          ? "quiz"
+          : currentArticle.prev.type === "ASSIGNMENT"
+          ? "assignment"
+          : "sub-section");
       router.push(`/kursus/${courseId}/${prevType}/${currentArticle.prev.id}`);
     }
   };
 
   const handleNext = () => {
+    if (nextLesson) {
+      router.push(`/kursus/${courseId}/${nextLesson.urlType}/${nextLesson.id}`);
+      return;
+    }
     if (currentArticle?.next) {
-      let nextType = "sub-section";
-      if (currentArticle.next.type === "SUB_SUB_SECTION") nextType = "sub-sub-section";
-      else if (currentArticle.next.type === "QUIZ") nextType = "quiz";
-      else if (currentArticle.next.type === "ASSIGNMENT") nextType = "assignment";
+      const nextType =
+        (currentArticle.next as any).routeType ||
+        (currentArticle.next.type === "SUB_SUB_SECTION"
+          ? "sub-sub-section"
+          : currentArticle.next.type === "QUIZ"
+          ? "quiz"
+          : currentArticle.next.type === "ASSIGNMENT"
+          ? "assignment"
+          : "sub-section");
       router.push(`/kursus/${courseId}/${nextType}/${currentArticle.next.id}`);
     }
   };
@@ -257,7 +297,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
                 <div className="flex items-center justify-between pt-6 pb-6 border-t border-neutral-100 mt-8 w-full">
                   <button
                     onClick={handlePrev}
-                    disabled={!currentArticle?.prev}
+                    disabled={!prevLesson && !currentArticle?.prev}
                     className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A1931] hover:bg-[#06122C] text-white text-xs md:text-sm font-semibold transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -269,7 +309,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
 
                   <button
                     onClick={handleNext}
-                    disabled={!currentArticle?.next}
+                    disabled={!nextLesson && !currentArticle?.next}
                     className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A1931] hover:bg-[#06122C] text-white text-xs md:text-sm font-semibold transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <span>Selanjutnya</span>

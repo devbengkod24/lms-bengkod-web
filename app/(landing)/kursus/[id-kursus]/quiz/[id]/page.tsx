@@ -120,24 +120,42 @@ export default function QuizPage() {
         sortedSections.forEach((section: any) => {
           const isSectionLevel = section.type?.toUpperCase() === "QUIZ" || section.type?.toUpperCase() === "ASSIGNMENT";
           if (isSectionLevel) {
-            allItems.push({ id: section.id, name: section.title || section.name, type: section.type?.toUpperCase() || "QUIZ" });
+            allItems.push({
+              id: section.id,
+              name: section.title || section.name,
+              type: section.type?.toUpperCase() || "QUIZ",
+              routeType: section.type?.toUpperCase() === "QUIZ" ? "quiz" : "assignment",
+            });
             return;
           }
-          const sortedSubs = [...(section.sub_sections || [])].sort((a: any, b: any) => a.sort_order - b.sort_order);
+          const sortedSubs = [...(section.sub_sections || [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
           sortedSubs.forEach((sub: any) => {
-            allItems.push({ id: sub.id, name: sub.title, type: "SUB_SECTION" });
-            const sortedSubSubs = [...(sub.sub_sub_sections || [])].sort((a: any, b: any) => a.sort_order - b.sort_order);
-            sortedSubSubs.forEach((subSub: any) => {
-              allItems.push({ id: subSub.id, name: subSub.title, type: "SUB_SUB_SECTION" });
-            });
+            const sortedSubSubs = [...(sub.sub_sub_sections || [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+            if (sortedSubSubs.length > 0) {
+              sortedSubSubs.forEach((subSub: any) => {
+                allItems.push({
+                  id: subSub.id,
+                  name: subSub.title,
+                  type: subSub.type?.toUpperCase() || "SUB_SUB_SECTION",
+                  routeType: "sub-sub-section",
+                });
+              });
+            } else {
+              allItems.push({
+                id: sub.id,
+                name: sub.title,
+                type: sub.type?.toUpperCase() || "SUB_SECTION",
+                routeType: "sub-section",
+              });
+            }
           });
         });
 
         const currentIndex = allItems.findIndex(
-          (a) => a.id === quizId && a.type === "QUIZ"
+          (a) => a.id === quizId && (a.routeType === "quiz" || a.type === "QUIZ")
         );
         const prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
-        const nextItem = currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
+        const nextItem = currentIndex >= 0 && currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
 
         const response = await getContentDetail(idKursus, "section", quizId);
         const data = response.data || response;
@@ -156,8 +174,8 @@ export default function QuizPage() {
           id: data.id,
           title: data.title,
           type: "QUIZ",
-          prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null,
-          next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null,
+          prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type, routeType: (prevItem as any).routeType } : null,
+          next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type, routeType: (nextItem as any).routeType } : null,
         });
 
         if (isStudent) {

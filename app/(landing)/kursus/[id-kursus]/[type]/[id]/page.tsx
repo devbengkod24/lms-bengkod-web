@@ -167,21 +167,41 @@ export default function ContentPage() {
           });
         }
 
-        const allItems: { id: number; name: string; type: string }[] = [];
-        sections.forEach((section: any) => {
-          if (section.type && section.type !== "SECTION") {
+        const allItems: { id: number; name: string; type: string; routeType: string }[] = [];
+        const sortedSections = [...sections].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+        sortedSections.forEach((section: any) => {
+          const isSectionQuiz = section.type?.toUpperCase() === "QUIZ";
+          const isSectionAssignment = section.type?.toUpperCase() === "ASSIGNMENT";
+          if (isSectionQuiz || isSectionAssignment) {
             // Section top-level yang bukan container (mis. QUIZ/ASSIGNMENT langsung di top-level),
             // jadi dia sendiri yang navigable — bukan isi sub_sections-nya.
-            allItems.push({ id: section.id, name: section.name ?? section.title, type: section.type });
+            allItems.push({
+              id: section.id,
+              name: section.name ?? section.title,
+              type: isSectionQuiz ? "QUIZ" : "ASSIGNMENT",
+              routeType: isSectionQuiz ? "quiz" : "assignment",
+            });
             return;
           }
-          (section.sub_sections || []).forEach((sub: any) => {
-            const hasSubSub = sub.sub_sub_sections && sub.sub_sub_sections.length > 0;
+          const sortedSubs = [...(section.sub_sections || [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+          sortedSubs.forEach((sub: any) => {
+            const sortedSubSubs = [...(sub.sub_sub_sections || [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+            const hasSubSub = sortedSubSubs.length > 0;
             if (!hasSubSub) {
-              allItems.push({ id: sub.id, name: sub.title, type: "SUB_SECTION" });
+              allItems.push({
+                id: sub.id,
+                name: sub.title,
+                type: sub.type?.toUpperCase() || "SUB_SECTION",
+                routeType: "sub-section",
+              });
             } else {
-              (sub.sub_sub_sections || []).forEach((subSub: any) => {
-                allItems.push({ id: subSub.id, name: subSub.title, type: "SUB_SUB_SECTION" });
+              sortedSubSubs.forEach((subSub: any) => {
+                allItems.push({
+                  id: subSub.id,
+                  name: subSub.title,
+                  type: subSub.type?.toUpperCase() || "SUB_SUB_SECTION",
+                  routeType: "sub-sub-section",
+                });
               });
             }
           });
@@ -195,9 +215,12 @@ export default function ContentPage() {
               : contentType === "assignment"
                 ? "ASSIGNMENT"
                 : "SUB_SUB_SECTION";
-        const currentIndex = allItems.findIndex((a) => a.id === contentId && a.type === currentTypeFilter);
+        const currentIndex = allItems.findIndex((a) => a.id === contentId && (a.routeType === contentType || a.type === currentTypeFilter));
         prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
-        nextItem = currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
+        nextItem = currentIndex >= 0 && currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
+
+        const navPrev = prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type, routeType: prevItem.routeType } : null;
+        const navNext = nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type, routeType: nextItem.routeType } : null;
 
         // ── helper: apply assignment submission data ──
         const applyAssignmentSubmission = (submissionData: any) => {
@@ -246,14 +269,14 @@ export default function ContentPage() {
                   setQuizStatusApi(submissionData.status || "");
                   setQuizStatus("submitted");
                   setAttemptState(submissionData);
-                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: navPrev, next: navNext });
                   return;
                 }
               } catch {
                 if (ignore) return;
                 setQuizStatus("start");
                 setAttemptState(null);
-                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: navPrev, next: navNext });
                 return;
               }
             } else {
@@ -312,7 +335,7 @@ export default function ContentPage() {
             blocks.sort((a, b) => a.sort_order - b.sort_order);
             setContentBlocks(blocks);
           }
-          setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+          setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SECTION", prev: navPrev, next: navNext });
           setContent("");
         } else if (contentType === "quiz" || contentType === "assignment") {
           // Final quiz / final assignment (top-level section)
@@ -337,14 +360,14 @@ export default function ContentPage() {
                   setQuizStatusApi(submissionData.status || "");
                   setQuizStatus("submitted");
                   setAttemptState(submissionData);
-                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: navPrev, next: navNext });
                   return;
                 }
               } catch {
                 if (ignore) return;
                 setQuizStatus("start");
                 setAttemptState(null);
-                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: navPrev, next: navNext });
                 return;
               }
             } else {
@@ -360,11 +383,11 @@ export default function ContentPage() {
                 if (submissionData.submission_id) applyAssignmentSubmission(submissionData);
               } catch { /* belum ada submission */ }
             }
-            setCurrentArticle({ id: detailData.id, title: detailData.title, type: "ASSIGNMENT", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+            setCurrentArticle({ id: detailData.id, title: detailData.title, type: "ASSIGNMENT", prev: navPrev, next: navNext });
             setContent("");
           } else {
             setContentTitle(detailData.title || "");
-            setCurrentArticle({ id: detailData.id, title: detailData.title, type: contentType === "quiz" ? "QUIZ" : "ASSIGNMENT", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+            setCurrentArticle({ id: detailData.id, title: detailData.title, type: contentType === "quiz" ? "QUIZ" : "ASSIGNMENT", prev: navPrev, next: navNext });
             setContent("");
           }
         } else {
@@ -388,13 +411,13 @@ export default function ContentPage() {
                   setQuizStatusApi(submissionData.status || "");
                   setQuizStatus("submitted");
                   setAttemptState(submissionData);
-                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: navPrev, next: navNext });
                   return;
                 }
               } catch {
                 setQuizStatus("start");
                 setAttemptState(null);
-                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: navPrev, next: navNext });
                 return;
               }
             } else {
@@ -452,7 +475,7 @@ export default function ContentPage() {
             blocks.sort((a, b) => a.sort_order - b.sort_order);
             setContentBlocks(blocks);
           }
-          setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+          setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SUB_SECTION", prev: navPrev, next: navNext });
           setContent("");
         }
       } catch (error) {
