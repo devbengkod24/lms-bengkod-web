@@ -569,11 +569,6 @@ export default function ContentPage() {
             )}
             {quizStatus !== "loading" && quizQuestions.length === 0 && (
               <div className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 md:p-8 flex-1 flex flex-col">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="px-2.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold tracking-wider rounded uppercase">
-                    QUIZ
-                  </span>
-                </div>
 
                 <div className="min-h-[200px] flex flex-col items-center justify-center text-center px-4">
                   <svg className="w-12 h-12 text-neutral3 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
