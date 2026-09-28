@@ -384,8 +384,9 @@ export default function KursusShell({ children }: { children: React.ReactNode })
               </svg>
             </button>
             {/* Scrollable Content Container */}
-            <div className="flex-1 overflow-y-auto pt-14 px-5 pb-6 sm:px-6 md:px-8 lg:p-10 flex flex-col scrollbar-thin">
-              <div className="w-full max-w-[650px] mx-auto min-h-full flex flex-col justify-between">
+            <div className="flex-1 overflow-y-auto pt-14 px-5 pb-6 sm:px-6 md:px-8 lg:px-10 lg:pt-10 flex flex-col scrollbar-thin">
+              <div className="w-full max-w-[650px] mx-auto min-h-full flex flex-col">
+                {/* Content Area */}
                 <div className="w-full flex-1 flex flex-col">
                   {/* Title */}
                   {currentArticle?.title && (
@@ -400,8 +401,8 @@ export default function KursusShell({ children }: { children: React.ReactNode })
                   </div>
                 </div>
 
-                {/* Bottom Navigation Buttons */}
-                <div className="flex items-center justify-between pt-6 border-t border-neutral-100 mt-8 w-full">
+                {/* Bottom Navigation Buttons — always pushed to the bottom */}
+                <div className="mt-auto pt-6 border-t border-neutral-100 flex items-center justify-between w-full">
                   <button
                     onClick={handlePrev}
                     disabled={!prevLesson && !currentArticle?.prev}
