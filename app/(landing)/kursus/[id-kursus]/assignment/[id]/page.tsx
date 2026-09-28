@@ -56,6 +56,19 @@ export default function AssignmentPage() {
         const currentIndex = allItems.findIndex(
           (a) => a.id === assignmentId && a.type === "ASSIGNMENT"
         );
+
+        if (currentIndex === -1) {
+          if (allItems.length > 0) {
+            const first = allItems[0];
+            const routeType = first.type === "QUIZ" ? "quiz" : first.type === "ASSIGNMENT" ? "assignment" : first.type === "SUB_SUB_SECTION" ? "sub-sub-section" : "sub-section";
+            router.replace(`/kursus/${idKursus}/${routeType}/${first.id}`);
+            return;
+          }
+          setCurrentArticle(null);
+          setAssignmentData(null);
+          return;
+        }
+
         const prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
         const nextItem = currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
 
