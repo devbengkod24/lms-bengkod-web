@@ -29,6 +29,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const [isSearchDropdownOpen, setIsSearchDropdownOpen] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
 
   // Auto-collapse on mobile screens
   useEffect(() => {
@@ -69,6 +70,65 @@ export default function KursusShell({ children }: { children: React.ReactNode })
       setSearchQuery("");
     }
   };
+
+  const closeMobileSearch = () => {
+    setIsMobileSearchOpen(false);
+    setIsSearchDropdownOpen(false);
+    setSearchQuery("");
+  };
+
+  // Tutup dengan tombol Esc + kunci scroll body saat overlay terbuka
+  useEffect(() => {
+    if (!isMobileSearchOpen) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeMobileSearch();
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMobileSearchOpen]);
+
+  // Render item hasil dipakai bersama oleh dropdown desktop & overlay mobile
+  const renderSearchResultItems = (onSelect: () => void) =>
+    searchResults.length === 0 ? (
+      <div className="p-4 text-center text-xs text-neutral-400">
+        Tidak ditemukan materi dengan kata kunci "{searchQuery}"
+      </div>
+    ) : (
+      searchResults.map((item) => (
+        <Link
+          key={`${item.urlType}-${item.id}`}
+          href={`/kursus/${courseId}/${item.urlType}/${item.id}`}
+          onClick={onSelect}
+          className="flex items-center justify-between p-2.5 rounded-xl hover:bg-[#F0F4F8] transition-colors group cursor-pointer"
+        >
+          <div className="min-w-0 pr-3">
+            <p className="text-xs font-semibold text-neutral-800 group-hover:text-neutral-900 truncate">
+              {item.title}
+            </p>
+            <p className="text-[11px] text-neutral-400 truncate">{item.sectionName}</p>
+          </div>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <span className="text-[10px] px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-600 font-medium">
+              {item.type}
+            </span>
+            {item.completed && (
+              <span className="w-3.5 h-3.5 rounded-full bg-[#16A34A] text-white flex items-center justify-center text-[8px]">
+                ✓
+              </span>
+            )}
+          </div>
+        </Link>
+      ))
+    );
 
   // Derive active index in flattenedLessons for accurate Next/Previous sequential navigation
   const pathParts = pathname ? pathname.split("/") : [];
@@ -156,18 +216,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
               </svg>
             </button>
 
-            {/* Mobile Sidebar toggle button */}
-            <button
-              onClick={toggleSidebar}
-              className="lg:hidden p-2 rounded-lg text-neutral-500 hover:bg-neutral-100 transition-colors"
-              title="Menu Kursus"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </svg>
-            </button>
+
 
             <Link href="/" className="flex items-center">
               <Image
@@ -181,8 +230,8 @@ export default function KursusShell({ children }: { children: React.ReactNode })
             </Link>
           </div>
 
-          {/* Center: Search Bar */}
-          <div ref={searchContainerRef} className="w-full max-w-xl mx-auto relative">
+          {/* Search bar desktop: di sebelah kiri, setelah logo */}
+          <div ref={searchContainerRef} className="hidden md:block md:ml-auto w-full max-w-sm lg:max-w-md relative">
             <form onSubmit={handleSearchSubmit} className="relative w-full">
               <div className="flex items-center bg-white border border-neutral-200 rounded-xl px-4 py-1.5 shadow-2xs focus-within:border-neutral-400 focus-within:ring-2 focus-within:ring-neutral-100 transition-all">
                 <input
@@ -209,73 +258,115 @@ export default function KursusShell({ children }: { children: React.ReactNode })
               </div>
             </form>
 
-            {/* Instant Search Results Dropdown */}
             {isSearchDropdownOpen && searchQuery.trim().length > 0 && (
               <div className="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl shadow-xl border border-neutral-200 max-h-80 overflow-y-auto z-50 p-2 space-y-1 scrollbar-thin">
-                {searchResults.length === 0 ? (
-                  <div className="p-4 text-center text-xs text-neutral-400">
-                    Tidak ditemukan materi dengan kata kunci "{searchQuery}"
-                  </div>
-                ) : (
-                  searchResults.map((item) => (
-                    <Link
-                      key={`${item.urlType}-${item.id}`}
-                      href={`/kursus/${courseId}/${item.urlType}/${item.id}`}
-                      onClick={() => {
-                        setIsSearchDropdownOpen(false);
-                        setSearchQuery("");
-                      }}
-                      className="flex items-center justify-between p-2.5 rounded-xl hover:bg-[#F0F4F8] transition-colors group cursor-pointer"
-                    >
-                      <div className="min-w-0 pr-3">
-                        <p className="text-xs font-semibold text-neutral-800 group-hover:text-neutral-900 truncate">
-                          {item.title}
-                        </p>
-                        <p className="text-[11px] text-neutral-400 truncate">
-                          {item.sectionName}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2 flex-shrink-0">
-                        <span className="text-[10px] px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-600 font-medium">
-                          {item.type}
-                        </span>
-                        {item.completed && (
-                          <span className="w-3.5 h-3.5 rounded-full bg-[#16A34A] text-white flex items-center justify-center text-[8px]">
-                            ✓
-                          </span>
-                        )}
-                      </div>
-                    </Link>
-                  ))
-                )}
+                {renderSearchResultItems(() => {
+                  setIsSearchDropdownOpen(false);
+                  setSearchQuery("");
+                })}
               </div>
             )}
           </div>
 
-          {/* Right: "← Kembali ke Kursus" Button & Mobile Viona Toggle */}
-          <div className="flex items-center gap-2 flex-shrink-0">
-
-
-            {/* Mobile Viona Toggle Button */}
+          {/* Right: tombol search mobile, didorong ke kanan */}
+          <div className="ml-auto flex items-center gap-2 flex-shrink-0">
             <button
-              onClick={toggleViona}
-              className="lg:hidden p-2 rounded-xl text-neutral-600 hover:bg-neutral-100 transition-colors"
-              title="Viona AI"
+              type="button"
+              onClick={() => setIsMobileSearchOpen(true)}
+              aria-label="Cari materi"
+              title="Cari materi"
+              className="md:hidden w-9 h-9 rounded-xl bg-primary1 hover:bg-primary2 text-white flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer shadow-2xs active:scale-95"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <rect width="18" height="18" x="3" y="3" rx="4" />
-                <line x1="8" y1="9" x2="16" y2="9" />
-                <line x1="8" y1="13" x2="16" y2="13" />
-                <line x1="8" y1="17" x2="12" y2="17" />
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
             </button>
           </div>
         </header>
 
+        {/* ── Mobile: overlay pencarian layar penuh (di luar header) ── */}
+        {isMobileSearchOpen && (
+          <div className="md:hidden fixed inset-0 z-[60] bg-white flex flex-col">
+            {/* Bar pencarian + Batal */}
+            <div className="px-4 pt-4 pb-3 border-b border-neutral-100 flex-shrink-0">
+              <form onSubmit={handleSearchSubmit} className="flex items-center gap-3">
+                <div className="flex-1 min-w-0 flex items-center gap-2.5 h-11 px-3.5 rounded-2xl border border-neutral-500 bg-white">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="text-neutral-500 flex-shrink-0"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input
+                    type="text"
+                    autoFocus
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Cari materi atau judul ..."
+                    className="flex-1 min-w-0 bg-transparent text-sm text-neutral-800 placeholder-neutral-400 outline-none"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={closeMobileSearch}
+                  className="text-sm font-semibold text-neutral-700 hover:text-neutral-900 flex-shrink-0 cursor-pointer"
+                >
+                  Batal
+                </button>
+              </form>
+            </div>
+
+            {/* Hasil pencarian */}
+            <div className="flex-1 overflow-y-auto p-2 space-y-1 scrollbar-thin">
+              {searchQuery.trim().length > 0 && renderSearchResultItems(closeMobileSearch)}
+            </div>
+          </div>
+        )}
+
+
         {/* ── Main Layout Body (3 Columns) ── */}
         <main className="flex-1 flex overflow-hidden p-3 md:p-5 gap-3 md:gap-5 bg-[#F4F6F9] relative">
-          {/* Left Column: Course Sidebar */}
-          <NavigationSidebar />
+          {/* Left Column: Course Sidebar — hidden on mobile, shown on lg+ */}
+          <div className="hidden lg:flex">
+            <NavigationSidebar />
+          </div>
+
+          {/* Mobile Sidebar Overlay */}
+          {!isSidebarCollapsed && (
+            <div className="lg:hidden fixed inset-0 z-40 flex">
+              {/* Backdrop */}
+              <div
+                className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+                onClick={toggleSidebar}
+              />
+              {/* Drawer */}
+              <div className="relative z-10 w-[300px] h-full bg-white shadow-2xl flex flex-col overflow-hidden">
+                <NavigationSidebar />
+              </div>
+            </div>
+          )}
+
+          {/* Mobile FAB: Floating sidebar toggle button */}
+          <button
+            onClick={toggleSidebar}
+            className="lg:hidden fixed top-20 left-3 z-30 w-8 h-8 rounded-full bg-primary1 hover:bg-primary2 text-white shadow-lg flex items-center justify-center transition-all active:scale-95"
+            title="Menu Kursus"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
 
           {/* Middle Column: Course Content Card */}
           <div className="flex-1 bg-white rounded-2xl md:rounded-3xl border border-neutral-200/80 shadow-xs flex flex-col overflow-hidden min-w-0 transition-all duration-300 ease-in-out">
@@ -326,10 +417,41 @@ export default function KursusShell({ children }: { children: React.ReactNode })
             </div>
           </div>
 
-          {/* Right Column: Viona AI Assistant */}
-          <VionaChat />
+          {/* Right Column: Viona AI Assistant — hidden on mobile */}
+          <div className="hidden lg:flex">
+            <VionaChat />
+          </div>
+
+          {/* Mobile Viona Overlay */}
+          {!isVionaCollapsed && (
+            <div className="lg:hidden fixed inset-0 z-40 flex justify-end">
+              {/* Backdrop */}
+              <div
+                className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+                onClick={toggleViona}
+              />
+              {/* Drawer from right */}
+              <div className="relative z-10 w-[300px] h-full bg-white shadow-2xl flex flex-col overflow-hidden">
+                <VionaChat />
+              </div>
+            </div>
+          )}
+
+          {/* Mobile FAB: Floating Viona toggle button — top right */}
+          <button
+            onClick={toggleViona}
+            className="lg:hidden fixed top-20 right-3 z-30 w-8 h-8 rounded-full bg-primary1 hover:bg-primary2 text-white shadow-lg flex items-center justify-center transition-all active:scale-95"
+            title="Viona AI"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="4" />
+              <line x1="8" y1="9" x2="16" y2="9" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="12" y2="17" />
+            </svg>
+          </button>
         </main>
       </div>
-    </CourseLockGuard>
+    </CourseLockGuard >
   );
 }
