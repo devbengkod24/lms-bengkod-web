@@ -266,11 +266,20 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
               {isSpecialType ? (
                 <Link
                   href={`/kursus/${courseId}/${isQuiz ? "quiz" : "assignment"}/${section.id}`}
-                  className={`w-full py-2 px-3 rounded-xl flex items-center justify-between transition-all group ${
+                  className={`w-full py-2 px-3 rounded-xl flex items-center gap-2.5 transition-all group ${
                     isSpecialActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
                   }`}
                 >
-                  <div className="flex-1 min-w-0 pr-2">
+                  <div className="flex-shrink-0">
+                    {isCompletedSection ? (
+                      <CompletedIcon />
+                    ) : isSpecialActive ? (
+                      <ActivePlayIcon />
+                    ) : (
+                      <UncompletedIcon />
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
                     <span className="text-[11px] font-semibold text-neutral-400 block tracking-wider uppercase">
                       Bab {sIdx + 1}
                     </span>
@@ -280,15 +289,6 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                     <span className="text-[11px] text-neutral-400 block mt-0.5">
                       {isQuiz ? "Quiz" : "Assignment"}
                     </span>
-                  </div>
-                  <div className="flex-shrink-0">
-                    {isCompletedSection ? (
-                      <CompletedIcon />
-                    ) : isSpecialActive ? (
-                      <ActivePlayIcon />
-                    ) : (
-                      <UncompletedIcon />
-                    )}
                   </div>
                 </Link>
               ) : (
@@ -355,26 +355,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                               onClick={() => {
                                 setExpandedSubSections((prev) => new Set([...prev, sub.id]));
                               }}
-                              className="flex-1 min-w-0 pr-2 cursor-pointer"
+                              className="flex-1 min-w-0 pr-2 cursor-pointer flex items-center gap-2.5"
                             >
-                              <span
-                                className={`text-xs block break-words leading-snug ${
-                                  isParentActive
-                                    ? "font-bold text-neutral-900"
-                                    : "font-semibold text-neutral-800 group-hover:text-neutral-900"
-                                }`}
-                              >
-                                {sub.title}
-                              </span>
-                              <span className="text-[11px] text-neutral-400 block mt-0.5">
-                                {getItemTypeLabel(sub.type)}
-                              </span>
-                            </Link>
-
-                            <div className="flex items-center gap-1.5 flex-shrink-0">
-                              <span className="text-[11px] text-neutral-400 font-medium">
-                                {completedSubSubCount}/{subSubs.length}
-                              </span>
                               <div className="flex-shrink-0">
                                 {isSubCompleted ? (
                                   <CompletedIcon />
@@ -384,6 +366,26 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                                   <UncompletedIcon />
                                 )}
                               </div>
+                              <div className="flex-1 min-w-0">
+                                <span
+                                  className={`text-xs block break-words leading-snug ${
+                                    isParentActive
+                                      ? "font-bold text-neutral-900"
+                                      : "font-semibold text-neutral-800 group-hover:text-neutral-900"
+                                  }`}
+                                >
+                                  {sub.title}
+                                </span>
+                                <span className="text-[11px] text-neutral-400 block mt-0.5">
+                                  {getItemTypeLabel(sub.type)}
+                                </span>
+                              </div>
+                            </Link>
+
+                            <div className="flex items-center gap-1.5 flex-shrink-0">
+                              <span className="text-[11px] text-neutral-400 font-medium">
+                                {completedSubSubCount}/{subSubs.length}
+                              </span>
                               <button
                                 type="button"
                                 onClick={(e) => {
@@ -412,7 +414,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
 
                           {/* Sub-sub-sections */}
                           {isSubExpanded && (
-                            <div className="pl-3 space-y-1">
+                            <div className="pl-4 space-y-1">
                               {subSubs.map((subSub) => {
                                 const isSubSubActive =
                                   currentType === "sub-sub-section" && subSub.id === currentIdFromUrl;
@@ -424,11 +426,20 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                                   <Link
                                     key={subSub.id}
                                     href={`/kursus/${courseId}/sub-sub-section/${subSub.id}`}
-                                    className={`py-1.5 px-3 rounded-xl flex items-center justify-between transition-all group ${
+                                    className={`py-1.5 px-3 rounded-xl flex items-center gap-2.5 transition-all group ${
                                       isSubSubActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
                                     }`}
                                   >
-                                    <div className="flex-1 min-w-0 pr-2">
+                                    <div className="flex-shrink-0">
+                                      {isSubSubCompleted ? (
+                                        <CompletedIcon />
+                                      ) : isSubSubActive ? (
+                                        <ActivePlayIcon />
+                                      ) : (
+                                        <UncompletedIcon />
+                                      )}
+                                    </div>
+                                    <div className="flex-1 min-w-0">
                                       <span
                                         className={`text-xs block break-words leading-snug ${
                                           isSubSubActive
@@ -441,15 +452,6 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                                       <span className="text-[11px] text-neutral-400 block mt-0.5">
                                         {getItemTypeLabel(subSub.type)}
                                       </span>
-                                    </div>
-                                    <div className="flex-shrink-0">
-                                      {isSubSubCompleted ? (
-                                        <CompletedIcon />
-                                      ) : isSubSubActive ? (
-                                        <ActivePlayIcon />
-                                      ) : (
-                                        <UncompletedIcon />
-                                      )}
                                     </div>
                                   </Link>
                                 );
@@ -465,11 +467,20 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                       <Link
                         key={sub.id}
                         href={`/kursus/${courseId}/sub-section/${sub.id}`}
-                        className={`py-1.5 px-3 rounded-xl flex items-center justify-between transition-all group ${
+                        className={`py-1.5 px-3 rounded-xl flex items-center gap-2.5 transition-all group ${
                           isDirectlyActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
                         }`}
                       >
-                        <div className="flex-1 min-w-0 pr-2">
+                        <div className="flex-shrink-0">
+                          {isSubCompleted ? (
+                            <CompletedIcon />
+                          ) : isDirectlyActive ? (
+                            <ActivePlayIcon />
+                          ) : (
+                            <UncompletedIcon />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
                           <span
                             className={`text-xs block break-words leading-snug ${
                               isDirectlyActive
@@ -482,15 +493,6 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                           <span className="text-[11px] text-neutral-400 block mt-0.5">
                             {getItemTypeLabel(sub.type)}
                           </span>
-                        </div>
-                        <div className="flex-shrink-0">
-                          {isSubCompleted ? (
-                            <CompletedIcon />
-                          ) : isDirectlyActive ? (
-                            <ActivePlayIcon />
-                          ) : (
-                            <UncompletedIcon />
-                          )}
                         </div>
                       </Link>
                     );
