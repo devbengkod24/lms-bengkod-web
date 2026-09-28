@@ -104,7 +104,7 @@ const DetailKursusPage = () => {
 
   const [isLoading, setIsLoading] = useState(true);
   const [isLogin, setIsLogin] = useState(false);
-  const [firstSubSectionId, setFirstSubSectionId] = useState<number | null>(null);
+  const [firstItem, setFirstItem] = useState<{ id: number; routeType: string } | null>(null);
   const [detailKursus, setDetailKursus] = useState({
     id: 0,
     title: "",
@@ -154,14 +154,32 @@ const DetailKursusPage = () => {
         try {
           const res = await getCourseSectionsClient(idKursus);
           const sections = res?.data?.sections || res?.sections || [];
-          for (const s of sections) {
+          const publishedSections = sections.filter((s: any) => s.is_published === true || s.is_published === 1);
+          const sortedSections = [...publishedSections].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+          for (const s of sortedSections) {
+            const isQuiz = s.type?.toUpperCase() === "QUIZ";
+            const isAssignment = s.type?.toUpperCase() === "ASSIGNMENT";
+            if (isQuiz || isAssignment) {
+              setFirstItem({ id: s.id, routeType: isQuiz ? "quiz" : "assignment" });
+              break;
+            }
             if (s.sub_sections && s.sub_sections.length > 0) {
-              const uncompleted = s.sub_sections.find(
+              const sortedSubs = [...s.sub_sections].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+              const uncompleted = sortedSubs.find(
                 (sub: any) => !sub.is_completed && !sub.completed
               );
-              const target = uncompleted || s.sub_sections[0];
+              const target = uncompleted || sortedSubs[0];
               if (target?.id) {
-                setFirstSubSectionId(target.id);
+                if (target.sub_sub_sections && target.sub_sub_sections.length > 0) {
+                  const sortedSubSubs = [...target.sub_sub_sections].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+                  const uncompletedSubSub = sortedSubSubs.find(
+                    (ss: any) => !ss.is_completed && !ss.completed
+                  );
+                  const targetSubSub = uncompletedSubSub || sortedSubSubs[0];
+                  setFirstItem({ id: targetSubSub.id, routeType: "sub-sub-section" });
+                } else {
+                  setFirstItem({ id: target.id, routeType: "sub-section" });
+                }
                 break;
               }
             }
@@ -424,8 +442,11 @@ const DetailKursusPage = () => {
               {isLogin ? (
                 <button
                   onClick={() => {
-                    const targetSubId = firstSubSectionId || 1;
-                    router.push(`/kursus/${idKursus}/sub-section/${targetSubId}`);
+                    if (firstItem) {
+                      router.push(`/kursus/${idKursus}/${firstItem.routeType}/${firstItem.id}`);
+                    } else {
+                      router.push(`/kursus/${idKursus}/sub-section/1`);
+                    }
                   }}
                   className="flex items-center justify-center gap-2 bg-primary1 text-white font-semibold text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-primary1/30 hover:-translate-y-0.5 hover:shadow-xl transition-all w-full cursor-pointer"
                 >
