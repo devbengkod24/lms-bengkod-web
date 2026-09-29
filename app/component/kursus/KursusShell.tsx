@@ -397,7 +397,8 @@ export default function KursusShell({ children }: { children: React.ReactNode })
             {/* Scrollable Content Container */}
             <div
               ref={contentScrollRef}
-              className="flex-1 overflow-y-auto px-5 sm:px-6 md:px-8 lg:px-10 scrollbar-thin"
+              style={{ scrollbarGutter: "stable" }}
+              className="flex-1 overflow-y-auto px-5 sm:px-6 md:px-8 lg:px-10 scrollbar-thin [scrollbar-gutter:stable]"
             >
               <div className="w-full max-w-[650px] mx-auto min-h-full flex flex-col pt-14 lg:pt-10 pb-10 md:pb-12">
                 {/* Content Area */}
@@ -420,7 +421,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
                   <button
                     onClick={handlePrev}
                     disabled={!prevLesson && !currentArticle?.prev}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary1 hover:bg-primary2 text-white text-xs md:text-sm font-semibold transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    className="min-w-[130px] justify-center flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary1 hover:bg-primary2 text-white text-xs md:text-sm font-semibold transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <line x1="19" y1="12" x2="5" y2="12" />
@@ -432,7 +433,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
                   <button
                     onClick={handleNext}
                     disabled={!nextLesson && !currentArticle?.next}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary1 hover:bg-primary2 text-white text-xs md:text-sm font-semibold transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    className="min-w-[130px] justify-center flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary1 hover:bg-primary2 text-white text-xs md:text-sm font-semibold transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <span>Selanjutnya</span>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
