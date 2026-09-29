@@ -30,6 +30,14 @@ export default function KursusShell({ children }: { children: React.ReactNode })
   const [isSearchDropdownOpen, setIsSearchDropdownOpen] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+  const contentScrollRef = useRef<HTMLDivElement>(null);
+
+  // Reset scroll position to top whenever navigating to a new article/lesson
+  useEffect(() => {
+    if (contentScrollRef.current) {
+      contentScrollRef.current.scrollTop = 0;
+    }
+  }, [pathname]);
 
   // Auto-collapse on mobile screens
   useEffect(() => {
@@ -384,8 +392,11 @@ export default function KursusShell({ children }: { children: React.ReactNode })
               </svg>
             </button>
             {/* Scrollable Content Container */}
-            <div className="flex-1 overflow-y-auto pt-14 px-5 pb-6 sm:px-6 md:px-8 lg:px-10 lg:pt-10 flex flex-col scrollbar-thin">
-              <div className="w-full max-w-[650px] mx-auto min-h-full flex flex-col">
+            <div
+              ref={contentScrollRef}
+              className="flex-1 overflow-y-auto pt-14 px-5 sm:px-6 md:px-8 lg:px-10 lg:pt-10 flex flex-col scrollbar-thin"
+            >
+              <div className="w-full max-w-[650px] mx-auto min-h-full flex flex-col pb-6 sm:pb-8">
                 {/* Content Area */}
                 <div className="w-full flex-1 flex flex-col">
                   {/* Title */}
@@ -396,13 +407,13 @@ export default function KursusShell({ children }: { children: React.ReactNode })
                   )}
 
                   {/* Content Body */}
-                  <div className="flex-1 w-full">
+                  <div className="flex-1 w-full pb-8">
                     {children}
                   </div>
                 </div>
 
-                {/* Bottom Navigation Buttons — always pushed to the bottom */}
-                <div className="mt-auto pt-6 border-t border-neutral-100 flex items-center justify-between w-full">
+                {/* Bottom Navigation Buttons — always inside card, pushed to the bottom if short, or reached after scrolling */}
+                <div className="mt-auto pt-8 flex items-center justify-between w-full">
                   <button
                     onClick={handlePrev}
                     disabled={!prevLesson && !currentArticle?.prev}

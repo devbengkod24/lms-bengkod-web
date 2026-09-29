@@ -267,9 +267,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
               {isSpecialType ? (
                 <Link
                   href={`/kursus/${courseId}/${isQuiz ? "quiz" : "assignment"}/${section.id}`}
-                  className={`w-full py-2 px-3 rounded-xl flex items-center gap-2.5 transition-all group ${
-                    isSpecialActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
-                  }`}
+                  className={`w-full py-2 px-3 rounded-xl flex items-center gap-2.5 transition-all group ${isSpecialActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
+                    }`}
                 >
                   <div className="flex-shrink-0">
                     {isCompletedSection ? (
@@ -285,9 +284,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                       Bab {sIdx + 1}
                     </span>
                     <h4
-                      className={`text-xs font-semibold break-words leading-snug ${
-                        isSpecialActive ? "text-[#0047FF]" : "text-neutral-800"
-                      }`}
+                      className={`text-sm font-semibold break-words leading-snug ${isSpecialActive ? "text-[#0047FF]" : "text-neutral-800"
+                        }`}
                     >
                       {section.name}
                     </h4>
@@ -306,7 +304,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                     <span className="text-[11px] font-medium text-neutral-400 block tracking-wider uppercase">
                       Bab {sIdx + 1}
                     </span>
-                    <h4 className="text-xs font-semibold text-neutral-800 break-words leading-snug group-hover:text-neutral-900">
+                    <h4 className="text-sm font-semibold text-neutral-800 break-words leading-snug group-hover:text-neutral-900">
                       {section.name}
                     </h4>
                   </div>
@@ -316,9 +314,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                     viewBox="0 0 24 24"
                     strokeWidth="2.5"
                     stroke="currentColor"
-                    className={`w-3.5 h-3.5 text-neutral-400 transition-transform duration-200 flex-shrink-0 ${
-                      isExpanded ? "" : "-rotate-90"
-                    }`}
+                    className={`w-3.5 h-3.5 text-neutral-400 transition-transform duration-200 flex-shrink-0 ${isExpanded ? "" : "-rotate-90"
+                      }`}
                   >
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                   </svg>
@@ -351,9 +348,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                         <div key={sub.id} className="space-y-1">
                           {/* Parent row: Click row to navigate to sub-section, chevron to toggle */}
                           <div
-                            className={`py-1.5 px-3 rounded-xl flex items-center justify-between transition-all group ${
-                              isParentActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
-                            }`}
+                            className={`py-1.5 px-3 rounded-xl flex items-center justify-between transition-all group ${isParentActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
+                              }`}
                           >
                             <Link
                               href={`/kursus/${courseId}/sub-section/${sub.id}`}
@@ -373,11 +369,10 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                               </div>
                               <div className="flex-1 min-w-0">
                                 <span
-                                  className={`text-xs block break-words leading-snug ${
-                                    isParentActive
+                                  className={`text-sm block break-words leading-snug ${isParentActive
                                       ? "font-semibold text-[#0047FF]"
                                       : "font-medium text-neutral-700 group-hover:text-neutral-900"
-                                  }`}
+                                    }`}
                                 >
                                   {sub.title}
                                 </span>
@@ -407,9 +402,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                                   viewBox="0 0 24 24"
                                   strokeWidth="2.5"
                                   stroke="currentColor"
-                                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                                    isSubExpanded ? "" : "-rotate-90"
-                                  }`}
+                                  className={`w-3.5 h-3.5 transition-transform duration-200 ${isSubExpanded ? "" : "-rotate-90"
+                                    }`}
                                 >
                                   <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                                 </svg>
@@ -431,9 +425,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                                   <Link
                                     key={subSub.id}
                                     href={`/kursus/${courseId}/sub-sub-section/${subSub.id}`}
-                                    className={`py-1.5 px-3 rounded-xl flex items-center gap-2.5 transition-all group ${
-                                      isSubSubActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
-                                    }`}
+                                    className={`py-1.5 px-3 rounded-xl flex items-center gap-2.5 transition-all group ${isSubSubActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
+                                      }`}
                                   >
                                     <div className="flex-shrink-0">
                                       {isSubSubCompleted ? (
@@ -446,11 +439,10 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                                     </div>
                                     <div className="flex-1 min-w-0">
                                       <span
-                                        className={`text-xs block break-words leading-snug ${
-                                          isSubSubActive
+                                        className={`text-sm block break-words leading-snug ${isSubSubActive
                                             ? "font-semibold text-[#0047FF]"
                                             : "font-normal text-neutral-600 group-hover:text-neutral-900"
-                                        }`}
+                                          }`}
                                       >
                                         {subSub.title}
                                       </span>
@@ -472,9 +464,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                       <Link
                         key={sub.id}
                         href={`/kursus/${courseId}/sub-section/${sub.id}`}
-                        className={`py-1.5 px-3 rounded-xl flex items-center gap-2.5 transition-all group ${
-                          isDirectlyActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
-                        }`}
+                        className={`py-1.5 px-3 rounded-xl flex items-center gap-2.5 transition-all group ${isDirectlyActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
+                          }`}
                       >
                         <div className="flex-shrink-0">
                           {isSubCompleted ? (
@@ -487,11 +478,10 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                         </div>
                         <div className="flex-1 min-w-0">
                           <span
-                            className={`text-xs block break-words leading-snug ${
-                              isDirectlyActive
+                            className={`text-sm block break-words leading-snug ${isDirectlyActive
                                 ? "font-semibold text-[#0047FF]"
                                 : "font-normal text-neutral-600 group-hover:text-neutral-900"
-                            }`}
+                              }`}
                           >
                             {sub.title}
                           </span>

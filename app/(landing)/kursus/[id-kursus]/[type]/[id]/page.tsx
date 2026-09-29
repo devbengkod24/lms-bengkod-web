@@ -292,7 +292,7 @@ export default function ContentPage() {
                       sort_order: b.order || b.sort_order || (idx + 1),
                     });
                   });
-                } catch {}
+                } catch { }
               }
             }
             blocks.sort((a, b) => a.sort_order - b.sort_order);
@@ -432,7 +432,7 @@ export default function ContentPage() {
                       sort_order: b.order || b.sort_order || (idx + 1),
                     });
                   });
-                } catch {}
+                } catch { }
               }
             }
             blocks.sort((a, b) => a.sort_order - b.sort_order);
@@ -442,7 +442,7 @@ export default function ContentPage() {
           setContent("");
         }
       } catch (error) {
-        
+
       }
     };
     fetchArticleContent();
@@ -461,7 +461,7 @@ export default function ContentPage() {
         await markContentComplete(idKursus, apiType, contentId);
         addCompletedItem(contentId, apiType === "sub-section" ? "sub_section" : "sub_sub_section");
       } catch (error) {
-        
+
       }
     };
     markAsComplete();
@@ -506,7 +506,7 @@ export default function ContentPage() {
       addCompletedItem(contentId, completedLevel);
       toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
     } catch (error: any) {
-      
+
       toast.error(getApiErrorMessage(error, "Gagal mengirim jawaban. Silakan coba lagi."));
     } finally {
       setIsAssignmentSubmitting(false);
@@ -531,10 +531,10 @@ export default function ContentPage() {
       <style>{`
         .markdown-preview img { max-width: 720px !important; width: 100% !important; display: block !important; margin-left: auto !important; margin-right: auto !important; }
         .markdown-preview h1, .markdown-preview h2, .markdown-preview h3, .markdown-preview h4 { color: #111827; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.75rem; }
-        .markdown-preview p { color: #374151; line-height: 1.75; margin-bottom: 1.25rem; font-size: 0.9375rem; }
+        .markdown-preview p { color: #374151; line-height: 1.75; margin-bottom: 1.25rem; font-size: 0.875rem; }
         .markdown-preview ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 1.25rem; }
         .markdown-preview ol { list-style-type: decimal; padding-left: 1.25rem; margin-bottom: 1.25rem; }
-        .markdown-preview li { color: #374151; margin-bottom: 0.375rem; line-height: 1.6; font-size: 0.9375rem; }
+        .markdown-preview li { color: #374151; margin-bottom: 0.375rem; line-height: 1.6; font-size: 0.875rem; }
         .markdown-preview strong { color: #111827; font-weight: 700; }
         .quiz-radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #d1d5db; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
         .quiz-radio.correct { border-color: #185FA5; }
@@ -625,7 +625,7 @@ export default function ContentPage() {
                         addCompletedItem(contentId, completedLevel);
                       }
                     } catch (error) {
-                      
+
                       toast.error(getApiErrorMessage(error, "Gagal submitting quiz. Silakan coba lagi."));
                     }
                   }}
@@ -688,33 +688,33 @@ export default function ContentPage() {
                 <p className="text-xs text-neutral3 mt-1">Konten untuk artikel ini belum ditambahkan.</p>
               </div>
             ) : (
-            <div className="space-y-8">
-              {contentBlocks.map((block, index) => (
-                <div key={index}>
-                  {block.type === "richtext" && (
-                    <div className="markdown-preview prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: marked.parse(parseYoutube(block.content || ""), { renderer, breaks: true, gfm: true }) as string }} />
-                  )}
-                  {block.type === "video" && block.content && (
-                    <div style={{ display: "flex", justifyContent: "center" }}>
-                      <div style={{ width: "100%", maxWidth: "720px" }}>
-                        <iframe src={`https://www.youtube.com/embed/${block.content}`} style={{ width: "100%", aspectRatio: "16/9", borderRadius: "8px", display: "block" }} frameBorder="0" allowFullScreen />
+              <div className="space-y-8">
+                {contentBlocks.map((block, index) => (
+                  <div key={index}>
+                    {block.type === "richtext" && (
+                      <div className="markdown-preview prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: marked.parse(parseYoutube(block.content || ""), { renderer, breaks: true, gfm: true }) as string }} />
+                    )}
+                    {block.type === "video" && block.content && (
+                      <div style={{ display: "flex", justifyContent: "center" }}>
+                        <div style={{ width: "100%", maxWidth: "720px" }}>
+                          <iframe src={`https://www.youtube.com/embed/${block.content}`} style={{ width: "100%", aspectRatio: "16/9", borderRadius: "8px", display: "block" }} frameBorder="0" allowFullScreen />
+                        </div>
                       </div>
-                    </div>
-                  )}
-                  {block.type === "image" && (
-                    <img src={block.content} alt="" style={{ maxWidth: "720px", width: "100%", display: "block", margin: "0 auto", borderRadius: "8px" }} />
-                  )}
-                  {(block.type === "file_upload" || block.type === "file") && (
-                    <div className="border-2 border-dashed border-gray-200 rounded-lg min-h-[120px] flex flex-col items-center justify-center bg-neutral5">
-                      <svg className="w-10 h-10 text-neutral3 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
-                      </svg>
-                      <p className="text-sm text-neutral3">File upload</p>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+                    )}
+                    {block.type === "image" && (
+                      <img src={block.content} alt="" style={{ maxWidth: "720px", width: "100%", display: "block", margin: "0 auto", borderRadius: "8px" }} />
+                    )}
+                    {(block.type === "file_upload" || block.type === "file") && (
+                      <div className="border-2 border-dashed border-gray-200 rounded-lg min-h-[120px] flex flex-col items-center justify-center bg-neutral5">
+                        <svg className="w-10 h-10 text-neutral3 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                        <p className="text-sm text-neutral3">File upload</p>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             )}
           </>
         )}
