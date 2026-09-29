@@ -394,9 +394,9 @@ export default function KursusShell({ children }: { children: React.ReactNode })
             {/* Scrollable Content Container */}
             <div
               ref={contentScrollRef}
-              className="flex-1 overflow-y-auto pt-14 px-5 sm:px-6 md:px-8 lg:px-10 lg:pt-10 flex flex-col scrollbar-thin"
+              className="flex-1 overflow-y-auto px-5 sm:px-6 md:px-8 lg:px-10 scrollbar-thin"
             >
-              <div className="w-full max-w-[650px] mx-auto min-h-full flex flex-col pb-6 sm:pb-8">
+              <div className="w-full max-w-[650px] mx-auto min-h-full flex flex-col pt-14 lg:pt-10 pb-10 md:pb-12">
                 {/* Content Area */}
                 <div className="w-full flex-1 flex flex-col">
                   {/* Title */}
@@ -412,8 +412,8 @@ export default function KursusShell({ children }: { children: React.ReactNode })
                   </div>
                 </div>
 
-                {/* Bottom Navigation Buttons — always inside card, pushed to the bottom if short, or reached after scrolling */}
-                <div className="mt-auto pt-8 flex items-center justify-between w-full">
+                {/* Bottom Navigation Buttons — comfortably elevated above the card bottom */}
+                <div className="mt-auto pt-6 flex items-center justify-between w-full">
                   <button
                     onClick={handlePrev}
                     disabled={!prevLesson && !currentArticle?.prev}
