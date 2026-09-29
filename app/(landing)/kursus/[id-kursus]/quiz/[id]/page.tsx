@@ -186,6 +186,7 @@ export default function QuizPage() {
           id: data.id,
           title: data.title,
           type: "QUIZ",
+          urlType: "quiz",
           prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type, routeType: prevItem.routeType } : null,
           next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type, routeType: nextItem.routeType } : null,
         });

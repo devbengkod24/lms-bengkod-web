@@ -232,14 +232,14 @@ export default function ContentPage() {
                   setQuizStatusApi(submissionData.status || "");
                   setQuizStatus("submitted");
                   setAttemptState(submissionData);
-                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: navPrev, next: navNext });
+                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
                   return;
                 }
               } catch {
                 if (ignore) return;
                 setQuizStatus("start");
                 setAttemptState(null);
-                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: navPrev, next: navNext });
+                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
                 return;
               }
             } else {
@@ -298,7 +298,7 @@ export default function ContentPage() {
             blocks.sort((a, b) => a.sort_order - b.sort_order);
             setContentBlocks(blocks);
           }
-          setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SECTION", prev: navPrev, next: navNext });
+          setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SECTION", urlType: contentType, prev: navPrev, next: navNext });
           setContent("");
         } else if (contentType === "quiz" || contentType === "assignment") {
           // Final quiz / final assignment (top-level section)
@@ -323,14 +323,14 @@ export default function ContentPage() {
                   setQuizStatusApi(submissionData.status || "");
                   setQuizStatus("submitted");
                   setAttemptState(submissionData);
-                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: navPrev, next: navNext });
+                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
                   return;
                 }
               } catch {
                 if (ignore) return;
                 setQuizStatus("start");
                 setAttemptState(null);
-                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: navPrev, next: navNext });
+                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
                 return;
               }
             } else {
@@ -346,11 +346,11 @@ export default function ContentPage() {
                 if (submissionData.submission_id) applyAssignmentSubmission(submissionData);
               } catch { /* belum ada submission */ }
             }
-            setCurrentArticle({ id: detailData.id, title: detailData.title, type: "ASSIGNMENT", prev: navPrev, next: navNext });
+            setCurrentArticle({ id: detailData.id, title: detailData.title, type: "ASSIGNMENT", urlType: contentType, prev: navPrev, next: navNext });
             setContent("");
           } else {
             setContentTitle(detailData.title || "");
-            setCurrentArticle({ id: detailData.id, title: detailData.title, type: contentType === "quiz" ? "QUIZ" : "ASSIGNMENT", prev: navPrev, next: navNext });
+            setCurrentArticle({ id: detailData.id, title: detailData.title, type: contentType === "quiz" ? "QUIZ" : "ASSIGNMENT", urlType: contentType, prev: navPrev, next: navNext });
             setContent("");
           }
         } else {
@@ -374,13 +374,13 @@ export default function ContentPage() {
                   setQuizStatusApi(submissionData.status || "");
                   setQuizStatus("submitted");
                   setAttemptState(submissionData);
-                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: navPrev, next: navNext });
+                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
                   return;
                 }
               } catch {
                 setQuizStatus("start");
                 setAttemptState(null);
-                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: navPrev, next: navNext });
+                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
                 return;
               }
             } else {
@@ -438,7 +438,7 @@ export default function ContentPage() {
             blocks.sort((a, b) => a.sort_order - b.sort_order);
             setContentBlocks(blocks);
           }
-          setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SUB_SECTION", prev: navPrev, next: navNext });
+          setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SUB_SECTION", urlType: contentType, prev: navPrev, next: navNext });
           setContent("");
         }
       } catch (error) {

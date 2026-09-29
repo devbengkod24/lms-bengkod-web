@@ -173,30 +173,37 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
 
         {/* Vertical Stack of All Material Status Icons */}
         <div className="flex-1 w-full overflow-y-auto scrollbar-none flex flex-col items-center gap-3 py-1">
-          {flattenedLessons.map((item) => (
-            <Link
-              key={`${item.urlType}-${item.id}`}
-              href={`/kursus/${courseId}/${item.urlType}/${item.id}`}
-              title={`${item.title} (${item.completed ? "Selesai" : item.active ? "Sedang Dibaca" : "Belum Selesai"})`}
-              className="relative group p-1 flex items-center justify-center"
-            >
-              {item.completed ? (
-                <CompletedIcon />
-              ) : item.active ? (
-                <div className="relative flex items-center justify-center">
-                  <ActiveDotCircleIcon />
-                  <span className="absolute -inset-1 rounded-full border border-[#0047FF]/20 animate-pulse pointer-events-none" />
-                </div>
-              ) : (
-                <UncompletedIcon />
-              )}
+          {flattenedLessons.map((item) => {
+            const isItemActive =
+              currentIdFromUrl && currentType
+                ? item.urlType === currentType && item.id === currentIdFromUrl
+                : item.active;
 
-              {/* Tooltip on Hover */}
-              <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-neutral-900 text-white text-[11px] px-2.5 py-1 rounded-md shadow-lg whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
-                {item.title}
-              </div>
-            </Link>
-          ))}
+            return (
+              <Link
+                key={`${item.urlType}-${item.id}`}
+                href={`/kursus/${courseId}/${item.urlType}/${item.id}`}
+                title={`${item.title} (${item.completed ? "Selesai" : isItemActive ? "Sedang Dibaca" : "Belum Selesai"})`}
+                className="relative group p-1 flex items-center justify-center"
+              >
+                {item.completed ? (
+                  <CompletedIcon />
+                ) : isItemActive ? (
+                  <div className="relative flex items-center justify-center">
+                    <ActiveDotCircleIcon />
+                    <span className="absolute -inset-1 rounded-full border border-[#0047FF]/20 animate-pulse pointer-events-none" />
+                  </div>
+                ) : (
+                  <UncompletedIcon />
+                )}
+
+                {/* Tooltip on Hover */}
+                <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-neutral-900 text-white text-[11px] px-2.5 py-1 rounded-md shadow-lg whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
+                  {item.title}
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </aside>
     );

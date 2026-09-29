@@ -6,7 +6,7 @@ import {
   useState,
   ReactNode,
 } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, usePathname } from "next/navigation";
 import Cookies from "js-cookie";
 import { getStudentClassroomsV2 } from "@/app/api/student/dashboard";
 import { getClassroomDetail3 } from "@/app/api/student/course";
@@ -44,6 +44,7 @@ interface CurrentArticle {
   id: number;
   title: string;
   type?: string;
+  urlType?: "sub-section" | "sub-sub-section" | "quiz" | "assignment";
   prev?: { id: number; name: string; type?: string; routeType?: string } | null;
   next?: { id: number; name: string; type?: string; routeType?: string } | null;
 }
@@ -123,6 +124,11 @@ export function KursusProvider({
   const pathIdFromUrl = searchParams.get("path_id");
   const [isClassExpired, setIsClassExpired] = useState(initialIsClassExpired);
 
+  const pathname = usePathname();
+  const pathParts = pathname ? pathname.split("/") : [];
+  const currentUrlType = pathParts[3] || "";
+  const currentUrlId = Number(pathParts[4]) || 0;
+
   // Compute progress dynamically from completedItems so it updates without a page refresh
   const courseProgress = (() => {
     // Collect all trackable leaf-item keys from sections (namespaced by level to avoid cross-level id collisions)
@@ -154,24 +160,41 @@ export function KursusProvider({
       const isQuiz = section.type?.toUpperCase() === "QUIZ";
       const isAssignment = section.type?.toUpperCase() === "ASSIGNMENT";
       if (isQuiz || isAssignment) {
+        const secUrlType = isQuiz ? "quiz" : "assignment";
+        const isSecActive =
+          currentUrlId && currentUrlType
+            ? section.id === currentUrlId && currentUrlType === secUrlType
+            : currentArticle?.id === section.id &&
+              (currentArticle?.type === (isQuiz ? "QUIZ" : "ASSIGNMENT") || currentArticle?.urlType === secUrlType);
+
         list.push({
           id: section.id,
           title: section.name,
           type: isQuiz ? "QUIZ" : "ASSIGNMENT",
-          urlType: isQuiz ? "quiz" : "assignment",
+          urlType: secUrlType,
           sectionId: section.id,
           sectionIndex: sIdx,
           sectionName: section.name,
           completed: completedItems.includes(`section:${section.id}`),
-          active: currentArticle?.id === section.id && currentArticle?.type === (isQuiz ? "QUIZ" : "ASSIGNMENT"),
+          active: Boolean(isSecActive),
         });
         return;
       }
 
       const sortedSubs = [...(section.sub_sections || [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
       sortedSubs.forEach((sub) => {
-        const isCompleted = completedItems.includes(`sub_section:${sub.id}`);
-        const isActive = currentArticle?.id === sub.id;
+        const subSubs = sub.sub_sub_sections || [];
+        const hasSubSubs = subSubs.length > 0;
+        const isCompleted = hasSubSubs
+          ? subSubs.every((ss) => completedItems.includes(`sub_sub_section:${ss.id}`))
+          : completedItems.includes(`sub_section:${sub.id}`);
+
+        const isActive =
+          currentUrlId && currentUrlType
+            ? sub.id === currentUrlId && currentUrlType === "sub-section"
+            : currentArticle?.id === sub.id &&
+              (currentArticle?.type === "SUB_SECTION" || (!currentArticle?.type && currentArticle?.urlType === "sub-section"));
+
         list.push({
           id: sub.id,
           title: sub.title,
@@ -181,13 +204,18 @@ export function KursusProvider({
           sectionIndex: sIdx,
           sectionName: section.name,
           completed: isCompleted,
-          active: isActive,
+          active: Boolean(isActive),
         });
 
-        const sortedSubSubs = [...(sub.sub_sub_sections || [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+        const sortedSubSubs = [...subSubs].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
         sortedSubSubs.forEach((ss) => {
           const isSsCompleted = completedItems.includes(`sub_sub_section:${ss.id}`);
-          const isSsActive = currentArticle?.id === ss.id;
+          const isSsActive =
+            currentUrlId && currentUrlType
+              ? ss.id === currentUrlId && currentUrlType === "sub-sub-section"
+              : currentArticle?.id === ss.id &&
+                (currentArticle?.type === "SUB_SUB_SECTION" || (!currentArticle?.type && currentArticle?.urlType === "sub-sub-section"));
+
           list.push({
             id: ss.id,
             title: ss.title,
@@ -197,7 +225,7 @@ export function KursusProvider({
             sectionIndex: sIdx,
             sectionName: section.name,
             completed: isSsCompleted,
-            active: isSsActive,
+            active: Boolean(isSsActive),
           });
         });
       });

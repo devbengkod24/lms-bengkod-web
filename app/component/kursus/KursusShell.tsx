@@ -148,6 +148,9 @@ export default function KursusShell({ children }: { children: React.ReactNode })
       return item.id === currentUrlId && item.urlType === currentUrlType;
     }
     if (currentArticle?.id) {
+      if (currentArticle.urlType) {
+        return item.id === currentArticle.id && item.urlType === currentArticle.urlType;
+      }
       return item.id === currentArticle.id;
     }
     return false;

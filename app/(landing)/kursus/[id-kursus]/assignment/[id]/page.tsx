@@ -95,6 +95,7 @@ export default function AssignmentPage() {
           id: data.id,
           title: data.title,
           type: "ASSIGNMENT",
+          urlType: "assignment",
           prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type, routeType: (prevItem as any).routeType } : null,
           next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type, routeType: (nextItem as any).routeType } : null,
         });
