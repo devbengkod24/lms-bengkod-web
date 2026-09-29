@@ -170,16 +170,7 @@ const DetailKursusPage = () => {
               );
               const target = uncompleted || sortedSubs[0];
               if (target?.id) {
-                if (target.sub_sub_sections && target.sub_sub_sections.length > 0) {
-                  const sortedSubSubs = [...target.sub_sub_sections].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-                  const uncompletedSubSub = sortedSubSubs.find(
-                    (ss: any) => !ss.is_completed && !ss.completed
-                  );
-                  const targetSubSub = uncompletedSubSub || sortedSubSubs[0];
-                  setFirstItem({ id: targetSubSub.id, routeType: "sub-sub-section" });
-                } else {
-                  setFirstItem({ id: target.id, routeType: "sub-section" });
-                }
+                setFirstItem({ id: target.id, routeType: "sub-section" });
                 break;
               }
             }

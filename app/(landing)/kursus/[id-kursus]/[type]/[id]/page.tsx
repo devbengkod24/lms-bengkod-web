@@ -153,25 +153,21 @@ export default function ContentPage() {
           }
           const sortedSubs = [...(section.sub_sections || [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
           sortedSubs.forEach((sub: any) => {
+            allItems.push({
+              id: sub.id,
+              name: sub.title,
+              type: sub.type?.toUpperCase() || "SUB_SECTION",
+              routeType: "sub-section",
+            });
             const sortedSubSubs = [...(sub.sub_sub_sections || [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-            const hasSubSub = sortedSubSubs.length > 0;
-            if (!hasSubSub) {
+            sortedSubSubs.forEach((subSub: any) => {
               allItems.push({
-                id: sub.id,
-                name: sub.title,
-                type: sub.type?.toUpperCase() || "SUB_SECTION",
-                routeType: "sub-section",
+                id: subSub.id,
+                name: subSub.title,
+                type: subSub.type?.toUpperCase() || "SUB_SUB_SECTION",
+                routeType: "sub-sub-section",
               });
-            } else {
-              sortedSubSubs.forEach((subSub: any) => {
-                allItems.push({
-                  id: subSub.id,
-                  name: subSub.title,
-                  type: subSub.type?.toUpperCase() || "SUB_SUB_SECTION",
-                  routeType: "sub-sub-section",
-                });
-              });
-            }
+            });
           });
         });
 
@@ -214,22 +210,6 @@ export default function ContentPage() {
         };
 
         if (contentType === "sub-section") {
-          // Jika sub-section ini punya child sub-sub-section (berfungsi sebagai container/folder),
-          // redirect langsung ke child pertama
-          let matchedSub: any = null;
-          sections.forEach((section: any) => {
-            (section.sub_sections || []).forEach((sub: any) => {
-              if (sub.id === contentId) matchedSub = sub;
-            });
-          });
-          if (matchedSub && matchedSub.sub_sub_sections && matchedSub.sub_sub_sections.length > 0) {
-            const firstSubSub = matchedSub.sub_sub_sections[0];
-            if (firstSubSub?.id) {
-              router.replace(`/kursus/${idKursus}/sub-sub-section/${firstSubSub.id}`);
-              return;
-            }
-          }
-
           const responseDetail = await getSubSectionDetail(idKursus, contentId);
           if (ignore) return;
           const detailData = responseDetail.data || responseDetail;
