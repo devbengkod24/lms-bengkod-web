@@ -447,9 +447,9 @@ export default function KursusShell({ children }: { children: React.ReactNode })
           </div>
 
           {/* Right Column: Viona AI Assistant — hidden on mobile */}
-          <div className="hidden lg:flex">
+          {/* <div className="hidden lg:flex">
             <VionaChat />
-          </div>
+          </div> */}
 
           {/* Mobile Viona Overlay */}
           {!isVionaCollapsed && (

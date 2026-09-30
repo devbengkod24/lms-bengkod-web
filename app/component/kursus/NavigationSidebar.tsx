@@ -101,7 +101,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
 
   const [isStudent, setIsStudent] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Set<number>>(
-    new Set(sections.map((s) => s.id))
+    new Set()
   );
   const [expandedSubSections, setExpandedSubSections] = useState<Set<number>>(new Set());
 
@@ -111,7 +111,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
   }, []);
 
   useEffect(() => {
-    setExpandedSections(new Set(sections.map((s) => s.id)));
+    // Keep sections collapsed on data change
   }, [sections]);
 
   // Auto-expand active subsection
@@ -287,9 +287,6 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <span className="text-[11px] font-medium text-neutral-400 block tracking-wider uppercase">
-                      Bab {sIdx + 1}
-                    </span>
                     <h4
                       className={`text-sm font-semibold break-words leading-snug ${isSpecialActive ? "text-[#0047FF]" : "text-neutral-800"
                         }`}

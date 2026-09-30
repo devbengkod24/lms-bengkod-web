@@ -233,15 +233,15 @@ export function KursusProvider({
     return list;
   })();
 
-  const totalBabCount = Math.max(initialSections.length, 1);
+  // Only count regular content sections (not quiz/assignment) as "Bab"
+  const contentSections = initialSections.filter((sec) => {
+    const t = sec.type?.toUpperCase();
+    return t !== "QUIZ" && t !== "ASSIGNMENT";
+  });
+  const totalBabCount = Math.max(contentSections.length, 1);
   const completedBabCount = (() => {
-    if (initialSections.length === 0) return 0;
-    const completed = initialSections.filter((sec) => {
-      const isQuiz = sec.type?.toUpperCase() === "QUIZ";
-      const isAssignment = sec.type?.toUpperCase() === "ASSIGNMENT";
-      if (isQuiz || isAssignment) {
-        return completedItems.includes(`section:${sec.id}`);
-      }
+    if (contentSections.length === 0) return 0;
+    const completed = contentSections.filter((sec) => {
       const subs = sec.sub_sections || [];
       if (subs.length === 0) return false;
       return subs.every((sub) => {
