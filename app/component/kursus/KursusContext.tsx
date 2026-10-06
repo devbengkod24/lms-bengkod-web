@@ -6,7 +6,7 @@ import {
   useState,
   ReactNode,
 } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, usePathname } from "next/navigation";
 import Cookies from "js-cookie";
 import { getStudentClassroomsV2 } from "@/app/api/student/dashboard";
 import { getClassroomDetail3 } from "@/app/api/student/course";
@@ -25,6 +25,7 @@ interface SubSection {
   title: string;
   sort_order: number;
   completed: boolean;
+  type?: string;
   sub_sub_sections?: SubSubSection[];
 }
 
@@ -43,14 +44,28 @@ interface CurrentArticle {
   id: number;
   title: string;
   type?: string;
-  prev?: { id: number; name: string; type?: string } | null;
-  next?: { id: number; name: string; type?: string } | null;
+  urlType?: "sub-section" | "sub-sub-section" | "quiz" | "assignment";
+  prev?: { id: number; name: string; type?: string; routeType?: string } | null;
+  next?: { id: number; name: string; type?: string; routeType?: string } | null;
+}
+
+export interface FlattenedLesson {
+  id: number;
+  title: string;
+  type: "ARTICLE" | "QUIZ" | "ASSIGNMENT" | "VIDEO";
+  urlType: "sub-section" | "sub-sub-section" | "quiz" | "assignment";
+  sectionId: number;
+  sectionIndex: number;
+  sectionName: string;
+  completed: boolean;
+  active: boolean;
 }
 
 interface KursusContextType {
   courseId: string;
   sections: Section[];
   courseTitle: string;
+  courseCategory: string;
   courseProgress: number;
   completedItems: string[];
   currentArticle: CurrentArticle | null;
@@ -59,7 +74,15 @@ interface KursusContextType {
   isSidebarCollapsed: boolean;
   setSidebarCollapsed: (collapsed: boolean) => void;
   toggleSidebar: () => void;
+  isVionaCollapsed: boolean;
+  setVionaCollapsed: (collapsed: boolean) => void;
+  toggleViona: () => void;
   isClassExpired: boolean;
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
+  flattenedLessons: FlattenedLesson[];
+  completedBabCount: number;
+  totalBabCount: number;
 }
 
 const KursusContext = createContext<KursusContextType | null>(null);
@@ -75,6 +98,7 @@ export function KursusProvider({
   courseId,
   initialSections = [],
   initialTitle = "",
+  initialCategory = "Web Developer",
   initialProgress = 0,
   initialCompletedItems = [],
   isClassExpired: initialIsClassExpired = false,
@@ -84,12 +108,26 @@ export function KursusProvider({
   courseId: string;
   initialSections?: Section[];
   initialTitle?: string;
+  initialCategory?: string;
   initialProgress?: number;
   initialCompletedItems?: string[];
   isClassExpired?: boolean;
 }) {
   const [courseTitle] = useState(initialTitle);
+  const [courseCategory] = useState(initialCategory || "Web Developer");
   const [completedItems, setCompletedItems] = useState<string[]>(initialCompletedItems);
+  const [currentArticle, setCurrentArticle] = useState<CurrentArticle | null>(null);
+  const [isSidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [isVionaCollapsed, setVionaCollapsed] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const searchParams = useSearchParams();
+  const pathIdFromUrl = searchParams.get("path_id");
+  const [isClassExpired, setIsClassExpired] = useState(initialIsClassExpired);
+
+  const pathname = usePathname();
+  const pathParts = pathname ? pathname.split("/") : [];
+  const currentUrlType = pathParts[3] || "";
+  const currentUrlId = Number(pathParts[4]) || 0;
 
   // Compute progress dynamically from completedItems so it updates without a page refresh
   const courseProgress = (() => {
@@ -113,18 +151,148 @@ export function KursusProvider({
     const done = allItemKeys.filter((key) => completedItems.includes(key)).length;
     return Math.round((done / allItemKeys.length) * 100);
   })();
-  const [currentArticle, setCurrentArticle] = useState<CurrentArticle | null>(null);
-  const [isSidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const searchParams = useSearchParams();
-  const pathIdFromUrl = searchParams.get("path_id");
-  const [isClassExpired, setIsClassExpired] = useState(initialIsClassExpired);
+
+  // Flatten all navigable lessons for navigation, status lists, and search
+  const flattenedLessons: FlattenedLesson[] = (() => {
+    const list: FlattenedLesson[] = [];
+    const sortedSections = [...initialSections].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+    sortedSections.forEach((section, sIdx) => {
+      const isQuiz = section.type?.toUpperCase() === "QUIZ";
+      const isAssignment = section.type?.toUpperCase() === "ASSIGNMENT";
+      if (isQuiz || isAssignment) {
+        const secUrlType = isQuiz ? "quiz" : "assignment";
+        const isSecActive =
+          currentUrlId && currentUrlType
+            ? section.id === currentUrlId && currentUrlType === secUrlType
+            : currentArticle?.id === section.id &&
+              (currentArticle?.type === (isQuiz ? "QUIZ" : "ASSIGNMENT") || currentArticle?.urlType === secUrlType);
+
+        list.push({
+          id: section.id,
+          title: section.name,
+          type: isQuiz ? "QUIZ" : "ASSIGNMENT",
+          urlType: secUrlType,
+          sectionId: section.id,
+          sectionIndex: sIdx,
+          sectionName: section.name,
+          completed: completedItems.includes(`section:${section.id}`),
+          active: Boolean(isSecActive),
+        });
+        return;
+      }
+
+      const sortedSubs = [...(section.sub_sections || [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+      sortedSubs.forEach((sub) => {
+        const subSubs = sub.sub_sub_sections || [];
+        const hasSubSubs = subSubs.length > 0;
+        const isCompleted = hasSubSubs
+          ? subSubs.every((ss) => completedItems.includes(`sub_sub_section:${ss.id}`))
+          : completedItems.includes(`sub_section:${sub.id}`);
+
+        const isActive =
+          currentUrlId && currentUrlType
+            ? sub.id === currentUrlId && currentUrlType === "sub-section"
+            : currentArticle?.id === sub.id &&
+              (currentArticle?.type === "SUB_SECTION" || (!currentArticle?.type && currentArticle?.urlType === "sub-section"));
+
+        list.push({
+          id: sub.id,
+          title: sub.title,
+          type: (sub.type?.toUpperCase() as any) || "ARTICLE",
+          urlType: "sub-section",
+          sectionId: section.id,
+          sectionIndex: sIdx,
+          sectionName: section.name,
+          completed: isCompleted,
+          active: Boolean(isActive),
+        });
+
+        const sortedSubSubs = [...subSubs].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+        sortedSubSubs.forEach((ss) => {
+          const isSsCompleted = completedItems.includes(`sub_sub_section:${ss.id}`);
+          const isSsActive =
+            currentUrlId && currentUrlType
+              ? ss.id === currentUrlId && currentUrlType === "sub-sub-section"
+              : currentArticle?.id === ss.id &&
+                (currentArticle?.type === "SUB_SUB_SECTION" || (!currentArticle?.type && currentArticle?.urlType === "sub-sub-section"));
+
+          list.push({
+            id: ss.id,
+            title: ss.title,
+            type: (ss.type?.toUpperCase() as any) || "ARTICLE",
+            urlType: "sub-sub-section",
+            sectionId: section.id,
+            sectionIndex: sIdx,
+            sectionName: section.name,
+            completed: isSsCompleted,
+            active: Boolean(isSsActive),
+          });
+        });
+      });
+    });
+    return list;
+  })();
+
+  // Only count regular content sections (not quiz/assignment) as "Bab"
+  const contentSections = initialSections.filter((sec) => {
+    const t = sec.type?.toUpperCase();
+    return t !== "QUIZ" && t !== "ASSIGNMENT";
+  });
+  const totalBabCount = Math.max(contentSections.length, 1);
+  const completedBabCount = (() => {
+    if (contentSections.length === 0) return 0;
+    const completed = contentSections.filter((sec) => {
+      const subs = sec.sub_sections || [];
+      if (subs.length === 0) return false;
+      return subs.every((sub) => {
+        const subSubs = sub.sub_sub_sections || [];
+        if (subSubs.length > 0) {
+          return subSubs.every((ss) => completedItems.includes(`sub_sub_section:${ss.id}`));
+        }
+        return completedItems.includes(`sub_section:${sub.id}`);
+      });
+    }).length;
+
+    // If no Bab is strictly 100% yet but user has some progress, or initial mock displays 1
+    if (completed === 0 && courseProgress > 0) {
+      return Math.max(1, Math.round((courseProgress / 100) * totalBabCount));
+    }
+    return completed;
+  })();
 
   const addCompletedItem = (itemId: number, itemLevel: "section" | "sub_section" | "sub_sub_section") => {
     const key = `${itemLevel}:${itemId}`;
     setCompletedItems((prev) => (prev.includes(key) ? prev : [...prev, key]));
   };
 
-  const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
+  const toggleSidebar = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      if (typeof window !== "undefined") {
+        localStorage.setItem("sidebarCollapsed", String(next));
+      }
+      return next;
+    });
+  };
+
+  const toggleViona = () => {
+    setVionaCollapsed((prev) => {
+      const next = !prev;
+      if (typeof window !== "undefined") {
+        localStorage.setItem("vionaCollapsed", String(next));
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const storedSidebar = localStorage.getItem("sidebarCollapsed");
+      if (storedSidebar === "true") setSidebarCollapsed(true);
+      const storedViona = localStorage.getItem("vionaCollapsed");
+      if (storedViona === "true") setVionaCollapsed(true);
+    }
+  }, []);
 
   useEffect(() => {
     setCompletedItems((prev) => {
@@ -187,7 +355,31 @@ export function KursusProvider({
   }, [courseId, pathIdFromUrl]);
 
   return (
-    <KursusContext.Provider value={{ courseId, sections: initialSections, courseTitle, courseProgress, completedItems, currentArticle, setCurrentArticle, addCompletedItem, isSidebarCollapsed, setSidebarCollapsed, toggleSidebar, isClassExpired }}>
+    <KursusContext.Provider
+      value={{
+        courseId,
+        sections: initialSections,
+        courseTitle,
+        courseCategory,
+        courseProgress,
+        completedItems,
+        currentArticle,
+        setCurrentArticle,
+        addCompletedItem,
+        isSidebarCollapsed,
+        setSidebarCollapsed,
+        toggleSidebar,
+        isVionaCollapsed,
+        setVionaCollapsed,
+        toggleViona,
+        isClassExpired,
+        searchQuery,
+        setSearchQuery,
+        flattenedLessons,
+        completedBabCount,
+        totalBabCount,
+      }}
+    >
       {children}
     </KursusContext.Provider>
   );

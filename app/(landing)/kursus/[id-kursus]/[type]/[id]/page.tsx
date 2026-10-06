@@ -128,61 +128,46 @@ export default function ContentPage() {
 
   useEffect(() => {
     let ignore = false;
-    setCurrentArticle(null);
+    let prevItem: any = null;
+    let nextItem: any = null;
     const fetchArticleContent = async () => {
       try {
-        let parentSectionPublished = true;
-        let currentItemFound = true;
+        const allItems: { id: number; name: string; type: string; routeType: string }[] = [];
+        const sortedSections = [...sections].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+        sortedSections.forEach((section: any) => {
+          const isPublished = section.is_published === true || section.is_published === 1;
+          if (!isPublished) return;
 
-        try {
-          const checkResponse = await fetch(
-            `/api/check-section-publish?course_id=${idKursus}&sub_section_id=${contentId}`
-          );
-          if (ignore) return;
-          if (checkResponse.ok) {
-            const checkData = await checkResponse.json();
-            if (ignore) return;
-            parentSectionPublished = checkData.parent_section_published;
-            currentItemFound = checkData.sub_section_found;
-            if (currentItemFound && !parentSectionPublished && checkData.first_published_sub_section_id) {
-              router.push(`/kursus/${idKursus}/sub-section/${checkData.first_published_sub_section_id}`);
-              return;
-            }
-          }
-        } catch (e) {
-          sections.forEach((section: any) => {
-            (section.sub_sections || []).forEach((sub: any) => {
-              if (sub.id === contentId) {
-                currentItemFound = true;
-                parentSectionPublished = section.is_published === 1 || section.is_published === true;
-              }
-              (sub.sub_sub_sections || []).forEach((subSub: any) => {
-                if (subSub.id === contentId) {
-                  currentItemFound = true;
-                  parentSectionPublished = section.is_published === 1 || section.is_published === true;
-                }
-              });
-            });
-          });
-        }
-
-        const allItems: { id: number; name: string; type: string }[] = [];
-        sections.forEach((section: any) => {
-          if (section.type && section.type !== "SECTION") {
+          const isSectionQuiz = section.type?.toUpperCase() === "QUIZ";
+          const isSectionAssignment = section.type?.toUpperCase() === "ASSIGNMENT";
+          if (isSectionQuiz || isSectionAssignment) {
             // Section top-level yang bukan container (mis. QUIZ/ASSIGNMENT langsung di top-level),
             // jadi dia sendiri yang navigable — bukan isi sub_sections-nya.
-            allItems.push({ id: section.id, name: section.name ?? section.title, type: section.type });
+            allItems.push({
+              id: section.id,
+              name: section.name ?? section.title,
+              type: isSectionQuiz ? "QUIZ" : "ASSIGNMENT",
+              routeType: isSectionQuiz ? "quiz" : "assignment",
+            });
             return;
           }
-          (section.sub_sections || []).forEach((sub: any) => {
-            const hasSubSub = sub.sub_sub_sections && sub.sub_sub_sections.length > 0;
-            if (!hasSubSub) {
-              allItems.push({ id: sub.id, name: sub.title, type: "SUB_SECTION" });
-            } else {
-              (sub.sub_sub_sections || []).forEach((subSub: any) => {
-                allItems.push({ id: subSub.id, name: subSub.title, type: "SUB_SUB_SECTION" });
+          const sortedSubs = [...(section.sub_sections || [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+          sortedSubs.forEach((sub: any) => {
+            allItems.push({
+              id: sub.id,
+              name: sub.title,
+              type: sub.type?.toUpperCase() || "SUB_SECTION",
+              routeType: "sub-section",
+            });
+            const sortedSubSubs = [...(sub.sub_sub_sections || [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+            sortedSubSubs.forEach((subSub: any) => {
+              allItems.push({
+                id: subSub.id,
+                name: subSub.title,
+                type: subSub.type?.toUpperCase() || "SUB_SUB_SECTION",
+                routeType: "sub-sub-section",
               });
-            }
+            });
           });
         });
 
@@ -194,9 +179,26 @@ export default function ContentPage() {
               : contentType === "assignment"
                 ? "ASSIGNMENT"
                 : "SUB_SUB_SECTION";
-        const currentIndex = allItems.findIndex((a) => a.id === contentId && a.type === currentTypeFilter);
-        const prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
-        const nextItem = currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
+        const currentIndex = allItems.findIndex((a) => a.id === contentId && (a.routeType === contentType || a.type === currentTypeFilter));
+
+        // Jika item/section saat ini di-hide atau tidak ada di daftar published:
+        if (currentIndex === -1) {
+          if (allItems.length > 0) {
+            router.replace(`/kursus/${idKursus}/${allItems[0].routeType}/${allItems[0].id}`);
+            return;
+          }
+          setCurrentArticle(null);
+          setContent("");
+          setContentBlocks([]);
+          setItemType("");
+          return;
+        }
+
+        prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
+        nextItem = currentIndex >= 0 && currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
+
+        const navPrev = prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type, routeType: prevItem.routeType } : null;
+        const navNext = nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type, routeType: nextItem.routeType } : null;
 
         // ── helper: apply assignment submission data ──
         const applyAssignmentSubmission = (submissionData: any) => {
@@ -208,22 +210,6 @@ export default function ContentPage() {
         };
 
         if (contentType === "sub-section") {
-          // Jika sub-section ini punya child sub-sub-section (berfungsi sebagai container/folder),
-          // redirect langsung ke child pertama
-          let matchedSub: any = null;
-          sections.forEach((section: any) => {
-            (section.sub_sections || []).forEach((sub: any) => {
-              if (sub.id === contentId) matchedSub = sub;
-            });
-          });
-          if (matchedSub && matchedSub.sub_sub_sections && matchedSub.sub_sub_sections.length > 0) {
-            const firstSubSub = matchedSub.sub_sub_sections[0];
-            if (firstSubSub?.id) {
-              router.replace(`/kursus/${idKursus}/sub-sub-section/${firstSubSub.id}`);
-              return;
-            }
-          }
-
           const responseDetail = await getSubSectionDetail(idKursus, contentId);
           if (ignore) return;
           const detailData = responseDetail.data || responseDetail;
@@ -245,14 +231,14 @@ export default function ContentPage() {
                   setQuizStatusApi(submissionData.status || "");
                   setQuizStatus("submitted");
                   setAttemptState(submissionData);
-                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
                   return;
                 }
               } catch {
                 if (ignore) return;
                 setQuizStatus("start");
                 setAttemptState(null);
-                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
                 return;
               }
             } else {
@@ -305,13 +291,13 @@ export default function ContentPage() {
                       sort_order: b.order || b.sort_order || (idx + 1),
                     });
                   });
-                } catch {}
+                } catch { }
               }
             }
             blocks.sort((a, b) => a.sort_order - b.sort_order);
             setContentBlocks(blocks);
           }
-          setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+          setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SECTION", urlType: contentType, prev: navPrev, next: navNext });
           setContent("");
         } else if (contentType === "quiz" || contentType === "assignment") {
           // Final quiz / final assignment (top-level section)
@@ -336,14 +322,14 @@ export default function ContentPage() {
                   setQuizStatusApi(submissionData.status || "");
                   setQuizStatus("submitted");
                   setAttemptState(submissionData);
-                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
                   return;
                 }
               } catch {
                 if (ignore) return;
                 setQuizStatus("start");
                 setAttemptState(null);
-                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
                 return;
               }
             } else {
@@ -359,11 +345,11 @@ export default function ContentPage() {
                 if (submissionData.submission_id) applyAssignmentSubmission(submissionData);
               } catch { /* belum ada submission */ }
             }
-            setCurrentArticle({ id: detailData.id, title: detailData.title, type: "ASSIGNMENT", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+            setCurrentArticle({ id: detailData.id, title: detailData.title, type: "ASSIGNMENT", urlType: contentType, prev: navPrev, next: navNext });
             setContent("");
           } else {
             setContentTitle(detailData.title || "");
-            setCurrentArticle({ id: detailData.id, title: detailData.title, type: contentType === "quiz" ? "QUIZ" : "ASSIGNMENT", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+            setCurrentArticle({ id: detailData.id, title: detailData.title, type: contentType === "quiz" ? "QUIZ" : "ASSIGNMENT", urlType: contentType, prev: navPrev, next: navNext });
             setContent("");
           }
         } else {
@@ -387,13 +373,13 @@ export default function ContentPage() {
                   setQuizStatusApi(submissionData.status || "");
                   setQuizStatus("submitted");
                   setAttemptState(submissionData);
-                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
                   return;
                 }
               } catch {
                 setQuizStatus("start");
                 setAttemptState(null);
-                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
                 return;
               }
             } else {
@@ -445,17 +431,17 @@ export default function ContentPage() {
                       sort_order: b.order || b.sort_order || (idx + 1),
                     });
                   });
-                } catch {}
+                } catch { }
               }
             }
             blocks.sort((a, b) => a.sort_order - b.sort_order);
             setContentBlocks(blocks);
           }
-          setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SUB_SECTION", prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null, next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null });
+          setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SUB_SECTION", urlType: contentType, prev: navPrev, next: navNext });
           setContent("");
         }
       } catch (error) {
-        
+
       }
     };
     fetchArticleContent();
@@ -474,7 +460,7 @@ export default function ContentPage() {
         await markContentComplete(idKursus, apiType, contentId);
         addCompletedItem(contentId, apiType === "sub-section" ? "sub_section" : "sub_sub_section");
       } catch (error) {
-        
+
       }
     };
     markAsComplete();
@@ -519,7 +505,7 @@ export default function ContentPage() {
       addCompletedItem(contentId, completedLevel);
       toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
     } catch (error: any) {
-      
+
       toast.error(getApiErrorMessage(error, "Gagal mengirim jawaban. Silakan coba lagi."));
     } finally {
       setIsAssignmentSubmitting(false);
@@ -543,6 +529,12 @@ export default function ContentPage() {
     <>
       <style>{`
         .markdown-preview img { max-width: 720px !important; width: 100% !important; display: block !important; margin-left: auto !important; margin-right: auto !important; }
+        .markdown-preview h1, .markdown-preview h2, .markdown-preview h3, .markdown-preview h4 { color: #111827; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+        .markdown-preview p { color: #374151; line-height: 1.75; margin-bottom: 1.25rem; font-size: 0.875rem; }
+        .markdown-preview ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 1.25rem; }
+        .markdown-preview ol { list-style-type: decimal; padding-left: 1.25rem; margin-bottom: 1.25rem; }
+        .markdown-preview li { color: #374151; margin-bottom: 0.375rem; line-height: 1.6; font-size: 0.875rem; }
+        .markdown-preview strong { color: #111827; font-weight: 700; }
         .quiz-radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #d1d5db; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
         .quiz-radio.correct { border-color: #185FA5; }
         .quiz-radio.correct::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background-color: #185FA5; }
@@ -562,11 +554,6 @@ export default function ContentPage() {
             )}
             {quizStatus !== "loading" && quizQuestions.length === 0 && (
               <div className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 md:p-8 flex-1 flex flex-col">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="px-2.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold tracking-wider rounded uppercase">
-                    QUIZ
-                  </span>
-                </div>
 
                 <div className="min-h-[200px] flex flex-col items-center justify-center text-center px-4">
                   <svg className="w-12 h-12 text-neutral3 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -637,7 +624,7 @@ export default function ContentPage() {
                         addCompletedItem(contentId, completedLevel);
                       }
                     } catch (error) {
-                      
+
                       toast.error(getApiErrorMessage(error, "Gagal submitting quiz. Silakan coba lagi."));
                     }
                   }}
@@ -691,12 +678,6 @@ export default function ContentPage() {
         {/* ── ARTICLE ── */}
         {itemType === "ARTICLE" && (
           <>
-            <div className="flex items-center gap-2 mb-3">
-              <span className="px-2.5 py-0.5 bg-[#E8F0FE] text-[#1A73E8] text-[10px] font-bold tracking-wider rounded uppercase">
-                ARTICLE
-              </span>
-            </div>
-
             {contentBlocks.length === 0 ? (
               <div className="min-h-[200px] flex flex-col items-center justify-center text-center px-4">
                 <svg className="w-12 h-12 text-neutral3 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -706,33 +687,33 @@ export default function ContentPage() {
                 <p className="text-xs text-neutral3 mt-1">Konten untuk artikel ini belum ditambahkan.</p>
               </div>
             ) : (
-            <div className="space-y-8">
-              {contentBlocks.map((block, index) => (
-                <div key={index}>
-                  {block.type === "richtext" && (
-                    <div className="markdown-preview prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: marked.parse(parseYoutube(block.content || ""), { renderer, breaks: true, gfm: true }) as string }} />
-                  )}
-                  {block.type === "video" && block.content && (
-                    <div style={{ display: "flex", justifyContent: "center" }}>
-                      <div style={{ width: "100%", maxWidth: "720px" }}>
-                        <iframe src={`https://www.youtube.com/embed/${block.content}`} style={{ width: "100%", aspectRatio: "16/9", borderRadius: "8px", display: "block" }} frameBorder="0" allowFullScreen />
+              <div className="space-y-8">
+                {contentBlocks.map((block, index) => (
+                  <div key={index}>
+                    {block.type === "richtext" && (
+                      <div className="markdown-preview prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: marked.parse(parseYoutube(block.content || ""), { renderer, breaks: true, gfm: true }) as string }} />
+                    )}
+                    {block.type === "video" && block.content && (
+                      <div style={{ display: "flex", justifyContent: "center" }}>
+                        <div style={{ width: "100%", maxWidth: "720px" }}>
+                          <iframe src={`https://www.youtube.com/embed/${block.content}`} style={{ width: "100%", aspectRatio: "16/9", borderRadius: "8px", display: "block" }} frameBorder="0" allowFullScreen />
+                        </div>
                       </div>
-                    </div>
-                  )}
-                  {block.type === "image" && (
-                    <img src={block.content} alt="" style={{ maxWidth: "720px", width: "100%", display: "block", margin: "0 auto", borderRadius: "8px" }} />
-                  )}
-                  {(block.type === "file_upload" || block.type === "file") && (
-                    <div className="border-2 border-dashed border-gray-200 rounded-lg min-h-[120px] flex flex-col items-center justify-center bg-neutral5">
-                      <svg className="w-10 h-10 text-neutral3 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
-                      </svg>
-                      <p className="text-sm text-neutral3">File upload</p>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+                    )}
+                    {block.type === "image" && (
+                      <img src={block.content} alt="" style={{ maxWidth: "720px", width: "100%", display: "block", margin: "0 auto", borderRadius: "8px" }} />
+                    )}
+                    {(block.type === "file_upload" || block.type === "file") && (
+                      <div className="border-2 border-dashed border-gray-200 rounded-lg min-h-[120px] flex flex-col items-center justify-center bg-neutral5">
+                        <svg className="w-10 h-10 text-neutral3 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                        <p className="text-sm text-neutral3">File upload</p>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             )}
           </>
         )}
