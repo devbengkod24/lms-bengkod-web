@@ -210,7 +210,6 @@ export default function ContentPage() {
         };
 
         if (contentType === "sub-section") {
-
           const responseDetail = await getSubSectionDetail(idKursus, contentId);
           if (ignore) return;
           const detailData = responseDetail.data || responseDetail;
