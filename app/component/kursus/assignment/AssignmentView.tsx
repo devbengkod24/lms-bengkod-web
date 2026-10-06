@@ -59,12 +59,6 @@ export default function AssignmentView({
   if (!blocks || blocks.length === 0) {
     return (
       <div className="w-full">
-        <div className="flex items-center gap-2 mb-3">
-          <span className="px-2.5 py-0.5 bg-orange-100 text-orange-700 text-[10px] font-bold tracking-wider rounded uppercase">
-            ASSIGNMENT
-          </span>
-        </div>
-
         <div className="min-h-[200px] flex flex-col items-center justify-center text-center px-4">
           <svg className="w-12 h-12 text-neutral3 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2z" />
@@ -78,47 +72,37 @@ export default function AssignmentView({
 
   return (
     <div className="w-full pb-10">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-2 mb-3">
-          <span className="px-2.5 py-0.5 bg-orange-100 text-orange-700 text-[10px] font-bold tracking-wider rounded uppercase">
-            ASSIGNMENT
-          </span>
-        </div>
-        {isSubmitted ? (
-          <div className="flex items-start justify-between gap-3 sm:gap-4">
-            <div>
-              <h2 className="text-2xl font-bold text-[#0F172A] mb-1">{title}</h2>
-              <p className="text-xs sm:text-sm text-neutral2">
-                Terkumpul pada {formatDate(submittedAt)}
-              </p>
-            </div>
-
-            {isPendingGrading ? (
-              <div className="text-right flex-shrink-0">
-                <div className="flex items-center justify-end gap-1.5 sm:gap-2 text-amber-600">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 sm:w-[18px] sm:h-[18px]">
-                    <circle cx="12" cy="12" r="10" />
-                    <polyline points="12 6 12 12 16 14" />
-                  </svg>
-                  <span className="font-medium text-xs sm:text-sm">Menunggu Dinilai</span>
-                </div>
-                <p className="text-[10px] sm:text-xs text-neutral3 mt-1">Asisten akan segera menilai</p>
-              </div>
-            ) : (
-              <div className="text-right flex-shrink-0">
-                <div className="flex items-baseline justify-end gap-0.5">
-                  <span className="text-xl sm:text-3xl font-semibold text-green-600">{score}</span>
-                  <span className="text-sm sm:text-lg text-neutral3">/ {totalPoints}</span>
-                </div>
-                <p className="text-[10px] sm:text-xs text-neutral3 mt-1">Sudah Dinilai</p>
-              </div>
-            )}
+      {/* Header Info when submitted */}
+      {isSubmitted && (
+        <div className="mb-6 flex items-start justify-between gap-3 sm:gap-4">
+          <div>
+            <p className="text-xs sm:text-sm text-neutral2">
+              Terkumpul pada {formatDate(submittedAt)}
+            </p>
           </div>
-        ) : (
-          <h2 className="text-2xl font-bold text-[#0F172A]">{title}</h2>
-        )}
-      </div>
+
+          {isPendingGrading ? (
+            <div className="text-right flex-shrink-0">
+              <div className="flex items-center justify-end gap-1.5 sm:gap-2 text-amber-600">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 sm:w-[18px] sm:h-[18px]">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <span className="font-medium text-xs sm:text-sm">Menunggu Dinilai</span>
+              </div>
+              <p className="text-[10px] sm:text-xs text-neutral3 mt-1">Asisten akan segera menilai</p>
+            </div>
+          ) : (
+            <div className="text-right flex-shrink-0">
+              <div className="flex items-baseline justify-end gap-0.5">
+                <span className="text-xl sm:text-3xl font-semibold text-green-600">{score}</span>
+                <span className="text-sm sm:text-lg text-neutral3">/ {totalPoints}</span>
+              </div>
+              <p className="text-[10px] sm:text-xs text-neutral3 mt-1">Sudah Dinilai</p>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Blocks */}
       <div className="space-y-6">

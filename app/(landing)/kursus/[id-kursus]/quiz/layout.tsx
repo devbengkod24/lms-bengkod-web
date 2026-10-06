@@ -15,6 +15,7 @@ interface SubSection {
   title: string;
   sort_order: number;
   completed: boolean;
+  type?: string;
   sub_sub_sections?: SubSubSection[];
 }
 
@@ -32,10 +33,9 @@ async function getSectionsData(courseId: number) {
     const response = await getCourseSections(courseId);
     const sectionsData = response.data?.sections || response.sections || [];
 
-    // Filter only published sections (always include QUIZ and ASSIGNMENT type sections for navigation)
+    // Filter only published sections
     const publishedSectionsData = sectionsData.filter((section: any) =>
-      section.is_published === true || section.is_published === 1 ||
-      section.type === "QUIZ" || section.type === "ASSIGNMENT"
+      section.is_published === true || section.is_published === 1
     );
 
     const mapped = publishedSectionsData.map((section: any) => ({
@@ -51,11 +51,13 @@ async function getSectionsData(courseId: number) {
         title: sub.title,
         sort_order: sub.sort_order,
         completed: sub.is_completed || false,
+        type: sub.type,
         sub_sub_sections: (sub.sub_sub_sections || []).map((subSub: any) => ({
           id: subSub.id,
           title: subSub.title,
           sort_order: subSub.sort_order,
           completed: subSub.is_completed || false,
+          type: subSub.type,
         })),
       })),
     })) as Section[];
