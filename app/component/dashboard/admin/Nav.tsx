@@ -4,12 +4,17 @@ import Avatar from "@/app/component/general/Avatar";
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import Cookies from "js-cookie";
+import type { BreadcrumbItem } from "./breadcrumb/use-breadcrumb-items";
 
 interface NavProps {
   open: boolean;
   setOpen: (isOpen: boolean) => void;
-  breadcrumbItems?: { text: string; href?: string; alwaysShow?: boolean }[];
+  breadcrumbItems?: BreadcrumbItem[];
 }
+
+const BreadcrumbSkeleton = () => (
+  <span aria-hidden="true" className="block h-3.5 w-20 animate-pulse rounded bg-neutral5" />
+);
 
 const Nav = ({ open, setOpen, breadcrumbItems = [] }: NavProps) => {
   let user_role = Cookies.get("user_role");
@@ -97,7 +102,7 @@ const Nav = ({ open, setOpen, breadcrumbItems = [] }: NavProps) => {
     <nav className="sticky top-0 z-[60] bg-white border-b border-neutral4 shadow-sm">
       <div className="w-full px-3 py-3 lg:px-5 lg:pl-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center justify-start gap-3">
+          <div className="flex min-w-0 flex-1 items-center justify-start gap-3">
             <button
               data-drawer-target="logo-sidebar"
               data-drawer-toggle="logo-sidebar"
@@ -156,10 +161,11 @@ const Nav = ({ open, setOpen, breadcrumbItems = [] }: NavProps) => {
                                 <a
                                   key={hIdx}
                                   href={hidden.href}
+                                  title={hidden.loading ? undefined : hidden.text}
                                   onClick={() => setBreadcrumbDropdownOpen(false)}
-                                  className="block px-3 py-1.5 text-xs whitespace-nowrap hover:bg-neutral5 hover:text-primary1"
+                                  className="block max-w-[16rem] truncate px-3 py-1.5 text-xs whitespace-nowrap hover:bg-neutral5 hover:text-primary1"
                                 >
-                                  {hidden.text}
+                                  {hidden.loading ? <BreadcrumbSkeleton /> : hidden.text}
                                 </a>
                               ))}
                             </div>
@@ -167,15 +173,27 @@ const Nav = ({ open, setOpen, breadcrumbItems = [] }: NavProps) => {
                         </span>
                       )}
                       <span
-                        className={`whitespace-nowrap ${isFirst ? "hidden lg:inline" : hideOnMobile ? "hidden lg:inline" : ""
+                        className={`min-w-0 whitespace-nowrap ${isFirst ? "hidden lg:inline" : hideOnMobile ? "hidden lg:inline" : ""
                           }`}
                       >
-                        {item.href ? (
-                          <a href={item.href} className="hover:text-primary1">
+                        {item.loading ? (
+                          <BreadcrumbSkeleton />
+                        ) : item.href ? (
+                          <a
+                            href={item.href}
+                            title={item.text}
+                            className="block max-w-[10rem] truncate hover:text-primary1 lg:max-w-[14rem]"
+                          >
                             {item.text}
                           </a>
                         ) : (
-                          <span className="font-medium truncate">{item.text}</span>
+                          <span
+                            title={item.text}
+                            aria-current={isLast ? "page" : undefined}
+                            className={`block truncate font-medium ${isLast ? "max-w-[16rem] lg:max-w-[24rem]" : "max-w-[10rem] lg:max-w-[14rem]"}`}
+                          >
+                            {item.text}
+                          </span>
                         )}
                       </span>
                     </React.Fragment>
