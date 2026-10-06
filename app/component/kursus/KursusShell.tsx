@@ -200,33 +200,13 @@ export default function KursusShell({ children }: { children: React.ReactNode })
     }
   };
 
-  const handleBackToCourse = () => {
-    if (courseId) {
-      router.push(`/kursus/${courseId}`);
-    } else {
-      router.push("/kursus");
-    }
-  };
-
   return (
     <CourseLockGuard courseId={Number(courseId)}>
       <div className="fixed inset-0 w-screen h-screen flex flex-col bg-[#F4F6F9] overflow-hidden select-text">
         {/* ── Top Header Navbar ── */}
         <header className="h-16 bg-white border-b border-neutral-200/80 px-4 md:px-6 flex items-center justify-between gap-4 z-30 flex-shrink-0">
-          {/* Left: Back icon + Logo */}
+          {/* Left: Logo */}
           <div className="flex items-center gap-2 flex-shrink-0">
-            {/* Back to course icon button */}
-            <button
-              onClick={handleBackToCourse}
-              title="Kembali ke Kursus"
-              className="p-2 rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-primary1 transition-colors cursor-pointer"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="19" y1="12" x2="5" y2="12" />
-                <polyline points="12 19 5 12 12 5" />
-              </svg>
-            </button>
-
             <Link href="/" className="flex items-center">
               <Image
                 src="/logo/bengkelkoding-text.png"
