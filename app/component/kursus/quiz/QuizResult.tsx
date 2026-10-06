@@ -105,16 +105,10 @@ export default function QuizResult({
 
   return (
     <div className="w-full pb-6">
-      {/* Quiz Title & Meta */}
+      {/* Quiz Meta */}
       <div className="mb-6">
-        <div className="flex items-center gap-2 mb-3">
-          <span className="px-2.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold tracking-wider rounded uppercase">
-            QUIZ
-          </span>
-        </div>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-[#0F172A]">{quizTitle}</h2>
             <p className="text-xs sm:text-sm text-neutral2 mt-1">Terkumpul pada {formatDate(submittedAt)}</p>
           </div>
 

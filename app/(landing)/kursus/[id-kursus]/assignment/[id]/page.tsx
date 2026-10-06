@@ -2,7 +2,7 @@
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
 import { getContentDetail, submitQuizAnswer, getQuizSubmission } from "@/app/api/kursus";
 import { uploadFile } from "@/app/api/request";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import { toast, ToastContainer } from "react-toastify";
@@ -13,6 +13,7 @@ import AssignmentView from "@/app/component/kursus/assignment/AssignmentView";
 export default function AssignmentPage() {
   const { courseId, sections, setCurrentArticle } = useKursusContext();
   const pathname = usePathname();
+  const router = useRouter();
   const pathParts = pathname.split("/");
   const idKursus = Number(pathParts[2]);
   const assignmentId = Number(pathParts[4]);
@@ -35,26 +36,41 @@ export default function AssignmentPage() {
     setCurrentArticle(null);
     const fetchAssignmentDetail = async () => {
       try {
-        const allItems: { id: number; name: string; type: string }[] = [];
-        const sortedSections = [...sections].sort((a: any, b: any) => a.sort_order - b.sort_order);
+        const allItems: { id: number; name: string; type: string; routeType: string }[] = [];
+        const sortedSections = [...sections].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
         sortedSections.forEach((section: any) => {
           const isSectionLevel = section.type?.toUpperCase() === "QUIZ" || section.type?.toUpperCase() === "ASSIGNMENT";
           if (isSectionLevel) {
-            allItems.push({ id: section.id, name: section.title || section.name, type: section.type?.toUpperCase() || "ASSIGNMENT" });
+            allItems.push({
+              id: section.id,
+              name: section.title || section.name,
+              type: section.type?.toUpperCase() || "ASSIGNMENT",
+              routeType: section.type?.toUpperCase() === "QUIZ" ? "quiz" : "assignment",
+            });
             return;
           }
-          const sortedSubs = [...(section.sub_sections || [])].sort((a: any, b: any) => a.sort_order - b.sort_order);
+          const sortedSubs = [...(section.sub_sections || [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
           sortedSubs.forEach((sub: any) => {
-            allItems.push({ id: sub.id, name: sub.title, type: "SUB_SECTION" });
-            const sortedSubSubs = [...(sub.sub_sub_sections || [])].sort((a: any, b: any) => a.sort_order - b.sort_order);
+            allItems.push({
+              id: sub.id,
+              name: sub.title,
+              type: sub.type?.toUpperCase() || "SUB_SECTION",
+              routeType: "sub-section",
+            });
+            const sortedSubSubs = [...(sub.sub_sub_sections || [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
             sortedSubSubs.forEach((subSub: any) => {
-              allItems.push({ id: subSub.id, name: subSub.title, type: "SUB_SUB_SECTION" });
+              allItems.push({
+                id: subSub.id,
+                name: subSub.title,
+                type: subSub.type?.toUpperCase() || "SUB_SUB_SECTION",
+                routeType: "sub-sub-section",
+              });
             });
           });
         });
 
         const currentIndex = allItems.findIndex(
-          (a) => a.id === assignmentId && a.type === "ASSIGNMENT"
+          (a) => a.id === assignmentId && (a.routeType === "assignment" || a.type === "ASSIGNMENT")
         );
 
         if (currentIndex === -1) {
@@ -70,7 +86,7 @@ export default function AssignmentPage() {
         }
 
         const prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
-        const nextItem = currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
+        const nextItem = currentIndex >= 0 && currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
 
         const response = await getContentDetail(idKursus, "section", assignmentId);
         const data = response.data || response;
@@ -79,8 +95,9 @@ export default function AssignmentPage() {
           id: data.id,
           title: data.title,
           type: "ASSIGNMENT",
-          prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null,
-          next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null,
+          urlType: "assignment",
+          prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type, routeType: (prevItem as any).routeType } : null,
+          next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type, routeType: (nextItem as any).routeType } : null,
         });
 
         if (isStudent) {

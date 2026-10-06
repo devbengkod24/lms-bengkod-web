@@ -115,26 +115,41 @@ export default function QuizPage() {
     setCurrentArticle(null);
     const fetchQuizDetail = async () => {
       try {
-        const allItems: { id: number; name: string; type: string }[] = [];
+        const allItems: { id: number; name: string; type: string; routeType: string }[] = [];
         const sortedSections = [...sections].sort((a: any, b: any) => a.sort_order - b.sort_order);
         sortedSections.forEach((section: any) => {
           const isSectionLevel = section.type?.toUpperCase() === "QUIZ" || section.type?.toUpperCase() === "ASSIGNMENT";
           if (isSectionLevel) {
-            allItems.push({ id: section.id, name: section.title || section.name, type: section.type?.toUpperCase() || "QUIZ" });
+            allItems.push({
+              id: section.id,
+              name: section.title || section.name,
+              type: section.type?.toUpperCase() || "QUIZ",
+              routeType: section.type?.toUpperCase() === "QUIZ" ? "quiz" : "assignment",
+            });
             return;
           }
-          const sortedSubs = [...(section.sub_sections || [])].sort((a: any, b: any) => a.sort_order - b.sort_order);
+          const sortedSubs = [...(section.sub_sections || [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
           sortedSubs.forEach((sub: any) => {
-            allItems.push({ id: sub.id, name: sub.title, type: "SUB_SECTION" });
-            const sortedSubSubs = [...(sub.sub_sub_sections || [])].sort((a: any, b: any) => a.sort_order - b.sort_order);
+            allItems.push({
+              id: sub.id,
+              name: sub.title,
+              type: sub.type?.toUpperCase() || "SUB_SECTION",
+              routeType: "sub-section",
+            });
+            const sortedSubSubs = [...(sub.sub_sub_sections || [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
             sortedSubSubs.forEach((subSub: any) => {
-              allItems.push({ id: subSub.id, name: subSub.title, type: "SUB_SUB_SECTION" });
+              allItems.push({
+                id: subSub.id,
+                name: subSub.title,
+                type: subSub.type?.toUpperCase() || "SUB_SUB_SECTION",
+                routeType: "sub-sub-section",
+              });
             });
           });
         });
 
         const currentIndex = allItems.findIndex(
-          (a) => a.id === quizId && a.type === "QUIZ"
+          (a) => a.id === quizId && (a.routeType === "quiz" || a.type === "QUIZ")
         );
 
         if (currentIndex === -1) {
@@ -152,7 +167,7 @@ export default function QuizPage() {
         }
 
         const prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
-        const nextItem = currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
+        const nextItem = currentIndex >= 0 && currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
 
         const response = await getContentDetail(idKursus, "section", quizId);
         const data = response.data || response;
@@ -171,8 +186,9 @@ export default function QuizPage() {
           id: data.id,
           title: data.title,
           type: "QUIZ",
-          prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type } : null,
-          next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type } : null,
+          urlType: "quiz",
+          prev: prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type, routeType: prevItem.routeType } : null,
+          next: nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type, routeType: nextItem.routeType } : null,
         });
 
         if (isStudent) {
@@ -264,11 +280,6 @@ export default function QuizPage() {
   if (quizQuestions.length === 0) {
     return (
       <div className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 md:p-8 flex-1 flex flex-col">
-        <div className="flex items-center gap-2 mb-3">
-          <span className="px-2.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold tracking-wider rounded uppercase">
-            QUIZ
-          </span>
-        </div>
 
         <div className="min-h-[200px] flex flex-col items-center justify-center text-center px-4">
           <svg className="w-12 h-12 text-neutral3 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
