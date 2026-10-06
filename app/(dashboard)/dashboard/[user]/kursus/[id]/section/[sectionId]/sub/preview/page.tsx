@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useSearchParams, useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { marked } from "marked";
+import { layoutImageProps, renderLayoutImage } from "@/app/lib/imageLayout";
 import hljs from "highlight.js";
 import "highlight.js/styles/github-dark.css";
 import {
@@ -278,6 +279,10 @@ articleRenderer.code = ({ text, lang }) => {
   return `<div class="code-block"><button class="copy-btn" data-code="${encoded}">${copyIcon}</button><pre><code class="hljs language-${language}">${highlighted}</code></pre></div>`;
 };
 
+const articleImageRenderer = new marked.Renderer();
+articleImageRenderer.code = articleRenderer.code;
+articleImageRenderer.image = renderLayoutImage;
+
 const parseYoutubePreview = (md: string) => {
   if (!md) return "";
   return md.replace(
@@ -287,7 +292,7 @@ const parseYoutubePreview = (md: string) => {
   );
 };
 
-function RichTextPreview({ content }: { content?: string }) {
+function RichTextPreview({ content, withImageLayout = false }: { content?: string; withImageLayout?: boolean }) {
   useEffect(() => {
     const handleCopy = (e: any) => {
       const target = e.target.closest(".copy-btn");
@@ -302,7 +307,11 @@ function RichTextPreview({ content }: { content?: string }) {
   }, []);
 
   if (!content) return <p className="text-sm text-neutral3 italic">Konten rich text...</p>;
-  const html = marked.parse(parseYoutubePreview(content), { renderer: articleRenderer, breaks: true, gfm: true }) as string;
+  const html = marked.parse(parseYoutubePreview(content), {
+    renderer: withImageLayout ? articleImageRenderer : articleRenderer,
+    breaks: true,
+    gfm: true,
+  }) as string;
   return (
     <div
       className="markdown-preview prose prose-sm max-w-none"
@@ -354,6 +363,7 @@ export default function SubSectionPreviewPage() {
   const itemId = searchParams.get("itemId") || "";
   const itemName = searchParams.get("name") || "Untitled";
   const courseId = searchParams.get("courseId") || "";
+  const subSectionId = searchParams.get("subSectionId") || "";
   const sectionId = (params.sectionId as string) || searchParams.get("sectionId") || "";
   const userRole = searchParams.get("userRole") || "admin";
   const parentSectionId = searchParams.get("parentSectionId") || "";
@@ -553,8 +563,8 @@ export default function SubSectionPreviewPage() {
 
   const getBackUrl = () => {
     const parentSectionIdParam = parentSectionId ? `&parentSectionId=${parentSectionId}` : "";
-    const isSectionLevelParam = isSectionLevel ? `&isSectionLevel=true` : "";
-    return `/dashboard/${userRole}/kursus/${courseId}/section/${sectionId}/sub/form-builder?itemId=${itemId}&category=${category}&courseId=${courseId}&sectionId=${sectionId}&fromPreview=true${parentSectionIdParam}${isSectionLevelParam}`;
+    const isSectionLevelParam = isSectionLevel ? `&isSectionLevel=true&fromSection=true` : "";
+    return `/dashboard/${userRole}/kursus/${courseId}/section/${sectionId}/sub/form-builder?itemId=${itemId}&category=${category}&courseId=${courseId}&subSectionId=${subSectionId}&userRole=${userRole}&sectionId=${sectionId}&fromPreview=true${parentSectionIdParam}${isSectionLevelParam}`;
   };
 
   const handleBack = () => router.push(getBackUrl());
@@ -947,10 +957,14 @@ export default function SubSectionPreviewPage() {
             switch (block.type as any) {
               case "rich_text":
               case "richtext":
-                Component = <RichTextPreview content={block.content} />;
+                Component = <RichTextPreview content={block.content} withImageLayout />;
                 break;
               case "image":
-                Component = <ImagePreview src={block.content} />;
+                Component = block.content ? (
+                  <img {...layoutImageProps(block.content)} alt="" />
+                ) : (
+                  <ImagePreview />
+                );
                 break;
               case "video":
                 Component = <VideoPreview src={block.content} />;
