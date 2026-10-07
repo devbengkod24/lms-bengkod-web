@@ -74,9 +74,6 @@ interface KursusContextType {
   isSidebarCollapsed: boolean;
   setSidebarCollapsed: (collapsed: boolean) => void;
   toggleSidebar: () => void;
-  isVionaCollapsed: boolean;
-  setVionaCollapsed: (collapsed: boolean) => void;
-  toggleViona: () => void;
   isClassExpired: boolean;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
@@ -118,7 +115,6 @@ export function KursusProvider({
   const [completedItems, setCompletedItems] = useState<string[]>(initialCompletedItems);
   const [currentArticle, setCurrentArticle] = useState<CurrentArticle | null>(null);
   const [isSidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [isVionaCollapsed, setVionaCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchParams = useSearchParams();
   const pathIdFromUrl = searchParams.get("path_id");
@@ -275,22 +271,10 @@ export function KursusProvider({
     });
   };
 
-  const toggleViona = () => {
-    setVionaCollapsed((prev) => {
-      const next = !prev;
-      if (typeof window !== "undefined") {
-        localStorage.setItem("vionaCollapsed", String(next));
-      }
-      return next;
-    });
-  };
-
   useEffect(() => {
     if (typeof window !== "undefined") {
       const storedSidebar = localStorage.getItem("sidebarCollapsed");
       if (storedSidebar === "true") setSidebarCollapsed(true);
-      const storedViona = localStorage.getItem("vionaCollapsed");
-      if (storedViona === "true") setVionaCollapsed(true);
     }
   }, []);
 
@@ -369,9 +353,6 @@ export function KursusProvider({
         isSidebarCollapsed,
         setSidebarCollapsed,
         toggleSidebar,
-        isVionaCollapsed,
-        setVionaCollapsed,
-        toggleViona,
         isClassExpired,
         searchQuery,
         setSearchQuery,
