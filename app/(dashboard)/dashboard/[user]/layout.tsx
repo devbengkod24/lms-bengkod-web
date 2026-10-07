@@ -9,6 +9,7 @@ import {
 } from "@/app/component/dashboard/admin/BreadcrumbLabelContext";
 import { usePathname } from "next/navigation";
 import React, { useState, useEffect } from "react";
+import NotificationPopup from "@/app/component/general/NotificationPopup";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -139,22 +140,25 @@ const LayoutInner = ({ children }: LayoutProps) => {
         />
       )}
 
-      <div
-        className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300 ease-in-out ${!isMobile && sidebarIsOpen ? "pl-64" : "pl-0"
-          }`}
-      >
-        <Nav
-          open={sidebarIsOpen}
-          setOpen={toggleSidebar}
-          breadcrumbItems={modifiedData}
-        />
+     <div
+  className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300 ease-in-out ${
+    !isMobile && sidebarIsOpen ? "pl-64" : "pl-0"
+  }`}
+>
+  <Nav
+    open={sidebarIsOpen}
+    setOpen={toggleSidebar}
+    breadcrumbItems={modifiedData}
+  />
 
-        <div className="flex-1 px-6 py-6">
-          <main>{children}</main>
-        </div>
+  <NotificationPopup />
 
-        <Footer />
-      </div>
+  <div className="flex-1 px-6 py-6">
+    <main>{children}</main>
+  </div>
+
+  <Footer />
+</div>
     </div>
   ) : (
     <PageNotFound />

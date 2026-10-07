@@ -5,6 +5,7 @@ import { ClassroomProvider } from "@/app/component/dashboard/student/ClassroomCo
 import React, { Suspense, useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Nav from "@/app/component/dashboard/admin/Nav";
+import NotificationPopup from "@/app/component/general/NotificationPopup";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -119,7 +120,15 @@ const Layout = ({ children }: LayoutProps) => {
             !isMobile && sidebarIsOpen ? "pl-64" : "pl-0"
           }`}
         >
-          <Nav open={sidebarIsOpen} setOpen={toggleSidebar} breadcrumbItems={modifiedData} />
+          <Nav
+            open={sidebarIsOpen}
+            setOpen={toggleSidebar}
+            breadcrumbItems={modifiedData}
+          />
+
+          {/* Popup notifikasi mahasiswa */}
+          <NotificationPopup />
+
           <div className="flex-1 px-6 py-6">
             <main>
               <Suspense fallback={<div className="text-center">Loading...</div>}>
