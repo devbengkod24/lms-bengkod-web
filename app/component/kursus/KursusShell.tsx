@@ -2,7 +2,6 @@
 
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
 import NavigationSidebar from "@/app/component/kursus/NavigationSidebar";
-import VionaChat from "@/app/component/kursus/chatbot/VionaChat";
 import CourseLockGuard from "@/app/component/kursus/CourseLockGuard";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,9 +13,6 @@ export default function KursusShell({ children }: { children: React.ReactNode })
     isSidebarCollapsed,
     toggleSidebar,
     setSidebarCollapsed,
-    isVionaCollapsed,
-    toggleViona,
-    setVionaCollapsed,
     courseId,
     courseTitle,
     currentArticle,
@@ -43,9 +39,8 @@ export default function KursusShell({ children }: { children: React.ReactNode })
   useEffect(() => {
     if (typeof window !== "undefined" && window.innerWidth < 1024) {
       setSidebarCollapsed(true);
-      setVionaCollapsed(true);
     }
-  }, [setSidebarCollapsed, setVionaCollapsed]);
+  }, [setSidebarCollapsed]);
 
   // Close search dropdown on click outside
   useEffect(() => {
@@ -200,33 +195,13 @@ export default function KursusShell({ children }: { children: React.ReactNode })
     }
   };
 
-  const handleBackToCourse = () => {
-    if (courseId) {
-      router.push(`/kursus/${courseId}`);
-    } else {
-      router.push("/kursus");
-    }
-  };
-
   return (
     <CourseLockGuard courseId={Number(courseId)}>
       <div className="fixed inset-0 w-screen h-screen flex flex-col bg-[#F4F6F9] overflow-hidden select-text">
         {/* ── Top Header Navbar ── */}
         <header className="h-16 bg-white border-b border-neutral-200/80 px-4 md:px-6 flex items-center justify-between gap-4 z-30 flex-shrink-0">
-          {/* Left: Back icon + Logo */}
+          {/* Left: Logo */}
           <div className="flex items-center gap-2 flex-shrink-0">
-            {/* Back to course icon button */}
-            <button
-              onClick={handleBackToCourse}
-              title="Kembali ke Kursus"
-              className="p-2 rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-primary1 transition-colors cursor-pointer"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="19" y1="12" x2="5" y2="12" />
-                <polyline points="12 19 5 12 12 5" />
-              </svg>
-            </button>
-
             <Link href="/" className="flex items-center">
               <Image
                 src="/logo/bengkelkoding-text.png"
@@ -380,20 +355,6 @@ export default function KursusShell({ children }: { children: React.ReactNode })
                 <path d="m13 15 3-3-3-3" />
               </svg>
             </button>
-
-            {/* Mobile: Viona toggle — top-right corner of the card */}
-            <button
-              onClick={toggleViona}
-              title="Viona AI"
-              className="lg:hidden absolute top-3 right-3 z-10 w-8 h-8 rounded-xl bg-neutral-100 hover:bg-neutral-200 active:bg-neutral-200 text-neutral-600 hover:text-neutral-900 flex items-center justify-center transition-colors shadow-xs cursor-pointer"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <rect width="18" height="18" x="3" y="3" rx="4" />
-                <line x1="8" y1="9" x2="16" y2="9" />
-                <line x1="8" y1="13" x2="16" y2="13" />
-                <line x1="8" y1="17" x2="12" y2="17" />
-              </svg>
-            </button>
             {/* Scrollable Content Container */}
             <div
               ref={contentScrollRef}
@@ -446,25 +407,6 @@ export default function KursusShell({ children }: { children: React.ReactNode })
             </div>
           </div>
 
-          {/* Right Column: Viona AI Assistant — hidden on mobile */}
-          {/* <div className="hidden lg:flex">
-            <VionaChat />
-          </div> */}
-
-          {/* Mobile Viona Overlay */}
-          {!isVionaCollapsed && (
-            <div className="lg:hidden fixed inset-0 z-40 flex justify-end">
-              {/* Backdrop */}
-              <div
-                className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-                onClick={toggleViona}
-              />
-              {/* Drawer from right */}
-              <div className="relative z-10 w-fit h-full bg-white shadow-2xl flex flex-col overflow-hidden">
-                <VionaChat />
-              </div>
-            </div>
-          )}
 
         </main>
       </div>
