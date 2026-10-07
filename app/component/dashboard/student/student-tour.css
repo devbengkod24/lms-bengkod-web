@@ -1,0 +1,280 @@
+/* Popover utama */
+.bengkod-driver-popover {
+  font-family: inherit !important;
+
+  border-radius: 12px !important;
+
+  /* Mengikuti warna putih pada UI Bengkel Koding */
+  background-color: #ffffff !important;
+
+  border: 1px solid #e5e7eb !important;
+
+  box-shadow:
+    0 10px 25px rgba(0, 0, 0, 0.08),
+    0 4px 10px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Judul */
+.bengkod-driver-popover .driver-popover-title {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+
+  margin-bottom: 8px !important;
+
+  color: #111827 !important;
+}
+
+/* Deskripsi */
+.bengkod-driver-popover .driver-popover-description {
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+
+  color: #4b5563 !important;
+}
+
+/* Area footer tombol */
+.bengkod-driver-popover .driver-popover-footer {
+  margin-top: 18px !important;
+}
+
+/* Semua tombol Driver.js */
+.bengkod-driver-popover .driver-popover-btn {
+  font-family: inherit !important;
+
+  font-size: 13px !important;
+  font-weight: 500 !important;
+
+  border-radius: 10px !important;
+
+  padding: 8px 16px !important;
+
+  transition: all 0.2s ease !important;
+}
+
+/* Tombol Kembali */
+.bengkod-driver-popover .driver-popover-prev-btn {
+  color: #4b5563 !important;
+  background-color: #f3f4f6 !important;
+
+  border: 1px solid #e5e7eb !important;
+
+  border-radius: 10px !important;
+}
+
+.bengkod-driver-popover .driver-popover-prev-btn:hover {
+  background-color: #e5e7eb !important;
+}
+
+/* Tombol Berikutnya / Selesai */
+.bengkod-driver-popover .driver-popover-next-btn {
+  color: #ffffff !important;
+
+  background-color: #1e3a8a !important;
+
+  border: 1px solid #1e3a8a !important;
+
+  border-radius: 10px !important;
+}
+
+.bengkod-driver-popover .driver-popover-next-btn:hover {
+  background-color: #172554 !important;
+  border-color: #172554 !important;
+}
+
+/* Hilangkan progress / step counter */
+.bengkod-driver-popover .driver-popover-progress-text {
+  display: none !important;
+}
+
+/* Hilangkan outline/focus bawaan yang terlalu mencolok */
+.bengkod-driver-popover .driver-popover-btn:focus {
+  outline: none !important;
+}
+
+/* Overlay Driver.js */
+.driver-overlay {
+  opacity: 0.55 !important;
+}
+
+/* Elemen yang sedang disorot */
+.driver-active-element {
+  border-radius: 8px !important;
+}
+
+/* =========================================================
+   WELCOME SCREEN
+   ========================================================= */
+
+.student-tour-welcome-overlay {
+  position: fixed;
+  inset: 0;
+
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(0, 0, 0, 0.45);
+
+  animation: welcomeFadeIn 0.35s ease;
+}
+
+.student-tour-welcome-card {
+  width: 420px;
+  max-width: calc(100vw - 32px);
+
+  padding: 32px;
+
+  background: #ffffff;
+
+  border-radius: 16px;
+
+  text-align: center;
+
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.15);
+
+  animation: welcomeCardIn 0.5s ease;
+}
+
+/* Logo */
+
+.student-tour-logo {
+  display: flex;
+  justify-content: center;
+
+  margin-bottom: 12px;
+}
+
+.student-tour-logo img {
+  width: 120px;
+  height: auto;
+
+  object-fit: contain;
+}
+
+/* Icon */
+
+.student-tour-welcome-icon {
+  font-size: 42px;
+
+  margin: 8px 0 12px;
+
+  animation: welcomeWave 1.5s ease-in-out infinite;
+}
+
+/* Judul */
+
+.student-tour-welcome-title {
+  margin: 0;
+
+  font-size: 22px;
+  font-weight: 600;
+
+  line-height: 1.4;
+
+  color: #111827;
+}
+
+.student-tour-welcome-title span {
+  display: block;
+
+  margin-top: 4px;
+
+  color: #1e3a8a;
+}
+
+/* Deskripsi */
+
+.student-tour-welcome-description {
+  margin: 14px auto 24px;
+
+  max-width: 340px;
+
+  font-size: 14px;
+  line-height: 1.6;
+
+  color: #6b7280;
+}
+
+/* Button */
+
+.student-tour-start-button {
+  width: 100%;
+
+  padding: 10px 18px;
+
+  border: none;
+  border-radius: 10px;
+
+  background-color: #1e3a8a;
+  color: #ffffff;
+
+  font-family: inherit;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.student-tour-start-button:hover {
+  background-color: #172554;
+
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.12);
+}
+
+.student-tour-start-button:active {
+  transform: translateY(0);
+}
+
+
+/* =========================================================
+   ANIMATIONS
+   ========================================================= */
+
+@keyframes welcomeFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes welcomeCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes welcomeWave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  25% {
+    transform: rotate(-8deg);
+  }
+
+  75% {
+    transform: rotate(8deg);
+  }
+}

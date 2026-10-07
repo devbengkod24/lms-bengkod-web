@@ -3,6 +3,7 @@ import StudentFooter from "@/app/component/dashboard/student/Footer";
 import Aside from "@/app/component/dashboard/student/Aside";
 import { ClassroomProvider } from "@/app/component/dashboard/student/ClassroomContext";
 import React, { Suspense, useState, useEffect } from "react";
+import StudentTour from "@/app/component/dashboard/student/StudentTour";
 import { usePathname } from "next/navigation";
 import Nav from "@/app/component/dashboard/admin/Nav";
 import NotificationPopup from "@/app/component/general/NotificationPopup";
@@ -104,8 +105,16 @@ const Layout = ({ children }: LayoutProps) => {
 
   return (
     <ClassroomProvider>
+      <StudentTour />
+
       <div className="flex min-h-screen [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]">
-        <Aside user={userRole} open={sidebarIsOpen} setOpen={toggleSidebar} isMobile={isMobile} />
+
+        <Aside
+          user={userRole}
+          open={sidebarIsOpen}
+          setOpen={toggleSidebar}
+          isMobile={isMobile}
+        />
 
         {isMobile && sidebarIsOpen && (
           <div
