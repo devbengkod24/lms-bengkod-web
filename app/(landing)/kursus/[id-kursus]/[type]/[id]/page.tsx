@@ -2,6 +2,7 @@
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
 import { getSubSubSectionDetail, getSubSectionDetail, getContentDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse } from "@/app/api/kursus";
 import { uploadFile } from "@/app/api/request";
+import { serializeFileAnswer } from "@/app/lib/formatFile";
 import { marked } from "marked";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -466,18 +467,40 @@ export default function ContentPage() {
     markAsComplete();
   }, [isStudent, itemType, contentType, contentId, idKursus, isClassExpired]);
 
+  // FE-4: Cegah tutup browser saat sedang submit
+  useEffect(() => {
+    if (!isAssignmentSubmitting) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isAssignmentSubmitting]);
+
   const handleAssignmentSubmit = async () => {
+    // FE-3: Cek deadline sebelum mulai upload/submit
+    const endTimeRaw = (assignmentBlocks as any[]).find((b) => !b.is_locked)?.end_time
+      ?? (assignmentBlocks[0] as any)?.end_time
+      ?? null;
+    if (endTimeRaw && new Date(endTimeRaw).getTime() < Date.now()) {
+      toast.error("Batas waktu pengumpulan tugas telah berakhir.", { autoClose: false });
+      return;
+    }
+
     setIsAssignmentSubmitting(true);
     try {
       const answers: { builder_field_id: number; value_text: string }[] = [];
       for (const block of assignmentBlocks) {
         if (block.is_locked) continue;
         const blockKey = String(block.id);
-        if (block.type === "file") {
+        if (block.type === "file" || block.type === "file_upload") {
           const file = uploadedFiles[blockKey];
           if (file) {
             const uploadData = await uploadFile(file);
-            answers.push({ builder_field_id: block.id, value_text: uploadData.url });
+            const originalName = file.name || uploadData.file_name || "File jawaban";
+            const answerValue = serializeFileAnswer(uploadData.url, originalName);
+            answers.push({ builder_field_id: block.id, value_text: answerValue });
           }
         }
         if (block.type === "longtext") {
@@ -490,6 +513,7 @@ export default function ContentPage() {
       const classroomIdCookie = Cookies.get("current_classroom_id");
       const classroomId = classroomIdCookie ? Number(classroomIdCookie) : undefined;
       const response = await submitQuizAnswer(idKursus, contentType, contentId, answers, classroomId);
+      // FE-3: Status "Terkumpul" hanya dari response BE, bukan dari state lokal
       const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
       setAssignmentSubmissionStatus(submissionData.status || "");
       setAssignmentSubmittedAt(submissionData.last_attempted_at || "");
@@ -505,8 +529,8 @@ export default function ContentPage() {
       addCompletedItem(contentId, completedLevel);
       toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
     } catch (error: any) {
-
-      toast.error(getApiErrorMessage(error, "Gagal mengirim jawaban. Silakan coba lagi."));
+      // FE-3: Error permanen — tidak hilang sendiri agar mahasiswa tidak mengira sudah terkirim
+      toast.error(getApiErrorMessage(error, "Gagal mengirim jawaban. Silakan coba lagi."), { autoClose: false });
     } finally {
       setIsAssignmentSubmitting(false);
     }

@@ -1,6 +1,7 @@
 "use client";
 
 import ConfirmModal from "@/app/component/general/ConfirmModal";
+import { parseFileValue } from "@/app/lib/formatFile";
 
 interface AssignmentBlock {
   id: number;
@@ -204,8 +205,10 @@ export default function AssignmentView({
                   {isStudent ? (
                     isSubmitted ? (
                       (() => {
-                        const fileUrl = getSubmittedAnswer(block.id);
-                        const fileName = fileUrl ? fileUrl.split("/").pop() || "File jawaban" : null;
+                        const rawValue = getSubmittedAnswer(block.id);
+                        const parsed = parseFileValue(rawValue);
+                        const fileUrl = parsed.fileUrl || rawValue;
+                        const fileName = parsed.fileName || (fileUrl ? fileUrl.split("/").pop() : null) || "File jawaban";
                         return fileUrl ? (
                           <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2">
                             <div className="w-8 h-8 bg-blue-100 rounded-md flex items-center justify-center flex-shrink-0">
