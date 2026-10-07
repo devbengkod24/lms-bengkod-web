@@ -44,7 +44,6 @@ export default function MahasiswaSection({
   const [weights, setWeights] = useState<ClassroomWeights | null>(null);
   const [grades, setGrades] = useState<AssistantStudentGrade[] | null>(null);
   const classroomIdNum = kelasItem?.classroom?.id;
-
   // Map studentId -> grade untuk lookup cepat.
   // Bobot ambil dari endpoint /weights, nilai per-siswa ambil dari endpoint /grades.
   // Field student.* (V1 detail) hanya fallback kalau endpoint grades tidak tersedia.
@@ -214,11 +213,6 @@ export default function MahasiswaSection({
                     <p className="text-xs text-[#888888]">
                       {student.identity_code}
                     </p>
-                    {student.semester && (
-                      <p className="text-[11px] text-[#888888]">
-                        Semester {student.semester}
-                      </p>
-                    )}
                   </div>
                 </div>
 
@@ -338,175 +332,260 @@ export default function MahasiswaSection({
           )}
 
           <div className="bg-white rounded-[12px] shadow-sm border border-gray-200 overflow-x-auto">
-            <table className="w-full text-sm min-w-[700px]">
-              <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
-                <tr>
-                  <th className="px-6 py-4 text-left font-medium">
-                    No
-                  </th>
-                  <th className="px-6 py-4 text-left font-medium">
-                    Nama
-                  </th>
-                  <th className="px-6 py-4 text-left font-medium">
-                    NIM
-                  </th>
-                  {!isFreeClass && (
-                    <th className="px-6 py-4 text-center font-medium">
-                      Nilai Kursus
-                    </th>
-                  )}
-                  {!isFreeClass && (
-                    <th className="px-6 py-4 text-center font-medium">
-                      Nilai Tugas
-                    </th>
-                  )}
-                  <th className="px-6 py-4 text-center font-medium bg-blue-50">
-                    Nilai Akhir
-                  </th>
-                  <th
-                    className={`px-6 py-4 text-center font-medium ${role_user === "assistant" ? "hidden" : ""
-                      }`}
+  <table className="w-full text-sm min-w-[1200px]">
+    <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
+      <tr>
+        <th className="px-5 py-4 text-left font-medium">
+          No
+        </th>
+
+        <th className="px-5 py-4 text-left font-medium">
+          Mahasiswa
+        </th>
+
+        {!isFreeClass && (
+          <>
+            <th className="px-5 py-4 text-center font-medium whitespace-nowrap">
+              Quiz Reguler
+            </th>
+
+            <th className="px-5 py-4 text-center font-medium whitespace-nowrap">
+              Quiz Final
+            </th>
+
+            <th className="px-5 py-4 text-center font-medium whitespace-nowrap">
+              Nilai Tugas
+            </th>
+
+            <th className="px-5 py-4 text-center font-medium whitespace-nowrap">
+              Nilai UTS
+            </th>
+
+            <th className="px-5 py-4 text-center font-medium whitespace-nowrap">
+              Nilai UAS
+            </th>
+          </>
+        )}
+
+        <th className="px-5 py-4 text-center font-medium bg-blue-50 whitespace-nowrap">
+          Nilai Akhir
+        </th>
+
+        <th className="px-5 py-4 text-center font-medium whitespace-nowrap">
+          Persentase Kehadiran
+        </th>
+
+        <th
+          className={`px-5 py-4 text-center font-medium ${
+            role_user === "assistant" ? "hidden" : ""
+          }`}
+        >
+          Aksi
+        </th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {students.map((student, index) => {
+        // DATA ASLI DARI BE
+        const realScores = getStudentScores(student);
+        const finalScore = getFinalScore(student);
+
+        // DATA DUMMY - SEMENTARA
+        const dummyQuizRegular = "-";
+        const dummyQuizFinal = "-";
+        const dummyUts = "-";
+        const dummyUas = "-";
+        const dummyPredicate = "A";
+        const dummyAttendance = "-";
+
+        return (
+          <tr
+            key={student.id}
+            className="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200"
+          >
+            {/* NO */}
+            <td className="px-5 py-4 text-[#888888]">
+              {index + 1}
+            </td>
+
+            {/* MAHASISWA + NIM */}
+            <td className="px-5 py-4">
+              <div className="flex flex-col gap-1 min-w-[180px]">
+                <p className="font-semibold text-sm text-[#1E3A8A]">
+                  {student.name}
+                </p>
+
+                <p className="text-xs text-[#888888]">
+                  {student.identity_code}
+                </p>
+              </div>
+            </td>
+
+            {/* NILAI TUGAS - ASLI */}
+            {!isFreeClass && (
+              <td className="px-5 py-4 text-center">
+                <span className="inline-block bg-green-100 text-green-700 px-2.5 py-1 rounded-[6px] text-xs font-medium">
+                  {formatScore(realScores.task)}
+                </span>
+              </td>
+            )}
+
+            {/* QUIZ REGULER - DUMMY */}
+            {!isFreeClass && (
+              <td className="px-5 py-4 text-center">
+                <span className="inline-block bg-blue-100 text-blue-700 px-2.5 py-1 rounded-[6px] text-xs font-medium">
+                  {dummyQuizRegular}
+                </span>
+              </td>
+            )}
+
+            {/* QUIZ FINAL - DUMMY */}
+            {!isFreeClass && (
+              <td className="px-5 py-4 text-center">
+                <span className="inline-block bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-[6px] text-xs font-medium">
+                  {dummyQuizFinal}
+                </span>
+              </td>
+            )}
+
+            {/* NILAI UTS - DUMMY */}
+            {!isFreeClass && (
+              <td className="px-5 py-4 text-center">
+                <span className="inline-block bg-yellow-100 text-yellow-700 px-2.5 py-1 rounded-[6px] text-xs font-medium">
+                  {dummyUts}
+                </span>
+              </td>
+            )}
+
+            {/* NILAI UAS - DUMMY */}
+            {!isFreeClass && (
+              <td className="px-5 py-4 text-center">
+                <span className="inline-block bg-orange-100 text-orange-700 px-2.5 py-1 rounded-[6px] text-xs font-medium">
+                  {dummyUas}
+                </span>
+              </td>
+            )}
+
+            {/* NILAI AKHIR - ASLI + PREDIKAT DUMMY */}
+     <td>
+      <div className="flex items-center justify-center gap-3">
+        <span>{formatScore(finalScore)}</span>
+
+        <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-700">
+          {dummyPredicate}
+        </span>
+      </div>
+    </td>
+
+            {/* KEHADIRAN - DUMMY */}
+            <td className="px-5 py-4 text-center">
+              <span className="inline-block bg-gray-100 text-gray-700 px-2.5 py-1 rounded-[6px] text-xs font-medium">
+                {dummyAttendance}%
+              </span>
+            </td>
+
+            {/* AKSI - ASLI */}
+            <td
+              className={`px-5 py-4 ${
+                role_user === "assistant" ? "hidden" : ""
+              }`}
+            >
+              <div className="flex flex-row items-center justify-center gap-1">
+                <button
+                  onClick={() =>
+                    onScoreConfirmation(
+                      kelasItem.classroom.id,
+                      student.id,
+                      student.saved_score,
+                    )
+                  }
+                  className={`p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:outline-none flex items-center justify-center ${
+                    student.saved_score
+                      ? "bg-red-500 hover:bg-red-600 text-white focus:ring-red-500/50"
+                      : "bg-green-500 hover:bg-green-600 text-white focus:ring-green-600/50"
+                  }`}
+                  title={
+                    student.saved_score
+                      ? "Batalkan Nilai"
+                      : "Konfirmasi Nilai"
+                  }
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="16px"
+                    viewBox="0 0 24 24"
+                    width="16px"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="text-white"
                   >
-                    Aksi
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {students.map((student, index) => (
-                  <tr
-                    key={student.id}
-                    className="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200"
-                  >
-                    <td className="px-6 py-4 text-[#888888]">
-                      {index + 1}
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex flex-col gap-1">
-                        <p className="font-semibold text-sm text-[#1E3A8A]">
-                          {student.name}
-                        </p>
-                        <p className="text-xs text-[#888888]">
-                          Semester {student.semester}
-                        </p>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-[#888888]">
-                      {student.identity_code}
-                    </td>
-                    {!isFreeClass && (
-                      <>
-                        <td className="px-6 py-4 text-center">
-                          <span className="inline-block bg-purple-100 text-purple-700 px-2 py-1 rounded-[6px] text-xs font-medium">
-                            {formatScore(getStudentScores(student).course)}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-center">
-                          <span className="inline-block bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs font-medium">
-                            {formatScore(getStudentScores(student).task)}
-                          </span>
-                        </td>
-                      </>
+                    {student.saved_score ? (
+                      <path d="M18 6L6 18M6 6l12 12" />
+                    ) : (
+                      <path d="M5 13l4 4L19 7" />
                     )}
-                    <td className="px-6 py-4 text-center">
-                      <span className="text-lg font-bold text-[#1E3A8A]">
-                        {formatScore(getFinalScore(student))}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div
-                        className={`flex flex-row items-center justify-center gap-1 ${role_user === "assistant"
-                          ? "hidden"
-                          : ""
-                          }`}
+                  </svg>
+                </button>
+
+                {role_user !== "lecture" && (
+                  <>
+                    {/* HAPUS MAHASISWA */}
+                    <button
+                      onClick={() =>
+                        onOpenDeleteStudentModal(
+                          student,
+                          kelasItem.classroom.id,
+                        )
+                      }
+                      className="p-2 bg-red-500 hover:bg-red-600 text-white rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-600/50 focus:outline-none flex items-center justify-center"
+                      title="Hapus Mahasiswa"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        height="16px"
+                        viewBox="0 0 24 24"
+                        width="16px"
+                        className="fill-white"
                       >
-                        <button
-                          onClick={() =>
-                            onScoreConfirmation(
-                              kelasItem.classroom.id,
-                              student.id,
-                              student.saved_score,
-                            )
-                          }
-                          className={`p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:outline-none flex items-center justify-center ${student.saved_score
-                            ? "bg-red-500 hover:bg-red-600 text-white focus:ring-red-500/50"
-                            : "bg-green-500 hover:bg-green-600 text-white focus:ring-green-600/50"
-                            }`}
-                          title={
-                            student.saved_score
-                              ? "Batalkan Nilai"
-                              : "Konfirmasi Nilai"
-                          }
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            height="16px"
-                            viewBox="0 0 24 24"
-                            width="16px"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="text-white"
-                          >
-                            {student.saved_score ? (
-                              <path d="M18 6L6 18M6 6l12 12" />
-                            ) : (
-                              <path d="M5 13l4 4L19 7" />
-                            )}
-                          </svg>
-                        </button>
-                        {role_user !== "lecture" && (
-                          <>
-                            <button
-                              onClick={() =>
-                                onOpenDeleteStudentModal(
-                                  student,
-                                  kelasItem.classroom.id,
-                                )
-                              }
-                              className="p-2 bg-red-500 hover:bg-red-600 text-white rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-600/50 focus:outline-none flex items-center justify-center"
-                              title="Hapus Mahasiswa"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                height="16px"
-                                viewBox="0 0 24 24"
-                                width="16px"
-                                className="fill-white"
-                              >
-                                <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
-                              </svg>
-                            </button>
-                            <button
-                              onClick={() =>
-                                onOpenMoveStudentModal(
-                                  student,
-                                  kelasItem.classroom.id,
-                                )
-                              }
-                              className="p-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-600/50 focus:outline-none flex items-center justify-center"
-                              title="Pindahkan Mahasiswa"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                height="16px"
-                                width="16px"
-                                viewBox="0 0 22 22"
-                                className="fill-white"
-                              >
-                                <path d="M19 10v2h-1v1h-1v1h-1v1h-1v1h-2v-2h1v-1h1v-1H7v1h1v1h1v2H7v-1H6v-1H5v-1H4v-1H3v-2h1V9h1V8h1V7h1V6h2v2H8v1H7v1h8V9h-1V8h-1V6h2v1h1v1h1v1h1v1" />
-                              </svg>
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z" />
+                      </svg>
+                    </button>
+
+                    {/* PINDAH MAHASISWA */}
+                    <button
+                      onClick={() =>
+                        onOpenMoveStudentModal(
+                          student,
+                          kelasItem.classroom.id,
+                        )
+                      }
+                      className="p-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-600/50 focus:outline-none flex items-center justify-center"
+                      title="Pindahkan Mahasiswa"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        height="16px"
+                        width="16px"
+                        viewBox="0 0 22 22"
+                        className="fill-white"
+                      >
+                        <path d="M19 10v2h-1v1h-1v1h-1v1h-1v1h-2v-2h1v-1h1v-1H7v1h1v1h1v2H7v-1H6v-1H5v-1H4v-1H3v-2h1V9h1V8h1V7h1V6h2v2H8v1H7v1h8V9h-1V8h-1V6h2v1h1v1h1v1h1v1" />
+                      </svg>
+                    </button>
+                  </>
+                )}
+              </div>
+            </td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>
         </>
       )}
     </div>
