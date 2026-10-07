@@ -11,13 +11,7 @@ import {
   gradeSubmissionByFieldsAssistant,
 } from "@/app/api/penugasan";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-
-const isFileUrl = (url: string) => {
-  if (!url || url === "-") return false;
-  return url.startsWith("http");
-};
-
-const getFileName = (url: string) => url.split("/").pop() || url;
+import { parseFileValue } from "@/app/lib/formatFile";
 
 export default function PenilaianTugasDetail() {
   const params = useParams();
@@ -240,9 +234,10 @@ export default function PenilaianTugasDetail() {
         const answer = getAnswerForField(field.id);
 
         // ── LOCKED FILE → Lampiran ketentuan soal ──
-        if (field.is_locked && field.type === "file") {
-          const fileUrl = field.content;
-          const fileName = isFileUrl(fileUrl) ? getFileName(fileUrl) : null;
+        if (field.is_locked && (field.type === "file" || field.type === "file_upload")) {
+          const parsed = parseFileValue(field.file_url || field.content);
+          const fileName = field.file_name || parsed.fileName;
+          const fileUrl = field.file_url || parsed.fileUrl;
           return (
             <div key={field.id} className="bg-white border border-gray-200 rounded-xl px-5 py-4">
               <p className="text-[11px] font-semibold tracking-widest text-gray-400 uppercase mb-2.5 flex items-center gap-1.5">
@@ -251,7 +246,7 @@ export default function PenilaianTugasDetail() {
                 </svg>
                 Lampiran
               </p>
-              {fileName ? (
+              {fileUrl ? (
                 <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2">
                   <div className="w-8 h-8 bg-blue-100 rounded-md flex items-center justify-center flex-shrink-0">
                     <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -259,7 +254,7 @@ export default function PenilaianTugasDetail() {
                       <polyline points="14 2 14 8 20 8" />
                     </svg>
                   </div>
-                  <span className="flex-1 text-[13px] font-medium text-gray-800 truncate">{fileName}</span>
+                  <span className="flex-1 text-[13px] font-medium text-gray-800 truncate">{fileName || "File lampiran"}</span>
                   <a href={fileUrl} target="_blank" rel="noopener noreferrer"
                     className="text-[13px] text-blue-600 font-medium flex items-center gap-1 hover:underline flex-shrink-0">
                     Lihat
@@ -294,9 +289,10 @@ export default function PenilaianTugasDetail() {
         }
 
         // ── UNLOCKED FILE → Upload jawaban siswa ──
-        if (!field.is_locked && field.type === "file") {
-          const fileUrl = answer?.value_text || "";
-          const fileName = isFileUrl(fileUrl) ? getFileName(fileUrl) : null;
+        if (!field.is_locked && (field.type === "file" || field.type === "file_upload")) {
+          const parsed = parseFileValue(answer?.value_text);
+          const fileUrl = parsed.fileUrl;
+          const fileName = parsed.fileName;
           return (
             <div key={field.id} className="bg-white border border-gray-200 rounded-xl px-5 py-4">
               <div className="flex items-center mb-3">
@@ -312,7 +308,7 @@ export default function PenilaianTugasDetail() {
                   {scores[field.id] ?? 0} / {field.points || 0} poin
                 </span>
               </div>
-              {fileName ? (
+              {fileUrl ? (
                 <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2 mb-3">
                   <div className="w-8 h-8 bg-blue-100 rounded-md flex items-center justify-center flex-shrink-0">
                     <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -320,7 +316,7 @@ export default function PenilaianTugasDetail() {
                       <polyline points="14 2 14 8 20 8" />
                     </svg>
                   </div>
-                  <span className="flex-1 text-[13px] font-medium text-gray-800 truncate">{fileName}</span>
+                  <span className="flex-1 text-[13px] font-medium text-gray-800 truncate">{fileName || "File jawaban"}</span>
                   <a href={fileUrl} target="_blank" rel="noopener noreferrer"
                     className="text-[13px] text-blue-600 font-medium flex items-center gap-1 hover:underline flex-shrink-0">
                     Lihat
