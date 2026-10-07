@@ -172,7 +172,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
         </button>
 
         {/* Vertical Stack of All Material Status Icons */}
-        <div className="flex-1 w-full overflow-y-auto scrollbar-none flex flex-col items-center gap-3 py-1">
+        <div className="flex-1 w-full overflow-y-auto overflow-x-hidden scrollbar-none flex flex-col items-center gap-3 py-1">
           {flattenedLessons.map((item) => {
             const isItemActive =
               currentIdFromUrl && currentType
@@ -184,7 +184,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                 key={`${item.urlType}-${item.id}`}
                 href={`/kursus/${courseId}/${item.urlType}/${item.id}`}
                 title={`${item.title} (${item.completed ? "Selesai" : isItemActive ? "Sedang Dibaca" : "Belum Selesai"})`}
-                className="relative group p-1 flex items-center justify-center"
+                className="relative group p-1 flex items-center justify-center flex-shrink-0"
               >
                 {item.completed ? (
                   <CompletedIcon />
@@ -196,11 +196,6 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                 ) : (
                   <UncompletedIcon />
                 )}
-
-                {/* Tooltip on Hover */}
-                <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-neutral-900 text-white text-[11px] px-2.5 py-1 rounded-md shadow-lg whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
-                  {item.title}
-                </div>
               </Link>
             );
           })}
@@ -255,7 +250,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
       </div>
 
       {/* Chapters Accordion List */}
-      <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-4 scrollbar-thin">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 pb-4 space-y-4 scrollbar-thin">
         {visibleSections.map((section, sIdx) => {
           const isQuiz = section.type?.toUpperCase() === "QUIZ";
           const isAssignment = section.type?.toUpperCase() === "ASSIGNMENT";
@@ -374,8 +369,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                               <div className="flex-1 min-w-0">
                                 <span
                                   className={`text-sm block break-words leading-snug ${isParentActive
-                                      ? "font-semibold text-[#0047FF]"
-                                      : "font-medium text-neutral-700 group-hover:text-neutral-900"
+                                    ? "font-semibold text-[#0047FF]"
+                                    : "font-medium text-neutral-700 group-hover:text-neutral-900"
                                     }`}
                                 >
                                   {sub.title}
@@ -444,8 +439,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                                     <div className="flex-1 min-w-0">
                                       <span
                                         className={`text-sm block break-words leading-snug ${isSubSubActive
-                                            ? "font-semibold text-[#0047FF]"
-                                            : "font-normal text-neutral-600 group-hover:text-neutral-900"
+                                          ? "font-semibold text-[#0047FF]"
+                                          : "font-normal text-neutral-600 group-hover:text-neutral-900"
                                           }`}
                                       >
                                         {subSub.title}
@@ -483,8 +478,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                         <div className="flex-1 min-w-0">
                           <span
                             className={`text-sm block break-words leading-snug ${isDirectlyActive
-                                ? "font-semibold text-[#0047FF]"
-                                : "font-normal text-neutral-600 group-hover:text-neutral-900"
+                              ? "font-semibold text-[#0047FF]"
+                              : "font-normal text-neutral-600 group-hover:text-neutral-900"
                               }`}
                           >
                             {sub.title}
