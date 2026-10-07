@@ -66,3 +66,27 @@ export interface UseClassroomReturn {
 }
 
 export type { Student, ClassroomData, Assignment, ClassInformation, Presence, Assistant };
+export type ModuleType = "QUIZ" | "ASSIGNMENT";
+
+export interface ModuleItem {
+  id: number;
+  title: string;
+  type: "section" | "sub-section" | "sub-sub-section";
+  builder_fields: { needs_manual_grading: boolean; is_auto_graded: boolean }[];
+  submission_summary: {
+    total_students: number;
+    submitted: number;
+    pending_grading: number;
+    graded: number;
+  };
+}
+
+export interface ModuleCourse {
+  course_id: number;
+  course_name: string;
+  items: ModuleItem[];
+}
+
+export interface ModuleListResponse {
+  courses: ModuleCourse[];
+}
