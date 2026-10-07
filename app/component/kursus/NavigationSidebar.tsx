@@ -100,43 +100,147 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
   const currentIdFromUrl = pathParts[4] ? Number(pathParts[4]) : 0;
 
   const [isStudent, setIsStudent] = useState(false);
-  const [expandedSections, setExpandedSections] = useState<Set<number>>(
-    new Set()
-  );
-  const [expandedSubSections, setExpandedSubSections] = useState<Set<number>>(new Set());
+  const storageSectionKey = courseId ? `bengkod_expanded_sections_${courseId}` : null;
+  const storageSubSectionKey = courseId ? `bengkod_expanded_subs_${courseId}` : null;
+
+  // Initialize with SSR-safe initial state based on active URL
+  const [expandedSections, setExpandedSections] = useState<Set<number>>(() => {
+    const set = new Set<number>();
+    if (!currentIdFromUrl || !sections) return set;
+    for (const section of sections) {
+      if (section.id === currentIdFromUrl) {
+        set.add(section.id);
+        break;
+      }
+      for (const sub of section.sub_sections || []) {
+        if (sub.id === currentIdFromUrl || sub.sub_sub_sections?.some((ss) => ss.id === currentIdFromUrl)) {
+          set.add(section.id);
+          break;
+        }
+      }
+    }
+    return set;
+  });
+
+  const [expandedSubSections, setExpandedSubSections] = useState<Set<number>>(() => {
+    const set = new Set<number>();
+    if (!currentIdFromUrl || !sections) return set;
+    for (const section of sections) {
+      for (const sub of section.sub_sections || []) {
+        if (sub.id === currentIdFromUrl || sub.sub_sub_sections?.some((ss) => ss.id === currentIdFromUrl)) {
+          set.add(sub.id);
+          break;
+        }
+      }
+    }
+    return set;
+  });
+
+  const saveExpandedSections = (newSet: Set<number>) => {
+    if (typeof window !== "undefined" && storageSectionKey) {
+      try {
+        localStorage.setItem(storageSectionKey, JSON.stringify(Array.from(newSet)));
+      } catch (e) { }
+    }
+  };
+
+  const saveExpandedSubSections = (newSet: Set<number>) => {
+    if (typeof window !== "undefined" && storageSubSectionKey) {
+      try {
+        localStorage.setItem(storageSubSectionKey, JSON.stringify(Array.from(newSet)));
+      } catch (e) { }
+    }
+  };
+
+  // Hydrate saved expanded states from localStorage after client mount (prevents SSR hydration mismatch)
+  useEffect(() => {
+    if (storageSectionKey) {
+      try {
+        const saved = localStorage.getItem(storageSectionKey);
+        if (saved) {
+          const arr = JSON.parse(saved);
+          if (Array.isArray(arr) && arr.length > 0) {
+            setExpandedSections((prev) => new Set([...prev, ...arr]));
+          }
+        }
+      } catch (e) { }
+    }
+    if (storageSubSectionKey) {
+      try {
+        const saved = localStorage.getItem(storageSubSectionKey);
+        if (saved) {
+          const arr = JSON.parse(saved);
+          if (Array.isArray(arr) && arr.length > 0) {
+            setExpandedSubSections((prev) => new Set([...prev, ...arr]));
+          }
+        }
+      } catch (e) { }
+    }
+  }, [storageSectionKey, storageSubSectionKey]);
 
   useEffect(() => {
     const userRole = Cookies.get("user_role") || "unknown";
     setIsStudent(userRole === "student");
   }, []);
 
+  // Auto-expand active section and subsection whenever URL or sections change
   useEffect(() => {
-    // Keep sections collapsed on data change
-  }, [sections]);
+    const targetId = currentIdFromUrl || context.currentArticle?.id;
+    if (!targetId || !sections || sections.length === 0) return;
 
-  // Auto-expand active subsection
-  useEffect(() => {
-    if (currentIdFromUrl) {
-      for (const section of sections) {
-        for (const sub of section.sub_sections) {
-          if (sub.id === currentIdFromUrl) {
-            setExpandedSubSections((prev) => new Set([...prev, sub.id]));
-            return;
-          }
-          const hasChild = sub.sub_sub_sections?.some((ss) => ss.id === currentIdFromUrl);
-          if (hasChild) {
-            setExpandedSubSections((prev) => new Set([...prev, sub.id]));
-          }
+    for (const section of sections) {
+      if (section.id === targetId) {
+        setExpandedSections((prev) => {
+          if (prev.has(section.id)) return prev;
+          const next = new Set(prev);
+          next.add(section.id);
+          saveExpandedSections(next);
+          return next;
+        });
+        return;
+      }
+      for (const sub of section.sub_sections || []) {
+        if (sub.id === targetId) {
+          setExpandedSections((prev) => {
+            const next = new Set(prev);
+            next.add(section.id);
+            saveExpandedSections(next);
+            return next;
+          });
+          setExpandedSubSections((prev) => {
+            const next = new Set(prev);
+            next.add(sub.id);
+            saveExpandedSubSections(next);
+            return next;
+          });
+          return;
+        }
+        const hasChild = sub.sub_sub_sections?.some((ss) => ss.id === targetId);
+        if (hasChild) {
+          setExpandedSections((prev) => {
+            const next = new Set(prev);
+            next.add(section.id);
+            saveExpandedSections(next);
+            return next;
+          });
+          setExpandedSubSections((prev) => {
+            const next = new Set(prev);
+            next.add(sub.id);
+            saveExpandedSubSections(next);
+            return next;
+          });
+          return;
         }
       }
     }
-  }, [currentIdFromUrl, sections]);
+  }, [currentIdFromUrl, context.currentArticle?.id, sections, storageSectionKey, storageSubSectionKey]);
 
   const toggleSection = (sectionId: number) => {
     setExpandedSections((prev) => {
       const next = new Set(prev);
       if (next.has(sectionId)) next.delete(sectionId);
       else next.add(sectionId);
+      saveExpandedSections(next);
       return next;
     });
   };
@@ -146,6 +250,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
       const next = new Set(prev);
       if (next.has(subSectionId)) next.delete(subSectionId);
       else next.add(subSectionId);
+      saveExpandedSubSections(next);
       return next;
     });
   };
@@ -353,7 +458,18 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                             <Link
                               href={`/kursus/${courseId}/sub-section/${sub.id}`}
                               onClick={() => {
-                                setExpandedSubSections((prev) => new Set([...prev, sub.id]));
+                                setExpandedSections((prev) => {
+                                  const next = new Set(prev);
+                                  next.add(section.id);
+                                  saveExpandedSections(next);
+                                  return next;
+                                });
+                                setExpandedSubSections((prev) => {
+                                  const next = new Set(prev);
+                                  next.add(sub.id);
+                                  saveExpandedSubSections(next);
+                                  return next;
+                                });
                               }}
                               className="flex-1 min-w-0 pr-2 cursor-pointer flex items-center gap-2.5"
                             >
@@ -424,6 +540,20 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                                   <Link
                                     key={subSub.id}
                                     href={`/kursus/${courseId}/sub-sub-section/${subSub.id}`}
+                                    onClick={() => {
+                                      setExpandedSections((prev) => {
+                                        const next = new Set(prev);
+                                        next.add(section.id);
+                                        saveExpandedSections(next);
+                                        return next;
+                                      });
+                                      setExpandedSubSections((prev) => {
+                                        const next = new Set(prev);
+                                        next.add(sub.id);
+                                        saveExpandedSubSections(next);
+                                        return next;
+                                      });
+                                    }}
                                     className={`py-1.5 px-3 rounded-xl flex items-center gap-2.5 transition-all group ${isSubSubActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
                                       }`}
                                   >
@@ -463,6 +593,14 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                       <Link
                         key={sub.id}
                         href={`/kursus/${courseId}/sub-section/${sub.id}`}
+                        onClick={() => {
+                          setExpandedSections((prev) => {
+                            const next = new Set(prev);
+                            next.add(section.id);
+                            saveExpandedSections(next);
+                            return next;
+                          });
+                        }}
                         className={`py-1.5 px-3 rounded-xl flex items-center gap-2.5 transition-all group ${isDirectlyActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
                           }`}
                       >
