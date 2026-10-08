@@ -465,7 +465,7 @@ export default function ContentPage() {
         await markContentComplete(idKursus, apiType, contentId);
         addCompletedItem(contentId, apiType === "sub-section" ? "sub_section" : "sub_sub_section");
       } catch (error) {
-
+        toast.error(getApiErrorMessage(error, "Materi gagal ditandai selesai. Progress belum tersimpan."));
       }
     };
     markAsComplete();

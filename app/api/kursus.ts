@@ -1,5 +1,6 @@
 import { createRequest, createPostRequest, createPutRequest } from "./request";
 import Cookies from "js-cookie";
+import { resolveClassroomId } from "@/app/lib/classroom";
 
 // ==================== TYPES ====================
 
@@ -89,7 +90,7 @@ export const submitQuizAnswer = async (
   const resolvedClassroomId =
     (classroom_id !== undefined && classroom_id > 0)
       ? classroom_id
-      : Number(Cookies.get("current_classroom_id") ?? 0);
+      : Number(Cookies.get("current_classroom_id") ?? 0) || (await resolveClassroomId(course_id)).id;
 
   if (!resolvedClassroomId || Number.isNaN(resolvedClassroomId)) {
     throw new Error(
@@ -99,9 +100,17 @@ export const submitQuizAnswer = async (
   }
 
   const url = `/api/v3/courses/${course_id}/${type}/${item_id}/submit`;
-  const data = { classroom_id: resolvedClassroomId, answers };
-  const response = await createPostRequest(url, data);
-  return response.data || response;
+  try {
+    const response = await createPostRequest(url, { classroom_id: resolvedClassroomId, answers });
+    return response.data || response;
+  } catch (error) {
+    // Cookie kelas bisa basi (kelas lain/akun lain): resolve ulang, kirim ulang sekali kalau kelasnya berbeda.
+    if ((error as { status?: number } | null)?.status !== 403) throw error;
+    const { id } = await resolveClassroomId(course_id, null, true);
+    if (!id || id === resolvedClassroomId) throw error;
+    const response = await createPostRequest(url, { classroom_id: id, answers });
+    return response.data || response;
+  }
 };
 
 // ==================== GRADING KURSUS (Assistant) ====================
@@ -231,4 +240,4 @@ export const getAssignmentUrl = (
 
 // Get Course Sections (Client Side)
 export const getCourseSectionsClient = async (course_id: number): Promise<any> =>
-  createRequest(`/api/v3/courses/${course_id}/sections?include_progress=true`);
+  createRequest(`/api/v3/courses/${course_id}/sections?include_progress=true`);

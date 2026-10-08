@@ -41,10 +41,12 @@ export const logout = async (): Promise<void> => {
       },
     };
     await Axios.post(apiUrl, null, config);
-    Cookies.remove("access_token");
-    Cookies.remove("user_role");
-  } catch (error) {
-    throw new Error("Logout failed");
+  } catch {
+    // Token mati/expired: sesi lokal tetap dibersihkan supaya pemanggil selalu bisa redirect.
+  } finally {
+    ["access_token", "user_role", "current_classroom_id", "class_category_id", "token_enroll"].forEach((name) =>
+      Cookies.remove(name),
+    );
   }
 };
 

@@ -8,9 +8,7 @@ import {
 } from "react";
 import { useSearchParams, usePathname } from "next/navigation";
 import Cookies from "js-cookie";
-import { getStudentClassroomsV2 } from "@/app/api/student/dashboard";
-import { getClassroomDetail3 } from "@/app/api/student/course";
-import { getStudentClassroomsHistoryV3 } from "@/app/api/student/course";
+import { resolveClassroomId } from "@/app/lib/classroom";
 
 interface SubSubSection {
   id: number;
@@ -302,56 +300,14 @@ export function KursusProvider({
   }, [initialCompletedItems]);
 
   useEffect(() => {
-    const resolveClassroomId = async () => {
-      const existing = Cookies.get("current_classroom_id");
-      let classroomId: string | null = existing && Number(existing) > 0 ? existing : null;
-
-      if (!classroomId) {
-        try {
-          const response = await getStudentClassroomsV2();
-          const categories = (response?.data ?? []) as any[];
-          const numericCourseId = Number(courseId);
-          const numericPathId = pathIdFromUrl ? Number(pathIdFromUrl) : null;
-          let matchFound: any = null;
-
-          for (const cat of categories) {
-            const rooms = Array.isArray(cat?.classrooms) ? cat.classrooms : [];
-            const match = rooms.find((c: any) => {
-              if (numericPathId && c?.path_id === numericPathId) return true;
-              if (c?.course_id === numericCourseId) return true;
-              if (c?.course?.id === numericCourseId) return true;
-              return false;
-            });
-            if (match?.id) {
-              matchFound = match;
-              break;
-            }
-          }
-
-          if (matchFound?.id) {
-            Cookies.set("current_classroom_id", String(matchFound.id), { path: "/" });
-            classroomId = String(matchFound.id);
-          }
-        } catch (err) {
-          
-        }
-      }
-
-      if (classroomId) {
-        try {
-          const historyRes = await getStudentClassroomsHistoryV3();
-          const historyList = historyRes?.data ?? [];
-          const found = historyList.find((c: any) => String(c.id) === String(classroomId));
-          if (found) {
-            setIsClassExpired(found.end_class_status === "expired");
-          }
-        } catch (err) {
-          
-        }
-      }
+    if (Cookies.get("user_role") !== "student") return;
+    let ignore = false;
+    resolveClassroomId(Number(courseId), pathIdFromUrl ? Number(pathIdFromUrl) : null).then(({ expired }) => {
+      if (!ignore) setIsClassExpired(expired);
+    });
+    return () => {
+      ignore = true;
     };
-
-    resolveClassroomId();
   }, [courseId, pathIdFromUrl]);
 
   return (
