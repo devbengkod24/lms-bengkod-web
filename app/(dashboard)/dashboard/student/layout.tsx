@@ -3,8 +3,10 @@ import StudentFooter from "@/app/component/dashboard/student/Footer";
 import Aside from "@/app/component/dashboard/student/Aside";
 import { ClassroomProvider } from "@/app/component/dashboard/student/ClassroomContext";
 import React, { Suspense, useState, useEffect } from "react";
+import StudentTour from "@/app/component/dashboard/student/StudentTour";
 import { usePathname } from "next/navigation";
 import Nav from "@/app/component/dashboard/admin/Nav";
+import NotificationPopup from "@/app/component/general/NotificationPopup";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -103,8 +105,16 @@ const Layout = ({ children }: LayoutProps) => {
 
   return (
     <ClassroomProvider>
+      <StudentTour />
+
       <div className="flex min-h-screen [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]">
-        <Aside user={userRole} open={sidebarIsOpen} setOpen={toggleSidebar} isMobile={isMobile} />
+
+        <Aside
+          user={userRole}
+          open={sidebarIsOpen}
+          setOpen={toggleSidebar}
+          isMobile={isMobile}
+        />
 
         {isMobile && sidebarIsOpen && (
           <div
@@ -119,7 +129,15 @@ const Layout = ({ children }: LayoutProps) => {
             !isMobile && sidebarIsOpen ? "pl-64" : "pl-0"
           }`}
         >
-          <Nav open={sidebarIsOpen} setOpen={toggleSidebar} breadcrumbItems={modifiedData} />
+          <Nav
+            open={sidebarIsOpen}
+            setOpen={toggleSidebar}
+            breadcrumbItems={modifiedData}
+          />
+
+          {/* Popup notifikasi mahasiswa */}
+          <NotificationPopup />
+
           <div className="flex-1 px-6 py-6">
             <main>
               <Suspense fallback={<div className="text-center">Loading...</div>}>

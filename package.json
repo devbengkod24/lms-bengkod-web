@@ -48,6 +48,7 @@
     "@uiw/react-md-editor": "^4.1.0",
     "apexcharts": "^4.7.0",
     "axios": "^1.10.0",
+    "driver.js": "^1.8.0",
     "emoji-picker-react": "^4.13.2",
     "file-saver": "^2.0.5",
     "highlight.js": "^11.11.1",

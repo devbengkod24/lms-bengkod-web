@@ -7,6 +7,7 @@ import { BreadcrumbLabelProvider } from "@/app/component/dashboard/admin/Breadcr
 import { useBreadcrumbItems } from "@/app/component/dashboard/admin/breadcrumb/use-breadcrumb-items";
 import { usePathname } from "next/navigation";
 import React, { useState, useEffect } from "react";
+import NotificationPopup from "@/app/component/general/NotificationPopup";
 
 interface LayoutProps {
   children: React.ReactNode;
