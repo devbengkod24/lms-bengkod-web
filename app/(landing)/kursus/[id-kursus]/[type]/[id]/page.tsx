@@ -1,6 +1,6 @@
 "use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
-import { getSubSubSectionDetail, getSubSectionDetail, getContentDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse } from "@/app/api/kursus";
+import { getSubSubSectionDetail, getSubSectionDetail, getContentDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse, SubmitAnswerResponse } from "@/app/api/kursus";
 import { uploadFile } from "@/app/api/request";
 import { marked } from "marked";
 import { usePathname, useRouter } from "next/navigation";
@@ -16,6 +16,7 @@ import AssignmentView from "@/app/component/kursus/assignment/AssignmentView";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+import { latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
 
 const copyIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
 
@@ -103,6 +104,8 @@ export default function ContentPage() {
   const [assignmentSubmittedAt, setAssignmentSubmittedAt] = useState("");
   const [assignmentSubmittedAnswers, setAssignmentSubmittedAnswers] = useState<{ builder_field_id: number; value_text: string; score?: string | number }[]>([]);
   const [assignmentScore, setAssignmentScore] = useState<number>(0);
+  const [assignmentLatestScore, setAssignmentLatestScore] = useState<number | undefined>(undefined);
+  const [assignmentTotalPoints, setAssignmentTotalPoints] = useState<number | undefined>(undefined);
   const [isAssignmentSubmitting, setIsAssignmentSubmitting] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
 
@@ -125,6 +128,16 @@ export default function ContentPage() {
     document.addEventListener("click", handleCopy);
     return () => document.removeEventListener("click", handleCopy);
   }, []);
+
+  const applyAssignmentSubmission = (submissionData: MySubmissionResponse) => {
+    setAssignmentSubmissionStatus(submissionData.status || "");
+    setAssignmentSubmittedAt(submissionData.last_attempted_at || "");
+    setAssignmentSubmittedAnswers(latestAttemptAnswers(submissionData));
+    setAssignmentScore(submissionData.score ?? 0);
+    setAssignmentLatestScore(latestAttemptScore(submissionData));
+    setAssignmentTotalPoints(submissionData.total_points || undefined);
+    setIsAssignmentSubmitted(true);
+  };
 
   useEffect(() => {
     let ignore = false;
@@ -200,15 +213,6 @@ export default function ContentPage() {
         const navPrev = prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type, routeType: prevItem.routeType } : null;
         const navNext = nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type, routeType: nextItem.routeType } : null;
 
-        // ── helper: apply assignment submission data ──
-        const applyAssignmentSubmission = (submissionData: any) => {
-          setAssignmentSubmissionStatus(submissionData.status || "");
-          setAssignmentSubmittedAt(submissionData.last_attempted_at || "");
-          setAssignmentSubmittedAnswers(submissionData.answers || []);
-          setAssignmentScore(submissionData.score ?? 0);
-          setIsAssignmentSubmitted(true);
-        };
-
         if (contentType === "sub-section") {
 
           const responseDetail = await getSubSectionDetail(idKursus, contentId);
@@ -225,7 +229,7 @@ export default function ContentPage() {
                 const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
                 if (ignore) return;
                 if (submissionData.submission_id) {
-                  setSubmittedAnswers(submissionData.answers || []);
+                  setSubmittedAnswers(latestAttemptAnswers(submissionData));
                   setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
                   setQuizScore(String(submissionData.score ?? "0"));
                   setQuizTotalPoints(submissionData.total_points || 0);
@@ -316,7 +320,7 @@ export default function ContentPage() {
                 const submissionData = await getQuizSubmission(idKursus, "sub-sub-section", contentId);
                 if (ignore) return;
                 if (submissionData.submission_id) {
-                  setSubmittedAnswers(submissionData.answers || []);
+                  setSubmittedAnswers(latestAttemptAnswers(submissionData));
                   setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
                   setQuizScore(String(submissionData.score ?? "0"));
                   setQuizTotalPoints(submissionData.total_points || 0);
@@ -367,7 +371,7 @@ export default function ContentPage() {
               try {
                 const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
                 if (submissionData.submission_id) {
-                  setSubmittedAnswers(submissionData.answers || []);
+                  setSubmittedAnswers(latestAttemptAnswers(submissionData));
                   setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
                   setQuizScore(String(submissionData.score ?? "0"));
                   setQuizTotalPoints(submissionData.total_points || 0);
@@ -469,6 +473,7 @@ export default function ContentPage() {
 
   const handleAssignmentSubmit = async () => {
     setIsAssignmentSubmitting(true);
+    let response: SubmitAnswerResponse;
     try {
       const answers: { builder_field_id: number; value_text: string }[] = [];
       for (const block of assignmentBlocks) {
@@ -490,24 +495,27 @@ export default function ContentPage() {
       }
       const classroomIdCookie = Cookies.get("current_classroom_id");
       const classroomId = classroomIdCookie ? Number(classroomIdCookie) : undefined;
-      const response = await submitQuizAnswer(idKursus, contentType, contentId, answers, classroomId);
-      const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
-      setAssignmentSubmissionStatus(submissionData.status || "");
-      setAssignmentSubmittedAt(submissionData.last_attempted_at || "");
-      setAssignmentSubmittedAnswers(submissionData.answers || []);
-      setAssignmentScore(submissionData.score ?? 0);
-      setIsAssignmentSubmitted(true);
-      const completedLevel =
-        contentType === "sub-section"
-          ? "sub_section"
-          : contentType === "sub-sub-section"
-            ? "sub_sub_section"
-            : "section";
-      addCompletedItem(contentId, completedLevel);
-      toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
-    } catch (error: any) {
-
+      response = await submitQuizAnswer(idKursus, contentType, contentId, answers, classroomId);
+    } catch (error) {
       toast.error(getApiErrorMessage(error, "Gagal mengirim jawaban. Silakan coba lagi."));
+      setIsAssignmentSubmitting(false);
+      return;
+    }
+
+    setIsAssignmentSubmitted(true);
+    const completedLevel =
+      contentType === "sub-section"
+        ? "sub_section"
+        : contentType === "sub-sub-section"
+          ? "sub_sub_section"
+          : "section";
+    addCompletedItem(contentId, completedLevel);
+    toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
+
+    try {
+      applyAssignmentSubmission(await getQuizSubmission(idKursus, contentType, contentId));
+    } catch {
+      toast.warning("Jawaban terkirim, tapi status penilaian belum bisa dimuat. Muat ulang halaman.");
     } finally {
       setIsAssignmentSubmitting(false);
     }
@@ -592,14 +600,36 @@ export default function ContentPage() {
                       const classroomIdCookie = Cookies.get("current_classroom_id");
                       const classroomId = classroomIdCookie ? Number(classroomIdCookie) : undefined;
                       await submitQuizAnswer(idKursus, contentType, contentId, answers, classroomId);
+                    } catch (error) {
+                      toast.error(getApiErrorMessage(error, "Gagal submitting quiz. Silakan coba lagi."));
+                      return;
+                    }
+
+                    setSubmittedAnswers(answers);
+                    setQuizStatus("submitted");
+                    if (
+                      contentType === "sub-section" ||
+                      contentType === "sub-sub-section" ||
+                      contentType === "quiz" ||
+                      contentType === "assignment"
+                    ) {
+                      const completedLevel =
+                        contentType === "sub-section"
+                          ? "sub_section"
+                          : contentType === "sub-sub-section"
+                            ? "sub_sub_section"
+                            : "section";
+                      addCompletedItem(contentId, completedLevel);
+                    }
+
+                    try {
                       const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
                       setAttemptState(submissionData);
-                      setSubmittedAnswers(submissionData.answers || []);
+                      setSubmittedAnswers(latestAttemptAnswers(submissionData));
                       setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
                       setQuizScore(String(submissionData.score ?? "0"));
                       setQuizTotalPoints(submissionData.total_points || 0);
                       setQuizStatusApi(submissionData.status || "");
-                      setQuizStatus("submitted");
                       let detailResponse;
                       if (contentType === "sub-section") {
                         detailResponse = await getSubSectionDetail(idKursus, contentId);
@@ -610,23 +640,8 @@ export default function ContentPage() {
                       }
                       const detailData = detailResponse.data || detailResponse;
                       setQuizQuestions(detailData.builder_fields || []);
-                      if (
-                        contentType === "sub-section" ||
-                        contentType === "sub-sub-section" ||
-                        contentType === "quiz" ||
-                        contentType === "assignment"
-                      ) {
-                        const completedLevel =
-                          contentType === "sub-section"
-                            ? "sub_section"
-                            : contentType === "sub-sub-section"
-                              ? "sub_sub_section"
-                              : "section";
-                        addCompletedItem(contentId, completedLevel);
-                      }
-                    } catch (error) {
-
-                      toast.error(getApiErrorMessage(error, "Gagal submitting quiz. Silakan coba lagi."));
+                    } catch {
+                      toast.warning("Jawaban terkirim, tapi nilai belum bisa dimuat. Muat ulang halaman.");
                     }
                   }}
                 />
@@ -646,6 +661,7 @@ export default function ContentPage() {
                   attemptsUsed={attemptState?.attempts_used}
                   attemptsLeft={attemptState?.attempts_left}
                   bestScore={attemptState?.best_score}
+                  latestScore={attemptState ? latestAttemptScore(attemptState) : undefined}
                   isClassExpired={isClassExpired}
                   contentId={contentId}
                 />
@@ -664,6 +680,8 @@ export default function ContentPage() {
             submittedAt={assignmentSubmittedAt}
             isPendingGrading={isAssignmentPendingGrading}
             score={assignmentScore}
+            latestScore={assignmentLatestScore}
+            totalPoints={assignmentTotalPoints}
             getSubmittedAnswer={getAssignmentSubmittedAnswer}
             getSubmittedScore={getAssignmentSubmittedScore}
             uploadedFiles={uploadedFiles}

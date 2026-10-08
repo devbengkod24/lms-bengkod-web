@@ -1,10 +1,10 @@
 "use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
-import { getContentDetail, submitQuizAnswer, getQuizSubmission } from "@/app/api/kursus";
+import { getContentDetail, submitQuizAnswer, getQuizSubmission, MySubmissionResponse } from "@/app/api/kursus";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import Cookies from "js-cookie";
-import { isQuizPassed } from "@/app/lib/quiz";
+import { isQuizPassed, latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
 import StartAttemptScreen from "@/app/component/kursus/quiz/StartAttemptScreen";
 import QuizForm from "@/app/component/kursus/quiz/QuizForm";
 import QuizResult from "@/app/component/kursus/quiz/QuizResult";
@@ -30,7 +30,6 @@ export default function QuizPage() {
 
   const [quizStatus, setQuizStatus] = useState<"loading" | "start" | "taking" | "submitted">("loading");
   const [isResuming, setIsResuming] = useState(false);
-  const [pendingAnswers, setPendingAnswers] = useState<{ builder_field_id: number; value_text: string }[]>([]);
   const [quizTitle, setQuizTitle] = useState("");
   const [quizQuestions, setQuizQuestions] = useState<any[]>([]);
   const [submittedAnswers, setSubmittedAnswers] = useState<{ builder_field_id: number; value_text: string }[]>([]);
@@ -40,9 +39,12 @@ export default function QuizPage() {
   const [quizStatusApi, setQuizStatusApi] = useState<string>("");
   const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null);
   const [bestScore, setBestScore] = useState<number | undefined>(undefined);
+  const [latestScore, setLatestScore] = useState<number | undefined>(undefined);
 
   // Flag untuk mencegah auto-submit dipanggil lebih dari sekali
   const autoSubmitCalledRef = useRef(false);
+  // Jawaban terbaru dari QuizForm, dipakai auto-submit saat timer habis
+  const latestAnswersRef = useRef<{ builder_field_id: number; value_text: string }[]>([]);
 
   const SESSION_KEY = `quiz_active_${idKursus}_${quizId}`;
 
@@ -58,42 +60,76 @@ export default function QuizPage() {
     return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
-  // ── Auto-submit handler ──
-  const handleAutoSubmit = useCallback(async () => {
-    if (autoSubmitCalledRef.current) return;
-    autoSubmitCalledRef.current = true;
+  const applySubmission = (submissionData: MySubmissionResponse) => {
+    setSubmittedAnswers(latestAttemptAnswers(submissionData));
+    setSubmittedAt(submissionData.last_attempted_at || "");
+    setQuizScore(String(submissionData.score || "0"));
+    setQuizTotalPoints(submissionData.total_points || 0);
+    setQuizStatusApi(submissionData.status || "");
+    setAttemptsLeft(submissionData.attempts_left ?? null);
+    setBestScore(submissionData.best_score ?? undefined);
+    setLatestScore(latestAttemptScore(submissionData));
+  };
 
-    if (pendingAnswers.length === 0) {
-      setQuizStatus("submitted");
-      return;
-    }
+  const submitAnswers = async (answers: { builder_field_id: number; value_text: string }[]) => {
+    autoSubmitCalledRef.current = true;
     try {
       const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
-      await submitQuizAnswer(idKursus, "section", quizId, pendingAnswers, classroomId);
+      await submitQuizAnswer(idKursus, "section", quizId, answers, classroomId);
+    } catch (error) {
+      autoSubmitCalledRef.current = false;
+      toast.error(getApiErrorMessage(error, "Gagal submitting quiz. Silakan coba lagi."));
+      return;
+    }
 
+    sessionStorage.removeItem(SESSION_KEY);
+    setSubmittedAnswers(answers);
+    setQuizStatus("submitted");
+
+    try {
+      // Re-fetch content detail untuk is_correct values
+      const detailResponse = await getContentDetail(idKursus, "section", quizId);
+      const detailData = detailResponse?.builder_fields ? detailResponse : (detailResponse?.data || {});
+      setQuizQuestions(detailData.builder_fields || []);
+
+      // Re-fetch my-submission untuk score & answers lengkap
       const submissionData = await getQuizSubmission(idKursus, "section", quizId);
-      setSubmittedAnswers(submissionData.answers || pendingAnswers);
-      setSubmittedAt(submissionData.last_attempted_at || "");
-      setQuizScore(String(submissionData.score || "0"));
-      setQuizTotalPoints(submissionData.total_points || 0);
-      setQuizStatusApi(submissionData.status || "");
-      setAttemptsLeft(submissionData.attempts_left ?? null);
-      setBestScore(submissionData.best_score ?? undefined);
-      setQuizStatus("submitted");
+      applySubmission(submissionData);
+
       const sectionData = sections.find((s) => s.id === quizId);
       const fallbackPassingGrade =
         sectionData?.passing_grade ?? sectionData?.configuration?.passing_grade ?? null;
       const effectivePassingGrade =
         quizConfig.passingGrade ?? fallbackPassingGrade ?? null;
-      if (isQuizPassed(submissionData, effectivePassingGrade)) {
+      const hasPassed =
+        detailData?.is_passed === true ||
+        isQuizPassed(submissionData, effectivePassingGrade);
+      if (hasPassed) {
         addCompletedItem(quizId, "section");
         router.refresh();
       }
-    } catch (error) {
-
-      setQuizStatus("submitted");
+    } catch {
+      toast.warning("Jawaban terkirim, tapi nilai belum bisa dimuat. Muat ulang halaman.");
     }
-  }, [pendingAnswers, idKursus, quizId, addCompletedItem, quizConfig.passingGrade, router, sections]);
+  };
+
+  // ── Auto-submit handler ──
+  const handleAutoSubmit = async () => {
+    if (quizStatus !== "taking" || autoSubmitCalledRef.current) return;
+
+    const answers = latestAnswersRef.current;
+    if (answers.length === 0) {
+      autoSubmitCalledRef.current = true;
+      sessionStorage.removeItem(SESSION_KEY);
+      setIsResuming(false);
+      setQuizStatus("start");
+      toast.info("Waktu habis. Tidak ada jawaban yang dikirim.");
+      return;
+    }
+    await submitAnswers(answers);
+    // Auto-submit hanya sekali walau gagal; mahasiswa masih bisa klik Submit manual.
+    autoSubmitCalledRef.current = true;
+  };
 
   // ── useQuizLockTimer hook — hanya aktif untuk Final Quiz ──
   const lockTimer = useQuizLockTimer({
@@ -102,13 +138,6 @@ export default function QuizPage() {
     itemId: quizId,
     onExpire: handleAutoSubmit,
   });
-
-  // Saat timer selesai (expired dari hook), pastikan quiz status berubah
-  useEffect(() => {
-    if (lockTimer.status === "expired" && quizStatus === "taking") {
-      handleAutoSubmit();
-    }
-  }, [lockTimer.status, quizStatus, handleAutoSubmit]);
 
   // ── Fetch quiz detail ──
   useEffect(() => {
@@ -211,14 +240,7 @@ export default function QuizPage() {
           try {
             const submissionData = await getQuizSubmission(idKursus, "section", quizId);
             if (submissionData.submission_id) {
-              setSubmittedAnswers(submissionData.answers || []);
-              // [FIX 2] Fix typo submissikonData → submissionData
-              setSubmittedAt(submissionData.last_attempted_at || "");
-              setQuizScore(String(submissionData.score || "0"));
-              setQuizTotalPoints(submissionData.total_points || 0);
-              setQuizStatusApi(submissionData.status || "");
-              setAttemptsLeft(submissionData.attempts_left ?? null);
-              setBestScore(submissionData.best_score ?? undefined);
+              applySubmission(submissionData);
               setQuizStatus("submitted");
               return;
             }
@@ -244,10 +266,10 @@ export default function QuizPage() {
     setIsResuming(false);
     sessionStorage.removeItem(SESSION_KEY);
     setQuizStatus("start");
-    setPendingAnswers([]);
     setSubmittedAnswers([]);
     setSubmittedAt("");
     setQuizScore("");
+    setLatestScore(undefined);
     setQuizTotalPoints(0);
     setQuizStatusApi("");
   };
@@ -304,13 +326,17 @@ export default function QuizPage() {
             isResuming={isResuming}
             onStart={async () => {
               autoSubmitCalledRef.current = false;
-              setPendingAnswers([]);
+              latestAnswersRef.current = [];
 
               if (isTimedQuiz) {
                 // Final Quiz bertimer → panggil /start endpoint
                 sessionStorage.setItem(SESSION_KEY, "1");
-                await lockTimer.start();
-                setQuizStatus("taking");
+                const lockStatus = await lockTimer.start();
+                if (lockStatus === "started" || lockStatus === "no-duration") {
+                  setQuizStatus("taking");
+                } else {
+                  sessionStorage.removeItem(SESSION_KEY);
+                }
               } else {
                 // Quiz tanpa timer → langsung mulai, tidak perlu /start
                 setQuizStatus("taking");
@@ -367,46 +393,10 @@ export default function QuizPage() {
             courseId={isTimedQuiz ? idKursus : undefined}
             quizType={isTimedQuiz ? "section" : undefined}
             itemId={quizId}
-            onSubmit={async (answers) => {
-              setPendingAnswers(answers);
-              try {
-                const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
-                await submitQuizAnswer(idKursus, "section", quizId, answers, classroomId);
-
-                // Re-fetch content detail untuk is_correct values
-                const detailResponse = await getContentDetail(idKursus, "section", quizId);
-                const detailData = detailResponse?.builder_fields ? detailResponse : (detailResponse?.data || {});
-                setQuizQuestions(detailData.builder_fields || []);
-
-                // Re-fetch my-submission untuk score & answers lengkap
-                const submissionData = await getQuizSubmission(idKursus, "section", quizId);
-                setSubmittedAnswers(submissionData.answers || answers);
-                setSubmittedAt(submissionData.last_attempted_at || "");
-                setQuizScore(String(submissionData.score || "0"));
-                setQuizTotalPoints(submissionData.total_points || 0);
-                setQuizStatusApi(submissionData.status || "");
-                setAttemptsLeft(submissionData.attempts_left ?? null);
-                setBestScore(submissionData.best_score ?? undefined);
-                setQuizStatus("submitted");
-                sessionStorage.removeItem(SESSION_KEY);
-
-                const sectionData = sections.find((s) => s.id === quizId);
-                const fallbackPassingGrade =
-                  sectionData?.passing_grade ?? sectionData?.configuration?.passing_grade ?? null;
-                const effectivePassingGrade =
-                  quizConfig.passingGrade ?? fallbackPassingGrade ?? null;
-                const hasPassed =
-                  detailData?.is_passed === true ||
-                  isQuizPassed(submissionData, effectivePassingGrade);
-                if (hasPassed) {
-                  addCompletedItem(quizId, "section");
-                  router.refresh();
-                }
-              } catch (error: any) {
-                
-                toast.error(getApiErrorMessage(error, "Gagal submitting quiz. Silakan coba lagi."));
-              }
+            onAnswersChange={(answers) => {
+              latestAnswersRef.current = answers;
             }}
+            onSubmit={submitAnswers}
           />
         </div>
       )}
@@ -424,6 +414,7 @@ export default function QuizPage() {
             status={quizStatusApi}
             attemptsLeft={attemptsLeft}
             bestScore={bestScore}
+            latestScore={latestScore}
             onReAttempt={handleReAttempt}
             isClassExpired={isClassExpired}
           />

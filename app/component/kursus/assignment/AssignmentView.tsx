@@ -18,6 +18,7 @@ interface AssignmentViewProps {
   submittedAt: string;
   isPendingGrading: boolean;
   score: number;
+  latestScore?: number;
   totalPoints?: number;
   getSubmittedAnswer: (blockId: number) => string;
   getSubmittedScore: (blockId: number) => number | string;
@@ -38,6 +39,7 @@ export default function AssignmentView({
   submittedAt,
   isPendingGrading,
   score,
+  latestScore,
   totalPoints = 100,
   getSubmittedAnswer,
   getSubmittedScore,
@@ -99,9 +101,18 @@ export default function AssignmentView({
                 <span className="text-sm sm:text-lg text-neutral3">/ {totalPoints}</span>
               </div>
               <p className="text-[10px] sm:text-xs text-neutral3 mt-1">Sudah Dinilai</p>
+              {latestScore !== undefined && (
+                <p className="text-[10px] sm:text-xs text-neutral3 mt-0.5">Skor percobaan terakhir: {latestScore}</p>
+              )}
             </div>
           )}
         </div>
+      )}
+
+      {isSubmitted && latestScore !== undefined && (
+        <p className="text-sm font-medium text-neutral2 mb-3">
+          Jawaban percobaan terakhir ({isPendingGrading ? "menunggu dinilai" : `skor ${latestScore}`})
+        </p>
       )}
 
       {/* Blocks */}

@@ -1,6 +1,6 @@
 "use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
-import { getContentDetail, submitQuizAnswer, getQuizSubmission } from "@/app/api/kursus";
+import { getContentDetail, submitQuizAnswer, getQuizSubmission, MySubmissionResponse, SubmitAnswerResponse } from "@/app/api/kursus";
 import { uploadFile } from "@/app/api/request";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -9,6 +9,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import AssignmentView from "@/app/component/kursus/assignment/AssignmentView";
+import { latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
 
 export default function AssignmentPage() {
   const { courseId, sections, setCurrentArticle } = useKursusContext();
@@ -26,11 +27,24 @@ export default function AssignmentPage() {
   const [submittedAt, setSubmittedAt] = useState<string>("");
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submittedAnswers, setSubmittedAnswers] = useState<{ builder_field_id: number; value_text: string; score?: string | number }[]>([]);
+  const [score, setScore] = useState(0);
+  const [latestScore, setLatestScore] = useState<number | undefined>(undefined);
+  const [totalPoints, setTotalPoints] = useState<number | undefined>(undefined);
 
   let userRole = Cookies.get("user_role") || "unknown";
   if (userRole === "assistant") userRole = "asisten";
   if (userRole === "lecture") userRole = "dosen";
   const isStudent = userRole === "student";
+
+  const applySubmission = (submissionData: MySubmissionResponse) => {
+    setSubmissionStatus(submissionData.status || "");
+    setSubmittedAt(submissionData.last_attempted_at || "");
+    setSubmittedAnswers(latestAttemptAnswers(submissionData));
+    setScore(submissionData.score ?? 0);
+    setLatestScore(latestAttemptScore(submissionData));
+    setTotalPoints(submissionData.total_points || undefined);
+    setIsSubmitted(true);
+  };
 
   useEffect(() => {
     setCurrentArticle(null);
@@ -103,12 +117,7 @@ export default function AssignmentPage() {
         if (isStudent) {
           try {
             const submissionData = await getQuizSubmission(idKursus, "section", assignmentId);
-            if (submissionData.submission_id) {
-              setSubmissionStatus(submissionData.status || "");
-              setSubmittedAt(submissionData.last_attempted_at || "");
-              setSubmittedAnswers(submissionData.answers || []);
-              setIsSubmitted(true);
-            }
+            if (submissionData.submission_id) applySubmission(submissionData);
           } catch {
             // Belum ada submission
           }
@@ -122,6 +131,7 @@ export default function AssignmentPage() {
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
+    let response: SubmitAnswerResponse;
     try {
       const answers: { builder_field_id: number; value_text: string }[] = [];
 
@@ -150,18 +160,21 @@ export default function AssignmentPage() {
       }
 
       const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
-      const response = await submitQuizAnswer(idKursus, "section", assignmentId, answers, classroomId);
-
-      // Re-fetch my-submission untuk data lengkap
-      const submissionData = await getQuizSubmission(idKursus, "section", assignmentId);
-      setSubmissionStatus(submissionData.status || "");
-      setSubmittedAt(submissionData.last_attempted_at || "");
-      setSubmittedAnswers(submissionData.answers || []);
-      setIsSubmitted(true);
-      toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
-    } catch (error: any) {
-      
+      response = await submitQuizAnswer(idKursus, "section", assignmentId, answers, classroomId);
+    } catch (error) {
       toast.error(getApiErrorMessage(error, "Gagal mengirim jawaban. Silakan coba lagi."));
+      setIsSubmitting(false);
+      return;
+    }
+
+    setIsSubmitted(true);
+    toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
+
+    try {
+      // Re-fetch my-submission untuk data lengkap
+      applySubmission(await getQuizSubmission(idKursus, "section", assignmentId));
+    } catch {
+      toast.warning("Jawaban terkirim, tapi status penilaian belum bisa dimuat. Muat ulang halaman.");
     } finally {
       setIsSubmitting(false);
     }
@@ -183,7 +196,6 @@ export default function AssignmentPage() {
     submittedAnswers.find((a) => a.builder_field_id === blockId)?.value_text || "";
   const getSubmittedScore = (blockId: number) =>
     submittedAnswers.find((a) => a.builder_field_id === blockId)?.score ?? 0;
-  const totalScore = Number(submittedAnswers.reduce((sum, a) => sum + Number(a.score ?? 0), 0));
 
   return (
     <div className="w-full">
@@ -194,8 +206,9 @@ export default function AssignmentPage() {
         isSubmitted={isSubmitted}
         submittedAt={submittedAt}
         isPendingGrading={isPendingGrading}
-        score={totalScore}
-        totalPoints={100}
+        score={score}
+        latestScore={latestScore}
+        totalPoints={totalPoints}
         getSubmittedAnswer={getSubmittedAnswer}
         getSubmittedScore={getSubmittedScore}
         uploadedFiles={uploadedFiles}

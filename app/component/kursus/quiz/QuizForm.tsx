@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import ConfirmModal from "@/app/component/general/ConfirmModal";
 import { autosaveQuizAnswers } from "@/app/api/kursus";
+import { parseMultipleAnswer } from "@/app/lib/quiz";
 import Cookies from "js-cookie";
 
 interface QuizOption {
@@ -21,10 +22,19 @@ interface QuizQuestion {
   correct_answer_text?: string;
 }
 
+type SubmitAnswer = { builder_field_id: number; value_text: string };
+
+const toSubmitAnswers = (answers: Record<number, string | string[]>): SubmitAnswer[] =>
+  Object.entries(answers).map(([questionId, value]) => ({
+    builder_field_id: Number(questionId),
+    value_text: Array.isArray(value) ? value.join(", ") : value,
+  }));
+
 interface QuizFormProps {
   questions: QuizQuestion[];
   isAdminOrAsisten?: boolean;
-  onSubmit: (answers: { builder_field_id: number; value_text: string }[]) => void;
+  onSubmit: (answers: SubmitAnswer[]) => void;
+  onAnswersChange?: (answers: SubmitAnswer[]) => void;
   quizTitle?: string;
   // Prop untuk restore jawaban (dari restored_answers /start)
   initialAnswers?: { builder_field_id: number; value_text: string }[];
@@ -39,6 +49,7 @@ export default function QuizForm({
   questions,
   isAdminOrAsisten = false,
   onSubmit,
+  onAnswersChange,
   quizTitle,
   initialAnswers,
   isTimedQuiz = false,
@@ -51,7 +62,11 @@ export default function QuizForm({
     if (!initialAnswers || initialAnswers.length === 0) return {};
     const result: Record<number, string | string[]> = {};
     initialAnswers.forEach(({ builder_field_id, value_text }) => {
-      result[builder_field_id] = value_text;
+      const question = questions.find((q) => q.id === builder_field_id);
+      result[builder_field_id] =
+        question?.type === "multiple"
+          ? parseMultipleAnswer(value_text ?? "", (question.options ?? []).map((o) => o.label))
+          : value_text;
     });
     return result;
   };
@@ -63,17 +78,17 @@ export default function QuizForm({
   const answersRef = useRef(answers);
   useEffect(() => {
     answersRef.current = answers;
-  }, [answers]);
+    onAnswersChange?.(toSubmitAnswers(answers));
+  }, [answers, onAnswersChange]);
 
   // ── Autosave interval (hanya untuk Final Quiz bertimer, bukan admin/asisten) ──
   useEffect(() => {
     if (!isTimedQuiz || isAdminOrAsisten || !courseId || !quizType || !itemId) return;
 
     const interval = setInterval(async () => {
-      const currentAnswers = answersRef.current;
-      const formatted = Object.entries(currentAnswers).map(([qId, value]) => ({
-        field_id: Number(qId),
-        value: Array.isArray(value) ? value.join(", ") : value,
+      const formatted = toSubmitAnswers(answersRef.current).map((a) => ({
+        field_id: a.builder_field_id,
+        value: a.value_text,
       }));
       if (formatted.length === 0) return;
 
@@ -106,7 +121,8 @@ export default function QuizForm({
 
   const handleMultipleChoice = (questionId: number, optionLabel: string, checked: boolean) => {
     setAnswers((prev) => {
-      const current = (prev[questionId] as string[]) || [];
+      const value = prev[questionId];
+      const current = Array.isArray(value) ? value : [];
       if (checked) {
         return { ...prev, [questionId]: [...current, optionLabel] };
       } else {
@@ -125,11 +141,7 @@ export default function QuizForm({
 
   const doSubmit = async () => {
     setIsSubmitting(true);
-    const formattedAnswers = Object.entries(answers).map(([questionId, value]) => ({
-      builder_field_id: Number(questionId),
-      value_text: Array.isArray(value) ? value.join(", ") : value,
-    }));
-    await onSubmit(formattedAnswers);
+    await onSubmit(toSubmitAnswers(answers));
     setIsSubmitting(false);
   };
 
@@ -220,7 +232,8 @@ export default function QuizForm({
             {q.type === "multiple" && q.options && (
               <div className={isAdminOrAsisten ? "space-y-3 mb-2" : "space-y-2 mb-2"}>
                 {q.options.map((opt) => {
-                  const selectedOptions = (answers[q.id] as string[]) || [];
+                  const selected = answers[q.id];
+                  const selectedOptions = Array.isArray(selected) ? selected : [];
                   const isSelected = selectedOptions.includes(opt.label);
                   const isCorrect = isAdminOrAsisten && opt.is_correct === true;
                   

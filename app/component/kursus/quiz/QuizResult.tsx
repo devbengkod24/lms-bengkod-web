@@ -35,6 +35,7 @@ interface QuizResultProps {
   attemptsUsed?: number;
   attemptsLeft?: number | null;
   bestScore?: number;
+  latestScore?: number;
   passingGrade?: number | null;
   isClassExpired?: boolean;
   contentId?: number;
@@ -52,6 +53,7 @@ export default function QuizResult({
   attemptsUsed,
   attemptsLeft,
   bestScore,
+  latestScore,
   passingGrade,
   isClassExpired = false,
   contentId,
@@ -95,6 +97,12 @@ export default function QuizResult({
     return Number.isInteger(num) ? num.toString() : scoreStr;
   };
 
+  // Kunci jawaban bisa tidak dikirim BE; tanpa kunci, jangan tandai benar/salah.
+  const hasAnswerKey = (q: QuizQuestion) =>
+    q.type === "single" || q.type === "multiple"
+      ? (q.options ?? []).some((o) => o.is_correct !== undefined)
+      : q.correct_answer_text !== undefined;
+
   const isShortText = (type: string) => type === "shorttext";
   const isLongText = (type: string) => type === "longtext";
   const isNumber = (type: string) => type === "number";
@@ -134,19 +142,26 @@ export default function QuizResult({
                 </span>
                 <span className="text-sm sm:text-lg text-neutral3">/ {totalPoints}</span>
               </div>
-              {bestScore !== undefined && (
-                <p className="text-xs text-neutral3 mt-1">Skor Terbaik: {bestScore}</p>
+              {latestScore !== undefined && (
+                <p className="text-xs text-neutral3 mt-1">Skor percobaan terakhir: {formatScore(String(latestScore))}</p>
               )}
             </div>
           ) : null}
         </div>
       </div>
 
+      {latestScore !== undefined && (
+        <p className="text-sm font-medium text-neutral2 mb-3">
+          Jawaban percobaan terakhir ({isPendingGrading ? "menunggu dinilai" : `skor ${formatScore(String(latestScore))}`})
+        </p>
+      )}
+
       {/* Results */}
       <div className="space-y-6">
         {questions.map((q, index) => {
           const studentAnswer = getAnswerForQuestion(q.id);
           const studentScore = getScoreForQuestion(q.id);
+          const keyed = hasAnswerKey(q);
 
           return (
             <div key={q.id} className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 flex flex-col">
@@ -156,7 +171,7 @@ export default function QuizResult({
                   <div className="px-3 py-1 bg-[#E8F0FE] text-[#1A73E8] text-xs font-semibold rounded-full">
                     {formatScore(studentScore)} / {q.points} poin
                   </div>
-                  {(q.type === "single" || q.type === "multiple" || isShortText(q.type) || isNumber(q.type)) && (
+                  {keyed && (q.type === "single" || q.type === "multiple" || isShortText(q.type) || isNumber(q.type)) && (
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${Number(studentScore) > 0 ? "bg-blue-100 text-blue-600" : "bg-red-100 text-red-600"}`}>
                       {Number(studentScore) > 0 ? "Benar" : "Salah"}
                     </span>
@@ -176,8 +191,8 @@ export default function QuizResult({
                   {q.options.map((opt) => {
                     const isStudentAnswer = studentAnswer === opt.label;
                     const isCorrectOption = opt.is_correct === true;
-                    const isCorrect = isStudentAnswer && isCorrectOption;
-                    const isWrong = isStudentAnswer && !isCorrectOption;
+                    const isCorrect = keyed && isStudentAnswer && isCorrectOption;
+                    const isWrong = keyed && isStudentAnswer && !isCorrectOption;
                     return (
                       <div
                         key={opt.id}
@@ -189,7 +204,9 @@ export default function QuizResult({
                               ? "bg-blue-500 text-white"
                               : isWrong
                                 ? "bg-red-500 text-white"
-                                : "border-2 border-neutral4"
+                                : isStudentAnswer
+                                  ? "bg-neutral3"
+                                  : "border-2 border-neutral4"
                           }`}
                         >
                           {isCorrect && (
@@ -219,8 +236,8 @@ export default function QuizResult({
                     const studentAnswers = studentAnswer ? studentAnswer.split(", ").map(a => a.trim()) : [];
                     const isStudentAnswer = studentAnswers.includes(opt.label);
                     const isCorrectOption = opt.is_correct === true;
-                    const isCorrect = isStudentAnswer && isCorrectOption;
-                    const isWrong = isStudentAnswer && !isCorrectOption;
+                    const isCorrect = keyed && isStudentAnswer && isCorrectOption;
+                    const isWrong = keyed && isStudentAnswer && !isCorrectOption;
                     const isMissedCorrect = !isStudentAnswer && isCorrectOption;
                     return (
                       <div
@@ -233,7 +250,9 @@ export default function QuizResult({
                               ? "bg-blue-500 text-white"
                               : isWrong
                                 ? "bg-red-500 text-white"
-                                : "border-2 border-neutral4"
+                                : isStudentAnswer
+                                  ? "bg-neutral3"
+                                  : "border-2 border-neutral4"
                           }`}
                         >
                           {isCorrect && (
