@@ -1,9 +1,26 @@
 "use client";
 
-import { useSearchParams, useParams } from "next/navigation";
+import { useSearchParams, useParams, type ReadonlyURLSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import ArticleFormBuilder from "@/app/component/kursus/form-builder/ArticleFormBuilder";
+import ArticleWorkspace, {
+  MaterialDrawer,
+  MaterialDrawerButton,
+  OutlinePopover,
+  useWorkspaceLayout,
+  type WorkspaceLayout,
+} from "@/app/component/kursus/form-builder/ArticleWorkspace";
+import CourseMaterialNav from "@/app/component/kursus/form-builder/CourseMaterialNav";
+import {
+  materialKey,
+  useCourseMaterial,
+  type MaterialState,
+} from "@/app/component/kursus/form-builder/course-material";
+import { useRegisterBreadcrumbLabels } from "@/app/component/dashboard/admin/BreadcrumbLabelContext";
+import { entityKey } from "@/app/component/dashboard/admin/breadcrumb/routes";
+import ArticleOutline from "@/app/component/kursus/form-builder/article-editor/ArticleOutline";
+import type { ArticleEditor } from "@/app/component/kursus/form-builder/article-editor/schema";
 import QuizFormBuilder from "@/app/component/kursus/form-builder/QuizFormBuilder";
 import TugasFormBuilder from "@/app/component/kursus/form-builder/TugasFormBuilder";
 import {
@@ -42,7 +59,86 @@ const CategoryBadge = ({ type }: { type: CategoryType }) => {
   );
 };
 
+function isTemporaryItemId(itemId: string): boolean {
+  return itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
+}
+
+function activeMaterialKeyOf(searchParams: ReadonlyURLSearchParams): string {
+  const level =
+    searchParams.get("fromSection") === "true"
+      ? "section"
+      : searchParams.get("parentSectionId")
+        ? "subsub"
+        : "sub";
+  return materialKey(level, searchParams.get("itemId") || "");
+}
+
+function useMaterialBreadcrumb(
+  courseId: string,
+  material: MaterialState,
+  searchParams: ReadonlyURLSearchParams,
+) {
+  const itemKey = activeMaterialKeyOf(searchParams);
+  const itemName = searchParams.get("name");
+  const labels = useMemo(() => {
+    const result: Record<string, string | null> =
+      material.status === "ready" ? { ...material.labels } : {};
+    if (material.status === "ready" && material.courseTitle) {
+      result[entityKey("course", courseId)] = material.courseTitle;
+    }
+    const itemLabel = result[itemKey] || itemName;
+    if (itemLabel) result[itemKey] = itemLabel;
+    else if (material.status === "ready") result[itemKey] = null;
+    return result;
+  }, [material, courseId, itemKey, itemName]);
+  useRegisterBreadcrumbLabels(labels, material.status === "loading");
+}
+
+function useScreenKey(searchParams: ReadonlyURLSearchParams): string {
+  const itemId = searchParams.get("itemId") ?? "";
+  const otherParams = new URLSearchParams(searchParams.toString());
+  otherParams.delete("itemId");
+  const context = otherParams.toString();
+  const [screen, setScreen] = useState({ itemId, context, key: `${context}#${itemId}` });
+
+  if (screen.itemId === itemId && screen.context === context) return screen.key;
+  const keepsScreen = screen.context === context && isTemporaryItemId(screen.itemId);
+  const next = { itemId, context, key: keepsScreen ? screen.key : `${context}#${itemId}` };
+  setScreen(next);
+  return next.key;
+}
+
 export default function SubSectionFormBuilderPage() {
+  const searchParams = useSearchParams();
+  const params = useParams();
+  const { ref, layout } = useWorkspaceLayout();
+  const screenKey = useScreenKey(searchParams);
+  const courseId = typeof params.id === "string" ? params.id : "";
+  const material = useCourseMaterial({
+    courseId,
+    userRole: typeof params.user === "string" ? params.user : "",
+  });
+  useMaterialBreadcrumb(courseId, material.state, searchParams);
+
+  return (
+    <div ref={ref}>
+      <FormBuilderScreen
+        key={screenKey}
+        layout={layout}
+        material={material.state}
+        onReloadMaterial={material.reload}
+      />
+    </div>
+  );
+}
+
+interface FormBuilderScreenProps {
+  layout: WorkspaceLayout | null;
+  material: MaterialState;
+  onReloadMaterial: () => void;
+}
+
+function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderScreenProps) {
   const searchParams = useSearchParams();
   const params = useParams();
   const router = useRouter();
@@ -55,8 +151,7 @@ export default function SubSectionFormBuilderPage() {
   const sectionId = (params.sectionId as string) || "";
   const isFromSection = searchParams.get("fromSection") === "true"; // Check if coming from section-level edit
   const fromPreview = searchParams.get("fromPreview") === "true";
-  const isTemporaryId =
-    itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
+  const isTemporaryId = isTemporaryItemId(itemId);
 
   const [title, setTitle] = useState(() => {
     // Try to restore title from localStorage on mount (e.g., after coming back from preview)
@@ -70,6 +165,14 @@ export default function SubSectionFormBuilderPage() {
   const [showSaveSuccess, setShowSaveSuccess] = useState(false);
   const [showSaveError, setShowSaveError] = useState(false);
   const [saveErrorMessage, setSaveErrorMessage] = useState("");
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [pendingLeaveHref, setPendingLeaveHref] = useState<string | null>(null);
+  const [articleEditor, setArticleEditor] = useState<ArticleEditor | null>(null);
+  const [isMaterialDrawerOpen, setIsMaterialDrawerOpen] = useState(false);
+  const unsavedArticleKey = `unsaved_article_${itemId}`;
+  const isArticle = normalizedCategory === "article";
+  const activeMaterialKey = activeMaterialKeyOf(searchParams);
+  const closeMaterialDrawer = useCallback(() => setIsMaterialDrawerOpen(false), []);
 
   // Keep localStorage title in sync whenever title changes
   useEffect(() => {
@@ -78,13 +181,89 @@ export default function SubSectionFormBuilderPage() {
     }
   }, [title, itemId]);
 
+  useEffect(() => {
+    if (normalizedCategory === "article" && fromPreview) {
+      setHasUnsavedChanges(localStorage.getItem(unsavedArticleKey) === "1");
+    }
+  }, [normalizedCategory, fromPreview, unsavedArticleKey]);
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+
+    const warnBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    const confirmInternalNavigation = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (
+        !(anchor instanceof HTMLAnchorElement) ||
+        anchor.target === "_blank" ||
+        anchor.hasAttribute("download") ||
+        anchor.closest("[contenteditable='true']")
+      ) {
+        return;
+      }
+      const destination = new URL(anchor.href, window.location.href);
+      const isSamePage =
+        destination.pathname === window.location.pathname &&
+        destination.search === window.location.search;
+      if (destination.origin !== window.location.origin || isSamePage) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      setPendingLeaveHref(`${destination.pathname}${destination.search}${destination.hash}`);
+    };
+
+    window.addEventListener("beforeunload", warnBeforeUnload);
+    document.addEventListener("click", confirmInternalNavigation, true);
+    return () => {
+      window.removeEventListener("beforeunload", warnBeforeUnload);
+      document.removeEventListener("click", confirmInternalNavigation, true);
+    };
+  }, [hasUnsavedChanges]);
+
+  const markArticleUnsaved = () => {
+    setHasUnsavedChanges(true);
+    localStorage.setItem(unsavedArticleKey, "1");
+  };
+
+  const clearUnsavedArticle = () => {
+    setHasUnsavedChanges(false);
+    localStorage.removeItem(unsavedArticleKey);
+  };
+
   const getBackUrl = () => {
     const courseId = searchParams.get("courseId") || "";
     const userRole = searchParams.get("userRole") || "admin";
     return `/dashboard/${userRole}/kursus/${courseId}/section`;
   };
 
-  const handleCancel = () => router.push(getBackUrl());
+  const handleCancel = () => {
+    if (hasUnsavedChanges) {
+      setPendingLeaveHref(getBackUrl());
+      return;
+    }
+    router.push(getBackUrl());
+  };
+
+  const leaveWithoutSaving = () => {
+    if (!pendingLeaveHref) return;
+    clearUnsavedArticle();
+    setPendingLeaveHref(null);
+    router.push(pendingLeaveHref);
+  };
 
   // Update section name in localStorage (used when editing section name from canvas)
   const updateSectionNameInStorage = (newName: string) => {
@@ -291,6 +470,8 @@ export default function SubSectionFormBuilderPage() {
       return;
     }
 
+    clearUnsavedArticle();
+    onReloadMaterial();
     toast.success(getApiSuccessMessage(articleResponse, "Berhasil menyimpan artikel"));
     setShowSaveSuccess(true);
   };
@@ -481,6 +662,7 @@ export default function SubSectionFormBuilderPage() {
         }
       }
 
+      onReloadMaterial();
       toast.success(getApiSuccessMessage(quizResponse, "Berhasil menyimpan quiz"));
       setShowSaveSuccess(true);
     } catch (err) {
@@ -718,6 +900,7 @@ export default function SubSectionFormBuilderPage() {
       }
     }
 
+    onReloadMaterial();
     toast.success(getApiSuccessMessage(tugasResponse, "Berhasil menyimpan tugas"));
     setShowSaveSuccess(true);
   };
@@ -858,18 +1041,28 @@ export default function SubSectionFormBuilderPage() {
 
   return (
     <>
+      {isArticle && (
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-slate-100" />
+      )}
+
       {/* Top Bar with Title, Category, and Action Buttons */}
       <div className="w-full px-2 lg:px-4 pt-2">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <h1 className="text-xl font-semibold text-primary1">{itemName}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {isArticle && layout === "narrow" && (
+              <MaterialDrawerButton onClick={() => setIsMaterialDrawerOpen(true)} />
+            )}
+            {!isArticle && <h1 className="text-xl font-semibold text-primary1">{itemName}</h1>}
             <CategoryBadge type={normalizedCategory as CategoryType} />
           </div>
           <div className="flex items-center gap-2">
+            {hasUnsavedChanges && !(isArticle && layout === "wide") && (
+              <span className="mr-1 text-xs text-neutral3">Belum disimpan</span>
+            )}
             <button
               type="button"
               onClick={handlePreview}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
+              className="flex items-center gap-2 px-4 py-2 border border-gray-300 bg-white rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -889,7 +1082,7 @@ export default function SubSectionFormBuilderPage() {
             <button
               type="button"
               onClick={handleCancel}
-              className="px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
+              className="px-4 py-2 border border-gray-300 bg-white rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
             >
               Batal
             </button>
@@ -920,20 +1113,41 @@ export default function SubSectionFormBuilderPage() {
 
       {/* Form Builder - full width */}
       <div className="w-full px-2 lg:px-4 pb-4 pt-4">
-        {normalizedCategory === "article" && (
-          <ArticleFormBuilder
-            initialTitle={title}
-            courseId={searchParams.get("courseId") || ""}
-            itemId={itemId}
-            subSectionId={subSectionId}
-            parentSectionId={searchParams.get("parentSectionId")}
-            category="article"
-            isSectionLevel={isFromSection}
-            onSave={handleArticleSave}
-            onCancel={handleCancel}
-            showHeaderButtons={false}
-            isAdmin={true}
-          />
+        {isArticle && (
+          <ArticleWorkspace
+            layout={layout}
+            navigation={
+              <CourseMaterialNav
+                state={material}
+                activeKey={activeMaterialKey}
+                onRetry={onReloadMaterial}
+              />
+            }
+            outline={<ArticleOutline editor={articleEditor} isSaved={!hasUnsavedChanges} />}
+          >
+            <ArticleFormBuilder
+              initialTitle={title}
+              itemId={itemId}
+              parentSectionId={searchParams.get("parentSectionId")}
+              isSectionLevel={isFromSection}
+              isAdmin={true}
+              onChange={markArticleUnsaved}
+              onEditorReady={setArticleEditor}
+              toolbarAction={
+                layout && layout !== "wide" ? (
+                  <OutlinePopover>
+                    {(close) => (
+                      <ArticleOutline
+                        editor={articleEditor}
+                        isSaved={!hasUnsavedChanges}
+                        onHeadingSelect={close}
+                      />
+                    )}
+                  </OutlinePopover>
+                ) : null
+              }
+            />
+          </ArticleWorkspace>
         )}
         {normalizedCategory === "quiz" && (
           <QuizFormBuilder
@@ -969,6 +1183,27 @@ export default function SubSectionFormBuilderPage() {
       </div>
       {/* ↑ penutup div Form Builder yang sebelumnya hilang */}
 
+      {isArticle && layout === "narrow" && (
+        <MaterialDrawer isOpen={isMaterialDrawerOpen} onClose={closeMaterialDrawer}>
+          <CourseMaterialNav
+            state={material}
+            activeKey={activeMaterialKey}
+            onRetry={onReloadMaterial}
+            onNavigate={closeMaterialDrawer}
+            action={
+              <button
+                type="button"
+                onClick={closeMaterialDrawer}
+                autoFocus
+                className="rounded-md px-2 py-1 text-xs font-medium text-neutral3 transition-colors hover:bg-neutral5 hover:text-primary1"
+              >
+                Tutup
+              </button>
+            }
+          />
+        </MaterialDrawer>
+      )}
+
       {/* Save Success Modal */}
       <ConfirmModal
         isOpen={showSaveSuccess}
@@ -985,6 +1220,17 @@ export default function SubSectionFormBuilderPage() {
         variant="error"
         title="Gagal Menyimpan"
         message={saveErrorMessage || "Terjadi kesalahan saat menyimpan."}
+      />
+
+      <ConfirmModal
+        isOpen={pendingLeaveHref !== null}
+        onClose={() => setPendingLeaveHref(null)}
+        onConfirm={leaveWithoutSaving}
+        variant="confirm"
+        title="Perubahan belum disimpan"
+        message="Perubahan pada artikel ini akan hilang jika kamu keluar sekarang."
+        confirmText="Keluar tanpa simpan"
+        cancelText="Tetap di sini"
       />
     </>
   );

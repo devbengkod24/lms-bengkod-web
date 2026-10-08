@@ -130,7 +130,7 @@ const DashboardDetailLearningPathPage = () => {
     fetchData();
   }, []);
 
-  useRegisterBreadcrumbLabel(learningPathId, learningPath.name || undefined);
+  useRegisterBreadcrumbLabel("learningPath", learningPathId, learningPath.name || undefined);
 
   const [learningItemId, setLearningItemId] = useState(0);
 

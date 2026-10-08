@@ -42,6 +42,7 @@ const DashboardEditLearningPathPage = () => {
     type_path: "",
     path_category_id: null as number | null,
   });
+  const [savedName, setSavedName] = useState("");
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -64,6 +65,7 @@ const DashboardEditLearningPathPage = () => {
         setIsLoading(true);
         const response = await getAdminDetailLearningPath(learningPathId);
         const data = response.data;
+        setSavedName(data.name || "");
         setLearningPath({
           name: data.name || "",
           description: data.description || "",
@@ -85,7 +87,7 @@ const DashboardEditLearningPathPage = () => {
     fetchData();
   }, [learningPathId]);
 
-  useRegisterBreadcrumbLabel(learningPathId, learningPath.name || undefined);
+  useRegisterBreadcrumbLabel("learningPath", learningPathId, savedName || undefined);
 
   // Update Learning Path
   const handlePutLearningPath = async (e: React.FormEvent) => {

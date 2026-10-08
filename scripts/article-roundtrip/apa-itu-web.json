@@ -1,0 +1,20 @@
+[
+  {
+    "id": 37,
+    "type": "richtext",
+    "content": "## Web bukan Internet\n\nDua istilah ini sering tertukar. **Internet** adalah jaringan fisik yang menghubungkan jutaan komputer di seluruh dunia. **Web** (World Wide Web) adalah salah satu layanan yang berjalan di atas jaringan itu: kumpulan halaman yang saling terhubung lewat tautan dan dibuka memakai browser.\n\nSetiap kali kamu mengetik alamat di browser, ada dua pihak yang berbicara:\n\n- **Client** — browser di laptop atau ponselmu. Tugasnya meminta halaman dan menampilkannya.\n- **Server** — komputer yang menyimpan berkas situs dan mengirimkannya saat diminta.\n\nPercakapan keduanya mengikuti aturan bernama **HTTP** (HyperText Transfer Protocol).",
+    "sort_order": 1
+  },
+  {
+    "id": 38,
+    "type": "image",
+    "content": "https://example.com/capture-demo/client-server.svg",
+    "sort_order": 2
+  },
+  {
+    "id": 39,
+    "type": "richtext",
+    "content": "## Seperti apa isi percakapannya?\n\nSaat kamu membuka `bengkelkoding.dinus.ac.id`, browser mengirim *request* seperti ini:\n\n```http\nGET /learning-path HTTP/1.1\nHost: bengkelkoding.dinus.ac.id\nAccept: text/html\n```\n\nServer lalu membalas dengan *response* yang berisi kode status dan isi halamannya:\n\n```http\nHTTP/1.1 200 OK\nContent-Type: text/html; charset=UTF-8\n\n<!DOCTYPE html>\n<html lang=\"id\">...</html>\n```\n\nKode `200` berarti permintaan berhasil. Kamu pasti juga pernah bertemu `404` (halaman tidak ditemukan) dan `500` (server bermasalah).\n\n### Ringkasan\n\n1. Internet adalah jaringannya, web adalah layanan di atasnya.\n2. Browser (client) meminta, server menjawab.\n3. Aturan tanya-jawabnya disebut HTTP.\n\n> Coba buka *Developer Tools* di browser (tekan `F12`), pilih tab **Network**, lalu muat ulang halaman ini. Setiap baris yang muncul adalah satu request.",
+    "sort_order": 3
+  }
+]

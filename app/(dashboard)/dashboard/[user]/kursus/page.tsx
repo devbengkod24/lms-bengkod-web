@@ -12,6 +12,8 @@ import Input from "@/app/component/general/Input";
 import { CourseResponse } from "@/app/interface/dashboard/admin/Courses";
 import Pagination from "@/app/component/general/PaginationCustom";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+import { cacheBreadcrumbLabels } from "@/app/component/dashboard/admin/breadcrumb/label-cache";
+import { entityKey } from "@/app/component/dashboard/admin/breadcrumb/routes";
 
 // Course Thumbnail with Fallback
 const CourseImageThumbnail = ({ src, alt }: { src?: string; alt?: string }) => {
@@ -130,6 +132,13 @@ const DashboardKursus = () => {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  useEffect(() => {
+    if (!listCourses?.data) return;
+    cacheBreadcrumbLabels(
+      Object.fromEntries(listCourses.data.map((course) => [entityKey("course", course.id), course.title])),
+    );
+  }, [listCourses]);
 
   // Fetch preview IDs
   useEffect(() => {

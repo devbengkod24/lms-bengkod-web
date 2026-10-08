@@ -220,7 +220,7 @@ export interface Assignment {
   description: string;
   start_time: string;
   end_time?: string; // v3 API uses end_time instead of deadline
-  file: string | null;
+  file?: string | null; // v3 belum mengirim berkas
   deadline: string;
   student?: {
     total_submitted: number;
