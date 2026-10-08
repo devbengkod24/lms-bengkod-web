@@ -152,9 +152,12 @@ export function KursusProvider({
   const flattenedLessons: FlattenedLesson[] = (() => {
     const list: FlattenedLesson[] = [];
     const sortedSections = [...initialSections].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-    sortedSections.forEach((section, sIdx) => {
+    let babCounter = 0;
+    sortedSections.forEach((section) => {
       const isQuiz = section.type?.toUpperCase() === "QUIZ";
       const isAssignment = section.type?.toUpperCase() === "ASSIGNMENT";
+      const currentBabIdx = !isQuiz && !isAssignment ? babCounter++ : -1;
+
       if (isQuiz || isAssignment) {
         const secUrlType = isQuiz ? "quiz" : "assignment";
         const isSecActive =
@@ -169,7 +172,7 @@ export function KursusProvider({
           type: isQuiz ? "QUIZ" : "ASSIGNMENT",
           urlType: secUrlType,
           sectionId: section.id,
-          sectionIndex: sIdx,
+          sectionIndex: -1,
           sectionName: section.name,
           completed: completedItems.includes(`section:${section.id}`),
           active: Boolean(isSecActive),
@@ -197,7 +200,7 @@ export function KursusProvider({
           type: (sub.type?.toUpperCase() as any) || "ARTICLE",
           urlType: "sub-section",
           sectionId: section.id,
-          sectionIndex: sIdx,
+          sectionIndex: currentBabIdx,
           sectionName: section.name,
           completed: isCompleted,
           active: Boolean(isActive),
@@ -218,7 +221,7 @@ export function KursusProvider({
             type: (ss.type?.toUpperCase() as any) || "ARTICLE",
             urlType: "sub-sub-section",
             sectionId: section.id,
-            sectionIndex: sIdx,
+            sectionIndex: currentBabIdx,
             sectionName: section.name,
             completed: isSsCompleted,
             active: Boolean(isSsActive),
@@ -238,6 +241,7 @@ export function KursusProvider({
   const completedBabCount = (() => {
     if (contentSections.length === 0) return 0;
     const completed = contentSections.filter((sec) => {
+      if (completedItems.includes(`section:${sec.id}`)) return true;
       const subs = sec.sub_sections || [];
       if (subs.length === 0) return false;
       return subs.every((sub) => {
@@ -253,7 +257,7 @@ export function KursusProvider({
     if (completed === 0 && courseProgress > 0) {
       return Math.max(1, Math.round((courseProgress / 100) * totalBabCount));
     }
-    return completed;
+    return Math.min(completed, totalBabCount);
   })();
 
   const addCompletedItem = (itemId: number, itemLevel: "section" | "sub_section" | "sub_sub_section") => {
