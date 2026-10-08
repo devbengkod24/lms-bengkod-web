@@ -4,7 +4,7 @@ import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizS
 import { uploadFile } from "@/app/api/request";
 import { marked } from "marked";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import hljs from "highlight.js";
 import "highlight.js/styles/github-dark.css";
@@ -18,6 +18,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
 import { escapeHtml, sanitizeHtml } from "@/app/lib/sanitizeHtml";
+import ContentLoadError from "@/app/component/kursus/ContentLoadError";
 
 const copyIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
 
@@ -104,6 +105,10 @@ export default function ContentPage() {
   const [assignmentTotalPoints, setAssignmentTotalPoints] = useState<number | undefined>(undefined);
   const [isAssignmentSubmitting, setIsAssignmentSubmitting] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+  // URL file yang sudah ter-upload, supaya kirim ulang setelah submit gagal tidak meng-upload file yang sama lagi
+  const uploadedUrls = useRef(new WeakMap<File, string>());
 
   // Get user role from cookie
   let userRole = Cookies.get("user_role") || "unknown";
@@ -258,8 +263,9 @@ export default function ContentPage() {
               rawFields.forEach((field: any, idx: number) => {
                 const order = field.sort_order ?? field.order ?? (idx + 1);
                 if (field.type === "video" && field.content) {
-                  const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtu.be\/)([a-zA-Z0-9_-]{11})/)?.[1] || field.content;
-                  blocks.push({ type: "video", content: videoId, sort_order: order });
+                  // Bukan URL YouTube: jangan dipakai sebagai ID embed, tampilkan sebagai tautan
+                  const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtu.be\/)([a-zA-Z0-9_-]{11})/)?.[1];
+                  blocks.push({ type: videoId ? "video" : "video_link", content: videoId ?? field.content, sort_order: order });
                 } else if (field.type === "image" && field.content) {
                   blocks.push({ type: "image", content: field.content, sort_order: order });
                 } else if (field.type === "file_upload" || field.type === "file") {
@@ -306,6 +312,7 @@ export default function ContentPage() {
             if (isStudent) {
               try {
                 const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
+                if (ignore) return;
                 if (submissionData.submission_id) {
                   setSubmittedAnswers(latestAttemptAnswers(submissionData));
                   setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
@@ -318,6 +325,7 @@ export default function ContentPage() {
                   return;
                 }
               } catch {
+                if (ignore) return;
                 setQuizStatus("start");
                 setAttemptState(null);
                 setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
@@ -332,6 +340,7 @@ export default function ContentPage() {
             if (isStudent) {
               try {
                 const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
+                if (ignore) return;
                 if (submissionData.submission_id) applyAssignmentSubmission(submissionData);
               } catch { /* belum ada submission */ }
             }
@@ -345,8 +354,9 @@ export default function ContentPage() {
               rawFields.forEach((field: any, idx: number) => {
                 const order = field.sort_order ?? field.order ?? (idx + 1);
                 if (field.type === "video" && field.content) {
-                  const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtu.be\/)([a-zA-Z0-9_-]{11})/)?.[1] || field.content;
-                  blocks.push({ type: "video", content: videoId, sort_order: order });
+                  // Bukan URL YouTube: jangan dipakai sebagai ID embed, tampilkan sebagai tautan
+                  const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtu.be\/)([a-zA-Z0-9_-]{11})/)?.[1];
+                  blocks.push({ type: videoId ? "video" : "video_link", content: videoId ?? field.content, sort_order: order });
                 } else if (field.type === "image" && field.content) {
                   blocks.push({ type: "image", content: field.content, sort_order: order });
                 } else if (field.type === "file_upload" || field.type === "file") {
@@ -382,14 +392,14 @@ export default function ContentPage() {
           setContent("");
         }
       } catch (error) {
-
+        if (!ignore) setLoadError(getApiErrorMessage(error, "Periksa koneksi lalu coba lagi."));
       }
     };
     fetchArticleContent();
     return () => {
       ignore = true;
     };
-  }, [idKursus, contentType, contentId, sections]);
+  }, [idKursus, contentType, contentId, sections, reloadKey]);
 
   useEffect(() => {
     if (!isStudent) return;
@@ -418,8 +428,12 @@ export default function ContentPage() {
         if (block.type === "file") {
           const file = uploadedFiles[blockKey];
           if (file) {
-            const uploadData = await uploadFile(file);
-            answers.push({ builder_field_id: block.id, value_text: uploadData.url });
+            let url = uploadedUrls.current.get(file);
+            if (!url) {
+              url = (await uploadFile(file)).url;
+              uploadedUrls.current.set(file, url);
+            }
+            answers.push({ builder_field_id: block.id, value_text: url });
           }
         }
         if (block.type === "longtext") {
@@ -482,6 +496,15 @@ export default function ContentPage() {
         .quiz-checkbox.correct::after { content: '✓'; color: white; font-size: 12px; }
       `}</style>
       <div className="w-full">
+        {loadError && (
+          <ContentLoadError
+            message={loadError}
+            onRetry={() => {
+              setLoadError("");
+              setReloadKey((k) => k + 1);
+            }}
+          />
+        )}
 
         {/* ── QUIZ ── */}
         {itemType === "QUIZ" && (
@@ -604,6 +627,7 @@ export default function ContentPage() {
             setShowSubmitModal={setShowSubmitModal}
             onConfirmSubmit={handleAssignmentSubmit}
             contentId={contentId}
+            isClassExpired={isClassExpired}
           />
         )}
 
@@ -631,6 +655,15 @@ export default function ContentPage() {
                           <iframe src={`https://www.youtube.com/embed/${block.content}`} style={{ width: "100%", aspectRatio: "16/9", borderRadius: "8px", display: "block" }} frameBorder="0" allowFullScreen />
                         </div>
                       </div>
+                    )}
+                    {block.type === "video_link" && (
+                      /^https?:\/\//.test(block.content) ? (
+                        <a href={block.content} target="_blank" rel="noopener noreferrer" className="text-sm text-primary1 underline break-all">
+                          Buka video: {block.content}
+                        </a>
+                      ) : (
+                        <p className="text-sm text-neutral3 italic">Video tidak dapat ditampilkan.</p>
+                      )
                     )}
                     {block.type === "image" && (
                       <img src={block.content} alt="" style={{ maxWidth: "720px", width: "100%", display: "block", margin: "0 auto", borderRadius: "8px" }} />

@@ -1,6 +1,7 @@
 import { createRequest, createPostRequest, createPutRequest } from "./request";
 import Cookies from "js-cookie";
 import { resolveClassroomId } from "@/app/lib/classroom";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 // ==================== TYPES ====================
 
@@ -115,24 +116,30 @@ export const submitQuizAnswer = async (
 
 // ==================== GRADING KURSUS (Assistant) ====================
 
+// BE hanya menerima satu soal per request; soal yang gagal dilaporkan, soal lain tetap dikirim.
 export async function gradeSubmission(
   submissionId: string,
   scores: Record<number, number>
-): Promise<number | null> {
-  let latestTotalScore: number | null = null;
+): Promise<{ totalScore: number | null; failed: { builderFieldId: number; message: string }[] }> {
+  let totalScore: number | null = null;
+  const failed: { builderFieldId: number; message: string }[] = [];
 
   for (const [builderFieldId, score] of Object.entries(scores)) {
-    const res: any = await createPutRequest(
-      `/api/v3/assistant/assistant-submissions/${submissionId}/grade`,
-      { builder_field_id: Number(builderFieldId), score }
-    );
-    const returned = res?.data?.total_score ?? res?.total_score;
-    if (typeof returned === "number") {
-      latestTotalScore = returned;
+    try {
+      const res = (await createPutRequest(
+        `/api/v3/assistant/assistant-submissions/${submissionId}/grade`,
+        { builder_field_id: Number(builderFieldId), score }
+      )) as { data?: { total_score?: unknown }; total_score?: unknown } | null;
+      const returned = res?.data?.total_score ?? res?.total_score;
+      if (typeof returned === "number") {
+        totalScore = returned;
+      }
+    } catch (error) {
+      failed.push({ builderFieldId: Number(builderFieldId), message: getApiErrorMessage(error, "Gagal menyimpan nilai") });
     }
   }
 
-  return latestTotalScore;
+  return { totalScore, failed };
 }
 
 // Mark Article/Material as Completed (Student Only)

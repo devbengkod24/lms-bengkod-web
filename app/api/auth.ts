@@ -1,7 +1,7 @@
 import Axios, { AxiosResponse } from "axios";
 import { LoginResponse } from "../component/types/auth";
 import Cookies from "js-cookie";
-import { createPostRequestNoAuth, createPutRequest } from "./request";
+import { clearSessionCookies, createPostRequestNoAuth, createPutRequest } from "./request";
 
 const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 
@@ -44,9 +44,7 @@ export const logout = async (): Promise<void> => {
   } catch {
     // Token mati/expired: sesi lokal tetap dibersihkan supaya pemanggil selalu bisa redirect.
   } finally {
-    ["access_token", "user_role", "current_classroom_id", "class_category_id", "token_enroll"].forEach((name) =>
-      Cookies.remove(name),
-    );
+    clearSessionCookies();
   }
 };
 

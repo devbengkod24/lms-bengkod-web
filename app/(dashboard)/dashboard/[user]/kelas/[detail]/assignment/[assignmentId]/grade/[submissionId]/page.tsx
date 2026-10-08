@@ -69,12 +69,23 @@ export default function QuizGradePage() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const latestTotalScore = await gradeSubmission(submissionId, scores);
+      const { totalScore, failed } = await gradeSubmission(submissionId, scores);
 
-      if (latestTotalScore !== null) {
-        setSubmissionData((prev: any) => ({ ...prev, total_score: latestTotalScore }));
+      if (totalScore !== null) {
+        setSubmissionData((prev: any) => ({ ...prev, total_score: totalScore }));
       }
-      toast.success("Nilai berhasil disimpan");
+
+      if (failed.length > 0) {
+        const fieldIds = Object.keys(questions);
+        const nomor = failed.map((f) => fieldIds.indexOf(String(f.builderFieldId)) + 1).join(", ");
+        toast.error(
+          failed.length === Object.keys(scores).length
+            ? `Nilai gagal disimpan (${failed[0].message}).`
+            : `Nilai soal ke-${nomor} gagal disimpan (${failed[0].message}). Soal lain sudah tersimpan, coba simpan lagi.`,
+        );
+      } else {
+        toast.success("Nilai berhasil disimpan");
+      }
     } catch (err: any) {
       toast.error(getApiErrorMessage(err, "Gagal menyimpan nilai"));
     } finally {

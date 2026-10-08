@@ -16,7 +16,7 @@ import {
   getAdminDetailSection,
   getAdminDetailSubSubSection,
 } from "@/app/api/admin/course";
-import { builderTitleKey } from "./titleKey";
+import { builderTitleKey, BuilderLoadState } from "./shared";
 
 export type QuestionType = FieldType;
 
@@ -54,6 +54,7 @@ interface QuizFormBuilderProps {
   }) => void;
   onCancel?: () => void;
   showHeaderButtons?: boolean;
+  onLoadStateChange?: (state: BuilderLoadState) => void;
   isAdmin?: boolean; // true ketika dipanggil oleh admin, false untuk assistant
 }
 
@@ -268,6 +269,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
   onSave,
   onCancel,
   showHeaderButtons = true,
+  onLoadStateChange,
   isAdmin = true,
 }) => {
   const [questions, setQuestions] = useState<QuizQuestion[]>(initialQuestions);
@@ -280,6 +282,11 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
   const [isDragOver, setIsDragOver] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
+  // Item yang punya ID server dianggap "loading" sampai fetch awal sukses
+  const [loadState, setLoadState] = useState<BuilderLoadState>(itemId ? "loading" : "ready");
+  useEffect(() => {
+    onLoadStateChange?.(loadState);
+  }, [loadState, onLoadStateChange]);
   const [config, setConfig] = useState<{
     max_attempts: number | null;
     duration_minutes: number | null;
@@ -343,6 +350,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
       ) {
         
         isFetchingRef.current = true;
+        setLoadState("loading");
         fetchFn(numericItemId)
           .then((res) => {
             
@@ -403,13 +411,14 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                 passing_grade: data.configuration.passing_grade ?? null,
               });
             }
+            setLoadState("ready");
           })
-          .catch(() => {})
+          .catch(() => setLoadState("error"))
           .finally(() => {
             isFetchingRef.current = false;
           });
       } else {
-        
+        setLoadState("ready");
         // Fallback to localStorage for temp IDs
         const saved = localStorage.getItem(`quiz_builder_${storageKey}`);
         if (saved) {
@@ -667,7 +676,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
   };
 
   const handleSave = async () => {
-    
+    if (loadState !== "ready") return;
     if (isSectionLevel) {
       if (!config.passing_grade) {
         toast.error("Passing grade harus diisi");
@@ -730,7 +739,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
           )}
           <button
             onClick={handleSave}
-            disabled={isSaving || questions.length === 0}
+            disabled={isSaving || questions.length === 0 || loadState !== "ready"}
             className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm disabled:opacity-50"
           >
             <svg

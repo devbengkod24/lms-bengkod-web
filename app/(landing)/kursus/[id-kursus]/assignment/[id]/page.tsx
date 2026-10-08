@@ -3,16 +3,17 @@ import { useKursusContext } from "@/app/component/kursus/KursusContext";
 import { getContentDetail, submitQuizAnswer, getQuizSubmission, MySubmissionResponse, SubmitAnswerResponse } from "@/app/api/kursus";
 import { uploadFile } from "@/app/api/request";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Cookies from "js-cookie";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import AssignmentView from "@/app/component/kursus/assignment/AssignmentView";
 import { latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
+import ContentLoadError from "@/app/component/kursus/ContentLoadError";
 
 export default function AssignmentPage() {
-  const { courseId, sections, setCurrentArticle } = useKursusContext();
+  const { courseId, sections, setCurrentArticle, isClassExpired } = useKursusContext();
   const pathname = usePathname();
   const router = useRouter();
   const pathParts = pathname.split("/");
@@ -30,6 +31,10 @@ export default function AssignmentPage() {
   const [score, setScore] = useState(0);
   const [latestScore, setLatestScore] = useState<number | undefined>(undefined);
   const [totalPoints, setTotalPoints] = useState<number | undefined>(undefined);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+  // URL file yang sudah ter-upload, supaya kirim ulang setelah submit gagal tidak meng-upload file yang sama lagi
+  const uploadedUrls = useRef(new WeakMap<File, string>());
 
   let userRole = Cookies.get("user_role") || "unknown";
   if (userRole === "assistant") userRole = "asisten";
@@ -83,9 +88,8 @@ export default function AssignmentPage() {
           });
         });
 
-        const currentIndex = allItems.findIndex(
-          (a) => a.id === assignmentId && (a.routeType === "assignment" || a.type === "ASSIGNMENT")
-        );
+        // routeType saja: sub-section bertipe ASSIGNMENT bisa punya ID yang sama dengan section Final Assignment
+        const currentIndex = allItems.findIndex((a) => a.id === assignmentId && a.routeType === "assignment");
 
         if (currentIndex === -1) {
           if (allItems.length > 0) {
@@ -123,11 +127,11 @@ export default function AssignmentPage() {
           }
         }
       } catch (error) {
-        
+        setLoadError(getApiErrorMessage(error, "Periksa koneksi lalu coba lagi."));
       }
     };
     fetchAssignmentDetail();
-  }, [idKursus, assignmentId, sections]);
+  }, [idKursus, assignmentId, sections, reloadKey]);
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
@@ -143,8 +147,12 @@ export default function AssignmentPage() {
           if (block.type === "file") {
             const file = uploadedFiles[blockKey];
             if (file) {
-              const uploadData = await uploadFile(file);
-              answers.push({ builder_field_id: block.id, value_text: uploadData.url });
+              let url = uploadedUrls.current.get(file);
+              if (!url) {
+                url = (await uploadFile(file)).url;
+                uploadedUrls.current.set(file, url);
+              }
+              answers.push({ builder_field_id: block.id, value_text: url });
             }
           }
 
@@ -179,6 +187,18 @@ export default function AssignmentPage() {
       setIsSubmitting(false);
     }
   };
+
+  if (loadError) {
+    return (
+      <ContentLoadError
+        message={loadError}
+        onRetry={() => {
+          setLoadError("");
+          setReloadKey((k) => k + 1);
+        }}
+      />
+    );
+  }
 
   if (!assignmentData) {
     return (
@@ -218,6 +238,7 @@ export default function AssignmentPage() {
         setShowSubmitModal={setShowSubmitModal}
         onConfirmSubmit={handleSubmit}
         contentId={assignmentId}
+        isClassExpired={isClassExpired}
       />
       <ToastContainer />
     </div>

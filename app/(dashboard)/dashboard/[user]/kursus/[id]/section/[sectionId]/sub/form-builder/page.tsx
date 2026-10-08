@@ -16,7 +16,7 @@ import {
 import { toast } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import ConfirmModal from "@/app/component/general/ConfirmModal";
-import { builderTitleKey } from "@/app/component/kursus/form-builder/titleKey";
+import { builderTitleKey, BuilderLoadState } from "@/app/component/kursus/form-builder/shared";
 
 type CategoryType = "article" | "task" | "quiz" | "assignment" | "tugas";
 
@@ -77,6 +77,8 @@ export default function SubSectionFormBuilderPage() {
   const [showSaveError, setShowSaveError] = useState(false);
   const [saveErrorMessage, setSaveErrorMessage] = useState("");
   const [isTopSaving, setIsTopSaving] = useState(false);
+  // Simpan hanya setelah builder selesai memuat data server (atau item baru tanpa data server)
+  const [builderLoadState, setBuilderLoadState] = useState<BuilderLoadState>("loading");
 
   // Keep localStorage title in sync whenever title changes
   useEffect(() => {
@@ -631,7 +633,7 @@ export default function SubSectionFormBuilderPage() {
   };
 
   const handleSaveClick = async () => {
-    if (isTopSaving) return;
+    if (isTopSaving || builderLoadState !== "ready") return;
     setIsTopSaving(true);
     try {
       await saveFromStorage();
@@ -685,6 +687,9 @@ export default function SubSectionFormBuilderPage() {
             <CategoryBadge type={normalizedCategory as CategoryType} />
           </div>
           <div className="flex items-center gap-2">
+            {builderLoadState === "error" && (
+              <span className="text-xs text-red-600">Konten gagal dimuat. Muat ulang halaman sebelum menyimpan.</span>
+            )}
             <button
               type="button"
               onClick={handlePreview}
@@ -715,7 +720,7 @@ export default function SubSectionFormBuilderPage() {
             <button
               type="button"
               onClick={handleSaveClick}
-              disabled={isTopSaving}
+              disabled={isTopSaving || builderLoadState !== "ready"}
               className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <svg
@@ -732,7 +737,7 @@ export default function SubSectionFormBuilderPage() {
                 <polyline points="17 21 17 13 7 13 7 21" />
                 <polyline points="7 3 7 8 15 8" />
               </svg>
-              {isTopSaving ? "Menyimpan..." : "Simpan"}
+              {isTopSaving ? "Menyimpan..." : builderLoadState === "loading" ? "Memuat..." : "Simpan"}
             </button>
           </div>
         </div>
@@ -752,6 +757,7 @@ export default function SubSectionFormBuilderPage() {
             onSave={handleArticleSave}
             onCancel={handleCancel}
             showHeaderButtons={false}
+            onLoadStateChange={setBuilderLoadState}
             isAdmin={true}
           />
         )}
@@ -767,6 +773,7 @@ export default function SubSectionFormBuilderPage() {
             onSave={handleQuizSave}
             onCancel={handleCancel}
             showHeaderButtons={false}
+            onLoadStateChange={setBuilderLoadState}
             isAdmin={true}
           />
         )}
@@ -783,6 +790,7 @@ export default function SubSectionFormBuilderPage() {
             onSave={handleTugasSave}
             onCancel={handleCancel}
             showHeaderButtons={false}
+            onLoadStateChange={setBuilderLoadState}
             isAdmin={true}
           />
         )}

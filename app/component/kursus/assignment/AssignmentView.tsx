@@ -30,6 +30,7 @@ interface AssignmentViewProps {
   setShowSubmitModal: (v: boolean) => void;
   onConfirmSubmit: () => void;
   contentId?: number;
+  isClassExpired?: boolean;
 }
 
 export default function AssignmentView({
@@ -51,6 +52,7 @@ export default function AssignmentView({
   setShowSubmitModal,
   onConfirmSubmit,
   contentId,
+  isClassExpired = false,
 }: AssignmentViewProps) {
   const formatDate = (dateString: string) => {
     if (!dateString) return "-";
@@ -151,6 +153,7 @@ export default function AssignmentView({
                       <textarea
                         rows={4}
                         data-block-id={block.id}
+                        disabled={isClassExpired}
                         placeholder="Klik jawaban di sini..."
                         className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[14px] text-gray-800 outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100 resize-y bg-gray-50"
                       />
@@ -237,7 +240,7 @@ export default function AssignmentView({
                       })()
                     ) : (
                       <>
-                        <input type="file" id={fileInputId} className="hidden" onChange={(e) => { const file = e.target.files?.[0]; if (file) setUploadedFiles(prev => ({ ...prev, [blockKey]: file })); }} />
+                        <input type="file" id={fileInputId} className="hidden" disabled={isClassExpired} onChange={(e) => { const file = e.target.files?.[0]; if (file) setUploadedFiles(prev => ({ ...prev, [blockKey]: file })); }} />
                         {!uploadedFile ? (
                           <label htmlFor={fileInputId} className="border-2 border-dashed border-gray-200 rounded-lg min-h-[100px] flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors">
                             <svg className="w-6 h-6 text-gray-400 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" /><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3" /></svg>
@@ -301,11 +304,14 @@ export default function AssignmentView({
 
       {/* Submit Button */}
       {isStudent && !isSubmitted && (
-        <div className="mt-8 flex justify-end">
+        <div className="mt-8 flex items-center justify-end gap-3">
+          {isClassExpired && (
+            <span className="text-xs text-red-600">Kelas sudah berakhir. Jawaban tidak bisa dikirim.</span>
+          )}
           <button
             onClick={() => setShowSubmitModal(true)}
-            disabled={isSubmitting}
-            className={`px-6 py-2 rounded-lg font-medium transition-colors text-sm ${isSubmitting
+            disabled={isSubmitting || isClassExpired}
+            className={`px-6 py-2 rounded-lg font-medium transition-colors text-sm ${isSubmitting || isClassExpired
               ? "bg-neutral4 text-neutral2 cursor-not-allowed"
               : "bg-primary1 hover:bg-primary2 text-white"
               }`}

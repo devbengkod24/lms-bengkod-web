@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Input from "../../component/general/Input";
 import Button from "../../component/general/Button";
 import Link from "next/link";
@@ -31,6 +31,18 @@ const MasukPage = () => {
 
   const router = useRouter();
   const tokenEnroll = Cookies.get("enrypted_enroll_token");
+
+  // Gagal login Google dikembalikan ke sini dengan ?error=true&message=...
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("error") !== "true") return;
+    toast.error(
+      params.get("message") === "akun_tidak_terdaftar"
+        ? "Akun Google ini belum terdaftar di Bengkel Koding."
+        : "Login dengan Google gagal. Silakan coba lagi.",
+      { toastId: "login-google-error" },
+    );
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

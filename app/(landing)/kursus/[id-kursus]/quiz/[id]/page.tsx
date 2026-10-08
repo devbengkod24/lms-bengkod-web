@@ -12,6 +12,7 @@ import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
 import { useQuizLockTimer } from "@/app/lib/quiz/useQuizLockTimer";
+import ContentLoadError from "@/app/component/kursus/ContentLoadError";
 
 export default function QuizPage() {
   const { courseId, sections, setCurrentArticle, addCompletedItem, isClassExpired } = useKursusContext();
@@ -39,6 +40,8 @@ export default function QuizPage() {
   const [quizStatusApi, setQuizStatusApi] = useState<string>("");
   const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null);
   const [bestScore, setBestScore] = useState<number | undefined>(undefined);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [latestScore, setLatestScore] = useState<number | undefined>(undefined);
 
   // Flag untuk mencegah auto-submit dipanggil lebih dari sekali
@@ -177,9 +180,8 @@ export default function QuizPage() {
           });
         });
 
-        const currentIndex = allItems.findIndex(
-          (a) => a.id === quizId && (a.routeType === "quiz" || a.type === "QUIZ")
-        );
+        // routeType saja: sub-section bertipe QUIZ bisa punya ID yang sama dengan section Final Quiz
+        const currentIndex = allItems.findIndex((a) => a.id === quizId && a.routeType === "quiz");
 
         if (currentIndex === -1) {
           if (allItems.length > 0) {
@@ -254,11 +256,11 @@ export default function QuizPage() {
           setQuizStatus("taking");
         }
       } catch (error) {
-        
+        setLoadError(getApiErrorMessage(error, "Periksa koneksi lalu coba lagi."));
       }
     };
     fetchQuizDetail();
-  }, [idKursus, quizId, isStudent, sections]);
+  }, [idKursus, quizId, isStudent, sections, reloadKey]);
 
   // ── Re-attempt ──
   const handleReAttempt = () => {
@@ -273,6 +275,18 @@ export default function QuizPage() {
     setQuizTotalPoints(0);
     setQuizStatusApi("");
   };
+
+  if (loadError) {
+    return (
+      <ContentLoadError
+        message={loadError}
+        onRetry={() => {
+          setLoadError("");
+          setReloadKey((k) => k + 1);
+        }}
+      />
+    );
+  }
 
   if (!quizData || quizStatus === "loading") {
     return (
