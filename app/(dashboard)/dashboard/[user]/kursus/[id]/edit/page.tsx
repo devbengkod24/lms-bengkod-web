@@ -15,6 +15,7 @@ import ImageSelector from "@/app/component/general/ImageSelector";
 import { getProfile } from "@/app/api/general";
 import Cookies from "js-cookie";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+import { useRegisterBreadcrumbLabel } from "@/app/component/dashboard/admin/BreadcrumbLabelContext";
 
 interface KursusForm {
   title: string;
@@ -44,6 +45,9 @@ const EditKursusPage = () => {
     level: "Pemula",
     lecture_id: 0,
   });
+  const [courseTitle, setCourseTitle] = useState("");
+
+  useRegisterBreadcrumbLabel("course", courseId, courseTitle || undefined, isLoading);
 
   const [selectLectureApi, setSelectLectureApi] = useState<SelectLecture[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -123,6 +127,7 @@ const EditKursusPage = () => {
       try {
         const responseCourse = await getAdminCourse(courseId);
         const data = responseCourse.data;
+        setCourseTitle(data.title || "");
         setFormData({
           title: data.title || "",
           description: data.description || "",
