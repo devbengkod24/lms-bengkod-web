@@ -257,6 +257,7 @@ export default function DetailEditKelas() {
         }
 
         return {
+          ...(block.builder_field_id ? { id: block.builder_field_id } : {}),
           type: block.type,
           content: finalContent,
           points: block.points ?? 0,

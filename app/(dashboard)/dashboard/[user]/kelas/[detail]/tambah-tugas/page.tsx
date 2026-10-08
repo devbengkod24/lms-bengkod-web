@@ -153,19 +153,13 @@ export default function DetailTambahKelas() {
 
         let finalContent: string;
         if (isFileType) {
-          // If we have a valid uploaded URL, send plain URL
-          if (fileConfig.uploadedFileUrl && fileConfig.uploadedFileUrl.startsWith("http")) {
-            finalContent = fileConfig.uploadedFileUrl;
-          }
-          // If we have filename/label but no URL, send JSON with all info
-          else if (fileConfig.uploadedFileName || fileConfig.label) {
+          if (fileConfig.uploadedFileUrl || fileConfig.uploadedFileName || fileConfig.label) {
             finalContent = JSON.stringify({
               uploadedFileName: fileConfig.uploadedFileName || "",
               uploadedFileUrl: fileConfig.uploadedFileUrl || "",
               label: fileConfig.label || "",
             });
-          }
-          else {
+          } else {
             finalContent = "-";
           }
         } else {
@@ -180,6 +174,8 @@ export default function DetailTambahKelas() {
           sort_order: idx + 1,
           is_required: false,
           is_locked: block.is_locked ?? true,
+          file_url: fileConfig.uploadedFileUrl || null,
+          file_name: fileConfig.uploadedFileName || null,
           correct_answer_text: null,
           options: [],
         };
