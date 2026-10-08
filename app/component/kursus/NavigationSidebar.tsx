@@ -100,43 +100,147 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
   const currentIdFromUrl = pathParts[4] ? Number(pathParts[4]) : 0;
 
   const [isStudent, setIsStudent] = useState(false);
-  const [expandedSections, setExpandedSections] = useState<Set<number>>(
-    new Set()
-  );
-  const [expandedSubSections, setExpandedSubSections] = useState<Set<number>>(new Set());
+  const storageSectionKey = courseId ? `bengkod_expanded_sections_${courseId}` : null;
+  const storageSubSectionKey = courseId ? `bengkod_expanded_subs_${courseId}` : null;
+
+  // Initialize with SSR-safe initial state based on active URL
+  const [expandedSections, setExpandedSections] = useState<Set<number>>(() => {
+    const set = new Set<number>();
+    if (!currentIdFromUrl || !sections) return set;
+    for (const section of sections) {
+      if (section.id === currentIdFromUrl) {
+        set.add(section.id);
+        break;
+      }
+      for (const sub of section.sub_sections || []) {
+        if (sub.id === currentIdFromUrl || sub.sub_sub_sections?.some((ss) => ss.id === currentIdFromUrl)) {
+          set.add(section.id);
+          break;
+        }
+      }
+    }
+    return set;
+  });
+
+  const [expandedSubSections, setExpandedSubSections] = useState<Set<number>>(() => {
+    const set = new Set<number>();
+    if (!currentIdFromUrl || !sections) return set;
+    for (const section of sections) {
+      for (const sub of section.sub_sections || []) {
+        if (sub.id === currentIdFromUrl || sub.sub_sub_sections?.some((ss) => ss.id === currentIdFromUrl)) {
+          set.add(sub.id);
+          break;
+        }
+      }
+    }
+    return set;
+  });
+
+  const saveExpandedSections = (newSet: Set<number>) => {
+    if (typeof window !== "undefined" && storageSectionKey) {
+      try {
+        localStorage.setItem(storageSectionKey, JSON.stringify(Array.from(newSet)));
+      } catch (e) { }
+    }
+  };
+
+  const saveExpandedSubSections = (newSet: Set<number>) => {
+    if (typeof window !== "undefined" && storageSubSectionKey) {
+      try {
+        localStorage.setItem(storageSubSectionKey, JSON.stringify(Array.from(newSet)));
+      } catch (e) { }
+    }
+  };
+
+  // Hydrate saved expanded states from localStorage after client mount (prevents SSR hydration mismatch)
+  useEffect(() => {
+    if (storageSectionKey) {
+      try {
+        const saved = localStorage.getItem(storageSectionKey);
+        if (saved) {
+          const arr = JSON.parse(saved);
+          if (Array.isArray(arr) && arr.length > 0) {
+            setExpandedSections((prev) => new Set([...prev, ...arr]));
+          }
+        }
+      } catch (e) { }
+    }
+    if (storageSubSectionKey) {
+      try {
+        const saved = localStorage.getItem(storageSubSectionKey);
+        if (saved) {
+          const arr = JSON.parse(saved);
+          if (Array.isArray(arr) && arr.length > 0) {
+            setExpandedSubSections((prev) => new Set([...prev, ...arr]));
+          }
+        }
+      } catch (e) { }
+    }
+  }, [storageSectionKey, storageSubSectionKey]);
 
   useEffect(() => {
     const userRole = Cookies.get("user_role") || "unknown";
     setIsStudent(userRole === "student");
   }, []);
 
+  // Auto-expand active section and subsection whenever URL or sections change
   useEffect(() => {
-    // Keep sections collapsed on data change
-  }, [sections]);
+    const targetId = currentIdFromUrl || context.currentArticle?.id;
+    if (!targetId || !sections || sections.length === 0) return;
 
-  // Auto-expand active subsection
-  useEffect(() => {
-    if (currentIdFromUrl) {
-      for (const section of sections) {
-        for (const sub of section.sub_sections) {
-          if (sub.id === currentIdFromUrl) {
-            setExpandedSubSections((prev) => new Set([...prev, sub.id]));
-            return;
-          }
-          const hasChild = sub.sub_sub_sections?.some((ss) => ss.id === currentIdFromUrl);
-          if (hasChild) {
-            setExpandedSubSections((prev) => new Set([...prev, sub.id]));
-          }
+    for (const section of sections) {
+      if (section.id === targetId) {
+        setExpandedSections((prev) => {
+          if (prev.has(section.id)) return prev;
+          const next = new Set(prev);
+          next.add(section.id);
+          saveExpandedSections(next);
+          return next;
+        });
+        return;
+      }
+      for (const sub of section.sub_sections || []) {
+        if (sub.id === targetId) {
+          setExpandedSections((prev) => {
+            const next = new Set(prev);
+            next.add(section.id);
+            saveExpandedSections(next);
+            return next;
+          });
+          setExpandedSubSections((prev) => {
+            const next = new Set(prev);
+            next.add(sub.id);
+            saveExpandedSubSections(next);
+            return next;
+          });
+          return;
+        }
+        const hasChild = sub.sub_sub_sections?.some((ss) => ss.id === targetId);
+        if (hasChild) {
+          setExpandedSections((prev) => {
+            const next = new Set(prev);
+            next.add(section.id);
+            saveExpandedSections(next);
+            return next;
+          });
+          setExpandedSubSections((prev) => {
+            const next = new Set(prev);
+            next.add(sub.id);
+            saveExpandedSubSections(next);
+            return next;
+          });
+          return;
         }
       }
     }
-  }, [currentIdFromUrl, sections]);
+  }, [currentIdFromUrl, context.currentArticle?.id, sections, storageSectionKey, storageSubSectionKey]);
 
   const toggleSection = (sectionId: number) => {
     setExpandedSections((prev) => {
       const next = new Set(prev);
       if (next.has(sectionId)) next.delete(sectionId);
       else next.add(sectionId);
+      saveExpandedSections(next);
       return next;
     });
   };
@@ -146,6 +250,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
       const next = new Set(prev);
       if (next.has(subSectionId)) next.delete(subSectionId);
       else next.add(subSectionId);
+      saveExpandedSubSections(next);
       return next;
     });
   };
@@ -153,6 +258,20 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
   const visibleSections = isStudent
     ? sections.filter((s) => s.is_published === true || (s.is_published as any) === 1)
     : sections;
+
+  // Map non-special section id to sequential Bab number (excluding Quiz and Assignment)
+  const sectionBabMap = new Map<number, number>();
+  let totalVisibleBab = 0;
+  visibleSections.forEach((section) => {
+    const isQuiz = section.type?.toUpperCase() === "QUIZ";
+    const isAssignment = section.type?.toUpperCase() === "ASSIGNMENT";
+    if (!isQuiz && !isAssignment) {
+      totalVisibleBab++;
+      sectionBabMap.set(section.id, totalVisibleBab);
+    }
+  });
+
+  const displayTotalBabCount = totalVisibleBab > 0 ? totalVisibleBab : totalBabCount;
 
   // ── COLLAPSED VIEW ──
   if (isSidebarCollapsed) {
@@ -172,7 +291,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
         </button>
 
         {/* Vertical Stack of All Material Status Icons */}
-        <div className="flex-1 w-full overflow-y-auto scrollbar-none flex flex-col items-center gap-3 py-1">
+        <div className="flex-1 w-full overflow-y-auto overflow-x-hidden scrollbar-none flex flex-col items-center gap-3 py-1">
           {flattenedLessons.map((item) => {
             const isItemActive =
               currentIdFromUrl && currentType
@@ -184,7 +303,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                 key={`${item.urlType}-${item.id}`}
                 href={`/kursus/${courseId}/${item.urlType}/${item.id}`}
                 title={`${item.title} (${item.completed ? "Selesai" : isItemActive ? "Sedang Dibaca" : "Belum Selesai"})`}
-                className="relative group p-1 flex items-center justify-center"
+                className="relative group p-1 flex items-center justify-center flex-shrink-0"
               >
                 {item.completed ? (
                   <CompletedIcon />
@@ -196,11 +315,6 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                 ) : (
                   <UncompletedIcon />
                 )}
-
-                {/* Tooltip on Hover */}
-                <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-neutral-900 text-white text-[11px] px-2.5 py-1 rounded-md shadow-lg whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
-                  {item.title}
-                </div>
               </Link>
             );
           })}
@@ -249,14 +363,14 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
         </div>
         {/* Progress Text */}
         <div className="flex justify-between items-center text-xs text-neutral-400 font-medium">
-          <span>{completedBabCount}/{totalBabCount} Bab</span>
+          <span>{completedBabCount}/{displayTotalBabCount} Bab</span>
           <span>{courseProgress}%</span>
         </div>
       </div>
 
       {/* Chapters Accordion List */}
-      <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-4 scrollbar-thin">
-        {visibleSections.map((section, sIdx) => {
+      <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 pb-4 space-y-4 scrollbar-thin">
+        {visibleSections.map((section) => {
           const isQuiz = section.type?.toUpperCase() === "QUIZ";
           const isAssignment = section.type?.toUpperCase() === "ASSIGNMENT";
           const isSpecialType = isQuiz || isAssignment;
@@ -267,6 +381,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
 
           const isCompletedSection = completedItems.includes(`section:${section.id}`);
           const isExpanded = expandedSections.has(section.id);
+          const babNumber = sectionBabMap.get(section.id) ?? 1;
 
           return (
             <div key={section.id} className="space-y-1">
@@ -306,7 +421,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                 >
                   <div className="flex-1 min-w-0 pr-2">
                     <span className="text-[11px] font-medium text-neutral-400 block tracking-wider uppercase">
-                      Bab {sIdx + 1}
+                      Bab {babNumber}
                     </span>
                     <h4 className="text-sm font-semibold text-neutral-800 break-words leading-snug group-hover:text-neutral-900">
                       {section.name}
@@ -358,7 +473,18 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                             <Link
                               href={`/kursus/${courseId}/sub-section/${sub.id}`}
                               onClick={() => {
-                                setExpandedSubSections((prev) => new Set([...prev, sub.id]));
+                                setExpandedSections((prev) => {
+                                  const next = new Set(prev);
+                                  next.add(section.id);
+                                  saveExpandedSections(next);
+                                  return next;
+                                });
+                                setExpandedSubSections((prev) => {
+                                  const next = new Set(prev);
+                                  next.add(sub.id);
+                                  saveExpandedSubSections(next);
+                                  return next;
+                                });
                               }}
                               className="flex-1 min-w-0 pr-2 cursor-pointer flex items-center gap-2.5"
                             >
@@ -374,8 +500,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                               <div className="flex-1 min-w-0">
                                 <span
                                   className={`text-sm block break-words leading-snug ${isParentActive
-                                      ? "font-semibold text-[#0047FF]"
-                                      : "font-medium text-neutral-700 group-hover:text-neutral-900"
+                                    ? "font-semibold text-[#0047FF]"
+                                    : "font-medium text-neutral-700 group-hover:text-neutral-900"
                                     }`}
                                 >
                                   {sub.title}
@@ -429,6 +555,20 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                                   <Link
                                     key={subSub.id}
                                     href={`/kursus/${courseId}/sub-sub-section/${subSub.id}`}
+                                    onClick={() => {
+                                      setExpandedSections((prev) => {
+                                        const next = new Set(prev);
+                                        next.add(section.id);
+                                        saveExpandedSections(next);
+                                        return next;
+                                      });
+                                      setExpandedSubSections((prev) => {
+                                        const next = new Set(prev);
+                                        next.add(sub.id);
+                                        saveExpandedSubSections(next);
+                                        return next;
+                                      });
+                                    }}
                                     className={`py-1.5 px-3 rounded-xl flex items-center gap-2.5 transition-all group ${isSubSubActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
                                       }`}
                                   >
@@ -444,8 +584,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                                     <div className="flex-1 min-w-0">
                                       <span
                                         className={`text-sm block break-words leading-snug ${isSubSubActive
-                                            ? "font-semibold text-[#0047FF]"
-                                            : "font-normal text-neutral-600 group-hover:text-neutral-900"
+                                          ? "font-semibold text-[#0047FF]"
+                                          : "font-normal text-neutral-600 group-hover:text-neutral-900"
                                           }`}
                                       >
                                         {subSub.title}
@@ -468,6 +608,14 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                       <Link
                         key={sub.id}
                         href={`/kursus/${courseId}/sub-section/${sub.id}`}
+                        onClick={() => {
+                          setExpandedSections((prev) => {
+                            const next = new Set(prev);
+                            next.add(section.id);
+                            saveExpandedSections(next);
+                            return next;
+                          });
+                        }}
                         className={`py-1.5 px-3 rounded-xl flex items-center gap-2.5 transition-all group ${isDirectlyActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
                           }`}
                       >
@@ -483,8 +631,8 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                         <div className="flex-1 min-w-0">
                           <span
                             className={`text-sm block break-words leading-snug ${isDirectlyActive
-                                ? "font-semibold text-[#0047FF]"
-                                : "font-normal text-neutral-600 group-hover:text-neutral-900"
+                              ? "font-semibold text-[#0047FF]"
+                              : "font-normal text-neutral-600 group-hover:text-neutral-900"
                               }`}
                           >
                             {sub.title}

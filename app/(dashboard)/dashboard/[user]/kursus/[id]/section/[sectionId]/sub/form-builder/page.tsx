@@ -365,6 +365,7 @@ export default function SubSectionFormBuilderPage() {
             apiPayload.builder_fields = data.questions.map(
               (q: any, idx: number) => {
                 const field: any = {
+                  ...(q.builder_field_id ? { id: q.builder_field_id } : {}),
                   type: q.type,
                   content: q.question || "Pertanyaan baru",
                   points: q.points || 2,
@@ -619,6 +620,7 @@ export default function SubSectionFormBuilderPage() {
                 }
 
                 return {
+                  ...(block.builder_field_id ? { id: block.builder_field_id } : {}),
                   type: block.type,
                   content: isFileType ? (fileConfig.content || safeContent) : safeContent,
                   points: block.points || 0,
