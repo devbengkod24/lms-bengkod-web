@@ -17,6 +17,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
+import { escapeHtml, sanitizeHtml } from "@/app/lib/sanitizeHtml";
 
 const copyIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
 
@@ -38,7 +39,7 @@ renderer.code = ({ text, lang }) => {
   const cliKeywords = ["npm", "yarn", "pnpm", "brew", "sudo"];
   const isCLI = ["bash", "shell", "sh"].includes(language) || cliKeywords.some(cmd => cleanText.includes(cmd));
   if (isCLI || title) {
-    return `<div class="terminal-block"><div class="terminal-header"><div class="terminal-left"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="title">${title ?? "Terminal"}</span></div><button class="copy-btn" data-code="${encoded}">${copyIcon}</button></div><pre><code class="hljs language-${language}">${highlighted}</code></pre></div>`;
+    return `<div class="terminal-block"><div class="terminal-header"><div class="terminal-left"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="title">${title ? escapeHtml(title) : "Terminal"}</span></div><button class="copy-btn" data-code="${encoded}">${copyIcon}</button></div><pre><code class="hljs language-${language}">${highlighted}</code></pre></div>`;
   }
   return `<div class="code-block"><button class="copy-btn" data-code="${encoded}">${copyIcon}</button><pre><code class="hljs language-${language}">${highlighted}</code></pre></div>`;
 };
@@ -710,7 +711,7 @@ export default function ContentPage() {
                 {contentBlocks.map((block, index) => (
                   <div key={index}>
                     {block.type === "richtext" && (
-                      <div className="markdown-preview prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: marked.parse(parseYoutube(block.content || ""), { renderer, breaks: true, gfm: true }) as string }} />
+                      <div className="markdown-preview prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: sanitizeHtml(marked.parse(parseYoutube(block.content || ""), { renderer, breaks: true, gfm: true }) as string) }} />
                     )}
                     {block.type === "video" && block.content && (
                       <div style={{ display: "flex", justifyContent: "center" }}>

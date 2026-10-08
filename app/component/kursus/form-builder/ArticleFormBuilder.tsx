@@ -19,6 +19,7 @@ import {
   getAdminDetailSubSubSection,
 } from "@/app/api/admin/course";
 import { marked } from "marked";
+import { sanitizeHtml } from "@/app/lib/sanitizeHtml";
 
 const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false });
 
@@ -1144,7 +1145,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
                           className="prose prose-sm max-w-none"
                           dangerouslySetInnerHTML={{
                             __html: block.content
-                              ? (marked.parse(block.content) as string)
+                              ? sanitizeHtml(marked.parse(block.content) as string)
                               : "<p className='text-gray-400 italic'>Kosong</p>",
                           }}
                         />

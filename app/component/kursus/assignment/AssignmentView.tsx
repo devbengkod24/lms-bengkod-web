@@ -1,6 +1,7 @@
 "use client";
 
 import ConfirmModal from "@/app/component/general/ConfirmModal";
+import { sanitizeHtml } from "@/app/lib/sanitizeHtml";
 
 interface AssignmentBlock {
   id: number;
@@ -267,7 +268,7 @@ export default function AssignmentView({
             if (block.type === "richtext") {
               return (
                 <div key={block.id || index} className="bg-white border border-gray-200 rounded-xl px-5 py-4">
-                  <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: block.content || "" }} />
+                  <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: sanitizeHtml(block.content || "") }} />
                 </div>
               );
             }
