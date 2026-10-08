@@ -1,6 +1,6 @@
 "use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
-import { getSubSubSectionDetail, getSubSectionDetail, getContentDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse, SubmitAnswerResponse } from "@/app/api/kursus";
+import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse, SubmitAnswerResponse } from "@/app/api/kursus";
 import { uploadFile } from "@/app/api/request";
 import { marked } from "marked";
 import { usePathname, useRouter } from "next/navigation";
@@ -62,19 +62,14 @@ export default function ContentPage() {
   const segment3 = pathParts[3] || "";
   const segment4 = pathParts[4];
 
-  let contentType: "sub-section" | "sub-sub-section" | "quiz" | "assignment";
+  // quiz/ dan assignment/ punya folder statis sendiri, jadi [type] hanya menerima dua level ini
+  let contentType: "sub-section" | "sub-sub-section";
   let contentId: number;
   if (segment3 === "sub-section" && segment4) {
     contentType = "sub-section";
     contentId = Number(segment4);
   } else if (segment3 === "sub-sub-section" && segment4) {
     contentType = "sub-sub-section";
-    contentId = Number(segment4);
-  } else if (segment3 === "quiz" && segment4) {
-    contentType = "quiz";
-    contentId = Number(segment4);
-  } else if (segment3 === "assignment" && segment4) {
-    contentType = "assignment";
     contentId = Number(segment4);
   } else {
     contentType = "sub-sub-section";
@@ -185,14 +180,7 @@ export default function ContentPage() {
           });
         });
 
-        const currentTypeFilter =
-          contentType === "sub-section"
-            ? "SUB_SECTION"
-            : contentType === "quiz"
-              ? "QUIZ"
-              : contentType === "assignment"
-                ? "ASSIGNMENT"
-                : "SUB_SUB_SECTION";
+        const currentTypeFilter = contentType === "sub-section" ? "SUB_SECTION" : "SUB_SUB_SECTION";
         const currentIndex = allItems.findIndex((a) => a.id === contentId && (a.routeType === contentType || a.type === currentTypeFilter));
 
         // Jika item/section saat ini di-hide atau tidak ada di daftar published:
@@ -305,59 +293,6 @@ export default function ContentPage() {
           }
           setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SECTION", urlType: contentType, prev: navPrev, next: navNext });
           setContent("");
-        } else if (contentType === "quiz" || contentType === "assignment") {
-          // Final quiz / final assignment (top-level section)
-          const responseDetail = await getContentDetail(idKursus, contentType, contentId);
-          if (ignore) return;
-          const detailData = responseDetail.data || responseDetail;
-          const itemType = detailData.item_type || (contentType === "quiz" ? "QUIZ" : "ASSIGNMENT");
-          setItemType(itemType);
-
-          if (itemType === "QUIZ") {
-            setQuizQuestions(detailData.builder_fields || []);
-            setQuizTitle(detailData.title || "Quiz");
-            if (isStudent) {
-              try {
-                const submissionData = await getQuizSubmission(idKursus, "sub-sub-section", contentId);
-                if (ignore) return;
-                if (submissionData.submission_id) {
-                  setSubmittedAnswers(latestAttemptAnswers(submissionData));
-                  setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
-                  setQuizScore(String(submissionData.score ?? "0"));
-                  setQuizTotalPoints(submissionData.total_points || 0);
-                  setQuizStatusApi(submissionData.status || "");
-                  setQuizStatus("submitted");
-                  setAttemptState(submissionData);
-                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
-                  return;
-                }
-              } catch {
-                if (ignore) return;
-                setQuizStatus("start");
-                setAttemptState(null);
-                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
-                return;
-              }
-            } else {
-              setQuizStatus("taking");
-            }
-          } else if (itemType === "ASSIGNMENT") {
-            setAssignmentBlocks(detailData.builder_fields || []);
-            setContentTitle(detailData.title || "Tugas");
-            if (isStudent) {
-              try {
-                const submissionData = await getQuizSubmission(idKursus, "sub-sub-section", contentId);
-                if (ignore) return;
-                if (submissionData.submission_id) applyAssignmentSubmission(submissionData);
-              } catch { /* belum ada submission */ }
-            }
-            setCurrentArticle({ id: detailData.id, title: detailData.title, type: "ASSIGNMENT", urlType: contentType, prev: navPrev, next: navNext });
-            setContent("");
-          } else {
-            setContentTitle(detailData.title || "");
-            setCurrentArticle({ id: detailData.id, title: detailData.title, type: contentType === "quiz" ? "QUIZ" : "ASSIGNMENT", urlType: contentType, prev: navPrev, next: navNext });
-            setContent("");
-          }
         } else {
           const responseDetail = await getSubSubSectionDetail(idKursus, contentId);
           if (ignore) return;
@@ -504,13 +439,7 @@ export default function ContentPage() {
     }
 
     setIsAssignmentSubmitted(true);
-    const completedLevel =
-      contentType === "sub-section"
-        ? "sub_section"
-        : contentType === "sub-sub-section"
-          ? "sub_sub_section"
-          : "section";
-    addCompletedItem(contentId, completedLevel);
+    addCompletedItem(contentId, contentType === "sub-section" ? "sub_section" : "sub_sub_section");
     toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
 
     try {
@@ -580,7 +509,7 @@ export default function ContentPage() {
                 questionCount={quizQuestions.length}
                 quizQuestions={quizQuestions}
                 onStart={() => setQuizStatus("taking")}
-                isUnlimitedAttempt={contentType === "sub-section" || contentType === "sub-sub-section"}
+                isUnlimitedAttempt
                 attemptsUsed={attemptState?.attempts_used ?? 0}
                 attemptsLeft={attemptState?.attempts_left ?? null}
                 maxAttempts={attemptState?.max_attempts ?? null}
@@ -608,20 +537,7 @@ export default function ContentPage() {
 
                     setSubmittedAnswers(answers);
                     setQuizStatus("submitted");
-                    if (
-                      contentType === "sub-section" ||
-                      contentType === "sub-sub-section" ||
-                      contentType === "quiz" ||
-                      contentType === "assignment"
-                    ) {
-                      const completedLevel =
-                        contentType === "sub-section"
-                          ? "sub_section"
-                          : contentType === "sub-sub-section"
-                            ? "sub_sub_section"
-                            : "section";
-                      addCompletedItem(contentId, completedLevel);
-                    }
+                    addCompletedItem(contentId, contentType === "sub-section" ? "sub_section" : "sub_sub_section");
 
                     try {
                       const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
@@ -631,14 +547,10 @@ export default function ContentPage() {
                       setQuizScore(String(submissionData.score ?? "0"));
                       setQuizTotalPoints(submissionData.total_points || 0);
                       setQuizStatusApi(submissionData.status || "");
-                      let detailResponse;
-                      if (contentType === "sub-section") {
-                        detailResponse = await getSubSectionDetail(idKursus, contentId);
-                      } else if (contentType === "quiz" || contentType === "assignment") {
-                        detailResponse = await getContentDetail(idKursus, contentType, contentId);
-                      } else {
-                        detailResponse = await getSubSubSectionDetail(idKursus, contentId);
-                      }
+                      const detailResponse =
+                        contentType === "sub-section"
+                          ? await getSubSectionDetail(idKursus, contentId)
+                          : await getSubSubSectionDetail(idKursus, contentId);
                       const detailData = detailResponse.data || detailResponse;
                       setQuizQuestions(detailData.builder_fields || []);
                     } catch {

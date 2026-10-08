@@ -16,6 +16,7 @@ import {
   getAdminDetailSection,
   getAdminDetailSubSubSection,
 } from "@/app/api/admin/course";
+import { builderTitleKey } from "./titleKey";
 
 export type QuestionType = FieldType;
 
@@ -432,13 +433,13 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
       }
 
       // Always load title from localStorage
-      const savedTitle = localStorage.getItem(`title_${storageKey}`);
+      const savedTitle = localStorage.getItem(builderTitleKey("quiz", courseId, storageKey));
       if (savedTitle) {
         setQuizTitle(savedTitle);
       }
     }
     setIsHydrated(true);
-  }, [storageKey, itemId, isSectionLevel, subSectionId, parentSectionId]);
+  }, [storageKey, itemId, isSectionLevel, subSectionId, parentSectionId, courseId]);
 
   useEffect(() => {
     if (typeof window !== "undefined" && storageKey && isHydrated) {
@@ -446,7 +447,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
         `quiz_builder_${storageKey}`,
         JSON.stringify(questions),
       );
-      localStorage.setItem(`title_${storageKey}`, quizTitle);
+      localStorage.setItem(builderTitleKey("quiz", courseId, storageKey), quizTitle);
       // Save config to localStorage for section level
       if (isSectionLevel) {
         localStorage.setItem(`quiz_config_${storageKey}`, JSON.stringify(config));

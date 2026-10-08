@@ -20,6 +20,7 @@ import {
 } from "@/app/api/admin/course";
 import { uploadFile } from "@/app/api/request";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
+import { builderTitleKey } from "./titleKey";
 
 
 export interface Block {
@@ -529,7 +530,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         `tugas_builder_${storageKey}`,
         JSON.stringify({ blocks, title, startTime, deadline }),
       );
-      localStorage.setItem(`title_${storageKey}`, title);
+      localStorage.setItem(builderTitleKey("tugas", courseId, storageKey), title);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blocks, title, startTime, deadline, storageKey, isHydrated]);

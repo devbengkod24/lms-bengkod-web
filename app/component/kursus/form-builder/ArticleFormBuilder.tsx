@@ -20,6 +20,7 @@ import {
 } from "@/app/api/admin/course";
 import { marked } from "marked";
 import { sanitizeHtml } from "@/app/lib/sanitizeHtml";
+import { builderTitleKey } from "./titleKey";
 
 const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false });
 
@@ -431,13 +432,13 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
       }
 
       // Always load title from localStorage
-      const savedTitle = localStorage.getItem(`title_${storageKey}`);
+      const savedTitle = localStorage.getItem(builderTitleKey("article", courseId, storageKey));
       if (savedTitle) {
         setTitle(savedTitle);
       }
     }
     setIsHydrated(true);
-  }, [storageKey, itemId, isSectionLevel, subSectionId, parentSectionId]);
+  }, [storageKey, itemId, isSectionLevel, subSectionId, parentSectionId, courseId]);
 
   useEffect(() => {
     if (typeof window !== "undefined" && storageKey && isHydrated) {
@@ -445,7 +446,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
         `article_builder_${storageKey}`,
         JSON.stringify(blocks),
       );
-      localStorage.setItem(`title_${storageKey}`, title);
+      localStorage.setItem(builderTitleKey("article", courseId, storageKey), title);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blocks, title, storageKey, isHydrated]);
