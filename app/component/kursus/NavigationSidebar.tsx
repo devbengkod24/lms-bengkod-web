@@ -259,6 +259,20 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
     ? sections.filter((s) => s.is_published === true || (s.is_published as any) === 1)
     : sections;
 
+  // Map non-special section id to sequential Bab number (excluding Quiz and Assignment)
+  const sectionBabMap = new Map<number, number>();
+  let totalVisibleBab = 0;
+  visibleSections.forEach((section) => {
+    const isQuiz = section.type?.toUpperCase() === "QUIZ";
+    const isAssignment = section.type?.toUpperCase() === "ASSIGNMENT";
+    if (!isQuiz && !isAssignment) {
+      totalVisibleBab++;
+      sectionBabMap.set(section.id, totalVisibleBab);
+    }
+  });
+
+  const displayTotalBabCount = totalVisibleBab > 0 ? totalVisibleBab : totalBabCount;
+
   // ── COLLAPSED VIEW ──
   if (isSidebarCollapsed) {
     return (
@@ -349,14 +363,14 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
         </div>
         {/* Progress Text */}
         <div className="flex justify-between items-center text-xs text-neutral-400 font-medium">
-          <span>{completedBabCount}/{totalBabCount} Bab</span>
+          <span>{completedBabCount}/{displayTotalBabCount} Bab</span>
           <span>{courseProgress}%</span>
         </div>
       </div>
 
       {/* Chapters Accordion List */}
       <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 pb-4 space-y-4 scrollbar-thin">
-        {visibleSections.map((section, sIdx) => {
+        {visibleSections.map((section) => {
           const isQuiz = section.type?.toUpperCase() === "QUIZ";
           const isAssignment = section.type?.toUpperCase() === "ASSIGNMENT";
           const isSpecialType = isQuiz || isAssignment;
@@ -367,6 +381,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
 
           const isCompletedSection = completedItems.includes(`section:${section.id}`);
           const isExpanded = expandedSections.has(section.id);
+          const babNumber = sectionBabMap.get(section.id) ?? 1;
 
           return (
             <div key={section.id} className="space-y-1">
@@ -406,7 +421,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
                 >
                   <div className="flex-1 min-w-0 pr-2">
                     <span className="text-[11px] font-medium text-neutral-400 block tracking-wider uppercase">
-                      Bab {sIdx + 1}
+                      Bab {babNumber}
                     </span>
                     <h4 className="text-sm font-semibold text-neutral-800 break-words leading-snug group-hover:text-neutral-900">
                       {section.name}
