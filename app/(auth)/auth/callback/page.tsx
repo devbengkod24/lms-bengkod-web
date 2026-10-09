@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import Cookies from "js-cookie";
+import { LOGIN_NEXT_KEY, loginRedirect } from "@/app/lib/safeNext";
 
 const CallbackPage = () => {
   const searchParams = useSearchParams();
@@ -13,6 +14,8 @@ const CallbackPage = () => {
     const token = searchParams.get("token");
     const success = searchParams.get("success");
     const user_role = searchParams.get("user_role");
+    // Diisi/dikosongkan tombol Google di /masuk setiap login, jadi tidak perlu dihapus di sini
+    const next = sessionStorage.getItem(LOGIN_NEXT_KEY);
 
     // for user role path
     const roleToPath = {
@@ -34,7 +37,7 @@ const CallbackPage = () => {
       }
       // Redirect to dashboard or other page
       const path = roleToPath[user_role as keyof typeof roleToPath] || "/";
-      router.push(path);
+      router.push(loginRedirect(next, path));
     } else {
       // Handle login failure or missing token
       router.push("/masuk?error=true&message=akun_tidak_terdaftar");

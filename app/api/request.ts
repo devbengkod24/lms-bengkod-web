@@ -3,6 +3,7 @@
 import Axios, { AxiosResponse, AxiosRequestConfig, ResponseType } from "axios";
 import { cookies } from "next/headers";
 import Cookies from "js-cookie";
+import { loginPath } from "@/app/lib/safeNext";
 
 const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 
@@ -36,7 +37,9 @@ if (typeof window !== "undefined") {
       !error.config.url?.includes("/auth/logout")
     ) {
       clearSessionCookies();
-      if (/^\/(dashboard|kursus)(\/|$)/.test(window.location.pathname)) window.location.href = "/masuk";
+      if (/^\/(dashboard|kursus)(\/|$)/.test(window.location.pathname)) {
+        window.location.href = loginPath(window.location.pathname + window.location.search);
+      }
     }
     return Promise.reject(error);
   });

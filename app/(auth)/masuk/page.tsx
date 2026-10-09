@@ -12,6 +12,7 @@ import { LoginResponse } from "../../component/types/auth";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+import { LOGIN_NEXT_KEY, loginRedirect } from "@/app/lib/safeNext";
 
 const LOGIN_WITH_GOOGLE: string =
   process.env.NEXT_PUBLIC_API_LOGIN_WITH_GOOGLE || "";
@@ -58,7 +59,7 @@ const MasukPage = () => {
           return;
         }
         const path = roleToPath[response.data.role as keyof typeof roleToPath] || "/";
-        router.push(path);
+        router.push(loginRedirect(new URLSearchParams(window.location.search).get("next"), path));
       } else {
         toast.error(getApiErrorMessage(response, response.meta.message || "Gagal Masuk"));
       }
@@ -167,6 +168,12 @@ const MasukPage = () => {
             {/* Google login */}
             <Link
               href={LOGIN_WITH_GOOGLE}
+              onClick={() => {
+                // Divalidasi saat dibaca di /auth/callback
+                const next = new URLSearchParams(window.location.search).get("next");
+                if (next) sessionStorage.setItem(LOGIN_NEXT_KEY, next);
+                else sessionStorage.removeItem(LOGIN_NEXT_KEY);
+              }}
               className="w-full flex items-center justify-center gap-2.5 bg-white border border-gray-200 hover:bg-gray-50 text-neutral1 font-semibold text-sm px-5 py-2.5 rounded-xl transition-all duration-200 shadow-sm"
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" className="w-5 h-5 flex-shrink-0">
