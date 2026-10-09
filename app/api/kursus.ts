@@ -1,7 +1,6 @@
 import { createRequest, createPostRequest, createPutRequest } from "./request";
 import Cookies from "js-cookie";
 import { resolveClassroomId } from "@/app/lib/classroom";
-import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 // ==================== TYPES ====================
 
@@ -116,30 +115,20 @@ export const submitQuizAnswer = async (
 
 // ==================== GRADING KURSUS (Assistant) ====================
 
-// BE hanya menerima satu soal per request; soal yang gagal dilaporkan, soal lain tetap dikirim.
+// Field yang dinilai manual oleh asisten; field lain dinilai otomatis dan ditolak BE (400).
+export const isManualGradingField = (field: { type?: string }) => field.type === "longtext" || field.type === "file";
+
+// Satu request untuk semua field manual: BE menyimpan semuanya atau menolak semuanya (pesan di meta.error).
 export async function gradeSubmission(
   submissionId: string,
-  scores: Record<number, number>
-): Promise<{ totalScore: number | null; failed: { builderFieldId: number; message: string }[] }> {
-  let totalScore: number | null = null;
-  const failed: { builderFieldId: number; message: string }[] = [];
-
-  for (const [builderFieldId, score] of Object.entries(scores)) {
-    try {
-      const res = (await createPutRequest(
-        `/api/v3/assistant/assistant-submissions/${submissionId}/grade`,
-        { builder_field_id: Number(builderFieldId), score }
-      )) as { data?: { total_score?: unknown }; total_score?: unknown } | null;
-      const returned = res?.data?.total_score ?? res?.total_score;
-      if (typeof returned === "number") {
-        totalScore = returned;
-      }
-    } catch (error) {
-      failed.push({ builderFieldId: Number(builderFieldId), message: getApiErrorMessage(error, "Gagal menyimpan nilai") });
-    }
-  }
-
-  return { totalScore, failed };
+  scores: { builder_field_id: number; score: number }[]
+): Promise<number | null> {
+  const res = (await createPutRequest(
+    `/api/v3/assistant/assistant-submissions/${submissionId}/grade`,
+    { scores }
+  )) as { data?: { total_score?: unknown }; total_score?: unknown } | null;
+  const returned = res?.data?.total_score ?? res?.total_score;
+  return typeof returned === "number" ? returned : null;
 }
 
 // Mark Article/Material as Completed (Student Only)
