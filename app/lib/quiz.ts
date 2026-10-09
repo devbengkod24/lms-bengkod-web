@@ -32,9 +32,38 @@ export const latestAttemptAnswers = <T extends { attempt_number?: number }>(subm
 };
 
 // Jawaban multiple disimpan sebagai join(", "); cocokkan per segmen utuh, bukan substring.
-// ponytail: label yang merupakan gabungan label lain tetap ambigu, hilang kalau BE memakai selected_options.
+// ponytail: label yang merupakan gabungan label lain tetap ambigu; restore memakai selected_options kalau tersedia.
 export const parseMultipleAnswer = (value: string, labels: string[]): string[] =>
   labels.filter((label) => `, ${value}, `.includes(`, ${label}, `));
+
+type OptionLike = { id: number; label: string };
+
+export type SubmitAnswer = { builder_field_id: number; value_text: string; selected_options?: number[] };
+
+// Pilihan ganda dinilai BE dari selected_options (ID opsi); value_text tetap dikirim untuk tampilan.
+export const toSubmitAnswers = (
+  answers: Record<number, string | string[]>,
+  questions: { id: number; options?: OptionLike[] }[],
+): SubmitAnswer[] =>
+  Object.entries(answers).map(([questionId, value]) => {
+    const id = Number(questionId);
+    if (!Array.isArray(value)) return { builder_field_id: id, value_text: value };
+    const options = questions.find((q) => q.id === id)?.options ?? [];
+    return {
+      builder_field_id: id,
+      value_text: value.join(", "),
+      selected_options: options.filter((o) => value.includes(o.label)).map((o) => o.id),
+    };
+  });
+
+// Restore centang pilihan ganda: dari ID opsi kalau ada, data lama (hanya value_text) lewat pencocokan label.
+export const restoreMultipleAnswer = (
+  answer: { value_text: string | null; selected_options?: number[] },
+  options: OptionLike[],
+): string[] =>
+  answer.selected_options?.length
+    ? options.filter((o) => answer.selected_options?.includes(o.id)).map((o) => o.label)
+    : parseMultipleAnswer(answer.value_text ?? "", options.map((o) => o.label));
 
 // 403 kuis belum dibuka: BE mengirim data.start_time (ISO). Ditampilkan dalam WIB.
 export const quizNotOpenMessage = (error: unknown): string | null => {

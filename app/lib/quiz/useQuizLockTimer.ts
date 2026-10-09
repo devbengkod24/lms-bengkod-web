@@ -16,6 +16,7 @@ export type QuizLockStatus =
 export interface RestoredAnswer {
   field_id: number;
   value: string;
+  selected_options?: number[];
 }
 
 export interface UseQuizLockTimerOptions {

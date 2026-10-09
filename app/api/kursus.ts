@@ -1,7 +1,7 @@
 import { createRequest, createPostRequest, createPutRequest } from "./request";
 import Cookies from "js-cookie";
 import { resolveClassroomId } from "@/app/lib/classroom";
-import { quizNotOpenMessage } from "@/app/lib/quiz";
+import { quizNotOpenMessage, SubmitAnswer } from "@/app/lib/quiz";
 
 // ==================== TYPES ====================
 
@@ -13,7 +13,7 @@ export interface StartQuizSessionResponse {
     started_at: string;
     expires_at: string;
     remaining_seconds: number;
-    restored_answers: { field_id: number; value: string }[];
+    restored_answers: { field_id: number; value: string; selected_options?: number[] }[];
   };
 }
 
@@ -85,7 +85,7 @@ export const submitQuizAnswer = async (
   course_id: number,
   type: string,
   item_id: number,
-  answers: { builder_field_id: number; value_text: string }[],
+  answers: SubmitAnswer[],
   classroom_id?: number
 ): Promise<SubmitAnswerResponse> => {
   const resolvedClassroomId =
@@ -181,7 +181,7 @@ export const autosaveQuizAnswers = async (
   course_id: number,
   type: string,
   item_id: number,
-  answers: { field_id: number; value: string }[],
+  answers: { field_id: number; value: string; selected_options?: number[] }[],
   classroom_id?: number
 ): Promise<{ message: string }> => {
   const resolvedClassroomId =

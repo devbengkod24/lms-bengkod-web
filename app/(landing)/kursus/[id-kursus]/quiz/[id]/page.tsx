@@ -4,7 +4,7 @@ import { getContentDetail, submitQuizAnswer, getQuizSubmission, MySubmissionResp
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import Cookies from "js-cookie";
-import { contentLoadError, isQuizPassed, latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
+import { contentLoadError, isQuizPassed, latestAttemptAnswers, latestAttemptScore, SubmitAnswer } from "@/app/lib/quiz";
 import StartAttemptScreen from "@/app/component/kursus/quiz/StartAttemptScreen";
 import QuizForm from "@/app/component/kursus/quiz/QuizForm";
 import QuizResult from "@/app/component/kursus/quiz/QuizResult";
@@ -47,7 +47,7 @@ export default function QuizPage() {
   // Flag untuk mencegah auto-submit dipanggil lebih dari sekali
   const autoSubmitCalledRef = useRef(false);
   // Jawaban terbaru dari QuizForm, dipakai auto-submit saat timer habis
-  const latestAnswersRef = useRef<{ builder_field_id: number; value_text: string }[]>([]);
+  const latestAnswersRef = useRef<SubmitAnswer[]>([]);
 
   const SESSION_KEY = `quiz_active_${idKursus}_${quizId}`;
 
@@ -74,7 +74,7 @@ export default function QuizPage() {
     setLatestScore(latestAttemptScore(submissionData));
   };
 
-  const submitAnswers = async (answers: { builder_field_id: number; value_text: string }[]) => {
+  const submitAnswers = async (answers: SubmitAnswer[]) => {
     autoSubmitCalledRef.current = true;
     try {
       const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
@@ -311,6 +311,7 @@ export default function QuizPage() {
   const restoredInitialAnswers = lockTimer.restoredAnswers.map((a) => ({
     builder_field_id: a.field_id,
     value_text: a.value,
+    selected_options: a.selected_options,
   }));
 
   if (quizQuestions.length === 0) {
