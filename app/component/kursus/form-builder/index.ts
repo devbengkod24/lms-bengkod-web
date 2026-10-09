@@ -1,5 +1,5 @@
 export { default as ArticleFormBuilder } from "./ArticleFormBuilder";
-export type { Block, BlockType, ArticleBlockType } from "./ArticleFormBuilder";
+export type { ArticleField } from "./ArticleFormBuilder";
 
 export { default as QuizFormBuilder } from "./QuizFormBuilder";
 export type { QuizQuestion, QuestionOption } from "./QuizFormBuilder";

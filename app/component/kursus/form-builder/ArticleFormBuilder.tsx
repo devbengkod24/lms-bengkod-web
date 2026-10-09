@@ -1,60 +1,58 @@
-
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import {
-  DragDropContext,
-  Droppable,
-  Draggable,
-  DropResult,
-} from "@hello-pangea/dnd";
-import { toast } from "react-toastify";
-import ToolboxSidebar, { BlockType, type Template } from "./ToolboxSidebar";
-import ImagePickerModal from "./ImagePickerModal";
-import {
-  FIELD_TYPE_LABELS,
-  getAdminDetailSubSection,
   getAdminDetailSection,
+  getAdminDetailSubSection,
   getAdminDetailSubSubSection,
 } from "@/app/api/admin/course";
+<<<<<<< HEAD
 import { marked } from "marked";
 import { sanitizeHtml } from "@/app/lib/sanitizeHtml";
 import { builderTitleKey, BuilderLoadState } from "./shared";
+=======
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
+import {
+  builderFieldsToArticleFields,
+  type ApiBuilderField,
+  type ArticleField,
+} from "./article-editor/conversion";
+import type { ArticleEditor } from "./article-editor/schema";
+>>>>>>> d93c4d340e60e8b0fe210de4453b7ddde3465cfe
 
-const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false });
-
-// ==================== TYPES ====================
-export type ArticleBlockType =
-  | "richtext"
-  | "image"
-  | "video"
-  | "file"
-  | "rich_text"
-  | "file_upload";
-
-interface Block {
-  id: string;
-  builder_field_id?: number | null; // Original ID from backend (null for new blocks)
-  type: ArticleBlockType;
-  content: string;
-  order: number;
-  altText?: string;
-  caption?: string;
-  alignment?: "left" | "center" | "right";
-  width?: "auto" | "custom";
-  widthValue?: string;
-  displayName?: string;
-  uploadInstruction?: string;
-  allowedFileTypes?: string[];
-  maxFileSize?: string;
+function CanvasSkeleton() {
+  return (
+    <div className="w-full pt-10">
+      <div className="h-7 w-2/5 animate-pulse rounded-md bg-neutral5" />
+      <div className="mt-8 space-y-3">
+        <div className="h-3.5 w-full animate-pulse rounded bg-neutral5" />
+        <div className="h-3.5 w-11/12 animate-pulse rounded bg-neutral5" />
+        <div className="h-3.5 w-3/4 animate-pulse rounded bg-neutral5" />
+      </div>
+    </div>
+  );
 }
+
+const ArticleBlockEditor = dynamic(() => import("./article-editor/ArticleBlockEditor"), {
+  ssr: false,
+  loading: CanvasSkeleton,
+});
+
+interface ArticleDetail {
+  title?: string;
+  builder_fields?: ApiBuilderField[];
+}
+
+type LoadState =
+  | { status: "loading" }
+  | { status: "ready"; fields: ArticleField[] }
+  | { status: "error"; message: string };
 
 interface ArticleFormBuilderProps {
   initialTitle?: string;
-  initialBlocks?: Block[];
-  courseId?: string;
   itemId?: string;
+<<<<<<< HEAD
   subSectionId?: string;
   parentSectionId?: string; // sectionId from URL params - used to determine if this is sub-sub-section
   category?: "quiz" | "article" | "task";
@@ -64,237 +62,63 @@ interface ArticleFormBuilderProps {
   showHeaderButtons?: boolean;
   onLoadStateChange?: (state: BuilderLoadState) => void;
   isAdmin?: boolean; // true ketika dipanggil oleh admin, false untuk assistant
+=======
+  parentSectionId?: string | null;
+  isSectionLevel?: boolean;
+  isAdmin?: boolean;
+  toolbarAction?: ReactNode;
+  onChange?: () => void;
+  onEditorReady?: (editor: ArticleEditor | null) => void;
+>>>>>>> d93c4d340e60e8b0fe210de4453b7ddde3465cfe
 }
 
-const RichTextIcon = () => (
-  <svg
-    className="w-4 h-4"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-    strokeWidth={2}
-  >
-    <path d="M4 6h16M4 12h16M4 18h8" />
-  </svg>
-);
-
-const ImageIcon = () => (
-  <svg
-    className="w-4 h-4"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-    strokeWidth={2}
-  >
-    <rect x="3" y="3" width="18" height="18" rx="2" />
-    <circle cx="8.5" cy="8.5" r="1.5" />
-    <polyline points="21 15 16 10 5 21" />
-  </svg>
-);
-
-const VideoIcon = () => (
-  <svg
-    className="w-4 h-4"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-    strokeWidth={2}
-  >
-    <polygon points="5 3 19 12 5 21 5 3" />
-  </svg>
-);
-
-const DragHandle = () => (
-  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-    <circle cx="9" cy="5" r="1.5" />
-    <circle cx="15" cy="5" r="1.5" />
-    <circle cx="9" cy="12" r="1.5" />
-    <circle cx="15" cy="12" r="1.5" />
-    <circle cx="9" cy="19" r="1.5" />
-    <circle cx="15" cy="19" r="1.5" />
-  </svg>
-);
-
-const FileUploadIcon = () => (
-  <svg
-    className="w-6 h-6"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-    strokeWidth={2}
-  >
-    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-    <polyline points="17 8 12 3 7 8" />
-    <line x1="12" y1="3" x2="12" y2="15" />
-  </svg>
-);
-
-// ==================== BLOCK PREVIEW ====================
-function BlockPreview({
-  block,
-  onUpdate,
-  onOpenImagePicker,
-}: {
-  block: Block;
-  onUpdate?: (content: string) => void;
-  onOpenImagePicker?: (blockId: string) => void;
-}) {
-  const bodyMinHeight = "min-h-[72px]";
-  const isRichText = block.type === "rich_text" || block.type === "richtext";
-  const isImage = block.type === "image";
-  const isVideo = block.type === "video";
-  const isFileUpload = block.type === "file_upload" || block.type === "file";
-
-  if (isRichText) {
-    return (
-      <div className="mt-2">
-        <div className="space-y-2" data-color-mode="light">
-          <MDEditor
-            value={
-              block.content || "## Judul\n\nTulis konten artikel di sini..."
-            }
-            preview="edit"
-            hideToolbar={false}
-            visibleDragbar={false}
-            style={{ borderRadius: "8px", minHeight: "140px" }}
-            className="bg-white"
-            textareaProps={{ placeholder: "Tulis konten artikel di sini..." }}
-            onChange={(val) => onUpdate?.(val || "")}
-          />
-        </div>
-      </div>
-    );
-  }
-  if (isImage) {
-    return (
-      <div
-        className={`w-full mt-2`}
-      >
-        {block.content ? (
-          <div
-            className="cursor-pointer rounded-lg overflow-hidden border border-gray-200 hover:border-blue-400 transition-all"
-            onClick={() => onOpenImagePicker?.(block.id)}
-          >
-            <img
-              src={block.content}
-              alt={block.caption || "Gambar artikel"}
-              className="w-full object-cover max-h-96"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-            />
-            {block.caption && (
-              <p className="text-xs text-center px-2 py-1.5 bg-gray-50 text-gray-600">
-                {block.caption}
-              </p>
-            )}
-          </div>
-        ) : (
-          <div
-            className="cursor-pointer bg-[#f0f5fe] rounded-lg border border-gray-200 hover:border-blue-400 transition-all flex flex-col items-center justify-center py-12"
-            onClick={() => onOpenImagePicker?.(block.id)}
-          >
-            <svg
-              className="w-8 h-8 text-gray-400 mb-2"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-            >
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <polyline points="21 15 16 10 5 21" />
-            </svg>
-            <p className="text-sm text-gray-500">Klik untuk pilih gambar</p>
-          </div>
-        )}
-      </div>
-    );
-  }
-  if (isVideo) {
-    const isYouTube =
-      block.content.includes("youtube.com") ||
-      block.content.includes("youtu.be");
-    return (
-      <div
-        className={`w-full ${block.content ? "min-h-[200px]" : bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}
-      >
-        {block.content ? (
-          isYouTube ? (
-            <iframe
-              src={block.content
-                .replace("watch?v=", "embed/")
-                .replace("youtu.be/", "www.youtube.com/embed/")}
-              className="w-full h-[320px] rounded-md"
-              allowFullScreen
-            />
-          ) : (
-            <div className="cursor-pointer w-full h-12 bg-[#f0f5fe] rounded-[6px] flex items-center justify-center mt-2 text-[#888888] text-xs gap-1.5">
-              <svg
-                className="w-3 h-3"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-              >
-                <polygon points="5 3 19 12 5 21 5 3" />
-              </svg>
-              <span>Paste URL video</span>
-            </div>
-          )
-        ) : (
-          <div className="cursor-pointer w-full h-12 bg-[#f0f5fe] rounded-[6px] flex items-center justify-center mt-2 text-[#888888] text-xs gap-1.5">
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-            >
-              <polygon points="5 3 19 12 5 21 5 3" />
-            </svg>
-            <span>Paste URL video</span>
-          </div>
-        )}
-      </div>
-    );
-  }
-  if (isFileUpload) {
-    return (
-      <div
-        className={`w-full ${bodyMinHeight} bg-blue-50 rounded-lg flex flex-col items-center justify-center mt-2 text-gray-400 text-sm border border-gray-200`}
-      >
-        <FileUploadIcon />
-        <span className="text-gray-400 text-sm mt-1">
-          Klik atau drop file di sini
-        </span>
-        {block.uploadInstruction && (
-          <span className="text-xs text-gray-500 mt-1 truncate max-w-full px-2">
-            {block.uploadInstruction}
-          </span>
-        )}
-      </div>
-    );
-  }
-  return null;
+function contentSignature(fields: ArticleField[]): string {
+  return JSON.stringify(fields.map(({ type, content }) => [type, content.trim()]));
 }
 
-const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
+function isTemporaryId(itemId: string): boolean {
+  return itemId.length >= 13 && !Number.isNaN(Number(itemId)) && Number(itemId) > 1e12;
+}
+
+function isArticleField(value: unknown): value is ArticleField {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "type" in value &&
+    typeof value.type === "string" &&
+    "content" in value &&
+    typeof value.content === "string"
+  );
+}
+
+function readDraft(itemId: string): ArticleField[] | null {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(`article_builder_${itemId}`) ?? "null");
+    return Array.isArray(parsed) ? parsed.filter(isArticleField) : null;
+  } catch {
+    return null;
+  }
+}
+
+export default function ArticleFormBuilder({
   initialTitle = "",
-  initialBlocks = [],
-  courseId,
-  itemId,
-  subSectionId,
+  itemId = "",
   parentSectionId,
-  category = "article",
   isSectionLevel = false,
+<<<<<<< HEAD
   onSave,
   onCancel,
   showHeaderButtons = true,
   onLoadStateChange,
+=======
+>>>>>>> d93c4d340e60e8b0fe210de4453b7ddde3465cfe
   isAdmin = true,
-}) => {
+  toolbarAction,
+  onChange,
+  onEditorReady,
+}: ArticleFormBuilderProps) {
   const [title, setTitle] = useState(initialTitle);
+<<<<<<< HEAD
   const [blocks, setBlocks] = useState<Block[]>(initialBlocks);
   const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -572,13 +396,23 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
       type: draggingType,
       content: "",
       order: blocks.length,
-    };
-    setBlocks([...blocks, newBlock]);
-    setActiveBlockId(newBlock.id);
-    setDraggingType(null);
-    toast.success(`Block ${draggingType} ditambahkan`);
-  };
+=======
+  const [loadState, setLoadState] = useState<LoadState>({ status: "loading" });
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const storedSignatureRef = useRef("");
 
+  useEffect(() => {
+    let cancelled = false;
+    const previewFlagKey = `preview_${itemId}`;
+    const isReturningFromPreview = localStorage.getItem(previewFlagKey) !== null;
+    const clearPreviewFlag = window.setTimeout(() => localStorage.removeItem(previewFlagKey), 0);
+    const cleanup = () => {
+      cancelled = true;
+      window.clearTimeout(clearPreviewFlag);
+>>>>>>> d93c4d340e60e8b0fe210de4453b7ddde3465cfe
+    };
+
+<<<<<<< HEAD
   const handleDragEnd = (result: DropResult) => {
     if (!result.destination) return;
     const srcIdx = result.source.index;
@@ -619,10 +453,84 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
       await onSave({ title, blocks });
     } finally {
       setIsSaving(false);
+=======
+    const draft = itemId ? readDraft(itemId) : null;
+    const numericId = Number(itemId);
+    if ((isReturningFromPreview && draft) || !itemId || isTemporaryId(itemId) || !(numericId > 0)) {
+      storedSignatureRef.current = contentSignature(draft ?? []);
+      setLoadState({ status: "ready", fields: draft ?? [] });
+      return cleanup;
+>>>>>>> d93c4d340e60e8b0fe210de4453b7ddde3465cfe
     }
+
+    setLoadState({ status: "loading" });
+    const fetchDetail = isSectionLevel
+      ? getAdminDetailSection
+      : parentSectionId
+        ? getAdminDetailSubSubSection
+        : getAdminDetailSubSection;
+
+    fetchDetail(numericId)
+      .then((detail: ArticleDetail | null) => {
+        if (cancelled) return;
+        const fields = builderFieldsToArticleFields(detail?.builder_fields ?? [], {
+          keepFieldIds: true,
+        });
+        localStorage.setItem(`article_builder_${itemId}`, JSON.stringify(fields));
+        storedSignatureRef.current = contentSignature(fields);
+        if (detail?.title) {
+          setTitle(detail.title);
+          localStorage.setItem(`title_${itemId}`, detail.title);
+        }
+        setLoadState({ status: "ready", fields });
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        setLoadState({
+          status: "error",
+          message: getApiErrorMessage(error, "Gagal memuat isi artikel"),
+        });
+      });
+
+    return cleanup;
+  }, [itemId, isSectionLevel, parentSectionId, loadAttempt]);
+
+  const handleTitleChange = (nextTitle: string) => {
+    setTitle(nextTitle);
+    localStorage.setItem(`title_${itemId}`, nextTitle);
+    onChange?.();
   };
 
+  const handleFieldsChange = (fields: ArticleField[]) => {
+    const signature = contentSignature(fields);
+    if (signature === storedSignatureRef.current) return;
+    storedSignatureRef.current = signature;
+    localStorage.setItem(`article_builder_${itemId}`, JSON.stringify(fields));
+    onChange?.();
+  };
+
+  if (loadState.status === "loading") return <CanvasSkeleton />;
+
+  if (loadState.status === "error") {
+    return (
+      <div className="mx-auto flex w-full max-w-[880px] flex-col items-center px-6 py-16 text-center">
+        <p className="text-sm font-medium text-neutral1">{loadState.message}</p>
+        <p className="mt-1 text-xs text-neutral3">
+          Editor tidak dibuka agar isi artikel yang tersimpan tidak tertimpa.
+        </p>
+        <button
+          type="button"
+          onClick={() => setLoadAttempt((attempt) => attempt + 1)}
+          className="mt-4 rounded-[8px] border border-gray-300 px-4 py-2 text-xs font-medium text-gray-600 transition-all hover:bg-gray-50"
+        >
+          Coba lagi
+        </button>
+      </div>
+    );
+  }
+
   return (
+<<<<<<< HEAD
     <>
       {showHeaderButtons && (
         <div className="flex items-center justify-end mb-4 gap-2">
@@ -1197,8 +1105,19 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
         }}
       />
     </>
+=======
+    <ArticleBlockEditor
+      key={`${itemId}-${loadAttempt}`}
+      initialFields={loadState.fields}
+      title={title}
+      isAdmin={isAdmin}
+      toolbarAction={toolbarAction}
+      onTitleChange={handleTitleChange}
+      onFieldsChange={handleFieldsChange}
+      onEditorReady={onEditorReady}
+    />
+>>>>>>> d93c4d340e60e8b0fe210de4453b7ddde3465cfe
   );
-};
+}
 
-export default ArticleFormBuilder;
-export type { Block, ArticleBlockType as BlockType };
+export type { ArticleField };

@@ -16,9 +16,13 @@ import AssignmentView from "@/app/component/kursus/assignment/AssignmentView";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+<<<<<<< HEAD
 import { contentLoadError, latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
 import { escapeHtml, sanitizeHtml } from "@/app/lib/sanitizeHtml";
 import ContentLoadError from "@/app/component/kursus/ContentLoadError";
+=======
+import { layoutImageProps, renderLayoutImage } from "@/app/lib/imageLayout";
+>>>>>>> d93c4d340e60e8b0fe210de4453b7ddde3465cfe
 
 const copyIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
 
@@ -44,6 +48,7 @@ renderer.code = ({ text, lang }) => {
   }
   return `<div class="code-block"><button class="copy-btn" data-code="${encoded}">${copyIcon}</button><pre><code class="hljs language-${language}">${highlighted}</code></pre></div>`;
 };
+renderer.image = renderLayoutImage;
 
 const parseYoutube = (md: string) => {
   if (!md) return "";
@@ -481,7 +486,7 @@ export default function ContentPage() {
   return (
     <>
       <style>{`
-        .markdown-preview img { max-width: 720px !important; width: 100% !important; display: block !important; margin-left: auto !important; margin-right: auto !important; }
+        .markdown-preview img { display: block; max-width: min(100%, 720px); height: auto; margin-left: auto; margin-right: auto; border-radius: 8px; }
         .markdown-preview h1, .markdown-preview h2, .markdown-preview h3, .markdown-preview h4 { color: #111827; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.75rem; }
         .markdown-preview p { color: #374151; line-height: 1.75; margin-bottom: 1.25rem; font-size: 0.875rem; }
         .markdown-preview ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 1.25rem; }
@@ -666,7 +671,7 @@ export default function ContentPage() {
                       )
                     )}
                     {block.type === "image" && (
-                      <img src={block.content} alt="" style={{ maxWidth: "720px", width: "100%", display: "block", margin: "0 auto", borderRadius: "8px" }} />
+                      <img {...layoutImageProps(block.content)} alt="" />
                     )}
                     {(block.type === "file_upload" || block.type === "file") && (
                       <div className="border-2 border-dashed border-gray-200 rounded-lg min-h-[120px] flex flex-col items-center justify-center bg-neutral5">

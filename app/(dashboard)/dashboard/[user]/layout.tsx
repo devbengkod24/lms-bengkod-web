@@ -3,32 +3,21 @@ import Aside from "@/app/component/dashboard/admin/Aside";
 import Footer from "@/app/component/dashboard/admin/Footer";
 import Nav from "@/app/component/dashboard/admin/Nav";
 import PageNotFound from "@/app/component/general/PageNotFound";
-import {
-  BreadcrumbLabelProvider,
-  useBreadcrumbLabels,
-} from "@/app/component/dashboard/admin/BreadcrumbLabelContext";
+import { BreadcrumbLabelProvider } from "@/app/component/dashboard/admin/BreadcrumbLabelContext";
+import { useBreadcrumbItems } from "@/app/component/dashboard/admin/breadcrumb/use-breadcrumb-items";
 import { usePathname } from "next/navigation";
 import React, { useState, useEffect } from "react";
+import NotificationPopup from "@/app/component/general/NotificationPopup";
 
 interface LayoutProps {
   children: React.ReactNode;
 }
 
-interface BreadcrumbItem {
-  text: string;
-  href?: string;
-  alwaysShow?: boolean;
-  isCustomLabel?: boolean;
-}
-
-// kata kunci breadcrumb yang wajib selalu tampil di mobile, apapun rolenya
-const ALWAYS_SHOW_MOBILE = ["Student", "Admin", "Superadmin", "Dosen", "Asisten"];
-
 const LayoutInner = ({ children }: LayoutProps) => {
   const url = usePathname();
   const parts = url.split("/");
   const userRole = parts[2];
-  const { labels } = useBreadcrumbLabels();
+  const breadcrumbItems = useBreadcrumbItems();
 
   const validRoles = ["superadmin", "admin", "dosen", "asisten"];
   const accessed = validRoles.includes(userRole);
@@ -75,53 +64,6 @@ const LayoutInner = ({ children }: LayoutProps) => {
     setSidebarIsOpen(false);
   };
 
-  const pathParts = url.split("/").filter(Boolean);
-
-  const items: BreadcrumbItem[] = pathParts.map((part, index) => {
-    const href = `/${pathParts.slice(0, index + 1).join("/")}`;
-    const label = labels[part];
-    if (label) {
-      return { text: label, href, isCustomLabel: true };
-    }
-    return { text: part.charAt(0).toUpperCase() + part.slice(1), href };
-  });
-
-  function convertToTitleCase(input: string): string {
-    return input
-      .split("-")
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" ");
-  }
-
-  function modifyBreadcrumb(data: BreadcrumbItem[]): BreadcrumbItem[] {
-    const modifiedData: BreadcrumbItem[] = [];
-
-    for (let i = 0; i < data.length; i++) {
-      const text = data[i].isCustomLabel
-        ? data[i].text
-        : convertToTitleCase(data[i].text);
-      const alwaysShow = ALWAYS_SHOW_MOBILE.includes(text);
-
-      if (i === 0) {
-        modifiedData.push({ text, alwaysShow });
-      } else {
-        if (data[i].text == "Pengguna") {
-          modifiedData.push({ text, alwaysShow });
-        } else {
-          if (data.length - 1 === i) {
-            modifiedData.push({ text, alwaysShow });
-          } else {
-            modifiedData.push({ text, href: data[i].href, alwaysShow });
-          }
-        }
-      }
-    }
-
-    return modifiedData;
-  }
-
-  const modifiedData = modifyBreadcrumb(items);
-
   return accessed ? (
     <div className="flex min-h-screen [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]">
       <Aside
@@ -146,7 +88,7 @@ const LayoutInner = ({ children }: LayoutProps) => {
         <Nav
           open={sidebarIsOpen}
           setOpen={toggleSidebar}
-          breadcrumbItems={modifiedData}
+          breadcrumbItems={breadcrumbItems}
         />
 
         <div className="flex-1 px-6 py-6">
