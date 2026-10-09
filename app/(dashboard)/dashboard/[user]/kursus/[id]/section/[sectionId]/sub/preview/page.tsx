@@ -11,6 +11,7 @@ import {
   getAdminDetailSubSection,
   getAdminDetailSubSubSection,
 } from "@/app/api/admin/course";
+import { escapeHtml, sanitizeHtml } from "@/app/lib/sanitizeHtml";
 
 type CategoryType = "article" | "tugas" | "quiz";
 
@@ -274,7 +275,7 @@ articleRenderer.code = ({ text, lang }) => {
   const cliKeywords = ["npm", "yarn", "pnpm", "brew", "sudo"];
   const isCLI = ["bash", "shell", "sh"].includes(language) || cliKeywords.some(cmd => cleanText.includes(cmd));
   if (isCLI || title) {
-    return `<div class="terminal-block"><div class="terminal-header"><div class="terminal-left"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="title">${title ?? "Terminal"}</span></div><button class="copy-btn" data-code="${encoded}">${copyIcon}</button></div><pre><code class="hljs language-${language}">${highlighted}</code></pre></div>`;
+    return `<div class="terminal-block"><div class="terminal-header"><div class="terminal-left"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="title">${title ? escapeHtml(title) : "Terminal"}</span></div><button class="copy-btn" data-code="${encoded}">${copyIcon}</button></div><pre><code class="hljs language-${language}">${highlighted}</code></pre></div>`;
   }
   return `<div class="code-block"><button class="copy-btn" data-code="${encoded}">${copyIcon}</button><pre><code class="hljs language-${language}">${highlighted}</code></pre></div>`;
 };
@@ -315,7 +316,7 @@ function RichTextPreview({ content, withImageLayout = false }: { content?: strin
   return (
     <div
       className="markdown-preview prose prose-sm max-w-none"
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }}
     />
   );
 }

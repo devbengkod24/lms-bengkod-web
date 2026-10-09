@@ -134,17 +134,6 @@ export const deleteAssignmentAssistant = async (
 ): Promise<AxiosResponse> =>
   deleteRequest(`/api/v3/assistant/classrooms/${classroomId}/assignments/${assignmentId}`);
 
-export const getSubmissionTasksAssistant = async (
-  classroomId: string,
-  assignmentId: string,
-  search: string = "",
-  page: number = 1,
-  limit: number = 10
-): Promise<AxiosResponse> =>
-  createRequest(
-    `/api/v3/assistant/classrooms/${classroomId}/assignments/${assignmentId}/tasks?search=${search}&page=${page}&per_page=${limit}`
-  );
-
 export const gradeSubmissionByFieldsAssistant = async (
   classroomId: string,
   assignmentId: string,

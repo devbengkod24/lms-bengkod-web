@@ -20,6 +20,7 @@ import {
 } from "@/app/api/admin/course";
 import { uploadFile } from "@/app/api/request";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
+import { builderTitleKey, BuilderLoadState } from "./shared";
 
 
 export interface Block {
@@ -61,6 +62,7 @@ interface TugasFormBuilderProps {
   onCancel?: () => void;
   onPreview?: (data: { title: string; blocks: Block[]; startTime: string; deadline: string }) => void; // Called when preview button is clicked (instead of showing modal)
   showHeaderButtons?: boolean;
+  onLoadStateChange?: (state: BuilderLoadState) => void;
   showConfigPanel?: boolean; // Show right panel for type configuration (for kelas)
   showTypeSelector?: boolean; // Show type selector (Tipe Penugasan) in config panel — hide on edit mode
   isAdmin?: boolean; // true ketika dipanggil oleh admin, false untuk assistant
@@ -213,6 +215,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   onCancel,
   onPreview,
   showHeaderButtons = true,
+  onLoadStateChange,
   showConfigPanel = false,
   showTypeSelector = true,
   isAdmin = true,
@@ -285,6 +288,11 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   const [isDragOver, setIsDragOver] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
+  // Item yang punya ID server dianggap "loading" sampai fetch awal sukses
+  const [loadState, setLoadState] = useState<BuilderLoadState>(itemId ? "loading" : "ready");
+  useEffect(() => {
+    onLoadStateChange?.(loadState);
+  }, [loadState, onLoadStateChange]);
   const [selectedType, setSelectedType] = useState<"task" | "uts" | "uas">((): "task" | "uts" | "uas" => {
     if (typeof window !== "undefined" && storageKey && itemId && isComingFromPreview) {
       const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
@@ -384,6 +392,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
       ) {
         
         isFetchingRef.current = true;
+        setLoadState("loading");
         fetchFn(numericItemId)
           .then((res) => {
             
@@ -447,13 +456,14 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
                 ':' + String(date.getMinutes()).padStart(2, '0');
               setDeadline(formatted);
             }
+            setLoadState("ready");
           })
-          .catch(() => {})
+          .catch(() => setLoadState("error"))
           .finally(() => {
             isFetchingRef.current = false;
           });
       } else {
-        
+        setLoadState("ready");
         // Fallback to localStorage for temp IDs
         const saved = localStorage.getItem(`tugas_builder_${storageKey}`);
         if (saved) {
@@ -529,7 +539,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
         `tugas_builder_${storageKey}`,
         JSON.stringify({ blocks, title, startTime, deadline }),
       );
-      localStorage.setItem(`title_${storageKey}`, title);
+      localStorage.setItem(builderTitleKey("tugas", courseId, storageKey), title);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blocks, title, startTime, deadline, storageKey, isHydrated]);
@@ -793,6 +803,7 @@ const TugasFormBuilder: React.FC<TugasFormBuilderProps> = ({
   };
 
   const handleSave = async () => {
+    if (loadState !== "ready") return;
     const totalPoints = blocks.reduce((sum, block) => sum + (block.points || 0), 0);
     if (totalPoints !== 100) {
       toast.error(`Total poin harus 100, sekarang: ${totalPoints}`);
@@ -880,7 +891,7 @@ return (
           <button
             type="button"
             onClick={handleSave}
-            disabled={isSaving}
+            disabled={isSaving || loadState !== "ready"}
             className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm disabled:opacity-50"
           >
             <svg

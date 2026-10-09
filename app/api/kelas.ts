@@ -85,12 +85,6 @@ export const putClassroomV3 = async (
 ): Promise<any> =>
   createPutRequest(`/api/v3/admin/classrooms/${classroomId}/update`, data);
 
-// V3: Delete Classroom (DELETE /v3/admin/classrooms/:id)
-export const deleteClassroomV3 = async (
-  classroomId: number | string
-): Promise<any> =>
-  deleteRequest(`/api/v3/admin/classrooms/${classroomId}`);
-
 // V3: Selesaikan kelas lebih awal (POST /v3/admin/classrooms/:id/finish)
 export const finishClassroomV3 = async (
   classroomId: number | string

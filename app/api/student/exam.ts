@@ -9,12 +9,6 @@ const API_URL: string = process.env.NEXT_PUBLIC_API_URL_BENGKEL_KODING || "";
 export const getExamInfo = async (course_id: number): Promise<AxiosResponse> =>
   createRequest(`/api/v2/course/${course_id}/detail-exam-informations`);
 
-// get exam history
-export const getExamHistory = async (
-  course_id: number
-): Promise<AxiosResponse> =>
-  createRequest(`/api/v2/course/${course_id}/exam-informations`);
-
 // Start Exam
 export const startExam = async (course_id: number) => {
   const access_token = Cookies.get("access_token");

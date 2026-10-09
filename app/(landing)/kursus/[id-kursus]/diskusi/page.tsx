@@ -25,7 +25,6 @@ const DiskusiPage = () => {
   const searchParams = new URLSearchParams(window.location.search);
   const articleParams = searchParams.get("article");
 
-  Cookies.set("current_classroom_id", idCourse);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 

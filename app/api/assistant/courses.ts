@@ -1,10 +1,6 @@
 import { AxiosResponse } from "axios";
 import { createRequest } from "../request";
 
-// List Courses
-export const getAssistantListCourses = async (): Promise<AxiosResponse> =>
-  createRequest(`/api/v1/assistant/courses`);
-
 // Course List Articles
 export const getAssistantListArticles = async (
   course_id: number

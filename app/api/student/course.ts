@@ -32,14 +32,6 @@ export const getDiscussions = async (
   return createRequest(`/api/v2/course/${course_id}/discussions${query}`);
 };
 
-export const submitDiscussions = async (
-  course_id: number,
-  article_id?: number
-): Promise<AxiosResponse> => {
-  const query = article_id ? `?article_id=${article_id}` : "";
-  return createRequest(`/api/v2/course/${course_id}/discussions${query}`);
-};
-
 export const createDiscussion = async (course_id: number, data: Discussion) => {
   const access_token = Cookies.get("access_token");
 
@@ -168,12 +160,6 @@ export const getClassroomDetail3 = async (
 export const getStudentClassroomsHistoryV3 = async (): Promise<AxiosResponse> =>
   createRequest(`/api/v3/student/classrooms/history`);
 
-// V1: Student — list kelas aktif (untuk tab "Aktif" di halaman Kelas Saya).
-// Per spec V3-Classroom-History: tab Aktif pakai V1 dashboard classrooms.
-// Endpoint: GET /api/v1/dashboards/classrooms
-export const getStudentActiveClassroomsV1 = async (): Promise<AxiosResponse> =>
-  createRequest(`/api/v1/dashboards/classrooms`);
-
 export const getGradesByClassroom2 = async (
   classroom_id: number
 ): Promise<AxiosResponse> =>
@@ -201,13 +187,6 @@ export const getClassroomPresence2 = async (
   classroom_id: number
 ): Promise<AxiosResponse> =>
   createRequest(`/api/v2/classroom/${classroom_id}/presences`);
-
-export const getAllCertificate = async (
-  search_course?: string
-): Promise<AxiosResponse> => {
-  const query = search_course ? `?search_course=${search_course}` : "";
-  return createRequest(`/api/v2/certificates${query}`);
-};
 
 export const getAllCertificateV3 = async (
   search_path?: string,

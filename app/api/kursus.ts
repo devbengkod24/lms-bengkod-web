@@ -1,5 +1,7 @@
 import { createRequest, createPostRequest, createPutRequest } from "./request";
 import Cookies from "js-cookie";
+import { resolveClassroomId } from "@/app/lib/classroom";
+import { quizNotOpenMessage, SubmitAnswer } from "@/app/lib/quiz";
 
 // ==================== TYPES ====================
 
@@ -11,7 +13,7 @@ export interface StartQuizSessionResponse {
     started_at: string;
     expires_at: string;
     remaining_seconds: number;
-    restored_answers: { field_id: number; value: string }[];
+    restored_answers: { field_id: number; value: string; selected_options?: number[] }[];
   };
 }
 
@@ -83,13 +85,13 @@ export const submitQuizAnswer = async (
   course_id: number,
   type: string,
   item_id: number,
-  answers: { builder_field_id: number; value_text: string }[],
+  answers: SubmitAnswer[],
   classroom_id?: number
 ): Promise<SubmitAnswerResponse> => {
   const resolvedClassroomId =
     (classroom_id !== undefined && classroom_id > 0)
       ? classroom_id
-      : Number(Cookies.get("current_classroom_id") ?? 0);
+      : Number(Cookies.get("current_classroom_id") ?? 0) || (await resolveClassroomId(course_id)).id;
 
   if (!resolvedClassroomId || Number.isNaN(resolvedClassroomId)) {
     throw new Error(
@@ -99,31 +101,36 @@ export const submitQuizAnswer = async (
   }
 
   const url = `/api/v3/courses/${course_id}/${type}/${item_id}/submit`;
-  const data = { classroom_id: resolvedClassroomId, answers };
-  const response = await createPostRequest(url, data);
-  return response.data || response;
+  try {
+    const response = await createPostRequest(url, { classroom_id: resolvedClassroomId, answers });
+    return response.data || response;
+  } catch (error) {
+    // Cookie kelas bisa basi (kelas lain/akun lain): resolve ulang, kirim ulang sekali kalau kelasnya berbeda.
+    // 403 kuis belum dibuka bukan soal kelas, jadi tidak dikirim ulang.
+    if ((error as { status?: number } | null)?.status !== 403 || quizNotOpenMessage(error)) throw error;
+    const { id } = await resolveClassroomId(course_id, null, true);
+    if (!id || id === resolvedClassroomId) throw error;
+    const response = await createPostRequest(url, { classroom_id: id, answers });
+    return response.data || response;
+  }
 };
 
 // ==================== GRADING KURSUS (Assistant) ====================
 
+// Field yang dinilai manual oleh asisten; field lain dinilai otomatis dan ditolak BE (400).
+export const isManualGradingField = (field: { type?: string }) => field.type === "longtext" || field.type === "file";
+
+// Satu request untuk semua field manual: BE menyimpan semuanya atau menolak semuanya (pesan di meta.error).
 export async function gradeSubmission(
   submissionId: string,
-  scores: Record<number, number>
+  scores: { builder_field_id: number; score: number }[]
 ): Promise<number | null> {
-  let latestTotalScore: number | null = null;
-
-  for (const [builderFieldId, score] of Object.entries(scores)) {
-    const res: any = await createPutRequest(
-      `/api/v3/assistant/assistant-submissions/${submissionId}/grade`,
-      { builder_field_id: Number(builderFieldId), score }
-    );
-    const returned = res?.data?.total_score ?? res?.total_score;
-    if (typeof returned === "number") {
-      latestTotalScore = returned;
-    }
-  }
-
-  return latestTotalScore;
+  const res = (await createPutRequest(
+    `/api/v3/assistant/assistant-submissions/${submissionId}/grade`,
+    { scores }
+  )) as { data?: { total_score?: unknown }; total_score?: unknown } | null;
+  const returned = res?.data?.total_score ?? res?.total_score;
+  return typeof returned === "number" ? returned : null;
 }
 
 // Mark Article/Material as Completed (Student Only)
@@ -174,7 +181,7 @@ export const autosaveQuizAnswers = async (
   course_id: number,
   type: string,
   item_id: number,
-  answers: { field_id: number; value: string }[],
+  answers: { field_id: number; value: string; selected_options?: number[] }[],
   classroom_id?: number
 ): Promise<{ message: string }> => {
   const resolvedClassroomId =
@@ -231,4 +238,4 @@ export const getAssignmentUrl = (
 
 // Get Course Sections (Client Side)
 export const getCourseSectionsClient = async (course_id: number): Promise<any> =>
-  createRequest(`/api/v3/courses/${course_id}/sections?include_progress=true`);
+  createRequest(`/api/v3/courses/${course_id}/sections?include_progress=true`);

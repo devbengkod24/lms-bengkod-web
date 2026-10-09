@@ -33,8 +33,13 @@ import {
 import { toast } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import ConfirmModal from "@/app/component/general/ConfirmModal";
+import { builderTitleKey, BuilderLoadState } from "@/app/component/kursus/form-builder/shared";
 
 type CategoryType = "article" | "task" | "quiz" | "assignment" | "tugas";
+
+const INVALID_ID_MESSAGE = "ID konten tidak valid. Buka ulang dari halaman Section lalu simpan lagi.";
+const missingTitleOrIdMessage = (title: string) =>
+  title ? "ID konten tidak ditemukan. Buka ulang dari halaman Section lalu simpan lagi." : "Judul wajib diisi sebelum menyimpan.";
 
 const CategoryBadge = ({ type }: { type: CategoryType }) => {
   const config: Record<
@@ -152,12 +157,16 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
   const isFromSection = searchParams.get("fromSection") === "true"; // Check if coming from section-level edit
   const fromPreview = searchParams.get("fromPreview") === "true";
   const isTemporaryId = isTemporaryItemId(itemId);
+  const isArticle = normalizedCategory === "article";
+  const courseIdParam = searchParams.get("courseId") || "";
+  const titleKey = isArticle
+    ? `title_${itemId}`
+    : builderTitleKey(normalizedCategory, courseIdParam, itemId);
 
   const [title, setTitle] = useState(() => {
-    // Try to restore title from localStorage on mount (e.g., after coming back from preview)
-    if (typeof window !== "undefined") {
-      const savedTitle = localStorage.getItem(`title_${itemId}`);
-      if (savedTitle) return savedTitle;
+    // Draf judul dari localStorage hanya dipakai saat kembali dari preview; selain itu judul dari server (param name).
+    if (fromPreview && typeof window !== "undefined") {
+      return localStorage.getItem(titleKey) || itemName;
     }
     return itemName;
   });
@@ -165,21 +174,25 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
   const [showSaveSuccess, setShowSaveSuccess] = useState(false);
   const [showSaveError, setShowSaveError] = useState(false);
   const [saveErrorMessage, setSaveErrorMessage] = useState("");
+  const [isTopSaving, setIsTopSaving] = useState(false);
+  // Simpan hanya setelah builder selesai memuat data server (atau item baru tanpa data server)
+  const [builderLoadState, setBuilderLoadState] = useState<BuilderLoadState>("loading");
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [pendingLeaveHref, setPendingLeaveHref] = useState<string | null>(null);
   const [articleEditor, setArticleEditor] = useState<ArticleEditor | null>(null);
   const [isMaterialDrawerOpen, setIsMaterialDrawerOpen] = useState(false);
   const unsavedArticleKey = `unsaved_article_${itemId}`;
-  const isArticle = normalizedCategory === "article";
   const activeMaterialKey = activeMaterialKeyOf(searchParams);
   const closeMaterialDrawer = useCallback(() => setIsMaterialDrawerOpen(false), []);
+  // Editor artikel baru terbentuk setelah ArticleFormBuilder selesai memuat data server
+  const loadState: BuilderLoadState = isArticle ? (articleEditor ? "ready" : "loading") : builderLoadState;
 
   // Keep localStorage title in sync whenever title changes
   useEffect(() => {
     if (itemId && title) {
-      localStorage.setItem(`title_${itemId}`, title);
+      localStorage.setItem(titleKey, title);
     }
-  }, [title, itemId]);
+  }, [title, itemId, titleKey]);
 
   useEffect(() => {
     if (normalizedCategory === "article" && fromPreview) {
@@ -265,39 +278,13 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
     router.push(pendingLeaveHref);
   };
 
-  // Update section name in localStorage (used when editing section name from canvas)
-  const updateSectionNameInStorage = (newName: string) => {
-    const courseId = searchParams.get("courseId");
-    const itemId = searchParams.get("itemId");
-    if (!courseId || !itemId) return;
-
-    const storageKey = `section_list_${courseId}`;
-    try {
-      const stored = localStorage.getItem(storageKey);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed.sections && Array.isArray(parsed.sections)) {
-          const sectionIndex = parsed.sections.findIndex(
-            (s: any) => s.id === Number(itemId),
-          );
-          if (sectionIndex !== -1) {
-            parsed.sections[sectionIndex].name = newName;
-            localStorage.setItem(storageKey, JSON.stringify(parsed));
-          }
-        }
-      }
-    } catch (e) {
-      
-    }
-  };
-
   const handleArticleSave = async (data: { title: string; blocks: any[] }) => {
     // Save to article_builder_${itemId} so ArticleFormBuilder can load it on next edit
     localStorage.setItem(
       `article_builder_${itemId}`,
       JSON.stringify(data.blocks),
     );
-    localStorage.setItem(`title_${itemId}`, data.title);
+    localStorage.setItem(titleKey, data.title);
     // Also save in saved_* format for preview
     localStorage.setItem(
       `saved_article_${itemId}`,
@@ -316,8 +303,7 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
         // Validate itemId is a valid number before making API call
         const numericItemId = Number(itemId);
         if (isNaN(numericItemId) || numericItemId <= 0) {
-          
-          // Don't return early, still save blocks locally
+          throw new Error(INVALID_ID_MESSAGE);
         } else {
           // Determine correct endpoint:
           // - isFromSection=true: itemId is section ID -> putAdminSectionCourses
@@ -361,7 +347,7 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
           }
 
           // Convert blocks to builder_fields format for article
-          if (data.blocks && data.blocks.length > 0) {
+          if (data.blocks) {
             apiPayload.builder_fields = data.blocks.map(
               (block: any, idx: number) => {
                 // Ensure content is never null/empty - backend requires content when builder_fields is present
@@ -401,65 +387,12 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
             router.replace(newUrl.toString());
           }
         }
-
-        // Update localStorage so section list reflects the new title
-        const courseId = searchParams.get("courseId");
-        if (courseId) {
-          const storageKey = `section_list_${courseId}`;
-          const stored = localStorage.getItem(storageKey);
-          if (stored) {
-            const parsed = JSON.parse(stored);
-            if (parsed.sections && Array.isArray(parsed.sections)) {
-              let found = false;
-              for (const section of parsed.sections) {
-                // Check if itemId matches a section (fromSection case)
-                if (
-                  String(section.id) === String(itemId) ||
-                  String(section.id) === String(sectionId)
-                ) {
-                  section.name = data.title;
-                  found = true;
-                  
-                  break;
-                }
-                // Check if itemId matches a sub-section
-                if (section.subSections && Array.isArray(section.subSections)) {
-                  const subIdx = section.subSections.findIndex(
-                    (sub: any) => String(sub.id) === String(itemId),
-                  );
-                  if (subIdx !== -1) {
-                    section.subSections[subIdx].name = data.title;
-                    found = true;
-                    
-                    break;
-                  }
-                  // Check if itemId matches an item (sub-sub-section) within sub-sections
-                  for (const sub of section.subSections) {
-                    if (sub.items && Array.isArray(sub.items)) {
-                      const itemIdx = sub.items.findIndex(
-                        (it: any) => String(it.id) === String(itemId),
-                      );
-                      if (itemIdx !== -1) {
-                        sub.items[itemIdx].title = data.title;
-                        found = true;
-                        
-                        break;
-                      }
-                    }
-                  }
-                  if (found) break;
-                }
-              }
-              if (found) {
-                localStorage.setItem(storageKey, JSON.stringify(parsed));
-              }
-            }
-          }
-        }
       } catch (err) {
         
         articleError = err;
       }
+    } else {
+      articleError = new Error(missingTitleOrIdMessage(data.title));
     }
 
     if (articleError) {
@@ -483,7 +416,7 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
         `quiz_builder_${itemId}`,
         JSON.stringify(data.questions),
       );
-      localStorage.setItem(`title_${itemId}`, data.title);
+      localStorage.setItem(titleKey, data.title);
       // Also save in saved_* format for preview
       localStorage.setItem(
         `saved_quiz_${itemId}`,
@@ -499,7 +432,7 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
       if (itemId && data.title) {
         const numericItemId = Number(itemId);
         if (isNaN(numericItemId) || numericItemId <= 0) {
-          
+          throw new Error(INVALID_ID_MESSAGE);
         } else {
           let endpoint = "";
           let apiFn: any = null;
@@ -598,68 +531,18 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
             const tempId = itemId;
             const realId = String(returnedId);
             const tempQuizData = localStorage.getItem(`quiz_builder_${tempId}`);
-            const tempTitleData = localStorage.getItem(`title_${tempId}`);
+            const tempTitleData = localStorage.getItem(titleKey);
             if (tempQuizData) {
               localStorage.setItem(`quiz_builder_${realId}`, tempQuizData);
-              localStorage.setItem(`title_${realId}`, tempTitleData || "");
+              localStorage.setItem(builderTitleKey(normalizedCategory, courseIdParam, realId), tempTitleData || "");
             }
             const newUrl = new URL(window.location.href);
             newUrl.searchParams.set("itemId", realId);
             router.replace(newUrl.toString());
           }
         }
-
-        // Update localStorage so section list reflects the new title
-        const courseId = searchParams.get("courseId");
-        if (courseId) {
-          const storageKey = `section_list_${courseId}`;
-          const stored = localStorage.getItem(storageKey);
-          if (stored) {
-            const parsed = JSON.parse(stored);
-            if (parsed.sections && Array.isArray(parsed.sections)) {
-              let found = false;
-              for (const section of parsed.sections) {
-                if (
-                  String(section.id) === String(itemId) ||
-                  String(section.id) === String(sectionId)
-                ) {
-                  section.name = data.title;
-                  found = true;
-                  
-                  break;
-                }
-                if (section.subSections && Array.isArray(section.subSections)) {
-                  const subIdx = section.subSections.findIndex(
-                    (sub: any) => String(sub.id) === String(itemId),
-                  );
-                  if (subIdx !== -1) {
-                    section.subSections[subIdx].name = data.title;
-                    found = true;
-                    
-                    break;
-                  }
-                  for (const sub of section.subSections) {
-                    if (sub.items && Array.isArray(sub.items)) {
-                      const itemIdx = sub.items.findIndex(
-                        (it: any) => String(it.id) === String(itemId),
-                      );
-                      if (itemIdx !== -1) {
-                        sub.items[itemIdx].title = data.title;
-                        found = true;
-                        
-                        break;
-                      }
-                    }
-                  }
-                  if (found) break;
-                }
-              }
-              if (found) {
-                localStorage.setItem(storageKey, JSON.stringify(parsed));
-              }
-            }
-          }
-        }
+      } else {
+        throw new Error(missingTitleOrIdMessage(data.title));
       }
 
       onReloadMaterial();
@@ -698,7 +581,7 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
       `tugas_builder_${itemId}`,
       JSON.stringify({ blocks: data.blocks, title: data.title, startTime: data.startTime, deadline: data.deadline }),
     );
-    localStorage.setItem(`title_${itemId}`, data.title);
+    localStorage.setItem(titleKey, data.title);
     // Also save in saved_* format for preview
     localStorage.setItem(
       `saved_tugas_${itemId}`,
@@ -722,8 +605,7 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
         // Validate itemId is a valid number before making API call
         const numericItemId = Number(itemId);
         if (isNaN(numericItemId) || numericItemId <= 0) {
-          
-          // Don't return early, still save blocks locally
+          throw new Error(INVALID_ID_MESSAGE);
         } else {
           // Determine correct endpoint:
           // - isFromSection=true: itemId is section ID -> putAdminSectionCourses
@@ -776,7 +658,7 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
           }
 
           // Convert blocks to builder_fields format for tugas - INCLUDE all fields
-          if (data.blocks && data.blocks.length > 0) {
+          if (data.blocks) {
             apiPayload.builder_fields = data.blocks.map(
               (block: any, idx: number) => {
                 // Ensure content is never null/empty - backend requires content when builder_fields is present
@@ -836,61 +718,6 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
             router.replace(newUrl.toString());
           }
         }
-
-        // Update localStorage so section list reflects the new title
-        const courseId = searchParams.get("courseId");
-        if (courseId) {
-          const storageKey = `section_list_${courseId}`;
-          const stored = localStorage.getItem(storageKey);
-          if (stored) {
-            const parsed = JSON.parse(stored);
-            if (parsed.sections && Array.isArray(parsed.sections)) {
-              let found = false;
-              for (const section of parsed.sections) {
-                // Check if itemId matches a section (fromSection case)
-                if (
-                  String(section.id) === String(itemId) ||
-                  String(section.id) === String(sectionId)
-                ) {
-                  section.name = data.title;
-                  found = true;
-                  
-                  break;
-                }
-                // Check if itemId matches a sub-section
-                if (section.subSections && Array.isArray(section.subSections)) {
-                  const subIdx = section.subSections.findIndex(
-                    (sub: any) => String(sub.id) === String(itemId),
-                  );
-                  if (subIdx !== -1) {
-                    section.subSections[subIdx].name = data.title;
-                    found = true;
-                    
-                    break;
-                  }
-                  // Check if itemId matches an item (sub-sub-section) within sub-sections
-                  for (const sub of section.subSections) {
-                    if (sub.items && Array.isArray(sub.items)) {
-                      const itemIdx = sub.items.findIndex(
-                        (it: any) => String(it.id) === String(itemId),
-                      );
-                      if (itemIdx !== -1) {
-                        sub.items[itemIdx].title = data.title;
-                        found = true;
-                        
-                        break;
-                      }
-                    }
-                  }
-                  if (found) break;
-                }
-              }
-              if (found) {
-                localStorage.setItem(storageKey, JSON.stringify(parsed));
-              }
-            }
-          }
-        }
       } catch (err: any) {
         
         const errorMsg = getApiErrorMessage(err, "Gagal menyimpan tugas");
@@ -898,6 +725,10 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
         setShowSaveError(true);
         return;
       }
+    } else {
+      setSaveErrorMessage(missingTitleOrIdMessage(data.title));
+      setShowSaveError(true);
+      return;
     }
 
     onReloadMaterial();
@@ -988,30 +819,24 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
     );
   };
 
-  const handleSaveClick = () => {
-    // Get title from localStorage based on category
-    let finalTitle = itemName;
-    if (normalizedCategory === "article") {
-      const storedTitle = localStorage.getItem(`title_${itemId}`);
-      if (storedTitle) {
-        finalTitle = storedTitle;
-      }
-    } else if (normalizedCategory === "quiz") {
-      const storedTitle = localStorage.getItem(`title_${itemId}`);
-      if (storedTitle) {
-        finalTitle = storedTitle;
-      }
-    } else if (normalizedCategory === "tugas") {
-      const storedTitle = localStorage.getItem(`title_${itemId}`);
-      if (storedTitle) {
-        finalTitle = storedTitle;
-      }
+  const handleSaveClick = async () => {
+    if (isTopSaving || loadState !== "ready") return;
+    setIsTopSaving(true);
+    try {
+      await saveFromStorage();
+    } finally {
+      setIsTopSaving(false);
     }
+  };
+
+  const saveFromStorage = async () => {
+    // Judul terbaru ditulis builder ke localStorage
+    const finalTitle = localStorage.getItem(titleKey) || itemName;
 
     if (normalizedCategory === "article") {
       const blocksData = localStorage.getItem(`article_builder_${itemId}`);
       if (blocksData) {
-        handleArticleSave({
+        await handleArticleSave({
           title: finalTitle,
           blocks: JSON.parse(blocksData),
         });
@@ -1022,13 +847,13 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
         // Load config from localStorage
         const configData = localStorage.getItem(`quiz_config_${itemId}`);
         const config = configData ? JSON.parse(configData) : undefined;
-        handleQuizSave({ title: finalTitle, questions: JSON.parse(quizData), config });
+        await handleQuizSave({ title: finalTitle, questions: JSON.parse(quizData), config });
       }
     } else if (normalizedCategory === "tugas") {
       const tugasData = localStorage.getItem(`tugas_builder_${itemId}`);
       if (tugasData) {
         const parsed = JSON.parse(tugasData);
-        handleTugasSave({
+        await handleTugasSave({
           title: finalTitle,
           blocks: parsed.blocks || [],
           config: parsed.config || {},
@@ -1056,6 +881,9 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
             <CategoryBadge type={normalizedCategory as CategoryType} />
           </div>
           <div className="flex items-center gap-2">
+            {loadState === "error" && (
+              <span className="text-xs text-red-600">Konten gagal dimuat. Muat ulang halaman sebelum menyimpan.</span>
+            )}
             {hasUnsavedChanges && !(isArticle && layout === "wide") && (
               <span className="mr-1 text-xs text-neutral3">Belum disimpan</span>
             )}
@@ -1089,7 +917,8 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
             <button
               type="button"
               onClick={handleSaveClick}
-              className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm"
+              disabled={isTopSaving || loadState !== "ready"}
+              className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -1105,7 +934,7 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
                 <polyline points="17 21 17 13 7 13 7 21" />
                 <polyline points="7 3 7 8 15 8" />
               </svg>
-              Simpan
+              {isTopSaving ? "Menyimpan..." : loadState === "loading" ? "Memuat..." : "Simpan"}
             </button>
           </div>
         </div>
@@ -1161,6 +990,7 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
             onSave={handleQuizSave}
             onCancel={handleCancel}
             showHeaderButtons={false}
+            onLoadStateChange={setBuilderLoadState}
             isAdmin={true}
           />
         )}
@@ -1177,6 +1007,7 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
             onSave={handleTugasSave}
             onCancel={handleCancel}
             showHeaderButtons={false}
+            onLoadStateChange={setBuilderLoadState}
             isAdmin={true}
           />
         )}

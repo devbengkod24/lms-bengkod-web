@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Latex from "react-latex-next";
 import "katex/dist/katex.min.css";
+import { sanitizeHtml } from "@/app/lib/sanitizeHtml";
 
 interface MarkdownRendererProps {
   content: string;
@@ -25,7 +26,7 @@ const MarkdownRenderer = ({ content }: MarkdownRendererProps) => {
   const hasHtml = /<[a-z][\s\S]*>/i.test(content);
 
   if (hasHtml) {
-    return <div dangerouslySetInnerHTML={{ __html: content }} />;
+    return <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(content) }} />;
   }
 
   return <Latex>{content}</Latex>;
