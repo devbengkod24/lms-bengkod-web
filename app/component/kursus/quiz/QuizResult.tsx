@@ -1,5 +1,7 @@
 "use client";
 
+import { parseMultipleAnswer } from "@/app/lib/quiz";
+
 interface SubmittedAnswer {
   builder_field_id: number;
   value_text: string;
@@ -11,7 +13,7 @@ interface SubmittedAnswer {
 interface QuizOption {
   id: number;
   label: string;
-  is_correct?: boolean;
+  is_correct?: boolean | null;
 }
 
 interface QuizQuestion {
@@ -20,7 +22,7 @@ interface QuizQuestion {
   content: string;
   points: number;
   options?: QuizOption[];
-  correct_answer_text?: string;
+  correct_answer_text?: string | null;
 }
 
 interface QuizResultProps {
@@ -97,11 +99,11 @@ export default function QuizResult({
     return Number.isInteger(num) ? num.toString() : scoreStr;
   };
 
-  // Kunci jawaban bisa tidak dikirim BE; tanpa kunci, jangan tandai benar/salah.
+  // Kunci disembunyikan BE (null) atau tidak dikirim: jangan tandai benar/salah.
   const hasAnswerKey = (q: QuizQuestion) =>
     q.type === "single" || q.type === "multiple"
-      ? (q.options ?? []).some((o) => o.is_correct !== undefined)
-      : q.correct_answer_text !== undefined;
+      ? (q.options ?? []).some((o) => o.is_correct != null)
+      : q.correct_answer_text != null;
 
   const isShortText = (type: string) => type === "shorttext";
   const isLongText = (type: string) => type === "longtext";
@@ -233,7 +235,7 @@ export default function QuizResult({
               {q.type === "multiple" && q.options && (
                 <div className="space-y-2 mb-2">
                   {q.options.map((opt) => {
-                    const studentAnswers = studentAnswer ? studentAnswer.split(", ").map(a => a.trim()) : [];
+                    const studentAnswers = parseMultipleAnswer(studentAnswer, (q.options ?? []).map((o) => o.label));
                     const isStudentAnswer = studentAnswers.includes(opt.label);
                     const isCorrectOption = opt.is_correct === true;
                     const isCorrect = keyed && isStudentAnswer && isCorrectOption;
