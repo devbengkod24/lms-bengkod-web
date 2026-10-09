@@ -16,13 +16,10 @@ import AssignmentView from "@/app/component/kursus/assignment/AssignmentView";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-<<<<<<< HEAD
 import { contentLoadError, latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
 import { escapeHtml, sanitizeHtml } from "@/app/lib/sanitizeHtml";
 import ContentLoadError from "@/app/component/kursus/ContentLoadError";
-=======
 import { layoutImageProps, renderLayoutImage } from "@/app/lib/imageLayout";
->>>>>>> d93c4d340e60e8b0fe210de4453b7ddde3465cfe
 
 const copyIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
 

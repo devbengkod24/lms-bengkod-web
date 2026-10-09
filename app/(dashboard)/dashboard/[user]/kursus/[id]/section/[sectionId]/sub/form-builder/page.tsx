@@ -156,14 +156,12 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
   const sectionId = (params.sectionId as string) || "";
   const isFromSection = searchParams.get("fromSection") === "true"; // Check if coming from section-level edit
   const fromPreview = searchParams.get("fromPreview") === "true";
-<<<<<<< HEAD
-  const isTemporaryId =
-    itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
-  const courseIdParam = searchParams.get("courseId") || "";
-  const titleKey = builderTitleKey(normalizedCategory, courseIdParam, itemId);
-=======
   const isTemporaryId = isTemporaryItemId(itemId);
->>>>>>> d93c4d340e60e8b0fe210de4453b7ddde3465cfe
+  const isArticle = normalizedCategory === "article";
+  const courseIdParam = searchParams.get("courseId") || "";
+  const titleKey = isArticle
+    ? `title_${itemId}`
+    : builderTitleKey(normalizedCategory, courseIdParam, itemId);
 
   const [title, setTitle] = useState(() => {
     // Draf judul dari localStorage hanya dipakai saat kembali dari preview; selain itu judul dari server (param name).
@@ -176,20 +174,18 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
   const [showSaveSuccess, setShowSaveSuccess] = useState(false);
   const [showSaveError, setShowSaveError] = useState(false);
   const [saveErrorMessage, setSaveErrorMessage] = useState("");
-<<<<<<< HEAD
   const [isTopSaving, setIsTopSaving] = useState(false);
   // Simpan hanya setelah builder selesai memuat data server (atau item baru tanpa data server)
   const [builderLoadState, setBuilderLoadState] = useState<BuilderLoadState>("loading");
-=======
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [pendingLeaveHref, setPendingLeaveHref] = useState<string | null>(null);
   const [articleEditor, setArticleEditor] = useState<ArticleEditor | null>(null);
   const [isMaterialDrawerOpen, setIsMaterialDrawerOpen] = useState(false);
   const unsavedArticleKey = `unsaved_article_${itemId}`;
-  const isArticle = normalizedCategory === "article";
   const activeMaterialKey = activeMaterialKeyOf(searchParams);
   const closeMaterialDrawer = useCallback(() => setIsMaterialDrawerOpen(false), []);
->>>>>>> d93c4d340e60e8b0fe210de4453b7ddde3465cfe
+  // Editor artikel baru terbentuk setelah ArticleFormBuilder selesai memuat data server
+  const loadState: BuilderLoadState = isArticle ? (articleEditor ? "ready" : "loading") : builderLoadState;
 
   // Keep localStorage title in sync whenever title changes
   useEffect(() => {
@@ -824,7 +820,7 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
   };
 
   const handleSaveClick = async () => {
-    if (isTopSaving || builderLoadState !== "ready") return;
+    if (isTopSaving || loadState !== "ready") return;
     setIsTopSaving(true);
     try {
       await saveFromStorage();
@@ -885,13 +881,11 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
             <CategoryBadge type={normalizedCategory as CategoryType} />
           </div>
           <div className="flex items-center gap-2">
-<<<<<<< HEAD
-            {builderLoadState === "error" && (
+            {loadState === "error" && (
               <span className="text-xs text-red-600">Konten gagal dimuat. Muat ulang halaman sebelum menyimpan.</span>
-=======
+            )}
             {hasUnsavedChanges && !(isArticle && layout === "wide") && (
               <span className="mr-1 text-xs text-neutral3">Belum disimpan</span>
->>>>>>> d93c4d340e60e8b0fe210de4453b7ddde3465cfe
             )}
             <button
               type="button"
@@ -923,7 +917,7 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
             <button
               type="button"
               onClick={handleSaveClick}
-              disabled={isTopSaving || builderLoadState !== "ready"}
+              disabled={isTopSaving || loadState !== "ready"}
               className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <svg
@@ -940,7 +934,7 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
                 <polyline points="17 21 17 13 7 13 7 21" />
                 <polyline points="7 3 7 8 15 8" />
               </svg>
-              {isTopSaving ? "Menyimpan..." : builderLoadState === "loading" ? "Memuat..." : "Simpan"}
+              {isTopSaving ? "Menyimpan..." : loadState === "loading" ? "Memuat..." : "Simpan"}
             </button>
           </div>
         </div>
@@ -948,23 +942,6 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
 
       {/* Form Builder - full width */}
       <div className="w-full px-2 lg:px-4 pb-4 pt-4">
-<<<<<<< HEAD
-        {normalizedCategory === "article" && (
-          <ArticleFormBuilder
-            initialTitle={title}
-            courseId={searchParams.get("courseId") || ""}
-            itemId={itemId}
-            subSectionId={subSectionId}
-            parentSectionId={searchParams.get("parentSectionId")}
-            category="article"
-            isSectionLevel={isFromSection}
-            onSave={handleArticleSave}
-            onCancel={handleCancel}
-            showHeaderButtons={false}
-            onLoadStateChange={setBuilderLoadState}
-            isAdmin={true}
-          />
-=======
         {isArticle && (
           <ArticleWorkspace
             layout={layout}
@@ -1000,7 +977,6 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
               }
             />
           </ArticleWorkspace>
->>>>>>> d93c4d340e60e8b0fe210de4453b7ddde3465cfe
         )}
         {normalizedCategory === "quiz" && (
           <QuizFormBuilder
