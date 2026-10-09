@@ -1,10 +1,10 @@
 "use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
-import { getSubSubSectionDetail, getSubSectionDetail, getContentDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse } from "@/app/api/kursus";
+import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse, SubmitAnswerResponse } from "@/app/api/kursus";
 import { uploadFile } from "@/app/api/request";
 import { marked } from "marked";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import hljs from "highlight.js";
 import "highlight.js/styles/github-dark.css";
@@ -16,6 +16,9 @@ import AssignmentView from "@/app/component/kursus/assignment/AssignmentView";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+import { contentLoadError, latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
+import { escapeHtml, sanitizeHtml } from "@/app/lib/sanitizeHtml";
+import ContentLoadError from "@/app/component/kursus/ContentLoadError";
 
 const copyIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
 
@@ -37,7 +40,7 @@ renderer.code = ({ text, lang }) => {
   const cliKeywords = ["npm", "yarn", "pnpm", "brew", "sudo"];
   const isCLI = ["bash", "shell", "sh"].includes(language) || cliKeywords.some(cmd => cleanText.includes(cmd));
   if (isCLI || title) {
-    return `<div class="terminal-block"><div class="terminal-header"><div class="terminal-left"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="title">${title ?? "Terminal"}</span></div><button class="copy-btn" data-code="${encoded}">${copyIcon}</button></div><pre><code class="hljs language-${language}">${highlighted}</code></pre></div>`;
+    return `<div class="terminal-block"><div class="terminal-header"><div class="terminal-left"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="title">${title ? escapeHtml(title) : "Terminal"}</span></div><button class="copy-btn" data-code="${encoded}">${copyIcon}</button></div><pre><code class="hljs language-${language}">${highlighted}</code></pre></div>`;
   }
   return `<div class="code-block"><button class="copy-btn" data-code="${encoded}">${copyIcon}</button><pre><code class="hljs language-${language}">${highlighted}</code></pre></div>`;
 };
@@ -60,19 +63,14 @@ export default function ContentPage() {
   const segment3 = pathParts[3] || "";
   const segment4 = pathParts[4];
 
-  let contentType: "sub-section" | "sub-sub-section" | "quiz" | "assignment";
+  // quiz/ dan assignment/ punya folder statis sendiri, jadi [type] hanya menerima dua level ini
+  let contentType: "sub-section" | "sub-sub-section";
   let contentId: number;
   if (segment3 === "sub-section" && segment4) {
     contentType = "sub-section";
     contentId = Number(segment4);
   } else if (segment3 === "sub-sub-section" && segment4) {
     contentType = "sub-sub-section";
-    contentId = Number(segment4);
-  } else if (segment3 === "quiz" && segment4) {
-    contentType = "quiz";
-    contentId = Number(segment4);
-  } else if (segment3 === "assignment" && segment4) {
-    contentType = "assignment";
     contentId = Number(segment4);
   } else {
     contentType = "sub-sub-section";
@@ -103,8 +101,14 @@ export default function ContentPage() {
   const [assignmentSubmittedAt, setAssignmentSubmittedAt] = useState("");
   const [assignmentSubmittedAnswers, setAssignmentSubmittedAnswers] = useState<{ builder_field_id: number; value_text: string; score?: string | number }[]>([]);
   const [assignmentScore, setAssignmentScore] = useState<number>(0);
+  const [assignmentLatestScore, setAssignmentLatestScore] = useState<number | undefined>(undefined);
+  const [assignmentTotalPoints, setAssignmentTotalPoints] = useState<number | undefined>(undefined);
   const [isAssignmentSubmitting, setIsAssignmentSubmitting] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [loadError, setLoadError] = useState<{ message: string; retry: boolean } | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  // URL file yang sudah ter-upload, supaya kirim ulang setelah submit gagal tidak meng-upload file yang sama lagi
+  const uploadedUrls = useRef(new WeakMap<File, string>());
 
   // Get user role from cookie
   let userRole = Cookies.get("user_role") || "unknown";
@@ -125,6 +129,16 @@ export default function ContentPage() {
     document.addEventListener("click", handleCopy);
     return () => document.removeEventListener("click", handleCopy);
   }, []);
+
+  const applyAssignmentSubmission = (submissionData: MySubmissionResponse) => {
+    setAssignmentSubmissionStatus(submissionData.status || "");
+    setAssignmentSubmittedAt(submissionData.last_attempted_at || "");
+    setAssignmentSubmittedAnswers(latestAttemptAnswers(submissionData));
+    setAssignmentScore(submissionData.score ?? 0);
+    setAssignmentLatestScore(latestAttemptScore(submissionData));
+    setAssignmentTotalPoints(submissionData.total_points || undefined);
+    setIsAssignmentSubmitted(true);
+  };
 
   useEffect(() => {
     let ignore = false;
@@ -171,14 +185,7 @@ export default function ContentPage() {
           });
         });
 
-        const currentTypeFilter =
-          contentType === "sub-section"
-            ? "SUB_SECTION"
-            : contentType === "quiz"
-              ? "QUIZ"
-              : contentType === "assignment"
-                ? "ASSIGNMENT"
-                : "SUB_SUB_SECTION";
+        const currentTypeFilter = contentType === "sub-section" ? "SUB_SECTION" : "SUB_SUB_SECTION";
         const currentIndex = allItems.findIndex((a) => a.id === contentId && (a.routeType === contentType || a.type === currentTypeFilter));
 
         // Jika item/section saat ini di-hide atau tidak ada di daftar published:
@@ -200,15 +207,6 @@ export default function ContentPage() {
         const navPrev = prevItem ? { id: prevItem.id, name: prevItem.name, type: prevItem.type, routeType: prevItem.routeType } : null;
         const navNext = nextItem ? { id: nextItem.id, name: nextItem.name, type: nextItem.type, routeType: nextItem.routeType } : null;
 
-        // ── helper: apply assignment submission data ──
-        const applyAssignmentSubmission = (submissionData: any) => {
-          setAssignmentSubmissionStatus(submissionData.status || "");
-          setAssignmentSubmittedAt(submissionData.last_attempted_at || "");
-          setAssignmentSubmittedAnswers(submissionData.answers || []);
-          setAssignmentScore(submissionData.score ?? 0);
-          setIsAssignmentSubmitted(true);
-        };
-
         if (contentType === "sub-section") {
 
           const responseDetail = await getSubSectionDetail(idKursus, contentId);
@@ -225,7 +223,7 @@ export default function ContentPage() {
                 const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
                 if (ignore) return;
                 if (submissionData.submission_id) {
-                  setSubmittedAnswers(submissionData.answers || []);
+                  setSubmittedAnswers(latestAttemptAnswers(submissionData));
                   setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
                   setQuizScore(String(submissionData.score ?? "0"));
                   setQuizTotalPoints(submissionData.total_points || 0);
@@ -265,8 +263,9 @@ export default function ContentPage() {
               rawFields.forEach((field: any, idx: number) => {
                 const order = field.sort_order ?? field.order ?? (idx + 1);
                 if (field.type === "video" && field.content) {
-                  const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtu.be\/)([a-zA-Z0-9_-]{11})/)?.[1] || field.content;
-                  blocks.push({ type: "video", content: videoId, sort_order: order });
+                  // Bukan URL YouTube: jangan dipakai sebagai ID embed, tampilkan sebagai tautan
+                  const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtu.be\/)([a-zA-Z0-9_-]{11})/)?.[1];
+                  blocks.push({ type: videoId ? "video" : "video_link", content: videoId ?? field.content, sort_order: order });
                 } else if (field.type === "image" && field.content) {
                   blocks.push({ type: "image", content: field.content, sort_order: order });
                 } else if (field.type === "file_upload" || field.type === "file") {
@@ -300,59 +299,6 @@ export default function ContentPage() {
           }
           setCurrentArticle({ id: detailData.id, title: detailData.title, type: itemType === "QUIZ" ? "QUIZ" : "SUB_SECTION", urlType: contentType, prev: navPrev, next: navNext });
           setContent("");
-        } else if (contentType === "quiz" || contentType === "assignment") {
-          // Final quiz / final assignment (top-level section)
-          const responseDetail = await getContentDetail(idKursus, contentType, contentId);
-          if (ignore) return;
-          const detailData = responseDetail.data || responseDetail;
-          const itemType = detailData.item_type || (contentType === "quiz" ? "QUIZ" : "ASSIGNMENT");
-          setItemType(itemType);
-
-          if (itemType === "QUIZ") {
-            setQuizQuestions(detailData.builder_fields || []);
-            setQuizTitle(detailData.title || "Quiz");
-            if (isStudent) {
-              try {
-                const submissionData = await getQuizSubmission(idKursus, "sub-sub-section", contentId);
-                if (ignore) return;
-                if (submissionData.submission_id) {
-                  setSubmittedAnswers(submissionData.answers || []);
-                  setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
-                  setQuizScore(String(submissionData.score ?? "0"));
-                  setQuizTotalPoints(submissionData.total_points || 0);
-                  setQuizStatusApi(submissionData.status || "");
-                  setQuizStatus("submitted");
-                  setAttemptState(submissionData);
-                  setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
-                  return;
-                }
-              } catch {
-                if (ignore) return;
-                setQuizStatus("start");
-                setAttemptState(null);
-                setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
-                return;
-              }
-            } else {
-              setQuizStatus("taking");
-            }
-          } else if (itemType === "ASSIGNMENT") {
-            setAssignmentBlocks(detailData.builder_fields || []);
-            setContentTitle(detailData.title || "Tugas");
-            if (isStudent) {
-              try {
-                const submissionData = await getQuizSubmission(idKursus, "sub-sub-section", contentId);
-                if (ignore) return;
-                if (submissionData.submission_id) applyAssignmentSubmission(submissionData);
-              } catch { /* belum ada submission */ }
-            }
-            setCurrentArticle({ id: detailData.id, title: detailData.title, type: "ASSIGNMENT", urlType: contentType, prev: navPrev, next: navNext });
-            setContent("");
-          } else {
-            setContentTitle(detailData.title || "");
-            setCurrentArticle({ id: detailData.id, title: detailData.title, type: contentType === "quiz" ? "QUIZ" : "ASSIGNMENT", urlType: contentType, prev: navPrev, next: navNext });
-            setContent("");
-          }
         } else {
           const responseDetail = await getSubSubSectionDetail(idKursus, contentId);
           if (ignore) return;
@@ -366,8 +312,9 @@ export default function ContentPage() {
             if (isStudent) {
               try {
                 const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
+                if (ignore) return;
                 if (submissionData.submission_id) {
-                  setSubmittedAnswers(submissionData.answers || []);
+                  setSubmittedAnswers(latestAttemptAnswers(submissionData));
                   setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
                   setQuizScore(String(submissionData.score ?? "0"));
                   setQuizTotalPoints(submissionData.total_points || 0);
@@ -378,6 +325,7 @@ export default function ContentPage() {
                   return;
                 }
               } catch {
+                if (ignore) return;
                 setQuizStatus("start");
                 setAttemptState(null);
                 setCurrentArticle({ id: detailData.id, title: detailData.title, type: "QUIZ", urlType: contentType, prev: navPrev, next: navNext });
@@ -392,6 +340,7 @@ export default function ContentPage() {
             if (isStudent) {
               try {
                 const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
+                if (ignore) return;
                 if (submissionData.submission_id) applyAssignmentSubmission(submissionData);
               } catch { /* belum ada submission */ }
             }
@@ -405,8 +354,9 @@ export default function ContentPage() {
               rawFields.forEach((field: any, idx: number) => {
                 const order = field.sort_order ?? field.order ?? (idx + 1);
                 if (field.type === "video" && field.content) {
-                  const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtu.be\/)([a-zA-Z0-9_-]{11})/)?.[1] || field.content;
-                  blocks.push({ type: "video", content: videoId, sort_order: order });
+                  // Bukan URL YouTube: jangan dipakai sebagai ID embed, tampilkan sebagai tautan
+                  const videoId = field.content.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtu.be\/)([a-zA-Z0-9_-]{11})/)?.[1];
+                  blocks.push({ type: videoId ? "video" : "video_link", content: videoId ?? field.content, sort_order: order });
                 } else if (field.type === "image" && field.content) {
                   blocks.push({ type: "image", content: field.content, sort_order: order });
                 } else if (field.type === "file_upload" || field.type === "file") {
@@ -442,14 +392,14 @@ export default function ContentPage() {
           setContent("");
         }
       } catch (error) {
-
+        if (!ignore) setLoadError(contentLoadError(error));
       }
     };
     fetchArticleContent();
     return () => {
       ignore = true;
     };
-  }, [idKursus, contentType, contentId, sections]);
+  }, [idKursus, contentType, contentId, sections, reloadKey]);
 
   useEffect(() => {
     if (!isStudent) return;
@@ -461,7 +411,7 @@ export default function ContentPage() {
         await markContentComplete(idKursus, apiType, contentId);
         addCompletedItem(contentId, apiType === "sub-section" ? "sub_section" : "sub_sub_section");
       } catch (error) {
-
+        toast.error(getApiErrorMessage(error, "Materi gagal ditandai selesai. Progress belum tersimpan."));
       }
     };
     markAsComplete();
@@ -469,6 +419,7 @@ export default function ContentPage() {
 
   const handleAssignmentSubmit = async () => {
     setIsAssignmentSubmitting(true);
+    let response: SubmitAnswerResponse;
     try {
       const answers: { builder_field_id: number; value_text: string }[] = [];
       for (const block of assignmentBlocks) {
@@ -477,8 +428,12 @@ export default function ContentPage() {
         if (block.type === "file") {
           const file = uploadedFiles[blockKey];
           if (file) {
-            const uploadData = await uploadFile(file);
-            answers.push({ builder_field_id: block.id, value_text: uploadData.url });
+            let url = uploadedUrls.current.get(file);
+            if (!url) {
+              url = (await uploadFile(file)).url;
+              uploadedUrls.current.set(file, url);
+            }
+            answers.push({ builder_field_id: block.id, value_text: url });
           }
         }
         if (block.type === "longtext") {
@@ -490,24 +445,21 @@ export default function ContentPage() {
       }
       const classroomIdCookie = Cookies.get("current_classroom_id");
       const classroomId = classroomIdCookie ? Number(classroomIdCookie) : undefined;
-      const response = await submitQuizAnswer(idKursus, contentType, contentId, answers, classroomId);
-      const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
-      setAssignmentSubmissionStatus(submissionData.status || "");
-      setAssignmentSubmittedAt(submissionData.last_attempted_at || "");
-      setAssignmentSubmittedAnswers(submissionData.answers || []);
-      setAssignmentScore(submissionData.score ?? 0);
-      setIsAssignmentSubmitted(true);
-      const completedLevel =
-        contentType === "sub-section"
-          ? "sub_section"
-          : contentType === "sub-sub-section"
-            ? "sub_sub_section"
-            : "section";
-      addCompletedItem(contentId, completedLevel);
-      toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
-    } catch (error: any) {
-
+      response = await submitQuizAnswer(idKursus, contentType, contentId, answers, classroomId);
+    } catch (error) {
       toast.error(getApiErrorMessage(error, "Gagal mengirim jawaban. Silakan coba lagi."));
+      setIsAssignmentSubmitting(false);
+      return;
+    }
+
+    setIsAssignmentSubmitted(true);
+    addCompletedItem(contentId, contentType === "sub-section" ? "sub_section" : "sub_sub_section");
+    toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
+
+    try {
+      applyAssignmentSubmission(await getQuizSubmission(idKursus, contentType, contentId));
+    } catch {
+      toast.warning("Jawaban terkirim, tapi status penilaian belum bisa dimuat. Muat ulang halaman.");
     } finally {
       setIsAssignmentSubmitting(false);
     }
@@ -544,6 +496,15 @@ export default function ContentPage() {
         .quiz-checkbox.correct::after { content: '✓'; color: white; font-size: 12px; }
       `}</style>
       <div className="w-full">
+        {loadError && (
+          <ContentLoadError
+            message={loadError.message}
+            onRetry={loadError.retry ? () => {
+              setLoadError(null);
+              setReloadKey((k) => k + 1);
+            } : undefined}
+          />
+        )}
 
         {/* ── QUIZ ── */}
         {itemType === "QUIZ" && (
@@ -571,7 +532,7 @@ export default function ContentPage() {
                 questionCount={quizQuestions.length}
                 quizQuestions={quizQuestions}
                 onStart={() => setQuizStatus("taking")}
-                isUnlimitedAttempt={contentType === "sub-section" || contentType === "sub-sub-section"}
+                isUnlimitedAttempt
                 attemptsUsed={attemptState?.attempts_used ?? 0}
                 attemptsLeft={attemptState?.attempts_left ?? null}
                 maxAttempts={attemptState?.max_attempts ?? null}
@@ -592,41 +553,31 @@ export default function ContentPage() {
                       const classroomIdCookie = Cookies.get("current_classroom_id");
                       const classroomId = classroomIdCookie ? Number(classroomIdCookie) : undefined;
                       await submitQuizAnswer(idKursus, contentType, contentId, answers, classroomId);
+                    } catch (error) {
+                      toast.error(getApiErrorMessage(error, "Gagal submitting quiz. Silakan coba lagi."));
+                      return;
+                    }
+
+                    setSubmittedAnswers(answers);
+                    setQuizStatus("submitted");
+                    addCompletedItem(contentId, contentType === "sub-section" ? "sub_section" : "sub_sub_section");
+
+                    try {
                       const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
                       setAttemptState(submissionData);
-                      setSubmittedAnswers(submissionData.answers || []);
+                      setSubmittedAnswers(latestAttemptAnswers(submissionData));
                       setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
                       setQuizScore(String(submissionData.score ?? "0"));
                       setQuizTotalPoints(submissionData.total_points || 0);
                       setQuizStatusApi(submissionData.status || "");
-                      setQuizStatus("submitted");
-                      let detailResponse;
-                      if (contentType === "sub-section") {
-                        detailResponse = await getSubSectionDetail(idKursus, contentId);
-                      } else if (contentType === "quiz" || contentType === "assignment") {
-                        detailResponse = await getContentDetail(idKursus, contentType, contentId);
-                      } else {
-                        detailResponse = await getSubSubSectionDetail(idKursus, contentId);
-                      }
+                      const detailResponse =
+                        contentType === "sub-section"
+                          ? await getSubSectionDetail(idKursus, contentId)
+                          : await getSubSubSectionDetail(idKursus, contentId);
                       const detailData = detailResponse.data || detailResponse;
                       setQuizQuestions(detailData.builder_fields || []);
-                      if (
-                        contentType === "sub-section" ||
-                        contentType === "sub-sub-section" ||
-                        contentType === "quiz" ||
-                        contentType === "assignment"
-                      ) {
-                        const completedLevel =
-                          contentType === "sub-section"
-                            ? "sub_section"
-                            : contentType === "sub-sub-section"
-                              ? "sub_sub_section"
-                              : "section";
-                        addCompletedItem(contentId, completedLevel);
-                      }
-                    } catch (error) {
-
-                      toast.error(getApiErrorMessage(error, "Gagal submitting quiz. Silakan coba lagi."));
+                    } catch {
+                      toast.warning("Jawaban terkirim, tapi nilai belum bisa dimuat. Muat ulang halaman.");
                     }
                   }}
                 />
@@ -646,6 +597,7 @@ export default function ContentPage() {
                   attemptsUsed={attemptState?.attempts_used}
                   attemptsLeft={attemptState?.attempts_left}
                   bestScore={attemptState?.best_score}
+                  latestScore={attemptState ? latestAttemptScore(attemptState) : undefined}
                   isClassExpired={isClassExpired}
                   contentId={contentId}
                 />
@@ -664,6 +616,8 @@ export default function ContentPage() {
             submittedAt={assignmentSubmittedAt}
             isPendingGrading={isAssignmentPendingGrading}
             score={assignmentScore}
+            latestScore={assignmentLatestScore}
+            totalPoints={assignmentTotalPoints}
             getSubmittedAnswer={getAssignmentSubmittedAnswer}
             getSubmittedScore={getAssignmentSubmittedScore}
             uploadedFiles={uploadedFiles}
@@ -673,6 +627,7 @@ export default function ContentPage() {
             setShowSubmitModal={setShowSubmitModal}
             onConfirmSubmit={handleAssignmentSubmit}
             contentId={contentId}
+            isClassExpired={isClassExpired}
           />
         )}
 
@@ -692,7 +647,7 @@ export default function ContentPage() {
                 {contentBlocks.map((block, index) => (
                   <div key={index}>
                     {block.type === "richtext" && (
-                      <div className="markdown-preview prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: marked.parse(parseYoutube(block.content || ""), { renderer, breaks: true, gfm: true }) as string }} />
+                      <div className="markdown-preview prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: sanitizeHtml(marked.parse(parseYoutube(block.content || ""), { renderer, breaks: true, gfm: true }) as string) }} />
                     )}
                     {block.type === "video" && block.content && (
                       <div style={{ display: "flex", justifyContent: "center" }}>
@@ -700,6 +655,15 @@ export default function ContentPage() {
                           <iframe src={`https://www.youtube.com/embed/${block.content}`} style={{ width: "100%", aspectRatio: "16/9", borderRadius: "8px", display: "block" }} frameBorder="0" allowFullScreen />
                         </div>
                       </div>
+                    )}
+                    {block.type === "video_link" && (
+                      /^https?:\/\//.test(block.content) ? (
+                        <a href={block.content} target="_blank" rel="noopener noreferrer" className="text-sm text-primary1 underline break-all">
+                          Buka video: {block.content}
+                        </a>
+                      ) : (
+                        <p className="text-sm text-neutral3 italic">Video tidak dapat ditampilkan.</p>
+                      )
                     )}
                     {block.type === "image" && (
                       <img src={block.content} alt="" style={{ maxWidth: "720px", width: "100%", display: "block", margin: "0 auto", borderRadius: "8px" }} />

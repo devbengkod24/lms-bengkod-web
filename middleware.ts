@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getRolePath } from "./app/lib/getRolePath";
+import { loginPath } from "./app/lib/safeNext";
 
 function base64UrlDecode(str: string): string {
   str = str.replace(/-/g, '+').replace(/_/g, '/');
@@ -24,8 +25,11 @@ export function middleware(request: NextRequest) {
   const accessToken = request.cookies.get("access_token")?.value;
   const role = request.cookies.get("user_role")?.value;
 
+  // Simpan tujuan awal supaya setelah login kembali ke halaman ini
+  const loginUrl = new URL(loginPath(pathname + request.nextUrl.search), request.url);
+
   if (!accessToken || !role) {
-    return NextResponse.redirect(new URL("/masuk", request.url));
+    return NextResponse.redirect(loginUrl);
   }
 
   try {
@@ -47,7 +51,7 @@ export function middleware(request: NextRequest) {
     }
   } catch (error) {
     // Redirect ke login jika token tidak valid atau expired
-    return NextResponse.redirect(new URL("/masuk", request.url));
+    return NextResponse.redirect(loginUrl);
   }
 
   return NextResponse.next();

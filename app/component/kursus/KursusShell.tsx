@@ -108,7 +108,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
   const renderSearchResultItems = (onSelect: () => void) =>
     searchResults.length === 0 ? (
       <div className="p-4 text-center text-xs text-neutral-400">
-        Tidak ditemukan materi dengan kata kunci "{searchQuery}"
+        Tidak ditemukan materi dengan kata kunci &quot;{searchQuery}&quot;
       </div>
     ) : (
       searchResults.map((item) => (

@@ -2,6 +2,7 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import { startQuizSession, StartQuizSessionResponse } from "@/app/api/kursus";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 export type QuizLockStatus =
   | "idle"          // Belum panggil start
@@ -15,6 +16,7 @@ export type QuizLockStatus =
 export interface RestoredAnswer {
   field_id: number;
   value: string;
+  selected_options?: number[];
 }
 
 export interface UseQuizLockTimerOptions {
@@ -29,7 +31,7 @@ export interface UseQuizLockTimerReturn {
   remainingSeconds: number | null;
   restoredAnswers: RestoredAnswer[];
   error: string | null;
-  start: () => Promise<void>;
+  start: () => Promise<QuizLockStatus>;
 }
 
 export function useQuizLockTimer({
@@ -50,6 +52,13 @@ export function useQuizLockTimer({
   useEffect(() => {
     onExpireRef.current = onExpire;
   }, [onExpire]);
+
+  // Trigger auto-submit saat ≤5 detik tersisa atau waktu habis (di luar updater state)
+  useEffect(() => {
+    if (status === "expired" || (status === "started" && remainingSeconds !== null && remainingSeconds <= 5)) {
+      onExpireRef.current?.();
+    }
+  }, [status, remainingSeconds]);
 
   // Cleanup interval saat unmount
   useEffect(() => {
@@ -74,24 +83,16 @@ export function useQuizLockTimer({
           clearInterval(intervalRef.current!);
           intervalRef.current = null;
           setStatus("expired");
-          // onExpire dipanggil oleh useEffect yang watch remainingSeconds
           return 0;
         }
 
-        const next = prev - 1;
-
-        // Trigger auto-submit saat ≤5 detik tersisa
-        if (next <= 5 && onExpireRef.current) {
-          onExpireRef.current();
-        }
-
-        return next;
+        return prev - 1;
       });
     }, 1000);
   }, []);
 
-  const start = useCallback(async () => {
-    if (status === "loading") return;
+  const start = useCallback(async (): Promise<QuizLockStatus> => {
+    if (status === "loading") return "loading";
     setStatus("loading");
     setError(null);
 
@@ -107,23 +108,27 @@ export function useQuizLockTimer({
       setRestoredAnswers(data.restored_answers ?? []);
       setStatus("started");
       startCountdown(data.remaining_seconds);
-    } catch (err: any) {
+      return "started";
+    } catch (err: unknown) {
+      const code = (err as { status?: number } | null)?.status;
+
       // 422 → Quiz tanpa durasi, fallback ke flow lama
-      if (err?.status === 422) {
+      if (code === 422) {
         setStatus("no-duration");
-        return;
+        return "no-duration";
       }
 
       // 409 → Ada sesi aktif lain
-      if (err?.status === 409) {
+      if (code === 409) {
         setStatus("conflict");
-        setError(err?.data?.message ?? "Anda memiliki sesi quiz yang sedang berlangsung.");
-        return;
+        setError(getApiErrorMessage(err, "Anda memiliki sesi quiz yang sedang berlangsung."));
+        return "conflict";
       }
 
       // Error lain
       setStatus("error");
-      setError(err?.data?.message ?? err?.message ?? "Gagal memulai sesi quiz.");
+      setError(getApiErrorMessage(err, "Gagal memulai sesi quiz."));
+      return "error";
     }
   }, [courseId, type, itemId, status, startCountdown]);
 

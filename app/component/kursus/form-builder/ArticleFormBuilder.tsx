@@ -19,6 +19,8 @@ import {
   getAdminDetailSubSubSection,
 } from "@/app/api/admin/course";
 import { marked } from "marked";
+import { sanitizeHtml } from "@/app/lib/sanitizeHtml";
+import { builderTitleKey, BuilderLoadState } from "./shared";
 
 const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false });
 
@@ -60,6 +62,7 @@ interface ArticleFormBuilderProps {
   onSave: (data: { title: string; blocks: Block[] }) => void;
   onCancel?: () => void;
   showHeaderButtons?: boolean;
+  onLoadStateChange?: (state: BuilderLoadState) => void;
   isAdmin?: boolean; // true ketika dipanggil oleh admin, false untuk assistant
 }
 
@@ -288,6 +291,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
   onSave,
   onCancel,
   showHeaderButtons = true,
+  onLoadStateChange,
   isAdmin = true,
 }) => {
   const [title, setTitle] = useState(initialTitle);
@@ -299,6 +303,11 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
   );
   const [isDragOver, setIsDragOver] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
+  // Item yang punya ID server dianggap "loading" sampai fetch awal sukses
+  const [loadState, setLoadState] = useState<BuilderLoadState>(itemId ? "loading" : "ready");
+  useEffect(() => {
+    onLoadStateChange?.(loadState);
+  }, [loadState, onLoadStateChange]);
   const [showPreview, setShowPreview] = useState(false);
   const [showImagePicker, setShowImagePicker] = useState(false);
   const [imagePickerBlockId, setImagePickerBlockId] = useState<string | null>(
@@ -362,6 +371,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
       ) {
         
         isFetchingRef.current = true;
+        setLoadState("loading");
         fetchFn(numericItemId)
           .then((res) => {
             
@@ -396,13 +406,14 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
             if (data?.title) {
               setTitle(data.title);
             }
+            setLoadState("ready");
           })
-          .catch(() => {})
+          .catch(() => setLoadState("error"))
           .finally(() => {
             isFetchingRef.current = false;
           });
       } else {
-        
+        setLoadState("ready");
         // Fallback to localStorage for temp IDs
         const saved = localStorage.getItem(`article_builder_${storageKey}`);
         if (saved) {
@@ -430,13 +441,13 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
       }
 
       // Always load title from localStorage
-      const savedTitle = localStorage.getItem(`title_${storageKey}`);
+      const savedTitle = localStorage.getItem(builderTitleKey("article", courseId, storageKey));
       if (savedTitle) {
         setTitle(savedTitle);
       }
     }
     setIsHydrated(true);
-  }, [storageKey, itemId, isSectionLevel, subSectionId, parentSectionId]);
+  }, [storageKey, itemId, isSectionLevel, subSectionId, parentSectionId, courseId]);
 
   useEffect(() => {
     if (typeof window !== "undefined" && storageKey && isHydrated) {
@@ -444,7 +455,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
         `article_builder_${storageKey}`,
         JSON.stringify(blocks),
       );
-      localStorage.setItem(`title_${storageKey}`, title);
+      localStorage.setItem(builderTitleKey("article", courseId, storageKey), title);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blocks, title, storageKey, isHydrated]);
@@ -602,6 +613,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
   };
 
   const handleSave = async () => {
+    if (loadState !== "ready") return;
     setIsSaving(true);
     try {
       await onSave({ title, blocks });
@@ -647,7 +659,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
           <button
             type="button"
             onClick={handleSave}
-            disabled={isSaving}
+            disabled={isSaving || loadState !== "ready"}
             className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm disabled:opacity-50"
           >
             <svg
@@ -1144,7 +1156,7 @@ const ArticleFormBuilder: React.FC<ArticleFormBuilderProps> = ({
                           className="prose prose-sm max-w-none"
                           dangerouslySetInnerHTML={{
                             __html: block.content
-                              ? (marked.parse(block.content) as string)
+                              ? sanitizeHtml(marked.parse(block.content) as string)
                               : "<p className='text-gray-400 italic'>Kosong</p>",
                           }}
                         />

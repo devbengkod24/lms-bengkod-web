@@ -33,15 +33,17 @@ const nextConfig = {
         hostname: 'api-lms.jong.my.id',
       },
       // Dynamically parse NEXT_PUBLIC_IMAGE_DOMAINS env var (comma-separated list)
-      // Example: bengkod-api.rayhanashlikh.my.id,mahasiswa.dinus.ac.id,api-bengkelkoding.dinus.id,images.unsplash.com
+      // Tanpa skema dianggap https; pakai http://host[:port] untuk domain yang hanya melayani http.
+      // Example: bengkod-api.rayhanashlikh.my.id,mahasiswa.dinus.ac.id,http://127.0.0.1:8000
       ...(process.env.NEXT_PUBLIC_IMAGE_DOMAINS || '')
         .split(',')
         .map((domain) => domain.trim())
         .filter(Boolean)
-        .map((hostname) => ({
-          protocol: 'https',
-          hostname,
-        })),
+        .map((entry) => {
+          if (!entry.includes('://')) return { protocol: 'https', hostname: entry };
+          const url = new URL(entry);
+          return { protocol: url.protocol.replace(':', ''), hostname: url.hostname, ...(url.port ? { port: url.port } : {}) };
+        }),
     ],
   },
 };

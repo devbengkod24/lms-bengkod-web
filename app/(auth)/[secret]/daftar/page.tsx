@@ -16,14 +16,7 @@ const DaftarPage = () => {
   const router = useRouter();
   const params = useParams<{ secret: string }>();
 
-  // Validasi secret dari URL path. Hanya render form kalau cocok dengan env.
-  // Lihat V3-Auth-Register-API §2 — endpoint tersembunyi, hanya yang tahu secret bisa daftar.
-  const expectedSecret = process.env.NEXT_PUBLIC_REGISTER_SECRET;
-  const isValidSecret =
-    typeof expectedSecret === "string" &&
-    expectedSecret.length > 0 &&
-    params?.secret === expectedSecret;
-
+  // Secret di URL sudah divalidasi di layout.tsx (server); di sini hanya diteruskan ke /api/register.
   const [identityCode, setIdentityCode] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -49,7 +42,7 @@ const DaftarPage = () => {
 
     try {
       // BE shape: { data: { id, name, email, role }, token, meta: { status_code, success, message } }
-      const response: any = await postPublicRegister({
+      const response: any = await postPublicRegister(params.secret, {
         identity_code: identityCode,
         name,
         email,
@@ -76,45 +69,6 @@ const DaftarPage = () => {
       setIsBtnLoading(false);
     }
   };
-
-  // Secret tidak valid: tampil halaman "tidak ditemukan" (generic, tanpa bocorin detail).
-  if (!isValidSecret) {
-    return (
-      <div className="min-h-screen w-full flex items-center justify-center bg-neutral5 px-4">
-        <div className="max-w-md w-full bg-white rounded-2xl shadow-sm p-8 text-center">
-          <div className="bg-[#F0F5FE] w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              height="28"
-              width="28"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#1E3A8A"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-          </div>
-          <h2 className="text-lg font-semibold text-neutral1 mb-1">
-            Halaman tidak ditemukan
-          </h2>
-          <p className="text-sm text-neutral3 mb-5">
-            Tautan yang kamu buka tidak valid atau sudah tidak berlaku.
-          </p>
-          <Link
-            href="/"
-            className="inline-block bg-primary1 hover:bg-primary2 text-white px-5 py-2 rounded-lg text-sm font-medium transition-all"
-          >
-            Kembali ke Beranda
-          </Link>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <>

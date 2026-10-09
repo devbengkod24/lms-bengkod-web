@@ -3,10 +3,11 @@
 import { useSearchParams, useParams } from "next/navigation";
 import React, { useState, useEffect } from "react";
 import { createRequest } from "@/app/api/request";
-import { gradeSubmission } from "@/app/api/kursus";
+import { gradeSubmission, isManualGradingField } from "@/app/api/kursus";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
+import { parseMultipleAnswer } from "@/app/lib/quiz";
 
 export default function QuizGradePage() {
   const params = useParams();
@@ -58,9 +59,6 @@ export default function QuizGradePage() {
     fetchBoth().catch(() => {}).finally(() => setLoading(false));
   }, [courseId, itemType, assignmentId, submissionId]);
 
-  const isManualQuestion = (q: any) =>
-    q.type === "longtext" || q.type === "essay" || q.field_type === "longtext" || q.field_type === "essay";
-
   const getQuestionAnswer = (builderFieldId: number) =>
     submissionData?.answers?.find((a: any) => a.builder_field_id === builderFieldId);
 
@@ -71,12 +69,15 @@ export default function QuizGradePage() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const latestTotalScore = await gradeSubmission(submissionId, scores);
+      // Hanya field manual yang punya jawaban; field otomatis tidak dikirim.
+      const manualScores = Object.values(questions)
+        .filter((q) => isManualGradingField(q) && getQuestionAnswer(q.id))
+        .map((q) => ({ builder_field_id: Number(q.id), score: scores[q.id] ?? 0 }));
+      const totalScore = await gradeSubmission(submissionId, manualScores);
 
-      if (latestTotalScore !== null) {
-        setSubmissionData((prev: any) => ({ ...prev, total_score: latestTotalScore }));
+      if (totalScore !== null) {
+        setSubmissionData((prev: any) => ({ ...prev, total_score: totalScore }));
       }
-
       toast.success("Nilai berhasil disimpan");
     } catch (err: any) {
       toast.error(getApiErrorMessage(err, "Gagal menyimpan nilai"));
@@ -107,7 +108,7 @@ export default function QuizGradePage() {
   }
 
   const questionList = Object.values(questions);
-  const hasManualGrading = questionList.some((q: any) => q.type === "longtext" || q.type === "essay");
+  const hasManualGrading = questionList.some(isManualGradingField);
   const studentName = (submissionData as any).student_name || submissionData.student?.name || "Mahasiswa";
   const totalScore = Number((submissionData as any).total_score ?? 0);
 
@@ -164,7 +165,7 @@ export default function QuizGradePage() {
       <div className="space-y-5">
         {questionList.map((q: any, index: number) => {
           const answer = getQuestionAnswer(q.id);
-          const isManual = isManualQuestion(q);
+          const isManual = isManualGradingField(q);
           const qType = q.type || "single";
 
           return (
@@ -247,7 +248,7 @@ export default function QuizGradePage() {
                     .slice()
                     .sort((a: any, b: any) => (a.sort_order || 0) - (b.sort_order || 0))
                     .map((opt: any) => {
-                      const studentAnswers = answer?.value_text ? answer.value_text.split(", ").map((a: string) => a.trim()) : [];
+                      const studentAnswers = parseMultipleAnswer(answer?.value_text ?? "", q.options.map((o: { label: string }) => o.label));
                       const isStudentAnswer = studentAnswers.includes(opt.label);
                       const isCorrectOption = opt.is_correct === true;
                       const isCorrect = isStudentAnswer && isCorrectOption;
@@ -340,6 +341,7 @@ export default function QuizGradePage() {
                       min="0"
                       max={q.points || 0}
                       value={scores[q.id] || 0}
+                      disabled={!answer}
                       onChange={(e) => handleScoreChange(q.id, parseInt(e.target.value) || 0)}
                       className="w-16 px-2 py-1.5 border-2 border-blue-400 rounded-lg text-sm font-bold text-blue-700 text-center focus:outline-none focus:border-blue-500"
                     />
