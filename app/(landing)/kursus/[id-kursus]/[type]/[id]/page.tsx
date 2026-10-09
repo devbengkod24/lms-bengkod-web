@@ -16,7 +16,7 @@ import AssignmentView from "@/app/component/kursus/assignment/AssignmentView";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import { latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
+import { contentLoadError, latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
 import { escapeHtml, sanitizeHtml } from "@/app/lib/sanitizeHtml";
 import ContentLoadError from "@/app/component/kursus/ContentLoadError";
 
@@ -105,7 +105,7 @@ export default function ContentPage() {
   const [assignmentTotalPoints, setAssignmentTotalPoints] = useState<number | undefined>(undefined);
   const [isAssignmentSubmitting, setIsAssignmentSubmitting] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
-  const [loadError, setLoadError] = useState("");
+  const [loadError, setLoadError] = useState<{ message: string; retry: boolean } | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   // URL file yang sudah ter-upload, supaya kirim ulang setelah submit gagal tidak meng-upload file yang sama lagi
   const uploadedUrls = useRef(new WeakMap<File, string>());
@@ -392,7 +392,7 @@ export default function ContentPage() {
           setContent("");
         }
       } catch (error) {
-        if (!ignore) setLoadError(getApiErrorMessage(error, "Periksa koneksi lalu coba lagi."));
+        if (!ignore) setLoadError(contentLoadError(error));
       }
     };
     fetchArticleContent();
@@ -498,11 +498,11 @@ export default function ContentPage() {
       <div className="w-full">
         {loadError && (
           <ContentLoadError
-            message={loadError}
-            onRetry={() => {
-              setLoadError("");
+            message={loadError.message}
+            onRetry={loadError.retry ? () => {
+              setLoadError(null);
               setReloadKey((k) => k + 1);
-            }}
+            } : undefined}
           />
         )}
 

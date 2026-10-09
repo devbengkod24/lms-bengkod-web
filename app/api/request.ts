@@ -11,7 +11,7 @@ const SESSION_COOKIES = ["access_token", "user_role", "current_classroom_id", "c
 
 export const clearSessionCookies = () => SESSION_COOKIES.forEach((name) => Cookies.remove(name));
 
-// Bentuk error yang sama untuk semua helper: status dan meta BE ikut dibawa.
+// Bentuk error yang sama untuk semua helper: status, meta BE, dan body lengkap (mis. data.start_time) ikut dibawa.
 const toRequestError = (url: string, error: unknown) => {
   const { response, request } = (error ?? {}) as { response?: { status: number; data?: unknown }; request?: unknown };
   if (response) {
@@ -19,6 +19,7 @@ const toRequestError = (url: string, error: unknown) => {
       message: `API Request for ${url} failed with status ${response.status}`,
       status: response.status,
       data: (response.data as { meta?: unknown } | null)?.meta,
+      body: response.data,
     };
   }
   if (request) {

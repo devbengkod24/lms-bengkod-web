@@ -1,6 +1,7 @@
 import { createRequest, createPostRequest, createPutRequest } from "./request";
 import Cookies from "js-cookie";
 import { resolveClassroomId } from "@/app/lib/classroom";
+import { quizNotOpenMessage } from "@/app/lib/quiz";
 
 // ==================== TYPES ====================
 
@@ -105,7 +106,8 @@ export const submitQuizAnswer = async (
     return response.data || response;
   } catch (error) {
     // Cookie kelas bisa basi (kelas lain/akun lain): resolve ulang, kirim ulang sekali kalau kelasnya berbeda.
-    if ((error as { status?: number } | null)?.status !== 403) throw error;
+    // 403 kuis belum dibuka bukan soal kelas, jadi tidak dikirim ulang.
+    if ((error as { status?: number } | null)?.status !== 403 || quizNotOpenMessage(error)) throw error;
     const { id } = await resolveClassroomId(course_id, null, true);
     if (!id || id === resolvedClassroomId) throw error;
     const response = await createPostRequest(url, { classroom_id: id, answers });

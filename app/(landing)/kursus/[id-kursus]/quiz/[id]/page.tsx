@@ -4,7 +4,7 @@ import { getContentDetail, submitQuizAnswer, getQuizSubmission, MySubmissionResp
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import Cookies from "js-cookie";
-import { isQuizPassed, latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
+import { contentLoadError, isQuizPassed, latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
 import StartAttemptScreen from "@/app/component/kursus/quiz/StartAttemptScreen";
 import QuizForm from "@/app/component/kursus/quiz/QuizForm";
 import QuizResult from "@/app/component/kursus/quiz/QuizResult";
@@ -40,7 +40,7 @@ export default function QuizPage() {
   const [quizStatusApi, setQuizStatusApi] = useState<string>("");
   const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null);
   const [bestScore, setBestScore] = useState<number | undefined>(undefined);
-  const [loadError, setLoadError] = useState("");
+  const [loadError, setLoadError] = useState<{ message: string; retry: boolean } | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [latestScore, setLatestScore] = useState<number | undefined>(undefined);
 
@@ -256,7 +256,7 @@ export default function QuizPage() {
           setQuizStatus("taking");
         }
       } catch (error) {
-        setLoadError(getApiErrorMessage(error, "Periksa koneksi lalu coba lagi."));
+        setLoadError(contentLoadError(error));
       }
     };
     fetchQuizDetail();
@@ -279,11 +279,11 @@ export default function QuizPage() {
   if (loadError) {
     return (
       <ContentLoadError
-        message={loadError}
-        onRetry={() => {
-          setLoadError("");
+        message={loadError.message}
+        onRetry={loadError.retry ? () => {
+          setLoadError(null);
           setReloadKey((k) => k + 1);
-        }}
+        } : undefined}
       />
     );
   }
