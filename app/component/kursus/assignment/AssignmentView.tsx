@@ -22,7 +22,7 @@ interface AssignmentViewProps {
   latestScore?: number;
   totalPoints?: number;
   getSubmittedAnswer: (blockId: number) => string;
-  getSubmittedScore: (blockId: number) => number | string;
+  getSubmittedScore: (blockId: number) => string | null;
   uploadedFiles: Record<string, File | null>;
   setUploadedFiles: React.Dispatch<React.SetStateAction<Record<string, File | null>>>;
   isSubmitting: boolean;
@@ -59,6 +59,13 @@ export default function AssignmentView({
     return new Date(dateString).toLocaleDateString("id-ID", {
       day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
     });
+  };
+
+  // Skor null = jawaban esai/file yang belum dinilai asisten.
+  const pointsLabel = (block: AssignmentBlock) => {
+    if (!isSubmitted) return `${block.points} poin`;
+    const blockScore = getSubmittedScore(block.id);
+    return blockScore === null ? "Menunggu penilaian" : `${Number(blockScore)} / ${block.points} poin`;
   };
 
   if (!blocks || blocks.length === 0) {
@@ -140,7 +147,7 @@ export default function AssignmentView({
                     </p>
                     {(block.points !== undefined && block.points !== null) && (
                       <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
-                        {isSubmitted ? `${Number(getSubmittedScore(block.id))} / ${block.points} poin` : `${block.points} poin`}
+                        {pointsLabel(block)}
                       </span>
                     )}
                   </div>
@@ -212,7 +219,7 @@ export default function AssignmentView({
                     </p>
                     {(block.points !== undefined && block.points !== null) && (
                       <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
-                        {isSubmitted ? `${Number(getSubmittedScore(block.id))} / ${block.points} poin` : `${block.points} poin`}
+                        {pointsLabel(block)}
                       </span>
                     )}
                   </div>

@@ -5,7 +5,7 @@ import { parseMultipleAnswer } from "@/app/lib/quiz";
 interface SubmittedAnswer {
   builder_field_id: number;
   value_text: string;
-  score?: number | null;
+  score?: string | null;
   attempt_number?: number;
   is_best?: boolean;
 }
@@ -86,12 +86,12 @@ export default function QuizResult({
     return latest?.value_text || "";
   };
 
-  const getScoreForQuestion = (questionId: number) => {
-    // Ambil score dari LATEST attempt (last in array for that questionId)
+  // Score dari LATEST attempt; null = soal manual yang belum dinilai asisten.
+  const getScoreForQuestion = (questionId: number): string | null => {
     const matches = answers.filter((a) => a.builder_field_id === questionId);
     const latest = matches[matches.length - 1];
-    if (latest?.score === undefined || latest?.score === null) return "0";
-    return String(latest.score);
+    if (latest?.score === undefined) return "0";
+    return latest.score;
   };
 
   const formatScore = (scoreStr: string) => {
@@ -170,10 +170,16 @@ export default function QuizResult({
               {/* Card Header - Badges only */}
               <div className="flex items-center justify-end mb-3">
                 <div className="flex items-center gap-2">
-                  <div className="px-3 py-1 bg-[#E8F0FE] text-[#1A73E8] text-xs font-semibold rounded-full">
-                    {formatScore(studentScore)} / {q.points} poin
-                  </div>
-                  {keyed && (q.type === "single" || q.type === "multiple" || isShortText(q.type) || isNumber(q.type)) && (
+                  {studentScore === null ? (
+                    <div className="px-3 py-1 bg-amber-50 text-amber-600 text-xs font-semibold rounded-full">
+                      Menunggu penilaian
+                    </div>
+                  ) : (
+                    <div className="px-3 py-1 bg-[#E8F0FE] text-[#1A73E8] text-xs font-semibold rounded-full">
+                      {formatScore(studentScore)} / {q.points} poin
+                    </div>
+                  )}
+                  {keyed && studentScore !== null && (q.type === "single" || q.type === "multiple" || isShortText(q.type) || isNumber(q.type)) && (
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${Number(studentScore) > 0 ? "bg-blue-100 text-blue-600" : "bg-red-100 text-red-600"}`}>
                       {Number(studentScore) > 0 ? "Benar" : "Salah"}
                     </span>

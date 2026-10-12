@@ -1,6 +1,6 @@
 "use client";
 import { useKursusContext } from "@/app/component/kursus/KursusContext";
-import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse, SubmitAnswerResponse } from "@/app/api/kursus";
+import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse, SubmissionAnswer, SubmitAnswerResponse } from "@/app/api/kursus";
 import { uploadFile } from "@/app/api/request";
 import { marked } from "marked";
 import { usePathname, useRouter } from "next/navigation";
@@ -101,7 +101,7 @@ export default function ContentPage() {
   const [isAssignmentSubmitted, setIsAssignmentSubmitted] = useState(false);
   const [assignmentSubmissionStatus, setAssignmentSubmissionStatus] = useState("");
   const [assignmentSubmittedAt, setAssignmentSubmittedAt] = useState("");
-  const [assignmentSubmittedAnswers, setAssignmentSubmittedAnswers] = useState<{ builder_field_id: number; value_text: string; score?: string | number }[]>([]);
+  const [assignmentSubmittedAnswers, setAssignmentSubmittedAnswers] = useState<SubmissionAnswer[]>([]);
   const [assignmentScore, setAssignmentScore] = useState<number>(0);
   const [assignmentLatestScore, setAssignmentLatestScore] = useState<number | undefined>(undefined);
   const [assignmentTotalPoints, setAssignmentTotalPoints] = useState<number | undefined>(undefined);
@@ -470,8 +470,10 @@ export default function ContentPage() {
   const getAssignmentSubmittedAnswer = (blockId: number) =>
     assignmentSubmittedAnswers.find((a) => a.builder_field_id === blockId)?.value_text || "";
 
-  const getAssignmentSubmittedScore = (blockId: number) =>
-    assignmentSubmittedAnswers.find((a) => a.builder_field_id === blockId)?.score ?? 0;
+  const getAssignmentSubmittedScore = (blockId: number) => {
+    const answer = assignmentSubmittedAnswers.find((a) => a.builder_field_id === blockId);
+    return answer ? answer.score : "0";
+  };
 
   const isAssignmentPendingGrading = assignmentSubmissionStatus === "PENDING_GRADING";
 
