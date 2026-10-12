@@ -19,7 +19,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-color-mode="light" suppressHydrationWarning>
-      <body className={poppins.className}>{children}</body>
+      <body className={poppins.className} suppressHydrationWarning>{children}</body>
     </html>
   );
 }

@@ -135,7 +135,7 @@ export default function EventPage() {
               {slides.map((slide, index) => (
                 <div key={index} className="w-full h-full flex-shrink-0 relative">
                   <Image
-                    src={slide.images[0].image}
+                    src={slide.images?.[0]?.image || "/img/kursus-image-1.png"}
                     alt={slide.title}
                     fill
                     className="object-cover"
@@ -220,7 +220,7 @@ export default function EventPage() {
                 {/* Image */}
                 <div className="relative w-full h-44 overflow-hidden">
                   <Image
-                    src={event.images[0].image}
+                    src={event.images?.[0]?.image || "/img/kursus-image-1.png"}
                     alt={event.title}
                     fill
                     className="object-cover"
