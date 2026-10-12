@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 import { getDetailCourse } from "@/app/api/courses";
-import Footer from "@/app/component/general/Footer";
-import Header from "@/app/component/general/Header";
+import Footer from "@/features/shared/components/Footer";
+import Header from "@/features/shared/components/Header";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";

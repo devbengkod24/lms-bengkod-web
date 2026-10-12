@@ -1,6 +1,6 @@
-import React from "react";
-import Header from "../../component/general/Header";
-import Footer from "../../component/general/Footer";
+﻿import React from "react";
+import Header from "@/features/shared/components/Header";
+import Footer from "@/features/shared/components/Footer";
 
 const TermsPage = () => {
   return (

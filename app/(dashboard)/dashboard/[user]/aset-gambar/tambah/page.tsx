@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
-import Button from "@/app/component/general/Button";
-import InputBasic from "@/app/component/general/InputBasic";
+import Button from "@/features/shared/components/Button";
+import InputBasic from "@/features/shared/components/InputBasic";
 import { useSearchParams } from "next/navigation";
 import React, {
   ChangeEvent,

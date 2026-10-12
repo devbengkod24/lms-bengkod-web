@@ -1,5 +1,5 @@
-import React from "react";
-import PageNotFound from "./component/general/PageNotFound";
+﻿import React from "react";
+import PageNotFound from "@/features/shared/components/PageNotFound";
 
 const NotFound = () => {
   return <PageNotFound />;

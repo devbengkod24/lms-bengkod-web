@@ -1,14 +1,14 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
-import Input from "../../component/general/Input";
-import Button from "../../component/general/Button";
+import Input from "@/features/shared/components/Input";
+import Button from "@/features/shared/components/Button";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import { login } from "../../api/auth";
-import { LoginResponse } from "../../component/types/auth";
+import { LoginResponse } from "@/features/shared/types/auth";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";

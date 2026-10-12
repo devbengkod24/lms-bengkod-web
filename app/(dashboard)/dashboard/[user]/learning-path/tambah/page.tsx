@@ -1,12 +1,12 @@
-"use client";
+﻿"use client";
 import {
   postAdminLearningPath,
 } from "@/app/api/admin/learning-path";
 import { getDropdownPathCategories } from "@/app/api/pathCategory";
 import { PathCategoryDropdownItem } from "@/app/interface/PathCategory";
-import Button from "@/app/component/general/Button";
-import ImageSelector from "@/app/component/general/ImageSelector";
-import Input from "@/app/component/general/Input";
+import Button from "@/features/shared/components/Button";
+import ImageSelector from "@/features/shared/components/ImageSelector";
+import Input from "@/features/shared/components/Input";
 import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";

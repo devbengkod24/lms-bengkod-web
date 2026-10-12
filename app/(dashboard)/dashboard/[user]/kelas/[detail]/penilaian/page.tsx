@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -14,9 +14,9 @@ import {
   postForceSubmit,
 } from "@/app/api/penugasan";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import Pagination from "@/app/component/general/PaginationCustom";
+import Pagination from "@/features/shared/components/PaginationCustom";
 import { getRolePath } from "@/app/lib/getRolePath";
-import Button from "@/app/component/general/Button";
+import Button from "@/features/shared/components/Button";
 import { createRequestDownload } from "@/app/api/request";
 
 export default function PenilaianTugas() {

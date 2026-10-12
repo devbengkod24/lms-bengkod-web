@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import Modal from "@/app/component/general/Modal";
-import EditForm from "@/app/component/general/EditForm";
-import PostFormPresence from "@/app/component/general/PostFormPresence";
+import Modal from "@/features/shared/components/Modal";
+import EditForm from "@/features/shared/components/EditForm";
+import PostFormPresence from "@/features/shared/components/PostFormPresence";
 import { ClassroomData, Presence } from "@/app/interface/Kelas";
 import type { ApexOptions } from "apexcharts";
 

@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 import React, { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
-import TugasFormBuilder, { Block, FileUploadConfig } from "@/app/component/kursus/form-builder/TugasFormBuilder";
+import TugasFormBuilder, { Block, FileUploadConfig } from "@/features/shared/kursus/form-builder/TugasFormBuilder";
 import {
   createAssignmentAdmin,
   updateAssignmentAdmin,

@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 import React, { useEffect, useState } from "react";
 import { SelectPath } from "@/app/interface/SelectData";
 import { getSelectPaths, putClassroomV3 } from "@/app/api/kelas";
 import { getDetailClassroomV3 } from "@/app/api/detailClassroom";
 import { useParams, useRouter } from "next/navigation";
-import SkeletonEditFree from "@/app/component/skleton/SkeletonEditFree";
+import SkeletonEditFree from "@/features/shared/skeletons/SkeletonEditFree";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";

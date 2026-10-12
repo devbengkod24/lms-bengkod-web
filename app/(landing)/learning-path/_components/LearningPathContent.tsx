@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PathResponse } from "@/app/interface/LearningPath";
 import { getDetailLearningPaths } from "@/app/api/learning-path/API-LearningPath";
@@ -6,8 +6,8 @@ import { loggedIn } from "@/app/api/checkAccessToken";
 // @ts-ignore
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
-import SkeletonLearningPath from "@/app/component/skleton/SkeletonLearningPath";
-import Button from "@/app/component/general/Button";
+import SkeletonLearningPath from "@/features/shared/skeletons/SkeletonLearningPath";
+import Button from "@/features/shared/components/Button";
 import { enrollPath } from "@/app/api/student/path";
 import Cookies from "js-cookie";
 

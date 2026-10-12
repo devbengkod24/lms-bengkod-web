@@ -1,9 +1,9 @@
-import { readFileSync } from "node:fs";
+﻿import { readFileSync } from "node:fs";
 import path from "node:path";
 import { BlockNoteEditor } from "@blocknote/core";
 import hljs from "highlight.js";
 import { marked } from "marked";
-import { articleSchema } from "@/app/component/kursus/form-builder/article-editor/schema";
+import { articleSchema } from "@/features/shared/kursus/form-builder/article-editor/schema";
 import {
   blocksToOldFormat,
   builderFieldsToArticleFields,
@@ -12,8 +12,8 @@ import {
   toSafeContent,
   type ApiBuilderField,
   type ArticleField,
-} from "@/app/component/kursus/form-builder/article-editor/conversion";
-import { MARKED_OPTIONS } from "@/app/component/kursus/form-builder/article-editor/markdown";
+} from "@/features/shared/kursus/form-builder/article-editor/conversion";
+import { MARKED_OPTIONS } from "@/features/shared/kursus/form-builder/article-editor/markdown";
 import { renderLayoutImage } from "@/app/lib/imageLayout";
 import { featureFixture } from "./feature-fixture";
 

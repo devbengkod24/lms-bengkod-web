@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 // import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import { useSearchParams, useRouter, useParams } from "next/navigation";
 import { finishExam, getRunningExam, sendAnswer } from "@/app/api/student/exam";
-import { FooterExam } from "@/app/component/kursus/exam/FooterExam";
-import { HeaderExam } from "@/app/component/kursus/exam/HeaderExam";
+import { FooterExam } from "@/features/shared/kursus/exam/FooterExam";
+import { HeaderExam } from "@/features/shared/kursus/exam/HeaderExam";
 
 export default function ExamInterface() {
   const searchParams = useSearchParams();

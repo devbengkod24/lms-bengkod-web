@@ -1,5 +1,5 @@
-import Axios, { AxiosResponse } from "axios";
-import { LoginResponse } from "../component/types/auth";
+﻿import Axios, { AxiosResponse } from "axios";
+import { LoginResponse } from "@/features/shared/types/auth";
 import Cookies from "js-cookie";
 import { clearSessionCookies, createPostRequestNoAuth, createPutRequest } from "./request";
 

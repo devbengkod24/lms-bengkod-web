@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 import React, { useRef, useState } from "react";
-import Header from "../../component/general/Header";
-import Footer from "../../component/general/Footer";
-import Input from "../../component/general/Input";
-import Button from "../../component/general/Button";
+import Header from "@/features/shared/components/Header";
+import Footer from "@/features/shared/components/Footer";
+import Input from "@/features/shared/components/Input";
+import Button from "@/features/shared/components/Button";
 import Image from "next/image";
 import ReCAPTCHA from "react-google-recaptcha";
 import { toast, ToastContainer } from "react-toastify";

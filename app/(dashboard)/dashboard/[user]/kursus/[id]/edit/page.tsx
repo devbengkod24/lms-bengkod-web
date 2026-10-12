@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 import React, { useEffect, useRef, useState } from "react";
-import Input from "@/app/component/general/Input";
-import Button from "@/app/component/general/Button";
+import Input from "@/features/shared/components/Input";
+import Button from "@/features/shared/components/Button";
 import MarkdownEditor from "@uiw/react-markdown-editor";
 import { getAdminCourse, putAdminCourses } from "@/app/api/admin/course";
 import { toast, ToastContainer } from "react-toastify";
@@ -10,12 +10,12 @@ import { useParams } from "next/navigation";
 import Image from "next/image";
 import { SelectLecture } from "@/app/interface/SelectData";
 import { getSelectLecture } from "@/app/api/kelas";
-import InputBasic from "@/app/component/general/InputBasic";
-import ImageSelector from "@/app/component/general/ImageSelector";
+import InputBasic from "@/features/shared/components/InputBasic";
+import ImageSelector from "@/features/shared/components/ImageSelector";
 import { getProfile } from "@/app/api/general";
 import Cookies from "js-cookie";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import { useRegisterBreadcrumbLabel } from "@/app/component/dashboard/admin/BreadcrumbLabelContext";
+import { useRegisterBreadcrumbLabel } from "@/features/admin/context/BreadcrumbLabelContext";
 
 interface KursusForm {
   title: string;

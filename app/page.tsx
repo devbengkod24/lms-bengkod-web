@@ -1,14 +1,14 @@
-"use client";
+﻿"use client";
 import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Header from "./component/general/Header";
-import Footer from "./component/general/Footer";
-import HeroSection from "./component/landing/HeroSection";
-import WhySection from "./component/landing/WhySection";
-import CourseSection from "./component/landing/CourseSection";
-import TestimonialSection from "./component/landing/TestimonialSection";
-import FaqSection from "./component/landing/FaqSection";
+import Header from "@/features/shared/components/Header";
+import Footer from "@/features/shared/components/Footer";
+import HeroSection from "@/features/landing/components/HeroSection";
+import WhySection from "@/features/landing/components/WhySection";
+import CourseSection from "@/features/landing/components/CourseSection";
+import TestimonialSection from "@/features/landing/components/TestimonialSection";
+import FaqSection from "@/features/landing/components/FaqSection";
 import {
   getFaqs,
   getHomeListPath,

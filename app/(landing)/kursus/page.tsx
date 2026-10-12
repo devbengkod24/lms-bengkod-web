@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 import React, { useEffect, useState } from "react";
-import Header from "../../component/general/Header";
+import Header from "@/features/shared/components/Header";
 import Image from "next/image";
 import Link from "next/link";
-import Footer from "../../component/general/Footer";
+import Footer from "@/features/shared/components/Footer";
 import { getListCourses } from "../../api/courses";
 
 const KelasPage = () => {

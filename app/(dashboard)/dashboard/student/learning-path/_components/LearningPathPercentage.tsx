@@ -1,4 +1,4 @@
-import AttendanceChart from "@/app/component/general/AttendanceChart";
+﻿import AttendanceChart from "@/features/shared/components/AttendanceChart";
 
 const LearningPathPercentage = () => {
   const topicData = {

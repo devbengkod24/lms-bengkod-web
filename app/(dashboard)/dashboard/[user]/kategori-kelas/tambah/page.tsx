@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
-import Input from "@/app/component/general/Input";
-import Button from "@/app/component/general/Button";
+import Input from "@/features/shared/components/Input";
+import Button from "@/features/shared/components/Button";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import TextArea from "@/app/component/general/TextArea";
+import TextArea from "@/features/shared/components/TextArea";
 import { ClassroomCategoryRequest } from "@/app/interface/ClasroomCategory";
 import { createClassroomCategory } from "@/app/api/clasroomCategory";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";

@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
 import {
   getAdminDetailLearningPath2,
 } from "@/app/api/admin/learning-path";
-import { useRegisterBreadcrumbLabel } from "@/app/component/dashboard/admin/BreadcrumbLabelContext";
+import { useRegisterBreadcrumbLabel } from "@/features/admin/context/BreadcrumbLabelContext";
 import {
   deleteAdminLerningPathItem,
   getAdminListLearningPathItem,
@@ -15,8 +15,8 @@ import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import Link from "next/link";
-import Modal from "@/app/component/general/Modal";
-import Button from "@/app/component/general/Button";
+import Modal from "@/features/shared/components/Modal";
+import Button from "@/features/shared/components/Button";
 
 // Course thumbnail with error handling fallback
 const CourseThumbnail = ({ src, alt }: { src?: string; alt?: string }) => {

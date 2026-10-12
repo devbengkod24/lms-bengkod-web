@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 import React, { useEffect, useState } from "react";
 import { timeNow } from "@/app/lib/timeNow";
 import { getAllCertificateV3 } from "@/app/api/student/course";
 import Link from "next/link";
-import Pagination from "@/app/component/general/PaginationCustom";
+import Pagination from "@/features/shared/components/PaginationCustom";
 
 const StudentSertifikatPage = () => {
   const [isLoading, setIsLoading] = useState(true);

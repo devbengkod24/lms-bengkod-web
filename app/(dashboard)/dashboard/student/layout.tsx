@@ -1,12 +1,12 @@
-"use client";
-import StudentFooter from "@/app/component/dashboard/student/Footer";
-import Aside from "@/app/component/dashboard/student/Aside";
-import { ClassroomProvider } from "@/app/component/dashboard/student/ClassroomContext";
+﻿"use client";
+import StudentFooter from "@/features/student/components/Footer";
+import Aside from "@/features/student/components/Aside";
+import { ClassroomProvider } from "@/features/student/context/ClassroomContext";
 import React, { Suspense, useState, useEffect } from "react";
-import StudentTour from "@/app/component/dashboard/student/StudentTour";
+import StudentTour from "@/features/student/components/StudentTour";
 import { usePathname } from "next/navigation";
-import Nav from "@/app/component/dashboard/admin/Nav";
-import NotificationPopup from "@/app/component/general/NotificationPopup";
+import Nav from "@/features/admin/components/Nav";
+import NotificationPopup from "@/features/shared/components/NotificationPopup";
 
 interface LayoutProps {
   children: React.ReactNode;

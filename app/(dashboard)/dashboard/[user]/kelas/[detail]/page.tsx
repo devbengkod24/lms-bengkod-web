@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 import React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
-import SkeletonFreeDetail from "@/app/component/skleton/SkeletonFreeDetail";
-import SkeletonDetailKelas from "@/app/component/skleton/SkeletonDetailKelas";
+import SkeletonFreeDetail from "@/features/shared/skeletons/SkeletonFreeDetail";
+import SkeletonDetailKelas from "@/features/shared/skeletons/SkeletonDetailKelas";
 
 import ClassHeader from "./ClassHeader";
 import PengajarCard from "./PengajarCard";
