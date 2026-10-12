@@ -1,16 +1,16 @@
-"use client";
+﻿"use client";
 import React, { use, useEffect, useState } from "react";
-import Input from "@/app/component/general/Input";
-import Button from "@/app/component/general/Button";
+import Input from "@/features/shared/components/Input";
+import Button from "@/features/shared/components/Button";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Image from "next/image";
 import { editAdminEvent, getEvent } from "@/app/api/event";
 import { EventForm } from "@/app/interface/Event";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import TextArea from "@/app/component/general/TextArea";
+import TextArea from "@/features/shared/components/TextArea";
 import { useParams } from "next/navigation";
-import ImageSelector from "@/app/component/general/ImageSelector";
+import ImageSelector from "@/features/shared/components/ImageSelector";
 
 const DashboardEditEventPage = () => {
   const params = useParams();

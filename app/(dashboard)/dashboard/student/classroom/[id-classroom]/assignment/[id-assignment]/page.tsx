@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams } from "next/navigation";
 import { toast, ToastContainer } from "react-toastify";
@@ -9,7 +9,7 @@ import {
   submitAssignmentStudent,
 } from "@/app/api/penugasan";
 import { uploadFile } from "@/app/api/request";
-import ConfirmModal from "@/app/component/general/ConfirmModal";
+import ConfirmModal from "@/features/shared/components/ConfirmModal";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const StudentClassroomTaskDetailPage = () => {

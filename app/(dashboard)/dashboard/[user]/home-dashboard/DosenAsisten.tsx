@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 import { getDataDashboard } from "@/app/api/dashboardDosenAsisten";
 import { getAssistantDashboard } from "@/app/api/assistant/dashboard";
 import { getProfile } from "@/app/api/general";
 import { getCourseSections } from "@/app/api/kursus";
-import Pagination from "@/app/component/general/PaginationCustom";
+import Pagination from "@/features/shared/components/PaginationCustom";
 import { DashboardData } from "@/app/interface/DashBoardDosenAsisten";
 import { AssistantDashboardData } from "@/app/interface/AssistantDashboard";
 import { formatDateTime, formatTimeRange, formatPresenceDate, formatPresenceDateLong } from "@/app/lib/formatDate";

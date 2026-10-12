@@ -1,7 +1,7 @@
-"use client";
-import Button from "@/app/component/general/Button";
-import Input from "@/app/component/general/Input";
-import Modal from "@/app/component/general/Modal";
+﻿"use client";
+import Button from "@/features/shared/components/Button";
+import Input from "@/features/shared/components/Input";
+import Modal from "@/features/shared/components/Modal";
 import Cookies from "js-cookie";
 import React, { useCallback, useEffect, useState } from "react";
 import {
@@ -16,7 +16,7 @@ import {
   postSendTokenByExcel,
   postSendTokenByForm,
 } from "@/app/api/admin/token";
-import Pagination from "@/app/component/general/PaginationCustom";
+import Pagination from "@/features/shared/components/PaginationCustom";
 import { formatDate } from "@/app/lib/formatDate";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";

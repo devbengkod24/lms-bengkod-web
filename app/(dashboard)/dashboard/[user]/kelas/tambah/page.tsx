@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 import "react-toastify/dist/ReactToastify.css";
 import React, { useEffect, useRef, useState } from "react";
 import { ClassFormData, EditFormClassroom, Assistant } from "@/app/interface/Kelas";
 
-import Button from "@/app/component/general/Button";
+import Button from "@/features/shared/components/Button";
 import { toast, ToastContainer } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import {
@@ -14,7 +14,7 @@ import {
 
 import { useSearchParams } from "next/navigation";
 
-import InputBasic from "@/app/component/general/InputBasic";
+import InputBasic from "@/features/shared/components/InputBasic";
 import {
   createClassroom,
   deleteAssistant,
@@ -33,7 +33,7 @@ import { getAllAssistantData } from "@/app/api/manageUser";
 import Cookies from "js-cookie";
 import { ClassroomCategoryResponse } from "@/app/interface/ClasroomCategory";
 import { getAllClassroomCategory } from "@/app/api/clasroomCategory";
-import { Step, Stepper } from "@/app/component/general/Stepper";
+import { Step, Stepper } from "@/features/shared/components/Stepper";
 
 const DashboardTambahKelasPage: React.FC = () => {
   const searchParams = useSearchParams();

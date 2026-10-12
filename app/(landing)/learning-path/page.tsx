@@ -1,14 +1,14 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import Header from "../../component/general/Header";
-import Footer from "../../component/general/Footer";
+import Header from "@/features/shared/components/Header";
+import Footer from "@/features/shared/components/Footer";
 import { getHomeListPath, getHomeListPathV3 } from "../../api/homePage";
 import { getMenuLearningPath } from "../../api/learning-path/getMenu-learningpaths";
 import { getAllPathCategories, getDropdownPathCategories } from "../../api/pathCategory";
 import { getDetailLearningPaths } from "../../api/learning-path/API-LearningPath";
-import Pagination from "@/app/component/general/PaginationCustom";
+import Pagination from "@/features/shared/components/PaginationCustom";
 
 interface PathItem {
   id: number;

@@ -1,6 +1,6 @@
-"use client";
+﻿"use client";
 import { Student } from "@/app/interface/DetailSesi";
-import Modal from "@/app/component/general/Modal";
+import Modal from "@/features/shared/components/Modal";
 import { toast } from "react-toastify";
 import { getAllClassroom } from "@/app/api/kelas";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";

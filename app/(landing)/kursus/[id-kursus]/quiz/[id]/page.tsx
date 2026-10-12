@@ -1,18 +1,18 @@
-"use client";
-import { useKursusContext } from "@/app/component/kursus/KursusContext";
+﻿"use client";
+import { useKursusContext } from "@/features/shared/kursus/KursusContext";
 import { getContentDetail, submitQuizAnswer, getQuizSubmission, MySubmissionResponse } from "@/app/api/kursus";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import Cookies from "js-cookie";
 import { contentLoadError, isQuizPassed, latestAttemptAnswers, latestAttemptScore, SubmitAnswer } from "@/app/lib/quiz";
-import StartAttemptScreen from "@/app/component/kursus/quiz/StartAttemptScreen";
-import QuizForm from "@/app/component/kursus/quiz/QuizForm";
-import QuizResult from "@/app/component/kursus/quiz/QuizResult";
+import StartAttemptScreen from "@/features/shared/kursus/quiz/StartAttemptScreen";
+import QuizForm from "@/features/shared/kursus/quiz/QuizForm";
+import QuizResult from "@/features/shared/kursus/quiz/QuizResult";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
 import { useQuizLockTimer } from "@/app/lib/quiz/useQuizLockTimer";
-import ContentLoadError from "@/app/component/kursus/ContentLoadError";
+import ContentLoadError from "@/features/shared/kursus/ContentLoadError";
 
 export default function QuizPage() {
   const { courseId, sections, setCurrentArticle, addCompletedItem, isClassExpired } = useKursusContext();

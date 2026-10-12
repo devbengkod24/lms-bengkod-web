@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import Link from "next/link";
 import React, { use, useCallback, useEffect, useState } from "react";
 import Cookies from "js-cookie";
@@ -6,15 +6,15 @@ import Cookies from "js-cookie";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import Pagination from "@/app/component/general/PaginationCustom";
+import Pagination from "@/features/shared/components/PaginationCustom";
 import {
   deleteActivityLogs,
   getActivityLogs,
 } from "@/app/api/superadmin/activityLogs";
 import { ActivityLogRespon } from "@/app/interface/ActivityLogs";
 import { formatDate } from "@/app/lib/formatDate";
-import Modal from "@/app/component/general/Modal";
-import Button from "@/app/component/general/Button";
+import Modal from "@/features/shared/components/Modal";
+import Button from "@/features/shared/components/Button";
 
 const HomeDashboardLogAktifitasMahasiswa = () => {
   const access_token = Cookies.get("access_token");

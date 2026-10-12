@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import React, { useState, ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -6,8 +6,8 @@ import { DetailPathResponse, PivotCourseResponse } from "@/app/interface/Learnin
 import { enrollPath } from "@/app/api/student/path";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import Modal from "@/app/component/general/Modal";
-import { useClassroom } from "@/app/component/dashboard/student/ClassroomContext";
+import Modal from "@/features/shared/components/Modal";
+import { useClassroom } from "@/features/student/context/ClassroomContext";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { getCourseSectionsClient } from "@/app/api/kursus";
 

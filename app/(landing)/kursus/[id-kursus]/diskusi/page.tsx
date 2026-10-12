@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 import {
   createDiscussion,
   getDiscussions,
   getListArticles2,
 } from "@/app/api/student/course";
-import TextArea from "@/app/component/general/TextArea";
+import TextArea from "@/features/shared/components/TextArea";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Cookies from "js-cookie";
@@ -14,8 +14,8 @@ import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import EmojiPicker from "emoji-picker-react";
-import StudentHeader from "@/app/component/dashboard/student/Header";
-import Nav from "@/app/component/dashboard/admin/Nav";
+import StudentHeader from "@/features/student/components/Header";
+import Nav from "@/features/admin/components/Nav";
 import DiscussionItem from "./_components/Discussionitem";
 
 const DiskusiPage = () => {

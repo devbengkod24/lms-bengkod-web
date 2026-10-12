@@ -1,8 +1,8 @@
-"use client";
-import Modal from "@/app/component/general/Modal";
-import EditFormInfo from "@/app/component/general/EditFormInfo";
-import PostFormInfo from "@/app/component/general/PostFormInfo";
-import Pagination from "@/app/component/general/PaginationCustom";
+﻿"use client";
+import Modal from "@/features/shared/components/Modal";
+import EditFormInfo from "@/features/shared/components/EditFormInfo";
+import PostFormInfo from "@/features/shared/components/PostFormInfo";
+import Pagination from "@/features/shared/components/PaginationCustom";
 import splitTextByURL from "@/app/lib/validUrl";
 import { ClassInformation } from "@/app/interface/Kelas";
 

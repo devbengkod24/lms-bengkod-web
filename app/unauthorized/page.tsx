@@ -1,6 +1,6 @@
-"use client";
+﻿"use client";
 
-import Unauthorized from "../component/general/PageUnauth";
+import Unauthorized from "@/features/shared/components/PageUnauth";
 
 export default function UnauthorizedPage() {
   return <Unauthorized />;

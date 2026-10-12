@@ -1,4 +1,4 @@
-import Modal from "../../../../../component/general/Modal";
+﻿import Modal from "@/features/shared/components/Modal";
 
 const ListLearningPathDeleteModal = ({
   isOpen,

@@ -1,4 +1,4 @@
-import type { ApiBuilderField } from "@/app/component/kursus/form-builder/article-editor/conversion";
+﻿import type { ApiBuilderField } from "@/features/shared/kursus/form-builder/article-editor/conversion";
 
 const fence = "```";
 

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import Cookies from "js-cookie";
@@ -6,12 +6,12 @@ import Cookies from "js-cookie";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { AdminResponse } from "@/app/interface/UserManagement";
-import Pagination from "@/app/component/general/PaginationCustom";
+import Pagination from "@/features/shared/components/PaginationCustom";
 import { deleteUserAdmin, getUserAdmin } from "@/app/api/superadmin/userAdmin";
-import Modal from "@/app/component/general/Modal";
+import Modal from "@/features/shared/components/Modal";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import Input from "@/app/component/general/Input";
-import Button from "@/app/component/general/Button";
+import Input from "@/features/shared/components/Input";
+import Button from "@/features/shared/components/Button";
 
 const HomeDashboardPenggunaAdmin = () => {
   const access_token = Cookies.get("access_token");

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { getAdminListCourses } from "@/app/api/admin/course";
 import { postAdminLearningPath } from "@/app/api/admin/learning-path";
 import {
@@ -6,8 +6,8 @@ import {
   postAdminLearningPathItem,
   putAdminLearningPathItem,
 } from "@/app/api/admin/learning-path-item";
-import Button from "@/app/component/general/Button";
-import Input from "@/app/component/general/Input";
+import Button from "@/features/shared/components/Button";
+import Input from "@/features/shared/components/Input";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";

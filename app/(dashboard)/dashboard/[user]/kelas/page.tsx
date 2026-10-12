@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
-import Modal from "@/app/component/general/Modal";
+import Modal from "@/features/shared/components/Modal";
 
 import Cookies from "js-cookie";
-import SkletonListKelas from "@/app/component/skleton/SkletonListKelas";
+import SkletonListKelas from "@/features/shared/skeletons/SkletonListKelas";
 import {
   getAllClassroomV3,
   deleteClassroom,
@@ -13,7 +13,7 @@ import {
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getRole } from "@/app/api/general";
-import Pagination from "@/app/component/general/PaginationCustom";
+import Pagination from "@/features/shared/components/PaginationCustom";
 import { KelasV3 } from "@/app/interface/Kelas";
 
 const HomeDashboardKelasPage = () => {

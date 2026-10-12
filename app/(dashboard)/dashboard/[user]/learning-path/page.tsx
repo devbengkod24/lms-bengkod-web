@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
-import Pagination from "@/app/component/general/PaginationCustom";
+import Pagination from "@/features/shared/components/PaginationCustom";
 import {
   deleteAdminLerningPath,
   getAdminListLearningPath,
@@ -20,7 +20,7 @@ import ListLearningPathSearchBar from "./_components/ListLearningPathSearchBar";
 import ListLearningPath from "./_components/ListLearningPath";
 import ListLearningPathDeleteModal from "./_components/ListLearningPathDeleteModal";
 import ArchivedLearningPathGrid from "./_components/ArchivedLearningPathGrid";
-import Modal from "@/app/component/general/Modal";
+import Modal from "@/features/shared/components/Modal";
 
 type TabType = "active" | "archived";
 

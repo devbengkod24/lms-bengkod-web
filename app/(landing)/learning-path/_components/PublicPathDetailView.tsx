@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
@@ -9,7 +9,7 @@ import { PathResponse } from "@/app/interface/LearningPath";
 import { getDetailLearningPaths, getListKelasLearningPath } from "@/app/api/learning-path/API-LearningPath";
 import { loggedIn } from "@/app/api/checkAccessToken";
 import { getRolePath } from "@/app/lib/getRolePath";
-import SkeletonLearningPath from "@/app/component/skleton/SkeletonLearningPath";
+import SkeletonLearningPath from "@/features/shared/skeletons/SkeletonLearningPath";
 
 interface PublicPathDetailViewProps {
   pathId: number;

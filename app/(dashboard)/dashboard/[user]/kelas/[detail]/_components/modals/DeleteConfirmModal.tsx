@@ -1,5 +1,5 @@
-"use client";
-import Modal from "@/app/component/general/Modal";
+﻿"use client";
+import Modal from "@/features/shared/components/Modal";
 
 interface DeleteConfirmModalProps {
   isOpen: boolean;

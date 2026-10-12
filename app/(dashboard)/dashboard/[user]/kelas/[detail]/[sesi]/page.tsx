@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Modal from "@/app/component/general/Modal";
-import Keterangan from "@/app/component/general/Keterangan";
+import Modal from "@/features/shared/components/Modal";
+import Keterangan from "@/features/shared/components/Keterangan";
 import { detailSesi, Student } from "@/app/interface/DetailSesi";
 import Cookies from "js-cookie";
 import "react-toastify/dist/ReactToastify.css";
@@ -17,7 +17,7 @@ import {
 } from "@/app/api/presensi";
 import { postUpdateStatusAbsence } from "@/app/api/absence";
 import { getRole } from "@/app/api/general";
-import SkeletonSesiKelas from "@/app/component/skleton/SkeletonSesiKelas";
+import SkeletonSesiKelas from "@/features/shared/skeletons/SkeletonSesiKelas";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const DetailKelasPageSesi = () => {

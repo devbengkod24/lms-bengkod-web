@@ -1,5 +1,5 @@
-"use client";
-import { useKursusContext } from "@/app/component/kursus/KursusContext";
+﻿"use client";
+import { useKursusContext } from "@/features/shared/kursus/KursusContext";
 import { getSubSubSectionDetail, getSubSectionDetail, submitQuizAnswer, getQuizSubmission, markContentComplete, MySubmissionResponse, SubmissionAnswer, SubmitAnswerResponse } from "@/app/api/kursus";
 import { uploadFile } from "@/app/api/request";
 import { marked } from "marked";
@@ -9,16 +9,16 @@ import dynamic from "next/dynamic";
 import hljs from "highlight.js";
 import "highlight.js/styles/github-dark.css";
 import Cookies from "js-cookie";
-import StartAttemptScreen from "@/app/component/kursus/quiz/StartAttemptScreen";
-import QuizForm from "@/app/component/kursus/quiz/QuizForm";
-import QuizResult from "@/app/component/kursus/quiz/QuizResult";
-import AssignmentView from "@/app/component/kursus/assignment/AssignmentView";
+import StartAttemptScreen from "@/features/shared/kursus/quiz/StartAttemptScreen";
+import QuizForm from "@/features/shared/kursus/quiz/QuizForm";
+import QuizResult from "@/features/shared/kursus/quiz/QuizResult";
+import AssignmentView from "@/features/shared/kursus/assignment/AssignmentView";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { contentLoadError, latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
 import { escapeHtml, sanitizeHtml } from "@/app/lib/sanitizeHtml";
-import ContentLoadError from "@/app/component/kursus/ContentLoadError";
+import ContentLoadError from "@/features/shared/kursus/ContentLoadError";
 import { layoutImageProps, renderLayoutImage } from "@/app/lib/imageLayout";
 
 const copyIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
@@ -54,7 +54,7 @@ const parseYoutube = (md: string) => {
   });
 };
 
-const MarkdownRenderer = dynamic(() => import("@/app/component/general/MarkdownRenderer"), { ssr: false });
+const MarkdownRenderer = dynamic(() => import("@/features/shared/components/MarkdownRenderer"), { ssr: false });
 
 export default function ContentPage() {
   const { courseId, sections, setCurrentArticle, addCompletedItem, isClassExpired } = useKursusContext();

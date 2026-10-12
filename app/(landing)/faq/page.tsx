@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 import React, { useEffect, useState } from "react";
 import Cookies from "js-cookie";
-import Header from "../../component/general/Header";
-import Footer from "../../component/general/Footer";
-import Modal from "../../component/general/Modal";
-import Input from "../../component/general/Input";
-import Button from "../../component/general/Button";
+import Header from "@/features/shared/components/Header";
+import Footer from "@/features/shared/components/Footer";
+import Modal from "@/features/shared/components/Modal";
+import Input from "@/features/shared/components/Input";
+import Button from "@/features/shared/components/Button";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { postCreateQuestion } from "../../api/student/faq";
