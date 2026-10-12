@@ -1,13 +1,13 @@
-"use client";
+﻿"use client";
 import {
   getAdminDropdownCourses,
   getAdminDropdownStudents,
 } from "@/app/api/admin/dropdown-select/dropdown";
 import { postAdminFeedback } from "@/app/api/admin/feedback";
-import Button from "@/app/component/general/Button";
+import Button from "@/features/shared/components/Button";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import Input from "@/app/component/general/Input";
-import InputBasic from "@/app/component/general/InputBasic";
+import Input from "@/features/shared/components/Input";
+import InputBasic from "@/features/shared/components/InputBasic";
 import React, { useEffect, useRef, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";

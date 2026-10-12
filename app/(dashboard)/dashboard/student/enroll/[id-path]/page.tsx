@@ -1,12 +1,12 @@
-"use client";
-import Breadcrumb from "@/app/component/general/Breadcrumb";
+﻿"use client";
+import Breadcrumb from "@/features/shared/components/Breadcrumb";
 import { useParams } from "next/navigation";
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import Cookies from "js-cookie";
-import Button from "@/app/component/general/Button";
+import Button from "@/features/shared/components/Button";
 import { postAktivasiToken } from "@/app/api/learning-path/aktivasiToken";
-import Modal from "@/app/component/general/Modal";
-import Input from "@/app/component/general/Input";
+import Modal from "@/features/shared/components/Modal";
+import Input from "@/features/shared/components/Input";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { getClassroomByPath } from "@/app/api/student/path";

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -9,8 +9,8 @@ import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { ImageRespon, ImageSimple } from "@/app/interface/Image";
 import { deleteImage, findImageData, getAllImage } from "@/app/api/imageAsset";
-import Pagination from "@/app/component/general/PaginationCustom";
-import Modal from "@/app/component/general/Modal";
+import Pagination from "@/features/shared/components/PaginationCustom";
+import Modal from "@/features/shared/components/Modal";
 
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 

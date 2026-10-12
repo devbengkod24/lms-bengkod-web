@@ -1,17 +1,17 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import Cookies from "js-cookie";
-import Header from "@/app/component/general/Header";
-import Footer from "@/app/component/general/Footer";
+import Header from "@/features/shared/components/Header";
+import Footer from "@/features/shared/components/Footer";
 import { PathResponse } from "@/app/interface/LearningPath";
 import { getDetailLearningPaths } from "@/app/api/learning-path/API-LearningPath";
 import { getHomePathDetailV3, getHomePathDetail, getHomeListPath } from "@/app/api/homePage";
 import { loggedIn } from "@/app/api/checkAccessToken";
 import { getRolePath } from "@/app/lib/getRolePath";
-import SkeletonLearningPath from "@/app/component/skleton/SkeletonLearningPath";
+import SkeletonLearningPath from "@/features/shared/skeletons/SkeletonLearningPath";
 
 // Icons
 const StarIcon = () => (

@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import Modal from "@/app/component/general/Modal";
+import Modal from "@/features/shared/components/Modal";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {

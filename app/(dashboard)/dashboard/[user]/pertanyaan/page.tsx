@@ -1,12 +1,12 @@
-"use client";
+﻿"use client";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
-import Pagination from "@/app/component/general/PaginationCustom";
-import Modal from "@/app/component/general/Modal";
-import Button from "@/app/component/general/Button";
+import Pagination from "@/features/shared/components/PaginationCustom";
+import Modal from "@/features/shared/components/Modal";
+import Button from "@/features/shared/components/Button";
 import { FAQResponse } from "@/app/interface/dashboard/admin/FAQ";
 import {
   deleteAdminFAQ,
@@ -15,7 +15,7 @@ import {
   putAdminFAQ,
 } from "@/app/api/admin/faq";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import Input from "@/app/component/general/Input";
+import Input from "@/features/shared/components/Input";
 
 const HomeDashboardPertanyaan = () => {
   const access_token = Cookies.get("access_token");

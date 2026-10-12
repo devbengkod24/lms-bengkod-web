@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   deleteAdminSectionCourses,
@@ -14,13 +14,13 @@ import {
   patchReorderSubSections,
   patchReorderSubSubSections,
 } from "@/app/api/admin/course";
-import Button from "@/app/component/general/Button";
-import Input from "@/app/component/general/Input";
-import Modal from "@/app/component/general/Modal";
-import SkeletonSectionPage from "@/app/component/skleton/SkeletonSectionPage";
-import TypeIcon from "@/app/component/kursus/section/TypeIcon";
-import { readCourseTitle } from "@/app/component/kursus/form-builder/course-material";
-import { useRegisterBreadcrumbLabel } from "@/app/component/dashboard/admin/BreadcrumbLabelContext";
+import Button from "@/features/shared/components/Button";
+import Input from "@/features/shared/components/Input";
+import Modal from "@/features/shared/components/Modal";
+import SkeletonSectionPage from "@/features/shared/skeletons/SkeletonSectionPage";
+import TypeIcon from "@/features/shared/kursus/section/TypeIcon";
+import { readCourseTitle } from "@/features/shared/kursus/form-builder/course-material";
+import { useRegisterBreadcrumbLabel } from "@/features/admin/context/BreadcrumbLabelContext";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useMemo, useState } from "react";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";

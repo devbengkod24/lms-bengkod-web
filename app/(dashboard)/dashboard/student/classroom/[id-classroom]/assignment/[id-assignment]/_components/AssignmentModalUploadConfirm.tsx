@@ -1,5 +1,5 @@
-import Button from "@/app/component/general/Button";
-import Modal from "@/app/component/general/Modal";
+﻿import Button from "@/features/shared/components/Button";
+import Modal from "@/features/shared/components/Modal";
 
 const AssignmentModalUploadConfirm = ({ isOpen, onClose, onSubmit }) => {
   return (

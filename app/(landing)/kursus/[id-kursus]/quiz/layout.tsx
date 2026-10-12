@@ -1,6 +1,6 @@
-import { getCourseSections, getCourseProgress } from "@/app/api/kursusServer";
-import { KursusProvider } from "@/app/component/kursus/KursusContext";
-import KursusShell from "@/app/component/kursus/KursusShell";
+﻿import { getCourseSections, getCourseProgress } from "@/app/api/kursusServer";
+import { KursusProvider } from "@/features/shared/kursus/KursusContext";
+import KursusShell from "@/features/shared/kursus/KursusShell";
 
 interface SubSubSection {
   id: number;

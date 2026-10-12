@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useParams } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
 import {
@@ -7,7 +7,7 @@ import {
 } from "@/app/api/student/path";
 import { DetailPathResponse, PivotCourseResponse } from "@/app/interface/LearningPath";
 import PathHero from "./_components/PathHero";
-import SkeletonLearningPath from "@/app/component/skleton/SkeletonLearningPath";
+import SkeletonLearningPath from "@/features/shared/skeletons/SkeletonLearningPath";
 
 const StudentPathDetailPage = () => {
   const params = useParams<{ id: string }>();

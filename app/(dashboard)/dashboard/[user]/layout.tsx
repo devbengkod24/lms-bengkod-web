@@ -1,13 +1,13 @@
-"use client";
-import Aside from "@/app/component/dashboard/admin/Aside";
-import Footer from "@/app/component/dashboard/admin/Footer";
-import Nav from "@/app/component/dashboard/admin/Nav";
-import PageNotFound from "@/app/component/general/PageNotFound";
-import { BreadcrumbLabelProvider } from "@/app/component/dashboard/admin/BreadcrumbLabelContext";
-import { useBreadcrumbItems } from "@/app/component/dashboard/admin/breadcrumb/use-breadcrumb-items";
+﻿"use client";
+import Aside from "@/features/admin/components/Aside";
+import Footer from "@/features/admin/components/Footer";
+import Nav from "@/features/admin/components/Nav";
+import PageNotFound from "@/features/shared/components/PageNotFound";
+import { BreadcrumbLabelProvider } from "@/features/admin/context/BreadcrumbLabelContext";
+import { useBreadcrumbItems } from "@/features/admin/breadcrumb/use-breadcrumb-items";
 import { usePathname } from "next/navigation";
 import React, { useState, useEffect } from "react";
-import NotificationPopup from "@/app/component/general/NotificationPopup";
+import NotificationPopup from "@/features/shared/components/NotificationPopup";
 
 interface LayoutProps {
   children: React.ReactNode;

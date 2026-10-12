@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import {
   getAdminDropdownCourses,
   getAdminDropdownStudents,
@@ -7,10 +7,10 @@ import {
   getAdminDetailFeedback,
   putAdminFeedback,
 } from "@/app/api/admin/feedback";
-import Button from "@/app/component/general/Button";
-import Input from "@/app/component/general/Input";
+import Button from "@/features/shared/components/Button";
+import Input from "@/features/shared/components/Input";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import InputBasic from "@/app/component/general/InputBasic";
+import InputBasic from "@/features/shared/components/InputBasic";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";

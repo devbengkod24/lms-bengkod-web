@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 import Link from "next/link";
 import { Assignment, ClassroomData } from "@/app/interface/Kelas";
-import Pagination from "@/app/component/general/PaginationCustom";
+import Pagination from "@/features/shared/components/PaginationCustom";
 import { deleteAssignmentAssistant } from "@/app/api/penugasan";
 
 interface TugasSectionProps {

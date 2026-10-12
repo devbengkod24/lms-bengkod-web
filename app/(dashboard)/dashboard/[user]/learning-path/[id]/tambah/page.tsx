@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 import { getAdminListCourses } from "@/app/api/admin/course";
 import { postAdminLearningPath } from "@/app/api/admin/learning-path";
 import { postAdminLearningPathItem } from "@/app/api/admin/learning-path-item";
-import Button from "@/app/component/general/Button";
+import Button from "@/features/shared/components/Button";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import Input from "@/app/component/general/Input";
-import SearchableSelect from "@/app/component/general/SearchableSelect";
+import Input from "@/features/shared/components/Input";
+import SearchableSelect from "@/features/shared/components/SearchableSelect";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";

@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Header from "@/app/component/general/Header";
-import Footer from "@/app/component/general/Footer";
+import Header from "@/features/shared/components/Header";
+import Footer from "@/features/shared/components/Footer";
 import { getPublicAllEvent } from "@/app/api/event";
 
 export default function EventPage() {

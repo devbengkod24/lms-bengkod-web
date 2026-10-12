@@ -1,6 +1,6 @@
-"use client";
-import Modal from "@/app/component/general/Modal";
-import Keterangan from "@/app/component/general/Keterangan";
+﻿"use client";
+import Modal from "@/features/shared/components/Modal";
+import Keterangan from "@/features/shared/components/Keterangan";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 
@@ -11,7 +11,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { getAllAbsence, postUpdateStatusAbsence, getAbsenceStats } from "@/app/api/absence";
-import Pagination from "@/app/component/general/PaginationCustom";
+import Pagination from "@/features/shared/components/PaginationCustom";
 import { getRole } from "@/app/api/general";
 
 // dropdown

@@ -1,12 +1,12 @@
-"use client";
+﻿"use client";
 import React, { useEffect, useState } from "react";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
-import Modal from "@/app/component/general/Modal";
+import Modal from "@/features/shared/components/Modal";
 import { getProfile } from "@/app/api/general";
-import Button from "@/app/component/general/Button";
-import Input from "@/app/component/general/Input";
-import Avatar from "@/app/component/general/Avatar";
+import Button from "@/features/shared/components/Button";
+import Input from "@/features/shared/components/Input";
+import Avatar from "@/features/shared/components/Avatar";
 import { putProfile } from "@/app/api/auth";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 

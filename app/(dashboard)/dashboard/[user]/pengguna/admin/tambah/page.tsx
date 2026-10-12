@@ -1,13 +1,13 @@
-"use client";
+﻿"use client";
 
 import {
   getDetailUserAdmin,
   postUserAdmin,
   putUserAdmin,
 } from "@/app/api/superadmin/userAdmin";
-import Button from "@/app/component/general/Button";
-import Input from "@/app/component/general/Input";
-import InputBasic from "@/app/component/general/InputBasic";
+import Button from "@/features/shared/components/Button";
+import Input from "@/features/shared/components/Input";
+import InputBasic from "@/features/shared/components/InputBasic";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { UpAdminData } from "@/app/interface/UserManagement";
 import { useSearchParams } from "next/navigation";

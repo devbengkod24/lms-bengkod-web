@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import {
   getCourseSections,
   getSubSubSectionDetail,
@@ -11,7 +11,7 @@ import type React from "react";
 import { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import dynamic from "next/dynamic";
-import ArticleLayout from "@/app/component/kursus/ArticleLayout";
+import ArticleLayout from "@/features/shared/kursus/ArticleLayout";
 import { startExam } from "@/app/api/student/exam";
 import hljs from "highlight.js";
 import "highlight.js/styles/github-dark.css";
@@ -135,7 +135,7 @@ const parseYoutube = (md: string) => {
 };
 
 const MarkdownReader = dynamic(
-  () => import("@/app/component/general/MarkdownReader"),
+  () => import("@/features/shared/components/MarkdownReader"),
   { ssr: false }
 );
 

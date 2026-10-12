@@ -1,5 +1,5 @@
-"use client";
-import { useKursusContext } from "@/app/component/kursus/KursusContext";
+﻿"use client";
+import { useKursusContext } from "@/features/shared/kursus/KursusContext";
 import { getContentDetail, submitQuizAnswer, getQuizSubmission, MySubmissionResponse, SubmitAnswerResponse } from "@/app/api/kursus";
 import { uploadFile } from "@/app/api/request";
 import { usePathname, useRouter } from "next/navigation";
@@ -8,9 +8,9 @@ import Cookies from "js-cookie";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import AssignmentView from "@/app/component/kursus/assignment/AssignmentView";
+import AssignmentView from "@/features/shared/kursus/assignment/AssignmentView";
 import { latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
-import ContentLoadError from "@/app/component/kursus/ContentLoadError";
+import ContentLoadError from "@/features/shared/kursus/ContentLoadError";
 
 export default function AssignmentPage() {
   const { courseId, sections, setCurrentArticle, isClassExpired } = useKursusContext();

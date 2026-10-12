@@ -1,28 +1,28 @@
-"use client";
+﻿"use client";
 
 import { useSearchParams, useParams, type ReadonlyURLSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useCallback, useMemo } from "react";
-import ArticleFormBuilder from "@/app/component/kursus/form-builder/ArticleFormBuilder";
+import ArticleFormBuilder from "@/features/shared/kursus/form-builder/ArticleFormBuilder";
 import ArticleWorkspace, {
   MaterialDrawer,
   MaterialDrawerButton,
   OutlinePopover,
   useWorkspaceLayout,
   type WorkspaceLayout,
-} from "@/app/component/kursus/form-builder/ArticleWorkspace";
-import CourseMaterialNav from "@/app/component/kursus/form-builder/CourseMaterialNav";
+} from "@/features/shared/kursus/form-builder/ArticleWorkspace";
+import CourseMaterialNav from "@/features/shared/kursus/form-builder/CourseMaterialNav";
 import {
   materialKey,
   useCourseMaterial,
   type MaterialState,
-} from "@/app/component/kursus/form-builder/course-material";
-import { useRegisterBreadcrumbLabels } from "@/app/component/dashboard/admin/BreadcrumbLabelContext";
-import { entityKey } from "@/app/component/dashboard/admin/breadcrumb/routes";
-import ArticleOutline from "@/app/component/kursus/form-builder/article-editor/ArticleOutline";
-import type { ArticleEditor } from "@/app/component/kursus/form-builder/article-editor/schema";
-import QuizFormBuilder from "@/app/component/kursus/form-builder/QuizFormBuilder";
-import TugasFormBuilder from "@/app/component/kursus/form-builder/TugasFormBuilder";
+} from "@/features/shared/kursus/form-builder/course-material";
+import { useRegisterBreadcrumbLabels } from "@/features/admin/context/BreadcrumbLabelContext";
+import { entityKey } from "@/features/admin/breadcrumb/routes";
+import ArticleOutline from "@/features/shared/kursus/form-builder/article-editor/ArticleOutline";
+import type { ArticleEditor } from "@/features/shared/kursus/form-builder/article-editor/schema";
+import QuizFormBuilder from "@/features/shared/kursus/form-builder/QuizFormBuilder";
+import TugasFormBuilder from "@/features/shared/kursus/form-builder/TugasFormBuilder";
 import {
   postAdminSectionCourses,
   putAdminSectionCourses,
@@ -32,8 +32,8 @@ import {
 } from "@/app/api/admin/course";
 import { toast } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import ConfirmModal from "@/app/component/general/ConfirmModal";
-import { builderTitleKey, BuilderLoadState } from "@/app/component/kursus/form-builder/shared";
+import ConfirmModal from "@/features/shared/components/ConfirmModal";
+import { builderTitleKey, BuilderLoadState } from "@/features/shared/kursus/form-builder/shared";
 
 type CategoryType = "article" | "task" | "quiz" | "assignment" | "tugas";
 

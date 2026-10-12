@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Header from "../../component/general/Header";
-import Footer from "../../component/general/Footer";
-import Button from "../../component/general/Button";
+import Header from "@/features/shared/components/Header";
+import Footer from "@/features/shared/components/Footer";
+import Button from "@/features/shared/components/Button";
 import Cookies from "js-cookie";
 import { getFeedback, postFeedback } from "../../api/student/feedback";
 import { toast, ToastContainer } from "react-toastify";

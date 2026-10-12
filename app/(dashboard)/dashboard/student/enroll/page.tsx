@@ -1,6 +1,6 @@
-"use client";
+﻿"use client";
 import { useRouter } from "next/navigation";
-import Breadcrumb from "@/app/component/general/Breadcrumb";
+import Breadcrumb from "@/features/shared/components/Breadcrumb";
 import React, { use, useEffect, useState, useCallback } from "react";
 import Cookies from "js-cookie";
 import { getPathByCategories } from "@/app/api/student/path";
