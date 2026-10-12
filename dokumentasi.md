@@ -109,3 +109,48 @@ Browser mengecilkan gambar besar dengan filter sederhana. Akibatnya screenshot 1
   - round-trip byte-identik untuk gambar berukuran;
   - payload API memuat `#w=75&a=right` setelah ukuran gambar diubah di editor.
 - Tampilan di browser dicek manual oleh pengembang.
+
+## Perbaikan hasil verifikasi FE+BE (branch `fix/verifikasi-fe`, 2026-10-09)
+
+Acuan: `lms-bengkod-api/VERIFIKASI-BUG.md` (K5/K-2, K-5, K-9, K-1, K-8) dan BARU-7 sisi FE. Pasangan BE-nya ada di `lms-bengkod-api/docs/hasil-fix-be-3.md` (branch `fix/verifikasi-be`).
+
+### Perubahan
+
+- **K5 / K-2: esai yang belum dinilai.** BE mengirim `answers[].score` sebagai string (`"10.00"`) atau `null` kalau soal manual (esai/file) belum dinilai asisten. Dulu `null` ditampilkan sebagai `0 / X poin`. Sekarang badge per soal menampilkan **"Menunggu penilaian"**, dan badge Benar/Salah tidak muncul untuk soal itu. Soal yang tidak punya baris jawaban tetap `0 / X poin`. Skor total (`score` di `AssignmentView`, = `best_score`) tetap `number` karena BE mengirimnya sebagai angka.
+- **K-5: detail validasi 422.** `getApiErrorMessage` kini juga membaca `meta.errors` (format validasi dari Handler BE, dipakai submit, penilaian, dan reorder), dengan urutan field yang sama seperti `meta.error`. Jadi FE menampilkan pesan per field, bukan hanya "Data yang dikirim tidak valid". File ini tidak lagi memakai `any`: input bertipe `unknown` dan dibaca lewat type guard `isObject` + helper `pick`.
+- **K-9: layout kursus.** `[type]/layout.tsx` hanya memanggil `sections?include_progress=true` sekali. Judul kursus diambil dari respons yang sama, dan `getCourseInfo` dihapus. Request BE per render layout turun dari 3 ke 2 (`sections` + `/progress`). Setelah fix BE BARU-4, angka `/progress` dan `include_progress` identik.
+- **K-8:** helper mati `getAdminSectionCourseBaru` (path tanpa `/api`) dihapus dari `app/api/admin/course.ts`.
+- **BARU-7 (FE):** BE kini membatasi `POST …/start` ke mahasiswa. Di halaman `quiz/[id]`, staf (admin/dosen/asisten/superadmin) yang membuka Final Quiz bertimer tidak lagi memanggil `/start`; tombol Mulai langsung membuka soal tanpa sesi dan timer. Ini sama dengan `QuizForm`, yang sejak dulu mematikan timer dan autosave untuk staf.
+  - Catatan, tidak diubah: `isAdminOrAsisten` tidak mencakup `superadmin`. Akibatnya `QuizForm` tetap mengirim autosave tiap 30 detik untuk superadmin; BE membalas 404 (tanpa sesi) dan error itu diabaikan diam-diam (`silent fail`). Tidak ada efek di tampilan.
+- **K-1: hasil cek, tanpa perubahan kode.**
+  - `verifikasi-sertifikat/page.tsx` sudah punya cabang 429; setelah fix Handler BE (BARU-2), BE mengirim 429 (terbukti lewat request asli: request ke-61 → 429 + `Retry-After`).
+  - Tidak ada kode FE yang memperlakukan 403 sebagai logout/redirect. Interceptor di `app/api/request.ts` hanya bereaksi pada 401.
+  - Fallback v3 → v2 saat 500 (`app/api/student/path.ts`, `getClassroomDetail3`, `getGradesByClassroom3`) tetap benar: route v3 itu memakai `role:student` dan try/catch, jadi 500 asli tetap 500. Bedanya hanya 429 yang kini dilempar langsung, tidak lagi memicu fallback.
+
+### File yang diubah
+
+| File | Perubahan |
+|---|---|
+| `app/component/kursus/quiz/QuizResult.tsx` | `SubmittedAnswer.score: string \| null`; `getScoreForQuestion` mengembalikan `null` untuk soal yang belum dinilai; badge "Menunggu penilaian"; Benar/Salah hanya kalau sudah dinilai |
+| `app/component/kursus/assignment/AssignmentView.tsx` | `getSubmittedScore: (blockId) => string \| null`; helper `pointsLabel` untuk badge esai dan upload file |
+| `app/(landing)/kursus/[id-kursus]/[type]/[id]/page.tsx` | state jawaban tugas bertipe `SubmissionAnswer[]`; skor per jawaban tanpa `?? 0` |
+| `app/(landing)/kursus/[id-kursus]/assignment/[id]/page.tsx` | sama seperti di atas (pemanggil `AssignmentView` yang lain) |
+| `app/lib/apiErrors.ts` | baca `meta.errors`; `any` diganti `unknown` + type guard; `getApiSuccessMessage` hanya mengembalikan string |
+| `app/(landing)/kursus/[id-kursus]/[type]/layout.tsx` | satu request `sections`, `getCourseInfo` dihapus |
+| `app/(landing)/kursus/[id-kursus]/quiz/[id]/page.tsx` | `/start` hanya dipanggil kalau `isTimedQuiz && isStudent` |
+| `app/api/admin/course.ts` | hapus `getAdminSectionCourseBaru` |
+| `_verifikasi/bukti-logika.test.ts` (di-ignore git) | regex REGRESI B3 → `loadState`; asersi B3e disesuaikan dengan key judul artikel `title_${itemId}` (keputusan merge `revisi/ui-kursus`); jumlah titik D1 → 5; 5 check REGRESI baru (K5, K-5, K-9, K-8, BARU-7) |
+| `_verifikasi/cek-silang/quizresult-kunci.test.ts`, `_verifikasi/ui-dom.test.ts` (di-ignore git) | fixture skor per jawaban memakai string, sesuai respons BE (dibutuhkan `tsc` setelah tipe dikoreksi) |
+
+### Verifikasi
+
+- `npx tsc --noEmit`: 0 error.
+- `npx next lint`: 0 error, 70 warning (45 `react-hooks/exhaustive-deps`, 25 `@next/next/no-img-element`), sama dengan baseline.
+- `npx tsx _verifikasi/bukti-logika.test.ts`: 45 lolos (40 lama + 5 baru).
+- `npx tsx _verifikasi/cek-silang/quizresult-kunci.test.ts`: 4/4 OK.
+- Uji mutasi: 6 fix FE dibalik satu per satu (QuizResult, AssignmentView, `?? 0`, `meta.errors`, dua request layout, `isStudent`), dan `bukti-logika` gagal di keenamnya.
+- `ui-dom.test.ts` dan `sanitize-dom.test.ts` tidak dijalankan (butuh jsdom). `npm run build` tidak dijalankan karena dev server sedang berjalan.
+- Tampilan dicek manual oleh pengembang:
+  - Kuis/tugas berisi esai yang belum dinilai → badge "Menunggu penilaian".
+  - Penilaian/reorder yang ditolak validasi → pesan per field.
+  - Staf membuka Final Quiz → bisa melihat soal tanpa timer.

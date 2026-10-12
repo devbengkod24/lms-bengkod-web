@@ -1,6 +1,6 @@
 ﻿"use client";
 import { useKursusContext } from "@/features/shared/kursus/KursusContext";
-import { getContentDetail, submitQuizAnswer, getQuizSubmission, MySubmissionResponse, SubmitAnswerResponse } from "@/app/api/kursus";
+import { getContentDetail, submitQuizAnswer, getQuizSubmission, MySubmissionResponse, SubmissionAnswer, SubmitAnswerResponse } from "@/app/api/kursus";
 import { uploadFile } from "@/app/api/request";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -27,7 +27,7 @@ export default function AssignmentPage() {
   const [submissionStatus, setSubmissionStatus] = useState<string>("");
   const [submittedAt, setSubmittedAt] = useState<string>("");
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [submittedAnswers, setSubmittedAnswers] = useState<{ builder_field_id: number; value_text: string; score?: string | number }[]>([]);
+  const [submittedAnswers, setSubmittedAnswers] = useState<SubmissionAnswer[]>([]);
   const [score, setScore] = useState(0);
   const [latestScore, setLatestScore] = useState<number | undefined>(undefined);
   const [totalPoints, setTotalPoints] = useState<number | undefined>(undefined);
@@ -214,8 +214,10 @@ export default function AssignmentPage() {
   const isPendingGrading = submissionStatus === "PENDING_GRADING";
   const getSubmittedAnswer = (blockId: number) =>
     submittedAnswers.find((a) => a.builder_field_id === blockId)?.value_text || "";
-  const getSubmittedScore = (blockId: number) =>
-    submittedAnswers.find((a) => a.builder_field_id === blockId)?.score ?? 0;
+  const getSubmittedScore = (blockId: number) => {
+    const answer = submittedAnswers.find((a) => a.builder_field_id === blockId);
+    return answer ? answer.score : "0";
+  };
 
   return (
     <div className="w-full">

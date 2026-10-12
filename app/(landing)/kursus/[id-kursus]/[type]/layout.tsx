@@ -59,34 +59,15 @@ async function getSectionsData(courseId: number) {
         })),
       })),
     })) as Section[];
-    return { mapped, raw: publishedSectionsData };
+    const title: string = response.data?.course?.title || response.course?.title || "Course";
+    return { mapped, raw: publishedSectionsData, title };
   } catch (error: any) {
     if (error?.status === 423) {
       
     } else {
       
     }
-    return { mapped: [], raw: [] };
-  }
-}
-
-async function getCourseInfo(courseId: number) {
-  try {
-    const response = await getCourseSections(courseId);
-    return {
-      title: response.data?.course?.title || response.course?.title || "Course",
-      progress: response.data?.course_progress || 0,
-    };
-  } catch (error: any) {
-    if (error?.status === 423) {
-      
-    } else {
-      
-    }
-    return {
-      title: "Course",
-      progress: 0,
-    };
+    return { mapped: [], raw: [], title: "Course" };
   }
 }
 
@@ -136,10 +117,7 @@ export default async function KursusLayout({
   const { "id-kursus": courseId } = await params;
   const idKursus = Number(courseId);
 
-  const [sectionsResult, courseInfo] = await Promise.all([
-    getSectionsData(idKursus),
-    getCourseInfo(idKursus),
-  ]);
+  const sectionsResult = await getSectionsData(idKursus);
   const sections = sectionsResult.mapped;
   const progressData = await getProgressData(idKursus, sectionsResult.raw);
 
@@ -147,7 +125,7 @@ export default async function KursusLayout({
     <KursusProvider
       courseId={courseId}
       initialSections={sections}
-      initialTitle={courseInfo.title}
+      initialTitle={sectionsResult.title}
       initialProgress={progressData.progress}
       initialCompletedItems={progressData.completedItems}
     >

@@ -343,8 +343,8 @@ export default function QuizPage() {
               autoSubmitCalledRef.current = false;
               latestAnswersRef.current = [];
 
-              if (isTimedQuiz) {
-                // Final Quiz bertimer → panggil /start endpoint
+              if (isTimedQuiz && isStudent) {
+                // Final Quiz bertimer → panggil /start endpoint (staf preview tanpa sesi/timer)
                 sessionStorage.setItem(SESSION_KEY, "1");
                 const lockStatus = await lockTimer.start();
                 if (lockStatus === "started" || lockStatus === "no-duration") {
