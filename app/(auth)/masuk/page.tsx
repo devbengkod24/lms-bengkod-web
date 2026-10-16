@@ -28,6 +28,7 @@ const MasukPage = () => {
     lecture: "/dashboard/dosen",
     admin: "/dashboard/admin",
     superadmin: "/dashboard/superadmin",
+    alumni: "/dashboard/alumni",
   };
 
   const router = useRouter();
