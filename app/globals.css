@@ -321,3 +321,53 @@ html::-webkit-scrollbar {
 .markdown-preview .hljs {
   background: transparent !important;
 }
+
+/* =========================================================
+   MAINTENANCE SCREEN MOTION
+   ========================================================= */
+
+@keyframes bk-gear-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bk-dot-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes bk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bk-gear {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bk-gear-spin 28s linear infinite;
+}
+
+.bk-dot {
+  animation: bk-dot-pulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.bk-spin {
+  animation: bk-spin 0.7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-gear,
+  .bk-dot,
+  .bk-spin {
+    animation: none;
+  }
+}
