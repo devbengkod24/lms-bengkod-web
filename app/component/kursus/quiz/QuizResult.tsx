@@ -82,11 +82,11 @@ export default function QuizResult({
     return latest?.value_text || "";
   };
 
-  const getScoreForQuestion = (questionId: number) => {
+  const getScoreForQuestion = (questionId: number): string | null => {
     // Ambil score dari LATEST attempt (last in array for that questionId)
     const matches = answers.filter((a) => a.builder_field_id === questionId);
     const latest = matches[matches.length - 1];
-    if (latest?.score === undefined || latest?.score === null) return "0";
+    if (latest?.score === undefined || latest?.score === null) return null;
     return String(latest.score);
   };
 
@@ -147,6 +147,7 @@ export default function QuizResult({
         {questions.map((q, index) => {
           const studentAnswer = getAnswerForQuestion(q.id);
           const studentScore = getScoreForQuestion(q.id);
+          const unscored = studentScore === null;
 
           return (
             <div key={q.id} className="bg-white rounded-xl shadow-sm border border-neutral4 p-6 flex flex-col">
@@ -154,11 +155,20 @@ export default function QuizResult({
               <div className="flex items-center justify-end mb-3">
                 <div className="flex items-center gap-2">
                   <div className="px-3 py-1 bg-[#E8F0FE] text-[#1A73E8] text-xs font-semibold rounded-full">
-                    {formatScore(studentScore)} / {q.points} poin
+                    {unscored ? (
+                      <span className="text-amber-600">Belum dinilai / {q.points} poin</span>
+                    ) : (
+                      <>{formatScore(studentScore as string)} / {q.points} poin</>
+                    )}
                   </div>
                   {(q.type === "single" || q.type === "multiple" || isShortText(q.type) || isNumber(q.type)) && (
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${Number(studentScore) > 0 ? "bg-blue-100 text-blue-600" : "bg-red-100 text-red-600"}`}>
                       {Number(studentScore) > 0 ? "Benar" : "Salah"}
+                    </span>
+                  )}
+                  {isLongText(q.type) && unscored && (
+                    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700">
+                      Belum dinilai
                     </span>
                   )}
                 </div>

@@ -25,6 +25,7 @@ interface QuizFormProps {
   questions: QuizQuestion[];
   isAdminOrAsisten?: boolean;
   onSubmit: (answers: { builder_field_id: number; value_text: string }[]) => void;
+  onAnswersChange?: (answers: { builder_field_id: number; value_text: string }[]) => void;
   quizTitle?: string;
   // Prop untuk restore jawaban (dari restored_answers /start)
   initialAnswers?: { builder_field_id: number; value_text: string }[];
@@ -39,6 +40,7 @@ export default function QuizForm({
   questions,
   isAdminOrAsisten = false,
   onSubmit,
+  onAnswersChange,
   quizTitle,
   initialAnswers,
   isTimedQuiz = false,
@@ -50,8 +52,18 @@ export default function QuizForm({
   const buildInitialState = (): Record<number, string | string[]> => {
     if (!initialAnswers || initialAnswers.length === 0) return {};
     const result: Record<number, string | string[]> = {};
+    const multipleIds = new Set(
+      questions.filter((q) => q.type === "multiple").map((q) => q.id)
+    );
     initialAnswers.forEach(({ builder_field_id, value_text }) => {
-      result[builder_field_id] = value_text;
+      if (multipleIds.has(builder_field_id) && typeof value_text === "string") {
+        result[builder_field_id] = value_text
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+      } else {
+        result[builder_field_id] = value_text;
+      }
     });
     return result;
   };
@@ -63,6 +75,19 @@ export default function QuizForm({
   const answersRef = useRef(answers);
   useEffect(() => {
     answersRef.current = answers;
+  }, [answers]);
+
+  const onAnswersChangeRef = useRef(onAnswersChange);
+  useEffect(() => {
+    onAnswersChangeRef.current = onAnswersChange;
+  }, [onAnswersChange]);
+  useEffect(() => {
+    const formatted = Object.entries(answers).map(([qId, value]) => ({
+      builder_field_id: Number(qId),
+      value_text: Array.isArray(value) ? value.join(", ") : value,
+    }));
+    onAnswersChangeRef.current?.(formatted);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answers]);
 
   // ── Autosave interval (hanya untuk Final Quiz bertimer, bukan admin/asisten) ──
@@ -106,7 +131,12 @@ export default function QuizForm({
 
   const handleMultipleChoice = (questionId: number, optionLabel: string, checked: boolean) => {
     setAnswers((prev) => {
-      const current = (prev[questionId] as string[]) || [];
+      const raw = prev[questionId];
+      const current: string[] = Array.isArray(raw)
+        ? raw
+        : typeof raw === "string" && raw
+          ? raw.split(",").map((s) => s.trim()).filter(Boolean)
+          : [];
       if (checked) {
         return { ...prev, [questionId]: [...current, optionLabel] };
       } else {
@@ -220,7 +250,12 @@ export default function QuizForm({
             {q.type === "multiple" && q.options && (
               <div className={isAdminOrAsisten ? "space-y-3 mb-2" : "space-y-2 mb-2"}>
                 {q.options.map((opt) => {
-                  const selectedOptions = (answers[q.id] as string[]) || [];
+                  const rawSelected = answers[q.id];
+                  const selectedOptions: string[] = Array.isArray(rawSelected)
+                    ? rawSelected
+                    : typeof rawSelected === "string" && rawSelected
+                      ? rawSelected.split(",").map((s) => s.trim()).filter(Boolean)
+                      : [];
                   const isSelected = selectedOptions.includes(opt.label);
                   const isCorrect = isAdminOrAsisten && opt.is_correct === true;
                   

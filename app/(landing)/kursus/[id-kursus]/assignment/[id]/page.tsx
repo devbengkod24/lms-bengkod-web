@@ -26,7 +26,8 @@ export default function AssignmentPage() {
   const [submissionStatus, setSubmissionStatus] = useState<string>("");
   const [submittedAt, setSubmittedAt] = useState<string>("");
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [submittedAnswers, setSubmittedAnswers] = useState<{ builder_field_id: number; value_text: string; score?: string | number }[]>([]);
+  const [submittedAnswers, setSubmittedAnswers] = useState<{ builder_field_id: number; value_text: string; score?: string | number | null; is_best?: boolean }[]>([]);
+  const [bestScore, setBestScore] = useState<number>(0);
 
   let userRole = Cookies.get("user_role") || "unknown";
   if (userRole === "assistant") userRole = "asisten";
@@ -108,6 +109,7 @@ export default function AssignmentPage() {
               setSubmissionStatus(submissionData.status || "");
               setSubmittedAt(submissionData.last_attempted_at || "");
               setSubmittedAnswers(submissionData.answers || []);
+              setBestScore(Number(submissionData.best_score ?? submissionData.score ?? 0));
               setIsSubmitted(true);
             }
           } catch {
@@ -136,6 +138,23 @@ export default function AssignmentPage() {
     // FE-3: Cek deadline sebelum mulai upload/submit
     if (assignmentData?.end_time && new Date(assignmentData.end_time).getTime() < Date.now()) {
       toast.error("Batas waktu pengumpulan tugas telah berakhir.", { autoClose: false });
+      return;
+    }
+    const missing = (assignmentData?.builder_fields || []).filter((b: any) => {
+      if (b.is_locked) return false;
+      if (b.type === "file" || b.type === "file_upload") {
+        return !uploadedFiles[String(b.id)];
+      }
+      if (b.type === "longtext") {
+        const textarea = document.querySelector<HTMLTextAreaElement>(
+          `textarea[data-block-id="${b.id}"]`
+        );
+        return !textarea?.value.trim();
+      }
+      return false;
+    });
+    if (missing.length > 0) {
+      toast.error("Lengkapi semua soal upload/essay sebelum mengumpulkan.", { autoClose: false });
       return;
     }
     setIsSubmitting(true);
@@ -176,6 +195,7 @@ export default function AssignmentPage() {
       setSubmissionStatus(submissionData.status || "");
       setSubmittedAt(submissionData.last_attempted_at || "");
       setSubmittedAnswers(submissionData.answers || []);
+      setBestScore(Number(submissionData.best_score ?? submissionData.score ?? 0));
       setIsSubmitted(true);
       toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
     } catch (error: any) {
@@ -198,11 +218,12 @@ export default function AssignmentPage() {
   }
 
   const isPendingGrading = submissionStatus === "PENDING_GRADING";
+  const bestAnswers = submittedAnswers.filter((a) => a.is_best !== false);
   const getSubmittedAnswer = (blockId: number) =>
-    submittedAnswers.find((a) => a.builder_field_id === blockId)?.value_text || "";
+    bestAnswers.find((a) => a.builder_field_id === blockId)?.value_text || "";
   const getSubmittedScore = (blockId: number) =>
-    submittedAnswers.find((a) => a.builder_field_id === blockId)?.score ?? 0;
-  const totalScore = Number(submittedAnswers.reduce((sum, a) => sum + Number(a.score ?? 0), 0));
+    bestAnswers.find((a) => a.builder_field_id === blockId)?.score ?? null;
+  const totalScore = bestScore;
 
   return (
     <div className="w-full">

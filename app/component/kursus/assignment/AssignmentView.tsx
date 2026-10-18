@@ -21,7 +21,7 @@ interface AssignmentViewProps {
   score: number;
   totalPoints?: number;
   getSubmittedAnswer: (blockId: number) => string;
-  getSubmittedScore: (blockId: number) => number | string;
+  getSubmittedScore: (blockId: number) => number | string | null;
   uploadedFiles: Record<string, File | null>;
   setUploadedFiles: React.Dispatch<React.SetStateAction<Record<string, File | null>>>;
   isSubmitting: boolean;
@@ -127,7 +127,15 @@ export default function AssignmentView({
                     </p>
                     {(block.points !== undefined && block.points !== null) && (
                       <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
-                        {isSubmitted ? `${Number(getSubmittedScore(block.id))} / ${block.points} poin` : `${block.points} poin`}
+                        {isSubmitted ? (
+                          getSubmittedScore(block.id) == null ? (
+                            <span className="text-amber-600">Belum dinilai / {block.points} poin</span>
+                          ) : (
+                            `${Number(getSubmittedScore(block.id))} / ${block.points} poin`
+                          )
+                        ) : (
+                          `${block.points} poin`
+                        )}
                       </span>
                     )}
                   </div>
@@ -198,7 +206,15 @@ export default function AssignmentView({
                     </p>
                     {(block.points !== undefined && block.points !== null) && (
                       <span className="ml-auto text-[12px] font-medium bg-gray-50 border border-gray-200 rounded-full px-2.5 py-0.5 text-gray-500">
-                        {isSubmitted ? `${Number(getSubmittedScore(block.id))} / ${block.points} poin` : `${block.points} poin`}
+                        {isSubmitted ? (
+                          getSubmittedScore(block.id) == null ? (
+                            <span className="text-amber-600">Belum dinilai / {block.points} poin</span>
+                          ) : (
+                            `${Number(getSubmittedScore(block.id))} / ${block.points} poin`
+                          )
+                        ) : (
+                          `${block.points} poin`
+                        )}
                       </span>
                     )}
                   </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Poppins } from "next/font/google";
 import "./globals.css";
+import MaintenanceInterceptor from "./component/general/MaintenanceInterceptor";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -19,7 +20,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-color-mode="light" suppressHydrationWarning>
-      <body className={poppins.className}>{children}</body>
+      <body className={poppins.className}>
+        <MaintenanceInterceptor />
+        {children}
+      </body>
     </html>
   );
 }

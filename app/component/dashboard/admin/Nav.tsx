@@ -78,12 +78,7 @@ const Nav = ({ open, setOpen, breadcrumbItems = [] }: NavProps) => {
   };
 
   const handleLogout = async () => {
-    try {
-      await logout();
-      window.location.href = "/";
-    } catch (error) {
-      
-    }
+    await logout();
   };
 
   // Skeleton component
