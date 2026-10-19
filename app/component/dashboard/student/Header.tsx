@@ -56,12 +56,7 @@ const StudentHeader = () => {
   }, []);
 
   const handleLogout = async () => {
-    try {
-      await logout();
-      window.location.href = "/";
-    } catch (error) {
-      
-    }
+    await logout();
   };
 
   return (
