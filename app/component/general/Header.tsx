@@ -46,12 +46,7 @@ const Header = () => {
 
   const handleLogout = async () => {
     if (login) {
-      try {
-        await logout();
-        window.location.href = "/";
-      } catch (error) {
-        
-      }
+      await logout();
     }
   };
 

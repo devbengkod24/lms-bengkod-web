@@ -488,6 +488,24 @@ export default function ContentPage() {
       return;
     }
 
+    const missing = (assignmentBlocks as any[]).filter((b) => {
+      if (b.is_locked) return false;
+      if (b.type === "file" || b.type === "file_upload") {
+        return !uploadedFiles[String(b.id)];
+      }
+      if (b.type === "longtext") {
+        const textarea = document.querySelector<HTMLTextAreaElement>(
+          `textarea[data-block-id="${b.id}"]`
+        );
+        return !textarea?.value.trim();
+      }
+      return false;
+    });
+    if (missing.length > 0) {
+      toast.error("Lengkapi semua soal upload/essay sebelum mengumpulkan.", { autoClose: false });
+      return;
+    }
+
     setIsAssignmentSubmitting(true);
     try {
       const answers: { builder_field_id: number; value_text: string }[] = [];
@@ -537,10 +555,10 @@ export default function ContentPage() {
   };
 
   const getAssignmentSubmittedAnswer = (blockId: number) =>
-    assignmentSubmittedAnswers.find((a) => a.builder_field_id === blockId)?.value_text || "";
+    assignmentSubmittedAnswers.filter((a: any) => (a as any).is_best !== false).find((a) => a.builder_field_id === blockId)?.value_text || "";
 
   const getAssignmentSubmittedScore = (blockId: number) =>
-    assignmentSubmittedAnswers.find((a) => a.builder_field_id === blockId)?.score ?? 0;
+    assignmentSubmittedAnswers.filter((a: any) => (a as any).is_best !== false).find((a) => a.builder_field_id === blockId)?.score ?? null;
 
   const isAssignmentPendingGrading = assignmentSubmissionStatus === "PENDING_GRADING";
 
