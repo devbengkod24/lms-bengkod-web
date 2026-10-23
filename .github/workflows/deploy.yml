@@ -1,26 +1,77 @@
-name: Deploy Bengkel Koding Web
+name: Build & Deploy Bengkel Koding Web
 
 on:
   push:
     branches:
       - development
-      - production
-  pull_request:
-    types:
-      - closed
-    branches:
-      - development
-      - production
+      - production_v3
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/bengkelkodingdev/bengkelkoding-web-v2
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # Nilai NEXT_PUBLIC_* disimpan sebagai Variables di GitHub Environment "production" / "development"
+    environment: ${{ github.ref_name == 'production_v3' && 'production' || 'development' }}
 
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Deploy to VPS
+      - name: Set deploy target
+        run: |
+          if [ "${{ github.ref_name }}" = "production_v3" ]; then
+            echo "DEPLOY_DIR=/opt/lms/production/fe" >> $GITHUB_ENV
+          else
+            echo "DEPLOY_DIR=/opt/lms/staging/fe" >> $GITHUB_ENV
+          fi
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build & push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.ref_name }}
+            ${{ env.IMAGE }}:${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_API_URL_BENGKEL_KODING=${{ vars.NEXT_PUBLIC_API_URL_BENGKEL_KODING }}
+            NEXT_PUBLIC_API_LOGIN_WITH_GOOGLE=${{ vars.NEXT_PUBLIC_API_LOGIN_WITH_GOOGLE }}
+            NEXT_PUBLIC_IMAGE_DOMAINS=${{ vars.NEXT_PUBLIC_IMAGE_DOMAINS }}
+            NEXT_PUBLIC_RECAPTCHA_SITE_KEY=${{ vars.NEXT_PUBLIC_RECAPTCHA_SITE_KEY }}
+            NEXT_PUBLIC_REGISTER_SECRET=${{ vars.NEXT_PUBLIC_REGISTER_SECRET }}
+          cache-from: type=gha,scope=${{ github.ref_name }}
+          cache-to: type=gha,mode=max,scope=${{ github.ref_name }}
+
+      - name: Copy docker-compose.yml to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: docker-compose.yml
+          target: ${{ env.DEPLOY_DIR }}
+
+      - name: Deploy to server
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -28,44 +79,11 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
             set -e
+            cd ${{ env.DEPLOY_DIR }}
+            echo "Deploying ${{ github.ref_name }} (${{ github.sha }}) to $PWD"
 
-            echo "=== Detect branch ==="
-            echo "GitHub ref: ${{ github.ref }}"
+            docker compose pull
+            docker compose up -d --remove-orphans
 
-            if [ "${{ github.ref }}" = "refs/heads/production" ]; then
-              echo "Deploying PRODUCTION"
-              APP_DIR="$HOME/Bengkel Koding/bengkelkoding-web-v2-newdomain"
-              GIT_BRANCH="production"
-              PM2_NAME="bengkelkoding"
-            elif [ "${{ github.ref }}" = "refs/heads/development" ]; then
-              echo "Deploying DEVELOPMENT"
-              APP_DIR="$HOME/Bengkel Koding/dev-bengkelkoding-web-v2"
-              GIT_BRANCH="development"
-              PM2_NAME="dev-bengkelkoding-web"
-            else
-              echo "❌ Branch not recognized"
-              exit 1
-            fi
-
-            echo "=== Load NVM & Node ==="
-            export NVM_DIR="$HOME/.nvm"
-            [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-            nvm use 18
-
-            echo "=== Move to project directory ==="
-            cd "$APP_DIR"
-
-            echo "=== Pull latest source code ==="
-            git fetch origin
-            git reset --hard origin/$GIT_BRANCH
-
-            echo "=== Install dependencies ==="
-            npm ci
-
-            echo "=== Build application ==="
-            npm run build
-
-            echo "=== Restart PM2 ==="
-            pm2 restart "$PM2_NAME"
-
-            echo "✅ Deployment finished for $GIT_BRANCH"
+            docker image prune -f
+            echo "Deployment finished for ${{ github.ref_name }}."
