@@ -1,0 +1,10 @@
+# Dipakai di server: /opt/lms/production/fe (TAG=production_v3, HOST_PORT=3030)
+#                    /opt/lms/staging/fe  (TAG=development,   HOST_PORT=3031)
+# TAG & HOST_PORT dibaca dari .env di folder yang sama.
+services:
+  web:
+    image: ghcr.io/bengkelkodingdev/bengkelkoding-web-v2:${TAG}
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:${HOST_PORT}:3000"
