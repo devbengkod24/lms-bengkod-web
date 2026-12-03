@@ -27,6 +27,7 @@ export interface QuestionOption {
 
 export interface QuizQuestion {
   id: string;
+  builder_field_id?: number | null;
   type: QuestionType;
   question: string;
   options?: QuestionOption[];
@@ -389,6 +390,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                     : undefined;
                   return {
                     id: `q_${Date.now()}_${idx}`,
+                    builder_field_id: f.id || null,
                     type: f.type,
                     question: f.content || "",
                     options: newOptions,
@@ -521,6 +523,7 @@ const QuizFormBuilder: React.FC<QuizFormBuilderProps> = ({
                   : undefined;
                 return {
                   id: `q_${Date.now()}_${idx}`,
+                  builder_field_id: f.id || null,
                   type: f.type,
                   question: f.content || "",
                   points: f.points || 1,

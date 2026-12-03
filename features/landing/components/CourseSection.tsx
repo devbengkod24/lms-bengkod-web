@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-
 interface Course {
   id: number;
   image: string;
@@ -283,10 +281,9 @@ export default function CourseSection({
                   {pathDetail.courses.map((course) => {
                     const gradient = thumbGradients[course.id % 3];
                     return (
-                      <Link
+                      <div
                         key={course.id}
-                        href={`/kursus/${course.id}`}
-                        className="rounded-xl overflow-hidden border border-slate-100 bg-white hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
+                        className="rounded-xl overflow-hidden border border-slate-100 bg-white"
                       >
                         {/* Thumbnail */}
                         <div
@@ -327,7 +324,7 @@ export default function CourseSection({
                             <StarRating rating={course.rating} />
                           </div>
                         </div>
-                      </Link>
+                      </div>
                     );
                   })}
                 </div>

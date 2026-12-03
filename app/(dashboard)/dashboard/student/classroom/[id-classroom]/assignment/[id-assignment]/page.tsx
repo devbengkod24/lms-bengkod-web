@@ -11,6 +11,7 @@ import {
 import { uploadFile } from "@/app/api/request";
 import ConfirmModal from "@/features/shared/components/ConfirmModal";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+import { parseFileValue, serializeFileAnswer } from "@/app/lib/formatFile";
 
 const StudentClassroomTaskDetailPage = () => {
   const params = useParams();
@@ -102,19 +103,36 @@ const StudentClassroomTaskDetailPage = () => {
     fetchAssignmentDetail();
   }, [fetchAssignmentDetail]);
 
+  useEffect(() => {
+    if (!isSubmitting) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isSubmitting]);
+
   const handleSubmit = async () => {
+    if (assignmentData?.end_time && new Date(assignmentData.end_time).getTime() < Date.now()) {
+      toast.error("Batas waktu pengumpulan tugas telah berakhir.");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const answers: { builder_field_id: number; value_text: string }[] = [];
       if (assignmentData?.builder_fields) {
         for (const block of assignmentData.builder_fields) {
           if (block.is_locked) continue;
-          if (block.type === "file") {
+          if (block.type === "file" || block.type === "file_upload") {
             const blockKey = String(block.id);
             const file = uploadedFiles[blockKey];
             if (file) {
               const uploadData = await uploadFile(file);
-              answers.push({ builder_field_id: block.id, value_text: uploadData.url });
+              const originalName = file.name || (uploadData as any).file_name || "File jawaban";
+              const answerValue = serializeFileAnswer(uploadData.url, originalName);
+              answers.push({ builder_field_id: block.id, value_text: answerValue });
             }
           }
           if (block.type === "longtext") {
@@ -183,18 +201,19 @@ const StudentClassroomTaskDetailPage = () => {
   };
 
   const getLampiran = (block: any) => {
-    const content = block.content;
-    if (!content || content === "-") return { hasFile: false, fileName: null, fileUrl: null };
-    if (content.startsWith("http")) {
-      return { hasFile: true, fileName: content.split("/").pop() || "File", fileUrl: content };
+    if (block.file_url || block.file_name) {
+      return {
+        hasFile: true,
+        fileName: block.file_name || (block.file_url ? block.file_url.split("/").pop() : "File"),
+        fileUrl: block.file_url || block.content || "#",
+      };
     }
-    try {
-      const parsed = JSON.parse(content);
-      if (parsed.uploadedFileName) {
-        return { hasFile: true, fileName: parsed.uploadedFileName, fileUrl: parsed.uploadedFileUrl || "#" };
-      }
-    } catch {}
-    return { hasFile: false, fileName: null, fileUrl: null };
+    const parsed = parseFileValue(block.content);
+    return {
+      hasFile: parsed.hasFile,
+      fileName: parsed.fileName,
+      fileUrl: parsed.fileUrl,
+    };
   };
 
   if (loading) {
@@ -563,17 +582,17 @@ const StudentClassroomTaskDetailPage = () => {
                       )}
                     </>
                   ) : (() => {
-                    const submittedFileUrl = getSubmittedAnswer(block.id);
-                    const submittedFileName = submittedFileUrl ? submittedFileUrl.split("/").pop() : null;
-                    return submittedFileName ? (
+                    const submittedRaw = getSubmittedAnswer(block.id);
+                    const parsed = parseFileValue(submittedRaw);
+                    return parsed.hasFile && parsed.fileUrl ? (
                       <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2">
                         <div className="w-8 h-8 bg-green-100 rounded-md flex items-center justify-center flex-shrink-0">
                           <svg className="w-4 h-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <polyline points="20 6 9 17 4 12" />
                           </svg>
                         </div>
-                        <span className="flex-1 text-[13px] text-gray-700 truncate">{submittedFileName}</span>
-                        <a href={submittedFileUrl} target="_blank" rel="noopener noreferrer"
+                        <span className="flex-1 text-[13px] text-gray-700 truncate">{parsed.fileName}</span>
+                        <a href={parsed.fileUrl} target="_blank" rel="noopener noreferrer"
                           className="text-[13px] text-blue-600 font-medium flex items-center gap-1 hover:underline flex-shrink-0">
                           Lihat
                           <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

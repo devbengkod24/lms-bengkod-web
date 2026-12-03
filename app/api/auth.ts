@@ -45,6 +45,9 @@ export const logout = async (): Promise<void> => {
     // Token mati/expired: sesi lokal tetap dibersihkan supaya pemanggil selalu bisa redirect.
   } finally {
     clearSessionCookies();
+    if (typeof window !== "undefined") {
+      window.location.href = "/masuk";
+    }
   }
 };
 

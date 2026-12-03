@@ -7,6 +7,7 @@ import { gradeSubmission, isManualGradingField } from "@/app/api/kursus";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
+import { parseFileValue } from "@/app/lib/formatFile";
 
 export default function QuizGradePage() {
   const params = useParams();
@@ -194,10 +195,10 @@ export default function QuizGradePage() {
         // LOCKED = instruksi/soal
         if (isLocked) {
           // locked file = lampiran ketentuan soal
-          if (q.type === "file") {
-            const fileConfig = q.content ? JSON.parse(q.content) : {};
-            const fileName = fileConfig.uploadedFileName;
-            const fileUrl = fileConfig.uploadedFileUrl;
+          if (q.type === "file" || q.type === "file_upload") {
+            const parsed = parseFileValue(q.file_url || q.content);
+            const fileName = q.file_name || parsed.fileName;
+            const fileUrl = q.file_url || parsed.fileUrl;
             return (
               <div key={q.id} className="bg-white border border-gray-200 rounded-xl px-5 py-4">
                 <p className="text-[11px] font-semibold tracking-widest text-gray-400 uppercase mb-2.5 flex items-center gap-1.5">
@@ -206,7 +207,7 @@ export default function QuizGradePage() {
                   </svg>
                   Lampiran
                 </p>
-                {fileName ? (
+                {fileUrl ? (
                   <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2">
                     <div className="w-8 h-8 bg-blue-100 rounded-md flex items-center justify-center flex-shrink-0">
                       <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -214,7 +215,7 @@ export default function QuizGradePage() {
                         <polyline points="14 2 14 8 20 8" />
                       </svg>
                     </div>
-                    <span className="flex-1 text-[13px] font-medium text-gray-800 truncate">{fileName}</span>
+                    <span className="flex-1 text-[13px] font-medium text-gray-800 truncate">{fileName || "File lampiran"}</span>
                     <a href={fileUrl} target="_blank" rel="noopener noreferrer"
                       className="text-[13px] text-blue-600 font-medium flex items-center gap-1 hover:underline flex-shrink-0">
                       Lihat
@@ -284,9 +285,10 @@ export default function QuizGradePage() {
         }
 
         // UNLOCKED file = upload jawaban siswa → tampil file + input nilai
-        if (q.type === "file") {
-          const fileUrl = answer?.value_text || "";
-          const fileName = fileUrl ? fileUrl.split("/").pop() || "File jawaban" : null;
+        if (q.type === "file" || q.type === "file_upload") {
+          const parsed = parseFileValue(answer?.value_text);
+          const fileUrl = parsed.fileUrl;
+          const fileName = parsed.fileName;
           return (
             <div key={q.id} className="bg-white border border-gray-200 rounded-xl px-5 py-4">
               <div className="flex items-center mb-3">
@@ -302,7 +304,7 @@ export default function QuizGradePage() {
                   {scores[q.id] ?? 0} / {q.points || 0} poin
                 </span>
               </div>
-              {fileName ? (
+              {fileUrl ? (
                 <div className="flex items-center gap-2.5 bg-gray-50 rounded-lg px-3 py-2 mb-3">
                   <div className="w-8 h-8 bg-blue-100 rounded-md flex items-center justify-center flex-shrink-0">
                     <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -310,7 +312,7 @@ export default function QuizGradePage() {
                       <polyline points="14 2 14 8 20 8" />
                     </svg>
                   </div>
-                  <span className="flex-1 text-[13px] font-medium text-gray-800 truncate">{fileName}</span>
+                  <span className="flex-1 text-[13px] font-medium text-gray-800 truncate">{fileName || "File jawaban"}</span>
                   <a href={fileUrl} target="_blank" rel="noopener noreferrer"
                     className="text-[13px] text-blue-600 font-medium flex items-center gap-1 hover:underline flex-shrink-0">
                     Lihat

@@ -2,6 +2,7 @@
 import {
   getAdminDetailLearningPath2,
 } from "@/app/api/admin/learning-path";
+import { getAdminSectionCourse } from "@/app/api/admin/course";
 import { useRegisterBreadcrumbLabel } from "@/features/admin/context/BreadcrumbLabelContext";
 import {
   deleteAdminLerningPathItem,
@@ -129,6 +130,46 @@ const DashboardDetailLearningPathPage = () => {
   useEffect(() => {
     fetchData();
   }, []);
+
+  const [previewRoutes, setPreviewRoutes] = useState<Record<number, string>>({});
+
+  useEffect(() => {
+    const fetchPreviewRoutes = async () => {
+      if (!listLearningItem || listLearningItem.length === 0) return;
+      const newRoutes: Record<number, string> = {};
+      await Promise.all(
+        listLearningItem.map(async (item) => {
+          if (!item.course?.id) return;
+          try {
+            const res = await getAdminSectionCourse(String(item.course.id));
+            const sections = res.data || [];
+            const sortedSections = [...sections].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+            for (const section of sortedSections) {
+              const isQuiz = section.type?.toUpperCase() === "QUIZ";
+              const isAssignment = section.type?.toUpperCase() === "ASSIGNMENT";
+              if (isQuiz || isAssignment) {
+                newRoutes[item.course.id] = `/kursus/${item.course.id}/${isQuiz ? "quiz" : "assignment"}/${section.id}`;
+                return;
+              }
+              if (section.sub_sections && section.sub_sections.length > 0) {
+                const sortedSubs = [...section.sub_sections].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+                const firstSub = sortedSubs[0];
+                if (firstSub?.id) {
+                  newRoutes[item.course.id] = `/kursus/${item.course.id}/sub-section/${firstSub.id}`;
+                  return;
+                }
+              }
+            }
+          } catch {
+            // fallback
+          }
+        })
+      );
+      setPreviewRoutes(newRoutes);
+    };
+
+    fetchPreviewRoutes();
+  }, [listLearningItem]);
 
   useRegisterBreadcrumbLabel("learningPath", learningPathId, learningPath.name || undefined);
 
@@ -469,8 +510,13 @@ const DashboardDetailLearningPathPage = () => {
                             {/* Action Buttons */}
                             <div className="flex items-center gap-1.5 shrink-0">
                               <Link
-                                href={`/dashboard/${userRole}/kursus/${item.course?.id}`}
-                                title="Lihat Detail Kursus"
+                                href={
+                                  item.course?.id && previewRoutes[item.course.id]
+                                    ? previewRoutes[item.course.id]
+                                    : `/kursus/${item.course?.id}/sub-section/1`
+                                }
+                                title="Preview Materi Kursus"
+                                target="_blank"
                                 className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 hover:text-blue-700 hover:border-blue-300 flex items-center justify-center transition-all duration-150"
                               >
                                 <svg
