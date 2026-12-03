@@ -22,38 +22,50 @@ const CARD_GRADIENTS = [
 
 const SWAP_SPRING = { type: "spring" as const, stiffness: 260, damping: 28 };
 
-function BrowserPlaceholder({
+function BrowserPreview({
   title,
   tagline,
   gradient,
   featured = false,
+  demoUrl,
+  banner,
 }: {
   title: string;
   tagline?: string;
   gradient: string;
   featured?: boolean;
+  demoUrl?: string | null;
+  banner?: { src: string; onError: () => void };
 }) {
   return (
     <div
-      className={`w-full overflow-hidden rounded-xl ${featured ? "aspect-[16/9]" : "aspect-[16/7]"} flex flex-col`}
+      className={`flex w-full flex-col overflow-hidden rounded-xl ${featured ? "absolute inset-0" : "aspect-[16/7]"}`}
       style={{ background: gradient }}
     >
       <div className="flex items-center gap-1.5 bg-[#F8FAFC] px-3 py-2">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#FF5A5F]" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#FFC93C]" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#22C55E]" />
-        {featured && <span className="ml-3 h-3 w-36 rounded-full bg-[#E2E8F0]" />}
-      </div>
-      <div className="flex flex-1 flex-col items-center justify-center px-5 text-center text-white">
-        <p className={featured ? "text-xl font-bold md:text-2xl" : "text-lg font-bold"}>
-          {title}
-        </p>
-        {featured && tagline && (
-          <p className="mt-1.5 line-clamp-2 max-w-md text-xs text-white/90 md:text-sm">
-            {tagline}
-          </p>
+        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#FF5A5F]" />
+        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#FFC93C]" />
+        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#22C55E]" />
+        {demoUrl && (
+          <span title={demoUrl} className="ml-3 min-w-0 truncate text-xs leading-3 text-[#475569]">
+            {demoUrl}
+          </span>
         )}
       </div>
+      {banner ? (
+        <img src={banner.src} alt={title} onError={banner.onError} className="min-h-0 w-full flex-1 object-cover" />
+      ) : (
+        <div className="flex flex-1 flex-col items-center justify-center px-5 text-center text-white">
+          <p className={featured ? "text-xl font-bold md:text-2xl" : "text-lg font-bold"}>
+            {title}
+          </p>
+          {featured && tagline && (
+            <p className="mt-1.5 line-clamp-2 max-w-md text-xs text-white/90 md:text-sm">
+              {tagline}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -147,37 +159,29 @@ export default function ShowcaseSection({
                 layout
                 layoutId={`showcase-card-${featured.post_id}`}
                 transition={SWAP_SPRING}
-                className={`flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.06)] md:p-8 ${
+                className={`flex min-w-0 flex-col rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.06)] md:p-8 ${
                   secondarySlots.length > 0 ? "lg:col-span-7" : "lg:col-span-12"
                 }`}
               >
-                <div>
-                  {showFeaturedBanner ? (
-                    <img
-                      src={featuredBanner}
-                      alt={featured.nama}
-                      onError={() => setFailedBanners((prev) => ({ ...prev, [featuredBanner]: true }))}
-                      className="aspect-[16/9] w-full rounded-xl object-cover"
-                    />
-                  ) : (
-                    <BrowserPlaceholder
+                <div className="flex flex-1 flex-col">
+                  <div className="relative flex-1">
+                    <div className="aspect-[16/9]" aria-hidden="true" />
+                    <BrowserPreview
                       title={featured.nama}
                       tagline={featured.tagline}
                       gradient={CARD_GRADIENTS[featuredIdx % CARD_GRADIENTS.length]}
                       featured
+                      demoUrl={featuredHref}
+                      banner={showFeaturedBanner ? {
+                        src: featuredBanner,
+                        onError: () => setFailedBanners((prev) => ({ ...prev, [featuredBanner]: true })),
+                      } : undefined}
                     />
-                  )}
-
-                  <div className="mt-6 flex flex-wrap items-start justify-between gap-3">
-                    <h3 className="text-xl font-bold text-[#0F172A] md:text-2xl">
-                      {featured.nama}
-                    </h3>
-                    {featured.is_spotlight && (
-                      <span className="shrink-0 rounded-full bg-[#DBEAFE] px-3 py-1 text-xs font-semibold text-[#1E40AF]">
-                        Spotlight Pilihan
-                      </span>
-                    )}
                   </div>
+
+                  <h3 className="mt-6 text-xl font-bold text-[#0F172A] md:text-2xl">
+                    {featured.nama}
+                  </h3>
 
                   <p className="mt-2 line-clamp-2 text-sm text-[#475569] md:text-base">
                     {featured.tagline}
@@ -259,7 +263,7 @@ export default function ShowcaseSection({
                             className="aspect-[16/7] w-full rounded-xl object-cover"
                           />
                         ) : (
-                          <BrowserPlaceholder title={item.nama} gradient={gradient} />
+                          <BrowserPreview title={item.nama} gradient={gradient} />
                         )}
 
                         <div className="mt-4 flex items-center justify-between gap-2">
