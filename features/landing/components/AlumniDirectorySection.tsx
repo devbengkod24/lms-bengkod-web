@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   formatJobTitle,
@@ -23,6 +24,8 @@ export default function AlumniDirectorySection({
   isLoading,
   portalUrl,
 }: AlumniDirectorySectionProps) {
+  const [failedAvatars, setFailedAvatars] = useState<Record<string, boolean>>({});
+
   if (!isLoading && items.length === 0) {
     return null;
   }
@@ -101,10 +104,11 @@ export default function AlumniDirectorySection({
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
-                        {avatarHref ? (
+                        {avatarHref && !failedAvatars[avatarHref] ? (
                           <img
                             src={avatarHref}
                             alt={alumni.name}
+                            onError={() => setFailedAvatars((prev) => ({ ...prev, [avatarHref]: true }))}
                             className="h-11 w-11 shrink-0 rounded-full object-cover"
                           />
                         ) : (

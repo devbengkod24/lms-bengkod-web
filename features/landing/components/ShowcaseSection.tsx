@@ -65,9 +65,11 @@ export default function ShowcaseSection({
 }: ShowcaseSectionProps) {
   const visibleCount = Math.min(items.length, 3);
   const [order, setOrder] = useState<number[]>([]);
+  const [failedBanners, setFailedBanners] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     setOrder(Array.from({ length: visibleCount }, (_, i) => i));
+    setFailedBanners({});
   }, [visibleCount, items]);
 
   if (!isLoading && visibleCount === 0) {
@@ -93,6 +95,7 @@ export default function ShowcaseSection({
 
   const featuredHref = featured ? safeExternalHref(featured.link) : null;
   const featuredBanner = featured ? safeExternalHref(featured.banner_url) : null;
+  const showFeaturedBanner = featuredBanner !== null && !failedBanners[featuredBanner];
 
   return (
     <section className="px-4 py-16 md:px-16 md:py-24" style={{ background: "#F5F7FF" }}>
@@ -149,10 +152,11 @@ export default function ShowcaseSection({
                 }`}
               >
                 <div>
-                  {featuredBanner ? (
+                  {showFeaturedBanner ? (
                     <img
                       src={featuredBanner}
                       alt={featured.nama}
+                      onError={() => setFailedBanners((prev) => ({ ...prev, [featuredBanner]: true }))}
                       className="aspect-[16/9] w-full rounded-xl object-cover"
                     />
                   ) : (
@@ -247,10 +251,11 @@ export default function ShowcaseSection({
                       className="group flex flex-1 cursor-pointer flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 text-left transition-colors hover:border-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
                     >
                       <div className="w-full">
-                        {banner ? (
+                        {banner && !failedBanners[banner] ? (
                           <img
                             src={banner}
                             alt={item.nama}
+                            onError={() => setFailedBanners((prev) => ({ ...prev, [banner]: true }))}
                             className="aspect-[16/7] w-full rounded-xl object-cover"
                           />
                         ) : (

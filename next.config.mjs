@@ -44,6 +44,10 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'api-lms.jong.my.id',
       },
+      {
+        protocol: 'https',
+        hostname: '**.r2.dev',
+      },
       // Dynamically parse NEXT_PUBLIC_IMAGE_DOMAINS env var (comma-separated list)
       // Tanpa skema dianggap https; pakai http://host[:port] untuk domain yang hanya melayani http.
       // Example: bengkod-api.rayhanashlikh.my.id,mahasiswa.dinus.ac.id,http://127.0.0.1:8000

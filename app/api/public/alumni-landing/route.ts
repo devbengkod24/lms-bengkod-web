@@ -7,6 +7,15 @@ import type {
 
 const ALUMNI_API_URL = (process.env.ALUMNI_API_URL || "").trim().replace(/\/+$/, "");
 
+function resolvePublicMediaUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (raw.startsWith("/") && ALUMNI_API_URL) {
+    return `${ALUMNI_API_URL}${raw}`;
+  }
+  return raw;
+}
+
 interface ApiListEnvelope<T> {
   data?: {
     items?: T[];
@@ -29,9 +38,10 @@ function emptyPayload(): AlumniLandingPayload {
 }
 
 async function fetchJson<T>(url: string): Promise<T | null> {
+  const isDev = process.env.NODE_ENV === "development";
   const response = await fetch(url, {
     headers: { Accept: "application/json" },
-    next: { revalidate: 3600 },
+    ...(isDev ? { cache: "no-store" as const } : { next: { revalidate: 3600 } }),
     signal: AbortSignal.timeout(5000),
   });
   if (!response.ok) return null;
@@ -58,10 +68,17 @@ export async function GET() {
   const alumniEnvelope = alumniRes.status === "fulfilled" ? alumniRes.value : null;
 
   const spotlight = Array.isArray(spotlightEnvelope?.data?.items)
-    ? spotlightEnvelope.data.items.slice(0, 3)
+    ? spotlightEnvelope.data.items.slice(0, 3).map((item) => ({
+        ...item,
+        logo_url: resolvePublicMediaUrl(item.logo_url),
+        banner_url: resolvePublicMediaUrl(item.banner_url),
+      }))
     : [];
   const alumni = Array.isArray(alumniEnvelope?.data?.items)
-    ? alumniEnvelope.data.items.slice(0, 6)
+    ? alumniEnvelope.data.items.slice(0, 6).map((item) => ({
+        ...item,
+        foto_url: resolvePublicMediaUrl(item.foto_url),
+      }))
     : [];
 
   const degraded = spotlightEnvelope === null && alumniEnvelope === null;
@@ -78,12 +95,15 @@ export async function GET() {
     degraded,
   };
 
+  const isDev = process.env.NODE_ENV === "development";
+
   return NextResponse.json(payload, {
     headers: {
-      // Jangan cache status degraded agar pulih instan saat backend alumni kembali online
-      "Cache-Control": degraded
-        ? "no-store"
-        : "public, s-maxage=3600, stale-while-revalidate=300",
+      // Jangan cache di dev maupun status degraded agar perubahan lokal/seeder langsung terlihat
+      "Cache-Control":
+        isDev || degraded
+          ? "no-store"
+          : "public, s-maxage=3600, stale-while-revalidate=300",
     },
   });
 }

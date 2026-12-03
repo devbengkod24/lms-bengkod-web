@@ -1,8 +1,8 @@
 "use client";
 
-import Aside from "@/app/component/dashboard/admin/Aside";
-import Nav from "@/app/component/dashboard/admin/Nav";
-import StudentFooter from "@/app/component/dashboard/student/Footer";
+import Aside from "@/features/admin/components/Aside";
+import Nav from "@/features/admin/components/Nav";
+import StudentFooter from "@/features/student/components/Footer";
 import React, { Suspense, useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 
