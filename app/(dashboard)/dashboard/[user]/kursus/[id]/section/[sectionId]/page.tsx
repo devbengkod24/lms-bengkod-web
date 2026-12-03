@@ -1,12 +1,12 @@
-"use client";
+﻿"use client";
 
 // import {
 //   deleteAdminArticleCourses,
 //   getAdminArticleCourse,
 //   putAdminSortArticleCourses,
 // } from "@/app/api/admin/course";
-import Button from "@/app/component/general/Button";
-import Modal from "@/app/component/general/Modal";
+import Button from "@/features/shared/components/Button";
+import Modal from "@/features/shared/components/Modal";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";

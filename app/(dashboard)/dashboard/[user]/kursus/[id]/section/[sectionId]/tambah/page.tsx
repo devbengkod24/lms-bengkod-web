@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 // import { postAdminArticleCourses } from "@/app/api/admin/course";
-import Button from "@/app/component/general/Button";
-import Input from "@/app/component/general/Input";
-import MarkdownReader from "@/app/component/general/MarkdownReader";
-import Modal from "@/app/component/general/Modal";
+import Button from "@/features/shared/components/Button";
+import Input from "@/features/shared/components/Input";
+import MarkdownReader from "@/features/shared/components/MarkdownReader";
+import Modal from "@/features/shared/components/Modal";
 import MarkdownEditor from "@uiw/react-markdown-editor";
 import { marked } from "marked";
 import Link from "next/link";

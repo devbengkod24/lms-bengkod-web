@@ -1,276 +1,295 @@
-"use client";
-import Breadcrumb from "@/app/component/general/Breadcrumb";
-import React, { useEffect, useState, useCallback } from "react";
-import { timeNow } from "@/app/lib/timeNow";
-import { getAllCertificateV3 } from "@/app/api/student/course";
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+﻿"use client";
+import { getProfile } from "@/app/api/general";
+import { putProfile } from "@/app/api/auth";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+import Avatar from "@/features/shared/components/Avatar";
+import Button from "@/features/shared/components/Button";
+import Input from "@/features/shared/components/Input";
+import React, { useEffect, useState } from "react";
+import "react-toastify/dist/ReactToastify.css";
+import { toast, ToastContainer } from "react-toastify";
+import Modal from "@/features/shared/components/Modal";
 
-const CertificateDetailPage = () => {
-  const params = useParams<{ id: string }>();
-  const router = useRouter();
-  const certId = Number(params?.id);
+const StudentSettingPage = () => {
+  const [profile, setProfile] = useState({
+    id: 0,
+    identity_code: "",
+    name: "",
+    email: "",
+    role: "",
+    image: "",
+  });
 
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [certificate, setCertificate] = useState(null);
-  const [copied, setCopied] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const handleOpenModal = () => {
+    setIsModalOpen(true);
+  };
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+  };
 
-  const today = timeNow();
-
-  const fetchCertificate = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const response = await getAllCertificateV3("", 1, 100);
-      const list = response.data ?? [];
-      const found = list.find((c) => c.id === certId);
-      if (found) {
-        setCertificate(found);
-        setError(null);
-      } else {
-        setError("Sertifikat tidak ditemukan");
-      }
-    } catch (err) {
-      setError("Gagal memuat data sertifikat");
-    }
-    setIsLoading(false);
-  }, [certId]);
+  const [oldPassword, setOldPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [retypePassword, setRetypePassword] = useState("");
+  const [passwordMatch, setPasswordMatch] = useState(true);
+  const [passwordValid, setPasswordValid] = useState(true);
 
   useEffect(() => {
-    if (certId) {
-      fetchCertificate();
+    const fetchData = async () => {
+      const responseProfile = await getProfile();
+      setProfile(responseProfile.data);
+    };
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    // Validate passwords match in real-time
+    if (newPassword !== "" && retypePassword !== "") {
+      setPasswordMatch(newPassword === retypePassword);
+    } else {
+      setPasswordMatch(true); // Reset validation when builder_fields are empty
     }
-  }, [certId, fetchCertificate]);
 
-  const formatDate = (dateString) => {
-    if (!dateString) return "-";
-    return new Date(dateString).toLocaleDateString("id-ID", {
-      day: "2-digit",
-      month: "long",
-      year: "numeric",
-    });
-  };
+    // Validate password length (at least 8 characters)
+    if (newPassword !== "") {
+      setPasswordValid(newPassword.length >= 8);
+    } else {
+      setPasswordValid(true);
+    }
+  }, [newPassword, retypePassword]);
 
-  const isExpired = certificate?.expires_at
-    ? new Date(certificate.expires_at) < new Date()
-    : false;
+  const handlePutStudentProfile = async () => {
+    if (!oldPassword || !newPassword || !retypePassword) {
+      toast.error("Semua kolom harus diisi!");
+      return;
+    }
 
-  const handleCopyCode = async () => {
-    if (!certificate?.certificate_code) return;
+    if (!passwordValid) {
+      toast.error("Password baru harus terdiri dari minimal 8 karakter!");
+      return;
+    }
+
+    if (!passwordMatch) {
+      toast.error("Password Tidak Sama!");
+      return;
+    }
+
     try {
-      await navigator.clipboard.writeText(certificate.certificate_code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // fallback
+      const response = await putProfile(oldPassword, newPassword, retypePassword);
+
+      toast.success(getApiSuccessMessage(response, "Berhasil Memperbarui profil!"));
+
+      // Reset form builder_fields after successful update
+      setOldPassword("");
+      setNewPassword("");
+      setRetypePassword("");
+
+      handleCloseModal();
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "Gagal Memperbarui Profil!"));
     }
   };
 
-  const handleCopyVerifyLink = async () => {
-    if (!certificate?.certificate_code) return;
-    const verifyUrl = `${window.location.origin}/verifikasi-sertifikat?code=${certificate.certificate_code}`;
-    try {
-      await navigator.clipboard.writeText(verifyUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // fallback
-    }
+  const roleLabel: Record<string, string> = {
+    student: "Mahasiswa",
+    dosen: "Dosen",
+    lecture: "Dosen",
+    asisten: "Asisten",
+    assistant: "Asisten",
+    admin: "Admin",
+    superadmin: "Super Admin",
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex flex-col gap-4">
-        <div className="w-full h-32 bg-neutral5 animate-pulse rounded-lg" />
-        <div className="w-full h-64 bg-neutral5 animate-pulse rounded-lg" />
-      </div>
-    );
-  }
-
-  if (error || !certificate) {
-    return (
-      <div className="p-6 border rounded-[8px] flex flex-col items-center justify-center text-center gap-3 min-h-[400px]">
-        <svg
-          width="64"
-          height="64"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#D1D5DB"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <circle cx="12" cy="12" r="10" />
-          <line x1="12" y1="8" x2="12" y2="12" />
-          <line x1="12" y1="16" x2="12.01" y2="16" />
+  const infoCards = [
+    {
+      label: "Identity Code",
+      value: profile.identity_code || "-",
+      icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M7 9h10M7 13h6" />
         </svg>
-        <p className="text-sm text-neutral2">{error || "Sertifikat tidak ditemukan"}</p>
-        <Link
-          href="/dashboard/student/sertifikat"
-          className="text-sm text-blue-600 underline hover:text-blue-700"
-        >
-          ← Kembali ke daftar sertifikat
-        </Link>
-      </div>
-    );
-  }
+      ),
+      accent: "from-blue-500 to-blue-600",
+      bgAccent: "bg-blue-50",
+      textAccent: "text-blue-600",
+    },
+    {
+      label: "Email",
+      value: profile.email || "-",
+      icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m3 7 9 6 9-6" />
+        </svg>
+      ),
+      accent: "from-indigo-500 to-indigo-600",
+      bgAccent: "bg-indigo-50",
+      textAccent: "text-indigo-600",
+    },
+  ];
 
   return (
     <>
-      <div className="mt-2 p-4 lg:p-6 border rounded-[8px] flex flex-col gap-4">
-        {/* Header with background image */}
-        <div
-          className="relative h-32 rounded-lg overflow-hidden bg-cover bg-center"
-          style={{
-            backgroundImage: certificate.path?.background_image
-              ? `url(${certificate.path.background_image})`
-              : "linear-gradient(110deg, #1B2F6E 0%, #2A4FC0 60%, #3B63E0 100%)",
-          }}
-        >
-          <div className="absolute inset-0 bg-black/30 flex items-end p-4">
-            <div>
-              <p className="text-[10px] uppercase tracking-wider text-white/80 font-semibold">
-                Certificate Path
-              </p>
-              <h1 className="text-xl font-bold text-white truncate">
-                {certificate.path?.name}
-              </h1>
+      <div className="max-w-screen-xl mx-auto space-y-6">
+        {/* Hero Card */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary1 via-primary2 to-primary3 shadow-lg shadow-primary2/20">
+          <div className="absolute inset-0 opacity-30">
+            <div className="absolute -top-24 -right-24 w-72 h-72 bg-white/20 rounded-full blur-3xl" />
+            <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-white/10 rounded-full blur-3xl" />
+          </div>
+          <div className="relative p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center gap-5">
+            <div className="relative">
+              <div className="absolute inset-0 bg-white/30 rounded-full blur-xl" />
+              <div className="relative">
+                <Avatar
+                  src={profile.image}
+                  name={profile.name}
+                  alt="Image Profile"
+                  size="w-24 h-24 md:w-28 md:h-28"
+                  textSize="text-3xl"
+                  className="border-4 border-white shadow-xl"
+                />
+              </div>
             </div>
-          </div>
-        </div>
-
-        {/* Certificate Code */}
-        <div className="border border-neutral4 rounded-lg p-4 flex items-center justify-between gap-3 bg-neutral5">
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] uppercase tracking-wider text-neutral3 font-semibold mb-1">
-              Kode Sertifikat
-            </p>
-            <p className="text-base font-mono font-semibold text-neutral1 truncate">
-              {certificate.certificate_code}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleCopyCode}
-            className="flex-shrink-0 px-3 py-2 rounded-lg border border-neutral4 text-sm text-neutral1 hover:bg-white transition-colors"
-          >
-            {copied ? "Tersalin!" : "Salin Kode"}
-          </button>
-        </div>
-
-        {/* Info Section */}
-        <div className="border border-neutral4 rounded-lg overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-neutral4 bg-neutral5">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-neutral2">
-              Informasi Sertifikat
-            </h3>
-          </div>
-          <div className="divide-y divide-neutral4">
-            <div className="px-4 py-3 flex items-center justify-between">
-              <span className="text-sm text-neutral2">Tanggal Terbit</span>
-              <span className="text-sm font-medium text-neutral1">
-                {formatDate(certificate.created_at)}
-              </span>
-            </div>
-            {certificate.expires_at && (
-              <div className="px-4 py-3 flex items-center justify-between">
-                <span className="text-sm text-neutral2">Berlaku Hingga</span>
-                <span className="text-sm font-medium text-neutral1">
-                  {formatDate(certificate.expires_at)}
+            <div className="flex-1 text-white">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider bg-white/20 backdrop-blur-sm rounded-full border border-white/20">
+                  {roleLabel[profile.role] || profile.role}
                 </span>
               </div>
-            )}
-            <div className="px-4 py-3 flex items-center justify-between">
-              <span className="text-sm text-neutral2">Status</span>
-              <span
-                className={`text-[11px] px-2.5 py-0.5 rounded-full font-medium ${
-                  isExpired
-                    ? "bg-red-100 text-red-700"
-                    : "bg-green-100 text-green-700"
-                }`}
-              >
-                {isExpired ? "Kedaluwarsa" : "Aktif"}
-              </span>
+              <h1 className="text-2xl md:text-3xl font-bold leading-tight">
+                {profile.name}
+              </h1>
+              <p className="mt-1 text-sm text-white/80">{profile.email}</p>
             </div>
           </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex flex-col sm:flex-row gap-2">
-          {certificate.certificate_url ? (
-            <Link
-              href={certificate.certificate_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 bg-[#1E3A8A] text-white px-4 py-2.5 rounded-lg hover:bg-blue-800 transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+        {/* Info Cards Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {infoCards.map((card) => (
+            <div
+              key={card.label}
+              className="group relative overflow-hidden rounded-2xl bg-white border border-neutral4/60 p-5 shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
+              <div
+                className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${card.accent}`}
+              />
+              <div className="flex items-start justify-between">
+                <div className={`${card.bgAccent} ${card.textAccent} w-11 h-11 rounded-xl flex items-center justify-center`}>
+                  {card.icon}
+                </div>
+              </div>
+              <p className="mt-4 text-xs font-medium text-neutral3 uppercase tracking-wider">
+                {card.label}
+              </p>
+              <p className="mt-1 text-base md:text-lg font-semibold text-neutral1 break-words">
+                {card.value}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {/* Password Change Card */}
+        <div className="rounded-2xl bg-white border border-neutral4/60 shadow-sm overflow-hidden">
+          <div className="px-6 py-5 border-b border-neutral4/60 flex items-center gap-3 bg-gradient-to-r from-neutral5 to-white">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary2 to-primary3 flex items-center justify-center text-white shadow-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
-              Download PDF
-            </Link>
-          ) : (
-            <button
-              type="button"
-              disabled
-              className="flex-1 bg-gray-300 text-gray-500 px-4 py-2.5 rounded-lg cursor-not-allowed flex items-center justify-center gap-2 text-sm font-medium"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              Download PDF (tidak tersedia)
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={handleCopyVerifyLink}
-            className="flex-1 px-4 py-2.5 rounded-lg border border-[#1E3A8A] text-[#1E3A8A] hover:bg-blue-50 transition-colors flex items-center justify-center gap-2 text-sm font-medium"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-            </svg>
-            Salin Link Verifikasi
-          </button>
+            </div>
+            <div>
+              <h2 className="text-base md:text-lg font-semibold text-neutral1">
+                Keamanan Akun
+              </h2>
+              <p className="text-xs text-neutral3">
+                Perbarui password untuk menjaga akun Anda tetap aman
+              </p>
+            </div>
+          </div>
+          <div className="p-6">
+            <form className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="md:col-span-1">
+                <Input
+                  label="Password Lama"
+                  type="password"
+                  name="old_password"
+                  value={oldPassword}
+                  onChange={(e) => setOldPassword(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="md:col-span-1 hidden md:block" />
+              <div className="md:col-span-1">
+                <Input
+                  label="Password Baru"
+                  type="password"
+                  name="new_password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                />
+                {!passwordValid && (
+                  <p className="text-red-500 text-xs mt-1">
+                    Password baru harus terdiri dari minimal 8 karakter.
+                  </p>
+                )}
+              </div>
+              <div className="md:col-span-1">
+                <Input
+                  label="Konfirmasi Password Baru"
+                  type="password"
+                  name="retype_password"
+                  value={retypePassword}
+                  onChange={(e) => setRetypePassword(e.target.value)}
+                  required
+                />
+                {!passwordMatch && (
+                  <p className="text-red-500 text-xs mt-1">
+                    Password baru dan konfirmasi password tidak sama.
+                  </p>
+                )}
+              </div>
+              <div className="md:col-span-2 flex justify-end pt-2">
+                <Button
+                  type="button"
+                  text="Ganti Password"
+                  onClick={handleOpenModal}
+                />
+              </div>
+            </form>
+          </div>
         </div>
       </div>
+      <Modal
+        title="Konfirmasi Ganti Password"
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+      >
+        <div className="mt-4">
+          <p className="text-xs lg:text-sm text-neutral2 mb-4">
+            Anda yakin ingin mengubah password?
+          </p>
+          <div className="flex gap-2">
+            <Button
+              text="Tidak"
+              className="w-full"
+              theme="tertiary"
+              onClick={handleCloseModal}
+            />
+            <Button
+              text="Ya"
+              className="w-full"
+              onClick={handlePutStudentProfile}
+            />
+          </div>
+        </div>
+      </Modal>
+      <ToastContainer />
     </>
   );
 };
 
-export default CertificateDetailPage;
+export default StudentSettingPage;

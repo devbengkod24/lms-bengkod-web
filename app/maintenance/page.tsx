@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import MaintenanceScreen from "@/app/component/general/MaintenanceScreen";
+import MaintenanceScreen from "@/features/shared/components/MaintenanceScreen";
 
 export const metadata: Metadata = {
   title: "Sedang Dalam Pemeliharaan — Bengkel Koding",

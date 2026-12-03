@@ -1,18 +1,19 @@
-"use client";
-import { useKursusContext } from "@/app/component/kursus/KursusContext";
-import { getContentDetail, submitQuizAnswer, getQuizSubmission } from "@/app/api/kursus";
+﻿"use client";
+import { useKursusContext } from "@/features/shared/kursus/KursusContext";
+import { getContentDetail, submitQuizAnswer, getQuizSubmission, MySubmissionResponse, SubmissionAnswer, SubmitAnswerResponse } from "@/app/api/kursus";
 import { uploadFile } from "@/app/api/request";
-import { serializeFileAnswer } from "@/app/lib/formatFile";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Cookies from "js-cookie";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import AssignmentView from "@/app/component/kursus/assignment/AssignmentView";
+import AssignmentView from "@/features/shared/kursus/assignment/AssignmentView";
+import { latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
+import ContentLoadError from "@/features/shared/kursus/ContentLoadError";
 
 export default function AssignmentPage() {
-  const { courseId, sections, setCurrentArticle } = useKursusContext();
+  const { courseId, sections, setCurrentArticle, isClassExpired } = useKursusContext();
   const pathname = usePathname();
   const router = useRouter();
   const pathParts = pathname.split("/");
@@ -26,13 +27,29 @@ export default function AssignmentPage() {
   const [submissionStatus, setSubmissionStatus] = useState<string>("");
   const [submittedAt, setSubmittedAt] = useState<string>("");
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [submittedAnswers, setSubmittedAnswers] = useState<{ builder_field_id: number; value_text: string; score?: string | number | null; is_best?: boolean }[]>([]);
-  const [bestScore, setBestScore] = useState<number>(0);
+  const [submittedAnswers, setSubmittedAnswers] = useState<SubmissionAnswer[]>([]);
+  const [score, setScore] = useState(0);
+  const [latestScore, setLatestScore] = useState<number | undefined>(undefined);
+  const [totalPoints, setTotalPoints] = useState<number | undefined>(undefined);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+  // URL file yang sudah ter-upload, supaya kirim ulang setelah submit gagal tidak meng-upload file yang sama lagi
+  const uploadedUrls = useRef(new WeakMap<File, string>());
 
   let userRole = Cookies.get("user_role") || "unknown";
   if (userRole === "assistant") userRole = "asisten";
   if (userRole === "lecture") userRole = "dosen";
   const isStudent = userRole === "student";
+
+  const applySubmission = (submissionData: MySubmissionResponse) => {
+    setSubmissionStatus(submissionData.status || "");
+    setSubmittedAt(submissionData.last_attempted_at || "");
+    setSubmittedAnswers(latestAttemptAnswers(submissionData));
+    setScore(submissionData.score ?? 0);
+    setLatestScore(latestAttemptScore(submissionData));
+    setTotalPoints(submissionData.total_points || undefined);
+    setIsSubmitted(true);
+  };
 
   useEffect(() => {
     setCurrentArticle(null);
@@ -71,9 +88,8 @@ export default function AssignmentPage() {
           });
         });
 
-        const currentIndex = allItems.findIndex(
-          (a) => a.id === assignmentId && (a.routeType === "assignment" || a.type === "ASSIGNMENT")
-        );
+        // routeType saja: sub-section bertipe ASSIGNMENT bisa punya ID yang sama dengan section Final Assignment
+        const currentIndex = allItems.findIndex((a) => a.id === assignmentId && a.routeType === "assignment");
 
         if (currentIndex === -1) {
           if (allItems.length > 0) {
@@ -105,59 +121,21 @@ export default function AssignmentPage() {
         if (isStudent) {
           try {
             const submissionData = await getQuizSubmission(idKursus, "section", assignmentId);
-            if (submissionData.submission_id) {
-              setSubmissionStatus(submissionData.status || "");
-              setSubmittedAt(submissionData.last_attempted_at || "");
-              setSubmittedAnswers(submissionData.answers || []);
-              setBestScore(Number(submissionData.best_score ?? submissionData.score ?? 0));
-              setIsSubmitted(true);
-            }
+            if (submissionData.submission_id) applySubmission(submissionData);
           } catch {
             // Belum ada submission
           }
         }
       } catch (error) {
-        
+        setLoadError(getApiErrorMessage(error, "Periksa koneksi lalu coba lagi."));
       }
     };
     fetchAssignmentDetail();
-  }, [idKursus, assignmentId, sections]);
-
-  // FE-4: Cegah tutup browser saat sedang submit
-  useEffect(() => {
-    if (!isSubmitting) return;
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [isSubmitting]);
+  }, [idKursus, assignmentId, sections, reloadKey]);
 
   const handleSubmit = async () => {
-    // FE-3: Cek deadline sebelum mulai upload/submit
-    if (assignmentData?.end_time && new Date(assignmentData.end_time).getTime() < Date.now()) {
-      toast.error("Batas waktu pengumpulan tugas telah berakhir.", { autoClose: false });
-      return;
-    }
-    const missing = (assignmentData?.builder_fields || []).filter((b: any) => {
-      if (b.is_locked) return false;
-      if (b.type === "file" || b.type === "file_upload") {
-        return !uploadedFiles[String(b.id)];
-      }
-      if (b.type === "longtext") {
-        const textarea = document.querySelector<HTMLTextAreaElement>(
-          `textarea[data-block-id="${b.id}"]`
-        );
-        return !textarea?.value.trim();
-      }
-      return false;
-    });
-    if (missing.length > 0) {
-      toast.error("Lengkapi semua soal upload/essay sebelum mengumpulkan.", { autoClose: false });
-      return;
-    }
     setIsSubmitting(true);
+    let response: SubmitAnswerResponse;
     try {
       const answers: { builder_field_id: number; value_text: string }[] = [];
 
@@ -166,13 +144,15 @@ export default function AssignmentPage() {
           if (block.is_locked) continue;
           const blockKey = String(block.id);
 
-          if (block.type === "file" || block.type === "file_upload") {
+          if (block.type === "file") {
             const file = uploadedFiles[blockKey];
             if (file) {
-              const uploadData = await uploadFile(file);
-              const originalName = file.name || uploadData.file_name || "File jawaban";
-              const answerValue = serializeFileAnswer(uploadData.url, originalName);
-              answers.push({ builder_field_id: block.id, value_text: answerValue });
+              let url = uploadedUrls.current.get(file);
+              if (!url) {
+                url = (await uploadFile(file)).url;
+                uploadedUrls.current.set(file, url);
+              }
+              answers.push({ builder_field_id: block.id, value_text: url });
             }
           }
 
@@ -188,23 +168,37 @@ export default function AssignmentPage() {
       }
 
       const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
-      const response = await submitQuizAnswer(idKursus, "section", assignmentId, answers, classroomId);
+      response = await submitQuizAnswer(idKursus, "section", assignmentId, answers, classroomId);
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "Gagal mengirim jawaban. Silakan coba lagi."));
+      setIsSubmitting(false);
+      return;
+    }
 
-      // FE-3: Status "Terkumpul" hanya dari response BE
-      const submissionData = await getQuizSubmission(idKursus, "section", assignmentId);
-      setSubmissionStatus(submissionData.status || "");
-      setSubmittedAt(submissionData.last_attempted_at || "");
-      setSubmittedAnswers(submissionData.answers || []);
-      setBestScore(Number(submissionData.best_score ?? submissionData.score ?? 0));
-      setIsSubmitted(true);
-      toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
-    } catch (error: any) {
-      // FE-3: Error permanen — tidak hilang sendiri
-      toast.error(getApiErrorMessage(error, "Gagal mengirim jawaban. Silakan coba lagi."), { autoClose: false });
+    setIsSubmitted(true);
+    toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
+
+    try {
+      // Re-fetch my-submission untuk data lengkap
+      applySubmission(await getQuizSubmission(idKursus, "section", assignmentId));
+    } catch {
+      toast.warning("Jawaban terkirim, tapi status penilaian belum bisa dimuat. Muat ulang halaman.");
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  if (loadError) {
+    return (
+      <ContentLoadError
+        message={loadError}
+        onRetry={() => {
+          setLoadError("");
+          setReloadKey((k) => k + 1);
+        }}
+      />
+    );
+  }
 
   if (!assignmentData) {
     return (
@@ -218,12 +212,12 @@ export default function AssignmentPage() {
   }
 
   const isPendingGrading = submissionStatus === "PENDING_GRADING";
-  const bestAnswers = submittedAnswers.filter((a) => a.is_best !== false);
   const getSubmittedAnswer = (blockId: number) =>
-    bestAnswers.find((a) => a.builder_field_id === blockId)?.value_text || "";
-  const getSubmittedScore = (blockId: number) =>
-    bestAnswers.find((a) => a.builder_field_id === blockId)?.score ?? null;
-  const totalScore = bestScore;
+    submittedAnswers.find((a) => a.builder_field_id === blockId)?.value_text || "";
+  const getSubmittedScore = (blockId: number) => {
+    const answer = submittedAnswers.find((a) => a.builder_field_id === blockId);
+    return answer ? answer.score : "0";
+  };
 
   return (
     <div className="w-full">
@@ -234,8 +228,9 @@ export default function AssignmentPage() {
         isSubmitted={isSubmitted}
         submittedAt={submittedAt}
         isPendingGrading={isPendingGrading}
-        score={totalScore}
-        totalPoints={100}
+        score={score}
+        latestScore={latestScore}
+        totalPoints={totalPoints}
         getSubmittedAnswer={getSubmittedAnswer}
         getSubmittedScore={getSubmittedScore}
         uploadedFiles={uploadedFiles}
@@ -245,6 +240,7 @@ export default function AssignmentPage() {
         setShowSubmitModal={setShowSubmitModal}
         onConfirmSubmit={handleSubmit}
         contentId={assignmentId}
+        isClassExpired={isClassExpired}
       />
       <ToastContainer />
     </div>

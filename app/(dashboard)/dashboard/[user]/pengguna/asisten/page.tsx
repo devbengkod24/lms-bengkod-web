@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import Cookies from "js-cookie";
@@ -7,9 +7,9 @@ import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { AssistantRespon, getAssistantIdentityCode } from "@/app/interface/UserManagement";
 import { deleteAssistant, getAllAssistantData } from "@/app/api/manageUser";
-import Pagination from "@/app/component/general/PaginationCustom";
+import Pagination from "@/features/shared/components/PaginationCustom";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import Modal from "@/app/component/general/Modal";
+import Modal from "@/features/shared/components/Modal";
 
 const HomeDashboardPenggunaAsisten = () => {
   const access_token = Cookies.get("access_token");

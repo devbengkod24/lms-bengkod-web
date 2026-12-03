@@ -2,6 +2,7 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import { startQuizSession, StartQuizSessionResponse } from "@/app/api/kursus";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 export type QuizLockStatus =
   | "idle"          // Belum panggil start
@@ -15,6 +16,7 @@ export type QuizLockStatus =
 export interface RestoredAnswer {
   field_id: number;
   value: string;
+  selected_options?: number[];
 }
 
 export interface UseQuizLockTimerOptions {
@@ -29,7 +31,7 @@ export interface UseQuizLockTimerReturn {
   remainingSeconds: number | null;
   restoredAnswers: RestoredAnswer[];
   error: string | null;
-  start: () => Promise<boolean>;
+  start: () => Promise<QuizLockStatus>;
 }
 
 export function useQuizLockTimer({
@@ -50,7 +52,13 @@ export function useQuizLockTimer({
   useEffect(() => {
     onExpireRef.current = onExpire;
   }, [onExpire]);
-  const expireFiredRef = useRef(false);
+
+  // Trigger auto-submit saat ≤5 detik tersisa atau waktu habis (di luar updater state)
+  useEffect(() => {
+    if (status === "expired" || (status === "started" && remainingSeconds !== null && remainingSeconds <= 5)) {
+      onExpireRef.current?.();
+    }
+  }, [status, remainingSeconds]);
 
   // Cleanup interval saat unmount
   useEffect(() => {
@@ -67,41 +75,26 @@ export function useQuizLockTimer({
       clearInterval(intervalRef.current);
     }
 
-    expireFiredRef.current = false;
     setRemainingSeconds(initialSeconds);
 
     intervalRef.current = setInterval(() => {
       setRemainingSeconds((prev) => {
         if (prev === null || prev <= 1) {
-          if (intervalRef.current) {
-            clearInterval(intervalRef.current);
-            intervalRef.current = null;
-          }
+          clearInterval(intervalRef.current!);
+          intervalRef.current = null;
           setStatus("expired");
           return 0;
         }
+
         return prev - 1;
       });
     }, 1000);
   }, []);
 
-  useEffect(() => {
-    if (
-      remainingSeconds !== null &&
-      remainingSeconds <= 5 &&
-      status === "started" &&
-      !expireFiredRef.current
-    ) {
-      expireFiredRef.current = true;
-      onExpireRef.current?.();
-    }
-  }, [remainingSeconds, status]);
-
-  const start = useCallback(async (): Promise<boolean> => {
-    if (status === "loading") return false;
+  const start = useCallback(async (): Promise<QuizLockStatus> => {
+    if (status === "loading") return "loading";
     setStatus("loading");
     setError(null);
-    expireFiredRef.current = false;
 
     try {
       const response: StartQuizSessionResponse = await startQuizSession(
@@ -115,34 +108,27 @@ export function useQuizLockTimer({
       setRestoredAnswers(data.restored_answers ?? []);
       setStatus("started");
       startCountdown(data.remaining_seconds);
-      return true;
-    } catch (err: any) {
+      return "started";
+    } catch (err: unknown) {
+      const code = (err as { status?: number } | null)?.status;
+
       // 422 → Quiz tanpa durasi, fallback ke flow lama
-      if (err?.status === 422) {
+      if (code === 422) {
         setStatus("no-duration");
-        return true;
+        return "no-duration";
       }
 
       // 409 → Ada sesi aktif lain
-      if (err?.status === 409) {
+      if (code === 409) {
         setStatus("conflict");
-        setError(
-          err?.data?.meta?.error ??
-            err?.data?.message ??
-            "Anda memiliki sesi quiz yang sedang berlangsung."
-        );
-        return false;
+        setError(getApiErrorMessage(err, "Anda memiliki sesi quiz yang sedang berlangsung."));
+        return "conflict";
       }
 
       // Error lain
       setStatus("error");
-      setError(
-        err?.data?.meta?.error ??
-          err?.data?.message ??
-          err?.message ??
-          "Gagal memulai sesi quiz."
-      );
-      return false;
+      setError(getApiErrorMessage(err, "Gagal memulai sesi quiz."));
+      return "error";
     }
   }, [courseId, type, itemId, status, startCountdown]);
 

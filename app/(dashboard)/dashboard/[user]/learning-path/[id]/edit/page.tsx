@@ -1,15 +1,15 @@
-"use client";
+﻿"use client";
 import {
   getAdminDetailLearningPath,
   putAdminLearningPath,
 } from "@/app/api/admin/learning-path";
 import { getDropdownPathCategories } from "@/app/api/pathCategory";
 import { PathCategoryDropdownItem } from "@/app/interface/PathCategory";
-import Button from "@/app/component/general/Button";
+import Button from "@/features/shared/components/Button";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import ImageSelector from "@/app/component/general/ImageSelector";
-import Input from "@/app/component/general/Input";
-import { useRegisterBreadcrumbLabel } from "@/app/component/dashboard/admin/BreadcrumbLabelContext";
+import ImageSelector from "@/features/shared/components/ImageSelector";
+import Input from "@/features/shared/components/Input";
+import { useRegisterBreadcrumbLabel } from "@/features/admin/context/BreadcrumbLabelContext";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
@@ -42,6 +42,7 @@ const DashboardEditLearningPathPage = () => {
     type_path: "",
     path_category_id: null as number | null,
   });
+  const [savedName, setSavedName] = useState("");
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -64,6 +65,7 @@ const DashboardEditLearningPathPage = () => {
         setIsLoading(true);
         const response = await getAdminDetailLearningPath(learningPathId);
         const data = response.data;
+        setSavedName(data.name || "");
         setLearningPath({
           name: data.name || "",
           description: data.description || "",
@@ -85,7 +87,7 @@ const DashboardEditLearningPathPage = () => {
     fetchData();
   }, [learningPathId]);
 
-  useRegisterBreadcrumbLabel(learningPathId, learningPath.name || undefined);
+  useRegisterBreadcrumbLabel("learningPath", learningPathId, savedName || undefined);
 
   // Update Learning Path
   const handlePutLearningPath = async (e: React.FormEvent) => {

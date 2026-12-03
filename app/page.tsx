@@ -1,14 +1,21 @@
-"use client";
+﻿"use client";
 import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Header from "./component/general/Header";
-import Footer from "./component/general/Footer";
-import HeroSection from "./component/landing/HeroSection";
-import WhySection from "./component/landing/WhySection";
-import CourseSection from "./component/landing/CourseSection";
-import TestimonialSection from "./component/landing/TestimonialSection";
-import FaqSection from "./component/landing/FaqSection";
+import { MotionConfig } from "framer-motion";
+import Header from "@/features/shared/components/Header";
+import Footer from "@/features/shared/components/Footer";
+import HeroSection from "@/features/landing/components/HeroSection";
+import WhySection from "@/features/landing/components/WhySection";
+import CourseSection from "@/features/landing/components/CourseSection";
+import TestimonialSection from "@/features/landing/components/TestimonialSection";
+import FaqSection from "@/features/landing/components/FaqSection";
+import ShowcaseSection from "@/features/landing/components/ShowcaseSection";
+import AlumniDirectorySection from "@/features/landing/components/AlumniDirectorySection";
+import {
+  AlumniLandingPayload,
+  getAlumniPortalUrl,
+} from "@/features/landing/types/alumniLanding";
 import {
   getFaqs,
   getHomeListPath,
@@ -76,6 +83,35 @@ const HomePage = () => {
   });
   const [activeIdPath, setActiveIdPath] = useState(1);
   const [courseLoading, setCourseLoading] = useState(true);
+  const [alumniData, setAlumniData] = useState<AlumniLandingPayload>({
+    spotlight: [],
+    alumni: [],
+    total_alumni_terdaftar: 0,
+    total_karya_live: 0,
+    degraded: false,
+  });
+  const [alumniLoading, setAlumniLoading] = useState(true);
+  const alumniPortalUrl = getAlumniPortalUrl();
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/public/alumni-landing")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: AlumniLandingPayload | null) => {
+        if (!cancelled && data) {
+          setAlumniData(data);
+        }
+      })
+      .catch(() => {
+        // Fallback diam-diam ke state kosong agar landing page tetap tampil
+      })
+      .finally(() => {
+        if (!cancelled) setAlumniLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleActivePath = (id: number) => {
     setActiveIdPath(id);
@@ -217,22 +253,36 @@ const HomePage = () => {
   };
 
   return (
-    <div className="bg-white z-50">
-      <Header />
-      <HeroSection statistics={statistics} />
-      <WhySection />
-      <CourseSection
-        listPaths={listPaths}
-        pathDetail={pathDetail}
-        activeIdPath={activeIdPath}
-        onPathChange={handleActivePath}
-        isLoading={courseLoading}
-        categories={pathCategories}
-      /> 
-      <TestimonialSection testimonies={testimonies} />
-      <FaqSection faqs={faqs} openIndex={openIndex} toggleFAQ={toggleFAQ} />
-      <Footer />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="bg-white z-50">
+        <Header />
+        <HeroSection statistics={statistics} />
+        <WhySection />
+        <CourseSection
+          listPaths={listPaths}
+          pathDetail={pathDetail}
+          activeIdPath={activeIdPath}
+          onPathChange={handleActivePath}
+          isLoading={courseLoading}
+          categories={pathCategories}
+        />
+        <ShowcaseSection
+          items={alumniData.spotlight}
+          isLoading={alumniLoading}
+          portalUrl={alumniPortalUrl}
+        />
+        <AlumniDirectorySection
+          items={alumniData.alumni}
+          totalAlumni={alumniData.total_alumni_terdaftar}
+          totalKarya={alumniData.total_karya_live}
+          isLoading={alumniLoading}
+          portalUrl={alumniPortalUrl}
+        />
+        <TestimonialSection testimonies={testimonies} />
+        <FaqSection faqs={faqs} openIndex={openIndex} toggleFAQ={toggleFAQ} />
+        <Footer />
+      </div>
+    </MotionConfig>
   );
 };
 

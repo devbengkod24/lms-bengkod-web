@@ -1,17 +1,19 @@
-"use client";
+﻿"use client";
 import { deleteAdminCourse, getAdminListCourses, getAdminSectionCourse } from "@/app/api/admin/course";
-import Button from "@/app/component/general/Button";
-import Modal from "@/app/component/general/Modal";
+import Button from "@/features/shared/components/Button";
+import Modal from "@/features/shared/components/Modal";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
-import Input from "@/app/component/general/Input";
+import Input from "@/features/shared/components/Input";
 import { CourseResponse } from "@/app/interface/dashboard/admin/Courses";
-import Pagination from "@/app/component/general/PaginationCustom";
+import Pagination from "@/features/shared/components/PaginationCustom";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+import { cacheBreadcrumbLabels } from "@/features/admin/breadcrumb/label-cache";
+import { entityKey } from "@/features/admin/breadcrumb/routes";
 
 // Course Thumbnail with Fallback
 const CourseImageThumbnail = ({ src, alt }: { src?: string; alt?: string }) => {
@@ -130,6 +132,13 @@ const DashboardKursus = () => {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  useEffect(() => {
+    if (!listCourses?.data) return;
+    cacheBreadcrumbLabels(
+      Object.fromEntries(listCourses.data.map((course) => [entityKey("course", course.id), course.title])),
+    );
+  }, [listCourses]);
 
   // Fetch preview IDs
   useEffect(() => {

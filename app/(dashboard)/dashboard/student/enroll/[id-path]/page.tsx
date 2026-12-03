@@ -1,17 +1,33 @@
-"use client";
-import Breadcrumb from "@/app/component/general/Breadcrumb";
+﻿"use client";
+import Breadcrumb from "@/features/shared/components/Breadcrumb";
 import { useParams } from "next/navigation";
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import Cookies from "js-cookie";
-import Button from "@/app/component/general/Button";
+import Button from "@/features/shared/components/Button";
 import { postAktivasiToken } from "@/app/api/learning-path/aktivasiToken";
-import Modal from "@/app/component/general/Modal";
-import Input from "@/app/component/general/Input";
+import Modal from "@/features/shared/components/Modal";
+import Input from "@/features/shared/components/Input";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { getClassroomByPath } from "@/app/api/student/path";
 import { getStudentClassroomsV2 } from "@/app/api/student/dashboard";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
+
+interface EnrollClassroom {
+  id: number;
+  name: string;
+  lecture: string;
+  period: string;
+  class_category: string;
+  description: string;
+  time_start: string;
+  time_end: string;
+  day: string | null;
+  room: string;
+  quota: number;
+  student_count: number | null;
+  is_active: boolean;
+}
 
 const SelectClassEnrollPage = () => {
   const params = useParams<{ "id-path": string }>();
@@ -21,7 +37,8 @@ const SelectClassEnrollPage = () => {
   const classCategoryId = Number(Cookies.get("class_category_id"));
 
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
+  const hasLoadedRef = useRef(false);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [confirmJoinClass, setConfirmJoinClass] = useState("");
@@ -33,23 +50,7 @@ const SelectClassEnrollPage = () => {
     { text: `Select Classroom`, href: `/dashboard/student/enroll/${pathId}` },
   ];
 
-  const [classrooms, setClassrooms] = useState([
-    {
-      id: 61,
-      name: "SI Kelas Wafiq 1",
-      lecture: "DEFRI KURNIAWAN, M.Kom",
-      period: "Semester Genap (2025)",
-      class_category: "Sistem Informasi",
-      description: "SI Kelas Wafiq 1 deskripsi",
-      time_start: "10.42",
-      time_end: "10.42",
-      day: null,
-      room: "h62",
-      quota: 120,
-      student_count: null,
-      is_active: true,
-    },
-  ]);
+  const [classrooms, setClassrooms] = useState<EnrollClassroom[]>([]);
 
   const handleOpenModalAktivasiToken = (
     id_classroom: number,
@@ -92,21 +93,29 @@ const SelectClassEnrollPage = () => {
     try {
       const response = await getClassroomByPath(pathId, classCategoryId);
       setClassrooms(response.data);
+      hasLoadedRef.current = true;
+      setError(null);
     } catch (error) {
-      
+      // Polling berikutnya boleh gagal diam-diam selama daftar sudah pernah termuat
+      if (!hasLoadedRef.current) setError(getApiErrorMessage(error, "Daftar kelas gagal dimuat. Muat ulang halaman."));
     }
     setIsLoading(false);
     return;
   }, [pathId, classCategoryId]);
 
   useEffect(() => {
+    if (Number.isNaN(classCategoryId)) {
+      setError("Sesi enroll sudah kedaluwarsa. Buka ulang link enroll dari dosen.");
+      setIsLoading(false);
+      return;
+    }
     fetchAllClassroom();
     const interval = setInterval(() => {
       fetchAllClassroom();
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [pathId, fetchAllClassroom]);
+  }, [pathId, classCategoryId, fetchAllClassroom]);
 
   if (isLoading) {
     return (

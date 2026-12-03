@@ -1,11 +1,28 @@
-"use client";
+﻿"use client";
 
-import { useSearchParams, useParams } from "next/navigation";
+import { useSearchParams, useParams, type ReadonlyURLSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
-import ArticleFormBuilder from "@/app/component/kursus/form-builder/ArticleFormBuilder";
-import QuizFormBuilder from "@/app/component/kursus/form-builder/QuizFormBuilder";
-import TugasFormBuilder from "@/app/component/kursus/form-builder/TugasFormBuilder";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import ArticleFormBuilder from "@/features/shared/kursus/form-builder/ArticleFormBuilder";
+import ArticleWorkspace, {
+  MaterialDrawer,
+  MaterialDrawerButton,
+  OutlinePopover,
+  useWorkspaceLayout,
+  type WorkspaceLayout,
+} from "@/features/shared/kursus/form-builder/ArticleWorkspace";
+import CourseMaterialNav from "@/features/shared/kursus/form-builder/CourseMaterialNav";
+import {
+  materialKey,
+  useCourseMaterial,
+  type MaterialState,
+} from "@/features/shared/kursus/form-builder/course-material";
+import { useRegisterBreadcrumbLabels } from "@/features/admin/context/BreadcrumbLabelContext";
+import { entityKey } from "@/features/admin/breadcrumb/routes";
+import ArticleOutline from "@/features/shared/kursus/form-builder/article-editor/ArticleOutline";
+import type { ArticleEditor } from "@/features/shared/kursus/form-builder/article-editor/schema";
+import QuizFormBuilder from "@/features/shared/kursus/form-builder/QuizFormBuilder";
+import TugasFormBuilder from "@/features/shared/kursus/form-builder/TugasFormBuilder";
 import {
   postAdminSectionCourses,
   putAdminSectionCourses,
@@ -15,9 +32,14 @@ import {
 } from "@/app/api/admin/course";
 import { toast } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import ConfirmModal from "@/app/component/general/ConfirmModal";
+import ConfirmModal from "@/features/shared/components/ConfirmModal";
+import { builderTitleKey, BuilderLoadState } from "@/features/shared/kursus/form-builder/shared";
 
 type CategoryType = "article" | "task" | "quiz" | "assignment" | "tugas";
+
+const INVALID_ID_MESSAGE = "ID konten tidak valid. Buka ulang dari halaman Section lalu simpan lagi.";
+const missingTitleOrIdMessage = (title: string) =>
+  title ? "ID konten tidak ditemukan. Buka ulang dari halaman Section lalu simpan lagi." : "Judul wajib diisi sebelum menyimpan.";
 
 const CategoryBadge = ({ type }: { type: CategoryType }) => {
   const config: Record<
@@ -42,7 +64,86 @@ const CategoryBadge = ({ type }: { type: CategoryType }) => {
   );
 };
 
+function isTemporaryItemId(itemId: string): boolean {
+  return itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
+}
+
+function activeMaterialKeyOf(searchParams: ReadonlyURLSearchParams): string {
+  const level =
+    searchParams.get("fromSection") === "true"
+      ? "section"
+      : searchParams.get("parentSectionId")
+        ? "subsub"
+        : "sub";
+  return materialKey(level, searchParams.get("itemId") || "");
+}
+
+function useMaterialBreadcrumb(
+  courseId: string,
+  material: MaterialState,
+  searchParams: ReadonlyURLSearchParams,
+) {
+  const itemKey = activeMaterialKeyOf(searchParams);
+  const itemName = searchParams.get("name");
+  const labels = useMemo(() => {
+    const result: Record<string, string | null> =
+      material.status === "ready" ? { ...material.labels } : {};
+    if (material.status === "ready" && material.courseTitle) {
+      result[entityKey("course", courseId)] = material.courseTitle;
+    }
+    const itemLabel = result[itemKey] || itemName;
+    if (itemLabel) result[itemKey] = itemLabel;
+    else if (material.status === "ready") result[itemKey] = null;
+    return result;
+  }, [material, courseId, itemKey, itemName]);
+  useRegisterBreadcrumbLabels(labels, material.status === "loading");
+}
+
+function useScreenKey(searchParams: ReadonlyURLSearchParams): string {
+  const itemId = searchParams.get("itemId") ?? "";
+  const otherParams = new URLSearchParams(searchParams.toString());
+  otherParams.delete("itemId");
+  const context = otherParams.toString();
+  const [screen, setScreen] = useState({ itemId, context, key: `${context}#${itemId}` });
+
+  if (screen.itemId === itemId && screen.context === context) return screen.key;
+  const keepsScreen = screen.context === context && isTemporaryItemId(screen.itemId);
+  const next = { itemId, context, key: keepsScreen ? screen.key : `${context}#${itemId}` };
+  setScreen(next);
+  return next.key;
+}
+
 export default function SubSectionFormBuilderPage() {
+  const searchParams = useSearchParams();
+  const params = useParams();
+  const { ref, layout } = useWorkspaceLayout();
+  const screenKey = useScreenKey(searchParams);
+  const courseId = typeof params.id === "string" ? params.id : "";
+  const material = useCourseMaterial({
+    courseId,
+    userRole: typeof params.user === "string" ? params.user : "",
+  });
+  useMaterialBreadcrumb(courseId, material.state, searchParams);
+
+  return (
+    <div ref={ref}>
+      <FormBuilderScreen
+        key={screenKey}
+        layout={layout}
+        material={material.state}
+        onReloadMaterial={material.reload}
+      />
+    </div>
+  );
+}
+
+interface FormBuilderScreenProps {
+  layout: WorkspaceLayout | null;
+  material: MaterialState;
+  onReloadMaterial: () => void;
+}
+
+function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderScreenProps) {
   const searchParams = useSearchParams();
   const params = useParams();
   const router = useRouter();
@@ -55,14 +156,17 @@ export default function SubSectionFormBuilderPage() {
   const sectionId = (params.sectionId as string) || "";
   const isFromSection = searchParams.get("fromSection") === "true"; // Check if coming from section-level edit
   const fromPreview = searchParams.get("fromPreview") === "true";
-  const isTemporaryId =
-    itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
+  const isTemporaryId = isTemporaryItemId(itemId);
+  const isArticle = normalizedCategory === "article";
+  const courseIdParam = searchParams.get("courseId") || "";
+  const titleKey = isArticle
+    ? `title_${itemId}`
+    : builderTitleKey(normalizedCategory, courseIdParam, itemId);
 
   const [title, setTitle] = useState(() => {
-    // Try to restore title from localStorage on mount (e.g., after coming back from preview)
-    if (typeof window !== "undefined") {
-      const savedTitle = localStorage.getItem(`title_${itemId}`);
-      if (savedTitle) return savedTitle;
+    // Draf judul dari localStorage hanya dipakai saat kembali dari preview; selain itu judul dari server (param name).
+    if (fromPreview && typeof window !== "undefined") {
+      return localStorage.getItem(titleKey) || itemName;
     }
     return itemName;
   });
@@ -70,13 +174,88 @@ export default function SubSectionFormBuilderPage() {
   const [showSaveSuccess, setShowSaveSuccess] = useState(false);
   const [showSaveError, setShowSaveError] = useState(false);
   const [saveErrorMessage, setSaveErrorMessage] = useState("");
+  const [isTopSaving, setIsTopSaving] = useState(false);
+  // Simpan hanya setelah builder selesai memuat data server (atau item baru tanpa data server)
+  const [builderLoadState, setBuilderLoadState] = useState<BuilderLoadState>("loading");
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [pendingLeaveHref, setPendingLeaveHref] = useState<string | null>(null);
+  const [articleEditor, setArticleEditor] = useState<ArticleEditor | null>(null);
+  const [isMaterialDrawerOpen, setIsMaterialDrawerOpen] = useState(false);
+  const unsavedArticleKey = `unsaved_article_${itemId}`;
+  const activeMaterialKey = activeMaterialKeyOf(searchParams);
+  const closeMaterialDrawer = useCallback(() => setIsMaterialDrawerOpen(false), []);
+  // Editor artikel baru terbentuk setelah ArticleFormBuilder selesai memuat data server
+  const loadState: BuilderLoadState = isArticle ? (articleEditor ? "ready" : "loading") : builderLoadState;
 
   // Keep localStorage title in sync whenever title changes
   useEffect(() => {
     if (itemId && title) {
-      localStorage.setItem(`title_${itemId}`, title);
+      localStorage.setItem(titleKey, title);
     }
-  }, [title, itemId]);
+  }, [title, itemId, titleKey]);
+
+  useEffect(() => {
+    if (normalizedCategory === "article" && fromPreview) {
+      setHasUnsavedChanges(localStorage.getItem(unsavedArticleKey) === "1");
+    }
+  }, [normalizedCategory, fromPreview, unsavedArticleKey]);
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+
+    const warnBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    const confirmInternalNavigation = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (
+        !(anchor instanceof HTMLAnchorElement) ||
+        anchor.target === "_blank" ||
+        anchor.hasAttribute("download") ||
+        anchor.closest("[contenteditable='true']")
+      ) {
+        return;
+      }
+      const destination = new URL(anchor.href, window.location.href);
+      const isSamePage =
+        destination.pathname === window.location.pathname &&
+        destination.search === window.location.search;
+      if (destination.origin !== window.location.origin || isSamePage) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      setPendingLeaveHref(`${destination.pathname}${destination.search}${destination.hash}`);
+    };
+
+    window.addEventListener("beforeunload", warnBeforeUnload);
+    document.addEventListener("click", confirmInternalNavigation, true);
+    return () => {
+      window.removeEventListener("beforeunload", warnBeforeUnload);
+      document.removeEventListener("click", confirmInternalNavigation, true);
+    };
+  }, [hasUnsavedChanges]);
+
+  const markArticleUnsaved = () => {
+    setHasUnsavedChanges(true);
+    localStorage.setItem(unsavedArticleKey, "1");
+  };
+
+  const clearUnsavedArticle = () => {
+    setHasUnsavedChanges(false);
+    localStorage.removeItem(unsavedArticleKey);
+  };
 
   const getBackUrl = () => {
     const courseId = searchParams.get("courseId") || "";
@@ -84,32 +263,19 @@ export default function SubSectionFormBuilderPage() {
     return `/dashboard/${userRole}/kursus/${courseId}/section`;
   };
 
-  const handleCancel = () => router.push(getBackUrl());
-
-  // Update section name in localStorage (used when editing section name from canvas)
-  const updateSectionNameInStorage = (newName: string) => {
-    const courseId = searchParams.get("courseId");
-    const itemId = searchParams.get("itemId");
-    if (!courseId || !itemId) return;
-
-    const storageKey = `section_list_${courseId}`;
-    try {
-      const stored = localStorage.getItem(storageKey);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed.sections && Array.isArray(parsed.sections)) {
-          const sectionIndex = parsed.sections.findIndex(
-            (s: any) => s.id === Number(itemId),
-          );
-          if (sectionIndex !== -1) {
-            parsed.sections[sectionIndex].name = newName;
-            localStorage.setItem(storageKey, JSON.stringify(parsed));
-          }
-        }
-      }
-    } catch (e) {
-      
+  const handleCancel = () => {
+    if (hasUnsavedChanges) {
+      setPendingLeaveHref(getBackUrl());
+      return;
     }
+    router.push(getBackUrl());
+  };
+
+  const leaveWithoutSaving = () => {
+    if (!pendingLeaveHref) return;
+    clearUnsavedArticle();
+    setPendingLeaveHref(null);
+    router.push(pendingLeaveHref);
   };
 
   const handleArticleSave = async (data: { title: string; blocks: any[] }) => {
@@ -118,7 +284,7 @@ export default function SubSectionFormBuilderPage() {
       `article_builder_${itemId}`,
       JSON.stringify(data.blocks),
     );
-    localStorage.setItem(`title_${itemId}`, data.title);
+    localStorage.setItem(titleKey, data.title);
     // Also save in saved_* format for preview
     localStorage.setItem(
       `saved_article_${itemId}`,
@@ -137,8 +303,7 @@ export default function SubSectionFormBuilderPage() {
         // Validate itemId is a valid number before making API call
         const numericItemId = Number(itemId);
         if (isNaN(numericItemId) || numericItemId <= 0) {
-          
-          // Don't return early, still save blocks locally
+          throw new Error(INVALID_ID_MESSAGE);
         } else {
           // Determine correct endpoint:
           // - isFromSection=true: itemId is section ID -> putAdminSectionCourses
@@ -182,7 +347,7 @@ export default function SubSectionFormBuilderPage() {
           }
 
           // Convert blocks to builder_fields format for article
-          if (data.blocks && data.blocks.length > 0) {
+          if (data.blocks) {
             apiPayload.builder_fields = data.blocks.map(
               (block: any, idx: number) => {
                 // Ensure content is never null/empty - backend requires content when builder_fields is present
@@ -222,65 +387,12 @@ export default function SubSectionFormBuilderPage() {
             router.replace(newUrl.toString());
           }
         }
-
-        // Update localStorage so section list reflects the new title
-        const courseId = searchParams.get("courseId");
-        if (courseId) {
-          const storageKey = `section_list_${courseId}`;
-          const stored = localStorage.getItem(storageKey);
-          if (stored) {
-            const parsed = JSON.parse(stored);
-            if (parsed.sections && Array.isArray(parsed.sections)) {
-              let found = false;
-              for (const section of parsed.sections) {
-                // Check if itemId matches a section (fromSection case)
-                if (
-                  String(section.id) === String(itemId) ||
-                  String(section.id) === String(sectionId)
-                ) {
-                  section.name = data.title;
-                  found = true;
-                  
-                  break;
-                }
-                // Check if itemId matches a sub-section
-                if (section.subSections && Array.isArray(section.subSections)) {
-                  const subIdx = section.subSections.findIndex(
-                    (sub: any) => String(sub.id) === String(itemId),
-                  );
-                  if (subIdx !== -1) {
-                    section.subSections[subIdx].name = data.title;
-                    found = true;
-                    
-                    break;
-                  }
-                  // Check if itemId matches an item (sub-sub-section) within sub-sections
-                  for (const sub of section.subSections) {
-                    if (sub.items && Array.isArray(sub.items)) {
-                      const itemIdx = sub.items.findIndex(
-                        (it: any) => String(it.id) === String(itemId),
-                      );
-                      if (itemIdx !== -1) {
-                        sub.items[itemIdx].title = data.title;
-                        found = true;
-                        
-                        break;
-                      }
-                    }
-                  }
-                  if (found) break;
-                }
-              }
-              if (found) {
-                localStorage.setItem(storageKey, JSON.stringify(parsed));
-              }
-            }
-          }
-        }
       } catch (err) {
         
         articleError = err;
       }
+    } else {
+      articleError = new Error(missingTitleOrIdMessage(data.title));
     }
 
     if (articleError) {
@@ -291,6 +403,8 @@ export default function SubSectionFormBuilderPage() {
       return;
     }
 
+    clearUnsavedArticle();
+    onReloadMaterial();
     toast.success(getApiSuccessMessage(articleResponse, "Berhasil menyimpan artikel"));
     setShowSaveSuccess(true);
   };
@@ -302,7 +416,7 @@ export default function SubSectionFormBuilderPage() {
         `quiz_builder_${itemId}`,
         JSON.stringify(data.questions),
       );
-      localStorage.setItem(`title_${itemId}`, data.title);
+      localStorage.setItem(titleKey, data.title);
       // Also save in saved_* format for preview
       localStorage.setItem(
         `saved_quiz_${itemId}`,
@@ -318,7 +432,7 @@ export default function SubSectionFormBuilderPage() {
       if (itemId && data.title) {
         const numericItemId = Number(itemId);
         if (isNaN(numericItemId) || numericItemId <= 0) {
-          
+          throw new Error(INVALID_ID_MESSAGE);
         } else {
           let endpoint = "";
           let apiFn: any = null;
@@ -418,70 +532,21 @@ export default function SubSectionFormBuilderPage() {
             const tempId = itemId;
             const realId = String(returnedId);
             const tempQuizData = localStorage.getItem(`quiz_builder_${tempId}`);
-            const tempTitleData = localStorage.getItem(`title_${tempId}`);
+            const tempTitleData = localStorage.getItem(titleKey);
             if (tempQuizData) {
               localStorage.setItem(`quiz_builder_${realId}`, tempQuizData);
-              localStorage.setItem(`title_${realId}`, tempTitleData || "");
+              localStorage.setItem(builderTitleKey(normalizedCategory, courseIdParam, realId), tempTitleData || "");
             }
             const newUrl = new URL(window.location.href);
             newUrl.searchParams.set("itemId", realId);
             router.replace(newUrl.toString());
           }
         }
-
-        // Update localStorage so section list reflects the new title
-        const courseId = searchParams.get("courseId");
-        if (courseId) {
-          const storageKey = `section_list_${courseId}`;
-          const stored = localStorage.getItem(storageKey);
-          if (stored) {
-            const parsed = JSON.parse(stored);
-            if (parsed.sections && Array.isArray(parsed.sections)) {
-              let found = false;
-              for (const section of parsed.sections) {
-                if (
-                  String(section.id) === String(itemId) ||
-                  String(section.id) === String(sectionId)
-                ) {
-                  section.name = data.title;
-                  found = true;
-                  
-                  break;
-                }
-                if (section.subSections && Array.isArray(section.subSections)) {
-                  const subIdx = section.subSections.findIndex(
-                    (sub: any) => String(sub.id) === String(itemId),
-                  );
-                  if (subIdx !== -1) {
-                    section.subSections[subIdx].name = data.title;
-                    found = true;
-                    
-                    break;
-                  }
-                  for (const sub of section.subSections) {
-                    if (sub.items && Array.isArray(sub.items)) {
-                      const itemIdx = sub.items.findIndex(
-                        (it: any) => String(it.id) === String(itemId),
-                      );
-                      if (itemIdx !== -1) {
-                        sub.items[itemIdx].title = data.title;
-                        found = true;
-                        
-                        break;
-                      }
-                    }
-                  }
-                  if (found) break;
-                }
-              }
-              if (found) {
-                localStorage.setItem(storageKey, JSON.stringify(parsed));
-              }
-            }
-          }
-        }
+      } else {
+        throw new Error(missingTitleOrIdMessage(data.title));
       }
 
+      onReloadMaterial();
       toast.success(getApiSuccessMessage(quizResponse, "Berhasil menyimpan quiz"));
       setShowSaveSuccess(true);
     } catch (err) {
@@ -517,7 +582,7 @@ export default function SubSectionFormBuilderPage() {
       `tugas_builder_${itemId}`,
       JSON.stringify({ blocks: data.blocks, title: data.title, startTime: data.startTime, deadline: data.deadline }),
     );
-    localStorage.setItem(`title_${itemId}`, data.title);
+    localStorage.setItem(titleKey, data.title);
     // Also save in saved_* format for preview
     localStorage.setItem(
       `saved_tugas_${itemId}`,
@@ -541,8 +606,7 @@ export default function SubSectionFormBuilderPage() {
         // Validate itemId is a valid number before making API call
         const numericItemId = Number(itemId);
         if (isNaN(numericItemId) || numericItemId <= 0) {
-          
-          // Don't return early, still save blocks locally
+          throw new Error(INVALID_ID_MESSAGE);
         } else {
           // Determine correct endpoint:
           // - isFromSection=true: itemId is section ID -> putAdminSectionCourses
@@ -595,7 +659,7 @@ export default function SubSectionFormBuilderPage() {
           }
 
           // Convert blocks to builder_fields format for tugas - INCLUDE all fields
-          if (data.blocks && data.blocks.length > 0) {
+          if (data.blocks) {
             apiPayload.builder_fields = data.blocks.map(
               (block: any, idx: number) => {
                 // Ensure content is never null/empty - backend requires content when builder_fields is present
@@ -656,61 +720,6 @@ export default function SubSectionFormBuilderPage() {
             router.replace(newUrl.toString());
           }
         }
-
-        // Update localStorage so section list reflects the new title
-        const courseId = searchParams.get("courseId");
-        if (courseId) {
-          const storageKey = `section_list_${courseId}`;
-          const stored = localStorage.getItem(storageKey);
-          if (stored) {
-            const parsed = JSON.parse(stored);
-            if (parsed.sections && Array.isArray(parsed.sections)) {
-              let found = false;
-              for (const section of parsed.sections) {
-                // Check if itemId matches a section (fromSection case)
-                if (
-                  String(section.id) === String(itemId) ||
-                  String(section.id) === String(sectionId)
-                ) {
-                  section.name = data.title;
-                  found = true;
-                  
-                  break;
-                }
-                // Check if itemId matches a sub-section
-                if (section.subSections && Array.isArray(section.subSections)) {
-                  const subIdx = section.subSections.findIndex(
-                    (sub: any) => String(sub.id) === String(itemId),
-                  );
-                  if (subIdx !== -1) {
-                    section.subSections[subIdx].name = data.title;
-                    found = true;
-                    
-                    break;
-                  }
-                  // Check if itemId matches an item (sub-sub-section) within sub-sections
-                  for (const sub of section.subSections) {
-                    if (sub.items && Array.isArray(sub.items)) {
-                      const itemIdx = sub.items.findIndex(
-                        (it: any) => String(it.id) === String(itemId),
-                      );
-                      if (itemIdx !== -1) {
-                        sub.items[itemIdx].title = data.title;
-                        found = true;
-                        
-                        break;
-                      }
-                    }
-                  }
-                  if (found) break;
-                }
-              }
-              if (found) {
-                localStorage.setItem(storageKey, JSON.stringify(parsed));
-              }
-            }
-          }
-        }
       } catch (err: any) {
         
         const errorMsg = getApiErrorMessage(err, "Gagal menyimpan tugas");
@@ -718,8 +727,13 @@ export default function SubSectionFormBuilderPage() {
         setShowSaveError(true);
         return;
       }
+    } else {
+      setSaveErrorMessage(missingTitleOrIdMessage(data.title));
+      setShowSaveError(true);
+      return;
     }
 
+    onReloadMaterial();
     toast.success(getApiSuccessMessage(tugasResponse, "Berhasil menyimpan tugas"));
     setShowSaveSuccess(true);
   };
@@ -807,30 +821,24 @@ export default function SubSectionFormBuilderPage() {
     );
   };
 
-  const handleSaveClick = () => {
-    // Get title from localStorage based on category
-    let finalTitle = itemName;
-    if (normalizedCategory === "article") {
-      const storedTitle = localStorage.getItem(`title_${itemId}`);
-      if (storedTitle) {
-        finalTitle = storedTitle;
-      }
-    } else if (normalizedCategory === "quiz") {
-      const storedTitle = localStorage.getItem(`title_${itemId}`);
-      if (storedTitle) {
-        finalTitle = storedTitle;
-      }
-    } else if (normalizedCategory === "tugas") {
-      const storedTitle = localStorage.getItem(`title_${itemId}`);
-      if (storedTitle) {
-        finalTitle = storedTitle;
-      }
+  const handleSaveClick = async () => {
+    if (isTopSaving || loadState !== "ready") return;
+    setIsTopSaving(true);
+    try {
+      await saveFromStorage();
+    } finally {
+      setIsTopSaving(false);
     }
+  };
+
+  const saveFromStorage = async () => {
+    // Judul terbaru ditulis builder ke localStorage
+    const finalTitle = localStorage.getItem(titleKey) || itemName;
 
     if (normalizedCategory === "article") {
       const blocksData = localStorage.getItem(`article_builder_${itemId}`);
       if (blocksData) {
-        handleArticleSave({
+        await handleArticleSave({
           title: finalTitle,
           blocks: JSON.parse(blocksData),
         });
@@ -841,13 +849,13 @@ export default function SubSectionFormBuilderPage() {
         // Load config from localStorage
         const configData = localStorage.getItem(`quiz_config_${itemId}`);
         const config = configData ? JSON.parse(configData) : undefined;
-        handleQuizSave({ title: finalTitle, questions: JSON.parse(quizData), config });
+        await handleQuizSave({ title: finalTitle, questions: JSON.parse(quizData), config });
       }
     } else if (normalizedCategory === "tugas") {
       const tugasData = localStorage.getItem(`tugas_builder_${itemId}`);
       if (tugasData) {
         const parsed = JSON.parse(tugasData);
-        handleTugasSave({
+        await handleTugasSave({
           title: finalTitle,
           blocks: parsed.blocks || [],
           config: parsed.config || {},
@@ -860,18 +868,31 @@ export default function SubSectionFormBuilderPage() {
 
   return (
     <>
+      {isArticle && (
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-slate-100" />
+      )}
+
       {/* Top Bar with Title, Category, and Action Buttons */}
       <div className="w-full px-2 lg:px-4 pt-2">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <h1 className="text-xl font-semibold text-primary1">{itemName}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {isArticle && layout === "narrow" && (
+              <MaterialDrawerButton onClick={() => setIsMaterialDrawerOpen(true)} />
+            )}
+            {!isArticle && <h1 className="text-xl font-semibold text-primary1">{itemName}</h1>}
             <CategoryBadge type={normalizedCategory as CategoryType} />
           </div>
           <div className="flex items-center gap-2">
+            {loadState === "error" && (
+              <span className="text-xs text-red-600">Konten gagal dimuat. Muat ulang halaman sebelum menyimpan.</span>
+            )}
+            {hasUnsavedChanges && !(isArticle && layout === "wide") && (
+              <span className="mr-1 text-xs text-neutral3">Belum disimpan</span>
+            )}
             <button
               type="button"
               onClick={handlePreview}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
+              className="flex items-center gap-2 px-4 py-2 border border-gray-300 bg-white rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -891,14 +912,15 @@ export default function SubSectionFormBuilderPage() {
             <button
               type="button"
               onClick={handleCancel}
-              className="px-4 py-2 border border-gray-300 rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
+              className="px-4 py-2 border border-gray-300 bg-white rounded-[8px] text-xs font-medium text-gray-600 hover:bg-gray-50 transition-all"
             >
               Batal
             </button>
             <button
               type="button"
               onClick={handleSaveClick}
-              className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm"
+              disabled={isTopSaving || loadState !== "ready"}
+              className="flex items-center gap-2 px-4 py-2 bg-primary1 hover:bg-primary2 text-white rounded-[8px] text-xs font-semibold transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -914,7 +936,7 @@ export default function SubSectionFormBuilderPage() {
                 <polyline points="17 21 17 13 7 13 7 21" />
                 <polyline points="7 3 7 8 15 8" />
               </svg>
-              Simpan
+              {isTopSaving ? "Menyimpan..." : loadState === "loading" ? "Memuat..." : "Simpan"}
             </button>
           </div>
         </div>
@@ -922,20 +944,41 @@ export default function SubSectionFormBuilderPage() {
 
       {/* Form Builder - full width */}
       <div className="w-full px-2 lg:px-4 pb-4 pt-4">
-        {normalizedCategory === "article" && (
-          <ArticleFormBuilder
-            initialTitle={title}
-            courseId={searchParams.get("courseId") || ""}
-            itemId={itemId}
-            subSectionId={subSectionId}
-            parentSectionId={searchParams.get("parentSectionId")}
-            category="article"
-            isSectionLevel={isFromSection}
-            onSave={handleArticleSave}
-            onCancel={handleCancel}
-            showHeaderButtons={false}
-            isAdmin={true}
-          />
+        {isArticle && (
+          <ArticleWorkspace
+            layout={layout}
+            navigation={
+              <CourseMaterialNav
+                state={material}
+                activeKey={activeMaterialKey}
+                onRetry={onReloadMaterial}
+              />
+            }
+            outline={<ArticleOutline editor={articleEditor} isSaved={!hasUnsavedChanges} />}
+          >
+            <ArticleFormBuilder
+              initialTitle={title}
+              itemId={itemId}
+              parentSectionId={searchParams.get("parentSectionId")}
+              isSectionLevel={isFromSection}
+              isAdmin={true}
+              onChange={markArticleUnsaved}
+              onEditorReady={setArticleEditor}
+              toolbarAction={
+                layout && layout !== "wide" ? (
+                  <OutlinePopover>
+                    {(close) => (
+                      <ArticleOutline
+                        editor={articleEditor}
+                        isSaved={!hasUnsavedChanges}
+                        onHeadingSelect={close}
+                      />
+                    )}
+                  </OutlinePopover>
+                ) : null
+              }
+            />
+          </ArticleWorkspace>
         )}
         {normalizedCategory === "quiz" && (
           <QuizFormBuilder
@@ -949,6 +992,7 @@ export default function SubSectionFormBuilderPage() {
             onSave={handleQuizSave}
             onCancel={handleCancel}
             showHeaderButtons={false}
+            onLoadStateChange={setBuilderLoadState}
             isAdmin={true}
           />
         )}
@@ -965,11 +1009,33 @@ export default function SubSectionFormBuilderPage() {
             onSave={handleTugasSave}
             onCancel={handleCancel}
             showHeaderButtons={false}
+            onLoadStateChange={setBuilderLoadState}
             isAdmin={true}
           />
         )}
       </div>
       {/* ↑ penutup div Form Builder yang sebelumnya hilang */}
+
+      {isArticle && layout === "narrow" && (
+        <MaterialDrawer isOpen={isMaterialDrawerOpen} onClose={closeMaterialDrawer}>
+          <CourseMaterialNav
+            state={material}
+            activeKey={activeMaterialKey}
+            onRetry={onReloadMaterial}
+            onNavigate={closeMaterialDrawer}
+            action={
+              <button
+                type="button"
+                onClick={closeMaterialDrawer}
+                autoFocus
+                className="rounded-md px-2 py-1 text-xs font-medium text-neutral3 transition-colors hover:bg-neutral5 hover:text-primary1"
+              >
+                Tutup
+              </button>
+            }
+          />
+        </MaterialDrawer>
+      )}
 
       {/* Save Success Modal */}
       <ConfirmModal
@@ -987,6 +1053,17 @@ export default function SubSectionFormBuilderPage() {
         variant="error"
         title="Gagal Menyimpan"
         message={saveErrorMessage || "Terjadi kesalahan saat menyimpan."}
+      />
+
+      <ConfirmModal
+        isOpen={pendingLeaveHref !== null}
+        onClose={() => setPendingLeaveHref(null)}
+        onConfirm={leaveWithoutSaving}
+        variant="confirm"
+        title="Perubahan belum disimpan"
+        message="Perubahan pada artikel ini akan hilang jika kamu keluar sekarang."
+        confirmText="Keluar tanpa simpan"
+        cancelText="Tetap di sini"
       />
     </>
   );

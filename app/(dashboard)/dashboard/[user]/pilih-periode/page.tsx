@@ -1,12 +1,12 @@
-"use client";
+﻿"use client";
 import {
   getActivatePeriod,
   getListPeriods,
   postSetActivePeriod,
 } from "@/app/api/superadmin/pilihPeriode";
-import Button from "@/app/component/general/Button";
-import Input from "@/app/component/general/Input";
-import Modal from "@/app/component/general/Modal";
+import Button from "@/features/shared/components/Button";
+import Input from "@/features/shared/components/Input";
+import Modal from "@/features/shared/components/Modal";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";

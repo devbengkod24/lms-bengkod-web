@@ -1,12 +1,12 @@
-"use client";
+﻿"use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { TemplateData } from "@/app/interface/Template";
 import { getListTemplates, deleteTemplate } from "@/app/api/admin/template-builder";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import Pagination from "@/app/component/general/PaginationCustom";
-import Modal from "@/app/component/general/Modal";
+import Pagination from "@/features/shared/components/PaginationCustom";
+import Modal from "@/features/shared/components/Modal";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 

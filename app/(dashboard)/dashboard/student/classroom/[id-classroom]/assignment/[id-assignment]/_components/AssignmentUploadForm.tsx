@@ -1,4 +1,4 @@
-import Button from "@/app/component/general/Button";
+﻿import Button from "@/features/shared/components/Button";
 
 const AssignmentUploadForm = ({
   uploadForm,

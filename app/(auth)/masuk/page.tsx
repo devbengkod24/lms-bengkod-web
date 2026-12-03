@@ -1,17 +1,19 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
-import React, { useState } from "react";
-import Input from "../../component/general/Input";
-import Button from "../../component/general/Button";
+import React, { useEffect, useState } from "react";
+import Input from "@/features/shared/components/Input";
+import Button from "@/features/shared/components/Button";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import { login } from "../../api/auth";
-import { LoginResponse } from "../../component/types/auth";
+import { LoginResponse } from "@/features/shared/types/auth";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+import { LOGIN_NEXT_KEY, loginRedirect } from "@/app/lib/safeNext";
+import { getAlumniPortalUrl } from "@/features/landing/types/alumniLanding";
 
 const LOGIN_WITH_GOOGLE: string =
   process.env.NEXT_PUBLIC_API_LOGIN_WITH_GOOGLE || "";
@@ -27,10 +29,23 @@ const MasukPage = () => {
     lecture: "/dashboard/dosen",
     admin: "/dashboard/admin",
     superadmin: "/dashboard/superadmin",
+    alumni: "/dashboard/alumni",
   };
 
   const router = useRouter();
   const tokenEnroll = Cookies.get("enrypted_enroll_token");
+
+  // Gagal login Google dikembalikan ke sini dengan ?error=true&message=...
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("error") !== "true") return;
+    toast.error(
+      params.get("message") === "akun_tidak_terdaftar"
+        ? "Akun Google ini belum terdaftar di Bengkel Koding."
+        : "Login dengan Google gagal. Silakan coba lagi.",
+      { toastId: "login-google-error" },
+    );
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,7 +61,7 @@ const MasukPage = () => {
           return;
         }
         const path = roleToPath[response.data.role as keyof typeof roleToPath] || "/";
-        router.push(path);
+        router.push(loginRedirect(new URLSearchParams(window.location.search).get("next"), path));
       } else {
         toast.error(getApiErrorMessage(response, response.meta.message || "Gagal Masuk"));
       }
@@ -62,7 +77,7 @@ const MasukPage = () => {
       <div className="min-h-screen w-full flex overflow-hidden">
 
         {/* LEFT: Form */}
-        <div className="w-full md:w-[45%] flex flex-col justify-center h-screen overflow-hidden px-6 lg:px-12">
+        <div className="w-full md:w-[45%] flex flex-col justify-center min-h-screen overflow-y-auto px-6 py-6 lg:px-12">
           <div className="max-w-[20rem] w-full mx-auto">
 
             {/* Logo */}
@@ -145,6 +160,35 @@ const MasukPage = () => {
               </div>
             </div>
 
+            {/* Alumni portal redirect card */}
+            <div className="mt-2.5 p-3 bg-[#F5F7FF] border border-[#DBEAFE] rounded-xl flex items-start gap-3">
+              <svg
+                className="w-4 h-4 text-[#1E40AF] mt-0.5 flex-shrink-0"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+              <div>
+                <p className="text-sm font-semibold text-[#1E3A8A] mb-0.5">
+                  Purna-Tugas Asisten Lab?
+                </p>
+                <p className="text-xs text-[#475569] leading-relaxed">
+                  Masuk atau klaim akun di{" "}
+                  <a
+                    href={`${getAlumniPortalUrl()}/login`}
+                    className="underline font-semibold text-[#1E40AF] hover:text-[#1E3A8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded"
+                  >
+                    Portal Alumni Bengkel Koding
+                  </a>
+                  .
+                </p>
+              </div>
+            </div>
+
             {/* Divider */}
             <div className="flex items-center gap-3 my-3.5">
               <div className="flex-1 h-px bg-gray-200 rounded-full" />
@@ -155,6 +199,12 @@ const MasukPage = () => {
             {/* Google login */}
             <Link
               href={LOGIN_WITH_GOOGLE}
+              onClick={() => {
+                // Divalidasi saat dibaca di /auth/callback
+                const next = new URLSearchParams(window.location.search).get("next");
+                if (next) sessionStorage.setItem(LOGIN_NEXT_KEY, next);
+                else sessionStorage.removeItem(LOGIN_NEXT_KEY);
+              }}
               className="w-full flex items-center justify-center gap-2.5 bg-white border border-gray-200 hover:bg-gray-50 text-neutral1 font-semibold text-sm px-5 py-2.5 rounded-xl transition-all duration-200 shadow-sm"
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" className="w-5 h-5 flex-shrink-0">

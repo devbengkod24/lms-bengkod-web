@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 import React, { useEffect, useState } from "react";
-import Header from "../../component/general/Header";
-import Footer from "../../component/general/Footer";
+import Header from "@/features/shared/components/Header";
+import Footer from "@/features/shared/components/Footer";
 import Image from "next/image";
 import { getAboutStatistics } from "../../api/aboutPage";
 

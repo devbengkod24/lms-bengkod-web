@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { useSearchParams, useRouter, useParams } from "next/navigation";
+import { sanitizeHtml } from "@/app/lib/sanitizeHtml";
 
 type CategoryType = "article" | "tugas" | "quiz";
 
@@ -33,7 +34,7 @@ function RichTextPreview({ content }: { content?: string }) {
   return (
     <div
       className="prose prose-sm max-w-none px-5"
-      dangerouslySetInnerHTML={{ __html: content }}
+      dangerouslySetInnerHTML={{ __html: sanitizeHtml(content) }}
     />
   );
 }

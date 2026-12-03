@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 import type React from "react";
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import Header from "../../component/general/Header";
-import Footer from "../../component/general/Footer";
+import Header from "@/features/shared/components/Header";
+import Footer from "@/features/shared/components/Footer";
 import { checkCertificateV3 } from "../../api/certificate";
 
 interface V3VerifyResult {

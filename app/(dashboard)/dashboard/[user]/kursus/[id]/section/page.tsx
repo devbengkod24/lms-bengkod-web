@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   deleteAdminSectionCourses,
@@ -14,10 +14,13 @@ import {
   patchReorderSubSections,
   patchReorderSubSubSections,
 } from "@/app/api/admin/course";
-import Button from "@/app/component/general/Button";
-import Input from "@/app/component/general/Input";
-import Modal from "@/app/component/general/Modal";
-import SkeletonSectionPage from "@/app/component/skleton/SkeletonSectionPage";
+import Button from "@/features/shared/components/Button";
+import Input from "@/features/shared/components/Input";
+import Modal from "@/features/shared/components/Modal";
+import SkeletonSectionPage from "@/features/shared/skeletons/SkeletonSectionPage";
+import TypeIcon from "@/features/shared/kursus/section/TypeIcon";
+import { readCourseTitle } from "@/features/shared/kursus/form-builder/course-material";
+import { useRegisterBreadcrumbLabel } from "@/features/admin/context/BreadcrumbLabelContext";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useMemo, useState } from "react";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
@@ -232,89 +235,12 @@ const ChevronIcon = ({ expanded }: { expanded: boolean }) => (
   </svg>
 );
 
-// Icon component based on type
-const TypeIcon = ({
-  type,
-  size = "sm",
-}: {
-  type: CategoryType;
-  size?: "sm" | "md";
-}) => {
-  const t = type?.toUpperCase();
-  const sizeClass = size === "sm" ? "w-6 h-6" : "w-8 h-8";
-  const iconSize = size === "sm" ? "w-3 h-3" : "w-4 h-4";
-
-  if (t === "QUIZ") {
-    return (
-      <div
-        className={`${sizeClass} rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0`}
-      >
-        <span
-          className={`${size === "sm" ? "text-xs" : "text-sm"} font-bold text-purple-500`}
-        >
-          ?
-        </span>
-      </div>
-    );
-  }
-  if (t === "ASSIGNMENT" || t === "TUGAS") {
-    return (
-      <div
-        className={`${sizeClass} rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0`}
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          className={`${iconSize} text-orange-500`}
-        >
-          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-          <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
-          <path d="M9 14l2 2 4-4" />
-        </svg>
-      </div>
-    );
-  }
-  // default ARTICLE
-  return (
-    <div
-      className={`${sizeClass} rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0`}
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        className={`${iconSize} text-blue-500`}
-      >
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-        <polyline points="14 2 14 8 20 8" />
-        <line x1="16" y1="13" x2="8" y2="13" />
-        <line x1="16" y1="17" x2="8" y2="17" />
-      </svg>
-    </div>
-  );
-};
-
 const DragHandle = () => (
   <span className="cursor-grab text-gray-400 hover:text-gray-600">⠿</span>
 );
 
 // ==================== LOCAL STORAGE HELPERS ====================
-const STORAGE_KEY = (courseId: string) => `section_list_${courseId}`;
 const SECTION_TYPE_KEY = (sectionId: number) => `section_type_${sectionId}`;
-
-const saveSectionsToStorage = (courseId: string, sections: Section[]) => {
-  const data = {
-    course_id: courseId,
-    last_updated: new Date().toISOString(),
-    sections,
-  };
-  localStorage.setItem(STORAGE_KEY(courseId), JSON.stringify(data));
-};
 
 const getSectionTypeFromStorage = (sectionId: number): CategoryType | null => {
   try {
@@ -330,17 +256,6 @@ const getSectionTypeFromStorage = (sectionId: number): CategoryType | null => {
 
 const saveSectionTypeToStorage = (sectionId: number, type: CategoryType) => {
   localStorage.setItem(SECTION_TYPE_KEY(sectionId), type);
-};
-
-const loadSectionsFromStorage = (courseId: string): Section[] | null => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY(courseId));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return parsed.sections || null;
-  } catch {
-    return null;
-  }
 };
 
 // Helper to convert sections API response to sectionSubSections format
@@ -386,6 +301,9 @@ const SectionKursusPage = () => {
   const [finalQuizSectionId, setFinalQuizSectionId] = useState<number | null>(
     null,
   );
+  const [courseTitle, setCourseTitle] = useState<string | null>(null);
+
+  useRegisterBreadcrumbLabel("course", courseId, courseTitle ?? undefined, isLoading);
 
   const [titleArticle, setTitleArticle] = useState("");
   const [articleId, setArticleId] = useState("");
@@ -429,6 +347,7 @@ const SectionKursusPage = () => {
     // Always fetch from API - backend returns data ordered by sort_order
     try {
       const responseCourse = await getAdminSectionCourse(courseId);
+      setCourseTitle(readCourseTitle(responseCourse));
       setFinalQuizSectionId(
         responseCourse.data?.final_quiz_section_id ?? null,
       );
@@ -622,9 +541,6 @@ const SectionKursusPage = () => {
       // Save section type to localStorage for later use
       saveSectionTypeToStorage(newSectionId, selectedType);
 
-      // Clear localStorage cache so fetchData gets fresh data from API
-      localStorage.removeItem(STORAGE_KEY(courseId));
-
       // Tidak redirect ke form builder - tetap di halaman list section
       // Biarkan user mengedit dari tombol edit yang ada di list section
       await fetchData();
@@ -657,12 +573,7 @@ const SectionKursusPage = () => {
         deleteParentId != null
       ) {
         // Deleting sub section
-        let response;
-        try {
-          response = await deleteAdminSubSection(deleteId);
-        } catch {
-          // fallback: update local state only
-        }
+        const response = await deleteAdminSubSection(deleteId);
         toast.success(getApiSuccessMessage(response, "Sub section berhasil dihapus"));
         setSectionSubSections((prev) => {
           const next = { ...prev };
@@ -685,12 +596,7 @@ const SectionKursusPage = () => {
         });
       } else if (deleteType === "section" && deleteId != null) {
         // Deleting section
-        let response;
-        try {
-          response = await deleteAdminSectionCourses(deleteId);
-        } catch {
-          // fallback: update local state only
-        }
+        const response = await deleteAdminSectionCourses(deleteId);
         toast.success(getApiSuccessMessage(response, "Section berhasil dihapus"));
         setListSections((prev) => {
           const updated = prev.filter((s) => s.id !== deleteId);
@@ -708,12 +614,7 @@ const SectionKursusPage = () => {
         deleteId != null &&
         deleteParentId != null
       ) {
-        let response;
-        try {
-          response = await deleteAdminSubSubSection(deleteId);
-        } catch {
-          // fallback: update local state only
-        }
+        const response = await deleteAdminSubSubSection(deleteId);
         toast.success(getApiSuccessMessage(response, "Konten berhasil dihapus"));
         setSectionSubSections((prev) => {
           const next = { ...prev };
@@ -1101,6 +1002,7 @@ const SectionKursusPage = () => {
         const [moved] = updated.splice(source.index, 1);
         updated.splice(destination.index, 0, moved);
         const reorderedSections = updated.map((s, i) => ({ ...s, sort_order: i + 1 }));
+        const prevSections = listSections;
         setListSections(reorderedSections);
 
         // Call API to reorder
@@ -1109,6 +1011,7 @@ const SectionKursusPage = () => {
           const response = await patchReorderSections(Number(courseId), order);
           toast.success(getApiSuccessMessage(response, "Urutan section berhasil diperbarui"));
         } catch (error: any) {
+          setListSections(prevSections);
           toast.error(getApiErrorMessage(error, "Gagal mengurutkan section"));
         }
       }
@@ -1131,6 +1034,8 @@ const SectionKursusPage = () => {
       });
 
       // Update both states
+      const prevSubSections = sectionSubSections;
+      const prevSections = listSections;
       setSectionSubSections((prev) => ({ ...prev, [sid]: reorderedSubs }));
       setListSections(updatedSections);
 
@@ -1140,6 +1045,8 @@ const SectionKursusPage = () => {
         const response = await patchReorderSubSections(sid, order);
         toast.success(getApiSuccessMessage(response, "Urutan sub section berhasil diperbarui"));
       } catch (error: any) {
+        setSectionSubSections(prevSubSections);
+        setListSections(prevSections);
         toast.error(getApiErrorMessage(error, "Gagal mengurutkan sub section"));
       }
     }
@@ -1147,8 +1054,11 @@ const SectionKursusPage = () => {
     if (type === "ITEM") {
       const subId = Number(source.droppableId.replace("items-", ""));
 
-      // First calculate the new items order from current sectionSubSections
-      const subs = sectionSubSections[subId] ?? [];
+      // Map dikelompokkan per ID section, jadi cari section induk yang memuat sub-section ini
+      const sectionKey = Number(
+        Object.keys(sectionSubSections).find((sid) => (sectionSubSections[Number(sid)] ?? []).some((s) => s.id === subId)),
+      );
+      const subs = sectionSubSections[sectionKey] ?? [];
       const subIdx = subs.findIndex((s) => s.id === subId);
       if (subIdx === -1) return;
 
@@ -1161,9 +1071,9 @@ const SectionKursusPage = () => {
       // Build the new sectionSubSections with updated items
       const newSectionSubSections = { ...sectionSubSections };
       const updatedSub = { ...sub, items: reorderedItems };
-      const updatedSubs = [...(newSectionSubSections[subId] ?? [])];
+      const updatedSubs = [...subs];
       updatedSubs[subIdx] = updatedSub;
-      newSectionSubSections[subId] = updatedSubs;
+      newSectionSubSections[sectionKey] = updatedSubs;
 
       // Calculate the updated listSections BEFORE setState to avoid stale closure
       const updatedSections = listSections.map((section) => ({
@@ -1177,6 +1087,8 @@ const SectionKursusPage = () => {
       }));
 
       // Update both states
+      const prevSubSections = sectionSubSections;
+      const prevSections = listSections;
       setSectionSubSections(newSectionSubSections);
       setListSections(updatedSections);
 
@@ -1187,6 +1099,8 @@ const SectionKursusPage = () => {
           const response = await patchReorderSubSubSections(subId, order);
           toast.success(getApiSuccessMessage(response, "Urutan item berhasil diperbarui"));
         } catch (error: any) {
+          setSectionSubSections(prevSubSections);
+          setListSections(prevSections);
           toast.error(getApiErrorMessage(error, "Gagal mengurutkan item"));
         }
       }

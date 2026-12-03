@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import React, { useEffect, useRef, useState } from "react";
 import { SelectLecture, SelectPath } from "@/app/interface/SelectData";
 import {
@@ -11,7 +11,7 @@ import { ClassroomCategoryResponse } from "@/app/interface/ClasroomCategory";
 import { findAssistantData, getAllAssistantData } from "@/app/api/manageUser";
 import { getDetailClassroomV3 } from "@/app/api/detailClassroom";
 import { useParams, useRouter } from "next/navigation";
-import SkeletonEditPremium from "@/app/component/skleton/SkeletonEditPremium";
+import SkeletonEditPremium from "@/features/shared/skeletons/SkeletonEditPremium";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";

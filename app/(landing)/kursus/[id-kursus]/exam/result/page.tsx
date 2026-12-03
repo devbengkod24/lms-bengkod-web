@@ -1,12 +1,12 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { HeaderExam } from "@/app/component/kursus/exam/HeaderExam";
-import { FooterExam } from "@/app/component/kursus/exam/FooterExam";
-import ScoreGauge from "@/app/component/kursus/exam/ScoreGauge";
+import { HeaderExam } from "@/features/shared/kursus/exam/HeaderExam";
+import { FooterExam } from "@/features/shared/kursus/exam/FooterExam";
+import ScoreGauge from "@/features/shared/kursus/exam/ScoreGauge";
 import Link from "next/link";
-import { CountdownTimer } from "@/app/component/general/CountDown";
+import { CountdownTimer } from "@/features/shared/components/CountDown";
 import { getCertificate, getHistoriesExam } from "@/app/api/student/course";
 import { toast } from "react-toastify";
 import { startExam } from "@/app/api/student/exam";

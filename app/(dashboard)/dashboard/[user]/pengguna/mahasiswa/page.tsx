@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import Cookies from "js-cookie";
@@ -11,11 +11,11 @@ import {
   getAllAssistantData,
   getAllStudentData,
 } from "@/app/api/manageUser";
-import Pagination from "@/app/component/general/PaginationCustom";
+import Pagination from "@/features/shared/components/PaginationCustom";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import Modal from "@/app/component/general/Modal";
+import Modal from "@/features/shared/components/Modal";
 import { postImportStudent } from "@/app/api/admin/student";
-import Button from "@/app/component/general/Button";
+import Button from "@/features/shared/components/Button";
 
 const HomeDashboardPenggunaMahasiswa = () => {
   const access_token = Cookies.get("access_token");
