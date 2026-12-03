@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 
 interface Course {
   id: number;
@@ -185,11 +186,18 @@ export default function CourseSection({
                   <button
                     key={path.id}
                     onClick={() => onPathChange(path.id)}
-                    className={`flex items-center gap-3 px-4 py-3 text-left transition-all duration-150 border-l-[3px] ${isActive
-                        ? "bg-blue-50 border-blue-600"
-                        : "border-transparent hover:bg-slate-50"
+                    className={`relative flex items-center gap-3 px-4 py-3 text-left transition-colors duration-150 ${isActive
+                        ? "bg-blue-50"
+                        : "hover:bg-slate-50"
                       }`}
                   >
+                    {isActive && (
+                      <motion.span
+                        layoutId="course-path-desktop"
+                        transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                        className="absolute left-0 top-0 bottom-0 w-[3px] bg-blue-600"
+                      />
+                    )}
                     <div className={`w-9 h-9 rounded-lg overflow-hidden flex-shrink-0 ${isActive ? "ring-2 ring-blue-600" : ""}`}>
                       {path.image && (
                         <img
@@ -210,6 +218,14 @@ export default function CourseSection({
 
           {/* Panel */}
           <div className="bg-white border border-slate-100 rounded-2xl p-5 md:p-7">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={isLoading ? "loading" : `path-${pathDetail.id}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+              >
 
             {/* Panel Header */}
             <h3 className="font-bold text-xl md:text-2xl text-slate-900 mb-3">
@@ -317,6 +333,8 @@ export default function CourseSection({
                 </div>
               </div>
             )}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </div>

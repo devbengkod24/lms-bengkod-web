@@ -13,6 +13,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { LOGIN_NEXT_KEY, loginRedirect } from "@/app/lib/safeNext";
+import { getAlumniPortalUrl } from "@/features/landing/types/alumniLanding";
 
 const LOGIN_WITH_GOOGLE: string =
   process.env.NEXT_PUBLIC_API_LOGIN_WITH_GOOGLE || "";
@@ -76,7 +77,7 @@ const MasukPage = () => {
       <div className="min-h-screen w-full flex overflow-hidden">
 
         {/* LEFT: Form */}
-        <div className="w-full md:w-[45%] flex flex-col justify-center h-screen overflow-hidden px-6 lg:px-12">
+        <div className="w-full md:w-[45%] flex flex-col justify-center min-h-screen overflow-y-auto px-6 py-6 lg:px-12">
           <div className="max-w-[20rem] w-full mx-auto">
 
             {/* Logo */}
@@ -155,6 +156,35 @@ const MasukPage = () => {
                     cara masuk kelas
                   </Link>{" "}
                   untuk memulai pembelajaran Anda.
+                </p>
+              </div>
+            </div>
+
+            {/* Alumni portal redirect card */}
+            <div className="mt-2.5 p-3 bg-[#F5F7FF] border border-[#DBEAFE] rounded-xl flex items-start gap-3">
+              <svg
+                className="w-4 h-4 text-[#1E40AF] mt-0.5 flex-shrink-0"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+              <div>
+                <p className="text-sm font-semibold text-[#1E3A8A] mb-0.5">
+                  Purna-Tugas Asisten Lab?
+                </p>
+                <p className="text-xs text-[#475569] leading-relaxed">
+                  Masuk atau klaim akun di{" "}
+                  <a
+                    href={`${getAlumniPortalUrl()}/login`}
+                    className="underline font-semibold text-[#1E40AF] hover:text-[#1E3A8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded"
+                  >
+                    Portal Alumni Bengkel Koding
+                  </a>
+                  .
                 </p>
               </div>
             </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 
 interface Testimony {
   id: number;
@@ -137,7 +138,13 @@ export default function TestimonialSection({
         }}
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto">
+      <motion.div
+        className="relative z-10 max-w-7xl mx-auto"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ type: "spring", stiffness: 120, damping: 20 }}
+      >
         {/* Header */}
         <div className="text-center mb-10 md:mb-14">
           <div className="inline-flex items-center gap-2 text-white/75 font-semibold text-xs md:text-sm mb-3">
@@ -201,7 +208,7 @@ export default function TestimonialSection({
             ))}
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

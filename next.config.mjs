@@ -55,6 +55,16 @@ const nextConfig = {
           const url = new URL(entry);
           return { protocol: url.protocol.replace(':', ''), hostname: url.hostname, ...(url.port ? { port: url.port } : {}) };
         }),
+      ...(() => {
+        const alumniApi = process.env.ALUMNI_API_URL;
+        if (!alumniApi) return [];
+        try {
+          const url = new URL(alumniApi);
+          return [{ protocol: url.protocol.replace(':', ''), hostname: url.hostname, ...(url.port ? { port: url.port } : {}) }];
+        } catch {
+          return [];
+        }
+      })(),
     ],
   },
 };

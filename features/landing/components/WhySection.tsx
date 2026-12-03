@@ -1,5 +1,7 @@
 "use client";
 
+import { motion } from "framer-motion";
+
 export default function WhySection() {
   const cards = [
     {
@@ -104,10 +106,29 @@ export default function WhySection() {
         </div>
 
         {/* Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">          {cards.map((card) => (
-          <div
+        <motion.div
+          className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+          variants={{
+            hidden: { opacity: 0 },
+            visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
+          }}
+        >
+          {cards.map((card) => (
+          <motion.div
             key={card.number}
-            className="relative bg-white rounded-2xl p-6 md:p-8 border border-slate-100 overflow-hidden group hover:-translate-y-1 hover:shadow-xl transition-all duration-200"
+            variants={{
+              hidden: { opacity: 0, y: 20 },
+              visible: {
+                opacity: 1,
+                y: 0,
+                transition: { type: "spring", stiffness: 120, damping: 20 },
+              },
+            }}
+            whileHover={{ y: -4 }}
+            className="relative bg-white rounded-2xl p-6 md:p-8 border border-slate-100 overflow-hidden group hover:shadow-xl transition-shadow duration-200"
           >
             {/* Bottom accent line on hover */}
             <div
@@ -152,9 +173,9 @@ export default function WhySection() {
             <p className="text-slate-500 text-sm leading-relaxed">
               {card.description}
             </p>
-          </div>
+          </motion.div>
         ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

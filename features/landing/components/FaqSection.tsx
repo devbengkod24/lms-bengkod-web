@@ -1,5 +1,7 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
+
 interface Faq {
   id: number;
   question: string;
@@ -76,8 +78,10 @@ export default function FaqSection({ faqs, openIndex, toggleFAQ }: FaqSectionPro
                 }`}
               >
                 <button
+                  type="button"
+                  aria-expanded={isOpen}
                   onClick={() => toggleFAQ(index)}
-                  className="w-full flex items-center justify-between gap-3 md:gap-4 p-4 md:p-5 text-left"
+                  className="w-full flex items-center justify-between gap-3 md:gap-4 p-4 md:p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-inset rounded-2xl"
                 >
                   <span
                     className={`font-semibold text-sm transition-colors ${
@@ -86,9 +90,11 @@ export default function FaqSection({ faqs, openIndex, toggleFAQ }: FaqSectionPro
                   >
                     {faq.question}
                   </span>
-                  <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-200 ${
-                      isOpen ? "bg-blue-600 rotate-45" : "bg-blue-50"
+                  <motion.div
+                    animate={{ rotate: isOpen ? 45 : 0 }}
+                    transition={{ type: "spring", stiffness: 260, damping: 22 }}
+                    className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-colors duration-200 ${
+                      isOpen ? "bg-blue-600" : "bg-blue-50"
                     }`}
                   >
                     <svg
@@ -103,23 +109,24 @@ export default function FaqSection({ faqs, openIndex, toggleFAQ }: FaqSectionPro
                       <line x1="12" y1="5" x2="12" y2="19" />
                       <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
-                  </div>
+                  </motion.div>
                 </button>
 
-                {/* Grid-rows trick: animasi expand/collapse tanpa hardcode tinggi,
-                   0fr -> 1fr otomatis nyesuain ke tinggi konten asli, jawaban
-                   sepanjang apapun nggak akan kepotong. */}
-                <div
-                  className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
-                    isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                  }`}
-                >
-                  <div className="overflow-hidden min-h-0">
-                    <div className="px-4 md:px-5 pb-4 md:pb-5 text-sm text-slate-500 leading-relaxed border-t border-slate-50 pt-4">
-                      {faq.answer}
-                    </div>
-                  </div>
-                </div>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-4 md:px-5 pb-4 md:pb-5 text-sm text-slate-500 leading-relaxed border-t border-slate-50 pt-4">
+                        {faq.answer}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}

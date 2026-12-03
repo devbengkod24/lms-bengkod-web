@@ -52,6 +52,7 @@
     "driver.js": "^1.8.0",
     "emoji-picker-react": "^4.13.2",
     "file-saver": "^2.0.5",
+    "framer-motion": "^14.14.0",
     "highlight.js": "^11.11.1",
     "install": "^0.13.0",
     "jotai": "^2.12.5",
