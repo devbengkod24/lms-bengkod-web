@@ -1,10 +1,7 @@
 name: Build & Deploy Bengkel Koding Web
 
 on:
-  push:
-    branches:
-      - development
-      - production_v3
+  workflow_dispatch:
 
 concurrency:
   group: deploy-${{ github.ref_name }}
