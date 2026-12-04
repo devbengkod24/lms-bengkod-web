@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -119,95 +119,114 @@ const HomePage = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      // Response Statistics
-      const responseStatistics = await getStatistics();
-      setStatistics(responseStatistics.data);
-      // Response Testimonies
-      const responseTestimonies = await getTestimonies();
-      setTestimonies(responseTestimonies.data);
-      // Response FAQs
-      const responseFaqs = await getFaqs();
-      setFaqs(responseFaqs.data);
-
-      // Response Path Categories & Paths dari V3
-      let masterCategories: string[] = [];
-      let v3Paths: any[] = [];
       try {
-        const resV3 = await getHomeListPathV3();
-        if (resV3?.data && Array.isArray(resV3.data)) {
-          resV3.data.forEach((cat: any) => {
-            const catName = cat.name?.trim();
-            if (catName && catName.toLowerCase() !== "lainnya" && cat.id) {
-              masterCategories.push(catName);
-            }
-            if (Array.isArray(cat.paths)) {
-              cat.paths.forEach((p: any) => {
-                v3Paths.push({
-                  ...p,
-                  path_category:
-                    catName === "Lainnya" || !cat.id
-                      ? null
-                      : { id: cat.id, name: catName },
-                });
-              });
-            }
-          });
+        // Response Statistics
+        try {
+          const responseStatistics = await getStatistics();
+          if (responseStatistics?.data) setStatistics(responseStatistics.data);
+        } catch {
+          // fallback ke state default agar landing page tetap tampil
         }
-      } catch {
-        // fallback
-      }
+        // Response Testimonies
+        try {
+          const responseTestimonies = await getTestimonies();
+          if (responseTestimonies?.data) setTestimonies(responseTestimonies.data);
+        } catch {
+          // fallback
+        }
+        // Response FAQs
+        try {
+          const responseFaqs = await getFaqs();
+          if (responseFaqs?.data) setFaqs(responseFaqs.data);
+        } catch {
+          // fallback
+        }
 
-      // Response List Paths V1
-      let rawPaths: any[] = [...v3Paths];
-      try {
-        const responseListPaths = await getHomeListPath();
-        if (responseListPaths?.data && Array.isArray(responseListPaths.data)) {
-          if (rawPaths.length === 0) {
-            rawPaths = responseListPaths.data;
-          } else {
-            rawPaths = rawPaths.map((vp) => {
-              const matchedV1 = responseListPaths.data.find((p: any) => p.id === vp.id);
-              if (matchedV1) {
-                return {
-                  ...matchedV1,
-                  ...vp,
-                  path_category: vp.path_category || matchedV1.path_category,
-                  image: vp.image || matchedV1.image,
-                  short_description: vp.short_description || matchedV1.short_description,
-                };
+        // Response Path Categories & Paths dari V3
+        let masterCategories: string[] = [];
+        let v3Paths: any[] = [];
+        try {
+          const resV3 = await getHomeListPathV3();
+          if (resV3?.data && Array.isArray(resV3.data)) {
+            resV3.data.forEach((cat: any) => {
+              const catName = cat.name?.trim();
+              if (catName && catName.toLowerCase() !== "lainnya" && cat.id) {
+                masterCategories.push(catName);
               }
-              return vp;
+              if (Array.isArray(cat.paths)) {
+                cat.paths.forEach((p: any) => {
+                  v3Paths.push({
+                    ...p,
+                    path_category:
+                      catName === "Lainnya" || !cat.id
+                        ? null
+                        : { id: cat.id, name: catName },
+                  });
+                });
+              }
             });
           }
+        } catch {
+          // fallback
         }
-      } catch {
-        // fallback
+
+        // Response List Paths V1
+        let rawPaths: any[] = [...v3Paths];
+        try {
+          const responseListPaths = await getHomeListPath();
+          if (responseListPaths?.data && Array.isArray(responseListPaths.data)) {
+            if (rawPaths.length === 0) {
+              rawPaths = responseListPaths.data;
+            } else {
+              rawPaths = rawPaths.map((vp) => {
+                const matchedV1 = responseListPaths.data.find((p: any) => p.id === vp.id);
+                if (matchedV1) {
+                  return {
+                    ...matchedV1,
+                    ...vp,
+                    path_category: vp.path_category || matchedV1.path_category,
+                    image: vp.image || matchedV1.image,
+                    short_description: vp.short_description || matchedV1.short_description,
+                  };
+                }
+                return vp;
+              });
+            }
+          }
+        } catch {
+          // fallback
+        }
+
+        setListPaths(rawPaths);
+
+        // Kumpulkan kategori gabungan (tanpa "Lainnya")
+        const pathsCatNames = rawPaths
+          .map((p: any) => p.path_category?.name)
+          .filter((c: string) => Boolean(c) && c.toLowerCase() !== "lainnya") as string[];
+
+        const combinedCategories = Array.from(
+          new Set(
+            [...masterCategories, ...pathsCatNames]
+              .map((c) => c.trim())
+              .filter((c) => Boolean(c) && c.toLowerCase() !== "lainnya")
+          )
+        );
+
+        if (combinedCategories.length > 0) {
+          setPathCategories(["Semua", ...combinedCategories]);
+        }
+
+        // Response Path Detail
+        try {
+          const targetId = activeIdPath || (rawPaths[0]?.id ? rawPaths[0].id : 1);
+          const responsePathDetail = await getHomePathDetail(targetId);
+          if (responsePathDetail?.data) setPathDetail(responsePathDetail.data);
+        } catch {
+          // fallback
+        }
+      } finally {
+        setCourseLoading(false);
       }
-
-      setListPaths(rawPaths);
-
-      // Kumpulkan kategori gabungan (tanpa "Lainnya")
-      const pathsCatNames = rawPaths
-        .map((p: any) => p.path_category?.name)
-        .filter((c: string) => Boolean(c) && c.toLowerCase() !== "lainnya") as string[];
-
-      const combinedCategories = Array.from(
-        new Set(
-          [...masterCategories, ...pathsCatNames]
-            .map((c) => c.trim())
-            .filter((c) => Boolean(c) && c.toLowerCase() !== "lainnya")
-        )
-      );
-
-      if (combinedCategories.length > 0) {
-        setPathCategories(["Semua", ...combinedCategories]);
-      }
-
-      // Response Path Detail
-      const targetId = activeIdPath || (rawPaths[0]?.id ? rawPaths[0].id : 1);
-      const responsePathDetail = await getHomePathDetail(targetId);
-      setPathDetail(responsePathDetail.data);
-      setCourseLoading(false);
     };
     fetchData();
   }, [activeIdPath]);
