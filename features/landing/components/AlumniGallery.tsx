@@ -7,6 +7,7 @@ import Header from "@/features/shared/components/Header";
 import Footer from "@/features/shared/components/Footer";
 import { useAlumniLanding } from "@/features/landing/hooks/useAlumniLanding";
 import {
+  ALUMNI_SPOTLIGHT_EMPTY_MESSAGE,
   formatJobTitle,
   getAlumniPortalUrl,
   getInitials,
@@ -36,27 +37,43 @@ function GalleryMedia({ src, name, avatar = false }: { src: string | null; name:
 }
 
 function AlumniCard({ item }: { item: PublicAlumniItem }) {
-  const role = formatJobTitle(item.jabatan_job);
+  const careerLine = [formatJobTitle(item.jabatan_job), item.nama_job].filter(Boolean).join(" · ");
   return (
-    <article className="flex h-full min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-6">
-      <div className="flex items-start justify-between gap-4">
-        <GalleryMedia src={item.foto_url} name={item.name} avatar />
-        <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">{item.status_karir_label}</span>
+    <article className="flex h-full min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="px-2 pb-5 pt-2 text-center">
+        <div className="inline-flex rounded-full bg-primary5/50 p-1.5 ring-1 ring-primary5">
+          <GalleryMedia src={item.foto_url} name={item.name} avatar />
+        </div>
+        <h2 className="mt-3 break-words text-lg font-semibold leading-snug text-slate-900">{item.name}</h2>
+        {careerLine && <p className="mt-1 break-words text-sm font-medium text-primary1">{careerLine}</p>}
+        {item.headline && <p className="mt-2 break-words text-sm leading-6 text-slate-600">{item.headline}</p>}
       </div>
-      <h2 className="mt-5 break-words text-xl font-semibold text-slate-900">{item.name}</h2>
-      <p className="mt-1 text-sm font-medium text-primary1">
-        {[role, item.nama_job].filter(Boolean).join(" · ") || item.status_karir_label}
-      </p>
-      {item.headline && <p className="mt-3 text-sm leading-6 text-slate-600">{item.headline}</p>}
-      {item.keahlian.length > 0 && (
-        <ul aria-label="Keahlian" className="mt-5 flex flex-wrap gap-2">
-          {item.keahlian.slice(0, 3).map(skill => <li key={skill} className="rounded-md border border-slate-200 px-2.5 py-1 text-xs text-slate-700">{skill}</li>)}
-        </ul>
-      )}
-      <div className="mt-auto pt-6">
-        <p className="border-t border-slate-100 pt-4 text-xs leading-5 text-slate-600">
-          Lulus {item.tahun_lulus}{item.domisili ? ` · ${item.domisili}` : ""}
-        </p>
+
+      <div className="mt-auto space-y-2">
+        {item.keahlian.length > 0 && (
+          <div className="rounded-xl bg-slate-50 px-3 py-3">
+            <p className="text-xs font-medium text-slate-600">Keahlian</p>
+            <ul aria-label="Keahlian" className="mt-2 flex flex-wrap gap-1.5">
+              {item.keahlian.slice(0, 3).map(skill => (
+                <li key={skill} className="max-w-full break-words rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700">
+                  {skill}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <dl className="space-y-2 rounded-xl bg-primary5/45 px-3 py-3 text-xs leading-5">
+          <div className="flex items-baseline justify-between gap-4">
+            <dt className="shrink-0 text-slate-600">Tahun lulus</dt>
+            <dd className="min-w-0 text-right font-semibold text-primary1">{item.tahun_lulus}</dd>
+          </div>
+          {item.domisili && (
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="shrink-0 text-slate-600">Domisili</dt>
+              <dd className="min-w-0 break-words text-right font-semibold text-primary1">{item.domisili}</dd>
+            </div>
+          )}
+        </dl>
       </div>
     </article>
   );
@@ -91,14 +108,16 @@ function KaryaCard({ item }: { item: PublicShowcaseItem }) {
 }
 
 export default function AlumniGallery({ kind }: { kind: "alumni" | "karya" }) {
-  const { data, isLoading, retry } = useAlumniLanding();
+  const { data, loading, retry, retryBlocked } = useAlumniLanding();
   const isAlumni = kind === "alumni";
+  const isLoading = isAlumni ? loading.alumni : loading.spotlight;
   const state = isAlumni ? data.sections.alumni : data.sections.spotlight;
   const count = isAlumni ? data.alumni.length : data.spotlight.length;
   const portalUrl = getAlumniPortalUrl();
   const title = isAlumni ? "Jejaring Alumni Bengkel Koding" : "Karya Spotlight Alumni Bengkel Koding";
+  const columns = isAlumni ? "gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6" : "gap-6 md:grid-cols-2 lg:grid-cols-3";
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-primary5/80 via-slate-50/80 to-slate-50 bg-[length:100%_36rem] bg-no-repeat text-slate-900">
       <Header />
       <main id="main-content" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
         <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-3 text-sm text-slate-600">
@@ -106,28 +125,35 @@ export default function AlumniGallery({ kind }: { kind: "alumni" | "karya" }) {
           <span aria-hidden="true">/</span>
           <span aria-current="page">{isAlumni ? "Alumni" : "Karya"}</span>
         </nav>
-        <div className="border-b border-slate-200 pb-8 lg:pb-10">
-          <h1 className="max-w-4xl text-balance text-3xl font-semibold leading-tight tracking-tight text-primary1 sm:text-4xl lg:text-5xl">{title}</h1>
+        <div className={isAlumni ? "" : "border-b border-slate-200 pb-8 lg:pb-10"}>
+          <h1 className={`text-balance text-2xl font-bold leading-tight text-primary1 sm:text-3xl md:text-4xl ${isAlumni ? "max-w-4xl lg:text-5xl" : "lg:text-[clamp(2.5rem,4vw,3rem)]"}`}>
+            {title}
+          </h1>
           <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
             {isAlumni ? "Kenali alumni asisten lab, keahlian, dan perjalanan mereka di dunia teknologi." : "Pilihan karya alumni asisten lab yang sedang disorot Bengkel Koding. Kenali pembuatnya dan jelajahi proyeknya."}
           </p>
-          {isAlumni && !isLoading && state.status !== "error" && (
-            <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
-              <div className="flex gap-2"><dt>Alumni Terdaftar</dt><dd className="order-first font-semibold text-primary1">{data.total_alumni_terdaftar}</dd></div>
-              <div className="flex gap-2"><dt>Karya Live</dt><dd className="order-first font-semibold text-primary1">{data.total_karya_live}</dd></div>
-            </dl>
-          )}
         </div>
         {isLoading ? (
-          <div aria-busy="true" role="status" className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div aria-busy="true" role="status" className={`mt-8 grid ${columns}`}>
             <span className="sr-only">Memuat {isAlumni ? "jejaring alumni" : "karya spotlight"}...</span>
-            {Array.from({ length: isAlumni ? 6 : 3 }, (_, index) => <div key={index} className="h-80 motion-safe:animate-pulse rounded-2xl border border-slate-200 bg-slate-100" />)}
+            {Array.from({ length: isAlumni ? 6 : 3 }, (_, index) => (
+              <div key={index} className={`motion-safe:animate-pulse rounded-2xl border border-slate-200 ${isAlumni ? "flex h-80 flex-col items-center bg-white p-4" : "h-80 bg-slate-100"}`}>
+                {isAlumni && (
+                  <>
+                    <div className="mt-2 h-16 w-16 rounded-full bg-primary5/50" />
+                    <div className="mt-4 h-4 w-32 rounded bg-slate-100" />
+                    <div className="mt-3 h-3 w-40 rounded bg-slate-100" />
+                    <div className="mt-auto h-24 w-full rounded-xl bg-slate-50" />
+                  </>
+                )}
+              </div>
+            ))}
           </div>
         ) : state.status === "error" || count === 0 ? (
-          <AlumniSectionNotice state={state} onRetry={retry} emptyMessage={isAlumni ? "Belum ada profil alumni yang dapat ditampilkan secara publik. Alumni dapat mengaktifkan izin berbagi profil di Portal Alumni." : "Belum ada karya yang sedang disorot. Lihat karya alumni lainnya di Portal Alumni."} />
+          <AlumniSectionNotice state={state} onRetry={retry} retryBlocked={retryBlocked} emptyMessage={isAlumni ? ALUMNI_SPOTLIGHT_EMPTY_MESSAGE : "Belum ada karya yang sedang disorot. Lihat karya alumni lainnya di Portal Alumni."} />
         ) : (
-          <div className="mt-8 grid auto-rows-fr gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {isAlumni ? data.alumni.slice(0, 6).map(item => <AlumniCard key={item.id} item={item} />) : data.spotlight.slice(0, 3).map(item => <KaryaCard key={item.post_id} item={item} />)}
+          <div className={`mt-8 grid auto-rows-fr ${columns}`}>
+            {isAlumni ? data.alumni.map(item => <AlumniCard key={item.id} item={item} />) : data.spotlight.slice(0, 3).map(item => <KaryaCard key={item.post_id} item={item} />)}
           </div>
         )}
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-slate-200 pt-8 sm:flex-row sm:items-center">

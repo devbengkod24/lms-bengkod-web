@@ -1,7 +1,5 @@
 "use client";
-import Image from "next/image";
-import React, { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import React, { useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { useAlumniLanding } from "@/features/landing/hooks/useAlumniLanding";
 import Header from "@/features/shared/components/Header";
@@ -18,9 +16,6 @@ import {
 } from "@/features/landing/types/alumniLanding";
 import {
   getFaqs,
-  getHomeListPath,
-  getHomeListPathV3,
-  getHomePathDetail,
   getStatistics,
   getTestimonies,
 } from "./api/homePage";
@@ -53,196 +48,24 @@ const HomePage = () => {
       answer: "",
     },
   ]);
-  const [listPaths, setListPaths] = useState<any[]>([
-    {
-      id: 0,
-      name: "",
-      description: "",
-      image: "",
-    },
-  ]);
-  const [pathCategories, setPathCategories] = useState<string[]>([]);
-  const [pathDetail, setPathDetail] = useState({
-    id: 0,
-    name: "",
-    short_description: "",
-    course_count: 0,
-    classroom_count: 0,
-    student_count: 0,
-    courses: [
-      {
-        id: 0,
-        image: "",
-        level: "",
-        title: "",
-        rating: 0,
-        brief_description: "",
-        student_count: 0,
-      },
-    ],
-  });
-  const [activeIdPath, setActiveIdPath] = useState(1);
-  const [courseLoading, setCourseLoading] = useState(true);
-  const { data: alumniData, isLoading: alumniLoading, retry: retryAlumni } = useAlumniLanding();
+  const { data: alumniData, loading: alumniLoading, retry: retryAlumni, retryBlocked } = useAlumniLanding();
   const alumniPortalUrl = getAlumniPortalUrl();
 
-  const handleActivePath = (id: number) => {
-    setActiveIdPath(id);
-  };
-
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        // Response Statistics
-        try {
-          const responseStatistics = await getStatistics();
-          if (responseStatistics?.data) setStatistics(responseStatistics.data);
-        } catch {
-          // fallback ke state default agar landing page tetap tampil
-        }
-        // Response Testimonies
-        try {
-          const responseTestimonies = await getTestimonies();
-          if (responseTestimonies?.data) setTestimonies(responseTestimonies.data);
-        } catch {
-          // fallback
-        }
-        // Response FAQs
-        try {
-          const responseFaqs = await getFaqs();
-          if (responseFaqs?.data) setFaqs(responseFaqs.data);
-        } catch {
-          // fallback
-        }
+    let cancelled = false;
 
-        // Response Path Categories & Paths dari V3
-        let masterCategories: string[] = [];
-        let v3Paths: any[] = [];
-        try {
-          const resV3 = await getHomeListPathV3();
-          if (resV3?.data && Array.isArray(resV3.data)) {
-            resV3.data.forEach((cat: any) => {
-              const catName = cat.name?.trim();
-              if (catName && catName.toLowerCase() !== "lainnya" && cat.id) {
-                masterCategories.push(catName);
-              }
-              if (Array.isArray(cat.paths)) {
-                cat.paths.forEach((p: any) => {
-                  v3Paths.push({
-                    ...p,
-                    path_category:
-                      catName === "Lainnya" || !cat.id
-                        ? null
-                        : { id: cat.id, name: catName },
-                  });
-                });
-              }
-            });
-          }
-        } catch {
-          // fallback
-        }
+    getStatistics().then(response => {
+      if (!cancelled && response?.data) setStatistics(response.data);
+    }).catch(() => {});
+    getTestimonies().then(response => {
+      if (!cancelled && response?.data) setTestimonies(response.data);
+    }).catch(() => {});
+    getFaqs().then(response => {
+      if (!cancelled && response?.data) setFaqs(response.data);
+    }).catch(() => {});
 
-        // Response List Paths V1
-        let rawPaths: any[] = [...v3Paths];
-        try {
-          const responseListPaths = await getHomeListPath();
-          if (responseListPaths?.data && Array.isArray(responseListPaths.data)) {
-            if (rawPaths.length === 0) {
-              rawPaths = responseListPaths.data;
-            } else {
-              rawPaths = rawPaths.map((vp) => {
-                const matchedV1 = responseListPaths.data.find((p: any) => p.id === vp.id);
-                if (matchedV1) {
-                  return {
-                    ...matchedV1,
-                    ...vp,
-                    path_category: vp.path_category || matchedV1.path_category,
-                    image: vp.image || matchedV1.image,
-                    short_description: vp.short_description || matchedV1.short_description,
-                  };
-                }
-                return vp;
-              });
-            }
-          }
-        } catch {
-          // fallback
-        }
-
-        setListPaths(rawPaths);
-
-        // Kumpulkan kategori gabungan (tanpa "Lainnya")
-        const pathsCatNames = rawPaths
-          .map((p: any) => p.path_category?.name)
-          .filter((c: string) => Boolean(c) && c.toLowerCase() !== "lainnya") as string[];
-
-        const combinedCategories = Array.from(
-          new Set(
-            [...masterCategories, ...pathsCatNames]
-              .map((c) => c.trim())
-              .filter((c) => Boolean(c) && c.toLowerCase() !== "lainnya")
-          )
-        );
-
-        if (combinedCategories.length > 0) {
-          setPathCategories(["Semua", ...combinedCategories]);
-        }
-
-        // Response Path Detail
-        try {
-          const targetId = activeIdPath || (rawPaths[0]?.id ? rawPaths[0].id : 1);
-          const responsePathDetail = await getHomePathDetail(targetId);
-          if (responsePathDetail?.data) setPathDetail(responsePathDetail.data);
-        } catch {
-          // fallback
-        }
-      } finally {
-        setCourseLoading(false);
-      }
-    };
-    fetchData();
-  }, [activeIdPath]);
-
-  const pathNavRef = useRef<HTMLDivElement>(null);
-
-  const pathNavScrollLeft = () => {
-    if (pathNavRef.current) {
-      pathNavRef.current.scrollBy({
-        left: -224,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  const pathNavScrollRight = () => {
-    if (pathNavRef.current) {
-      pathNavRef.current.scrollBy({
-        left: 224,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  const courseRef = useRef<HTMLDivElement>(null);
-
-  const courseScrollLeft = () => {
-    if (courseRef.current) {
-      courseRef.current.scrollBy({
-        left: -224,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  const courseScrollRight = () => {
-    if (courseRef.current) {
-      courseRef.current.scrollBy({
-        left: 224,
-        behavior: "smooth",
-      });
-    }
-  };
+    return () => { cancelled = true; };
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -250,29 +73,20 @@ const HomePage = () => {
         <Header />
         <HeroSection statistics={statistics} />
         <WhySection />
-        <CourseSection
-          listPaths={listPaths}
-          pathDetail={pathDetail}
-          activeIdPath={activeIdPath}
-          onPathChange={handleActivePath}
-          isLoading={courseLoading}
-          categories={pathCategories}
-        />
+        <CourseSection />
         <ShowcaseSection
           items={alumniData.spotlight}
           state={alumniData.sections.spotlight}
           onRetry={retryAlumni}
-          isLoading={alumniLoading}
-          portalUrl={alumniPortalUrl}
+          isLoading={alumniLoading.spotlight}
+          retryBlocked={retryBlocked}
         />
         <AlumniDirectorySection
           items={alumniData.alumni}
           state={alumniData.sections.alumni}
-          metricsAvailable={alumniData.sections.alumni.status !== "error"}
           onRetry={retryAlumni}
-          totalAlumni={alumniData.total_alumni_terdaftar}
-          totalKarya={alumniData.total_karya_live}
-          isLoading={alumniLoading}
+          retryBlocked={retryBlocked}
+          isLoading={alumniLoading.alumni}
           portalUrl={alumniPortalUrl}
         />
         <TestimonialSection testimonies={testimonies} />
