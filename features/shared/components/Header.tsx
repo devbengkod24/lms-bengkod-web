@@ -22,6 +22,8 @@ const Header = () => {
   const navigations = [
     { link: "", text: "Home" },
     { link: "learning-path", text: "Learning Path" },
+    { link: "alumni", text: "Alumni" },
+    { link: "karya", text: "Karya" },
     { link: "about", text: "Tentang Kami" },
     { link: "event", text: "Event" },
   ];
@@ -32,6 +34,45 @@ const Header = () => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const profileRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const menuButton = menuButtonRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusable = () => Array.from(drawerRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? []);
+    const focusFrame = requestAnimationFrame(() => focusable()[0]?.focus({ preventScroll: true }));
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+      if (event.key !== "Tab") return;
+      const elements = focusable();
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      if (!drawerRef.current?.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    const breakpoint = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => { if (breakpoint.matches) setMobileMenuOpen(false); };
+    breakpoint.addEventListener("change", closeOnDesktop);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+      breakpoint.removeEventListener("change", closeOnDesktop);
+      menuButton?.focus();
+    };
+  }, [isMobileMenuOpen]);
 
   const toggleMobileMenu = () => {
     setMobileMenuOpen(!isMobileMenuOpen);
@@ -128,7 +169,7 @@ const Header = () => {
         </Link>
 
         {/* ================= DESKTOP NAV ================= */}
-        <nav className="hidden md:flex gap-8">
+        <nav aria-label="Navigasi utama" className="hidden lg:flex gap-5 xl:gap-8">
           {navigations.map((nav, index) => {
             const isActive =
               nav.link === activePath;
@@ -137,7 +178,8 @@ const Header = () => {
               <Link
                 key={index}
                 href={`/${nav.link}`}
-                className={`relative font-semibold text-sm pb-1 transition-colors duration-200 ${
+                aria-current={isActive ? "page" : undefined}
+                className={`relative flex min-h-11 items-center rounded font-semibold text-sm pb-1 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary1 focus-visible:ring-offset-2 ${
                   isActive
                     ? "text-primary1"
                     : "text-neutral1 hover:text-primary1"
@@ -154,7 +196,7 @@ const Header = () => {
         </nav>
 
         {/* ================= DESKTOP USER ================= */}
-        <div className="hidden md:block">
+        <div className="hidden lg:block">
           {login ? (
             <div
               className="relative"
@@ -361,9 +403,13 @@ const Header = () => {
 
         {/* ================= MOBILE HAMBURGER ================= */}
         <button
-          className="md:hidden p-1"
+          ref={menuButtonRef}
+          type="button"
+          className="lg:hidden flex h-11 w-11 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary1"
           onClick={toggleMobileMenu}
           aria-label="Menu"
+          aria-expanded={isMobileMenuOpen}
+          aria-controls="public-navigation-menu"
         >
           <svg
             height="24px"
@@ -379,7 +425,7 @@ const Header = () => {
         {isMounted &&
           createPortal(
             <div
-              className={`fixed inset-0 md:hidden transition-all duration-300 ${
+              className={`fixed inset-0 lg:hidden ${
                 isMobileMenuOpen
                   ? "visible z-[999]"
                   : "invisible z-[-1]"
@@ -387,7 +433,7 @@ const Header = () => {
             >
               {/* Backdrop */}
               <div
-                className={`fixed inset-0 bg-black transition-opacity duration-300 ${
+                className={`fixed inset-0 bg-black transition-opacity duration-300 motion-reduce:transition-none ${
                   isMobileMenuOpen
                     ? "opacity-50"
                     : "opacity-0"
@@ -397,7 +443,12 @@ const Header = () => {
 
               {/* Drawer */}
               <div
-                className={`fixed right-0 top-0 h-screen w-4/5 max-w-[300px] bg-white shadow-2xl flex flex-col transition-transform duration-300 ${
+                id="public-navigation-menu"
+                ref={drawerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Navigasi utama"
+                className={`fixed right-0 top-0 h-dvh overflow-y-auto w-4/5 max-w-[300px] bg-white shadow-2xl flex flex-col transition-transform duration-300 motion-reduce:transition-none ${
                   isMobileMenuOpen
                     ? "translate-x-0"
                     : "translate-x-full"
@@ -406,8 +457,10 @@ const Header = () => {
                 {/* Header */}
                 <div className="flex items-center justify-end px-5 py-4 border-b border-slate-200">
                   <button
+                    type="button"
+                    aria-label="Tutup menu"
                     onClick={toggleMobileMenu}
-                    className="p-2 rounded-lg hover:bg-slate-100"
+                    className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary1"
                   >
                     <svg
                       height="20px"
@@ -421,7 +474,7 @@ const Header = () => {
                 </div>
 
                 {/* Nav links */}
-                <nav className="flex flex-col px-4 py-4 gap-1 flex-1">
+                <nav aria-label="Navigasi utama" className="flex flex-col px-4 py-4 gap-1 flex-1">
                   {navigations.map(
                     (nav, index) => {
                       const isActive =
@@ -432,10 +485,11 @@ const Header = () => {
                         <Link
                           key={index}
                           href={`/${nav.link}`}
+                          aria-current={isActive ? "page" : undefined}
                           onClick={
                             toggleMobileMenu
                           }
-                          className={`flex items-center gap-3 px-3 py-3 rounded-xl font-semibold text-sm transition-colors duration-150 ${
+                          className={`flex items-center gap-3 px-3 py-3 rounded-xl min-h-11 font-semibold text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary1 ${
                             isActive
                               ? "bg-blue-50 text-primary1"
                               : "text-neutral1 hover:bg-slate-100 hover:text-primary1"

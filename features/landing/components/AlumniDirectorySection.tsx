@@ -1,18 +1,24 @@
 "use client";
 
+import Link from "next/link";
+import AlumniSectionNotice from "./AlumniSectionNotice";
 import { useState } from "react";
 import {
   formatJobTitle,
   getInitials,
   PublicAlumniItem,
   safeExternalHref,
+  AlumniSectionState,
 } from "@/features/landing/types/alumniLanding";
 
 interface AlumniDirectorySectionProps {
   items: PublicAlumniItem[];
   totalAlumni: number;
   totalKarya: number;
+  metricsAvailable: boolean;
   isLoading: boolean;
+  state: AlumniSectionState;
+  onRetry: () => void;
   portalUrl: string;
 }
 
@@ -47,14 +53,13 @@ export default function AlumniDirectorySection({
   items,
   totalAlumni,
   totalKarya,
+  metricsAvailable,
   isLoading,
+  state,
+  onRetry,
   portalUrl,
 }: AlumniDirectorySectionProps) {
   const [failedAvatars, setFailedAvatars] = useState<Record<string, boolean>>({});
-
-  if (!isLoading && items.length === 0) {
-    return null;
-  }
 
   return (
     <section className="border-t border-[#F1F5F9] bg-white px-4 py-20 text-[#0F172A] md:px-14 md:py-24">
@@ -79,7 +84,7 @@ export default function AlumniDirectorySection({
             <p className="text-[15px] leading-[1.6] text-[#475569]">
               Lulusan asisten lab yang telah berkarya dan berkontribusi di industri teknologi.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2.5">
+            {metricsAvailable && !isLoading && <div className="mt-4 flex flex-wrap gap-2.5">
               <div className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-[13px]">
                 <span className="font-semibold text-[#1E3A8A]">{totalAlumni}</span>
                 <span className="text-[#475569]">Alumni Terdaftar</span>
@@ -88,7 +93,7 @@ export default function AlumniDirectorySection({
                 <span className="font-semibold text-[#1E3A8A]">{totalKarya}</span>
                 <span className="text-[#475569]">Karya Live</span>
               </div>
-            </div>
+            </div>}
           </div>
         </div>
 
@@ -103,6 +108,8 @@ export default function AlumniDirectorySection({
               />
             ))}
           </div>
+        ) : state.status === "error" || items.length === 0 ? (
+          <AlumniSectionNotice state={state} onRetry={onRetry} emptyMessage="Belum ada profil alumni yang dapat ditampilkan secara publik. Alumni dapat mengaktifkan izin berbagi profil di Portal Alumni." />
         ) : (
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
             {items.slice(0, 6).map((alumni, index) => {
@@ -172,10 +179,13 @@ export default function AlumniDirectorySection({
                           onError={() =>
                             setFailedAvatars((prev) => ({ ...prev, [avatarHref]: true }))
                           }
-                          className="h-9 w-9 shrink-0 rounded-full border border-[#E2E8F0] object-cover"
+                          width={48}
+                          height={48}
+                          loading="lazy"
+                          className="h-12 w-12 shrink-0 rounded-full border border-[#E2E8F0] object-cover"
                         />
                       ) : (
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#DBEAFE] text-[11px] font-semibold text-[#1E3A8A]">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#DBEAFE] text-[11px] font-semibold text-[#1E3A8A]">
                           {getInitials(alumni.name)}
                         </div>
                       )}
@@ -213,6 +223,10 @@ export default function AlumniDirectorySection({
             })}
           </div>
         )}
+
+        <Link href="/alumni" className="mt-6 inline-flex min-h-11 items-center rounded text-sm font-semibold text-primary1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary1 focus-visible:ring-offset-2">
+          Lihat Jejaring Alumni
+        </Link>
 
         {/* CTA Bawah */}
         <div className="mt-10 flex flex-col justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-6 py-5 sm:flex-row sm:items-center">
