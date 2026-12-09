@@ -2,26 +2,43 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import {
-  featuredLearningPaths,
-  getFeaturedLearningPaths,
-} from "@/features/landing/services/featuredLearningPaths";
+import { getLearningPathCategories } from "@/features/landing/services/featuredLearningPaths";
 
-type FeaturedResult = Awaited<ReturnType<typeof getFeaturedLearningPaths>>;
+type CategoryList = Awaited<ReturnType<typeof getLearningPathCategories>>;
+
+const categoryMetrics = [
+  ["course_count", "Kursus"],
+  ["classroom_count", "Kelas"],
+  ["student_count", "Mahasiswa"],
+] as const;
+
+const formatCount = new Intl.NumberFormat("id-ID");
 
 export default function CourseSection() {
-  const [result, setResult] = useState<FeaturedResult | null>(null);
+  const [categories, setCategories] = useState<CategoryList | "error" | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    getFeaturedLearningPaths().then(data => {
-      if (!cancelled) setResult(data);
-    });
+    getLearningPathCategories()
+      .then(data => {
+        if (!cancelled) setCategories(data);
+      })
+      .catch(() => {
+        if (!cancelled) setCategories("error");
+      });
     return () => { cancelled = true; };
   }, []);
 
+  const status = categories === null
+    ? "Memuat kategori learning path..."
+    : categories === "error"
+      ? "Kategori gagal dimuat. Buka katalog learning path untuk melihat pilihan yang tersedia."
+      : categories.length === 0
+        ? "Belum ada kategori learning path."
+        : "";
+
   return (
-    <section aria-labelledby="featured-learning-paths" className="bg-white px-4 py-16 md:px-16 md:py-24">
+    <section aria-labelledby="learning-path-categories" className="bg-white px-4 py-16 md:px-16 md:py-24">
       <div className="mx-auto max-w-7xl">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 md:mb-10">
           <div>
@@ -29,62 +46,61 @@ export default function CourseSection() {
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-blue-600" />
               Mulai Belajar
             </p>
-            <h2 id="featured-learning-paths" className="text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-              Eksplor Learning Path
+            <h2 id="learning-path-categories" className="text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
+              Kategori Learning Path
             </h2>
             <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-600 md:text-base">
-              Pilih learning path yang sesuai tujuanmu dan mulai belajar dari kursus-kursus pilihan bersama mentor berpengalaman.
+              Temukan bidang yang ingin kamu pelajari. Daftar kursus tersedia di katalog learning path.
             </p>
           </div>
-          <Link
-            href="/learning-path"
-            className="inline-flex min-h-11 items-center gap-1 rounded text-sm font-semibold text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-          >
-            Lihat semua learning path <span aria-hidden="true">→</span>
-          </Link>
         </div>
 
-        {!result && <p role="status" className="sr-only">Memuat learning path...</p>}
-        {result?.failed && (
-          <p role="status" className="mb-4 text-sm text-slate-600">
-            Detail learning path belum dapat dimuat. Buka katalog untuk melihat pilihan yang tersedia.
-          </p>
-        )}
+        <p role="status" className={status ? "text-sm text-slate-600" : "sr-only"}>
+          {status}
+        </p>
 
-        <ul aria-busy={!result} className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {result ? result.cards.map(card => (
-            <li key={card.title} className="min-w-0">
-              <Link
-                href={card.href}
-                aria-label={`Lihat learning path ${card.title}`}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-              >
-                <div className={`flex aspect-[5/2] items-start justify-end bg-gradient-to-br p-4 ${card.color}`}>
-                  {card.comingSoon ? (
-                    <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">Segera hadir</span>
-                  ) : card.level && (
-                    <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-900">{card.level}</span>
+        {Array.isArray(categories) && categories.length > 0 && (
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {categories.map(category => (
+              <li key={category.id} className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white">
+                <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-t-[11px] border-b border-blue-100 bg-primary5 px-4 py-4 sm:px-5">
+                  <h3 className="min-w-0 break-words text-xl font-semibold leading-snug tracking-tight text-primary1">
+                    {category.name}
+                  </h3>
+                  <p className="whitespace-nowrap rounded-md bg-white/80 px-2 py-1 text-xs font-medium tabular-nums text-primary1">
+                    {formatCount.format(category.path_count)} learning path
+                  </p>
+                </header>
+                <div className="flex-1">
+                  {category.description?.trim() && (
+                    <p className="break-words px-4 py-4 text-sm leading-relaxed text-slate-700 sm:px-5">
+                      {category.description}
+                    </p>
                   )}
                 </div>
-                <div className="flex flex-1 flex-col p-5 sm:p-6">
-                  <h3 className="text-lg font-bold text-slate-900">{card.title}</h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{card.description}</p>
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-slate-100 pt-4">
-                    {card.stats && <p className="text-xs text-slate-600">{card.stats}</p>}
-                    <span className="ml-auto whitespace-nowrap text-sm font-semibold text-blue-700 group-hover:underline">
-                      {card.href === "/learning-path" ? "Lihat katalog" : "Lihat Path"} <span aria-hidden="true">→</span>
-                    </span>
-                  </div>
+                <div className="flex flex-wrap items-center justify-between gap-x-2 rounded-b-xl border-t border-slate-200 bg-slate-50 px-3 py-1 sm:px-4">
+                  <dl className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2 text-xs text-slate-600">
+                    {categoryMetrics.map(([metric, label]) => (
+                      <div key={metric} className="inline-flex items-baseline gap-1 whitespace-nowrap">
+                        <dt>{label}</dt>
+                        <dd className="order-first font-semibold tabular-nums text-slate-900">
+                          {formatCount.format(category[metric])}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <Link
+                    href={{ pathname: "/learning-path", query: { category: category.name } }}
+                    aria-label={`Lihat path ${category.name}`}
+                    className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-1 rounded text-xs font-semibold text-primary1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                  >
+                    Lihat path <span aria-hidden="true" className="max-[359px]:hidden">→</span>
+                  </Link>
                 </div>
-              </Link>
-            </li>
-          )) : featuredLearningPaths.map(path => (
-            <li key={path.title} aria-hidden="true" className="overflow-hidden rounded-2xl border border-slate-200">
-              <div className="aspect-[5/2] bg-slate-200 motion-safe:animate-pulse" />
-              <div className="h-40 bg-slate-50" />
-            </li>
-          ))}
-        </ul>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );

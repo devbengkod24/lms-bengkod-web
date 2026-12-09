@@ -240,6 +240,12 @@ export default function LearningPathPage() {
           ...Array.from(new Set(masterCategories.map((c) => c.trim()).filter(Boolean))),
         ];
 
+        const requestedCategory = new URLSearchParams(window.location.search).get("category")?.trim().toLowerCase();
+        if (requestedCategory) {
+          const matchingCategory = finalCategories.find((category) => category.toLowerCase() === requestedCategory);
+          if (matchingCategory) setActiveCategory(matchingCategory);
+        }
+
         setCategories(finalCategories);
         setPaths(enrichedPaths);
       } catch (error) {
