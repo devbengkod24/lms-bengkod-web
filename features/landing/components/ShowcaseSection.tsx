@@ -1,16 +1,21 @@
 "use client";
 
+import Link from "next/link";
+import AlumniSectionNotice from "./AlumniSectionNotice";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   getInitials,
   PublicShowcaseItem,
   safeExternalHref,
+  AlumniSectionState,
 } from "@/features/landing/types/alumniLanding";
 
 interface ShowcaseSectionProps {
   items: PublicShowcaseItem[];
   isLoading: boolean;
+  state: AlumniSectionState;
+  onRetry: () => void;
   portalUrl: string;
 }
 
@@ -73,6 +78,8 @@ function BrowserPreview({
 export default function ShowcaseSection({
   items,
   isLoading,
+  state,
+  onRetry,
   portalUrl,
 }: ShowcaseSectionProps) {
   const visibleCount = Math.min(items.length, 3);
@@ -83,10 +90,6 @@ export default function ShowcaseSection({
     setOrder(Array.from({ length: visibleCount }, (_, i) => i));
     setFailedBanners({});
   }, [visibleCount, items]);
-
-  if (!isLoading && visibleCount === 0) {
-    return null;
-  }
 
   const swapWithFeatured = (slotPosition: number) => {
     setOrder((prev) => {
@@ -132,6 +135,10 @@ export default function ShowcaseSection({
               Produk nyata dari alumni asisten lab yang sedang disorot Bengkel Koding.
             </p>
           </div>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link href="/karya" className="inline-flex min-h-11 items-center rounded text-sm font-semibold text-primary1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary1 focus-visible:ring-offset-2">
+            Lihat Karya Spotlight
+          </Link>
           <a
             href={`${portalUrl}/login`}
             target="_blank"
@@ -140,6 +147,7 @@ export default function ShowcaseSection({
           >
             Lihat di Portal Alumni →
           </a>
+          </div>
         </div>
 
         {isLoading ? (
@@ -151,6 +159,8 @@ export default function ShowcaseSection({
               <div className="h-[210px] animate-pulse rounded-2xl border border-[#E2E8F0] bg-white" />
             </div>
           </div>
+        ) : state.status === "error" || visibleCount === 0 ? (
+          <AlumniSectionNotice state={state} onRetry={onRetry} emptyMessage="Belum ada karya yang sedang disorot. Lihat karya alumni lainnya di Portal Alumni." />
         ) : (
           <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
             {featured && (

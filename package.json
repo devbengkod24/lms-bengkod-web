@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "test:alumni-landing": "node --import tsx --test scripts/alumni-landing.test.ts",
     "test:article": "NODE_OPTIONS=--conditions=import tsx scripts/article-roundtrip/run.ts"
   },
   "dependencies": {

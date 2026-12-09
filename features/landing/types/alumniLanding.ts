@@ -28,12 +28,20 @@ export interface PublicAlumniItem {
   keahlian: string[];
 }
 
+export type AlumniFetchError = "configuration" | "connection" | "timeout" | "upstream" | "invalid_response";
+
+export interface AlumniSectionState {
+  status: "ready" | "empty" | "error";
+  error?: AlumniFetchError;
+}
+
 export interface AlumniLandingPayload {
   spotlight: PublicShowcaseItem[];
   alumni: PublicAlumniItem[];
   total_alumni_terdaftar: number;
   total_karya_live: number;
   degraded: boolean;
+  sections: { spotlight: AlumniSectionState; alumni: AlumniSectionState };
 }
 
 export const DEFAULT_ALUMNI_PORTAL_URL = "https://alumni-bengkelkoding.dinus.id";

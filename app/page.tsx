@@ -3,6 +3,7 @@ import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { MotionConfig } from "framer-motion";
+import { useAlumniLanding } from "@/features/landing/hooks/useAlumniLanding";
 import Header from "@/features/shared/components/Header";
 import Footer from "@/features/shared/components/Footer";
 import HeroSection from "@/features/landing/components/HeroSection";
@@ -13,7 +14,6 @@ import FaqSection from "@/features/landing/components/FaqSection";
 import ShowcaseSection from "@/features/landing/components/ShowcaseSection";
 import AlumniDirectorySection from "@/features/landing/components/AlumniDirectorySection";
 import {
-  AlumniLandingPayload,
   getAlumniPortalUrl,
 } from "@/features/landing/types/alumniLanding";
 import {
@@ -83,35 +83,8 @@ const HomePage = () => {
   });
   const [activeIdPath, setActiveIdPath] = useState(1);
   const [courseLoading, setCourseLoading] = useState(true);
-  const [alumniData, setAlumniData] = useState<AlumniLandingPayload>({
-    spotlight: [],
-    alumni: [],
-    total_alumni_terdaftar: 0,
-    total_karya_live: 0,
-    degraded: false,
-  });
-  const [alumniLoading, setAlumniLoading] = useState(true);
+  const { data: alumniData, isLoading: alumniLoading, retry: retryAlumni } = useAlumniLanding();
   const alumniPortalUrl = getAlumniPortalUrl();
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/public/alumni-landing")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: AlumniLandingPayload | null) => {
-        if (!cancelled && data) {
-          setAlumniData(data);
-        }
-      })
-      .catch(() => {
-        // Fallback diam-diam ke state kosong agar landing page tetap tampil
-      })
-      .finally(() => {
-        if (!cancelled) setAlumniLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const handleActivePath = (id: number) => {
     setActiveIdPath(id);
@@ -287,11 +260,16 @@ const HomePage = () => {
         />
         <ShowcaseSection
           items={alumniData.spotlight}
+          state={alumniData.sections.spotlight}
+          onRetry={retryAlumni}
           isLoading={alumniLoading}
           portalUrl={alumniPortalUrl}
         />
         <AlumniDirectorySection
           items={alumniData.alumni}
+          state={alumniData.sections.alumni}
+          metricsAvailable={alumniData.sections.alumni.status !== "error"}
+          onRetry={retryAlumni}
           totalAlumni={alumniData.total_alumni_terdaftar}
           totalKarya={alumniData.total_karya_live}
           isLoading={alumniLoading}

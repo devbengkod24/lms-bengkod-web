@@ -4,27 +4,27 @@ import type {
   AlumniLandingPayload,
   PublicAlumniItem,
   PublicShowcaseItem,
+  AlumniFetchError,
+  AlumniSectionState,
 } from "@/features/landing/types/alumniLanding";
 
-const ALUMNI_API_URL = (process.env.ALUMNI_API_URL || "").trim().replace(/\/+$/, "");
-
-function resolvePublicMediaUrl(raw: string | null | undefined): string | null {
-  if (!raw) return null;
-  if (/^https?:\/\//i.test(raw)) return raw;
-  if (raw.startsWith("/") && ALUMNI_API_URL) {
-    return `${ALUMNI_API_URL}${raw}`;
+function resolvePublicMediaUrl(raw: unknown, base: string): string | null {
+  if (typeof raw !== "string" || !raw.trim()) return null;
+  try {
+    const url = new URL(raw, `${base}/`);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : null;
+  } catch {
+    return null;
   }
-  return raw;
 }
 
+type ApiShowcaseItem = PublicShowcaseItem & { banner?: string | null };
+type ApiAlumniItem = PublicAlumniItem & { foto?: string | null };
 interface ApiListEnvelope<T> {
-  data?: {
-    items?: T[];
+  data: {
+    items: T[];
     total_karya_live?: number;
-    metrics?: {
-      total_alumni_terdaftar?: number;
-      total_karya_live?: number;
-    };
+    metrics?: { total_alumni_terdaftar?: number; total_karya_live?: number };
   };
 }
 
@@ -111,93 +111,97 @@ function devMockPayload(): AlumniLandingPayload {
     total_alumni_terdaftar: ALUMNI_DIRECTORY.length,
     total_karya_live: 12,
     degraded: false,
+    sections: { spotlight: { status: "ready" }, alumni: { status: "ready" } },
   };
 }
 
-function emptyPayload(): AlumniLandingPayload {
+function emptyPayload(error: AlumniFetchError): AlumniLandingPayload {
   return {
-    spotlight: [],
-    alumni: [],
-    total_alumni_terdaftar: 0,
-    total_karya_live: 0,
+    spotlight: [], alumni: [], total_alumni_terdaftar: 0, total_karya_live: 0,
     degraded: true,
+    sections: { spotlight: { status: "error", error }, alumni: { status: "error", error } },
   };
 }
 
-async function fetchJson<T>(url: string): Promise<T | null> {
-  const isDev = process.env.NODE_ENV === "development";
-  const response = await fetch(url, {
-    headers: { Accept: "application/json" },
-    ...(isDev ? { cache: "no-store" as const } : { next: { revalidate: 3600 } }),
-    signal: AbortSignal.timeout(5000),
-  });
-  if (!response.ok) return null;
-  return (await response.json().catch(() => null)) as T | null;
+interface FetchResult<T> {
+  envelope?: ApiListEnvelope<T>;
+  error?: AlumniFetchError;
+}
+
+async function fetchList<T>(url: string, validItem: (item: unknown) => boolean): Promise<FetchResult<T>> {
+  try {
+    // Backend alumni sudah memiliki cache; jangan simpan kegagalan parsial di cache Next.js.
+    const response = await fetch(url, {
+      headers: { Accept: "application/json" }, cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return { error: "upstream" };
+    const envelope = await response.json().catch(() => null);
+    if (!Array.isArray(envelope?.data?.items) || !envelope.data.items.every(validItem)) {
+      return { error: "invalid_response" };
+    }
+    return { envelope };
+  } catch (error) {
+    return { error: error instanceof Error && error.name === "TimeoutError" ? "timeout" : "connection" };
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function validShowcase(value: unknown): boolean {
+  return isRecord(value) && Number.isInteger(value.post_id) &&
+    ["nama", "tagline", "link", "author_name", "kategori_industri_label"].every(key => typeof value[key] === "string") &&
+    Array.isArray(value.stack) && value.stack.every(item => typeof item === "string");
+}
+
+function validAlumni(value: unknown): boolean {
+  return isRecord(value) && Number.isInteger(value.id) && typeof value.name === "string" &&
+    typeof value.status_karir_label === "string" && Array.isArray(value.keahlian) &&
+    value.keahlian.every(item => typeof item === "string");
+}
+
+function sectionState<T>(result: FetchResult<T>): AlumniSectionState {
+  return result.error ? { status: "error", error: result.error } :
+    { status: result.envelope.data.items.length ? "ready" : "empty" };
 }
 
 export async function GET() {
-  const isDev = process.env.NODE_ENV === "development";
-  const useDevMock = isDev && process.env.ALUMNI_DEV_MOCK === "1";
-
-  if (!ALUMNI_API_URL) {
-    return NextResponse.json(useDevMock ? devMockPayload() : emptyPayload(), {
-      headers: { "Cache-Control": "no-store" },
-    });
+  const base = (process.env.ALUMNI_API_URL || "").trim().replace(/\/+$/, "");
+  const useDevMock = process.env.NODE_ENV === "development" && process.env.ALUMNI_DEV_MOCK === "1";
+  const reply = (payload: AlumniLandingPayload) => NextResponse.json(payload, {
+    headers: { "Cache-Control": "no-store" },
+  });
+  try {
+    const url = new URL(base);
+    if (!["http:", "https:"].includes(url.protocol) || url.pathname !== "/" || url.search || url.hash || url.username || url.password) {
+      return reply(emptyPayload("configuration"));
+    }
+  } catch {
+    return reply(useDevMock ? devMockPayload() : emptyPayload("configuration"));
   }
 
-  const [spotlightRes, alumniRes] = await Promise.allSettled([
-    fetchJson<ApiListEnvelope<PublicShowcaseItem>>(
-      `${ALUMNI_API_URL}/api/v1/public/showcase-spotlight?limit=3`
-    ),
-    fetchJson<ApiListEnvelope<PublicAlumniItem>>(
-      `${ALUMNI_API_URL}/api/v1/public/alumni?limit=6`
-    ),
+  const [spotlightResult, alumniResult] = await Promise.all([
+    fetchList<ApiShowcaseItem>(`${base}/api/v1/public/showcase-spotlight?limit=3`, validShowcase),
+    fetchList<ApiAlumniItem>(`${base}/api/v1/public/alumni?limit=6`, validAlumni),
   ]);
+  if (useDevMock && spotlightResult.error && alumniResult.error) return reply(devMockPayload());
 
-  const spotlightEnvelope = spotlightRes.status === "fulfilled" ? spotlightRes.value : null;
-  const alumniEnvelope = alumniRes.status === "fulfilled" ? alumniRes.value : null;
-
-  const spotlight = Array.isArray(spotlightEnvelope?.data?.items)
-    ? spotlightEnvelope.data.items.slice(0, 3).map((item) => ({
-        ...item,
-        logo_url: resolvePublicMediaUrl(item.logo_url),
-        banner_url: resolvePublicMediaUrl(item.banner_url),
-      }))
-    : [];
-  const alumni = Array.isArray(alumniEnvelope?.data?.items)
-    ? alumniEnvelope.data.items.slice(0, 6).map((item) => ({
-        ...item,
-        foto_url: resolvePublicMediaUrl(item.foto_url),
-      }))
-    : [];
-
-  const degraded = spotlightEnvelope === null && alumniEnvelope === null;
-
-  if (degraded && useDevMock) {
-    return NextResponse.json(devMockPayload(), {
-      headers: { "Cache-Control": "no-store" },
-    });
-  }
-
-  const payload: AlumniLandingPayload = {
-    spotlight,
-    alumni,
-    total_alumni_terdaftar: Number(alumniEnvelope?.data?.metrics?.total_alumni_terdaftar ?? 0),
-    total_karya_live: Number(
-      alumniEnvelope?.data?.metrics?.total_karya_live ??
-        spotlightEnvelope?.data?.total_karya_live ??
-        0
-    ),
-    degraded,
-  };
-
-  return NextResponse.json(payload, {
-    headers: {
-      // Jangan cache di dev maupun status degraded agar perubahan lokal/seeder langsung terlihat
-      "Cache-Control":
-        isDev || degraded
-          ? "no-store"
-          : "public, s-maxage=3600, stale-while-revalidate=300",
-    },
+  const spotlightEnvelope = spotlightResult.envelope;
+  const alumniEnvelope = alumniResult.envelope;
+  return reply({
+    spotlight: (spotlightEnvelope?.data.items ?? []).slice(0, 3).map(item => ({
+      ...item,
+      logo_url: resolvePublicMediaUrl(item.logo_url, base),
+      banner_url: resolvePublicMediaUrl(item.banner ?? item.banner_url, base),
+    })),
+    alumni: (alumniEnvelope?.data.items ?? []).slice(0, 6).map(item => ({
+      ...item, foto_url: resolvePublicMediaUrl(item.foto ?? item.foto_url, base),
+    })),
+    total_alumni_terdaftar: Number(alumniEnvelope?.data.metrics?.total_alumni_terdaftar ?? 0),
+    total_karya_live: Number(alumniEnvelope?.data.metrics?.total_karya_live ?? spotlightEnvelope?.data.total_karya_live ?? 0),
+    degraded: Boolean(spotlightResult.error || alumniResult.error),
+    sections: { spotlight: sectionState(spotlightResult), alumni: sectionState(alumniResult) },
   });
 }
