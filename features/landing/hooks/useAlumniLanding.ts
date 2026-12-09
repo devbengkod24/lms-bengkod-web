@@ -3,18 +3,34 @@
 import { useEffect, useState } from "react";
 import type { AlumniFetchError, AlumniLandingPayload } from "@/features/landing/types/alumniLanding";
 
+const initialData: AlumniLandingPayload = {
+  spotlight: [], alumni: [], total_alumni_terdaftar: null, total_karya_live: null, degraded: false,
+  sections: { spotlight: { status: "empty" }, alumni: { status: "empty" } },
+};
+
 export function useAlumniLanding() {
-  const [alumniData, setAlumniData] = useState<AlumniLandingPayload>({
-    spotlight: [],
-    alumni: [],
-    total_alumni_terdaftar: 0,
-    total_karya_live: 0,
-    degraded: false,
-    sections: { spotlight: { status: "empty" }, alumni: { status: "empty" } },
-  });
+  const [alumniData, setAlumniData] = useState<AlumniLandingPayload | null>(null);
   const [alumniLoading, setAlumniLoading] = useState(true);
   const [alumniRetry, setAlumniRetry] = useState(0);
-  const retryAlumni = () => setAlumniRetry(value => value + 1);
+  const [retryBlocked, setRetryBlocked] = useState(false);
+  const retryAt = alumniData?.retryAt ?? 0;
+
+  function retryAlumni() {
+    if (alumniLoading || Date.now() < retryAt) return;
+    setAlumniLoading(true);
+    setAlumniRetry(value => value + 1);
+  }
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    function updateRetryAvailability() {
+      const wait = retryAt - Date.now();
+      setRetryBlocked(wait > 0);
+      if (wait > 0) timer = setTimeout(updateRetryAvailability, Math.min(wait, 2_147_483_647));
+    }
+    updateRetryAvailability();
+    return () => clearTimeout(timer);
+  }, [retryAt]);
 
   useEffect(() => {
     let cancelled = false;
@@ -34,7 +50,7 @@ export function useAlumniLanding() {
           error instanceof Error && error.message === "upstream" ? "upstream" :
           error instanceof Error && error.message === "invalid_response" ? "invalid_response" : "connection";
         if (!cancelled) setAlumniData({
-          spotlight: [], alumni: [], total_alumni_terdaftar: 0, total_karya_live: 0, degraded: true,
+          ...initialData, degraded: true,
           sections: {
             spotlight: { status: "error", error: failure },
             alumni: { status: "error", error: failure },
@@ -52,5 +68,13 @@ export function useAlumniLanding() {
     };
   }, [alumniRetry]);
 
-  return { data: alumniData, isLoading: alumniLoading, retry: retryAlumni };
+  return {
+    data: alumniData ?? initialData,
+    loading: {
+      alumni: alumniLoading && (!alumniData || alumniData.sections.alumni.status === "error"),
+      spotlight: alumniLoading && (!alumniData || alumniData.sections.spotlight.status === "error"),
+    },
+    retry: retryAlumni,
+    retryBlocked,
+  };
 }

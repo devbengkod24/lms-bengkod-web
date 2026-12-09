@@ -4,6 +4,7 @@ import Link from "next/link";
 import AlumniSectionNotice from "./AlumniSectionNotice";
 import { useState } from "react";
 import {
+  ALUMNI_SPOTLIGHT_EMPTY_MESSAGE,
   formatJobTitle,
   getInitials,
   PublicAlumniItem,
@@ -13,12 +14,10 @@ import {
 
 interface AlumniDirectorySectionProps {
   items: PublicAlumniItem[];
-  totalAlumni: number;
-  totalKarya: number;
-  metricsAvailable: boolean;
   isLoading: boolean;
   state: AlumniSectionState;
   onRetry: () => void;
+  retryBlocked: boolean;
   portalUrl: string;
 }
 
@@ -28,7 +27,6 @@ const CARD_THEMES = [
     navBg: "bg-[#172E6E]",
     text: "text-white",
     muted: "text-[#DBEAFE]",
-    badge: "bg-[#38BDF8] text-[#0F172A]",
     chip: "border-white/20 bg-white/10 text-white",
   },
   {
@@ -36,7 +34,6 @@ const CARD_THEMES = [
     navBg: "border-b border-[#E2E8F0] bg-[#F8FAFC]",
     text: "text-[#0F172A]",
     muted: "text-[#475569]",
-    badge: "bg-[#1E3A8A] text-white",
     chip: "border-[#CBD5E1] bg-[#F8FAFC] text-[#1E3A8A]",
   },
   {
@@ -44,19 +41,16 @@ const CARD_THEMES = [
     navBg: "bg-[#0B1120]",
     text: "text-white",
     muted: "text-[#CBD5E1]",
-    badge: "bg-[#2DD4BF] text-[#0F172A]",
     chip: "border-white/15 bg-white/10 text-white",
   },
 ];
 
 export default function AlumniDirectorySection({
   items,
-  totalAlumni,
-  totalKarya,
-  metricsAvailable,
   isLoading,
   state,
   onRetry,
+  retryBlocked,
   portalUrl,
 }: AlumniDirectorySectionProps) {
   const [failedAvatars, setFailedAvatars] = useState<Record<string, boolean>>({});
@@ -64,37 +58,19 @@ export default function AlumniDirectorySection({
   return (
     <section className="border-t border-[#F1F5F9] bg-white px-4 py-20 text-[#0F172A] md:px-14 md:py-24">
       <div className="mx-auto max-w-[1220px]">
-        {/* Header 2 Kolom */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-6">
-            <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" aria-hidden="true" />
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#2563EB]">
-                Direktori Alumni
-              </span>
-            </div>
-            <h2 className="mt-2.5 text-3xl font-semibold leading-[1.15] tracking-[-0.025em] text-[#0F172A] md:text-[40px]">
-              Jejaring Alumni
-              <br />
-              Bengkel Koding.
-            </h2>
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" aria-hidden="true" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#2563EB]">
+              Direktori Alumni
+            </span>
           </div>
-
-          <div className="lg:col-span-5 lg:col-start-8">
-            <p className="text-[15px] leading-[1.6] text-[#475569]">
-              Lulusan asisten lab yang telah berkarya dan berkontribusi di industri teknologi.
-            </p>
-            {metricsAvailable && !isLoading && <div className="mt-4 flex flex-wrap gap-2.5">
-              <div className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-[13px]">
-                <span className="font-semibold text-[#1E3A8A]">{totalAlumni}</span>
-                <span className="text-[#475569]">Alumni Terdaftar</span>
-              </div>
-              <div className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-[13px]">
-                <span className="font-semibold text-[#1E3A8A]">{totalKarya}</span>
-                <span className="text-[#475569]">Karya Live</span>
-              </div>
-            </div>}
-          </div>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#0F172A] md:text-4xl">
+            Jejaring Alumni Bengkel Koding.
+          </h2>
+          <p className="mt-2 text-sm text-[#475569] md:text-base">
+            Lulusan asisten lab yang telah berkarya dan berkontribusi di industri teknologi.
+          </p>
         </div>
 
         {/* Grid 3 Kolom Kartu Alumni */}
@@ -109,15 +85,12 @@ export default function AlumniDirectorySection({
             ))}
           </div>
         ) : state.status === "error" || items.length === 0 ? (
-          <AlumniSectionNotice state={state} onRetry={onRetry} emptyMessage="Belum ada profil alumni yang dapat ditampilkan secara publik. Alumni dapat mengaktifkan izin berbagi profil di Portal Alumni." />
+          <AlumniSectionNotice state={state} onRetry={onRetry} retryBlocked={retryBlocked} emptyMessage={ALUMNI_SPOTLIGHT_EMPTY_MESSAGE} />
         ) : (
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {items.slice(0, 6).map((alumni, index) => {
+            {items.map((alumni, index) => {
               const avatarHref = safeExternalHref(alumni.foto_url);
-              const roleLabel = formatJobTitle(alumni.jabatan_job);
-              const careerLine = alumni.nama_job
-                ? `${roleLabel ? `${roleLabel} · ` : ""}${alumni.nama_job}`
-                : alumni.status_karir_label;
+              const careerLine = [formatJobTitle(alumni.jabatan_job), alumni.nama_job].filter(Boolean).join(" · ");
               const theme = CARD_THEMES[index % CARD_THEMES.length];
 
               return (
@@ -131,9 +104,6 @@ export default function AlumniDirectorySection({
                       className={`flex items-center justify-between px-4 py-2.5 text-[11px] ${theme.navBg} ${theme.text}`}
                     >
                       <span className="font-medium">Lulus {alumni.tahun_lulus}</span>
-                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${theme.badge}`}>
-                        {alumni.status_karir_label}
-                      </span>
                     </div>
 
                     <div className={`flex flex-1 flex-col justify-between p-5 ${theme.topBg} ${theme.text}`}>
@@ -146,12 +116,12 @@ export default function AlumniDirectorySection({
                         <h3 className="mt-1.5 text-xl font-semibold leading-snug tracking-[-0.015em]">
                           {alumni.name}
                         </h3>
-                        <p className={`mt-2 text-[13px] font-medium ${theme.text}`}>
+                        {careerLine && <p className={`mt-2 text-[13px] font-medium ${theme.text}`}>
                           {careerLine}
-                        </p>
-                        <p className={`mt-1.5 line-clamp-2 text-xs leading-relaxed ${theme.muted}`}>
-                          {alumni.headline || "Alumni Asisten Lab Bengkel Koding"}
-                        </p>
+                        </p>}
+                        {alumni.headline && <p className={`mt-1.5 line-clamp-2 text-xs leading-relaxed ${theme.muted}`}>
+                          {alumni.headline}
+                        </p>}
                       </div>
 
                       {alumni.keahlian.length > 0 && (

@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { ALUMNI_DIRECTORY } from "@/app/(dashboard)/dashboard/alumni/_components/alumniDirectory";
+import { isAlumniJobTitle } from "@/features/landing/types/alumniLanding";
 import type {
   AlumniLandingPayload,
+  ApiAlumniItem,
   PublicAlumniItem,
   PublicShowcaseItem,
   AlumniFetchError,
@@ -19,18 +21,6 @@ function resolvePublicMediaUrl(raw: unknown, base: string): string | null {
 }
 
 type ApiShowcaseItem = PublicShowcaseItem & { banner?: string | null };
-type ApiAlumniItem = PublicAlumniItem & { foto?: string | null };
-interface ApiListEnvelope<T> {
-  data: {
-    items: T[];
-    total_karya_live?: number;
-    metrics?: { total_alumni_terdaftar?: number; total_karya_live?: number };
-  };
-}
-
-function extractRoleFromHeadline(headline: string): string {
-  return headline.split("|")[0]?.trim() || headline;
-}
 
 function extractSkillsFromHeadline(headline: string, industry?: string): string[] {
   const afterPipe = headline.split("|")[1]?.trim();
@@ -52,10 +42,8 @@ function devMockPayload(): AlumniLandingPayload {
     headline: item.headline,
     tahun_lulus: Number(item.batch) || 2024,
     domisili: item.location.split(",")[0]?.trim() || item.location,
-    status_karir: "alumni",
-    status_karir_label: item.isVerified ? "Terverifikasi" : "Alumni",
-    nama_job: item.university,
-    jabatan_job: extractRoleFromHeadline(item.headline),
+    nama_job: null,
+    jabatan_job: null,
     keahlian: extractSkillsFromHeadline(item.headline, item.industry),
   }));
 
@@ -117,30 +105,36 @@ function devMockPayload(): AlumniLandingPayload {
 
 function emptyPayload(error: AlumniFetchError): AlumniLandingPayload {
   return {
-    spotlight: [], alumni: [], total_alumni_terdaftar: 0, total_karya_live: 0,
+    spotlight: [], alumni: [], total_alumni_terdaftar: null, total_karya_live: null,
     degraded: true,
     sections: { spotlight: { status: "error", error }, alumni: { status: "error", error } },
   };
 }
 
-interface FetchResult<T> {
-  envelope?: ApiListEnvelope<T>;
-  error?: AlumniFetchError;
+type FetchResult<T> = { data: T } | { error: AlumniFetchError; retryAt?: number };
+
+function parseRetryAfter(value: string | null): number | undefined {
+  if (!value?.trim()) return undefined;
+  const timestamp = /^\d+$/.test(value) ? Date.now() + Number(value) * 1000 : Date.parse(value);
+  return Number.isSafeInteger(timestamp) && timestamp > Date.now() ? timestamp : undefined;
 }
 
-async function fetchList<T>(url: string, validItem: (item: unknown) => boolean): Promise<FetchResult<T>> {
+async function fetchList<T>(url: string, readData: (data: Record<string, unknown>) => T | null): Promise<FetchResult<T>> {
   try {
-    // Backend alumni sudah memiliki cache; jangan simpan kegagalan parsial di cache Next.js.
     const response = await fetch(url, {
       headers: { Accept: "application/json" }, cache: "no-store",
       signal: AbortSignal.timeout(5000),
     });
-    if (!response.ok) return { error: "upstream" };
-    const envelope = await response.json().catch(() => null);
-    if (!Array.isArray(envelope?.data?.items) || !envelope.data.items.every(validItem)) {
-      return { error: "invalid_response" };
+    if (response.status === 429) {
+      return { error: "rate_limited", retryAt: parseRetryAfter(response.headers.get("Retry-After")) };
     }
-    return { envelope };
+    if (!response.ok) return { error: "upstream" };
+    const envelope: unknown = await response.json().catch((error: unknown) => {
+      if (error instanceof SyntaxError) return null;
+      throw error;
+    });
+    const data = isRecord(envelope) && isRecord(envelope.data) ? readData(envelope.data) : null;
+    return data === null ? { error: "invalid_response" } : { data };
   } catch (error) {
     return { error: error instanceof Error && error.name === "TimeoutError" ? "timeout" : "connection" };
   }
@@ -150,21 +144,58 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function validShowcase(value: unknown): boolean {
+function validShowcase(value: unknown): value is ApiShowcaseItem {
   return isRecord(value) && Number.isInteger(value.post_id) &&
     ["nama", "tagline", "link", "author_name", "kategori_industri_label"].every(key => typeof value[key] === "string") &&
     Array.isArray(value.stack) && value.stack.every(item => typeof item === "string");
 }
 
-function validAlumni(value: unknown): boolean {
-  return isRecord(value) && Number.isInteger(value.id) && typeof value.name === "string" &&
-    typeof value.status_karir_label === "string" && Array.isArray(value.keahlian) &&
-    value.keahlian.every(item => typeof item === "string");
+function isNullableString(value: unknown): value is string | null {
+  return value === null || typeof value === "string";
 }
 
-function sectionState<T>(result: FetchResult<T>): AlumniSectionState {
-  return result.error ? { status: "error", error: result.error } :
-    { status: result.envelope.data.items.length ? "ready" : "empty" };
+function validAlumni(value: unknown): value is ApiAlumniItem {
+  return isRecord(value) && Number.isInteger(value.id) && typeof value.name === "string" &&
+    isNullableString(value.foto) && isNullableString(value.headline) && Number.isInteger(value.tahun_lulus) &&
+    isNullableString(value.domisili) && isNullableString(value.nama_job) &&
+    (value.jabatan_job === null || isAlumniJobTitle(value.jabatan_job)) &&
+    Array.isArray(value.keahlian) && value.keahlian.every(item => typeof item === "string");
+}
+
+function validCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
+
+function readAlumni(data: Record<string, unknown>) {
+  const { items, metrics } = data;
+  if (!Array.isArray(items) || !items.every(validAlumni) || !isRecord(metrics) ||
+      !validCount(metrics.total_alumni_terdaftar) || !validCount(metrics.total_karya_live)) return null;
+  return { items, totalAlumni: metrics.total_alumni_terdaftar, totalKarya: metrics.total_karya_live };
+}
+
+function readShowcase(data: Record<string, unknown>) {
+  const { items, total_karya_live } = data;
+  if (!Array.isArray(items) || !items.every(validShowcase) || !validCount(total_karya_live)) return null;
+  return { items, totalKarya: total_karya_live };
+}
+
+function toPublicAlumniItem(item: ApiAlumniItem, base: string): PublicAlumniItem {
+  return {
+    id: item.id,
+    name: item.name,
+    foto_url: resolvePublicMediaUrl(item.foto, base),
+    headline: item.headline,
+    tahun_lulus: item.tahun_lulus,
+    domisili: item.domisili,
+    nama_job: item.nama_job,
+    jabatan_job: item.jabatan_job,
+    keahlian: item.keahlian,
+  };
+}
+
+function sectionState(result: FetchResult<{ items: unknown[] }>): AlumniSectionState {
+  if ("error" in result) return { status: "error", error: result.error };
+  return { status: result.data.items.length ? "ready" : "empty" };
 }
 
 export async function GET() {
@@ -173,35 +204,37 @@ export async function GET() {
   const reply = (payload: AlumniLandingPayload) => NextResponse.json(payload, {
     headers: { "Cache-Control": "no-store" },
   });
+  if (!base && useDevMock) return reply(devMockPayload());
   try {
     const url = new URL(base);
     if (!["http:", "https:"].includes(url.protocol) || url.pathname !== "/" || url.search || url.hash || url.username || url.password) {
       return reply(emptyPayload("configuration"));
     }
   } catch {
-    return reply(useDevMock ? devMockPayload() : emptyPayload("configuration"));
+    return reply(emptyPayload("configuration"));
   }
 
   const [spotlightResult, alumniResult] = await Promise.all([
-    fetchList<ApiShowcaseItem>(`${base}/api/v1/public/showcase-spotlight?limit=3`, validShowcase),
-    fetchList<ApiAlumniItem>(`${base}/api/v1/public/alumni?limit=6`, validAlumni),
+    fetchList(`${base}/api/v1/public/showcase-spotlight?limit=3`, readShowcase),
+    fetchList(`${base}/api/v1/public/alumni?limit=6`, readAlumni),
   ]);
-  if (useDevMock && spotlightResult.error && alumniResult.error) return reply(devMockPayload());
-
-  const spotlightEnvelope = spotlightResult.envelope;
-  const alumniEnvelope = alumniResult.envelope;
+  const spotlight = "data" in spotlightResult ? spotlightResult.data : null;
+  const alumni = "data" in alumniResult ? alumniResult.data : null;
+  const retryAt = Math.max(
+    "error" in spotlightResult ? spotlightResult.retryAt ?? 0 : 0,
+    "error" in alumniResult ? alumniResult.retryAt ?? 0 : 0,
+  );
   return reply({
-    spotlight: (spotlightEnvelope?.data.items ?? []).slice(0, 3).map(item => ({
+    spotlight: (spotlight?.items ?? []).slice(0, 3).map(item => ({
       ...item,
       logo_url: resolvePublicMediaUrl(item.logo_url, base),
       banner_url: resolvePublicMediaUrl(item.banner ?? item.banner_url, base),
     })),
-    alumni: (alumniEnvelope?.data.items ?? []).slice(0, 6).map(item => ({
-      ...item, foto_url: resolvePublicMediaUrl(item.foto ?? item.foto_url, base),
-    })),
-    total_alumni_terdaftar: Number(alumniEnvelope?.data.metrics?.total_alumni_terdaftar ?? 0),
-    total_karya_live: Number(alumniEnvelope?.data.metrics?.total_karya_live ?? spotlightEnvelope?.data.total_karya_live ?? 0),
-    degraded: Boolean(spotlightResult.error || alumniResult.error),
+    alumni: (alumni?.items ?? []).slice(0, 6).map(item => toPublicAlumniItem(item, base)),
+    total_alumni_terdaftar: alumni?.totalAlumni ?? null,
+    total_karya_live: alumni?.totalKarya ?? spotlight?.totalKarya ?? null,
+    retryAt: retryAt || undefined,
+    degraded: !spotlight || !alumni,
     sections: { spotlight: sectionState(spotlightResult), alumni: sectionState(alumniResult) },
   });
 }

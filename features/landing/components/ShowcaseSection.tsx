@@ -16,7 +16,7 @@ interface ShowcaseSectionProps {
   isLoading: boolean;
   state: AlumniSectionState;
   onRetry: () => void;
-  portalUrl: string;
+  retryBlocked: boolean;
 }
 
 const CARD_GRADIENTS = [
@@ -80,7 +80,7 @@ export default function ShowcaseSection({
   isLoading,
   state,
   onRetry,
-  portalUrl,
+  retryBlocked,
 }: ShowcaseSectionProps) {
   const visibleCount = Math.min(items.length, 3);
   const [order, setOrder] = useState<number[]>([]);
@@ -135,19 +135,9 @@ export default function ShowcaseSection({
               Produk nyata dari alumni asisten lab yang sedang disorot Bengkel Koding.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link href="/karya" className="inline-flex min-h-11 items-center rounded text-sm font-semibold text-primary1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary1 focus-visible:ring-offset-2">
             Lihat Karya Spotlight
           </Link>
-          <a
-            href={`${portalUrl}/login`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-fit rounded text-sm font-semibold text-[#1E40AF] transition-colors hover:text-[#1E3A8A] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
-          >
-            Lihat di Portal Alumni →
-          </a>
-          </div>
         </div>
 
         {isLoading ? (
@@ -160,7 +150,7 @@ export default function ShowcaseSection({
             </div>
           </div>
         ) : state.status === "error" || visibleCount === 0 ? (
-          <AlumniSectionNotice state={state} onRetry={onRetry} emptyMessage="Belum ada karya yang sedang disorot. Lihat karya alumni lainnya di Portal Alumni." />
+          <AlumniSectionNotice state={state} onRetry={onRetry} retryBlocked={retryBlocked} emptyMessage="Belum ada karya yang sedang disorot. Lihat karya alumni lainnya di Portal Alumni." />
         ) : (
           <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
             {featured && (
