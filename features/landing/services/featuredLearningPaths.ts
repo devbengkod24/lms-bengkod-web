@@ -4,6 +4,7 @@ interface PublicLearningPathCategory {
   id: number;
   name: string;
   description: string | null;
+  image_url?: string | null;
   path_count: number;
   course_count: number;
   classroom_count: number;
