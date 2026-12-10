@@ -123,7 +123,7 @@ export default function ShowcaseSection({
       >
         <div className="flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" aria-hidden="true" />
-          <span className="text-sm font-semibold text-[#1E40AF]">Showcase Alumni</span>
+          <span className="text-sm font-semibold text-[#1E40AF]">Showcase Karya</span>
         </div>
 
         <div className="mt-2 flex flex-col justify-between gap-4 md:flex-row md:items-end">
