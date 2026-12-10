@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useState } from "react";
 import Header from "@/features/shared/components/Header";
 import Footer from "@/features/shared/components/Footer";
@@ -117,16 +116,15 @@ export default function AlumniGallery({ kind }: { kind: "alumni" | "karya" }) {
   const title = isAlumni ? "Jejaring Alumni Bengkel Koding" : "Karya Spotlight Alumni Bengkel Koding";
   const columns = isAlumni ? "gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6" : "gap-6 md:grid-cols-2 lg:grid-cols-3";
   return (
-    <div className="min-h-screen bg-slate-50 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-primary5/80 via-slate-50/80 to-slate-50 bg-[length:100%_36rem] bg-no-repeat text-slate-900">
+    <div className="min-h-screen bg-[#f7f9fa] text-slate-900">
       <Header />
       <main id="main-content" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
-        <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-3 text-sm text-slate-600">
-          <Link href="/" className="rounded hover:text-primary1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary1">Home</Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{isAlumni ? "Alumni" : "Karya"}</span>
-        </nav>
         <div className={isAlumni ? "" : "border-b border-slate-200 pb-8 lg:pb-10"}>
-          <h1 className={`text-balance text-2xl font-bold leading-tight text-primary1 sm:text-3xl md:text-4xl ${isAlumni ? "max-w-4xl lg:text-5xl" : "lg:text-[clamp(2.5rem,4vw,3rem)]"}`}>
+          <span className="mb-4 inline-flex w-max items-center gap-2 rounded-full bg-blue-50 px-4 py-1.5 text-xs font-semibold text-blue-600 sm:mb-5 sm:text-sm">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+            {isAlumni ? "Alumni" : "Karya"}
+          </span>
+          <h1 className={`text-balance text-2xl font-bold leading-tight text-slate-900 sm:text-3xl md:text-4xl ${isAlumni ? "max-w-4xl lg:text-5xl" : "lg:text-[clamp(2.5rem,4vw,3rem)]"}`}>
             {title}
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
