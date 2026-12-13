@@ -19,6 +19,16 @@ test("matchPath membuang trailing slash dan query sebelum membandingkan", () => 
   assert.equal(matchPath("/dashboard/admin/kelas?tab=1", "/dashboard/admin/kelas"), true);
 });
 
+test("matchPath tidak pernah mencocokkan href kosong (dynamicChildren tanpa href nyata)", () => {
+  assert.equal(matchPath("/dashboard/asisten/kelas/5", ""), false);
+  assert.equal(matchPath("/dashboard/asisten", "", true), false);
+});
+
+test("matchPath menangani root \"/\" sebagai href", () => {
+  assert.equal(matchPath("/", "/", true), true);
+  assert.equal(matchPath("/dashboard", "/"), true);
+});
+
 test("normalizeRole menerjemahkan alias legacy dan meneruskan nilai mentah", () => {
   assert.equal(normalizeRole("lecture"), "dosen");
   assert.equal(normalizeRole("assistant"), "asisten");
