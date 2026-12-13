@@ -2,9 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import * as RemixIcons from "@remixicon/react";
 import { RiArrowRightSLine } from "@remixicon/react";
-import type { RemixiconComponentType } from "@remixicon/react";
 
 import {
   Collapsible,
@@ -18,30 +16,18 @@ import {
   useSidebar,
 } from "@/features/shared/ui";
 
+import { resolveActiveIcon } from "../utils/active-icon";
 import { matchPath } from "../utils/match-path";
-import type { NavChild, NavChildrenState, NavItem } from "../types/nav";
-
-const ICONS = RemixIcons as unknown as Record<string, RemixiconComponentType>;
-const FILL_ICONS = new Map<RemixiconComponentType, RemixiconComponentType>();
-for (const [name, component] of Object.entries(ICONS)) {
-  if (!name.endsWith("Line")) continue;
-  const fill = ICONS[`${name.slice(0, -4)}Fill`];
-  if (fill) FILL_ICONS.set(component, fill);
-}
-
-/** Item aktif memakai versi Fill ikon Remix bila pasangannya tersedia. */
-function resolveIcon(icon: RemixiconComponentType, active: boolean): RemixiconComponentType {
-  if (!active) return icon;
-  return FILL_ICONS.get(icon) ?? icon;
-}
+import type { DashboardRole, NavChild, NavChildrenState, NavItem } from "../types/nav";
 
 export interface NavMenuItemProps {
   item: NavItem;
+  role: DashboardRole;
   navChildren?: Record<string, NavChildrenState>;
   isActive: (target: NavItem | NavChild) => boolean;
 }
 
-export function NavMenuItem({ item, navChildren, isActive }: NavMenuItemProps) {
+export function NavMenuItem({ item, role, navChildren, isActive }: NavMenuItemProps) {
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
   const closeOnMobile = (): void => {
@@ -53,7 +39,7 @@ export function NavMenuItem({ item, navChildren, isActive }: NavMenuItemProps) {
   const children: NavChild[] = item.children ?? state?.items ?? [];
   const childActive = children.some((child) => matchPath(pathname, child.href));
   const active = isActive(item) || childActive;
-  const Icon = resolveIcon(item.icon, active);
+  const Icon = resolveActiveIcon(item.icon, active);
 
   if (!hasChildren) {
     return (
@@ -68,8 +54,13 @@ export function NavMenuItem({ item, navChildren, isActive }: NavMenuItemProps) {
     );
   }
 
-  const isLoading = Boolean(item.dynamicChildren) && state?.status === "loading";
-  const isEmpty = Boolean(item.dynamicChildren) && !isLoading && children.length === 0;
+  // "Loading..." dan "Tidak ada kelas aktif" hanya untuk asisten (spec B3).
+  // Submenu dinamis student ("kelas", "riwayat-kelas") mengikuti legacy
+  // `student/components/Aside.tsx:294-307`: hanya me-render daftar anak apa
+  // adanya, tanpa teks kosong/memuat sama sekali (list kosong ya tampil kosong).
+  const showAsistenStatusText = Boolean(item.dynamicChildren) && role === "asisten";
+  const isLoading = showAsistenStatusText && state?.status === "loading";
+  const isEmpty = showAsistenStatusText && !isLoading && children.length === 0;
 
   return (
     <SidebarMenuItem>

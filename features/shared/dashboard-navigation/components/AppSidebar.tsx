@@ -31,7 +31,7 @@ export function AppSidebar({ role, navChildren }: AppSidebarProps) {
         </Link>
       </SidebarHeader>
       <SidebarContent className="px-2">
-        <NavMenu items={items} navChildren={navChildren} />
+        <NavMenu items={items} role={role} navChildren={navChildren} />
       </SidebarContent>
       <SidebarFooter>
         <Separator className="mb-2 bg-sidebar-border" />

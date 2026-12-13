@@ -18,6 +18,7 @@ import {
   Skeleton,
 } from "@/features/shared/ui";
 
+import { computeBreadcrumbMobileVisibility } from "../utils/breadcrumb-visibility";
 import type { BreadcrumbItem } from "../types/nav";
 
 export interface TopbarBreadcrumbProps {
@@ -25,53 +26,59 @@ export interface TopbarBreadcrumbProps {
 }
 
 /**
- * Di < 768px hanya item `alwaysShow` dan item terakhir yang tampil; sisanya
- * disembunyikan ke `DropdownMenu` "…". Item terakhir memakai `BreadcrumbPage`
- * (sudah membawa `aria-current="page"`).
+ * Mirror `features/admin/components/Nav.tsx:229-241,299` lewat
+ * `computeBreadcrumbMobileVisibility` (lihat komentarnya untuk detail aturan
+ * dan kenapa breakpoint-nya `lg`/1024px, bukan `md`/768px dari brief awal).
+ * Item terakhir memakai `BreadcrumbPage` (sudah membawa `aria-current="page"`).
+ *
+ * Separator: hanya SATU sumber per pasangan crumb — separator "bawaan" item
+ * (sebelum dirinya sendiri di `items.map`) dipakai untuk semua kasus,
+ * termasuk menyambung dari ellipsis "…" ke item tampil pertama di mobile.
+ * Ellipsis sendiri TIDAK menambah separator sendiri (itu penyebab separator
+ * ganda di temuan review sebelumnya).
  */
 export function TopbarBreadcrumb({ items }: TopbarBreadcrumbProps) {
   if (items.length === 0) return null;
 
   const lastIndex = items.length - 1;
-  const hiddenOnMobile = items.filter((item, index) => index !== lastIndex && !item.alwaysShow);
+  const { visibleIndexes, collapsedIndexes } = computeBreadcrumbMobileVisibility(items);
+  const isVisibleOnMobile = new Set(visibleIndexes);
 
   return (
     <Breadcrumb className="min-w-0">
       <BreadcrumbList className="flex-nowrap">
-        {hiddenOnMobile.length > 0 && (
-          <>
-            <UiBreadcrumbItem className="md:hidden">
-              <DropdownMenu>
-                <DropdownMenuTrigger aria-label="Tampilkan breadcrumb lainnya" className="flex items-center">
-                  <BreadcrumbEllipsis />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start">
-                  {hiddenOnMobile.map((item, index) =>
-                    item.href ? (
-                      <DropdownMenuItem key={index} asChild>
-                        <Link href={item.href}>{item.text}</Link>
-                      </DropdownMenuItem>
-                    ) : (
-                      <DropdownMenuItem key={index} disabled>
-                        {item.text}
-                      </DropdownMenuItem>
-                    ),
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </UiBreadcrumbItem>
-            <BreadcrumbSeparator className="md:hidden" />
-          </>
+        {collapsedIndexes.length > 0 && (
+          <UiBreadcrumbItem className="lg:hidden">
+            <DropdownMenu>
+              <DropdownMenuTrigger aria-label="Tampilkan breadcrumb lainnya" className="flex items-center">
+                <BreadcrumbEllipsis />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                {collapsedIndexes.map((index) => {
+                  const collapsedItem = items[index];
+                  return collapsedItem.href ? (
+                    <DropdownMenuItem key={index} asChild>
+                      <Link href={collapsedItem.href}>{collapsedItem.text}</Link>
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem key={index} disabled>
+                      {collapsedItem.text}
+                    </DropdownMenuItem>
+                  );
+                })}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </UiBreadcrumbItem>
         )}
 
         {items.map((item, index) => {
           const isLast = index === lastIndex;
-          const hideOnMobile = !isLast && !item.alwaysShow;
+          const hideOnMobile = index !== 0 && !isVisibleOnMobile.has(index);
 
           return (
             <Fragment key={index}>
-              {index > 0 && <BreadcrumbSeparator className={hideOnMobile ? "hidden md:flex" : undefined} />}
-              <UiBreadcrumbItem className={hideOnMobile ? "hidden md:inline-flex" : undefined}>
+              {index > 0 && <BreadcrumbSeparator className={hideOnMobile ? "hidden lg:flex" : undefined} />}
+              <UiBreadcrumbItem className={index === 0 || hideOnMobile ? "hidden lg:inline-flex" : undefined}>
                 {item.loading ? (
                   <Skeleton className="h-4 w-20" />
                 ) : isLast ? (
