@@ -18,7 +18,6 @@ Aside, Navbar, dan Footer dashboard menjadi satu kerangka reusable (`DashboardSh
 ### Di luar cakupan
 - Redesign isi halaman per role dan migrasi route `[user]` ke route statis.
 - Integrasi notifikasi ke API (topbar hanya menyediakan slot, disembunyikan).
-- Perbaikan logout saat API gagal (tiket terpisah, Area Khusus PL).
 - `middleware.ts`, auth, sesi, dan semua kode BE.
 - Upgrade Tailwind ke v4 atau React ke 19.
 
@@ -32,7 +31,7 @@ Aside, Navbar, dan Footer dashboard menjadi satu kerangka reusable (`DashboardSh
 | D4 | Tampilan kerangka langsung V3. Padding area konten tetap seperti layout lama sampai isi halaman di-redesign. |
 | D5 | Notifikasi: `NotificationSlot` tersedia tetapi tidak dirender (data dummy di `Nav.tsx:57` tidak dipindah). |
 | D6 | Menu aktif per awalan segmen URL; menu root dashboard tetap exact match. |
-| D7 | Logout mempertahankan perilaku lama (lihat §4). |
+| D7 | Logout mempertahankan perilaku lama (lihat B6). Tidak ada perubahan pada `app/api/auth.ts`. |
 
 ## 3. Struktur modul
 
@@ -132,17 +131,18 @@ Untuk asisten, `DashboardShell` mengisi `navChildren.kelas` sendiri lewat `useAs
 | B3 | Submenu Kelas asisten dari `getAsistenActiveClasses`, teks "Loading..." dan "Tidak ada kelas aktif" (`Aside.tsx:830-848`, `:935-956`) | `use-asisten-classes`, teks sama |
 | B4 | Submenu kelas dan riwayat kelas student dari `useClassroom()` (`student/components/Aside.tsx:155-185`) | `navChildren` dari `student/layout.tsx`; `ClassroomProvider` tetap di layout |
 | B5 | ID tur student `tour-dashboard`, `tour-kelas`, `tour-riwayat-kelas`, `tour-learning-path`, `tour-sertifikat`, `tour-keluar` (`student/components/Aside.tsx:250-385`) | `tourId` di config dan pada tombol Keluar; `StudentTour` tidak diubah |
-| B6 | Logout: panggil `logout()` API, hapus cookie `access_token`, redirect `/`; jika API gagal user tetap di halaman (`Aside.tsx:817-827`, `Nav.tsx:179-186`) | `services/session.ts` dengan perilaku sama, dipakai Sidebar dan ProfileMenu |
-| B7 | Profil dari `getProfile()` dengan skeleton; `user_role` cookie dipetakan `lecture→dosen`, `assistant→asisten`; tautan `/dashboard/<role>/profile` dan Pengaturan (`Nav.tsx:19-48`, `:620-655`) | `ProfileMenu` + `normalize-role` |
+| B6 | Logout: `logout()` di `app/api/auth.ts:33-51` tidak pernah melempar; di `finally` ia memanggil `clearSessionCookies()` dan mengarahkan ke `/masuk`, lalu pemanggil mengarahkan ke `/` (`Aside.tsx:817-827`, `Nav.tsx:179-186`). Aside student menampilkan `toast.error(getApiErrorMessage(error, "Logout failed"))` jika terjadi error tak terduga (`student/components/Aside.tsx:203-210`) | `services/session.ts` `logoutAndRedirect()` = `await logout(); window.location.href = "/"`, dengan `toast.error(getApiErrorMessage(error, "Logout failed"))` pada error tak terduga. Dipakai Sidebar dan ProfileMenu. Catatan: Aside admin lama hanya memanggil logout bila cookie `access_token` ada; versi baru mengikuti Nav (selalu memanggil), hasil akhirnya sama karena sesi tanpa token sudah kosong |
+| B7 | Profil dari `getProfile()` dengan skeleton; `user_role` cookie dipetakan `lecture→dosen`, `assistant→asisten`; satu item menu "Pengaturan" menuju `/dashboard/<role>/profile`, lalu Keluar (`Nav.tsx:19-48`, `:624-653`) | `ProfileMenu` + `normalize-role` |
 | B8 | Breadcrumb: `[user]` memakai `useBreadcrumbItems` + `BreadcrumbLabelProvider`; student/alumni menghitung sendiri; mobile menyingkat dengan `alwaysShow` + dropdown (`Nav.tsx:265-320`) | Shell hanya menerima `breadcrumbItems`; logika layout tidak diubah; perilaku mobile dipertahankan di `TopbarBreadcrumb` |
 | B9 | Footer admin "© 2023-{tahun} bengkelkoding.dinus.ac.id All rights reserved."; footer student/alumni "© 2026 Bengkel Koding" + Terms/Privacy | `footerVariant` `default` / `with-links`, teks sama |
 | B10 | `[user]` role tidak valid → `PageNotFound`; `NotificationPopup` dan `StudentTour` dirender di layout student; `Suspense` di student/alumni | Tetap di layout, tidak masuk shell |
-| B11 | Halaman diskusi kursus memakai `Nav` lama (`app/(landing)/kursus/[id-kursus]/diskusi/page.tsx:18,239`) | `Topbar` diekspor terpisah; diskusi dimigrasi di PR 8 |
+| B11 | Halaman diskusi kursus memakai `Nav` lama untuk role selain student, tanpa breadcrumb, dengan `setOpen` yang melempar error bila tombol sidebar diklik (`app/(landing)/kursus/[id-kursus]/diskusi/page.tsx:18,237-243`) | `Topbar` diekspor terpisah; prop `onToggleSidebar` opsional, tombol sidebar tidak dirender bila tidak ada. Diskusi dimigrasi di PR 8 |
 
 ## 5. Perubahan perilaku yang disetujui
 
 1. **Menu aktif (D6).** Legacy hanya exact match (`nav.link == pathname`), sehingga halaman detail tidak menyalakan menu induk. Baru: aktif jika pathname sama dengan `href` atau diawali `href + "/"`. Item dengan `exact: true` (root dashboard tiap role) hanya aktif bila sama persis.
 2. **Notifikasi dummy tidak tampil (D5).** Sebelumnya topbar menampilkan daftar notifikasi hardcoded.
+3. **Tombol sidebar di halaman diskusi tidak dirender** (B11), karena halaman itu tidak punya sidebar dan tombol lamanya melempar error.
 
 ## 6. Rencana PR
 
@@ -153,7 +153,7 @@ Semua PR ke `development`, satu langkah per PR, bisa di-merge tanpa merusak hala
 | 0 | `docs/design-system-branch-policy` | Commit `docs/DESIGN_SYSTEM_AND_STANDARDS.md` dan `docs/GITHUB_BRANCH_POLICY.md` yang masih untracked | Tidak |
 | 1 | `chore/ui-shadcn-foundation` | Paket (Radix sesuai primitive, `class-variance-authority`, `clsx`, `tailwind-merge`, `tailwindcss-animate`, `@remixicon/react`), `components.json` (alias ke `features/shared/*`), token V3 aditif, `cn()`, `use-mobile`; update bagian dependency di `AGENTS.md`/`CLAUDE.md` | Tidak |
 | 2 | `feat/shared-ui-primitives` | Primitive di `features/shared/ui/` | Tidak |
-| 3 | `refactor/dashboard-nav-config` | Fixture menu legacy, `config/<role>.ts`, `getNavigation`; Aside lama membaca config baru; test kesamaan menu | Tidak |
+| 3 | `refactor/dashboard-nav-config` | Fixture menu legacy (diekstrak otomatis dari Aside lama), `config/<role>.ts`, `getNavigation`, test kesamaan menu. Aside lama tidak diubah | Tidak |
 | 4 | `feat/dashboard-shell` | Komponen, hook, service, util; belum dipasang | Tidak |
 | 5 | `design/alumni-dashboard-shell` | `alumni/layout.tsx` memakai shell | Ya (alumni) |
 | 6 | `design/student-dashboard-shell` | `student/layout.tsx` memakai shell | Ya (student) |
@@ -184,7 +184,7 @@ Rollback: PR 5–8 masing-masing hanya mengganti satu layout/halaman, cukup reve
 1. Menu sesuai role, tautan benar, menu aktif menyala di halaman detail.
 2. Status sidebar desktop bertahan setelah reload; drawer mobile tertutup saat pilih tautan, klik overlay, Escape; fokus kembali ke tombol pembuka.
 3. Tab menelusuri menu dan submenu; tombol ikon punya `aria-label`.
-4. Profil: nama/avatar dengan skeleton; Profil dan Pengaturan benar; Keluar → `/`.
+4. Profil: nama/avatar dengan skeleton; Pengaturan → `/dashboard/<role>/profile`; Keluar → `/`.
 5. Asisten: submenu kelas loading/kosong/terisi. Student: tur sampai `tour-keluar`, kelas dan riwayat, `NotificationPopup`. `[user]`: role tidak valid → `PageNotFound`, label breadcrumb dinamis.
 6. Halaman editor (BlockNote/Mantine) dan landing tidak berubah.
 7. Diskusi: topbar baru, profil berfungsi.
