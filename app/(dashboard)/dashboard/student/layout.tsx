@@ -1,12 +1,10 @@
 ﻿"use client";
-import StudentFooter from "@/features/student/components/Footer";
-import Aside from "@/features/student/components/Aside";
 import { ClassroomProvider } from "@/features/student/context/ClassroomContext";
-import React, { Suspense, useState, useEffect } from "react";
+import React, { Suspense } from "react";
 import StudentTour from "@/features/student/components/StudentTour";
 import { usePathname } from "next/navigation";
-import Nav from "@/features/admin/components/Nav";
 import NotificationPopup from "@/features/shared/components/NotificationPopup";
+import { StudentDashboardShell } from "@/features/student/dashboard-navigation";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -22,50 +20,6 @@ const ALWAYS_SHOW_MOBILE = ["Student", "Admin", "Superadmin", "Dosen", "Asisten"
 
 const Layout = ({ children }: LayoutProps) => {
   const url = usePathname();
-  const parts = url.split("/");
-  const userRole = parts[2];
-
-  const [sidebarIsOpen, setSidebarIsOpen] = useState(true);
-  const [isMobile, setIsMobile] = useState(false);
-  const [isHydrated, setIsHydrated] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      const mobile = window.innerWidth < 1024;
-      setIsMobile(mobile);
-
-      if (mobile) {
-        setSidebarIsOpen(false);
-      } else {
-        const stored = localStorage.getItem("sidebar_open");
-        if (stored === "false") {
-          setSidebarIsOpen(false);
-        } else {
-          setSidebarIsOpen(true);
-        }
-      }
-      setIsHydrated(true);
-    };
-
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-
-    return () => window.removeEventListener("resize", checkMobile);
-  }, [url]);
-
-  useEffect(() => {
-    if (isHydrated && !isMobile) {
-      localStorage.setItem("sidebar_open", String(sidebarIsOpen));
-    }
-  }, [sidebarIsOpen, isMobile, isHydrated]);
-
-  const toggleSidebar = () => {
-    setSidebarIsOpen(!sidebarIsOpen);
-  };
-
-  const closeSidebar = () => {
-    setSidebarIsOpen(false);
-  };
 
   const pathParts = url.split("/").filter(Boolean);
 
@@ -107,47 +61,18 @@ const Layout = ({ children }: LayoutProps) => {
     <ClassroomProvider>
       <StudentTour />
 
-      <div className="flex min-h-screen [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:none]">
+      <StudentDashboardShell
+        breadcrumbItems={modifiedData}
+        footerVariant="with-links"
+        contentClassName="flex-1 px-6 py-6"
+      >
+        {/* Popup notifikasi mahasiswa */}
+        <NotificationPopup />
 
-        <Aside
-          user={userRole}
-          open={sidebarIsOpen}
-          setOpen={toggleSidebar}
-          isMobile={isMobile}
-        />
-
-        {isMobile && sidebarIsOpen && (
-          <div
-            className="fixed inset-0 bg-black/40 z-[65] transition-opacity duration-300 ease-in-out"
-            onClick={closeSidebar}
-            aria-hidden="true"
-          />
-        )}
-
-        <div
-          className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300 ease-in-out ${
-            !isMobile && sidebarIsOpen ? "pl-64" : "pl-0"
-          }`}
-        >
-          <Nav
-            open={sidebarIsOpen}
-            setOpen={toggleSidebar}
-            breadcrumbItems={modifiedData}
-          />
-
-          {/* Popup notifikasi mahasiswa */}
-          <NotificationPopup />
-
-          <div className="flex-1 px-6 py-6">
-            <main>
-              <Suspense fallback={<div className="text-center">Loading...</div>}>
-                {children}
-              </Suspense>
-            </main>
-          </div>
-          <StudentFooter />
-        </div>
-      </div>
+        <Suspense fallback={<div className="text-center">Loading...</div>}>
+          {children}
+        </Suspense>
+      </StudentDashboardShell>
     </ClassroomProvider>
   );
 };
