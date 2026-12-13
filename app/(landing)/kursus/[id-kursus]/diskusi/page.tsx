@@ -15,7 +15,7 @@ import { toast, ToastContainer } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import EmojiPicker from "emoji-picker-react";
 import StudentHeader from "@/features/student/components/Header";
-import Nav from "@/features/admin/components/Nav";
+import { Topbar } from "@/features/shared/dashboard-navigation";
 import DiscussionItem from "./_components/Discussionitem";
 
 const DiskusiPage = () => {
@@ -236,12 +236,7 @@ const DiskusiPage = () => {
         <StudentHeader />
       ) : (
         <div className="mb-10">
-          <Nav
-            open={false}
-            setOpen={function (isOpen: boolean): void {
-              throw new Error("Function not implemented.");
-            }}
-          />
+          <Topbar />
         </div>
       )}
 
