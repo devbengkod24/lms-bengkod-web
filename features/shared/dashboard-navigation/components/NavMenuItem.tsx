@@ -87,8 +87,8 @@ export function NavMenuItem({ item, role, navChildren, isActive }: NavMenuItemPr
                 <span className="block px-2 py-1 text-xs text-sidebar-foreground/70">Tidak ada kelas aktif</span>
               </SidebarMenuSubItem>
             )}
-            {children.map((child) => (
-              <SidebarMenuSubItem key={child.href}>
+            {children.map((child, index) => (
+              <SidebarMenuSubItem key={`${child.href}-${index}`}>
                 <SidebarMenuSubButton asChild isActive={matchPath(pathname, child.href)}>
                   <Link href={child.href} onClick={closeOnMobile}>
                     {child.title}
