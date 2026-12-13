@@ -35,14 +35,19 @@ export interface TopbarBreadcrumbProps {
  * (sebelum dirinya sendiri di `items.map`) dipakai untuk semua kasus,
  * termasuk menyambung dari ellipsis "…" ke item tampil pertama di mobile.
  * Ellipsis sendiri TIDAK menambah separator sendiri (itu penyebab separator
- * ganda di temuan review sebelumnya).
+ * ganda di fix round 1). Visibilitas separator itu sendiri di mobile
+ * (`hidden lg:flex` vs tampil) ikut `mobileSeparatorIndexes` dari
+ * `computeBreadcrumbMobileVisibility`, supaya tidak ada separator yang
+ * tampil tanpa crumb/trigger "…" sebelumnya saat index 0 tersembunyi dan
+ * tidak ada dropdown (fix round 2).
  */
 export function TopbarBreadcrumb({ items }: TopbarBreadcrumbProps) {
   if (items.length === 0) return null;
 
   const lastIndex = items.length - 1;
-  const { visibleIndexes, collapsedIndexes } = computeBreadcrumbMobileVisibility(items);
+  const { visibleIndexes, collapsedIndexes, mobileSeparatorIndexes } = computeBreadcrumbMobileVisibility(items);
   const isVisibleOnMobile = new Set(visibleIndexes);
+  const showsSeparatorOnMobile = new Set(mobileSeparatorIndexes);
 
   return (
     <Breadcrumb className="min-w-0">
@@ -77,7 +82,9 @@ export function TopbarBreadcrumb({ items }: TopbarBreadcrumbProps) {
 
           return (
             <Fragment key={index}>
-              {index > 0 && <BreadcrumbSeparator className={hideOnMobile ? "hidden lg:flex" : undefined} />}
+              {index > 0 && (
+                <BreadcrumbSeparator className={showsSeparatorOnMobile.has(index) ? undefined : "hidden lg:flex"} />
+              )}
               <UiBreadcrumbItem className={index === 0 || hideOnMobile ? "hidden lg:inline-flex" : undefined}>
                 {item.loading ? (
                   <Skeleton className="h-4 w-20" />

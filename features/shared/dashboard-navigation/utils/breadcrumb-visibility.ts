@@ -5,6 +5,17 @@ export interface BreadcrumbVisibility {
   visibleIndexes: number[];
   /** Index yang disembunyikan ke dropdown "…" saat < `lg`. */
   collapsedIndexes: number[];
+  /**
+   * Index yang separator (pemisah) di depannya boleh tampil di mobile.
+   * Legacy (dan versi pertama fix round 1) selalu menampilkan separator
+   * bawaan tiap crumb tampil tanpa cek apakah ada sesuatu SEBELUMNYA yang
+   * juga tampil di mobile — saat tidak ada dropdown "…" dan index 0
+   * disembunyikan, crumb tampil pertama jadi punya separator "nyasar" tanpa
+   * crumb sebelumnya (temuan review fix round 2 #2). Separator sebuah index
+   * hanya boleh tampil di mobile bila ada crumb tampil LAIN atau trigger
+   * "…" yang mendahuluinya.
+   */
+  mobileSeparatorIndexes: number[];
 }
 
 /**
@@ -21,6 +32,14 @@ export interface BreadcrumbVisibility {
  * item pertama cukup "hilang" di mobile, bukan dipindah ke dropdown.
  * Perilaku itu dipertahankan di sini: `visibleIndexes` selalu membuang
  * index 0, dan `collapsedIndexes` tidak pernah memuatnya.
+ *
+ * Perbaikan fix round 2 (bukan di legacy, murni perbaikan kita sendiri):
+ * `mobileSeparatorIndexes` memastikan tidak ada separator yang tampil tanpa
+ * crumb/trigger "…" sebelumnya di mobile — crumb tampil pertama hanya
+ * mendapat separator di mobile bila dropdown "…" dirender (ada sesuatu
+ * sebelumnya); crumb tampil berikutnya selalu mendapat separator karena
+ * crumb tampil sebelumnya pasti ada. Desktop (`lg:flex`) tidak terpengaruh:
+ * separator tetap tampil di depan semua item kecuali index 0.
  */
 export function computeBreadcrumbMobileVisibility(items: BreadcrumbItem[]): BreadcrumbVisibility {
   const lastIndex = items.length - 1;
@@ -43,5 +62,10 @@ export function computeBreadcrumbMobileVisibility(items: BreadcrumbItem[]): Brea
     }
   });
 
-  return { visibleIndexes, collapsedIndexes };
+  const hasPrecedingMobileNode = collapsedIndexes.length > 0;
+  const mobileSeparatorIndexes = visibleIndexes.filter(
+    (_, position) => position > 0 || hasPrecedingMobileNode,
+  );
+
+  return { visibleIndexes, collapsedIndexes, mobileSeparatorIndexes };
 }
