@@ -16,10 +16,12 @@ export function NavMenu({ items, role, navChildren }: NavMenuProps) {
   const isActive = useActiveNav(items);
 
   return (
-    <SidebarMenu>
-      {items.map((item) => (
-        <NavMenuItem key={item.id} item={item} role={role} navChildren={navChildren} isActive={isActive} />
-      ))}
-    </SidebarMenu>
+    <nav aria-label="Navigasi utama">
+      <SidebarMenu>
+        {items.map((item) => (
+          <NavMenuItem key={item.id} item={item} role={role} navChildren={navChildren} isActive={isActive} />
+        ))}
+      </SidebarMenu>
+    </nav>
   );
 }

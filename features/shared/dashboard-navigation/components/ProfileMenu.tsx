@@ -10,10 +10,12 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   Skeleton,
 } from "@/features/shared/ui";
+import { getInitials } from "@/features/shared/components/Avatar";
 
 import { fetchProfile, logoutAndRedirect } from "../services/session";
 
@@ -23,26 +25,25 @@ export interface ProfileMenuProps {
 
 interface ProfileState {
   name: string;
+  email: string;
   image: string;
   loading: boolean;
-}
-
-function initialsOf(name: string): string {
-  const trimmed = name.trim();
-  return trimmed ? trimmed.slice(0, 2).toUpperCase() : "?";
 }
 
 /**
  * `fetchProfile()` mengembalikan string kosong untuk field yang hilang
  * (Task 4): `Skeleton` saat memuat, fallback inisial bila `image` kosong.
+ * Inisial memakai `getInitials` yang sama dengan Avatar legacy
+ * (`features/shared/components/Avatar.tsx`) supaya "Budi Santoso" → "BS",
+ * bukan dua huruf pertama string.
  */
 export function ProfileMenu({ role }: ProfileMenuProps) {
-  const [profile, setProfile] = useState<ProfileState>({ name: "", image: "", loading: true });
+  const [profile, setProfile] = useState<ProfileState>({ name: "", email: "", image: "", loading: true });
 
   useEffect(() => {
     let active = true;
     fetchProfile().then((data) => {
-      if (active) setProfile({ name: data.name, image: data.image, loading: false });
+      if (active) setProfile({ name: data.name, email: data.email, image: data.image, loading: false });
     });
     return () => {
       active = false;
@@ -61,10 +62,15 @@ export function ProfileMenu({ role }: ProfileMenuProps) {
       >
         <Avatar>
           {profile.image && <AvatarImage src={profile.image} alt={profile.name || "Foto profil"} />}
-          <AvatarFallback>{initialsOf(profile.name)}</AvatarFallback>
+          <AvatarFallback>{getInitials(profile.name)}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        <DropdownMenuLabel className="flex flex-col gap-0.5 font-normal">
+          <span className="truncate text-sm font-semibold text-foreground">{profile.name}</span>
+          <span className="truncate text-xs text-muted-foreground">{profile.email}</span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href={`/dashboard/${role}/profile`}>Pengaturan</Link>
         </DropdownMenuItem>

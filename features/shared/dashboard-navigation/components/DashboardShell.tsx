@@ -26,7 +26,8 @@ export function DashboardShell({
   breadcrumbItems,
   navChildren: navChildrenProp,
   footerVariant = "default",
-  contentClassName,
+  contentClassName = "flex-1",
+  sidebarActions,
   children,
 }: DashboardShellProps) {
   const { open, setOpen } = useSidebarPreference();
@@ -40,10 +41,10 @@ export function DashboardShell({
 
   return (
     <SidebarProvider open={open} onOpenChange={setOpen}>
-      <AppSidebar role={role} navChildren={navChildren} />
+      <AppSidebar role={role} navChildren={navChildren} sidebarActions={sidebarActions} />
       <SidebarInset>
         <ShellTopbar breadcrumbItems={breadcrumbItems} role={role} />
-        <div className={contentClassName}>{children}</div>
+        <main className={contentClassName}>{children}</main>
         <DashboardFooter variant={footerVariant} />
       </SidebarInset>
     </SidebarProvider>

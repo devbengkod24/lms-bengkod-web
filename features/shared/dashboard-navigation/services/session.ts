@@ -4,7 +4,7 @@ import { getApiErrorMessage } from "@/app/lib/apiErrors";
 import { toast } from "react-toastify";
 
 interface ProfileEnvelope {
-  data?: { name?: string; image?: string; role?: string };
+  data?: { name?: string; email?: string; image?: string; role?: string };
 }
 
 /**
@@ -28,11 +28,12 @@ export async function logoutAndRedirect(): Promise<void> {
  * meski ditandai `Promise<AxiosResponse>` di legacy. Dipetakan ke bentuk ringkas
  * yang dipakai header DashboardShell.
  */
-export async function fetchProfile(): Promise<{ name: string; image: string; role: string }> {
+export async function fetchProfile(): Promise<{ name: string; email: string; image: string; role: string }> {
   const response = (await getProfile()) as unknown as ProfileEnvelope;
   const data = response?.data ?? {};
   return {
     name: data.name ?? "",
+    email: data.email ?? "",
     image: data.image ?? "",
     role: data.role ?? "",
   };

@@ -26,5 +26,6 @@ export interface DashboardShellProps {
   navChildren?: Record<string, NavChildrenState>; // key = NavItem.id
   footerVariant?: "default" | "with-links";
   contentClassName?: string;                       // padding konten lama per layout
+  sidebarActions?: React.ReactNode;                 // slot di footer sidebar, di atas tombol Keluar (mis. "Lihat Panduan Lagi" student)
   children: React.ReactNode;
 }
