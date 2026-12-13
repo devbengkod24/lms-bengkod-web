@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "test:alumni-landing": "node --import tsx --test scripts/alumni-landing.test.ts",
-    "test:dashboard-nav": "node --import tsx --test scripts/dashboard-nav/boundaries.test.ts scripts/dashboard-nav/menu.test.ts scripts/dashboard-nav/utils.test.ts scripts/dashboard-nav/data.test.ts scripts/dashboard-nav/active-icon.test.ts scripts/dashboard-nav/breadcrumb-visibility.test.ts",
+    "test:dashboard-nav": "node --import tsx --test scripts/dashboard-nav/boundaries.test.ts scripts/dashboard-nav/menu.test.ts scripts/dashboard-nav/utils.test.ts scripts/dashboard-nav/data.test.ts scripts/dashboard-nav/active-icon.test.ts scripts/dashboard-nav/breadcrumb-visibility.test.ts scripts/dashboard-nav/tailwind-merge.test.ts",
     "test:article": "NODE_OPTIONS=--conditions=import tsx scripts/article-roundtrip/run.ts"
   },
   "dependencies": {
@@ -85,7 +85,7 @@
     "react-toastify": "^10.0.6",
     "recharts": "^3.8.1",
     "remark-math": "^6.0.0",
-    "tailwind-merge": "^3.7.3",
+    "tailwind-merge": "^2.6.2",
     "tailwindcss-animate": "^1.0.7",
     "xlsx": "^0.18.5"
   },
