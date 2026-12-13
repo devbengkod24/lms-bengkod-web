@@ -9,7 +9,7 @@ const Breadcrumb = React.forwardRef<
   React.ComponentPropsWithoutRef<"nav"> & {
     separator?: React.ReactNode
   }
->(({ ...props }, ref) => <nav ref={ref} aria-label="breadcrumb" {...props} />)
+>(({ ...props }, ref) => <nav ref={ref} aria-label="Jejak halaman" {...props} />)
 Breadcrumb.displayName = "Breadcrumb"
 
 const BreadcrumbList = React.forwardRef<
@@ -99,7 +99,7 @@ const BreadcrumbEllipsis = ({
     {...props}
   >
     <RiMoreLine className="h-4 w-4" />
-    <span className="sr-only">More</span>
+    <span className="sr-only">Lainnya</span>
   </span>
 )
 BreadcrumbEllipsis.displayName = "BreadcrumbElipssis"
