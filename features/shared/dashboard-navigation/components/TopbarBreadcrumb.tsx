@@ -1,0 +1,109 @@
+"use client";
+
+import { Fragment } from "react";
+import Link from "next/link";
+
+import {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem as UiBreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Skeleton,
+} from "@/features/shared/ui";
+
+import { computeBreadcrumbMobileVisibility } from "../utils/breadcrumb-visibility";
+import type { BreadcrumbItem } from "../types/nav";
+
+export interface TopbarBreadcrumbProps {
+  items: BreadcrumbItem[];
+}
+
+/**
+ * Mirror `features/admin/components/Nav.tsx:229-241,299` lewat
+ * `computeBreadcrumbMobileVisibility` (lihat komentarnya untuk detail aturan
+ * dan kenapa breakpoint-nya `lg`/1024px, bukan `md`/768px dari brief awal).
+ * Item terakhir memakai `BreadcrumbPage` (sudah membawa `aria-current="page"`).
+ *
+ * Separator: hanya SATU sumber per pasangan crumb — separator "bawaan" item
+ * (sebelum dirinya sendiri di `items.map`) dipakai untuk semua kasus,
+ * termasuk menyambung dari ellipsis "…" ke item tampil pertama di mobile.
+ * Ellipsis sendiri TIDAK menambah separator sendiri (itu penyebab separator
+ * ganda di fix round 1). Visibilitas separator itu sendiri di mobile
+ * (`hidden lg:flex` vs tampil) ikut `mobileSeparatorIndexes` dari
+ * `computeBreadcrumbMobileVisibility`, supaya tidak ada separator yang
+ * tampil tanpa crumb/trigger "…" sebelumnya saat index 0 tersembunyi dan
+ * tidak ada dropdown (fix round 2).
+ */
+export function TopbarBreadcrumb({ items }: TopbarBreadcrumbProps) {
+  if (items.length === 0) return null;
+
+  const lastIndex = items.length - 1;
+  const { visibleIndexes, collapsedIndexes, mobileSeparatorIndexes } = computeBreadcrumbMobileVisibility(items);
+  const isVisibleOnMobile = new Set(visibleIndexes);
+  const showsSeparatorOnMobile = new Set(mobileSeparatorIndexes);
+
+  return (
+    <Breadcrumb className="min-w-0">
+      <BreadcrumbList className="flex-nowrap">
+        {collapsedIndexes.length > 0 && (
+          <UiBreadcrumbItem className="lg:hidden">
+            <DropdownMenu>
+              <DropdownMenuTrigger aria-label="Tampilkan breadcrumb lainnya" className="flex items-center">
+                <BreadcrumbEllipsis />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                {collapsedIndexes.map((index) => {
+                  const collapsedItem = items[index];
+                  return collapsedItem.href ? (
+                    <DropdownMenuItem key={index} asChild>
+                      <Link href={collapsedItem.href}>{collapsedItem.text}</Link>
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem key={index} disabled>
+                      {collapsedItem.text}
+                    </DropdownMenuItem>
+                  );
+                })}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </UiBreadcrumbItem>
+        )}
+
+        {items.map((item, index) => {
+          const isLast = index === lastIndex;
+          const hideOnMobile = index !== 0 && !isVisibleOnMobile.has(index);
+
+          return (
+            <Fragment key={index}>
+              {index > 0 && (
+                <BreadcrumbSeparator className={showsSeparatorOnMobile.has(index) ? undefined : "hidden lg:flex"} />
+              )}
+              <UiBreadcrumbItem className={index === 0 || hideOnMobile ? "hidden lg:inline-flex" : undefined}>
+                {item.loading ? (
+                  <Skeleton className="h-4 w-20" />
+                ) : isLast ? (
+                  <BreadcrumbPage className="max-w-[16rem] truncate">{item.text}</BreadcrumbPage>
+                ) : item.href ? (
+                  <BreadcrumbLink asChild>
+                    <Link className="max-w-[10rem] truncate" href={item.href}>
+                      {item.text}
+                    </Link>
+                  </BreadcrumbLink>
+                ) : (
+                  <span className="max-w-[10rem] truncate">{item.text}</span>
+                )}
+              </UiBreadcrumbItem>
+            </Fragment>
+          );
+        })}
+      </BreadcrumbList>
+    </Breadcrumb>
+  );
+}

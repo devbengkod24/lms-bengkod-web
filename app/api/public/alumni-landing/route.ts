@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ALUMNI_DIRECTORY } from "@/app/(dashboard)/dashboard/alumni/_components/alumniDirectory";
+import { ALUMNI_DIRECTORY } from "@/features/landing/data/alumniDirectory";
 import { isAlumniJobTitle } from "@/features/landing/types/alumniLanding";
 import type {
   AlumniLandingPayload,

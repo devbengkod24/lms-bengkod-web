@@ -1,0 +1,205 @@
+{
+  "superadmin": [
+    {
+      "title": "Dashboard",
+      "href": "/dashboard/superadmin"
+    },
+    {
+      "title": "Kelas",
+      "href": "/dashboard/superadmin/kelas"
+    },
+    {
+      "title": "Absensi",
+      "href": "/dashboard/superadmin/absensi"
+    },
+    {
+      "title": "Pengguna",
+      "href": "/dashboard/superadmin/pengguna",
+      "children": [
+        {
+          "title": "Admin",
+          "href": "/dashboard/superadmin/pengguna/admin"
+        },
+        {
+          "title": "Dosen",
+          "href": "/dashboard/superadmin/pengguna/dosen"
+        },
+        {
+          "title": "Asisten",
+          "href": "/dashboard/superadmin/pengguna/asisten"
+        },
+        {
+          "title": "Mahasiswa",
+          "href": "/dashboard/superadmin/pengguna/mahasiswa"
+        }
+      ]
+    },
+    {
+      "title": "Kursus",
+      "href": "/dashboard/superadmin/kursus"
+    },
+    {
+      "title": "Kategori Learning Path",
+      "href": "/dashboard/superadmin/kategori-learning-path"
+    },
+    {
+      "title": "Learning Path",
+      "href": "/dashboard/superadmin/learning-path"
+    },
+    {
+      "title": "Manajemen Konten",
+      "href": "/dashboard/superadmin/pertanyaan",
+      "children": [
+        {
+          "title": "Pertanyaan",
+          "href": "/dashboard/superadmin/pertanyaan"
+        },
+        {
+          "title": "Feedback",
+          "href": "/dashboard/superadmin/feedback"
+        },
+        {
+          "title": "Event",
+          "href": "/dashboard/superadmin/event"
+        }
+      ]
+    },
+    {
+      "title": "Token",
+      "href": "/dashboard/superadmin/token"
+    },
+    {
+      "title": "Aset Gambar",
+      "href": "/dashboard/superadmin/aset-gambar"
+    },
+    {
+      "title": "Log Aktivitas",
+      "href": "/dashboard/superadmin/log-aktivitas"
+    }
+  ],
+  "admin": [
+    {
+      "title": "Dashboard",
+      "href": "/dashboard/admin"
+    },
+    {
+      "title": "Pengguna",
+      "href": "/dashboard/admin/pengguna",
+      "children": [
+        {
+          "title": "Dosen",
+          "href": "/dashboard/admin/pengguna/dosen"
+        },
+        {
+          "title": "Asisten",
+          "href": "/dashboard/admin/pengguna/asisten"
+        },
+        {
+          "title": "Mahasiswa",
+          "href": "/dashboard/admin/pengguna/mahasiswa"
+        }
+      ]
+    },
+    {
+      "title": "Kelas",
+      "href": "/dashboard/admin/kelas"
+    },
+    {
+      "title": "Kategori Kelas",
+      "href": "/dashboard/admin/kategori-kelas"
+    },
+    {
+      "title": "Absensi",
+      "href": "/dashboard/admin/absensi"
+    },
+    {
+      "title": "Kursus",
+      "href": "/dashboard/admin/kursus"
+    },
+    {
+      "title": "Kategori Learning Path",
+      "href": "/dashboard/admin/kategori-learning-path"
+    },
+    {
+      "title": "Learning Path",
+      "href": "/dashboard/admin/learning-path"
+    },
+    {
+      "title": "Manajemen Konten",
+      "href": "/dashboard/admin/pertanyaan",
+      "children": [
+        {
+          "title": "Pertanyaan",
+          "href": "/dashboard/admin/pertanyaan"
+        },
+        {
+          "title": "Feedback",
+          "href": "/dashboard/admin/feedback"
+        },
+        {
+          "title": "Event",
+          "href": "/dashboard/admin/event"
+        }
+      ]
+    },
+    {
+      "title": "Token",
+      "href": "/dashboard/admin/token"
+    }
+  ],
+  "dosen": [
+    {
+      "title": "Dashboard",
+      "href": "/dashboard/dosen"
+    },
+    {
+      "title": "Kelas",
+      "href": "/dashboard/dosen/kelas"
+    },
+    {
+      "title": "Absensi",
+      "href": "/dashboard/dosen/absensi"
+    }
+  ],
+  "asisten": [
+    {
+      "title": "Dashboard",
+      "href": "/dashboard/asisten"
+    },
+    {
+      "title": "Kelas",
+      "href": ""
+    },
+    {
+      "title": "Absensi",
+      "href": "/dashboard/asisten/absensi"
+    }
+  ],
+  "student": [
+    {
+      "title": "Dashboard",
+      "href": "/dashboard/student",
+      "tourId": "tour-dashboard"
+    },
+    {
+      "title": "Kelas",
+      "href": "/dashboard/student/pengguna",
+      "tourId": "tour-kelas"
+    },
+    {
+      "title": "Learning Path",
+      "href": "/dashboard/student/learning-path",
+      "tourId": "tour-learning-path"
+    },
+    {
+      "title": "Sertifikat",
+      "href": "/dashboard/student/sertifikat",
+      "tourId": "tour-sertifikat"
+    },
+    {
+      "title": "Riwayat Kelas",
+      "href": "/dashboard/student/kelas",
+      "tourId": "tour-riwayat-kelas"
+    }
+  ]
+}

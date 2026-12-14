@@ -3,6 +3,43 @@
 @tailwind utilities;
 
 /* =========================================================
+   SHADCN / TOKEN V3 (fondasi-v3) — variabel dipetakan ke warna V3
+========================================================= */
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 221 25% 23%;
+    --card: 0 0% 100%;
+    --card-foreground: 221 25% 23%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 221 25% 23%;
+    --primary: 224 64% 33%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 37% 97%;
+    --secondary-foreground: 221 25% 23%;
+    --muted: 220 37% 97%;
+    --muted-foreground: 221 25% 23%;
+    --accent: 221 74% 92%;
+    --accent-foreground: 226 66% 22%;
+    --destructive: 4 76% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 26% 91%;
+    --input: 220 26% 91%;
+    --ring: 224 64% 33%;
+    --radius: 0.5rem;
+    --sidebar-background: 226 66% 22%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 224 64% 33%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 39 100% 66%;
+    --sidebar-accent-foreground: 39 100% 21%;
+    --sidebar-border: 224 64% 33%;
+    --sidebar-ring: 39 100% 66%;
+  }
+}
+
+/* =========================================================
    TYPOGRAPHY
 ========================================================= */
 

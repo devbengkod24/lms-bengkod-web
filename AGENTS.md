@@ -49,7 +49,8 @@ features/<role>/<feature>/
 ## Stack Aktual & Peringatan Dependency
 
 - **Terpasang:** Next.js `^15.3.6` (App Router), React `18.3.1`, TypeScript `^5.8.3` (`strict: false`), Tailwind CSS `^3.4.17`, `@mantine/core`, `jotai`, `axios`, `js-cookie`, `react-toastify`, `dompurify`.
-- **Belum terpasang (JANGAN diimpor kecuali user/PL meminta instalasi):** `@tanstack/react-query`, `@radix-ui/*`, `sonner`, `react-icons`, `components/ui/`, dan `lib/api/handlers.ts`.
+- **Terpasang (fondasi shadcn, PR 1):** `class-variance-authority`, `clsx`, `tailwind-merge`, `tailwindcss-animate`, `@remixicon/react`, `@radix-ui/react-slot`, `@radix-ui/react-dialog`, `@radix-ui/react-dropdown-menu`, `@radix-ui/react-tooltip`, `@radix-ui/react-collapsible`, `@radix-ui/react-avatar`, `@radix-ui/react-separator`. Primitive shadcn hanya diimpor lewat barrel `@/features/shared/ui`; jangan mengimpor `@radix-ui/*` atau paket di atas langsung dari `app/` atau `features/<role>/`.
+- **Belum terpasang (JANGAN diimpor kecuali user/PL meminta instalasi):** `@tanstack/react-query`, `sonner`, `react-icons`, `lucide-react`, `components/ui/`, dan `lib/api/handlers.ts`. Ikon Remix (`@remixicon/react`) adalah satu-satunya paket ikon; jangan pasang `lucide-react`.
 - **HTTP Client eksisting:** `app/api/request.ts` (`createRequest`, `createPostRequest`, `createRequestDownload`, interceptor 401 + `clearSessionCookies`).
 - **Quality gate saat ini:** `next.config.mjs` menyetel `ignoreBuildErrors: true` dan `ignoreDuringBuilds: true`. Kode baru/diubah tetap **wajib** bersih dari error TypeScript dan ESLint (`npx tsc --noEmit` pada scope terkait dan `npm run lint`).
 - **Jangan menambah dependency baru** (termasuk editor atau library chart baru) tanpa persetujuan user/PL.
