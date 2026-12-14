@@ -2,14 +2,17 @@
 
 import { RiArrowDownSLine, RiCheckLine, RiCloseLine } from "@remixicon/react";
 import type { usePremiumClassroom } from "../../hooks/useClassroomForm";
-import { useLectureSearch } from "../../hooks/useLectureSearch";
+import type { useLectureSearch } from "../../hooks/useLectureSearch";
 import { control, dropdown, FieldLabel, option, SelectField } from "./FormFields";
 
-export function PremiumInstructors({ formData, setFormData, options }: ReturnType<typeof usePremiumClassroom>) {
+export function PremiumInstructors({ formData, setFormData, options, lecture, editing }: ReturnType<typeof usePremiumClassroom> & {
+  lecture: ReturnType<typeof useLectureSearch>;
+  editing?: boolean;
+}) {
   const {
     lectureSearch, setLectureSearch, showLectureDropdown, setShowLectureDropdown, lectureRef, filteredLectures,
-  } = useLectureSearch(options.lectures);
-  const invalid = Boolean(lectureSearch && !formData.lecture_id);
+  } = lecture;
+  const invalid = !editing && Boolean(lectureSearch && !formData.lecture_id);
 
   return (
     <>
@@ -25,7 +28,8 @@ export function PremiumInstructors({ formData, setFormData, options }: ReturnTyp
             aria-required="true" aria-invalid={invalid}
             onChange={(e) => {
               setLectureSearch(e.target.value);
-              setFormData((prev) => ({ ...prev, lecture_id: undefined }));
+              // Editing keeps the assigned lecturer until another option is selected.
+              if (!editing) setFormData((prev) => ({ ...prev, lecture_id: undefined }));
               setShowLectureDropdown(true);
             }}
             onFocus={() => setShowLectureDropdown(true)}

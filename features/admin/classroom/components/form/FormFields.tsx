@@ -70,12 +70,21 @@ export function DateField({ id, label, value, onChange, help }: {
   );
 }
 
-export function ActivationDates<T extends ClassroomForm>({ formData, setFormData }: FormFields<T>) {
+export function ActivationDates<T extends ClassroomForm>({ formData, setFormData, editing }: FormFields<T> & { editing?: boolean }) {
   return (
     <>
-      <DateField id="start_class" label="Aktivasi Mulai" value={formData.start_class}
-        onChange={(start_class) => setFormData((prev) => ({ ...prev, start_class }))}
-        help={formData.is_free ? "Tanggal kelas terbuka mulai dapat diakses peserta" : "Kelas mulai dibuka & dapat diakses di LMS"} />
+      {editing ? (
+        <div className="min-w-0">
+          <label htmlFor="start_class" className="mb-1.5 block !text-[12.5px] leading-[18px] text-text">Aktivasi Mulai</label>
+          <input id="start_class" type="date" value={formData.start_class} disabled
+            className={`${control} cursor-not-allowed !bg-slate-50 !text-slate-500`} />
+          <p className={`${hint} mt-1.5`}>Tanggal aktivasi mulai tidak dapat diubah</p>
+        </div>
+      ) : (
+        <DateField id="start_class" label="Aktivasi Mulai" value={formData.start_class}
+          onChange={(start_class) => setFormData((prev) => ({ ...prev, start_class }))}
+          help={formData.is_free ? "Tanggal kelas terbuka mulai dapat diakses peserta" : "Kelas mulai dibuka & dapat diakses di LMS"} />
+      )}
       <DateField id="end_class" label="Aktivasi Selesai" value={formData.end_class}
         onChange={(end_class) => setFormData((prev) => ({ ...prev, end_class }))}
         help="Batas akhir masa aktif kelas di LMS" />
