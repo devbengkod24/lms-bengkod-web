@@ -20,6 +20,7 @@ export interface AssistantData {
   identity_code?: string;
   name: string;
   email: string;
+  phone?: string | null;
   is_active: number | boolean;
   password?: string;
   active_classrooms_count?: number;
@@ -70,6 +71,7 @@ export interface UpAsistenData {
   identity_code: string;
   name: string;
   email: string;
+  phone?: string | null;
   is_active: boolean;
   password: string;
 }

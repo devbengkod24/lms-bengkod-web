@@ -11,7 +11,7 @@ import {
   ensureAssistantPrefix,
 } from "@/app/interface/UserManagement";
 import { useSearchParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
@@ -24,17 +24,21 @@ const DashboardTambahPenggunaAdminPage = () => {
   const [passwordMatch, setPasswordMatch] = useState(true);
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isPasswordValid, setIsPasswordValid] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitInProgress = useRef(false);
 
   const [formData, setFormData] = useState<UpAsistenData>({
     id: undefined,
     identity_code: "",
     name: "",
     email: "",
+    phone: "",
     password: "",
     is_active: true,
   });
 
   const [formDataEdit, setFormDataEdit] = useState<UpAsistenData>();
+  const isEditReady = formDataEdit?.id !== undefined && String(formDataEdit.id) === IdAssistant;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -63,6 +67,8 @@ const DashboardTambahPenggunaAdminPage = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submitInProgress.current || (StatusForm && !isEditReady)) return;
+
     if (!StatusForm && !isPasswordValid) {
       toast.error("Password harus minimal 8 karakter");
       return;
@@ -72,49 +78,41 @@ const DashboardTambahPenggunaAdminPage = () => {
       return;
     }
 
-    if (StatusForm) {
-      const { name, identity_code, email, is_active } = formDataEdit ?? {};
-      if (name && identity_code && email) {
-        try {
-          const updatePayload: Partial<UpAsistenData> = {
-            identity_code: ensureAssistantPrefix(identity_code),
-            name,
-            email,
-            is_active,
-          };
-          if (formDataEdit?.password && formDataEdit.password.length >= 8)
-            updatePayload.password = formDataEdit.password;
-          if (formDataEdit?.id !== undefined)
-            updatePayload.id = formDataEdit.id;
-          const response = await updateAssistant(updatePayload as UpAsistenData, parseInt(IdAssistant));
-          toast.success(getApiSuccessMessage(response, "Berhasil mengubah asisten!"));
-          window.location.href = "./";
-        } catch (error: any) {
-          toast.error(getApiErrorMessage(error, "Gagal mengubah asisten"));
-        }
-      } else {
-        toast.error("Form belum lengkap");
-      }
-    } else {
-      const { name, identity_code, email, password } = formData;
-      if (name && identity_code && email && password) {
-        try {
-          const response = await createAssitant({
-            id: undefined,
-            identity_code: ensureAssistantPrefix(identity_code),
-            name,
-            email,
-            password,
-            is_active: formData.is_active ?? true,
-          });
-          toast.success(getApiSuccessMessage(response, "Berhasil menambahkan asisten!"));
-          window.location.href = "./";
-        } catch (error: any) {
-          toast.error(getApiErrorMessage(error, "Gagal menambahkan asisten"));
-        }
-      } else {
-        toast.error("Form belum lengkap");
-      }
+    const { id, name, identity_code, email, phone, password, is_active } =
+      StatusForm ? formDataEdit : formData;
+    if (!name || !identity_code || !email || (!StatusForm && !password)) {
+      toast.error("Form belum lengkap");
+      return;
+    }
+
+    const payload: UpAsistenData = {
+      id,
+      identity_code: ensureAssistantPrefix(identity_code),
+      name,
+      email,
+      phone: phone?.trim() || null,
+      is_active: StatusForm ? is_active : is_active ?? true,
+      password: StatusForm && !(password?.length >= 8) ? undefined : password,
+    };
+
+    submitInProgress.current = true;
+    setIsSubmitting(true);
+    try {
+      const response = StatusForm
+        ? await updateAssistant(payload, id)
+        : await createAssitant(payload);
+      const successMessage = StatusForm
+        ? "Berhasil mengubah asisten!"
+        : "Berhasil menambahkan asisten!";
+      toast.success(getApiSuccessMessage(response, successMessage));
+      window.location.href = "./";
+    } catch (error) {
+      submitInProgress.current = false;
+      setIsSubmitting(false);
+      const errorMessage = StatusForm
+        ? "Gagal mengubah asisten"
+        : "Gagal menambahkan asisten";
+      toast.error(getApiErrorMessage(error, errorMessage));
     }
   };
 
@@ -122,13 +120,14 @@ const DashboardTambahPenggunaAdminPage = () => {
     if (StatusForm && IdAssistant) {
       findAssistantData(IdAssistant)
         .then((response) => {
-          if (response) {
+          if (response?.data) {
             const d = response.data;
             setFormDataEdit({
               id: d.id,
               name: d.name,
               identity_code: d.identity_code,
               email: d.email,
+              phone: d.phone ?? "",
               password: d.password,
               is_active: d.is_active,
             });
@@ -180,7 +179,7 @@ const DashboardTambahPenggunaAdminPage = () => {
             </svg>
             <span className="text-xs font-medium text-gray-400 uppercase tracking-wide">Informasi</span>
           </div>
-          <div className="grid grid-cols-2 gap-4 mb-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-gray-700">
                 Nama lengkap <span className="text-red-500">*</span>
@@ -226,6 +225,21 @@ const DashboardTambahPenggunaAdminPage = () => {
                 value={StatusForm ? formDataEdit?.email || "" : formData.email}
                 onChange={handleChange}
                 required
+                className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="assistant-phone" className="text-sm font-medium text-gray-700">
+                Nomor Telepon <span className="text-xs font-normal text-gray-500">(opsional)</span>
+              </label>
+              <input
+                id="assistant-phone"
+                type="tel"
+                name="phone"
+                autoComplete="tel"
+                placeholder="081234567890"
+                value={(StatusForm ? formDataEdit?.phone : formData.phone) ?? ""}
+                onChange={handleChange}
                 className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-[#185FA5] transition-all"
               />
             </div>
@@ -364,13 +378,14 @@ const DashboardTambahPenggunaAdminPage = () => {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-medium bg-[#1E3A8A] text-white rounded-lg hover:bg-blue-800 transition-all flex items-center gap-2"
+              disabled={isSubmitting || (Boolean(StatusForm) && !isEditReady)}
+              className="px-5 py-2 text-sm font-medium bg-[#1E3A8A] text-white rounded-lg hover:bg-blue-800 transition-all flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 0 24 24" width="16px" className="fill-white">
                 <path d="M0 0h24v24H0V0z" fill="none" />
                 <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
               </svg>
-              {StatusForm === "edit" ? "Simpan perubahan" : "Tambah asisten"}
+              {isSubmitting ? "Menyimpan…" : StatusForm === "edit" ? "Simpan perubahan" : "Tambah asisten"}
             </button>
           </div>
         </div>
