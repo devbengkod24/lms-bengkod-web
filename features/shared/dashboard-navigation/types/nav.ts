@@ -1,7 +1,7 @@
 import type * as React from "react";
 import type { RemixiconComponentType } from "@remixicon/react";
 
-export type DashboardRole = "superadmin" | "admin" | "dosen" | "asisten" | "student" | "alumni";
+export type DashboardRole = "superadmin" | "admin" | "dosen" | "asisten" | "student";
 
 export interface NavChild { title: string; href: string }
 

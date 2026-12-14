@@ -6,7 +6,7 @@ export interface DashboardFooterProps {
 
 /**
  * Teks dan tautan dipertahankan persis dari legacy: admin `Footer.tsx`
- * ("default") dan student/alumni `Footer.tsx` ("with-links").
+ * ("default") dan student `Footer.tsx` ("with-links").
  */
 export function DashboardFooter({ variant }: DashboardFooterProps) {
   if (variant === "with-links") {

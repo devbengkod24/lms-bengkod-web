@@ -17,7 +17,6 @@ const rolePaths: Record<string, string[]> = {
   dosen: ["/dashboard/dosen"],
   admin: ["/dashboard/admin"],
   superadmin: ["/dashboard/superadmin"],
-  alumni: ["/dashboard/alumni"],
 };
 
 export function middleware(request: NextRequest) {

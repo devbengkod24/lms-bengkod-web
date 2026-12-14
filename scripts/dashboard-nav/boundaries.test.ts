@@ -7,11 +7,10 @@ const ROOT = path.join(__dirname, "..", "..");
 const UI_DIR = path.join(ROOT, "features", "shared", "ui");
 const DASHBOARD_NAV_DIR = path.join(ROOT, "features", "shared", "dashboard-navigation");
 const STUDENT_DIR = path.join(ROOT, "features", "student");
-const ALUMNI_DIR = path.join(ROOT, "features", "alumni");
 const APP_DIR = path.join(ROOT, "app");
 const FEATURES_DIR = path.join(ROOT, "features");
 
-const ROLE_MODULE_PATTERN = /from\s+["']@\/features\/(admin|student|alumni|dosen|asisten|superadmin)/;
+const ROLE_MODULE_PATTERN = /from\s+["']@\/features\/(admin|student|dosen|asisten|superadmin)/;
 const DASHBOARD_NAV_IMPORT_PATTERN = /from\s+["']@\/features\/shared\/dashboard-navigation/;
 const APP_IMPORT_PATTERN = /from\s+["']@\/app\//;
 const ADMIN_IMPORT_PATTERN = /from\s+["']@\/features\/admin/;
@@ -82,8 +81,8 @@ test("file baru ≤ 200 baris", () => {
   }
 });
 
-test("student dan alumni tidak mengimpor admin", () => {
-  const files = [...listSourceFiles(STUDENT_DIR), ...listSourceFiles(ALUMNI_DIR)];
+test("student tidak mengimpor admin", () => {
+  const files = listSourceFiles(STUDENT_DIR);
   for (const file of files) {
     const content = fs.readFileSync(file, "utf8");
     assert.equal(

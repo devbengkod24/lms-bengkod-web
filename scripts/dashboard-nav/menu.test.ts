@@ -10,7 +10,7 @@ import type { DashboardRole } from "../../features/shared/dashboard-navigation/t
 const fixturePath = path.join(__dirname, "legacy-menu.fixture.json");
 const fixture: Record<DashboardRole, unknown> = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
 
-const ROLES: DashboardRole[] = ["superadmin", "admin", "dosen", "asisten", "student", "alumni"];
+const ROLES: DashboardRole[] = ["superadmin", "admin", "dosen", "asisten", "student"];
 
 for (const role of ROLES) {
   test(`menu ${role} sama persis dengan snapshot legacy`, () => {

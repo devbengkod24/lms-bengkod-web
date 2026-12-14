@@ -201,19 +201,5 @@
       "href": "/dashboard/student/kelas",
       "tourId": "tour-riwayat-kelas"
     }
-  ],
-  "alumni": [
-    {
-      "title": "Dashboard",
-      "href": "/dashboard/alumni"
-    },
-    {
-      "title": "Profil Saya",
-      "href": "/dashboard/alumni/profil"
-    },
-    {
-      "title": "Lowongan Kerja",
-      "href": "/dashboard/alumni/lowongan"
-    }
   ]
 }

@@ -1,6 +1,5 @@
 import type { DashboardRole, NavItem } from "../types/nav";
 import { adminNavigation } from "./admin";
-import { alumniNavigation } from "./alumni";
 import { asistenNavigation } from "./asisten";
 import { dosenNavigation } from "./dosen";
 import { studentNavigation } from "./student";
@@ -12,7 +11,6 @@ const NAVIGATION_BY_ROLE: Record<DashboardRole, NavItem[]> = {
   dosen: dosenNavigation,
   asisten: asistenNavigation,
   student: studentNavigation,
-  alumni: alumniNavigation,
 };
 
 export function getNavigation(role: DashboardRole): NavItem[] {

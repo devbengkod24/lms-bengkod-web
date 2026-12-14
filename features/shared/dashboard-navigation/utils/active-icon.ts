@@ -1,14 +1,10 @@
 import {
-  RiAccountCircleFill,
-  RiAccountCircleLine,
   RiArticleFill,
   RiArticleLine,
   RiAwardFill,
   RiAwardLine,
   RiBookOpenFill,
   RiBookOpenLine,
-  RiBriefcaseFill,
-  RiBriefcaseLine,
   RiCalendarCheckFill,
   RiCalendarCheckLine,
   RiCoinFill,
@@ -35,7 +31,7 @@ import type { RemixiconComponentType } from "@remixicon/react";
 
 /**
  * Pasangan ikon Line → Fill untuk seluruh ikon yang dipakai
- * `config/<role>.ts` (6 role). Daftar eksplisit (bukan iterasi seluruh
+ * `config/<role>.ts` (5 role). Daftar eksplisit (bukan iterasi seluruh
  * ekspor `@remixicon/react`) supaya bundler bisa tree-shake ikon yang
  * tidak dipakai — lihat temuan review Task 5 #1 (import `* as` menyeret
  * seluruh paket ikon ke bundle klien).
@@ -46,11 +42,9 @@ import type { RemixiconComponentType } from "@remixicon/react";
  * didaftarkan di sini.
  */
 export const ACTIVE_ICON_MAP = new Map<RemixiconComponentType, RemixiconComponentType>([
-  [RiAccountCircleLine, RiAccountCircleFill],
   [RiArticleLine, RiArticleFill],
   [RiAwardLine, RiAwardFill],
   [RiBookOpenLine, RiBookOpenFill],
-  [RiBriefcaseLine, RiBriefcaseFill],
   [RiCalendarCheckLine, RiCalendarCheckFill],
   [RiCoinLine, RiCoinFill],
   [RiDashboardLine, RiDashboardFill],

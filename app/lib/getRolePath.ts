@@ -10,8 +10,6 @@ export const getRolePath = (role: string) => {
       return "dosen";
     case "student":
       return "student";
-    case "alumni":
-      return "alumni";
     default:
       return "user"; // Nilai default jika tidak cocok
   }

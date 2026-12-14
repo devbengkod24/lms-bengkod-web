@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, "..", "..");
 const DASHBOARD_NAV_DIR = path.join(ROOT, "features", "shared", "dashboard-navigation");
 const WILDCARD_REMIXICON_IMPORT = /import\s+\*\s+as\s+\w+\s+from\s+["']@remixicon\/react["']/;
 
-const ROLES: DashboardRole[] = ["superadmin", "admin", "dosen", "asisten", "student", "alumni"];
+const ROLES: DashboardRole[] = ["superadmin", "admin", "dosen", "asisten", "student"];
 
 function listSourceFiles(dir: string): string[] {
   const result: string[] = [];
@@ -37,7 +37,7 @@ test("dashboard-navigation tidak mengimpor seluruh paket @remixicon/react (impor
   }
 });
 
-test("setiap ikon yang dipakai getNavigation(role) untuk 6 role terdaftar di ACTIVE_ICON_MAP", () => {
+test("setiap ikon yang dipakai getNavigation(role) untuk 5 role terdaftar di ACTIVE_ICON_MAP", () => {
   for (const role of ROLES) {
     for (const item of getNavigation(role)) {
       assert.ok(

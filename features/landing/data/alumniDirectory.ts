@@ -1,10 +1,9 @@
 // ============================================================
 // DIREKTORI ALUMNI — satu sumber kebenaran untuk data alumni
-// yang sudah terdaftar. Dipakai oleh ContributorPicker (memilih
-// kontributor proyek) dan halaman tujuan /dashboard/alumni/[id].
-//
-// Foto profil memakai URL publik; bila gagal dimuat, komponen
-// akan jatuh ke placeholder lokal /img/user.png.
+// yang sudah terdaftar. Dipakai oleh landing page (mock data
+// ringkasan alumni & showcase saat ALUMNI_API_URL belum
+// terpasang, lihat app/api/public/alumni-landing/route.ts).
+// Dashboard alumni sudah dipindah ke Portal Alumni terpisah.
 // ============================================================
 
 export interface DirectoryAlumni {
@@ -194,48 +193,3 @@ export const ALUMNI_DIRECTORY: DirectoryAlumni[] = [
       "Menerjemahkan desain menjadi antarmuka yang responsif dan aksesibel dengan komponen yang dapat digunakan ulang.",
   },
 ];
-
-// ------------------------------------------------------------
-// HELPER
-// ------------------------------------------------------------
-
-/** Rute halaman profil alumni yang sudah terdaftar. */
-export function alumniProfileHref(id: string): string {
-  return `/dashboard/alumni/${id}`;
-}
-
-/** Cari alumni berdasarkan id. */
-export function findAlumni(id: string | undefined | null): DirectoryAlumni | undefined {
-  if (!id) return undefined;
-  return ALUMNI_DIRECTORY.find((a) => a.id === id);
-}
-
-/** Cari alumni berdasarkan nama (untuk kompatibilitas data lama). */
-export function findAlumniByName(name: string | undefined | null): DirectoryAlumni | undefined {
-  if (!name) return undefined;
-  const key = name.trim().toLowerCase();
-  return ALUMNI_DIRECTORY.find((a) => a.name.trim().toLowerCase() === key);
-}
-
-/**
- * Pencarian alumni untuk dropdown pemilih kontributor.
- * Mencocokkan nama, headline, batch, kampus, dan lokasi.
- */
-export function searchAlumni(query: string): DirectoryAlumni[] {
-  const q = (query || "").trim().toLowerCase();
-  if (!q) return ALUMNI_DIRECTORY;
-  return ALUMNI_DIRECTORY.filter((a) =>
-    [a.name, a.headline, a.batch, a.university, a.location, a.industry || ""]
-      .join(" ")
-      .toLowerCase()
-      .includes(q),
-  );
-}
-
-/** Inisial nama (maks. 2 huruf) untuk placeholder tanpa foto. */
-export function initialsOf(name: string): string {
-  const parts = (name || "").trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
