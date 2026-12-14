@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { AssistantItem } from "../types";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import type { AssistantItem, PremiumClassForm } from "../types";
 import { searchAssistants } from "../services/classroomService";
 import { toggleAssistantId } from "../utils/classroomForm";
-import type { usePremiumClassroom } from "./useClassroomForm";
 
-export function useAssistantSearch(setFormData: ReturnType<typeof usePremiumClassroom>["setFormData"]) {
+export function useAssistantSearch(setFormData: Dispatch<SetStateAction<PremiumClassForm>>) {
   const [assistantSearch, setAssistantSearch] = useState("");
   const [assistantResults, setAssistantResults] = useState<AssistantItem[]>([]);
   const [assistantLoading, setAssistantLoading] = useState(false);
@@ -41,5 +40,5 @@ export function useAssistantSearch(setFormData: ReturnType<typeof usePremiumClas
   const getAssistantName = (id: number) =>
     selectedAssistantItems.find((a) => a.id === id);
 
-  return { assistantSearch, setAssistantSearch, assistantResults, assistantLoading, toggleAssistant, getAssistantName };
+  return { assistantSearch, setAssistantSearch, assistantResults, assistantLoading, toggleAssistant, getAssistantName, setSelectedAssistantItems };
 }

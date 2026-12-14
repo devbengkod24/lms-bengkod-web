@@ -1,23 +1,35 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { FormEventHandler, ReactNode } from "react";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { useClassroomSubmit } from "../../hooks/useClassroomForm";
 import type { ClassroomForm } from "../../types";
 
-export function ClassroomFormShell({ formData, children }: { formData: ClassroomForm; children: ReactNode }) {
-  const { isLoading, handleSubmit, cancel } = useClassroomSubmit(formData);
+interface Props {
+  formData: ClassroomForm;
+  children: ReactNode;
+  editing?: boolean;
+  isLoading: boolean;
+  handleSubmit: FormEventHandler<HTMLFormElement>;
+  cancel: () => void;
+}
+
+export function ClassroomFormShell({ formData, children, editing, isLoading, handleSubmit, cancel }: Props) {
+  const description = formData.is_free
+    ? editing
+      ? "Perbarui informasi dan masa aktif kelas pembelajaran mandiri"
+      : "Kelas terbuka tanpa jadwal pertemuan tetap untuk pembelajaran mandiri"
+    : editing
+      ? "Perbarui informasi kelas, jadwal, presensi, dan bobot penilaian"
+      : "Kelas reguler dengan jadwal, presensi, kuota, dan konfigurasi bobot penilaian";
 
   return (
     <div className="w-full min-w-0 text-ink">
       <header className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="!text-xl font-bold leading-[30px]">Tambah Kelas {formData.is_free ? "Free" : "Premium"}</h1>
+          <h1 className="!text-xl font-bold leading-[30px]">{editing ? "Edit" : "Tambah"} Kelas {formData.is_free ? "Free" : "Premium"}</h1>
           <p className="mt-1 !text-[12.5px] leading-[19px] text-slate-500">
-            {formData.is_free
-              ? "Kelas terbuka tanpa jadwal pertemuan tetap untuk pembelajaran mandiri"
-              : "Kelas reguler dengan jadwal, presensi, kuota, dan konfigurasi bobot penilaian"}
+            {description}
           </p>
         </div>
         <span className="text-xs text-slate-500"><span className="text-red-600">*</span> Wajib diisi</span>
@@ -37,7 +49,7 @@ export function ClassroomFormShell({ formData, children }: { formData: Classroom
             </button>
             <button type="submit" disabled={isLoading}
               className="h-[38px] rounded-lg bg-navy800 px-5 font-semibold text-white hover:bg-navy900 disabled:cursor-not-allowed disabled:opacity-60">
-              {isLoading ? "Menyimpan..." : "Simpan Kelas"}
+              {isLoading ? "Menyimpan..." : editing ? "Simpan Perubahan" : "Simpan Kelas"}
             </button>
           </div>
         </footer>

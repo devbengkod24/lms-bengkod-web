@@ -1,13 +1,15 @@
 "use client";
 
 import { RiArrowDownSLine, RiCloseLine, RiSearchLine } from "@remixicon/react";
-import { useAssistantSearch } from "../../hooks/useAssistantSearch";
+import type { useAssistantSearch } from "../../hooks/useAssistantSearch";
 import { control, FieldLabel, hint, option, type FormFields } from "./FormFields";
 
-export function PremiumAssistants({ formData, setFormData }: FormFields) {
+export function PremiumAssistants({ formData, setFormData, assistants }: FormFields & {
+  assistants: ReturnType<typeof useAssistantSearch>;
+}) {
   const {
     assistantSearch, setAssistantSearch, assistantResults, assistantLoading, toggleAssistant, getAssistantName,
-  } = useAssistantSearch(setFormData);
+  } = assistants;
   const selected = formData.assistants;
   const matches = assistantResults.filter((item) => !selected.includes(item.id));
 
