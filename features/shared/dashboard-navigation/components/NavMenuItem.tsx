@@ -38,7 +38,7 @@ export function NavMenuItem({ item, role, navChildren, isActive }: NavMenuItemPr
   const state = navChildren?.[item.id];
   const children: NavChild[] = item.children ?? state?.items ?? [];
   const childActive = children.some((child) => matchPath(pathname, child.href));
-  const active = isActive(item) || childActive;
+  const active = !childActive && isActive(item);
   const Icon = resolveActiveIcon(item.icon, active);
 
   if (!hasChildren) {
@@ -64,7 +64,7 @@ export function NavMenuItem({ item, role, navChildren, isActive }: NavMenuItemPr
 
   return (
     <SidebarMenuItem>
-      <Collapsible defaultOpen={active} className="group/collapsible">
+      <Collapsible defaultOpen={childActive || active} className="group/collapsible">
         <CollapsibleTrigger asChild>
           <SidebarMenuButton isActive={active} id={item.tourId}>
             <Icon aria-hidden="true" />

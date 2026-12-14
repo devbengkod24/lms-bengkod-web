@@ -18,7 +18,12 @@ import type { TopbarProps } from "./Topbar";
  */
 function ShellTopbar(props: Pick<TopbarProps, "breadcrumbItems" | "role">) {
   const { toggleSidebar } = useSidebar();
-  return <Topbar {...props} onToggleSidebar={toggleSidebar} />;
+  return (
+    <div className="sticky top-0 z-40 flow-root shrink-0 bg-canvas">
+      <Topbar {...props} onToggleSidebar={toggleSidebar} />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-full h-4 bg-gradient-to-b from-canvas to-transparent" />
+    </div>
+  );
 }
 
 export function DashboardShell({
@@ -42,9 +47,9 @@ export function DashboardShell({
   return (
     <SidebarProvider open={open} onOpenChange={setOpen}>
       <AppSidebar role={role} navChildren={navChildren} sidebarActions={sidebarActions} />
-      <SidebarInset>
+      <SidebarInset className="bg-canvas">
         <ShellTopbar breadcrumbItems={breadcrumbItems} role={role} />
-        <main className={contentClassName}>{children}</main>
+        <main className={`no-scrollbar ${contentClassName}`}>{children}</main>
         <DashboardFooter variant={footerVariant} />
       </SidebarInset>
     </SidebarProvider>

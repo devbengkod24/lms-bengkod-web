@@ -16,3 +16,21 @@ const NAVIGATION_BY_ROLE: Record<DashboardRole, NavItem[]> = {
 export function getNavigation(role: DashboardRole): NavItem[] {
   return NAVIGATION_BY_ROLE[role];
 }
+
+const sections = [
+  { title: "Akademik", ids: ["kelas", "kategori-kelas", "absensi", "riwayat-kelas", "sertifikat"] },
+  { title: "Kurikulum & Konten", ids: ["kursus", "kategori-learning-path", "learning-path", "manajemen-konten", "aset-gambar"] },
+  { title: "Sistem", ids: ["pengguna", "token", "log-aktivitas"] },
+];
+
+export function groupNavigation(items: NavItem[]) {
+  // Dashboard dan menu baru yang belum dikategorikan tetap terlihat.
+  const main = items.filter((item) => !sections.some(({ ids }) => ids.includes(item.id)));
+  return [
+    { title: "Menu Utama", items: main },
+    ...sections.map(({ title, ids }) => ({
+      title,
+      items: items.filter((item) => ids.includes(item.id)),
+    })),
+  ].filter((group) => group.items.length > 0);
+}
