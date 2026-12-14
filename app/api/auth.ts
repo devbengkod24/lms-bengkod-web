@@ -1,4 +1,4 @@
-﻿import Axios, { AxiosResponse } from "axios";
+import Axios, { AxiosResponse } from "axios";
 import { LoginResponse } from "@/features/shared/types/auth";
 import Cookies from "js-cookie";
 import { clearSessionCookies, createPostRequestNoAuth, createPutRequest } from "./request";
@@ -61,6 +61,14 @@ export const putProfile = async (
     old_password: old_password,
     new_password: new_password,
     retype_password: retype_password,
+  });
+
+// Update Assistant Phone /api/v1/auth/profile
+export const putProfilePhone = async (
+  phone: string | null
+): Promise<AxiosResponse> =>
+  createPutRequest("/api/v1/auth/profile", {
+    phone,
   });
 
 // Forgot Password

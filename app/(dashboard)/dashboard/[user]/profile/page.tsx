@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React, { useEffect, useState } from "react";
 import "react-toastify/dist/ReactToastify.css";
 import { toast, ToastContainer } from "react-toastify";
@@ -7,20 +7,33 @@ import { getProfile } from "@/app/api/general";
 import Button from "@/features/shared/components/Button";
 import Input from "@/features/shared/components/Input";
 import Avatar from "@/features/shared/components/Avatar";
-import { putProfile } from "@/app/api/auth";
+import { putProfile, putProfilePhone } from "@/app/api/auth";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const ProfilePage = () => {
   const [isLoading, setIsLoading] = useState(true);
 
-  const [profile, setProfile] = useState({
+  const [profile, setProfile] = useState<{
+    id: number;
+    identity_code: string;
+    name: string;
+    email: string;
+    phone: string | null;
+    role: string;
+    image: string;
+  }>({
     id: 0,
     identity_code: "",
     name: "",
     email: "",
+    phone: null,
     role: "",
     image: "",
   });
+
+  const [phoneInput, setPhoneInput] = useState("");
+  const [phoneError, setPhoneError] = useState("");
+  const [isSavingPhone, setIsSavingPhone] = useState(false);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const handleOpenModal = () => {
@@ -40,6 +53,7 @@ const ProfilePage = () => {
     const fetchData = async () => {
       const responseProfile = await getProfile();
       setProfile(responseProfile.data);
+      setPhoneInput(responseProfile.data?.phone ?? "");
 
       setIsLoading(false);
     };
@@ -94,6 +108,46 @@ const ProfilePage = () => {
     }
   };
 
+  const handleSavePhone = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSavingPhone) return;
+
+    const trimmed = phoneInput.trim();
+    const cleaned = trimmed.replace(/[\s-]/g, "");
+    if (cleaned !== "") {
+      const normalized = cleaned.startsWith("+62")
+        ? `0${cleaned.slice(3)}`
+        : cleaned.startsWith("62")
+          ? `0${cleaned.slice(2)}`
+          : cleaned;
+      if (!/^08\d{8,13}$/.test(normalized)) {
+        const msg =
+          "Nomor telepon harus berupa nomor HP/WhatsApp Indonesia yang valid (08... / +628..., 10-15 digit).";
+        setPhoneError(msg);
+        toast.error(msg);
+        return;
+      }
+    }
+
+    setPhoneError("");
+    setIsSavingPhone(true);
+    try {
+      const response = await putProfilePhone(cleaned === "" ? null : trimmed);
+      const updatedPhone: string | null = response?.data?.phone ?? null;
+      setProfile((prev) => ({ ...prev, phone: updatedPhone }));
+      setPhoneInput(updatedPhone ?? "");
+      toast.success(
+        getApiSuccessMessage(response, "Berhasil memperbarui nomor telepon")
+      );
+    } catch (error) {
+      const msg = getApiErrorMessage(error, "Gagal memperbarui nomor telepon");
+      setPhoneError(msg);
+      toast.error(msg);
+    } finally {
+      setIsSavingPhone(false);
+    }
+  };
+
   if (isLoading) return <div>Loading...</div>;
 
   
@@ -107,6 +161,8 @@ const ProfilePage = () => {
     admin: "Admin",
     superadmin: "Super Admin",
   };
+
+  const isAssistant = profile.role === "assistant";
 
   const infoCards = [
     {
@@ -135,6 +191,22 @@ const ProfilePage = () => {
       bgAccent: "bg-indigo-50",
       textAccent: "text-indigo-600",
     },
+    ...(isAssistant
+      ? [
+          {
+            label: "Nomor Telepon",
+            value: profile.phone || "-",
+            icon: (
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
+            ),
+            accent: "from-emerald-500 to-emerald-600",
+            bgAccent: "bg-emerald-50",
+            textAccent: "text-emerald-600",
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -198,6 +270,56 @@ const ProfilePage = () => {
             </div>
           ))}
         </div>
+
+        {/* Assistant Phone Edit Card */}
+        {isAssistant && (
+          <div className="rounded-2xl bg-white border border-neutral4/60 shadow-sm overflow-hidden">
+            <div className="px-6 py-5 border-b border-neutral4/60 flex items-center gap-3 bg-gradient-to-r from-neutral5 to-white">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary2 to-primary3 flex items-center justify-center text-white shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+              </div>
+              <div>
+                <h2 className="text-base md:text-lg font-semibold text-neutral1">
+                  Nomor Telepon
+                </h2>
+                <p className="text-xs text-neutral3">
+                  Tambahkan atau perbarui nomor HP/WhatsApp untuk verifikasi Portal Alumni
+                </p>
+              </div>
+            </div>
+            <div className="p-6">
+              <form onSubmit={handleSavePhone} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="md:col-span-1">
+                  <Input
+                    label="Nomor Telepon"
+                    type="text"
+                    name="phone"
+                    placeholder="Contoh: 081234567890 atau +6281234567890"
+                    value={phoneInput}
+                    errorMessage={phoneError}
+                    disabled={isSavingPhone}
+                    onChange={(e) => {
+                      setPhoneInput(e.target.value);
+                      if (phoneError) setPhoneError("");
+                    }}
+                  />
+                  <p className="text-xs text-neutral3 -mt-2">
+                    Format HP/WhatsApp Indonesia (08... atau +628..., 10–15 digit). Kosongkan untuk menghapus.
+                  </p>
+                </div>
+                <div className="md:col-span-2 flex justify-end pt-2">
+                  <Button
+                    type="submit"
+                    text={isSavingPhone ? "Menyimpan..." : "Simpan Nomor Telepon"}
+                    disabled={isSavingPhone}
+                  />
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
 
         {/* Password Change Card */}
         <div className="rounded-2xl bg-white border border-neutral4/60 shadow-sm overflow-hidden">
