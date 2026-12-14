@@ -1,7 +1,7 @@
 "use client";
 
 import { RiArrowDownSLine, RiCloseLine, RiSearchLine } from "@remixicon/react";
-import { useAssistantSearch } from "../hooks/useAssistantSearch";
+import { useAssistantSearch } from "../../hooks/useAssistantSearch";
 import { control, FieldLabel, hint, option, type FormFields } from "./FormFields";
 
 export function PremiumAssistants({ formData, setFormData }: FormFields) {

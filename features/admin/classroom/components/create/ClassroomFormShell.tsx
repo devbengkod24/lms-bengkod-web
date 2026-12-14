@@ -3,8 +3,8 @@
 import type { ReactNode } from "react";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { useClassroomSubmit } from "../hooks/useClassroomForm";
-import type { ClassroomForm } from "../types";
+import { useClassroomSubmit } from "../../hooks/useClassroomForm";
+import type { ClassroomForm } from "../../types";
 
 export function ClassroomFormShell({ formData, children }: { formData: ClassroomForm; children: ReactNode }) {
   const { isLoading, handleSubmit, cancel } = useClassroomSubmit(formData);

@@ -1,6 +1,6 @@
 "use client";
 
-import { usePremiumClassroom } from "../hooks/useClassroomForm";
+import { usePremiumClassroom } from "../../hooks/useClassroomForm";
 import { ClassroomFormShell } from "./ClassroomFormShell";
 import { ClassroomInformation } from "./ClassroomInformation";
 import { PremiumInstructors } from "./PremiumInstructors";

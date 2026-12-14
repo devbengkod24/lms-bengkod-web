@@ -1,26 +1,16 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import SkletonListKelas from "@/features/shared/skeletons/SkletonListKelas";
 import Pagination from "@/features/shared/components/PaginationCustom";
-import { useClassroomList } from "../hooks/useClassroomList";
+import type { ClassroomListModel } from "../hooks/useClassroomList";
 import { ClassroomCards } from "./ClassroomCards";
 import { ClassroomTable } from "./ClassroomTable";
 import { ClassroomToolbar } from "./ClassroomToolbar";
-import { ClassroomDialogs } from "./ClassroomDialogs";
-import { ClassroomManagement } from "./management/ClassroomManagement";
 
-export function ClassroomList() {
-  const { user } = useParams<{ user: string }>();
-  const model = useClassroomList();
-  const {
-    role, kelas, loading, error, isMobile, itemsPerPage, actions, filters, pagination, dialogs,
-  } = model;
-
-  // The server and browser must render the same skeleton before cookies are available.
-  const managementView = loading ? user === "admin" || user === "superadmin" : actions.canManage;
-  if (managementView) return <ClassroomManagement model={model} />;
+export function ClassroomList({ model }: { model: ClassroomListModel }) {
+  const { kelas, loading, error, isMobile, itemsPerPage, filters, pagination } = model;
 
   if (loading) return <SkletonListKelas />;
   if (error) return <p>{error}</p>;
@@ -37,24 +27,19 @@ export function ClassroomList() {
             Kelola kelas dan informasi pembelajaran
           </p>
         </div>
-        <ClassroomToolbar
-          canManage={actions.canManage}
-          filters={filters}
-          onAdd={() => dialogs.setIsTypeModalOpen(true)}
-        />
+        <ClassroomToolbar handleSearchChange={filters.handleSearchChange} />
         {isMobile ? (
-          <ClassroomCards kelas={kelas} {...actions} />
+          <ClassroomCards kelas={kelas} />
         ) : (
           <ClassroomTable
             kelas={kelas}
-            actions={actions}
             currentPage={pagination.currentPage}
             itemsPerPage={itemsPerPage}
           />
         )}
       </div>
       {!isMobile && <Pagination {...pagination} pageSizeOptions={[10, 25, 50]} />}
-      <ClassroomDialogs role={role} {...dialogs} />
+      <ToastContainer />
     </>
   );
 }

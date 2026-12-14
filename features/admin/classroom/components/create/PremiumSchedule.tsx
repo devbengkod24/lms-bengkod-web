@@ -1,6 +1,6 @@
 "use client";
 
-import { DAYS } from "../utils/classroomForm";
+import { DAYS } from "../../utils/classroomForm";
 import { control, FieldLabel, section, SectionTitle, SelectField, type FormFields } from "./FormFields";
 
 export function PremiumSchedule({ formData, setFormData }: FormFields) {

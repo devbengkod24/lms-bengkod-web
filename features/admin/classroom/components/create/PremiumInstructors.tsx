@@ -1,8 +1,8 @@
 "use client";
 
 import { RiArrowDownSLine, RiCheckLine, RiCloseLine } from "@remixicon/react";
-import type { usePremiumClassroom } from "../hooks/useClassroomForm";
-import { useLectureSearch } from "../hooks/useLectureSearch";
+import type { usePremiumClassroom } from "../../hooks/useClassroomForm";
+import { useLectureSearch } from "../../hooks/useLectureSearch";
 import { control, dropdown, FieldLabel, option, SelectField } from "./FormFields";
 
 export function PremiumInstructors({ formData, setFormData, options }: ReturnType<typeof usePremiumClassroom>) {

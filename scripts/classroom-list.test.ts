@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { pageNumbers } from "../features/admin/classroom/utils/classroomList";
 import {
   classroomAccess,
   classroomPage,
   classroomRequest,
-  pageNumbers,
 } from "../features/shared/classroom/utils/classroomList";
 
 const query = {

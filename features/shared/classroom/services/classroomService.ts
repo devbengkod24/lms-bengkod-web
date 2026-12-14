@@ -1,5 +1,5 @@
 import { getRole } from "@/app/api/general";
-import { deleteClassroom, getAllClassroomV3 } from "@/app/api/kelas";
+import { getAllClassroomV3 } from "@/app/api/kelas";
 import type { ClassroomQuery } from "../types";
 import { classroomPage, classroomRequest } from "../utils/classroomList";
 
@@ -20,5 +20,3 @@ export async function listClassrooms(query: ClassroomQuery) {
     response?.meta?.pagination?.total,
   );
 }
-
-export { deleteClassroom };

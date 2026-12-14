@@ -2,12 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Cookies from "js-cookie";
-import { toast } from "react-toastify";
-import { getClassroomRole, listClassrooms, deleteClassroom } from "../services/classroomService";
-import type { Classroom, DeleteModalState } from "../types";
+import { getClassroomRole, listClassrooms } from "../services/classroomService";
+import type { Classroom } from "../types";
 import { classroomAccess } from "../utils/classroomList";
-
-const closedModal: DeleteModalState = { open: false, classroomId: null, classroomName: "" };
 
 export function useClassroomList() {
   const role = Cookies.get("user_role");
@@ -16,8 +13,6 @@ export function useClassroomList() {
   const [kelas, setKelas] = useState<Classroom[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [isTypeModalOpen, setIsTypeModalOpen] = useState(false);
-  const [deleteModal, setDeleteModal] = useState(closedModal);
   const [searchTerm, setSearchTerm] = useState<string>("");
 
   // filter
@@ -71,33 +66,13 @@ export function useClassroomList() {
     fetchData();
   }, [fetchData, accessToken]);
 
-  function onDelete(classroom: Classroom) {
-    if (classroom.student_count === 0) {
-      setDeleteModal({ open: true, classroomId: classroom.id, classroomName: classroom.name });
-    }
-  }
-
-  const closeDeleteModal = () => setDeleteModal(closedModal);
-
-  async function handleDeleteKelas() {
-    if (!deleteModal.classroomId) return;
-    try {
-      await deleteClassroom(deleteModal.classroomId);
-      toast.success(`Kelas "${deleteModal.classroomName}" berhasil dihapus.`);
-      closeDeleteModal();
-      fetchData();
-    } catch (error) {
-      const { response } = error as { response?: { data?: { meta?: { message?: string }; message?: string } } };
-      toast.error(response?.data?.meta?.message || response?.data?.message || "Gagal menghapus kelas.");
-      closeDeleteModal();
-    }
-  }
-
   return {
     role, kelas, loading, error, isMobile, itemsPerPage, total,
-    actions: { ...classroomAccess(role), onDelete },
+    access: classroomAccess(role),
+    refresh: fetchData,
     filters: { handleSearchChange, statusFilter, setStatusFilter, kategoriFilter, setKategoriFilter, setCurrentPage },
     pagination: { totalPages, currentPage, setCurrentPage, pageSize, setPageSize },
-    dialogs: { isTypeModalOpen, setIsTypeModalOpen, deleteModal, closeDeleteModal, handleDeleteKelas },
   };
 }
+
+export type ClassroomListModel = ReturnType<typeof useClassroomList>;

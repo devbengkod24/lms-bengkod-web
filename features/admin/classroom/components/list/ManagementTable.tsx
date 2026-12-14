@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { RiDeleteBinLine, RiEyeLine, RiPencilLine } from "@remixicon/react";
-import type { Classroom, ClassroomActions } from "../../types";
+import type { Classroom } from "@/features/shared/classroom";
+import type { ClassroomActions } from "../../types/classroomList";
 
 type RowProps = { row: Classroom; actions: ClassroomActions };
 const actionStyle = "inline-flex size-9 items-center justify-center rounded-md border border-line bg-white transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-navy700 sm:size-[30px]";
