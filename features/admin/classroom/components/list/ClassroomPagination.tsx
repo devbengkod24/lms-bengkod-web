@@ -1,13 +1,13 @@
 "use client";
 
 import { RiArrowLeftSLine, RiArrowRightSLine } from "@remixicon/react";
-import type { useClassroomList } from "../../hooks/useClassroomList";
+import type { ClassroomListModel } from "@/features/shared/classroom";
 import { pageNumbers } from "../../utils/classroomList";
 
 const button = "inline-flex size-8 items-center justify-center rounded-md border border-line text-xs hover:bg-navy50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-300";
 
 export function ClassroomPagination({ pagination, offset, count, total }: {
-  pagination: ReturnType<typeof useClassroomList>["pagination"];
+  pagination: ClassroomListModel["pagination"];
   offset: number;
   count: number;
   total?: number;

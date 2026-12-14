@@ -1,13 +1,12 @@
 "use client";
 
-import type { Classroom, ClassroomActions } from "../types";
+import type { Classroom } from "../types";
 import { ClassroomActionsCell } from "./ClassroomActionsCell";
 
-export function ClassroomTable({ kelas, currentPage, itemsPerPage, actions }: {
+export function ClassroomTable({ kelas, currentPage, itemsPerPage }: {
   kelas: Classroom[];
   currentPage: number;
   itemsPerPage: number;
-  actions: ClassroomActions;
 }) {
   return (
     <div className="overflow-x-auto bg-white rounded-[12px] shadow-sm border border-gray-200">
@@ -144,7 +143,7 @@ export function ClassroomTable({ kelas, currentPage, itemsPerPage, actions }: {
                     </span>
                   )}
                 </td>
-                <ClassroomActionsCell classroom={classroom} {...actions} />
+                <ClassroomActionsCell classroom={classroom} />
               </tr>
             ))
           )}

@@ -26,3 +26,5 @@ export async function searchAssistants(term: string): Promise<AssistantItem[]> {
 export function createClassroom(form: ClassroomForm) {
   return createClassroomV3({ ...form });
 }
+
+export { deleteClassroom } from "@/app/api/kelas";

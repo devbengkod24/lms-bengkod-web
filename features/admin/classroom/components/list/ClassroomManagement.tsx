@@ -1,12 +1,11 @@
 "use client";
 
 import { RiAddLine, RiArrowDownSLine, RiSearchLine } from "@remixicon/react";
-import type { useClassroomList } from "../../hooks/useClassroomList";
-import { ClassroomDialogs } from "../ClassroomDialogs";
+import type { ClassroomListModel as Model } from "@/features/shared/classroom";
+import { useClassroomDialogs } from "../../hooks/useClassroomDialogs";
+import { ClassroomDialogs } from "./ClassroomDialogs";
 import { ManagementTable } from "./ManagementTable";
 import { ClassroomPagination } from "./ClassroomPagination";
-
-type Model = ReturnType<typeof useClassroomList>;
 
 const field = "h-9 w-full rounded-lg border border-lineStrong bg-white pl-3 pr-8 text-[12.5px] text-ink outline-none focus:border-navy700 focus:ring-2 focus:ring-navy100";
 
@@ -47,7 +46,9 @@ function Filters({ filters, kelas, total }: Pick<Model, "filters" | "kelas" | "t
 }
 
 export function ClassroomManagement({ model }: { model: Model }) {
-  const { role, kelas, loading, error, isMobile, actions, filters, pagination, dialogs, total } = model;
+  const { role, kelas, loading, error, isMobile, access, filters, pagination, total } = model;
+  const { dialogs, onDelete } = useClassroomDialogs(model.refresh);
+  const actions = { canDelete: access.canDelete, onDelete };
   const period = kelas[0]?.period_label;
   const samePeriod = period && kelas.every((row) => row.period_label === period);
   const offset = isMobile ? 0 : (pagination.currentPage - 1) * pagination.pageSize;
@@ -61,7 +62,7 @@ export function ClassroomManagement({ model }: { model: Model }) {
             {samePeriod && total === kelas.length ? `Kelola seluruh kelas pada periode ${period}` : "Kelola kelas dan informasi pembelajaran"}
           </p>
         </div>
-        <button type="button" disabled={loading || !actions.canManage} onClick={() => dialogs.setIsTypeModalOpen(true)}
+        <button type="button" disabled={loading || !access.canManage} onClick={() => dialogs.setIsTypeModalOpen(true)}
           className="inline-flex h-[38px] items-center justify-center gap-2 rounded-lg bg-navy800 px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-navy900 focus-visible:ring-2 focus-visible:ring-navy700 focus-visible:ring-offset-2">
           <RiAddLine aria-hidden size={16} /> Tambah Kelas
         </button>

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { SelectPath } from "@/app/interface/SelectData";
-import type { ClassroomForm } from "../types";
+import type { ClassroomForm } from "../../types";
 import { columns, control, FieldLabel, SectionTitle, SelectField, type FormFields } from "./FormFields";
 
 export function ClassroomInformation<T extends ClassroomForm>({

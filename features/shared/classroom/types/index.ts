@@ -11,15 +11,3 @@ export interface ClassroomQuery {
   kategoriFilter: string;
   isMobile: boolean;
 }
-
-export interface DeleteModalState {
-  open: boolean;
-  classroomId: number | null;
-  classroomName: string;
-}
-
-export interface ClassroomActions {
-  canManage: boolean;
-  canDelete: boolean;
-  onDelete: (classroom: Classroom) => void;
-}

@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import type { Classroom, ClassroomActions } from "../types";
+import type { Classroom } from "../types";
 
-export function ClassroomCards({ kelas, canManage, canDelete, onDelete }: ClassroomActions & { kelas: Classroom[] }) {
+export function ClassroomCards({ kelas }: { kelas: Classroom[] }) {
   return (
     <div className="mx-auto mt-4 w-full">
       <section className="flex flex-col gap-4">
@@ -98,43 +98,13 @@ export function ClassroomCards({ kelas, canManage, canDelete, onDelete }: Classr
               </div>
 
               {/* Action buttons */}
-              <div className={`grid gap-2 ${canManage ? "grid-cols-2" : "grid-cols-1"}`}>
+              <div className="grid gap-2 grid-cols-1">
                 <Link
                   href={`kelas/${classroom.id}`}
                   className="bg-[#1E3A8A] hover:bg-[#152A66] text-white py-2.5 px-3 rounded-lg text-xs font-medium transition-all duration-300 hover:scale-[1.02] focus:ring-2 focus:ring-[#1E3A8A]/50 focus:outline-none text-center"
                 >
                   Lihat Detail
                 </Link>
-                {canManage && (
-                  <Link
-                    href={{
-                      pathname: classroom.is_free
-                        ? `kelas/${classroom.id}/edit/free`
-                        : `kelas/${classroom.id}/edit/premium`,
-                    }}
-                    className="bg-yellow-500 hover:bg-yellow-600 text-white py-2.5 px-3 rounded-lg text-xs font-medium transition-all duration-300 hover:scale-[1.02] focus:ring-2 focus:ring-yellow-500/50 focus:outline-none text-center"
-                  >
-                    Edit
-                  </Link>
-                )}
-                {canDelete && (
-                  <button
-                    disabled={classroom.student_count > 0}
-                    onClick={() => onDelete(classroom)}
-                    title={
-                      classroom.student_count > 0
-                        ? `Tidak bisa dihapus — masih ada ${classroom.student_count} mahasiswa`
-                        : "Hapus Kelas"
-                    }
-                    className={`col-span-2 py-2.5 px-3 rounded-lg text-xs font-medium transition-all duration-300 text-center ${
-                      classroom.student_count > 0
-                        ? "bg-gray-200 text-gray-400 cursor-not-allowed"
-                        : "bg-red-500 hover:bg-red-600 text-white hover:scale-[1.02] focus:ring-2 focus:ring-red-500/50 focus:outline-none"
-                    }`}
-                  >
-                    Hapus Kelas
-                  </button>
-                )}
               </div>
             </div>
           ))

@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import type { useClassroomList } from "../hooks/useClassroomList";
+import type { useClassroomDialogs } from "../../hooks/useClassroomDialogs";
 import Modal from "@/features/shared/components/Modal";
 import { ToastContainer } from "react-toastify";
 
 export function ClassroomDialogs({
   role, isTypeModalOpen, setIsTypeModalOpen, deleteModal, closeDeleteModal, handleDeleteKelas,
-}: ReturnType<typeof useClassroomList>["dialogs"] & { role?: string }) {
+}: ReturnType<typeof useClassroomDialogs>["dialogs"] & { role?: string }) {
   return (
     <>
       {/* Pilih Tipe Kelas (Free / Premium) */}

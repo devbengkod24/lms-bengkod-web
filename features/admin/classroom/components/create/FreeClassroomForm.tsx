@@ -1,6 +1,6 @@
 "use client";
 
-import { useFreeClassroom } from "../hooks/useClassroomForm";
+import { useFreeClassroom } from "../../hooks/useClassroomForm";
 import { ClassroomFormShell } from "./ClassroomFormShell";
 import { ClassroomInformation } from "./ClassroomInformation";
 import { ActivationDates, columns, section, SectionTitle } from "./FormFields";

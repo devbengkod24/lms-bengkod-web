@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { gradeTotals } from "../utils/classroomForm";
+import { gradeTotals } from "../../utils/classroomForm";
 import { columns, NumericField, section, SectionTitle, type FormFields } from "./FormFields";
 
 function GradeGroup({ number, title, description, total, children }: {

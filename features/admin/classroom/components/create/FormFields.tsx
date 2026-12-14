@@ -2,7 +2,7 @@
 
 import { RiArrowDownSLine } from "@remixicon/react";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
-import type { ClassroomForm, PremiumClassForm } from "../types";
+import type { ClassroomForm, PremiumClassForm } from "../../types";
 
 export type FormFields<T extends ClassroomForm = PremiumClassForm> = {
   formData: T;
