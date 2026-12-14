@@ -72,9 +72,14 @@ export const getAllClassroomV3 = async (
   return createRequest(url) as unknown as Promise<KelasV3Response>;
 };
 
+// Free classrooms use an activation period without a recurring schedule.
+type FreeClassPayload = Pick<ClassFormData,
+  "name" | "description" | "path_id" | "start_class" | "end_class" | "course_percent" | "assignment_percent"
+> & { is_free: true };
+
 // V3: Create Classroom Free / Premium (POST /v3/admin/classrooms/store)
 export const createClassroomV3 = async (
-  data: ClassFormData
+  data: ClassFormData | FreeClassPayload
 ): Promise<any> =>
   createPostRequest(`/api/v3/admin/classrooms/store`, data);
 
