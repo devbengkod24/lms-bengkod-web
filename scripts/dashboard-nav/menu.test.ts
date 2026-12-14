@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
-import { getNavigation } from "../../features/shared/dashboard-navigation/config";
+import { getNavigation, groupNavigation } from "../../features/shared/dashboard-navigation/config";
 import { toMenuSnapshot } from "../../features/shared/dashboard-navigation/utils/menu-snapshot";
 import type { DashboardRole } from "../../features/shared/dashboard-navigation/types/nav";
 
@@ -13,6 +13,18 @@ const fixture: Record<DashboardRole, unknown> = JSON.parse(fs.readFileSync(fixtu
 const ROLES: DashboardRole[] = ["superadmin", "admin", "dosen", "asisten", "student"];
 
 for (const role of ROLES) {
+  test(`grup sidebar ${role} hanya menampilkan menu role tersebut satu kali`, () => {
+    const items = getNavigation(role);
+    const groups = groupNavigation(items);
+    const titles = ["Menu Utama", "Akademik"];
+    if (role !== "asisten" && role !== "dosen") titles.push("Kurikulum & Konten");
+    if (role === "admin" || role === "superadmin") titles.push("Sistem");
+    assert.deepEqual(groups.map((group) => group.title), titles);
+    assert.deepEqual(groups[0].items.map((item) => item.id), ["dashboard"]);
+    assert.ok(groups.every((group) => group.items.length > 0));
+    assert.deepEqual(groups.flatMap((group) => group.items.map((item) => item.id)).sort(), items.map((item) => item.id).sort());
+  });
+
   test(`menu ${role} sama persis dengan snapshot legacy`, () => {
     const snapshot = toMenuSnapshot(getNavigation(role));
     assert.deepEqual(snapshot, fixture[role]);

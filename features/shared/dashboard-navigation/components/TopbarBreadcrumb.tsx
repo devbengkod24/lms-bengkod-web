@@ -51,7 +51,7 @@ export function TopbarBreadcrumb({ items }: TopbarBreadcrumbProps) {
 
   return (
     <Breadcrumb className="min-w-0">
-      <BreadcrumbList className="flex-nowrap">
+      <BreadcrumbList className="flex-nowrap font-medium">
         {collapsedIndexes.length > 0 && (
           <UiBreadcrumbItem className="lg:hidden">
             <DropdownMenu>
@@ -62,11 +62,11 @@ export function TopbarBreadcrumb({ items }: TopbarBreadcrumbProps) {
                 {collapsedIndexes.map((index) => {
                   const collapsedItem = items[index];
                   return collapsedItem.href ? (
-                    <DropdownMenuItem key={index} asChild>
+                    <DropdownMenuItem key={index} className="text-[13px]" asChild>
                       <Link href={collapsedItem.href}>{collapsedItem.text}</Link>
                     </DropdownMenuItem>
                   ) : (
-                    <DropdownMenuItem key={index} disabled>
+                    <DropdownMenuItem key={index} className="text-[13px]" disabled>
                       {collapsedItem.text}
                     </DropdownMenuItem>
                   );
@@ -83,13 +83,15 @@ export function TopbarBreadcrumb({ items }: TopbarBreadcrumbProps) {
           return (
             <Fragment key={index}>
               {index > 0 && (
-                <BreadcrumbSeparator className={showsSeparatorOnMobile.has(index) ? undefined : "hidden lg:flex"} />
+                <BreadcrumbSeparator
+                  className={`shrink-0 [&>svg]:size-4 ${showsSeparatorOnMobile.has(index) ? "" : "hidden lg:flex"}`}
+                />
               )}
               <UiBreadcrumbItem className={index === 0 || hideOnMobile ? "hidden lg:inline-flex" : undefined}>
                 {item.loading ? (
                   <Skeleton className="h-4 w-20" />
                 ) : isLast ? (
-                  <BreadcrumbPage className="max-w-[16rem] truncate">{item.text}</BreadcrumbPage>
+                  <BreadcrumbPage className="max-w-[16rem] truncate font-medium">{item.text}</BreadcrumbPage>
                 ) : item.href ? (
                   <BreadcrumbLink asChild>
                     <Link className="max-w-[10rem] truncate" href={item.href}>

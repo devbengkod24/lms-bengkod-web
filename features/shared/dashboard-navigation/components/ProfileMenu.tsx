@@ -62,20 +62,21 @@ export function ProfileMenu({ role }: ProfileMenuProps) {
       >
         <Avatar>
           {profile.image && <AvatarImage src={profile.image} alt={profile.name || "Foto profil"} />}
-          <AvatarFallback>{getInitials(profile.name)}</AvatarFallback>
+          <AvatarFallback className="text-sm font-medium">{getInitials(profile.name)}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel className="flex flex-col gap-0.5 font-normal">
-          <span className="truncate text-sm font-semibold text-foreground">{profile.name}</span>
+          <span className="truncate text-sm font-medium text-foreground">{profile.name}</span>
           <span className="truncate text-xs text-muted-foreground">{profile.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
+        <DropdownMenuItem className="text-[13px]" asChild>
           <Link href={`/dashboard/${role}/profile`}>Pengaturan</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
+          className="text-[13px]"
           onSelect={() => {
             void logoutAndRedirect();
           }}

@@ -4,7 +4,7 @@ import type * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { Separator, Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuItem } from "@/features/shared/ui";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuItem } from "@/features/shared/ui";
 
 import { getNavigation } from "../config";
 import type { DashboardRole, NavChildrenState } from "../types/nav";
@@ -17,31 +17,22 @@ export interface AppSidebarProps {
   sidebarActions?: React.ReactNode;
 }
 
-/**
- * Urutan dipertahankan dari Aside legacy: logo, menu, separator, lalu
- * `sidebarActions` (mis. tombol "Lihat Panduan Lagi" student) dan "Keluar".
- * Latar navy900 dan lebar 264px berasal dari token sidebar default
- * (`app/globals.css`, `SIDEBAR_WIDTH`), tidak perlu kelas tambahan.
- *
- * `z-30` menimpa `z-10` bawaan primitif (`ui/sidebar/sidebar.tsx`) lewat
- * `twMerge` supaya sidebar desktop tetap di atas bar fixed legacy ber-`z-10`
- * (mis. tombol scroll-to-top) sebelum halaman itu dimigrasi ke shell ini.
- */
+// Tetap di atas tombol fixed halaman lama yang menggunakan z-10.
 export function AppSidebar({ role, navChildren, sidebarActions }: AppSidebarProps) {
   const items = getNavigation(role);
 
   return (
-    <Sidebar className="z-30">
-      <SidebarHeader className="items-center justify-center py-6">
+    <Sidebar variant="floating" className="z-30 bg-canvas p-3">
+      <SidebarHeader className="items-start gap-1 px-4 pb-4 pt-5">
         <Link href="/">
-          <Image src="/logo/bengkelkoding-text.png" alt="Bengkel Koding" width={120} height={120} />
+          <Image src="/logo/bengkelkoding-text.png" alt="Bengkel Koding" width={108} height={40} />
         </Link>
+        <span className="text-xs font-medium text-navy700">LMS Bengkel Koding</span>
       </SidebarHeader>
-      <SidebarContent className="px-2">
+      <SidebarContent className="no-scrollbar px-3 pb-2">
         <NavMenu items={items} role={role} navChildren={navChildren} />
       </SidebarContent>
-      <SidebarFooter>
-        <Separator className="mb-2 bg-sidebar-border" />
+      <SidebarFooter className="px-3 pb-5">
         <SidebarMenu>
           {sidebarActions && <SidebarMenuItem>{sidebarActions}</SidebarMenuItem>}
           <SidebarMenuItem>
