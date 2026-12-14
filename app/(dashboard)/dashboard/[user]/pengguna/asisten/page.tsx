@@ -171,6 +171,9 @@ const HomeDashboardPenggunaAsisten = () => {
                 <th className="px-6 py-4 text-left font-medium min-w-[150px]">
                   Email
                 </th>
+                <th scope="col" className="px-6 py-4 text-left font-medium whitespace-nowrap">
+                  No. Telepon
+                </th>
                 <th className="px-6 py-4 text-left font-medium min-w-[200px]">
                   Kelas Aktif
                 </th>
@@ -207,6 +210,9 @@ const HomeDashboardPenggunaAsisten = () => {
                     </td>
                     <td className="px-6 py-4 text-sm text-[#888888] min-w-[200px] whitespace-normal break-words">
                       {listAsisten.email}
+                    </td>
+                    <td className="px-6 py-4 text-sm text-[#888888] whitespace-nowrap">
+                      {listAsisten.phone || "—"}
                     </td>
                     <td className="px-6 py-4 text-left min-w-[200px]">
                       {(() => {
@@ -300,7 +306,7 @@ const HomeDashboardPenggunaAsisten = () => {
               ) : (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="px-6 py-8 text-center text-[#888888]"
                   >
                     <div className="flex flex-col items-center gap-2">
