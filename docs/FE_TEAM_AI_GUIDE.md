@@ -8,6 +8,8 @@ Gunakan panduan ini saat membagi tiket, memberi konteks ke AI, dan meninjau PR. 
 
 Usahakan satu PIC memegang halaman terkait, integrasi API, dan pengujiannya. Sebelum mulai, sepakati siapa yang boleh mengubah berkas bersama agar dua PR tidak mengerjakan komponen yang sama.
 
+Lihat [rencana kerja dashboard Naia, Aisha, dan Nafi](./FE_DASHBOARD_TASKS.md) untuk daftar halaman, usulan PIC, dan tugas pertama. Tabel berikut hanya contoh cara mengisi kartu tugas.
+
 ### Contoh pembagian untuk tiga anggota
 
 Contoh ini mengikuti menu yang ada di repo. PL dapat mengganti modul, PIC, dan urutan sesuai backlog. Setiap baris memakai route yang sudah ada di `app/(dashboard)/dashboard/[user]/`.
