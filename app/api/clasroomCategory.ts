@@ -1,4 +1,4 @@
-import axios, { AxiosResponse } from "axios";
+import type { AxiosResponse } from "axios";
 
 import {
   createPatchRequest,
@@ -9,8 +9,17 @@ import {
 import { ClassroomCategoryRequest } from "../interface/ClasroomCategory";
 
 // Get List Kategori Kelas
-export const getAllClassroomCategory = async (): Promise<AxiosResponse> =>
-  createRequest(`/api/v2/classroom-category`);
+export const getAllClassroomCategory = async (
+  query?: { search: string; page: number }
+): Promise<AxiosResponse> => {
+  const url = "/api/v2/classroom-category";
+  if (!query) return createRequest(url);
+
+  const params = new URLSearchParams();
+  if (query.search.trim()) params.set("search", query.search.trim());
+  params.set("page", String(query.page));
+  return createRequest(`${url}?${params}`);
+};
 
 // Get Kategori Kelas
 export const getClassroomCategory = async (

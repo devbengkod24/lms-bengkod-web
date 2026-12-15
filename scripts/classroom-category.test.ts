@@ -1,7 +1,29 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import axios from "axios";
+import Cookies from "js-cookie";
+import { getAllClassroomCategory } from "../app/api/clasroomCategory";
+import { loadCategories } from "../features/admin/classroom-category/services/classroomCategoryService";
 import { toCategoryForm } from "../features/admin/classroom-category/utils/categoryForm";
 import { categoryRange, visiblePages } from "../features/admin/classroom-category/utils/categoryPagination";
+
+test("pencarian dan halaman dikirim ke API tanpa mengubah permintaan dropdown kelas", async t => {
+  const urls: string[] = [];
+  const pagination = { current_page: 2, total_pages: 3, total: 25, per_page: 10 };
+  t.mock.method(Cookies, "get", () => "test");
+  t.mock.method(axios, "get", async (url: string) => {
+    urls.push(url.slice(url.indexOf("/api/v2/")));
+    return { data: { data: [], meta: { pagination } } };
+  });
+  assert.deepEqual(await loadCategories(" C++ & UI ", 2), { rows: [], pagination });
+  await loadCategories(" ", 1);
+  await getAllClassroomCategory();
+  assert.deepEqual(urls, [
+    "/api/v2/classroom-category?search=C%2B%2B+%26+UI&page=2",
+    "/api/v2/classroom-category?page=1",
+    "/api/v2/classroom-category",
+  ]);
+});
 
 test("rentang mengikuti halaman yang dikembalikan API dan jumlah baris aktual", () => {
   const page = { total_pages: 2, total: 13, per_page: 10, current_page: 2 };
