@@ -7,7 +7,7 @@ import { ClassroomDialogs } from "./ClassroomDialogs";
 import { ManagementTable } from "./ManagementTable";
 import { ClassroomPagination } from "./ClassroomPagination";
 
-const field = "h-9 w-full rounded-lg border border-lineStrong bg-white pl-3 pr-8 text-[12.5px] text-ink outline-none focus:border-navy700 focus:ring-2 focus:ring-navy100";
+const field = "h-9 w-full rounded-lg border border-lineStrong bg-white pl-3 pr-8 text-sm text-ink outline-none focus:border-navy700 focus:ring-2 focus:ring-navy100";
 
 function Filters({ filters, kelas, total }: Pick<Model, "filters" | "kelas" | "total">) {
   const { handleSearchChange, setCurrentPage, statusFilter, setStatusFilter, kategoriFilter, setKategoriFilter } = filters;
@@ -20,7 +20,7 @@ function Filters({ filters, kelas, total }: Pick<Model, "filters" | "kelas" | "t
         <input id="table-search" type="search" aria-label="Cari nama kelas" placeholder="Cari nama kelas..."
           onChange={handleSearchChange} className={`${field} !border-line !bg-slate-50 !pl-9 placeholder:text-slate-400`} />
       </label>
-      <label className="relative min-w-[126px] flex-1 sm:w-[134px] sm:flex-none">
+      <label className="relative min-w-[144px] flex-1 sm:w-[148px] sm:flex-none">
         <select aria-label="Status kelas" className={`${field} cursor-pointer appearance-none`} value={statusFilter}
           onChange={(event) => { setStatusFilter(event.target.value); setCurrentPage(1); }}>
           <option value="all">Semua Status</option>
@@ -29,7 +29,7 @@ function Filters({ filters, kelas, total }: Pick<Model, "filters" | "kelas" | "t
         </select>
         <RiArrowDownSLine aria-hidden size={16} className="pointer-events-none absolute right-2.5 top-2.5 text-slate-500" />
       </label>
-      <label className="relative min-w-[140px] flex-1 sm:w-[148px] sm:flex-none">
+      <label className="relative min-w-[160px] flex-1 sm:w-[164px] sm:flex-none">
         <select aria-label="Kategori kelas" className={`${field} cursor-pointer appearance-none`} value={kategoriFilter}
           onChange={(event) => { setKategoriFilter(event.target.value); setCurrentPage(1); }}>
           <option value="all">Semua Kategori</option>
@@ -38,7 +38,7 @@ function Filters({ filters, kelas, total }: Pick<Model, "filters" | "kelas" | "t
         </select>
         <RiArrowDownSLine aria-hidden size={16} className="pointer-events-none absolute right-2.5 top-2.5 text-slate-500" />
       </label>
-      <span aria-live="polite" className="w-full text-xs text-slate-500 sm:ml-auto sm:w-auto">
+      <span aria-live="polite" className="w-full text-[13px] text-slate-500 sm:ml-auto sm:w-auto">
         {total !== kelas.length && "Halaman ini · "}{active} aktif <span className="mx-1">•</span> {kelas.length - active} nonaktif
       </span>
     </div>
@@ -57,13 +57,13 @@ export function ClassroomManagement({ model }: { model: Model }) {
     <section className="min-w-0 text-ink">
       <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold leading-[30px]">Daftar Kelas</h1>
-          <p className="mt-0.5 !text-[12.5px] leading-[19px] text-slate-500">
+          <h1 className="!text-2xl font-bold leading-8">Daftar Kelas</h1>
+          <p className="mt-0.5 !text-sm leading-5 text-slate-500">
             {samePeriod && total === kelas.length ? `Kelola seluruh kelas pada periode ${period}` : "Kelola kelas dan informasi pembelajaran"}
           </p>
         </div>
         <button type="button" disabled={loading || !access.canManage} onClick={() => dialogs.setIsTypeModalOpen(true)}
-          className="inline-flex h-[38px] items-center justify-center gap-2 rounded-lg bg-navy800 px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-navy900 focus-visible:ring-2 focus-visible:ring-navy700 focus-visible:ring-offset-2">
+          className="inline-flex h-[38px] items-center justify-center gap-2 rounded-lg bg-navy800 px-4 text-[13px] font-semibold text-white transition-colors hover:bg-navy900 focus-visible:ring-2 focus-visible:ring-navy700 focus-visible:ring-offset-2">
           <RiAddLine aria-hidden size={16} /> Tambah Kelas
         </button>
       </header>

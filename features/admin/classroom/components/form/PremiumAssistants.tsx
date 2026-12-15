@@ -17,7 +17,7 @@ export function PremiumAssistants({ formData, setFormData, assistants }: FormFie
     <div className="min-w-0 sm:col-span-2">
       <div className="flex flex-wrap justify-between gap-x-3">
         <FieldLabel id="assistant_search" optional>Asisten Pengampu</FieldLabel>
-        <span className="text-[11px] text-navy800" aria-live="polite">{selected.length} asisten dipilih</span>
+        <span className="text-xs text-navy800" aria-live="polite">{selected.length} asisten dipilih</span>
       </div>
       <div className="relative">
         <RiSearchLine size={16} aria-hidden className="pointer-events-none absolute left-3 top-3 text-slate-400" />
@@ -28,7 +28,7 @@ export function PremiumAssistants({ formData, setFormData, assistants }: FormFie
         <RiArrowDownSLine size={16} aria-hidden className="pointer-events-none absolute right-3 top-3 text-slate-500" />
       </div>
       {assistantSearch.trim().length >= 2 && (
-        <div className="mt-1 max-h-52 overflow-y-auto rounded-lg border border-line bg-white p-1 text-xs text-slate-500">
+        <div className="mt-1 max-h-52 overflow-y-auto rounded-lg border border-line bg-white p-1 text-sm text-slate-500">
           {assistantLoading ? <div className="p-2">Mencari...</div> : matches.length === 0
             ? <div className="p-2">Asisten tidak ditemukan.</div>
             : matches.map((item) => (
@@ -47,9 +47,9 @@ export function PremiumAssistants({ formData, setFormData, assistants }: FormFie
             const item = getAssistantName(id);
             if (!item) return null;
             return (
-              <span key={id} className="inline-flex max-w-full items-center gap-2 rounded-lg border border-navy100 bg-navy50 py-1 pl-3 pr-1.5 text-xs text-navy900">
+              <span key={id} className="inline-flex max-w-full items-center gap-2 rounded-lg border border-navy100 bg-navy50 py-1 pl-3 pr-1.5 text-[13px] text-navy900">
                 <span className="break-words font-semibold">{item.name}</span>
-                {item.nim && <span className="text-[11px] text-slate-500">{item.nim}</span>}
+                {item.nim && <span className="text-xs text-slate-500">{item.nim}</span>}
                 <button type="button" onClick={() => toggleAssistant(item)} aria-label={`Hapus ${item.name}`}
                   className="rounded p-1 text-slate-500 hover:bg-navy100 hover:text-navy900">
                   <RiCloseLine size={14} aria-hidden />
@@ -57,7 +57,7 @@ export function PremiumAssistants({ formData, setFormData, assistants }: FormFie
               </span>
             );
           })}
-          <button type="button" className="text-xs text-navy800 hover:underline"
+          <button type="button" className="text-[13px] text-navy800 hover:underline"
             onClick={() => setFormData((prev) => ({ ...prev, assistants: [] }))}>Hapus semua</button>
         </div>
       )}

@@ -39,12 +39,12 @@ function RowContent({ row, actions, mobile, number }: RowProps & { mobile: boole
   const name = (
     <div className="min-w-0 break-words">
       <div className={`font-semibold ${row.is_active ? "text-ink" : "text-slate-500"}`}>{row.name}</div>
-      <div className="mt-0.5 text-xs text-slate-500">{lecturer || "—"}</div>
-      {info && <div className="mt-0.5 text-[11px] leading-4 text-slate-500">{info}</div>}
+      <div className="mt-0.5 text-[13px] text-slate-500">{lecturer || "—"}</div>
+      {info && <div className="mt-0.5 text-xs leading-4 text-slate-500">{info}</div>}
     </div>
   );
   const category = (
-    <span className={`inline-block rounded-[5px] border px-2 py-0.5 text-[11.5px] ${row.is_free
+    <span className={`inline-block rounded-[5px] border px-2 py-0.5 text-xs ${row.is_free
       ? "border-line bg-slate-100 text-slate-600" : "border-blue-100 bg-navy50 font-semibold text-navy800"}`}>
       {row.is_free ? "Free" : "Premium"}
     </span>
@@ -56,7 +56,7 @@ function RowContent({ row, actions, mobile, number }: RowProps & { mobile: boole
     </div>
   );
   const room = row.room ? (
-    <span className={`inline-block rounded-[5px] border px-2 py-0.5 text-[11.5px] ${online
+    <span className={`inline-block rounded-[5px] border px-2 py-0.5 text-xs ${online
       ? "border-sky-200 bg-sky-50 text-sky-700" : "border-line bg-slate-50 text-slate-600"}`}>
       {row.room}
     </span>
@@ -67,7 +67,7 @@ function RowContent({ row, actions, mobile, number }: RowProps & { mobile: boole
     </span>
   );
   const status = (
-    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-[14px] ${row.is_active
+    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold leading-4 ${row.is_active
       ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
       <span className="size-1.5 rounded-full bg-current" />{row.is_active ? "Aktif" : "Nonaktif"}
     </span>
@@ -107,12 +107,12 @@ export function ManagementTable({ rows, actions, offset, mobile }: {
   const content = rows.map((row, index) => (
     <RowContent key={row.id} row={row} actions={actions} number={offset + index + 1} mobile={mobile} />
   ));
-  if (mobile) return <ul className="divide-y divide-line text-[13px]">{content}</ul>;
+  if (mobile) return <ul className="divide-y divide-line text-sm">{content}</ul>;
 
   return (
     <div className="overflow-x-auto">
-      <table aria-label="Daftar kelas" className="w-full min-w-[870px] table-fixed text-left text-[12.5px] leading-[19px]">
-        <thead className="bg-slate-50 text-[10.5px] uppercase tracking-wider text-slate-500">
+      <table aria-label="Daftar kelas" className="w-full min-w-[870px] table-fixed text-left text-sm leading-5">
+        <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
           <tr className="h-[38px] [&>th]:font-semibold">
             <th className="w-[6%] text-center">No</th>
             <th>Kelas &amp; Dosen</th>
@@ -120,7 +120,7 @@ export function ManagementTable({ rows, actions, offset, mobile }: {
             <th className="w-[14%]">Jadwal</th>
             <th className="w-[9%]">Ruang</th>
             <th className="w-[12%]">Kapasitas</th>
-            <th className="w-[11%]">Status</th>
+            <th className="w-[108px]">Status</th>
             <th className="w-[130px] pr-5 text-right">Aksi</th>
           </tr>
         </thead>

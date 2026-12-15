@@ -19,11 +19,11 @@ function GradeGroup({ number, title, description, total, children }: {
             {number}
           </span>
           <div>
-            <h3 className="!text-[13px] font-semibold leading-5 text-ink">{title}</h3>
-            <p className="mt-0.5 !text-xs leading-[18px] text-slate-500">{description}</p>
+            <h3 className="!text-sm font-semibold leading-5 text-ink">{title}</h3>
+            <p className="mt-0.5 !text-[13px] leading-5 text-slate-500">{description}</p>
           </div>
         </div>
-        <span aria-live="polite" className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold leading-4 ${total === 100
+        <span aria-live="polite" className={`rounded-full border px-2.5 py-1 text-xs font-semibold leading-4 ${total === 100
           ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-red-200 bg-red-50 text-red-700"}`}>
           Total: {total}% {total === 100 ? "✓" : "(Harus 100%)"}
         </span>

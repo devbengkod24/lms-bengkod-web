@@ -9,15 +9,15 @@ export type FormFields<T extends ClassroomForm = PremiumClassForm> = {
   setFormData: Dispatch<SetStateAction<T>>;
 };
 
-export const control = "block h-10 min-w-0 w-full rounded-lg border border-lineStrong bg-white px-3 text-[12.5px] leading-5 text-ink outline-none transition-colors placeholder:text-slate-400 focus:border-navy700 focus:ring-2 focus:ring-navy100";
-export const dropdown = "absolute inset-x-0 top-full z-20 mt-1 max-h-52 overflow-y-auto rounded-lg border border-line bg-white p-1 text-[12.5px] shadow-lg";
+export const control = "block h-10 min-w-0 w-full rounded-lg border border-lineStrong bg-white px-3 text-sm leading-5 text-ink outline-none transition-colors placeholder:text-slate-400 focus:border-navy700 focus:ring-2 focus:ring-navy100";
+export const dropdown = "absolute inset-x-0 top-full z-20 mt-1 max-h-52 overflow-y-auto rounded-lg border border-line bg-white p-1 text-sm shadow-lg";
 export const option = "block w-full rounded-md px-3 py-2 text-left text-ink hover:bg-navy50 focus-visible:bg-navy50";
 export const columns = "grid gap-4 sm:grid-cols-2";
 export const section = "border-t border-slate-100 pt-5";
-export const hint = "!text-[11px] leading-4 text-slate-500";
+export const hint = "!text-xs leading-4 text-slate-500";
 
 export function SectionTitle({ children }: { children: ReactNode }) {
-  return <h2 className="mb-3.5 !text-[10.5px] font-bold uppercase leading-4 tracking-[0.055em] text-navy800">{children}</h2>;
+  return <h2 className="mb-3.5 !text-base font-bold leading-6 text-navy800">{children}</h2>;
 }
 
 export function FieldLabel({ id, children, optional = false }: {
@@ -26,7 +26,7 @@ export function FieldLabel({ id, children, optional = false }: {
   optional?: boolean;
 }) {
   return (
-    <label htmlFor={id} className="mb-1.5 block !text-[12.5px] font-normal leading-[18px] text-text">
+    <label htmlFor={id} className="mb-1.5 block !text-sm font-normal leading-5 text-text">
       {children} {optional ? <span className="text-xs text-slate-500">(Opsional)</span> : <span aria-hidden="true" className="text-red-600">*</span>}
     </label>
   );
@@ -75,7 +75,7 @@ export function ActivationDates<T extends ClassroomForm>({ formData, setFormData
     <>
       {editing ? (
         <div className="min-w-0">
-          <label htmlFor="start_class" className="mb-1.5 block !text-[12.5px] leading-[18px] text-text">Aktivasi Mulai</label>
+          <label htmlFor="start_class" className="mb-1.5 block !text-sm leading-5 text-text">Aktivasi Mulai</label>
           <input id="start_class" type="date" value={formData.start_class} disabled
             className={`${control} cursor-not-allowed !bg-slate-50 !text-slate-500`} />
           <p className={`${hint} mt-1.5`}>Tanggal aktivasi mulai tidak dapat diubah</p>
@@ -110,7 +110,7 @@ export function NumericField({ formData, setFormData, id, label, placeholder, un
           required={id !== "max_absent" && id !== "total_class_session"}
           onChange={(e) => setFormData((prev) => ({ ...prev, [id]: Number(e.target.value) }))}
           className={`${control} !pr-12 tabular-nums ${unit === "%" ? "font-semibold" : ""}`} />
-        <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">{unit}</span>
+        <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-slate-500">{unit}</span>
       </div>
       {help && <p className={`${hint} mt-1.5`}>{help}</p>}
     </div>

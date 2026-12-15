@@ -27,22 +27,22 @@ export function ClassroomFormShell({ formData, children, editing, isLoading, han
     <div className="w-full min-w-0 text-ink">
       <header className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="!text-xl font-bold leading-[30px]">{editing ? "Edit" : "Tambah"} Kelas {formData.is_free ? "Free" : "Premium"}</h1>
-          <p className="mt-1 !text-[12.5px] leading-[19px] text-slate-500">
+          <h1 className="!text-2xl font-bold leading-8">{editing ? "Edit" : "Tambah"} Kelas {formData.is_free ? "Free" : "Premium"}</h1>
+          <p className="mt-1 !text-sm leading-5 text-slate-500">
             {description}
           </p>
         </div>
-        <span className="text-xs text-slate-500"><span className="text-red-600">*</span> Wajib diisi</span>
+        <span className="text-[13px] text-slate-500"><span className="text-red-600">*</span> Wajib diisi</span>
       </header>
       <form onSubmit={handleSubmit} className="rounded-xl border border-line bg-white">
         <div className="space-y-5 p-4 sm:p-6">{children}</div>
         <footer className="flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-line bg-slate-50 px-4 py-3 sm:px-6">
-          <p className="!text-xs leading-5 text-slate-500">
+          <p className="!text-[13px] leading-5 text-slate-500">
             {formData.is_free
               ? "Kelas Free dapat diikuti peserta secara mandiri tanpa batas kuota & presensi."
               : "Pastikan masing-masing grup bobot penilaian berjumlah tepat 100%."}
           </p>
-          <div className="ml-auto flex gap-2.5 text-[12.5px]">
+          <div className="ml-auto flex flex-wrap justify-end gap-2.5 text-[13px]">
             <button type="button" onClick={cancel}
               className="h-[38px] rounded-lg border border-lineStrong bg-white px-4 text-text hover:bg-navy50">
               Batal
