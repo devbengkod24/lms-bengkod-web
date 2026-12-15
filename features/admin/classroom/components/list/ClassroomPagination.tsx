@@ -4,7 +4,7 @@ import { RiArrowLeftSLine, RiArrowRightSLine } from "@remixicon/react";
 import type { ClassroomListModel } from "@/features/shared/classroom";
 import { pageNumbers } from "../../utils/classroomList";
 
-const button = "inline-flex size-8 items-center justify-center rounded-md border border-line text-xs hover:bg-navy50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-300";
+const button = "inline-flex size-8 items-center justify-center rounded-md border border-line text-[13px] hover:bg-navy50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-300";
 
 export function ClassroomPagination({ pagination, offset, count, total }: {
   pagination: ClassroomListModel["pagination"];
@@ -14,7 +14,7 @@ export function ClassroomPagination({ pagination, offset, count, total }: {
 }) {
   const { currentPage, totalPages, pageSize, setPageSize, setCurrentPage } = pagination;
   return (
-    <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3 text-xs text-slate-500">
+    <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3 text-[13px] text-slate-500">
       <div className="flex flex-wrap items-center gap-3">
         <span>
           Menampilkan {count ? `${offset + 1}–${offset + count}` : 0}{total != null && ` dari ${total}`} kelas

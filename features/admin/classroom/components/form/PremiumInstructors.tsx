@@ -52,7 +52,7 @@ export function PremiumInstructors({ formData, setFormData, options, lecture, ed
             </div>
           )}
         </div>
-        {invalid && <p className="mt-1 !text-xs text-red-600">Pilih dosen dari dropdown ↑</p>}
+        {invalid && <p className="mt-1 !text-[13px] text-red-600">Pilih dosen dari dropdown ↑</p>}
       </div>
     </>
   );

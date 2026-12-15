@@ -27,7 +27,7 @@ export function ClassroomInformation<T extends ClassroomForm>({
         <div className="sm:col-span-2">
           <div className="flex flex-wrap justify-between gap-x-3">
             <FieldLabel id="description">Deskripsi Kelas</FieldLabel>
-            <span className="text-[11px] text-slate-500">{formData.description.length} karakter</span>
+            <span className="text-xs text-slate-500">{formData.description.length} karakter</span>
           </div>
           <textarea id="description" value={formData.description} required rows={5}
             onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
