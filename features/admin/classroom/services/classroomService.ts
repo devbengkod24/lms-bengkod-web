@@ -27,4 +27,4 @@ export function createClassroom(form: ClassroomForm) {
   return createClassroomV3({ ...form });
 }
 
-export { deleteClassroom } from "@/app/api/kelas";
+export { deleteClassroom, finishClassroomV3, reopenClassroomV3 } from "@/app/api/kelas";
