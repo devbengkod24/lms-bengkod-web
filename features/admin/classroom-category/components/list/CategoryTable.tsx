@@ -4,12 +4,13 @@ import type { Category } from "../../types";
 
 interface Props {
   classroomCategoryData?: Category[];
+  offset: number;
   openDeleteModal: (id: number, title: string) => void;
 }
 
 const action = "inline-grid size-8 shrink-0 place-items-center rounded-lg border bg-white transition-colors focus-visible:ring-2 focus-visible:ring-navy700";
 
-export function CategoryTable({ classroomCategoryData, openDeleteModal }: Props) {
+export function CategoryTable({ classroomCategoryData, offset, openDeleteModal }: Props) {
   return (
     <table aria-label="Daftar kategori kelas" className="block w-full table-fixed text-left text-sm leading-5 sm:table">
       <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 max-sm:sr-only">
@@ -30,7 +31,7 @@ export function CategoryTable({ classroomCategoryData, openDeleteModal }: Props)
         ) : classroomCategoryData.map((category, index) => (
           <tr key={category.id}
             className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-t border-slate-100 p-4 hover:bg-slate-50/70 sm:table-row sm:h-[68px]">
-            <td className="text-center text-slate-500 max-sm:hidden">{index + 1}</td>
+            <td className="text-center text-slate-500 max-sm:hidden">{offset + index + 1}</td>
             <th scope="row" className="pr-3 font-semibold text-ink [overflow-wrap:anywhere] sm:py-4">
               {category.name}
             </th>

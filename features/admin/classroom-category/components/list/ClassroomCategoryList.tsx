@@ -43,7 +43,8 @@ export function ClassroomCategoryList() {
             </span>
           )}
         </div>
-        <CategoryTable classroomCategoryData={classroomCategoryData} openDeleteModal={openDeleteModal} />
+        <CategoryTable classroomCategoryData={classroomCategoryData} openDeleteModal={openDeleteModal}
+          offset={((pagination?.current_page ?? 1) - 1) * (pagination?.per_page ?? 0)} />
         {pagination && (
           <CategoryPagination pagination={pagination} count={classroomCategoryData?.length ?? 0}
             currentPage={currentPage} setCurrentPage={setCurrentPage} />
