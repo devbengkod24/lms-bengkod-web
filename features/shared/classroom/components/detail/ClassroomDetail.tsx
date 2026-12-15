@@ -1,0 +1,42 @@
+"use client";
+
+import type { ReactNode } from "react";
+import "react-toastify/dist/ReactToastify.css";
+import SkeletonFreeDetail from "@/features/shared/skeletons/SkeletonFreeDetail";
+import SkeletonDetailKelas from "@/features/shared/skeletons/SkeletonDetailKelas";
+import type { ClassroomDetailModel } from "../../hooks/useClassroomDetail";
+import FreeClassDetailView from "./FreeClassDetailView";
+import PremiumClassDetailView from "./PremiumClassDetailView";
+
+interface Props {
+  model: ClassroomDetailModel;
+  adminPremium: ReactNode;
+  dialogs: ReactNode;
+}
+
+export function ClassroomDetail({ model, adminPremium, dialogs }: Props) {
+  const { loading, error, kelas, isFreeClass: isFreeClassFromHook } = model;
+  if (loading) {
+    if (isFreeClassFromHook === false) {
+      return <SkeletonDetailKelas />;
+    }
+    return <SkeletonFreeDetail />;
+  }
+  if (error) return <p>Kelas Tidak ditemukan</p>;
+
+  const firstKelas = kelas[0];
+  const isFreeClass = (firstKelas?.classroom as any)?.is_free === true;
+
+  if (isFreeClass && firstKelas) {
+    return <FreeClassDetailView model={model} kelasItem={firstKelas} />;
+  }
+
+  return (
+    <>
+      {model.role_user === "admin" && firstKelas ? adminPremium : kelas.map((kelasItem, index) => (
+        <PremiumClassDetailView key={index} model={model} kelasItem={kelasItem} />
+      ))}
+      {dialogs}
+    </>
+  );
+}

@@ -1,0 +1,93 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { ClassroomData, Assignment } from "@/app/interface/Kelas";
+import { requestClassroomDetail, mapClassroomDetail } from "../services/classroomDetailService";
+import { UseClassroomOptions } from "../types/classroomDetail";
+
+import Cookies from "js-cookie";
+import type ApexCharts from "apexcharts";
+import { useClassroomStudents } from "./useClassroomStudents";
+import { useClassroomActivities } from "./useClassroomActivities";
+
+const ITEMS_PER_PAGE = 5;
+
+export function useClassroomDetail({ classroomId, role_user, access }: UseClassroomOptions) {
+  const [kelas, setKelas] = useState<ClassroomData[]>([]);
+  const [tugas, setTugas] = useState<Assignment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [isFreeClass, setIsFreeClass] = useState<boolean | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPageInfo, setCurrentPageInfo] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [activeSection, setActiveSection] = useState("pertemuan");
+  const [isMobile, setIsMobile] = useState(false);
+  const today = new Date().toISOString().split("T")[0];
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 650);
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const fetchClassrooms = useCallback(async () => {
+    try {
+      const { assignments, detail } = requestClassroomDetail(
+        classroomId, role_user, searchTerm, currentPage, ITEMS_PER_PAGE,
+      );
+      const response = await detail;
+      const rawData = response.data?.data ?? response.data;
+      const classroom = rawData.classroom ?? rawData;
+      setIsFreeClass(classroom?.is_free === true);
+
+      const assignmentResponse = await assignments;
+
+      const transformedData = await mapClassroomDetail(rawData);
+      setKelas([transformedData]);
+
+      const assignmentRaw = assignmentResponse.data?.data ?? assignmentResponse.data;
+      setTugas(Array.isArray(assignmentRaw) ? assignmentRaw : []);
+      setTotalPages(assignmentResponse.data?.meta?.pagination?.total_pages ?? 1);
+    } catch (err) {
+      setError("Failed to fetch classrooms");
+    } finally {
+      setLoading(false);
+    }
+  }, [classroomId, role_user, searchTerm, currentPage]);
+
+  useEffect(() => { fetchClassrooms(); }, [fetchClassrooms, currentPageInfo]);
+
+  useEffect(() => { if (kelas[0]) Cookies.set("current_classroom_id", kelas[0].classroom.id.toString()); }, [kelas]);
+
+  const chartOptions: ApexCharts.ApexOptions = {
+    series: [{ name: "Kehadiran", data: kelas.flatMap((k) => k.presences.map((p) => (p.attendance_count !== 0 ? p.attendance_count : null))) }],
+    chart: { height: 180, type: "line", zoom: { enabled: false } },
+    dataLabels: { enabled: false },
+    stroke: { curve: "straight" },
+    grid: { row: { colors: ["#f3f3f3", "transparent"], opacity: 0.5 } },
+    xaxis: { categories: kelas.flatMap((k) => k.presences.map((p) => `Pertemuan ${p.week}`)) },
+  };
+
+  const context = { classroomId, role_user, access, kelas, fetchClassrooms };
+  const activities = useClassroomActivities(context);
+  const students = useClassroomStudents({ ...context, setSearchTerm });
+
+  const dataInfo = kelas[0]?.class_informations ?? [];
+  const filteredDataInfo = dataInfo.filter((info) => info.title.toLowerCase().includes(searchTerm.toLowerCase()));
+  const totalPagesInfo = Math.ceil(filteredDataInfo.length / ITEMS_PER_PAGE);
+  const currentDataInfo = filteredDataInfo.slice((currentPageInfo - 1) * ITEMS_PER_PAGE, currentPageInfo * ITEMS_PER_PAGE);
+
+  return {
+    classroomId, role_user, chartOptions, currentDataInfo, totalPagesInfo,
+    kelas, tugas, loading, error, searchTerm, setSearchTerm, currentPage, setCurrentPage,
+    currentPageInfo, setCurrentPageInfo, totalPages, activeSection, setActiveSection,
+    isMobile, fetchClassrooms, today, isFreeClass,
+    ...activities,
+    ...students,
+  };
+}
+
+export type ClassroomDetailModel = ReturnType<typeof useClassroomDetail>;
