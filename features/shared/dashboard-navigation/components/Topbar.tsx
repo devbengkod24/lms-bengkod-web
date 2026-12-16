@@ -36,6 +36,7 @@ export function Topbar({ breadcrumbItems = [], role, onToggleSidebar }: TopbarPr
             type="button"
             variant="ghost"
             size="icon"
+            data-sidebar="trigger"
             aria-label="Buka atau tutup sidebar"
             onClick={onToggleSidebar}
           >
