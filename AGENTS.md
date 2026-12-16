@@ -13,6 +13,7 @@ Instruksi permanen untuk AI coding agent saat bekerja di repo frontend ini. Acua
 
 | Dokumen | Status | Aturan Pakai |
 |---|---|---|
+| [Panduan kerja tim FE dan AI](./docs/FE_TEAM_AI_GUIDE.md) | **Aktif (Alur kerja)** | Baca sebelum memulai tugas frontend. Gunakan kartu tugas untuk menentukan lingkup dan kriteria penerimaan, lalu ikuti panduan pengujian dan review sesuai tahap yang diminta. |
 | `docs/DESIGN_SYSTEM_AND_STANDARDS.md` | **Tambahan (jika tersedia)** | Acuan Design System V3 (`fondasi-v3`), migrasi role, struktur fitur, dan workflow PR. Jika file belum tersedia pada checkout, gunakan aturan dalam `AGENTS.md` ini. |
 | `docs/FEATURES_BASED_COMPONENTS.md` | **Aktif (Struktur)** | Ikuti pola folder `features/<role>/<fitur>/`, `index.ts` barrel, batas 200 baris, dan *no cross-role leaks*. **Abaikan** bagian paket yang belum terpasang di `package.json`. |
 | `dokumentasi.md` | **Aktif (Kontrak Editor)** | Aturan fragment URL gambar `#w=...&a=...` di `app/lib/imageLayout.ts`. |
