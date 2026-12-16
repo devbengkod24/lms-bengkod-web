@@ -1,0 +1,137 @@
+import assert from "node:assert/strict";
+import test, { type TestContext } from "node:test";
+import axios from "axios";
+import Cookies from "js-cookie";
+import {
+  createPathCategory,
+  deletePathCategory,
+  getAllPathCategories,
+  getPathCategoryDetail,
+  updatePathCategory,
+} from "../app/api/pathCategory";
+import {
+  loadPathCategories,
+  loadPathCategory,
+  removePathCategory,
+  savePathCategory,
+} from "../features/admin/path-category/services/pathCategoryService";
+import { rowNumber, toListResult } from "../features/admin/path-category/utils/pathCategoryList";
+import { toPathCategoryForm } from "../features/admin/path-category/utils/pathCategoryForm";
+
+type Call = { method: string; url: string; body?: unknown };
+
+const BASE = "/api/v3/admin/path-categories";
+const apiPath = (url: string) => url.slice(url.indexOf("/api/"));
+
+function recordRequests(t: TestContext, body: unknown = { data: [] }) {
+  const calls: Call[] = [];
+  t.mock.method(Cookies, "get", () => "test");
+  t.mock.method(axios, "get", async (url: string) => {
+    calls.push({ method: "GET", url: apiPath(url) });
+    return { data: body };
+  });
+  t.mock.method(axios, "post", async (url: string, data: unknown) => {
+    calls.push({ method: "POST", url: apiPath(url), body: data });
+    return { data: body };
+  });
+  t.mock.method(axios, "put", async (url: string, data: unknown) => {
+    calls.push({ method: "PUT", url: apiPath(url), body: data });
+    return { data: body };
+  });
+  t.mock.method(axios, "delete", async (url: string) => {
+    calls.push({ method: "DELETE", url: apiPath(url) });
+    return { data: body };
+  });
+  return calls;
+}
+
+const form = { name: "Web Developer", description: "Baris 1\nBaris 2" };
+
+test("daftar kategori mengirim page, search, per_page dan melewati search kosong", async t => {
+  const calls = recordRequests(t);
+  await getAllPathCategories(2, "C++ & UI", 25);
+  await getAllPathCategories(1, "", 10);
+  await getAllPathCategories();
+  assert.deepEqual(calls, [
+    { method: "GET", url: `${BASE}?page=2&search=C%2B%2B+%26+UI&per_page=25` },
+    { method: "GET", url: `${BASE}?page=1&per_page=10` },
+    { method: "GET", url: `${BASE}?page=1&per_page=10` },
+  ]);
+});
+
+test("detail, tambah, simpan, dan hapus memakai metode, URL, dan body yang sama", async t => {
+  const calls = recordRequests(t);
+  await getPathCategoryDetail(7);
+  await createPathCategory(form);
+  await updatePathCategory(7, form);
+  await deletePathCategory(7);
+  assert.deepEqual(calls, [
+    { method: "GET", url: `${BASE}/7` },
+    { method: "POST", url: BASE, body: form },
+    { method: "PUT", url: `${BASE}/7`, body: form },
+    { method: "DELETE", url: `${BASE}/7` },
+  ]);
+});
+
+test("service mengirim request yang sama dengan wrapper lama", async t => {
+  const calls = recordRequests(t);
+  await loadPathCategories(2, "C++ & UI", 25);
+  await loadPathCategory(7);
+  await savePathCategory(form);
+  await savePathCategory(form, 7);
+  await removePathCategory(7);
+  assert.deepEqual(calls, [
+    { method: "GET", url: `${BASE}?page=2&search=C%2B%2B+%26+UI&per_page=25` },
+    { method: "GET", url: `${BASE}/7` },
+    { method: "POST", url: BASE, body: form },
+    { method: "PUT", url: `${BASE}/7`, body: form },
+    { method: "DELETE", url: `${BASE}/7` },
+  ]);
+});
+
+test("pesan sukses memakai meta.message BE, lalu teks bawaan bila kosong", async t => {
+  recordRequests(t, { meta: { message: "Pesan dari BE" } });
+  assert.equal(await savePathCategory(form), "Pesan dari BE");
+  assert.equal(await removePathCategory(7), "Pesan dari BE");
+  t.mock.restoreAll();
+
+  recordRequests(t, {});
+  assert.equal(await savePathCategory(form), "Berhasil tambah kategori learning path");
+  assert.equal(await savePathCategory(form, 7), "Berhasil simpan kategori learning path");
+  assert.equal(await removePathCategory(7), "Berhasil menghapus kategori learning path");
+});
+
+test("detail mengembalikan data kategori atau undefined bila respons tanpa data", async t => {
+  recordRequests(t, { data: { id: 7, name: "Web", description: null } });
+  assert.deepEqual(await loadPathCategory(7), { id: 7, name: "Web", description: null });
+  t.mock.restoreAll();
+
+  recordRequests(t, {});
+  assert.equal(await loadPathCategory(7), undefined);
+});
+
+test("hasil daftar: tanpa data diabaikan, tanpa paginasi dianggap 1 halaman", () => {
+  assert.equal(toListResult(undefined), undefined);
+  assert.equal(toListResult({ meta: {} } as never), undefined);
+  const rows = [{ id: 1, name: "Web", description: null }];
+  assert.deepEqual(toListResult({ data: rows } as never), { rows, totalPages: 1 });
+  const meta = { pagination: { total: 25, per_page: 10, current_page: 1, total_pages: 3 } };
+  assert.deepEqual(toListResult({ data: rows, meta } as never), { rows, totalPages: 3 });
+});
+
+test("nomor baris mengikuti halaman dan ukuran halaman", () => {
+  assert.equal(rowNumber(1, 10, 0), 1);
+  assert.equal(rowNumber(3, 25, 4), 55);
+});
+
+test("form tambah kosong; form edit hanya mengambil nama dan deskripsi apa adanya", () => {
+  assert.deepEqual(toPathCategoryForm(), { name: "", description: "" });
+  assert.deepEqual(toPathCategoryForm({ name: " Web ", description: "Baris 1\nBaris 2" }), {
+    name: " Web ",
+    description: "Baris 1\nBaris 2",
+  });
+  assert.deepEqual(toPathCategoryForm({ name: "Mobile", description: null as never }), {
+    name: "Mobile",
+    description: "",
+  });
+});
