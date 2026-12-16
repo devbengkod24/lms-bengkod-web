@@ -3,39 +3,66 @@
 @tailwind utilities;
 
 /* =========================================================
-   SHADCN / TOKEN V3 (fondasi-v3) — variabel dipetakan ke warna V3
+   SHADCN (dipetakan ke Tema Portal Alumni) + TOKEN LAMA
 ========================================================= */
 
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 221 25% 23%;
+    --foreground: 220 4.3% 13.5%;
     --card: 0 0% 100%;
-    --card-foreground: 221 25% 23%;
+    --card-foreground: 220 4.3% 13.5%;
     --popover: 0 0% 100%;
-    --popover-foreground: 221 25% 23%;
-    --primary: 224 64% 33%;
+    --popover-foreground: 220 4.3% 13.5%;
+    --primary: 216.2 40.2% 38%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 37% 97%;
-    --secondary-foreground: 221 25% 23%;
-    --muted: 220 37% 97%;
-    --muted-foreground: 221 25% 23%;
-    --accent: 221 74% 92%;
-    --accent-foreground: 226 66% 22%;
-    --destructive: 4 76% 40%;
+    --secondary: 220 15.8% 96.3%;
+    --secondary-foreground: 220 4.3% 13.5%;
+    --muted: 220 15.8% 96.3%;
+    --muted-foreground: 215 13.8% 34.1%;
+    --accent: 215.3 73.9% 95.5%;
+    --accent-foreground: 216.2 40.2% 38%;
+    --destructive: 0 65.8% 54.1%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 26% 91%;
-    --input: 220 26% 91%;
-    --ring: 224 64% 33%;
+    --border: 230 12% 90.2%;
+    --input: 230 12% 90.2%;
+    --ring: 216.2 40.2% 38%;
     --radius: 0.5rem;
-    --sidebar-background: 226 66% 22%;
-    --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 224 64% 33%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 215.6 15.8% 39.6%;
+    --sidebar-primary: 216.2 40.2% 38%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 39 100% 66%;
-    --sidebar-accent-foreground: 39 100% 21%;
-    --sidebar-border: 224 64% 33%;
-    --sidebar-ring: 39 100% 66%;
+    --sidebar-accent: 215.3 73.9% 95.5%;
+    --sidebar-accent-foreground: 216.2 40.2% 38%;
+    --sidebar-border: 230 12% 90.2%;
+    --sidebar-ring: 216.2 40.2% 38%;
+
+    /* Token lama (primary1..5, neutral1..6) sebagai triplet RGB; nilai asli. */
+    --legacy-primary1: 30 58 138;
+    --legacy-primary2: 29 78 216;
+    --legacy-primary3: 59 130 246;
+    --legacy-primary4: 147 197 253;
+    --legacy-primary5: 219 234 254;
+    --legacy-neutral1: 70 73 78;
+    --legacy-neutral2: 85 88 94;
+    --legacy-neutral3: 107 110 118;
+    --legacy-neutral4: 222 223 225;
+    --legacy-neutral5: 244 244 244;
+    --legacy-neutral6: 255 255 255;
+  }
+
+  /* Area dashboard (DashboardShell): token lama dialihkan ke palet Portal Alumni. */
+  .portal-theme {
+    --legacy-primary1: 58 89 136;
+    --legacy-primary2: 73 109 168;
+    --legacy-primary3: 50 110 206;
+    --legacy-primary4: 183 200 224;
+    --legacy-primary5: 235 242 252;
+    --legacy-neutral1: 33 34 36;
+    --legacy-neutral2: 75 85 99;
+    --legacy-neutral3: 107 114 128;
+    --legacy-neutral4: 227 228 233;
+    --legacy-neutral5: 244 245 247;
   }
 }
 

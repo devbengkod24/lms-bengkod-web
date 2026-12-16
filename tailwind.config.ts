@@ -1,5 +1,8 @@
 import type { Config } from "tailwindcss";
 
+// Nilai asli ada di :root (app/globals.css); area dashboard menimpanya lewat `.portal-theme`.
+const legacyColor = (name: string): string => `rgb(var(--legacy-${name}) / <alpha-value>)`;
+
 const config: Config = {
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -10,21 +13,21 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        primary1: "#1E3A8A",
-        primary2: "#1D4ED8",
-        primary3: "#3B82F6",
-        primary4: "#93C5FD",
-        primary5: "#DBEAFE",
+        primary1: legacyColor("primary1"),
+        primary2: legacyColor("primary2"),
+        primary3: legacyColor("primary3"),
+        primary4: legacyColor("primary4"),
+        primary5: legacyColor("primary5"),
         secondary1: "#FFC150",
         secondary2: "#FFCD73",
         secondary3: "#FFE0A8",
         secondary4: "#DEDFE1",
-        neutral1: "#46494E",
-        neutral2: "#55585E",
-        neutral3: "#6B6E76",
-        neutral4: "#DEDFE1",
-        neutral5: "#F4F4F4",
-        neutral6: "#FFFFFF",
+        neutral1: legacyColor("neutral1"),
+        neutral2: legacyColor("neutral2"),
+        neutral3: legacyColor("neutral3"),
+        neutral4: legacyColor("neutral4"),
+        neutral5: legacyColor("neutral5"),
+        neutral6: legacyColor("neutral6"),
         red1: "#B00B0B",
         red2: "#D73D3D",
         red3: "#FCC6CD",
@@ -59,6 +62,26 @@ const config: Config = {
         warning: "#A44A00",
         danger: "#B42318",
         dangerBg: "#FDECEA",
+        // Tema Portal Alumni (docs DESIGN.md di alumni-bengkod-web), dipakai bila `portal-theme` aktif
+        portal: {
+          canvas: "#F8FAFC",
+          surface: "#FFFFFF",
+          subtle: "#F4F5F7",
+          line: "#E3E4E9",
+          navy: "#3A5988",
+          "navy-hover": "#496DA8",
+          "navy-pressed": "#2F4B76",
+          blue: "#326ECE",
+          tint: "#EBF2FC",
+          headline: "#0C1117",
+          body: "#212224",
+          muted: "#4B5563",
+          "nav-muted": "#556275",
+          placeholder: "#91969C",
+          logout: "#FFF0F1",
+          "logout-hover": "#FFE4E7",
+          "logout-text": "#BE3443",
+        },
         // Variabel shadcn (dipetakan ke CSS var di app/globals.css)
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -73,7 +96,7 @@ const config: Config = {
           DEFAULT: "hsl(var(--secondary))",
           foreground: "hsl(var(--secondary-foreground))",
         },
-        muted: { DEFAULT: "hsl(var(--muted))", foreground: "#586176" },
+        muted: { DEFAULT: "hsl(var(--muted))", foreground: "hsl(var(--muted-foreground))" },
         accent: {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
@@ -100,6 +123,14 @@ const config: Config = {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+      },
+      fontFamily: {
+        portal: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
+      },
+      boxShadow: {
+        portal: "0 4px 18px rgb(15 23 42 / 0.05)",
+        "portal-sm": "0 1px 2px rgb(15 23 42 / 0.05)",
+        "portal-lg": "0 10px 28px rgb(15 23 42 / 0.14)",
       },
       borderRadius: {
         lg: "var(--radius)",
