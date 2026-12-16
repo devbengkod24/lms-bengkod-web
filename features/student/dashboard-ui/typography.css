@@ -1,0 +1,13 @@
+[data-student-v3] {
+  font-family: var(--student-font-inter), sans-serif;
+}
+
+[data-student-v3] :is(h1, h2, h3, h4, [data-statistic], [data-student-action]) {
+  font-family: var(--student-font-poppins), sans-serif;
+}
+
+[data-student-v3] code,
+[data-student-v3] pre,
+[data-student-v3] .font-mono {
+  font-family: var(--student-font-mono), monospace;
+}
