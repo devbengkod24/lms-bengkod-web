@@ -50,7 +50,7 @@ export function TopbarBreadcrumb({ items }: TopbarBreadcrumbProps) {
   const showsSeparatorOnMobile = new Set(mobileSeparatorIndexes);
 
   return (
-    <Breadcrumb className="min-w-0">
+    <Breadcrumb className="flex h-11 min-w-0 items-center rounded-full border border-portal-line bg-white px-4 shadow-portal-sm">
       <BreadcrumbList className="flex-nowrap">
         {collapsedIndexes.length > 0 && (
           <UiBreadcrumbItem className="lg:hidden">
@@ -89,7 +89,7 @@ export function TopbarBreadcrumb({ items }: TopbarBreadcrumbProps) {
                 {item.loading ? (
                   <Skeleton className="h-4 w-20" />
                 ) : isLast ? (
-                  <BreadcrumbPage className="max-w-[16rem] truncate">{item.text}</BreadcrumbPage>
+                  <BreadcrumbPage className="max-w-[16rem] truncate font-medium text-portal-headline">{item.text}</BreadcrumbPage>
                 ) : item.href ? (
                   <BreadcrumbLink asChild>
                     <Link className="max-w-[10rem] truncate" href={item.href}>

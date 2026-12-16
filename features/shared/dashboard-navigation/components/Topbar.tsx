@@ -33,13 +33,15 @@ export function Topbar({ breadcrumbItems = [], role, onToggleSidebar }: TopbarPr
   const resolvedRole = role || normalizeRole(Cookies.get("user_role"));
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4 lg:px-6">
+    <header className="sticky top-0 z-40 flex h-[76px] shrink-0 items-center justify-between gap-3 bg-portal-canvas px-4 lg:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         {onToggleSidebar && (
           <Button
             type="button"
             variant="ghost"
             size="icon"
+            className="h-11 w-11 shrink-0 rounded-full border border-portal-line bg-white text-portal-muted shadow-portal-sm hover:bg-portal-subtle"
+            data-sidebar="trigger"
             aria-label="Buka atau tutup sidebar"
             onClick={onToggleSidebar}
           >
@@ -48,7 +50,7 @@ export function Topbar({ breadcrumbItems = [], role, onToggleSidebar }: TopbarPr
         )}
         <TopbarBreadcrumb items={breadcrumbItems} />
       </div>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-3">
         <NotificationSlot />
         <ProfileMenu role={resolvedRole} />
       </div>

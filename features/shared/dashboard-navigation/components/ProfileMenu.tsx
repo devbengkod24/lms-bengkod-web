@@ -23,6 +23,14 @@ export interface ProfileMenuProps {
   role: string;
 }
 
+const ROLE_LABEL: Record<string, string> = {
+  superadmin: "Superadmin",
+  admin: "Admin",
+  dosen: "Dosen",
+  asisten: "Asisten",
+  student: "Mahasiswa",
+};
+
 interface ProfileState {
   name: string;
   email: string;
@@ -51,19 +59,25 @@ export function ProfileMenu({ role }: ProfileMenuProps) {
   }, []);
 
   if (profile.loading) {
-    return <Skeleton className="h-9 w-9 rounded-full" />;
+    return <Skeleton className="h-11 w-11 rounded-full sm:w-56" />;
   }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Buka menu profil"
-        className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex h-11 items-center gap-2.5 rounded-full border border-portal-line bg-white p-1 text-left shadow-portal-sm transition-colors hover:bg-portal-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 sm:pr-4"
       >
-        <Avatar>
-          {profile.image && <AvatarImage src={profile.image} alt={profile.name || "Foto profil"} />}
+        <Avatar className="h-9 w-9">
+          {profile.image && <AvatarImage src={profile.image} alt="" />}
           <AvatarFallback>{getInitials(profile.name)}</AvatarFallback>
         </Avatar>
+        <span className="hidden min-w-0 flex-col sm:flex">
+          <span className="max-w-[10rem] truncate text-[13px] font-semibold leading-tight text-portal-headline">
+            {profile.name || "Akun saya"}
+          </span>
+          <span className="text-[11.5px] leading-tight text-portal-muted">{ROLE_LABEL[role] ?? role}</span>
+        </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel className="flex flex-col gap-0.5 font-normal">

@@ -40,9 +40,9 @@ export function DashboardShell({
     : navChildrenProp;
 
   return (
-    <SidebarProvider open={open} onOpenChange={setOpen}>
+    <SidebarProvider open={open} onOpenChange={setOpen} className="portal-theme bg-portal-canvas font-portal text-portal-body">
       <AppSidebar role={role} navChildren={navChildren} sidebarActions={sidebarActions} />
-      <SidebarInset>
+      <SidebarInset className="bg-portal-canvas">
         <ShellTopbar breadcrumbItems={breadcrumbItems} role={role} />
         <main className={contentClassName}>{children}</main>
         <DashboardFooter variant={footerVariant} />

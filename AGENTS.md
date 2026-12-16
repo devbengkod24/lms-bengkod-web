@@ -81,6 +81,15 @@ Saat menambah token ke `tailwind.config.ts`, **lakukan secara aditif** — janga
 - **Layout:** desktop `1440px`, sidebar `264px` (`#13255E`), topbar `64px`, konten `#F4F6FA` padding `32px`, gap `24px`. Ruang belajar kursus: silabus kiri + area baca `760px`.
 - **3 Keadaan Data Wajib:** setiap daftar/tabel/fetch baru wajib menangani `Kosong`, `Memuat`, dan `Galat` (jelaskan penyebab + langkah lanjutan), bukan hanya happy path.
 
+## Tema Portal Alumni (kerangka dashboard)
+
+Redesain mengikuti Portal Alumni (spesifikasi: `../alumni-bengkod-web/docs/DESIGN.md`). Kerangka `DashboardShell` sudah memakainya: font Inter, primer `#3A5988`, kanvas `#F8FAFC`, sidebar putih melayang 252px, topbar pill 76px, radius 8/12/16/18/20.
+
+- Tema aktif lewat kelas `portal-theme` di pembungkus `DashboardShell`. Di dalamnya token lama `primary1..5` dan `neutral1..6` bernilai palet Alumni (variabel `--legacy-*` di `app/globals.css`). Di luarnya (landing, auth) nilai lama tidak berubah sampai fasenya dikerjakan.
+- Token baru berawalan `portal-`: `bg-portal-canvas`, `text-portal-headline`, `border-portal-line`, `shadow-portal`, `font-portal`. Halaman baru atau redesign memakainya, bukan heksa mentah atau `gray-*`.
+- Token V3 (`navy*`, `amber*`, `ink`, `line`, dst.) tidak lagi dipakai kerangka. Jangan dihapus sebelum PL memutuskan.
+- Konten portal Radix (dropdown, sheet, tooltip) berada di luar pembungkus tema, jadi `font-portal` dipasang di primitive-nya.
+
 ## Self-Check Sebelum Menyelesaikan Tugas
 
 - [ ] Tidak mematahkan route lama di `dashboard/[user]/` maupun token/komponen V2 yang masih dipakai.

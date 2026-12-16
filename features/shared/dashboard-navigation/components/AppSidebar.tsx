@@ -20,8 +20,9 @@ export interface AppSidebarProps {
 /**
  * Urutan dipertahankan dari Aside legacy: logo, menu, separator, lalu
  * `sidebarActions` (mis. tombol "Lihat Panduan Lagi" student) dan "Keluar".
- * Latar navy900 dan lebar 264px berasal dari token sidebar default
- * (`app/globals.css`, `SIDEBAR_WIDTH`), tidak perlu kelas tambahan.
+ * Tampilan mengikuti Portal Alumni: kotak putih melayang (inset 20px kiri,
+ * 16px atas dan bawah), lebar 252px. Warnanya dari token sidebar
+ * (`app/globals.css`), lebarnya dari `SIDEBAR_WIDTH`.
  *
  * `z-30` menimpa `z-10` bawaan primitif (`ui/sidebar/sidebar.tsx`) lewat
  * `twMerge` supaya sidebar desktop tetap di atas bar fixed legacy ber-`z-10`
@@ -31,16 +32,16 @@ export function AppSidebar({ role, navChildren, sidebarActions }: AppSidebarProp
   const items = getNavigation(role);
 
   return (
-    <Sidebar className="z-30">
-      <SidebarHeader className="items-center justify-center py-6">
+    <Sidebar variant="floating" className="z-30 py-4 pl-5 pr-3">
+      <SidebarHeader className="items-center justify-center px-4 pb-3 pt-5">
         <Link href="/">
           <Image src="/logo/bengkelkoding-text.png" alt="Bengkel Koding" width={120} height={120} />
         </Link>
       </SidebarHeader>
-      <SidebarContent className="px-2">
+      <SidebarContent className="px-3">
         <NavMenu items={items} role={role} navChildren={navChildren} />
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="p-3">
         <Separator className="mb-2 bg-sidebar-border" />
         <SidebarMenu>
           {sidebarActions && <SidebarMenuItem>{sidebarActions}</SidebarMenuItem>}
