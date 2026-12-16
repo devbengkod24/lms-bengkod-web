@@ -6,7 +6,7 @@ import { useIsMobile } from "@/features/shared/hooks/use-mobile"
 import { cn } from "@/features/shared/lib/utils"
 import { TooltipProvider } from "@/features/shared/ui/tooltip"
 
-export const SIDEBAR_WIDTH = "16.5rem"
+export const SIDEBAR_WIDTH = "17.75rem"
 export const SIDEBAR_WIDTH_MOBILE = "18rem"
 export const SIDEBAR_WIDTH_ICON = "3rem"
 
