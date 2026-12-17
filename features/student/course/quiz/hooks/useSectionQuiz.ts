@@ -1,5 +1,6 @@
 "use client";
 
+import { chooseCourseClassroomMessage } from "@/app/lib/classroom";
 import { useKursusContext } from "@/features/shared/kursus/KursusContext";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useState, useRef } from "react";
@@ -13,7 +14,7 @@ import type { QuizConfig, QuizQuestions, QuizStatus } from "../types/quiz";
 import { useSectionQuizLoader } from "./useSectionQuizLoader";
 
 export function useSectionQuiz() {
-  const { sections, addCompletedItem, isClassExpired } = useKursusContext();
+  const { sections, addCompletedItem, isClassExpired, activeClassroomId } = useKursusContext();
   const pathname = usePathname();
   const router = useRouter();
   const pathParts = pathname.split("/");
@@ -65,8 +66,7 @@ export function useSectionQuiz() {
   const submitAnswers = async (answers: SubmitAnswer[]) => {
     autoSubmitCalledRef.current = true;
     try {
-      const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
-      await submitQuizAnswer(idKursus, "section", quizId, answers, classroomId);
+      await submitQuizAnswer(idKursus, "section", quizId, answers, activeClassroomId);
     } catch (error) {
       autoSubmitCalledRef.current = false;
       toast.error(getApiErrorMessage(error, "Gagal submitting quiz. Silakan coba lagi."));
@@ -156,6 +156,10 @@ export function useSectionQuiz() {
   }));
 
   async function startAttempt() {
+    if (isStudent && activeClassroomId === null) {
+      toast.error(chooseCourseClassroomMessage);
+      return;
+    }
     autoSubmitCalledRef.current = false;
     latestAnswersRef.current = [];
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { RiAwardLine, RiFileList3Line, RiFileLine, RiLineChartLine } from "@remixicon/react";
 import { Button } from "@/features/shared/ui";
 import type { ClassroomAssignmentSummary } from "../../types";
+import { withCourseClassroom } from "@/app/lib/classroom";
 import { getQuizUrl } from "./gradeValues";
 
 type Score = number | string | null | undefined;
@@ -48,17 +49,16 @@ function dateLabel(value?: string, withTime = false) {
   return day + ", " + time + " WIB";
 }
 
-function GradeRow({ item, assignment, classroomId, isClassClosed }: {
-  item: GradeItem; assignment?: ClassroomAssignmentSummary; classroomId?: number; isClassClosed?: boolean;
+function GradeRow({ item, assignment, classroomId, isAssignment, isClassClosed }: {
+  item: GradeItem; assignment?: ClassroomAssignmentSummary; classroomId: number; isAssignment: boolean; isClassClosed?: boolean;
 }) {
   const score = formatGrade(item.best_score ?? item.score);
-  const isAssignment = classroomId !== undefined;
   const isExam = item.type === "uts" || item.type === "uas";
   const submitted = Boolean(item.task_id || item.submitted_at || assignment?.submission_id || assignment?.is_uploaded || assignment?.tasks?.is_submitted ||
     ["SUBMITTED", "PENDING_GRADING", "GRADED", "COMPLETED"].includes(assignment?.status ?? ""));
   const locked = item.is_locked || item.status === "LOCKED" || isClassClosed;
   const canStart = score === null && !locked && (isAssignment ? !submitted && Boolean(item.id) : item.status === "NOT_SUBMITTED" && Boolean(item.course_id && item.id));
-  const href = isAssignment ? "/dashboard/student/classroom/" + classroomId + "/assignment/" + item.id : getQuizUrl(item);
+  const href = isAssignment ? "/dashboard/student/classroom/" + classroomId + "/assignment/" + item.id : withCourseClassroom(getQuizUrl(item), { classroomId });
   const deadline = dateLabel(assignment?.end_time || assignment?.deadline, true);
   const submittedOn = dateLabel(item.submitted_at);
   const detail = score !== null && submittedOn ? "Dikumpulkan " + submittedOn : deadline ? "Tenggat: " + deadline : null;
@@ -81,19 +81,19 @@ function GradeRow({ item, assignment, classroomId, isClassClosed }: {
   );
 }
 
-export function GradeRows({ items, assignments = [], classroomId, isClassClosed }: {
-  items: GradeItem[]; assignments?: ClassroomAssignmentSummary[]; classroomId?: number; isClassClosed?: boolean;
+export function GradeRows({ items, assignments, classroomId, isClassClosed }: {
+  items: GradeItem[]; assignments?: ClassroomAssignmentSummary[]; classroomId: number; isClassClosed?: boolean;
 }) {
   if (items.length === 0) return <p className="px-4 py-3 text-xs text-muted-foreground">Belum ada penilaian di bagian ini.</p>;
   return <ul className="divide-y divide-line/70">{items.map((item, index) => (
-    <GradeRow key={item.id ?? index} item={item} classroomId={classroomId} isClassClosed={isClassClosed}
-      assignment={assignments.find(({ id }) => Number(id) === Number(item.id))} />
+    <GradeRow key={item.id ?? index} item={item} classroomId={classroomId} isAssignment={assignments !== undefined} isClassClosed={isClassClosed}
+      assignment={assignments?.find(({ id }) => Number(id) === Number(item.id))} />
   ))}</ul>;
 }
 
-export function ComponentBreakdown({ label, data, isClassClosed }: {
-  label: string; data?: { items?: GradeItem[] }; isClassClosed?: boolean;
+export function ComponentBreakdown({ label, data, classroomId, isClassClosed }: {
+  label: string; data?: { items?: GradeItem[] }; classroomId: number; isClassClosed?: boolean;
 }) {
   if (!data) return null;
-  return <GradePanel title={label} icon="course"><GradeRows items={data.items ?? []} isClassClosed={isClassClosed} /></GradePanel>;
+  return <GradePanel title={label} icon="course"><GradeRows items={data.items ?? []} classroomId={classroomId} isClassClosed={isClassClosed} /></GradePanel>;
 }

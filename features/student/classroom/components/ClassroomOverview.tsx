@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { useClassroomDetail } from "../hooks/useClassroomDetail";
 import StudentClassroomGrades from "./StudentClassroomGrades";
 import StudentClassroomTeacher from "./StudentClassroomTeacher";
+import { withCourseClassroom } from "@/app/lib/classroom";
 import StudentCourseCard from "./StudentCourseCard";
 
 type Classroom = ReturnType<typeof useClassroomDetail>["classroomData"];
@@ -45,7 +46,7 @@ export function ClassroomOverview({ classroom, classroomId, previewIds }: {
           <div><dt className="sr-only">Ringkasan nilai</dt><dd><StudentClassroomGrades classroomId={classroomId} /></dd></div>
         </StudentMetrics>
       </section>
-      {classroom.is_free ? <StudentCourseCard courses={classroom.courses} previewSubSectionIds={previewIds} /> : (
+      {classroom.is_free ? <StudentCourseCard classroomId={classroomId} courses={classroom.courses} previewSubSectionIds={previewIds} /> : (
         <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <StudentClassroomTeacher lecture={classroom.lecture} assistants={classroom.assistants ?? []} />
           <section className="rounded-xl border border-line bg-surface p-4">
@@ -57,7 +58,7 @@ export function ClassroomOverview({ classroom, classroomId, previewIds }: {
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {classroom.courses.map((course) => {
                   const subsection = previewIds[course.id] || course.first_article_id;
-                  const href = subsection ? `/kursus/${course.id}/sub-section/${subsection}` : `/kursus/${course.id}`;
+                  const href = withCourseClassroom(`/kursus/${course.id}/sub-section/${subsection || 1}`, { classroomId });
                   return (
                     <li key={course.id}>
                       <Link href={href} target="_blank" rel="noopener noreferrer" className="block h-full overflow-hidden rounded-lg border border-line hover:border-navy700">

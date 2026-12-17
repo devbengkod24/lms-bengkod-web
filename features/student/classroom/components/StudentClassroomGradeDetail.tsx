@@ -57,12 +57,12 @@ export default function StudentClassroomGradeDetail({ classroomId, isFree = fals
             {courseScore !== null && <strong className="text-sm tabular-nums text-navy800">{courseScore}</strong>}
           </div>}>
           {byCourse.length ? byCourse.map((course) => (
-            <CourseAccordionItem key={course.course_id} course={course} regularItems={regularItems} finalItems={finalItems}
+            <CourseAccordionItem key={course.course_id} course={course} classroomId={classroomId} regularItems={regularItems} finalItems={finalItems}
               isExpanded={expandedCourses.has(course.course_id)} onToggle={() => toggleCourse(course.course_id)} isClassClosed={isClassClosed} />
           )) : regularItems.length || finalItems.length ? (
             <div className="space-y-2 p-3">
-              {regularItems.length > 0 && <ComponentBreakdown label="Kuis Reguler" data={courseComp.breakdown.regular_items} isClassClosed={isClassClosed} />}
-              {finalItems.length > 0 && <ComponentBreakdown label="Kuis Akhir" data={courseComp.breakdown.final_quiz} isClassClosed={isClassClosed} />}
+              {regularItems.length > 0 && <ComponentBreakdown classroomId={classroomId} label="Kuis Reguler" data={courseComp.breakdown.regular_items} isClassClosed={isClassClosed} />}
+              {finalItems.length > 0 && <ComponentBreakdown classroomId={classroomId} label="Kuis Akhir" data={courseComp.breakdown.final_quiz} isClassClosed={isClassClosed} />}
             </div>
           ) : <p className="px-4 py-3 text-xs text-muted-foreground">Belum ada nilai kursus.</p>}
         </GradePanel>

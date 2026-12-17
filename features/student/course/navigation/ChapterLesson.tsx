@@ -1,4 +1,5 @@
 "use client";
+import { useKursusContext } from "@/features/shared/kursus/KursusContext";
 
 import Link from "next/link";
 import { ActiveDotCircleIcon, CompletedIcon, UncompletedIcon, getItemTypeLabel } from "./LessonStatus";
@@ -32,12 +33,13 @@ function LessonLabel({ title, type, active, completed }: { title: string; type?:
 const lessonClass = "group flex items-center gap-2.5 rounded-xl px-3 py-1.5 transition-all";
 
 export function ChapterLesson({ sub, sectionId, courseId, currentType, currentIdFromUrl, completedItems, expandedSubSections, toggleSubSection, keepOpen }: Props) {
+  const { courseHref } = useKursusContext();
   const topics = sub.sub_sub_sections ?? [];
   const active = currentType === "sub-section" && sub.id === currentIdFromUrl;
   const completedTopics = topics.filter(topic => completedItems.includes("sub_sub_section:" + topic.id)).length;
   const completed = topics.length ? completedTopics === topics.length : completedItems.includes("sub_section:" + sub.id);
   const expanded = expandedSubSections.has(sub.id);
-  const href = "/kursus/" + courseId + "/sub-section/" + sub.id;
+  const href = courseHref(`/kursus/${courseId}/sub-section/${sub.id}`);
   const row = lessonClass + (active ? " bg-[#F0F4F8]" : " hover:bg-neutral-50");
 
   if (!topics.length) {
@@ -65,7 +67,7 @@ export function ChapterLesson({ sub, sectionId, courseId, currentType, currentId
       {expanded && <div className="space-y-1 pl-4">
         {topics.map(topic => {
           const topicActive = currentType === "sub-sub-section" && topic.id === currentIdFromUrl;
-          return <Link key={topic.id} href={"/kursus/" + courseId + "/sub-sub-section/" + topic.id} onClick={() => keepOpen(sectionId, sub.id)}
+          return <Link key={topic.id} href={courseHref(`/kursus/${courseId}/sub-sub-section/${topic.id}`)} onClick={() => keepOpen(sectionId, sub.id)}
             className={lessonClass + (topicActive ? " bg-[#F0F4F8]" : " hover:bg-neutral-50")}>
             <LessonLabel title={topic.title} type={topic.type} active={topicActive} completed={completedItems.includes("sub_sub_section:" + topic.id)} />
           </Link>;

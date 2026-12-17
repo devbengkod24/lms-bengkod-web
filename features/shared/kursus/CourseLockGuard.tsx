@@ -7,6 +7,7 @@ import { QuizLockErrorPayload } from "@/app/api/kursus";
 
 interface CourseLockGuardProps {
   courseId: number;
+  courseHref?: (href: string) => string;
   children: React.ReactNode;
 }
 
@@ -30,7 +31,7 @@ function formatTime(seconds: number): string {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-export default function CourseLockGuard({ courseId, children }: CourseLockGuardProps) {
+export default function CourseLockGuard({ courseId, courseHref, children }: CourseLockGuardProps) {
   const router = useRouter();
   const [lockData, setLockData] = useState<QuizLockErrorPayload | null>(null);
   const [countdown, setCountdown] = useState<number>(0);
@@ -97,7 +98,7 @@ export default function CourseLockGuard({ courseId, children }: CourseLockGuardP
     const { active_quiz } = lockData;
     const url = buildQuizUrl(courseId, active_quiz.quiz_type, active_quiz.quiz_id);
     setLockData(null);
-    router.push(url);
+    router.push(courseHref?.(url) ?? url);
   };
 
   return (

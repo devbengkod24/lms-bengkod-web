@@ -9,7 +9,7 @@ import { useKursusContext } from "@/features/shared/kursus/KursusContext";
 import { MobileCourseSearch } from "./MobileCourseSearch";
 
 export function CourseTopbar({ studentTheme }: { studentTheme: boolean }) {
-  const { courseId, flattenedLessons, searchQuery, setSearchQuery } = useKursusContext();
+  const { courseHref, courseId, flattenedLessons, searchQuery, setSearchQuery } = useKursusContext();
   const router = useRouter();
   const [isSearchDropdownOpen, setIsSearchDropdownOpen] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
@@ -40,7 +40,7 @@ export function CourseTopbar({ studentTheme }: { studentTheme: boolean }) {
     if (e) e.preventDefault();
     if (searchResults.length > 0) {
       const target = searchResults[0];
-      router.push(`/kursus/${courseId}/${target.urlType}/${target.id}`);
+      router.push(courseHref(`/kursus/${courseId}/${target.urlType}/${target.id}`));
       setIsSearchDropdownOpen(false);
       setSearchQuery("");
     }
@@ -81,7 +81,7 @@ export function CourseTopbar({ studentTheme }: { studentTheme: boolean }) {
       searchResults.map((item) => (
         <Link
           key={`${item.urlType}-${item.id}`}
-          href={`/kursus/${courseId}/${item.urlType}/${item.id}`}
+          href={courseHref(`/kursus/${courseId}/${item.urlType}/${item.id}`)}
           onClick={onSelect}
           className="flex items-center justify-between p-2.5 rounded-xl hover:bg-[#F0F4F8] transition-colors group cursor-pointer"
         >

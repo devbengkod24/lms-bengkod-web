@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { withCourseClassroom } from "@/app/lib/classroom";
 
 interface StudentCourseCardProps {
+  classroomId: string;
   courses: Array<{
     id: number;
     title: string;
@@ -14,6 +16,7 @@ interface StudentCourseCardProps {
 }
 
 export default function StudentCourseCard({
+  classroomId,
   courses,
   previewSubSectionIds,
 }: StudentCourseCardProps) {
@@ -42,9 +45,7 @@ export default function StudentCourseCard({
                 const subId =
                   previewSubSectionIds?.[k.id] || k.first_article_id;
 
-                const href = subId
-                  ? `/kursus/${k.id}/sub-section/${subId}`
-                  : `/kursus/${k.id}`;
+                const href = withCourseClassroom(`/kursus/${k.id}/sub-section/${subId || 1}`, { classroomId });
 
                 return (
                   <Link

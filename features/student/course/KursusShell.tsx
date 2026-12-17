@@ -7,6 +7,7 @@ import CourseLockGuard from "@/features/shared/kursus/CourseLockGuard";
 import { CourseTopbar } from "./navigation/CourseTopbar";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 
 export default function KursusShell({ children }: { children: React.ReactNode }) {
   const {
@@ -14,6 +15,8 @@ export default function KursusShell({ children }: { children: React.ReactNode })
     toggleSidebar,
     setSidebarCollapsed,
     courseId,
+    courseClassroom,
+    courseHref,
     courseTitle,
     currentArticle,
     flattenedLessons,
@@ -59,7 +62,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
 
   const handlePrev = () => {
     if (prevLesson) {
-      router.push(`/kursus/${courseId}/${prevLesson.urlType}/${prevLesson.id}`);
+      router.push(courseHref(`/kursus/${courseId}/${prevLesson.urlType}/${prevLesson.id}`));
       return;
     }
     if (currentArticle?.prev) {
@@ -72,13 +75,13 @@ export default function KursusShell({ children }: { children: React.ReactNode })
             : currentArticle.prev.type === "ASSIGNMENT"
               ? "assignment"
               : "sub-section");
-      router.push(`/kursus/${courseId}/${prevType}/${currentArticle.prev.id}`);
+      router.push(courseHref(`/kursus/${courseId}/${prevType}/${currentArticle.prev.id}`));
     }
   };
 
   const handleNext = () => {
     if (nextLesson) {
-      router.push(`/kursus/${courseId}/${nextLesson.urlType}/${nextLesson.id}`);
+      router.push(courseHref(`/kursus/${courseId}/${nextLesson.urlType}/${nextLesson.id}`));
       return;
     }
     if (currentArticle?.next) {
@@ -91,12 +94,12 @@ export default function KursusShell({ children }: { children: React.ReactNode })
             : currentArticle.next.type === "ASSIGNMENT"
               ? "assignment"
               : "sub-section");
-      router.push(`/kursus/${courseId}/${nextType}/${currentArticle.next.id}`);
+      router.push(courseHref(`/kursus/${courseId}/${nextType}/${currentArticle.next.id}`));
     }
   };
 
   return (
-    <CourseLockGuard courseId={Number(courseId)}>
+    <CourseLockGuard courseId={Number(courseId)} courseHref={courseHref}>
       <div data-student-v3 data-student="true" className={studentTypography + " group/course fixed inset-0 flex h-screen w-screen flex-col overflow-hidden bg-[#F4F6F9] select-text data-[student=true]:h-dvh data-[student=true]:w-full data-[student=true]:bg-canvas"}>
         {/* ── Top Header Navbar ── */}
         <CourseTopbar studentTheme />
@@ -156,6 +159,16 @@ export default function KursusShell({ children }: { children: React.ReactNode })
 
                   {/* Content Body */}
                   <div className="flex-1 w-full pb-8">
+                    {courseClassroom === null && (
+                      <p role="status" className="mb-4 text-sm text-muted-foreground">Memeriksa kelas untuk kursus ini…</p>
+                    )}
+                    {courseClassroom?.id === null && (
+                      <div role="alert" className="mb-4 rounded-lg border border-line bg-dangerBg p-3 text-sm text-danger">
+                        Kelas untuk kursus ini belum dapat dipastikan. Pilih kelas yang sesuai di{" "}
+                        <Link href="/dashboard/student/kelas" className="font-semibold underline">menu Kelas</Link>
+                        {" "}lalu buka kembali kursusnya.
+                      </div>
+                    )}
                     {children}
                   </div>
                 </div>

@@ -1,4 +1,4 @@
-import Cookies from "js-cookie";
+import { withCourseClassroom } from "@/app/lib/classroom";
 import { RiArrowRightLine, RiTerminalBoxLine } from "@remixicon/react";
 
 export interface LastStudyItem {
@@ -25,9 +25,10 @@ export function LastStudy({ courses }: { courses: LastStudyItem[] }) {
     <div className="space-y-4">
       {courses.slice(0, 4).map((course, index) => {
         const percent = course.total_articles ? Math.min(100, Math.max(0, Math.round(course.read_count * 100 / course.total_articles))) : 0;
-        const href = course.last_sub_section_id
-          ? `/kursus/${course.id}/sub-section/${course.last_sub_section_id}`
-          : `/kursus/${course.id}`;
+        const href = withCourseClassroom(
+          `/kursus/${course.id}/sub-section/${course.last_sub_section_id || 1}`,
+          { classroomId: course.classroom_id },
+        );
         return (
           <section key={`${course.id}-${index}`} className="space-y-3 rounded-xl border border-line bg-surface p-5">
             <div className="flex items-center gap-3">
@@ -44,9 +45,6 @@ export function LastStudy({ courses }: { courses: LastStudyItem[] }) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">{course.last_sub_section_title ?? "Mulai pelajari kursus"}</p>
               <a href={href} target="_blank" rel="noopener noreferrer"
-                onClick={() => {
-                  if (course.classroom_id) Cookies.set("current_classroom_id", String(course.classroom_id), { path: "/" });
-                }}
                 data-student-action
                 className="inline-flex h-[34px] min-w-28 items-center justify-center gap-2 rounded-lg bg-navy800 px-3 text-[12.5px] font-semibold text-white hover:bg-navy700"
               >

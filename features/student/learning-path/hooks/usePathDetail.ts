@@ -1,6 +1,7 @@
 "use client";
 
 import { getAllPivotCoursesPathTaken, getDetailPathTaken, enrollPath, getCourseSectionsClient } from "../services/learning-path";
+import { withCourseClassroom } from "@/app/lib/classroom";
 import { useEffect, useState } from "react";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import type { DetailPathResponse, PivotCourseResponse } from "@/app/interface/LearningPath";
@@ -61,7 +62,7 @@ export function usePathDetail(id: number) {
         // Rute pembuka kursus tetap digunakan jika silabus gagal dimuat.
       }
     }
-    window.open(`/kursus/${courseId}/sub-section/${target || 1}?path_id=${id}`, "_blank", "noopener,noreferrer");
+    window.open(withCourseClassroom(`/kursus/${courseId}/sub-section/${target || 1}`, { pathId: id }), "_blank", "noopener,noreferrer");
   }
 
   async function enroll() {

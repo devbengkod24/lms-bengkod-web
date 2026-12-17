@@ -1,7 +1,7 @@
 import { createRequest, createPostRequest, createPutRequest } from "./request";
 import Cookies from "js-cookie";
-import { resolveClassroomId } from "@/app/lib/classroom";
-import { quizNotOpenMessage, SubmitAnswer } from "@/app/lib/quiz";
+import { chooseCourseClassroomMessage, resolveClassroomId } from "@/app/lib/classroom";
+import type { SubmitAnswer } from "@/app/lib/quiz";
 
 // ==================== TYPES ====================
 
@@ -86,33 +86,18 @@ export const submitQuizAnswer = async (
   type: string,
   item_id: number,
   answers: SubmitAnswer[],
-  classroom_id?: number
+  classroom_id?: number | null
 ): Promise<SubmitAnswerResponse> => {
-  const resolvedClassroomId =
-    (classroom_id !== undefined && classroom_id > 0)
-      ? classroom_id
-      : Number(Cookies.get("current_classroom_id") ?? 0) || (await resolveClassroomId(course_id)).id;
-
-  if (!resolvedClassroomId || Number.isNaN(resolvedClassroomId)) {
-    throw new Error(
-      "[submitQuizAnswer] classroom_id tidak bisa di-resolve. " +
-        "Pastikan Anda membuka course dari halaman Kelas atau Learning Path yang sudah di-enroll.",
-    );
+  const resolvedClassroomId = classroom_id === undefined || classroom_id === 0
+    ? Number(Cookies.get("current_classroom_id")) || (await resolveClassroomId(course_id)).id
+    : classroom_id;
+  if (!Number.isSafeInteger(resolvedClassroomId) || resolvedClassroomId < 1) {
+    throw new Error(chooseCourseClassroomMessage);
   }
 
   const url = `/api/v3/courses/${course_id}/${type}/${item_id}/submit`;
-  try {
-    const response = await createPostRequest(url, { classroom_id: resolvedClassroomId, answers });
-    return response.data || response;
-  } catch (error) {
-    // Cookie kelas bisa basi (kelas lain/akun lain): resolve ulang, kirim ulang sekali kalau kelasnya berbeda.
-    // 403 kuis belum dibuka bukan soal kelas, jadi tidak dikirim ulang.
-    if ((error as { status?: number } | null)?.status !== 403 || quizNotOpenMessage(error)) throw error;
-    const { id } = await resolveClassroomId(course_id, null, true);
-    if (!id || id === resolvedClassroomId) throw error;
-    const response = await createPostRequest(url, { classroom_id: id, answers });
-    return response.data || response;
-  }
+  const response = await createPostRequest(url, { classroom_id: resolvedClassroomId, answers });
+  return response.data || response;
 };
 
 // ==================== GRADING KURSUS (Assistant) ====================
@@ -182,12 +167,14 @@ export const autosaveQuizAnswers = async (
   type: string,
   item_id: number,
   answers: { field_id: number; value: string; selected_options?: number[] }[],
-  classroom_id?: number
+  classroom_id?: number | null
 ): Promise<{ message: string }> => {
-  const resolvedClassroomId =
-    (classroom_id !== undefined && classroom_id > 0)
-      ? classroom_id
-      : Number(Cookies.get("current_classroom_id") ?? 0);
+  const resolvedClassroomId = classroom_id === undefined || classroom_id === 0
+    ? Number(Cookies.get("current_classroom_id"))
+    : classroom_id;
+  if (!Number.isSafeInteger(resolvedClassroomId) || resolvedClassroomId < 1) {
+    throw new Error(chooseCourseClassroomMessage);
+  }
 
   const url = `/api/v3/courses/${course_id}/${type}/${item_id}/autosave`;
   const data = { classroom_id: resolvedClassroomId, answers };
