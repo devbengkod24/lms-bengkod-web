@@ -77,13 +77,13 @@ export function FeedbackListView() {
             Tinjau ulasan dan penilaian mahasiswa terhadap materi kursus di Bengkel Koding
           </p>
         </div>
-        <div className="inline-flex items-center gap-2.5 rounded-xl border border-line bg-white px-4 py-2">
-          <span className="inline-flex items-center gap-1.5 font-bold text-ink tabular-nums">
+        <div className="inline-flex items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 py-2">
+          <span className="inline-flex items-center gap-1.5 text-[15px] !font-bold text-ink tabular-nums">
             <RiStarFill size={16} className="text-amber-400" aria-hidden />
             {averageRating}
           </span>
           <span className="h-4 w-px bg-line" aria-hidden />
-          <span className="text-xs text-muted-foreground">dari {total} ulasan</span>
+          <span className="text-xs font-medium text-muted-foreground">dari {total} ulasan</span>
         </div>
       </header>
 
