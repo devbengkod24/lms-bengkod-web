@@ -2,32 +2,38 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
-import {
-  loadAllCourses,
-  loadFirstPageCourses,
-  loadLearningItemForm,
-  saveLearningItem,
-} from "../services/learningItemService";
+import { loadAllCourses, loadLearningItemEdit, saveLearningItem } from "../services/learningItemService";
 import { INVALID_ITEM_MESSAGE, validateLearningItem } from "../utils/learningItem";
-import type { CourseOption, LearningItemErrors, LearningItemFormValues } from "../types";
+import { canSubmitLoaded } from "../utils/loadError";
+import type { CourseOption, LearningItemErrors, LearningItemFormValues, LoadErrorKind } from "../types";
 
 export function useLearningItemForm(editing: boolean) {
-  const params = useParams<{ id?: string; learningItemId?: string }>();
+  const params = useParams<{ user?: string; id?: string; learningItemId?: string }>();
   const pathId = Number(params?.id);
   const itemId = editing ? Number(params?.learningItemId) : undefined;
+  const pathUrl = `/dashboard/${params?.user || "admin"}/learning-path/${params?.id}`;
 
   const [form, setForm] = useState<LearningItemFormValues>({ title: "", description: "", course_id: 0 });
   const [courses, setCourses] = useState<CourseOption[]>([{ id: 0, title: "" }]);
   const [errors, setErrors] = useState<LearningItemErrors>({});
+  const [isLoading, setIsLoading] = useState(editing);
+  const [loadError, setLoadError] = useState<LoadErrorKind | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (itemId !== undefined) {
-      // perilaku lama: tanpa try/catch, galat memuat tidak ditangani (fix/ terpisah)
-      const fetchEdit = async () => {
-        setForm(await loadLearningItemForm(pathId, itemId));
-        setCourses(await loadFirstPageCourses());
-      };
-      fetchEdit();
+      setIsLoading(true);
+      loadLearningItemEdit(pathId, itemId).then(result => {
+        if (result.status === "ready") {
+          setForm(result.value.form);
+          setCourses(result.value.courses);
+          setLoadError(null);
+        } else {
+          setLoadError(result.kind);
+          if (result.message) toast.error(result.message);
+        }
+        setIsLoading(false);
+      });
       return;
     }
     const fetchAdd = async () => {
@@ -38,13 +44,16 @@ export function useLearningItemForm(editing: boolean) {
       }
     };
     fetchAdd();
-  }, [pathId, itemId]);
+  }, [pathId, itemId, reloadKey]);
+
+  const retryLoad = () => setReloadKey(key => key + 1);
 
   const setField = <K extends keyof LearningItemFormValues>(key: K, value: LearningItemFormValues[K]) =>
     setForm(prev => ({ ...prev, [key]: value }));
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (!canSubmitLoaded(editing, isLoading, loadError !== null)) return;
     if (!editing) {
       const next = validateLearningItem(form);
       setErrors(next);
@@ -61,5 +70,5 @@ export function useLearningItemForm(editing: boolean) {
     }
   };
 
-  return { form, setField, courses, errors, handleSubmit };
+  return { form, setField, courses, errors, handleSubmit, isLoading, loadError, retryLoad, retried: reloadKey > 0, pathUrl };
 }

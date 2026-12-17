@@ -7,6 +7,9 @@ import Pagination from "@/features/shared/components/PaginationCustom";
 import { useLearningPathActions } from "../../hooks/useLearningPathActions";
 import { useLearningPathList } from "../../hooks/useLearningPathList";
 import { PAGE_SIZE_OPTIONS } from "../../utils/learningPathList";
+import type { LoadErrorKind } from "../../types";
+import { LoadErrorNotice } from "../LoadErrorNotice";
+import { StatePanel } from "../StatePanel";
 import { ArchiveLearningPathModal } from "./ArchiveLearningPathModal";
 import { ArchivedLearningPathGrid } from "./ArchivedLearningPathGrid";
 import { CategoryPills } from "./CategoryPills";
@@ -15,9 +18,22 @@ import { LearningPathSearchBar } from "./LearningPathSearchBar";
 import { PermanentDeleteLearningPathModal } from "./PermanentDeleteLearningPathModal";
 import { RestoreLearningPathModal } from "./RestoreLearningPathModal";
 
+const LOAD_ERROR_COPY: Record<LoadErrorKind, { title: string; description: string }> = {
+  connection: {
+    title: "Koneksi terputus",
+    description:
+      "Server tidak bisa dihubungi, jadi daftar learning path belum termuat. Ini bukan berarti belum ada learning path. Periksa koneksi internet, lalu coba lagi.",
+  },
+  other: {
+    title: "Daftar learning path tidak berhasil dimuat",
+    description:
+      "Server bermasalah atau akun ini tidak punya akses. Ini bukan berarti belum ada learning path. Coba lagi, atau muat ulang halaman.",
+  },
+};
+
 export function LearningPathList() {
   const {
-    list, pills, tab, changeTab, categoryId, changeCategory, handleSearchChange, refresh,
+    list, isLoading, loadError, pills, tab, changeTab, categoryId, changeCategory, handleSearchChange, refresh,
     currentPage, setCurrentPage, totalPages, pageSize, setPageSize, isSuperadmin,
   } = useLearningPathList();
   const { targetName, archive, restore, remove } = useLearningPathActions(refresh);
@@ -84,11 +100,17 @@ export function LearningPathList() {
           )}
         </div>
 
-        {tab === "active" && (
+        {loadError ? (
+          <StatePanel>
+            <LoadErrorNotice kind={loadError} {...LOAD_ERROR_COPY[loadError]} busy={isLoading} onRetry={refresh} />
+          </StatePanel>
+        ) : !list ? (
+          <StatePanel>
+            <p>Memuat learning path...</p>
+          </StatePanel>
+        ) : tab === "active" ? (
           <LearningPathGrid data={list} isSuperadmin={isSuperadmin} onArchive={archive.open} />
-        )}
-
-        {tab === "archived" && (
+        ) : (
           <ArchivedLearningPathGrid
             data={list}
             isSuperadmin={isSuperadmin}

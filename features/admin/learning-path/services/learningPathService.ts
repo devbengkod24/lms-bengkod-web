@@ -12,8 +12,10 @@ import { getAllPathCategories, getDropdownPathCategories } from "@/app/api/pathC
 import { getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { toFormValues } from "../utils/learningPathForm";
 import { canListLearningPaths } from "../utils/learningPathList";
+import { toFormLoad } from "./formLoad";
 import type {
   CategoryOption,
+  FormLoad,
   LearningPathFormValues,
   LearningPathList,
   ListQuery,
@@ -21,13 +23,15 @@ import type {
 import type { PathCategoryDropdownItem } from "@/app/interface/PathCategory";
 
 // Wrapper bertipe AxiosResponse padahal yang dikembalikan body respons.
+// undefined: peran tanpa akses atau respons tanpa data (jangan ditampilkan sebagai daftar kosong).
 export async function loadLearningPaths(query: ListQuery, role?: string) {
   if (!canListLearningPaths(role)) return undefined;
   const { search, page, pageSize, tab, categoryId } = query;
   const response = tab === "archived"
     ? await getAdminListLearningPathByStatus(search, page, pageSize, "archived", categoryId)
     : await getAdminListLearningPath(search, page, pageSize, categoryId);
-  return response as unknown as LearningPathList;
+  const list = response as unknown as LearningPathList | undefined;
+  return Array.isArray(list?.data) ? list : undefined;
 }
 
 async function loadDropdownOptions(): Promise<CategoryOption[] | undefined> {
@@ -73,9 +77,11 @@ export async function removeLearningPath(id: number, name: string) {
   return getApiSuccessMessage(response, `Berhasil menghapus permanen alur pembelajaran ${name}`);
 }
 
-export async function loadLearningPathForm(id: number): Promise<LearningPathFormValues> {
-  const response = await getAdminDetailLearningPath(id);
-  return toFormValues(response.data);
+export function loadLearningPathForm(id: number): Promise<FormLoad<LearningPathFormValues>> {
+  return toFormLoad(async () => {
+    const response = await getAdminDetailLearningPath(id);
+    return response?.data ? toFormValues(response.data) : undefined;
+  }, "Gagal memuat detail learning path");
 }
 
 const orNull = (value: string) => value || null;
