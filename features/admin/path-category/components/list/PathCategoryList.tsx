@@ -12,8 +12,8 @@ const PAGE_SIZE_OPTIONS = [10, 25, 50];
 
 export function PathCategoryList() {
   const {
-    categoryData, isLoading, currentPage, setCurrentPage, totalPages, pageSize, setPageSize,
-    searchTerm, handleSearchChange, deleteTarget, openDeleteModal, closeDeleteModal, confirmDelete,
+    categoryData, isLoading, loadError, retry, currentPage, setCurrentPage, totalPages, pageSize,
+    setPageSize, searchTerm, handleSearchChange, deleteTarget, openDeleteModal, closeDeleteModal, confirmDelete,
   } = usePathCategoryList();
 
   return (
@@ -23,9 +23,11 @@ export function PathCategoryList() {
         <PathCategoryTable
           categoryData={categoryData}
           isLoading={isLoading}
+          loadError={loadError}
           currentPage={currentPage}
           pageSize={pageSize}
           onDelete={openDeleteModal}
+          onRetry={retry}
         />
         <DeletePathCategoryModal target={deleteTarget} onClose={closeDeleteModal} onConfirm={confirmDelete} />
         <Pagination
