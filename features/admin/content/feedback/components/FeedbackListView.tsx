@@ -77,9 +77,9 @@ export function FeedbackListView() {
             Tinjau ulasan dan penilaian mahasiswa terhadap materi kursus di Bengkel Koding
           </p>
         </div>
-        <div className="inline-flex items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 py-2">
-          <span className="inline-flex items-center gap-1.5 text-[15px] !font-bold text-ink tabular-nums">
-            <RiStarFill size={16} className="text-amber-400" aria-hidden />
+        <div className="inline-flex items-center gap-2.5 rounded-lg border border-line bg-white px-3.5 py-1.5">
+          <span className="inline-flex items-center gap-1.5 text-sm !font-bold text-amber-600 tabular-nums">
+            <RiStarFill size={15} className="text-amber-500" aria-hidden />
             {averageRating}
           </span>
           <span className="h-4 w-px bg-line" aria-hidden />
@@ -116,7 +116,7 @@ export function FeedbackListView() {
                     key={f.key}
                     type="button"
                     onClick={() => setRatingFilter(f.key)}
-                    className={`h-8 rounded-lg border px-3 text-xs transition-colors ${
+                    className={`h-8 rounded-full border px-3.5 text-xs transition-colors ${
                       active
                         ? "border-navy100 bg-navy50 font-semibold text-navy800"
                         : "border-line bg-white font-medium text-muted-foreground hover:bg-slate-50 hover:text-ink"

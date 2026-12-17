@@ -43,15 +43,15 @@ export function FeedbackTable({
   return (
     <div className="overflow-x-auto">
       <table aria-label="Daftar Feedback Mahasiswa" className="w-full min-w-[820px] text-left">
-        <thead className="border-y border-line bg-slate-50/60 text-xs font-medium text-muted-foreground">
+        <thead className="border-y border-line bg-slate-50/60 text-xs font-semibold text-text">
           <tr className="h-10">
-            <th scope="col" className="w-12 px-4 text-center font-medium">No</th>
-            <th scope="col" className="px-4 font-medium">Mahasiswa</th>
-            <th scope="col" className="px-4 font-medium">Kursus</th>
-            <th scope="col" className="w-32 px-4 font-medium">Rating</th>
-            <th scope="col" className="px-4 font-medium">Komentar</th>
-            <th scope="col" className="w-32 px-4 font-medium">Dikirim</th>
-            <th scope="col" className="w-24 px-4 pr-5 text-right font-medium">Aksi</th>
+            <th scope="col" className="w-12 px-4 text-center font-semibold">No</th>
+            <th scope="col" className="px-4 font-semibold">Mahasiswa</th>
+            <th scope="col" className="px-4 font-semibold">Kursus</th>
+            <th scope="col" className="w-32 px-4 font-semibold">Rating</th>
+            <th scope="col" className="px-4 font-semibold">Komentar</th>
+            <th scope="col" className="w-32 px-4 font-semibold">Dikirim</th>
+            <th scope="col" className="w-24 px-4 pr-5 text-right font-semibold">Aksi</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
@@ -101,13 +101,13 @@ export function FeedbackTable({
                     )}
                   </div>
                 </th>
-                <td className="px-4 py-3 text-[13.5px] text-ink [overflow-wrap:anywhere]">
+                <td className="px-4 py-3 text-[13px] text-ink [overflow-wrap:anywhere]">
                   {item.courseTitle}
                 </td>
                 <td className="px-4 py-3">
                   <FeedbackStars rating={item.rating} />
                 </td>
-                <td className="max-w-[320px] px-4 py-3 text-[13.5px] text-muted-foreground">
+                <td className="max-w-[320px] px-4 py-3 text-[13px] text-muted-foreground">
                   <p className="line-clamp-2 leading-5">{item.comment || "—"}</p>
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-[13px] text-muted-foreground">
