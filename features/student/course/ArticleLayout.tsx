@@ -1,6 +1,5 @@
 "use client";
 import { useKursusContext } from "@/features/shared/kursus/KursusContext";
-import { studentTypography } from "@/features/student/dashboard-ui";
 import { useState, useEffect } from "react";
 import { ArticleFooter } from "./article/components/ArticleFooter";
 import type { CourseArticleNavigation } from "./article/types/navigation";
@@ -70,7 +69,7 @@ const ArticleLayout = ({
   };
 
   return (
-    <div data-student-v3={studentTheme || undefined} data-student={studentTheme} className={studentTypography + " group/course fixed inset-0 flex h-screen w-screen flex-col data-[student=true]:h-dvh data-[student=true]:w-full data-[student=true]:bg-canvas"}>
+    <div data-student={studentTheme} className="group/course fixed inset-0 flex h-screen w-screen flex-col data-[student=true]:h-dvh data-[student=true]:w-full data-[student=true]:bg-canvas">
       {/* TOPBAR - Full Width */}
       <header className="flex-shrink-0 h-14 px-4 border-b border-neutral4 bg-white flex items-center group-data-[student=true]/course:h-16 group-data-[student=true]/course:border-line">
         <div className="flex min-w-0 items-center gap-3">
