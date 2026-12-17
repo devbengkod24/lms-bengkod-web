@@ -116,7 +116,7 @@ export function FeedbackListView() {
                     key={f.key}
                     type="button"
                     onClick={() => setRatingFilter(f.key)}
-                    className={`h-8 rounded-full border px-3.5 text-xs transition-colors ${
+                    className={`h-8 rounded-lg border px-3 text-xs transition-colors ${
                       active
                         ? "border-navy100 bg-navy50 font-semibold text-navy800"
                         : "border-line bg-white font-medium text-muted-foreground hover:bg-slate-50 hover:text-ink"
