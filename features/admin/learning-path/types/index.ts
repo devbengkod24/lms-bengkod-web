@@ -29,3 +29,34 @@ export type LearningPathFormValues = {
 };
 export type LearningPathDetail = Partial<LearningPathData>;
 export type ImageField = "image" | "background_image";
+
+export type DetailTab = "items" | "detail";
+export type CoursePreview = { id: number; title: string; image: string; level: string };
+export type LearningItem = {
+  id: number;
+  title: string;
+  description: string;
+  sort_order: number;
+  course: CoursePreview;
+};
+export type PreviewRoutes = Record<number, string>;
+export type LearningPathInfo = {
+  name: string;
+  description: string;
+  short_description: string;
+  image: string;
+  background_image: string;
+  author: string;
+  url_trailer: string;
+  category: string;
+  path_category: { id: number; name: string } | null;
+};
+export type SectionNode = {
+  id: number;
+  type?: string;
+  sort_order?: number;
+  sub_sections?: { id?: number; sort_order?: number }[];
+};
+export type CourseOption = { id: number; title: string };
+export type LearningItemFormValues = { title: string; description: string; course_id: number };
+export type LearningItemErrors = { title?: string; description?: string };
