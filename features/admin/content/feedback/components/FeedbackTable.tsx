@@ -108,7 +108,7 @@ export function FeedbackTable({
                   <FeedbackStars rating={item.rating} />
                 </td>
                 <td className="max-w-[320px] px-4 py-3 text-[13px] font-normal text-ink">
-                  <p className="line-clamp-2 leading-5">{item.comment || "—"}</p>
+                  <span className="line-clamp-2 !text-[13px] leading-5">{item.comment || "—"}</span>
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-[13px] text-muted-foreground">
                   {formatShortDate(item.createdAt)}
