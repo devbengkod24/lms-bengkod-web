@@ -13,7 +13,7 @@ import { latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
 import { courseNavigationItems } from "../../navigation/courseNavigationItems";
 
 export function useSectionAssignment() {
-  const { sections, setCurrentArticle, isClassExpired, activeClassroomId, courseHref } = useKursusContext();
+  const { courseClassroom, sections, setCurrentArticle, isClassExpired, activeClassroomId, courseHref } = useKursusContext();
   const pathname = usePathname();
   const router = useRouter();
   const pathParts = pathname.split("/");
@@ -53,6 +53,7 @@ export function useSectionAssignment() {
   };
 
   useEffect(() => {
+    if (isStudent && !courseClassroom) return;
     let active = true;
     setCurrentArticle(null);
     setEmpty(false);
@@ -78,7 +79,7 @@ export function useSectionAssignment() {
         const prevItem = currentIndex > 0 ? allItems[currentIndex - 1] : null;
         const nextItem = currentIndex >= 0 && currentIndex < allItems.length - 1 ? allItems[currentIndex + 1] : null;
 
-        const response = await getContentDetail(idKursus, "section", assignmentId);
+        const response = await getContentDetail(idKursus, "section", assignmentId, courseClassroom?.id ?? undefined);
         if (!active) return;
         const data = response.data || response;
         setAssignmentData(data);
@@ -93,10 +94,10 @@ export function useSectionAssignment() {
 
         if (isStudent) {
           try {
-            const submissionData = await getQuizSubmission(idKursus, "section", assignmentId);
+            const submissionData = await getQuizSubmission(idKursus, "section", assignmentId, courseClassroom?.id ?? null);
             if (active && submissionData.submission_id) applySubmission(submissionData);
-          } catch {
-            // Belum ada submission
+          } catch (error) {
+            if ((error as { status?: number })?.status !== 404) throw error;
           }
         }
       } catch (error) {
@@ -105,7 +106,7 @@ export function useSectionAssignment() {
     };
     void fetchAssignmentDetail();
     return () => { active = false; };
-  }, [idKursus, assignmentId, sections, reloadKey, isStudent, router, courseHref, setCurrentArticle]);
+  }, [courseClassroom, idKursus, assignmentId, sections, reloadKey, isStudent, router, courseHref, setCurrentArticle]);
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
@@ -154,7 +155,7 @@ export function useSectionAssignment() {
 
     try {
       // Re-fetch my-submission untuk data lengkap
-      applySubmission(await getQuizSubmission(idKursus, "section", assignmentId));
+      applySubmission(await getQuizSubmission(idKursus, "section", assignmentId, activeClassroomId));
     } catch {
       toast.warning("Jawaban terkirim, tapi status penilaian belum bisa dimuat. Muat ulang halaman.");
     } finally {

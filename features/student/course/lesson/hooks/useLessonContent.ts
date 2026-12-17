@@ -15,7 +15,7 @@ import { readLessonBlocks } from "../utils/lessonBlocks";
 import { useLessonAssignment } from "./useLessonAssignment";
 
 export function useLessonContent() {
-  const { sections, setCurrentArticle, addCompletedItem, isClassExpired, activeClassroomId, courseHref } = useKursusContext();
+  const { courseClassroom, sections, setCurrentArticle, addCompletedItem, isClassExpired, activeClassroomId, courseHref } = useKursusContext();
   const router = useRouter();
   const pathname = usePathname();
   const pathParts = pathname.split("/");
@@ -66,6 +66,7 @@ export function useLessonContent() {
   const { applyAssignmentSubmission } = assignment;
 
   useEffect(() => {
+    if (isStudent && !courseClassroom) return;
     let active = true;
     const allItems = courseNavigationItems(sections);
     const matchingType = contentType === "sub-section" ? "SUB_SECTION" : "SUB_SUB_SECTION";
@@ -83,12 +84,15 @@ export function useLessonContent() {
     async function load() {
       try {
         const fetchDetail = contentType === "sub-section" ? getSubSectionDetail : getSubSubSectionDetail;
-        const response = await fetchDetail(idKursus, contentId);
+        const response = await fetchDetail(idKursus, contentId, courseClassroom?.id ?? undefined);
         if (!active) return;
         const data = response.data || response;
         const type = data.item_type || "ARTICLE";
         if (type === "QUIZ" || type === "ASSIGNMENT") {
-          const submission: MySubmissionResponse | null = isStudent ? await getQuizSubmission(idKursus, contentType, contentId).catch(() => null) : null;
+          const submission: MySubmissionResponse | null = isStudent ? await getQuizSubmission(idKursus, contentType, contentId, courseClassroom?.id ?? null).catch((error) => {
+            if (error?.status === 404) return null;
+            throw error;
+          }) : null;
           if (!active) return;
           if (type === "QUIZ") {
             setQuizQuestions(data.builder_fields || []);
@@ -123,7 +127,7 @@ export function useLessonContent() {
     }
     void load();
     return () => { active = false; };
-  }, [idKursus, contentType, contentId, sections, reloadKey, router, courseHref, setCurrentArticle, isStudent, applyAssignmentSubmission]);
+  }, [courseClassroom, idKursus, contentType, contentId, sections, reloadKey, router, courseHref, setCurrentArticle, isStudent, applyAssignmentSubmission]);
 
   const completeItem = useRef(addCompletedItem);
   useEffect(() => { completeItem.current = addCompletedItem; }, [addCompletedItem]);
@@ -157,7 +161,7 @@ export function useLessonContent() {
     addCompletedItem(contentId, contentType === "sub-section" ? "sub_section" : "sub_sub_section");
 
     try {
-      const submissionData = await getQuizSubmission(idKursus, contentType, contentId);
+      const submissionData = await getQuizSubmission(idKursus, contentType, contentId, activeClassroomId);
       setAttemptState(submissionData);
       setSubmittedAnswers(latestAttemptAnswers(submissionData));
       setSubmittedAt(submissionData.last_attempted_at || submissionData.attempted_at || "");
@@ -166,8 +170,8 @@ export function useLessonContent() {
       setQuizStatusApi(submissionData.status || "");
       const detailResponse =
         contentType === "sub-section"
-          ? await getSubSectionDetail(idKursus, contentId)
-          : await getSubSubSectionDetail(idKursus, contentId);
+          ? await getSubSectionDetail(idKursus, contentId, activeClassroomId ?? undefined)
+          : await getSubSubSectionDetail(idKursus, contentId, activeClassroomId ?? undefined);
       const detailData = detailResponse.data || detailResponse;
       setQuizQuestions(detailData.builder_fields || []);
     } catch {

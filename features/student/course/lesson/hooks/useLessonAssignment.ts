@@ -73,7 +73,7 @@ export function useLessonAssignment(idKursus: number, contentType: LessonType, c
     toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
 
     try {
-      applyAssignmentSubmission(await getQuizSubmission(idKursus, contentType, contentId));
+      applyAssignmentSubmission(await getQuizSubmission(idKursus, contentType, contentId, activeClassroomId));
     } catch {
       toast.warning("Jawaban terkirim, tapi status penilaian belum bisa dimuat. Muat ulang halaman.");
     } finally {

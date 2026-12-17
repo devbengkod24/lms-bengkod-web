@@ -23,6 +23,7 @@ export interface UseQuizLockTimerOptions {
   courseId: number;
   type: string;       // "section" | "sub-section" | "sub-sub-section"
   itemId: number;
+  classroomId?: number | null;
   onExpire?: () => void;  // Callback saat waktu hampir habis (≤5 detik)
 }
 
@@ -38,6 +39,7 @@ export function useQuizLockTimer({
   courseId,
   type,
   itemId,
+  classroomId,
   onExpire,
 }: UseQuizLockTimerOptions): UseQuizLockTimerReturn {
   const [status, setStatus] = useState<QuizLockStatus>("idle");
@@ -100,7 +102,8 @@ export function useQuizLockTimer({
       const response: StartQuizSessionResponse = await startQuizSession(
         courseId,
         type,
-        itemId
+        itemId,
+        classroomId,
       );
 
       const data = (response as any).data ?? response;
@@ -130,7 +133,7 @@ export function useQuizLockTimer({
       setError(getApiErrorMessage(err, "Gagal memulai sesi quiz."));
       return "error";
     }
-  }, [courseId, type, itemId, status, startCountdown]);
+  }, [courseId, type, itemId, classroomId, status, startCountdown]);
 
   return {
     status,

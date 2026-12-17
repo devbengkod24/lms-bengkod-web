@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import Axios from "axios";
-import { autosaveQuizAnswers, submitQuizAnswer } from "../app/api/kursus";
+import { autosaveQuizAnswers, getQuizSubmission, startQuizSession, submitQuizAnswer } from "../app/api/kursus";
 import { resolveClassroomId, withCourseClassroom } from "../app/lib/classroom";
 
 const classrooms = [{ id: 11, path_id: 1 }, { id: 22, path_id: 2 }];
@@ -54,6 +54,12 @@ beforeEach(() => {
         courses: [{ id: 7 }],
         end_class_status: id === expiredClassroom ? "expired" : "active",
       });
+    }
+
+    if (url.includes("/my-submission?") || url.includes("/start?")) {
+      const id = new URL(url, "https://example.test").searchParams.get("classroom_id");
+      if (url.includes("/start?")) posts.push({ url, classroomId: Number(id) });
+      return respond({ submission_id: Number(id) });
     }
 
     if (config.method === "post") {
@@ -141,4 +147,18 @@ test("a rejected submission is never retried into a different class", async () =
   failSubmit = true;
   await assert.rejects(submitQuizAnswer(7, "section", 2, answers, resolved.id), { status: 403 });
   assert.deepEqual(posts.map(({ classroomId }) => classroomId), [22]);
+});
+
+test("submission reads and timer start follow the selected classroom, ignoring the old cookie", async () => {
+  for (const id of [22, 11]) {
+    cookie.cookie = "access_token=synthetic; current_classroom_id=" + (id === 22 ? 11 : 22);
+    for (const type of ["section", "sub-section", "sub-sub-section"]) {
+      assert.equal((await getQuizSubmission(7, type, 1, id)).submission_id, id);
+    }
+    await startQuizSession(7, "section", 1, id);
+    assert.equal(posts.at(-1)?.classroomId, id);
+  }
+  await assert.rejects(submitQuizAnswer(7, "section", 1, answers), /pilih kelas/);
+  await assert.rejects(getQuizSubmission(7, "section", 1, null), /pilih kelas/);
+  await assert.rejects(startQuizSession(7, "section", 1, null), /pilih kelas/);
 });

@@ -44,7 +44,7 @@ export function useSectionQuiz() {
   // Jawaban terbaru dari QuizForm, dipakai auto-submit saat timer habis
   const latestAnswersRef = useRef<SubmitAnswer[]>([]);
 
-  const SESSION_KEY = `quiz_active_${idKursus}_${quizId}`;
+  const SESSION_KEY = `quiz_active_${idKursus}_${quizId}_${activeClassroomId}`;
 
   let userRole = Cookies.get("user_role") || "unknown";
   if (userRole === "assistant") userRole = "asisten";
@@ -79,12 +79,12 @@ export function useSectionQuiz() {
 
     try {
       // Re-fetch content detail untuk is_correct values
-      const detailResponse = await getContentDetail(idKursus, "section", quizId);
+      const detailResponse = await getContentDetail(idKursus, "section", quizId, activeClassroomId ?? undefined);
       const detailData = detailResponse?.builder_fields ? detailResponse : (detailResponse?.data || {});
       setQuizQuestions(detailData.builder_fields || []);
 
       // Re-fetch my-submission untuk score & answers lengkap
-      const submissionData = await getQuizSubmission(idKursus, "section", quizId);
+      const submissionData = await getQuizSubmission(idKursus, "section", quizId, activeClassroomId);
       applySubmission(submissionData);
 
       const sectionData = sections.find((s) => s.id === quizId);
@@ -127,6 +127,7 @@ export function useSectionQuiz() {
     courseId: idKursus,
     type: "section",
     itemId: quizId,
+    classroomId: activeClassroomId,
     onExpire: handleAutoSubmit,
   });
 
