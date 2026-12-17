@@ -1,15 +1,33 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
 import "./student-tour.css";
 
+const tourSeenKey = "student-dashboard-tour-seen";
+
 const StudentTour = () => {
-  const [showWelcome, setShowWelcome] = useState(true);
+  const pathname = usePathname();
+  const [showWelcome, setShowWelcome] = useState(false);
+
+  useEffect(() => {
+    if (pathname !== "/dashboard/student") return;
+    try {
+      if (!window.localStorage.getItem(tourSeenKey)) setShowWelcome(true);
+    } catch {
+      setShowWelcome(true);
+    }
+  }, [pathname]);
+
+  function dismiss() {
+    setShowWelcome(false);
+    try { window.localStorage.setItem(tourSeenKey, "true"); } catch { /* Storage can be unavailable. */ }
+  }
 
   const startTour = () => {
-    setShowWelcome(false);
+    dismiss();
 
     // Kasih sedikit waktu supaya opening menghilang
     // sebelum Driver.js muncul
@@ -94,7 +112,7 @@ const StudentTour = () => {
 
   return (
     <div className="student-tour-welcome-overlay">
-      <div className="student-tour-welcome-card">
+      <div className="student-tour-welcome-card" role="dialog" aria-modal="true" aria-label="Panduan mahasiswa">
         {/* Logo */}
         <div className="student-tour-logo">
           <img
@@ -127,6 +145,9 @@ const StudentTour = () => {
           className="student-tour-start-button"
         >
           Mulai Panduan
+        </button>
+        <button type="button" onClick={dismiss} className="mt-3 text-sm font-medium text-navy800 hover:underline">
+          Lewati untuk sekarang
         </button>
       </div>
     </div>
