@@ -5,3 +5,8 @@ export interface ClassInformation {
   description: string;
   created_at?: string;
 }
+
+export interface StudentNotificationsResult {
+  items: ClassInformation[];
+  status: "complete" | "partial" | "failed";
+}
