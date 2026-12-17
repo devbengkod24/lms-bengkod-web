@@ -48,7 +48,11 @@ if (typeof window !== "undefined") {
 
 // Request
 // Access Token + URL
-export const createRequest = async (url: string): Promise<any> => {
+export interface ReadRequestOptions {
+  handleMaintenanceLocally?: boolean;
+}
+
+export const createRequest = async (url: string, options?: ReadRequestOptions): Promise<any> => {
   const access_token = Cookies.get("access_token");
   
   // const access_token = cookies().get("access_token")?.value ?? "";
@@ -56,7 +60,7 @@ export const createRequest = async (url: string): Promise<any> => {
     throw new Error("Access token not found");
   }
   try {
-    const config = { headers: { Authorization: `Bearer ${access_token}` } };
+    const config = { ...options, headers: { Authorization: `Bearer ${access_token}` } };
     const response: AxiosResponse = await Axios.get(`${API_URL}${url}`, config);
     return response.data;
   } catch (error) {

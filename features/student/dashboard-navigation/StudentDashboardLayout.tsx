@@ -1,0 +1,19 @@
+"use client";
+
+import { Suspense, type ReactNode } from "react";
+import { ClassroomProvider } from "@/features/student/context/ClassroomContext";
+import StudentTour from "@/features/student/components/StudentTour";
+import { StudentDashboardShell } from "./StudentDashboardShell";
+
+export function StudentDashboardLayout({ children }: { children: ReactNode }) {
+  return (
+    <ClassroomProvider>
+      <StudentTour />
+      <StudentDashboardShell footerVariant="default" contentClassName="min-w-0 flex-1 px-[var(--student-dashboard-gutter)] py-6 lg:py-8">
+        <Suspense fallback={<p role="status" className="text-center text-sm text-muted-foreground">Memuat halaman…</p>}>
+          {children}
+        </Suspense>
+      </StudentDashboardShell>
+    </ClassroomProvider>
+  );
+}

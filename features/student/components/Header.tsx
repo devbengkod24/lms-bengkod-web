@@ -1,66 +1,16 @@
-﻿import { logout } from "@/app/api/auth";
-import { getProfile } from "@/app/api/general";
+"use client";
+
+import { useStudentHeader } from "../dashboard-navigation/hooks/useStudentHeader";
 import Avatar from "@/features/shared/components/Avatar";
 import Image from "next/image";
 import Link from "next/link";
-import React, { useState, useEffect, useRef } from "react";
+import React from "react";
 
 const StudentHeader = () => {
-  // State to manage the visibility of the dropdown
-  const [dropdownVisible, setDropdownVisible] = useState(false);
-
-  // Reference to the dropdown container
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  // Function to toggle the dropdown visibility
-  const toggleDropdown = () => {
-    setDropdownVisible((prev) => !prev);
-  };
-
-  // Close the dropdown if clicked outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      // Check if the click is outside of the dropdown
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setDropdownVisible(false);
-      }
-    };
-
-    // Add event listener when the component mounts
-    document.addEventListener("mousedown", handleClickOutside);
-
-    // Clean up the event listener when the component unmounts
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []); // Attach event listener once on mount
-
-  const [profile, setProfile] = useState({
-    id: 0,
-    identity_code: "",
-    name: "",
-    email: "",
-    role: "",
-    image: "",
-  });
-
-  useEffect(() => {
-    const fetchData = async () => {
-      const responseProfile = await getProfile();
-      setProfile(responseProfile.data);
-    };
-    fetchData();
-  }, []);
-
-  const handleLogout = async () => {
-    await logout();
-  };
+  const { dropdownVisible, toggleDropdown, dropdownRef, profile, handleLogout } = useStudentHeader();
 
   return (
-    <header className="bg-[#f7f9fa] bg-opacity-80 backdrop-blur-md w-full sticky top-0 z-50">
+    <header className="sticky top-0 z-50 w-full border-b border-line bg-surface">
       <div className="max-w-7xl mx-auto px-2 lg:px-4 py-4 flex items-center justify-between">
         <Link href={"/"}>
           <Image
@@ -103,7 +53,7 @@ const StudentHeader = () => {
               >
                 <li>
                   <a
-                    href="/dashboard/student/setting"
+                    href="/dashboard/student/profile"
                     className="text-xs md:text-sm block px-4 py-2 hover:bg-gray-100"
                   >
                     Pengaturan

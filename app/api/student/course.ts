@@ -1,5 +1,5 @@
 import axios, { AxiosResponse } from "axios";
-import { createPostRequest, createRequest } from "../request";
+import { createPostRequest, createRequest, type ReadRequestOptions } from "../request";
 import { Discussion } from "@/app/interface/Kelas";
 import Cookies from "js-cookie";
 
@@ -140,16 +140,18 @@ export const getClassroomDetail2 = async (
 // V3 endpoint untuk student classroom detail.
 // V3 primary, fallback ke V2 kalau V3 return 500 (sesuai pola getAllPathTaken).
 export const getClassroomDetail3 = async (
-  classroom_id: number
+  classroom_id: number,
+  options?: ReadRequestOptions,
 ): Promise<AxiosResponse> => {
   try {
     return await createRequest(
-      `/api/v3/student/classrooms/${classroom_id}/detail`
+      `/api/v3/student/classrooms/${classroom_id}/detail`,
+      options,
     );
   } catch (error: any) {
     if (error?.status === 500) {
       
-      return await createRequest(`/api/v2/classroom/${classroom_id}/detail`);
+      return await createRequest(`/api/v2/classroom/${classroom_id}/detail`, options);
     }
     throw error;
   }

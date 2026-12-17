@@ -2,13 +2,14 @@
 import {
   createContext,
   useContext,
+  useCallback,
   useEffect,
   useState,
   ReactNode,
 } from "react";
 import { useSearchParams, usePathname } from "next/navigation";
 import Cookies from "js-cookie";
-import { resolveClassroomId } from "@/app/lib/classroom";
+import { resolveClassroomId, withCourseClassroom, type ResolvedClassroom } from "@/app/lib/classroom";
 
 interface SubSubSection {
   id: number;
@@ -73,6 +74,9 @@ interface KursusContextType {
   setSidebarCollapsed: (collapsed: boolean) => void;
   toggleSidebar: () => void;
   isClassExpired: boolean;
+  courseClassroom: ResolvedClassroom | null;
+  activeClassroomId: number | null;
+  courseHref: (href: string) => string;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   flattenedLessons: FlattenedLesson[];
@@ -116,7 +120,15 @@ export function KursusProvider({
   const [searchQuery, setSearchQuery] = useState("");
   const searchParams = useSearchParams();
   const pathIdFromUrl = searchParams.get("path_id");
-  const [isClassExpired, setIsClassExpired] = useState(initialIsClassExpired);
+  const classroomIdFromUrl = searchParams.get("classroom_id");
+  const classroomKey = JSON.stringify([courseId, pathIdFromUrl, classroomIdFromUrl]);
+  const [resolvedClassroom, setResolvedClassroom] = useState<{ key: string; room: ResolvedClassroom } | null>(null);
+  const courseClassroom = resolvedClassroom?.key === classroomKey ? resolvedClassroom.room : null;
+  const isClassExpired = courseClassroom?.expired ?? initialIsClassExpired;
+  const courseHref = useCallback(
+    (href: string) => withCourseClassroom(href, { pathId: pathIdFromUrl, classroomId: classroomIdFromUrl }),
+    [pathIdFromUrl, classroomIdFromUrl],
+  );
 
   const pathname = usePathname();
   const pathParts = pathname ? pathname.split("/") : [];
@@ -290,16 +302,21 @@ export function KursusProvider({
   useEffect(() => {
     if (Cookies.get("user_role") !== "student") return;
     let ignore = false;
-    resolveClassroomId(Number(courseId), pathIdFromUrl ? Number(pathIdFromUrl) : null).then(({ expired }) => {
-      if (!ignore) setIsClassExpired(expired);
+    resolveClassroomId(
+      Number(courseId),
+      pathIdFromUrl === null ? null : Number(pathIdFromUrl),
+      classroomIdFromUrl === null ? null : Number(classroomIdFromUrl),
+    ).then((room) => {
+      if (!ignore) setResolvedClassroom({ key: classroomKey, room });
     });
     return () => {
       ignore = true;
     };
-  }, [courseId, pathIdFromUrl]);
+  }, [courseId, pathIdFromUrl, classroomIdFromUrl, classroomKey]);
 
   return (
     <KursusContext.Provider
+      key={classroomKey}
       value={{
         courseId,
         sections: initialSections,
@@ -314,6 +331,9 @@ export function KursusProvider({
         setSidebarCollapsed,
         toggleSidebar,
         isClassExpired,
+        courseClassroom,
+        activeClassroomId: courseClassroom?.expired ? null : courseClassroom?.id ?? null,
+        courseHref,
         searchQuery,
         setSearchQuery,
         flattenedLessons,

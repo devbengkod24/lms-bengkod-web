@@ -1,15 +1,16 @@
 import { AxiosResponse } from "axios";
-import { createPostRequest, createPutRequest, createRequest } from "../request";
+import { createPostRequest, createPutRequest, createRequest, type ReadRequestOptions } from "../request";
 
 // Get Student Dashboard (v3 aggregated)
 export const getStudentDashboardV3 = async (
-  params?: { limit?: number; offset?: number }
+  params?: { limit?: number; offset?: number },
+  options?: ReadRequestOptions,
 ): Promise<AxiosResponse> => {
   const search = new URLSearchParams();
   if (params?.limit != null) search.set("limit", String(params.limit));
   if (params?.offset != null) search.set("offset", String(params.offset));
   const qs = search.toString();
-  return createRequest(`/api/v3/student/dashboards${qs ? `?${qs}` : ""}`);
+  return createRequest(`/api/v3/student/dashboards${qs ? `?${qs}` : ""}`, options);
 };
 
 // Get Statistics
@@ -94,8 +95,8 @@ export const getLastStudys = async (): Promise<AxiosResponse> =>
   createRequest(`/api/v2/dashboards/last-study-courses`);
 
 // Get Classrooms
-export const getStudentClassroomsV2 = async (): Promise<AxiosResponse> =>
-  createRequest(`/api/v2/categories/enrolled`);
+export const getStudentClassroomsV2 = async (options?: ReadRequestOptions): Promise<AxiosResponse> =>
+  createRequest(`/api/v2/categories/enrolled`, options);
 
 // Decrypt Token
 export const getDecryptedToken = async (

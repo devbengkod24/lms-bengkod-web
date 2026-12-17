@@ -1,81 +1,90 @@
-import Cookies from "js-cookie";
 import { getStudentClassroomsV2 } from "@/app/api/student/dashboard";
 import { getClassroomDetail3 } from "@/app/api/student/course";
 
-const COOKIE = "current_classroom_id";
-
-type ClassroomCheck = { contains: boolean; expired: boolean };
-
-// Hasil cek per pasangan kelas+kursus, disimpan di memori selama tab hidup (hilang saat reload).
-// Di level modul karena KursusProvider di-remount setiap ganti tipe konten.
-const checks = new Map<string, Promise<ClassroomCheck | null>>();
-
-// null = tidak bisa dipastikan (jaringan/format respons), cookie dibiarkan apa adanya.
-const checkClassroom = (classroomId: number, courseId: number): Promise<ClassroomCheck | null> => {
-  const key = `${classroomId}:${courseId}`;
-  const cached = checks.get(key);
-  if (cached) return cached;
-
-  const pending = getClassroomDetail3(classroomId)
-    .then((res) => {
-      const detail = res.data as { courses?: ({ id: number } | null)[]; end_class_status?: string };
-      if (!Array.isArray(detail?.courses)) {
-        checks.delete(key);
-        return null;
-      }
-      return {
-        contains: detail.courses.some((c) => c?.id === courseId),
-        expired: detail.end_class_status === "expired",
-      };
-    })
-    .catch((err: unknown) => {
-      const status = (err as { status?: number } | null)?.status;
-      if (status === 403 || status === 404) return { contains: false, expired: false };
-      checks.delete(key);
-      return null;
-    });
-  checks.set(key, pending);
-  return pending;
-};
-
 export type ResolvedClassroom = { id: number | null; expired: boolean };
 
-// Pastikan cookie kelas berisi kelas aktif mahasiswa yang path-nya memuat kursus ini.
-// force: abaikan hasil cek sebelumnya untuk cookie saat ini (dipakai setelah submit 403).
-export const resolveClassroomId = async (
+type Classroom = { id: number; path_id?: number | null };
+type ClassroomDetail = {
+  courses?: ({ id: number } | null)[];
+  path?: { id: number } | null;
+  path_id?: number | null;
+  end_class_status?: string;
+  is_history?: boolean;
+};
+
+const unresolved: ResolvedClassroom = { id: null, expired: false };
+
+export const chooseCourseClassroomMessage =
+  "Kelas untuk kursus ini belum dapat dipastikan. Buka menu Kelas, pilih kelas yang sesuai, lalu buka kembali kursusnya.";
+
+export function requireCourseClassroom(id: number | null): number {
+  if (id === null) throw new Error(chooseCourseClassroomMessage);
+  return id;
+}
+
+export function withCourseClassroom(
+  href: string,
+  { pathId, classroomId }: { pathId?: string | number | null; classroomId?: string | number | null },
+): string {
+  const query = new URLSearchParams();
+  if (pathId != null) query.set("path_id", String(pathId));
+  if (classroomId != null) query.set("classroom_id", String(classroomId));
+  return query.size ? href + "?" + query : href;
+}
+
+// undefined berarti kelas tidak cocok. null berarti kecocokannya belum diketahui.
+async function checkClassroom(room: Classroom, courseId: number, pathId: number | null) {
+  try {
+    const response = await getClassroomDetail3(room.id);
+    const detail = response?.data as ClassroomDetail | undefined;
+    if (!Array.isArray(detail?.courses)) return null;
+    if (!detail.courses.some((course) => Number(course?.id) === courseId)) return undefined;
+
+    const roomPath = detail.path?.id ?? detail.path_id ?? room.path_id;
+    if (pathId !== null && roomPath == null) return null;
+    if (pathId !== null && Number(roomPath) !== pathId) return undefined;
+
+    return { id: room.id, expired: detail.is_history === true || detail.end_class_status === "expired" };
+  } catch (error) {
+    const status = (error as { status?: number } | null)?.status;
+    return status === 403 || status === 404 ? undefined : null;
+  }
+}
+
+export async function resolveClassroomId(
   courseId: number,
   pathId: number | null = null,
-  force = false,
-): Promise<ResolvedClassroom> => {
-  const existing = Number(Cookies.get(COOKIE)) || 0;
-  if (force && existing) checks.delete(`${existing}:${courseId}`);
-
-  const current = existing ? await checkClassroom(existing, courseId) : null;
-  if (existing && (current === null || (current.contains && !current.expired))) {
-    return { id: existing, expired: false };
+  classroomId: number | null = null,
+): Promise<ResolvedClassroom> {
+  if ([courseId, pathId, classroomId].some((id) => id !== null && (!Number.isSafeInteger(id) || id < 1))) {
+    return unresolved;
   }
 
-  let rooms: { id: number; path_id?: number | null }[] = [];
+  if (classroomId !== null) {
+    return (await checkClassroom({ id: classroomId }, courseId, pathId)) ?? unresolved;
+  }
+
   try {
-    const res = await getStudentClassroomsV2();
-    const categories = (res?.data ?? []) as { classrooms?: { id: number; path_id?: number | null }[] }[];
-    rooms = categories.flatMap((cat) => cat.classrooms ?? []);
-  } catch {
-    return { id: existing || null, expired: !!current?.expired };
-  }
-  if (pathId) rooms.sort((a, b) => Number(b.path_id === pathId) - Number(a.path_id === pathId));
+    const response = await getStudentClassroomsV2();
+    const categories = response?.data as { classrooms?: Classroom[] }[] | undefined;
+    if (!Array.isArray(categories)) return unresolved;
 
-  for (const room of rooms) {
-    if (room.id === existing) continue;
-    const check = await checkClassroom(room.id, courseId);
-    if (check?.contains && !check.expired) {
-      Cookies.set(COOKIE, String(room.id), { path: "/" });
-      return { id: room.id, expired: false };
+    const rooms = new Map<number, Classroom>();
+    for (const room of categories.flatMap((category) => category.classrooms ?? [])) {
+      if (pathId !== null && room.path_id != null && Number(room.path_id) !== pathId) continue;
+      const id = Number(room.id);
+      if (Number.isSafeInteger(id) && id > 0) rooms.set(id, { ...room, id });
     }
+
+    const results = await Promise.all([...rooms.values()].map((room) => checkClassroom(room, courseId, pathId)));
+    if (results.includes(null)) return unresolved;
+    const matches = results.filter(Boolean);
+    const active = matches.filter((room) => !room.expired);
+    if (active.length === 1) return active[0];
+    if (!active.length && matches.length === 1) return matches[0];
+  } catch {
+    return unresolved;
   }
 
-  // Tidak ada kelas aktif lain: kelas lama yang sudah berakhir tetap dipakai supaya banner "kelas berakhir" tampil.
-  if (current?.contains) return { id: existing, expired: true };
-  if (existing) Cookies.remove(COOKIE);
-  return { id: null, expired: false };
-};
+  return unresolved;
+}

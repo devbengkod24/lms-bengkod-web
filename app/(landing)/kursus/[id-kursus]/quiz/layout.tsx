@@ -1,6 +1,8 @@
-﻿import { getCourseSections, getCourseProgress } from "@/app/api/kursusServer";
+import { getCourseSections, getCourseProgress } from "@/app/api/kursusServer";
 import { KursusProvider } from "@/features/shared/kursus/KursusContext";
 import KursusShell from "@/features/shared/kursus/KursusShell";
+import { StudentCourseShell } from "@/features/student/course";
+import { cookies } from "next/headers";
 
 interface SubSubSection {
   id: number;
@@ -145,6 +147,9 @@ export default async function QuizLayout({
   const sections = sectionsResult.mapped;
   const progressData = await getProgressData(idKursus, sectionsResult.raw);
 
+  const session = await cookies();
+  const Shell = session.get("user_role")?.value === "student" ? StudentCourseShell : KursusShell;
+
   return (
     <KursusProvider
       courseId={courseId}
@@ -153,7 +158,7 @@ export default async function QuizLayout({
       initialProgress={progressData.progress}
       initialCompletedItems={progressData.completedItems}
     >
-      <KursusShell>{children}</KursusShell>
+      <Shell>{children}</Shell>
     </KursusProvider>
   );
 }
