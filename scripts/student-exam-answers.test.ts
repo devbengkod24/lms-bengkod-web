@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { RunningExam } from "../features/student/exam/types/runningExam";
+import { updateFailedAnswers, readFailedAnswers, storeFailedAnswers } from "../features/student/exam/utils/failedAnswers";
 import { applyExamAnswer, createExamAnswerTracker } from "../features/student/exam/utils/examAnswers";
 
 function exam(questionId: number, selected?: number): RunningExam {
@@ -61,4 +62,30 @@ test("polls started after saving can use fresh server answers", () => {
   tracker.markSaved(10, 2);
   const fresh = exam(10, 1);
   assert.equal(tracker.reconcile(fresh, tracker.getRevision()), fresh);
+});
+
+test("a successful save only clears the failed choice for that question", () => {
+  const first = { page: 1, questionId: 10, answerId: 2 };
+  const second = { page: 2, questionId: 20, answerId: 5 };
+  const failures = updateFailedAnswers([first], second, false);
+  assert.deepEqual(updateFailedAnswers(failures, second, true), [first]);
+  const changed = { ...first, answerId: 3 };
+  const pending = updateFailedAnswers(failures, changed, false);
+  assert.deepEqual(pending, [changed, second]);
+  assert.deepEqual(updateFailedAnswers([changed], changed, true), []);
+});
+
+test("failed saves survive a reload only for the same exam attempt", () => {
+  const data = new Map<string, string>();
+  const session = {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => { data.set(key, value); },
+    removeItem: (key: string) => { data.delete(key); },
+  };
+  const failures = [{ page: 1, questionId: 10, answerId: 2 }];
+  storeFailedAnswers("attempt-1", failures, session);
+  assert.deepEqual(readFailedAnswers("attempt-1", session), failures);
+  assert.deepEqual(readFailedAnswers("attempt-2", session), []);
+  storeFailedAnswers("attempt-1", [], session);
+  assert.equal(data.size, 0);
 });

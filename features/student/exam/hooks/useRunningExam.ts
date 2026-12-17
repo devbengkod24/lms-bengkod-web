@@ -3,11 +3,9 @@
 import { finishExam, getRunningExam, sendAnswer } from "../services/exam";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getApiErrorMessage } from "@/app/lib/apiErrors";
+import { readFailedAnswers, storeFailedAnswers, updateFailedAnswers, type FailedAnswer } from "../utils/failedAnswers";
 import type { RunningExam } from "../types/runningExam";
 import { applyExamAnswer, createExamAnswerTracker } from "../utils/examAnswers";
-
-type FailedAnswer = { questionId: number; answerId: number; message: string };
 
 export function useRunningExam(courseId: number, page: number) {
   const router = useRouter();
@@ -15,7 +13,8 @@ export function useRunningExam(courseId: number, page: number) {
   const [loadedPage, setLoadedPage] = useState(0);
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
-  const [failedAnswer, setFailedAnswer] = useState<FailedAnswer | null>(null);
+  const [failedAnswers, setFailedAnswers] = useState<FailedAnswer[]>([]);
+  const attemptKey = useRef("");
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const [finishing, setFinishing] = useState(false);
@@ -31,6 +30,13 @@ export function useRunningExam(courseId: number, page: number) {
       try {
         const { data } = await getRunningExam(courseId, page);
         if (!active) return;
+        if (data?.start_time) {
+          const key = `exam-failed:${courseId}:${data.start_time}`;
+          if (attemptKey.current !== key) {
+            attemptKey.current = key;
+            setFailedAnswers(readFailedAnswers(key));
+          }
+        }
         setExam(answerTracker.reconcile(data ?? null, requestRevision));
         setLoadedPage(page);
         setError("");
@@ -42,7 +48,7 @@ export function useRunningExam(courseId: number, page: number) {
           router.push(resultUrl);
           return;
         }
-        setError(getApiErrorMessage(failure, "Soal ujian gagal dimuat. Periksa koneksi dan coba lagi."));
+        setError("Soal ujian gagal dimuat. Periksa koneksi dan coba lagi.");
       }
     }
 
@@ -55,36 +61,43 @@ export function useRunningExam(courseId: number, page: number) {
     actionPending.current = true;
     setSaving(true);
     setActionError("");
-    setFailedAnswer(null);
+    const choice = { questionId, answerId, page };
+    const key = attemptKey.current;
+    let saved = false;
     try {
       await sendAnswer(courseId, { question_id: questionId, answer_id: answerId });
+      saved = true;
       answerTracker.markSaved(questionId, answerId);
       setExam((value) => applyExamAnswer(value, questionId, answerId));
-    } catch (failure) {
-      setFailedAnswer({ questionId, answerId, message: getApiErrorMessage(failure, "Jawaban gagal disimpan.") });
+    } catch {
+      // Simpan pilihan untuk dicoba ulang, tanpa menganggapnya sudah diterima server.
     } finally {
+      if (attemptKey.current === key) {
+        const next = updateFailedAnswers(failedAnswers, choice, saved);
+        setFailedAnswers(next);
+        if (key) storeFailedAnswers(key, next);
+      }
       actionPending.current = false;
       setSaving(false);
     }
   }
 
   async function finish() {
-    if (actionPending.current) return;
+    if (actionPending.current || failedAnswers.length > 0 || loadedPage !== page || error) return;
     actionPending.current = true;
     setFinishing(true);
     setActionError("");
-    setFailedAnswer(null);
     try {
       await finishExam(courseId);
       router.push(resultUrl);
-    } catch (failure) {
-      setActionError(getApiErrorMessage(failure, "Ujian gagal dikumpulkan. Silakan coba lagi."));
+    } catch {
+      setActionError("Ujian gagal dikumpulkan. Silakan coba lagi.");
       actionPending.current = false;
       setFinishing(false);
     }
   }
 
-  return { exam, error, actionError, failedAnswer, loaded: loadedPage === page, saving, finishing, select, finish, retry: () => {
+  return { exam, error, actionError, failedAnswers, loaded: loadedPage === page, saving, finishing, select, finish, retry: () => {
     setError("");
     setAttempt((value) => value + 1);
   } };

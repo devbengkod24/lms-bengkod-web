@@ -14,8 +14,11 @@ export function RunningExam({ courseId }: { courseId: number }) {
   const requested = Number(params.get("page"));
   const page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1;
   const [confirm, setConfirm] = useState(false);
-  const { exam, error, actionError, failedAnswer, loaded, saving, finishing, select, finish, retry } = useRunningExam(courseId, page);
+  const { exam, error, actionError, failedAnswers, loaded, saving, finishing, select, finish, retry } = useRunningExam(courseId, page);
   const question = loaded ? exam?.exams?.data?.[0] : undefined;
+  const failedAnswer = failedAnswers.find((item) => item.questionId === question?.question_id);
+  const otherPages = failedAnswers.filter((item) => item.page !== page).map((item) => item.page);
+  const finishDisabled = saving || finishing || !question || Boolean(error) || failedAnswers.length > 0;
   const lastPage = exam?.exams?.last_page ?? 0;
 
   useEffect(() => {
@@ -44,14 +47,14 @@ export function RunningExam({ courseId }: { courseId: number }) {
               <legend className="mb-4 break-words text-sm font-medium text-ink">{page}. {question.question}</legend>
               {question.answers.map((answer) => (
                 <label key={answer.answer_id} className="flex items-start gap-2 text-sm">
-                  <input type="radio" name="exam-choice" className="mt-0.5 size-4 shrink-0 accent-navy800" checked={answer.selected}
+                  <input type="radio" name="exam-choice" className="mt-0.5 size-4 shrink-0 accent-navy800" checked={failedAnswer ? failedAnswer.answerId === answer.answer_id : answer.selected}
                     onChange={() => { void select(question.question_id, answer.answer_id); }} />
                   <span>{answer.answer}</span>
                 </label>
               ))}
-              {failedAnswer && failedAnswer.questionId === question.question_id && (
+              {failedAnswer && (
                 <div className="space-y-2">
-                  <p role="alert" className="text-sm text-danger">{failedAnswer.message}</p>
+                  <p role="alert" className="text-sm text-danger">Jawaban belum tersimpan. Periksa koneksi lalu coba simpan lagi.</p>
                   <Button type="button" variant="secondary" onClick={() => { void select(failedAnswer.questionId, failedAnswer.answerId); }}>
                     Coba simpan lagi
                   </Button>
@@ -67,6 +70,11 @@ export function RunningExam({ courseId }: { courseId: number }) {
               {number}
             </button>
           ))}
+          {otherPages.length > 0 && (
+            <p role="alert" className="col-span-full text-sm text-danger">
+              Jawaban soal nomor {otherPages.join(", ")} belum tersimpan. Buka soal tersebut dan coba simpan lagi.
+            </p>
+          )}
         </nav>}
       </main>
       {lastPage > 0 && (
@@ -74,11 +82,11 @@ export function RunningExam({ courseId }: { courseId: number }) {
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
             <Button variant="outline" className="h-10 min-w-[108px] rounded-lg shadow-none sm:w-40" disabled={page <= 1 || saving || finishing} onClick={() => navigate(page - 1)}>Sebelumnya</Button>
             {page < lastPage ? <Button variant="outline" className="h-10 min-w-[108px] rounded-lg shadow-none sm:w-40" disabled={saving || finishing} onClick={() => navigate(page + 1)}>Selanjutnya</Button>
-              : <Button className="h-10 min-w-[108px] rounded-lg bg-navy800 shadow-none hover:bg-navy700 sm:w-40" disabled={saving || finishing || !question || Boolean(error)} onClick={() => setConfirm(true)}>Selesai</Button>}
+              : <Button className="h-10 min-w-[108px] rounded-lg bg-navy800 shadow-none hover:bg-navy700 sm:w-40" disabled={finishDisabled} onClick={() => setConfirm(true)}>Selesai</Button>}
           </div>
         </footer>
       )}
-      <ConfirmModal isOpen={confirm} isLoading={finishing} title="Kumpulkan Ujian?"
+      <ConfirmModal isOpen={confirm && !finishDisabled} isLoading={finishing} title="Kumpulkan Ujian?"
         message="Jawaban tidak dapat diubah setelah dikumpulkan." cancelText="Kembali" confirmText="Kumpulkan"
         onClose={() => { if (!finishing) setConfirm(false); }}
         onConfirm={() => { setConfirm(false); void finish(); }} />
