@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { RiAddLine, RiSearchLine, RiUpload2Line } from "@remixicon/react";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -38,7 +39,8 @@ export function UserListView({ kind }: { kind: UserRoleKind }) {
     handleImportStudents,
   } = useUserList(kind);
 
-  const offset = ((pagination?.current_page ?? 1) - 1) * (pagination?.per_page ?? 10);
+  const pathname = usePathname();
+  const addHref = `${pathname.replace(/\/$/, "")}/tambah`;
 
   return (
     <section className="min-w-0 text-ink">
@@ -58,7 +60,7 @@ export function UserListView({ kind }: { kind: UserRoleKind }) {
             </button>
           )}
           <Link
-            href={`${config.kind}/tambah`}
+            href={addHref}
             aria-label={config.addButtonLabel}
             className="inline-flex h-[38px] items-center gap-2 rounded-lg bg-navy800 px-4 text-[13px] font-semibold text-white transition-colors hover:bg-navy700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy700 focus-visible:ring-offset-2"
           >
@@ -102,7 +104,8 @@ export function UserListView({ kind }: { kind: UserRoleKind }) {
           users={users}
           isLoading={isLoading}
           error={error}
-          offset={offset}
+          offset={((pagination?.current_page ?? 1) - 1) * (pagination?.per_page ?? 10)}
+          editBasePath={addHref}
           onRetry={refetch}
           onDelete={openDeleteModal}
         />
@@ -119,7 +122,7 @@ export function UserListView({ kind }: { kind: UserRoleKind }) {
       </div>
 
       <Modal isOpen={!!userToDelete} onClose={closeDeleteModal} title="Konfirmasi Hapus">
-        <p className="text-sm text-text">
+        <p className="pt-4 text-sm text-text">
           Apakah Anda yakin ingin menghapus {config.label.toLowerCase()}{" "}
           <strong className="font-semibold text-ink">{userToDelete?.name}</strong>?
         </p>

@@ -14,6 +14,7 @@ interface Props {
   isLoading: boolean;
   error: string | null;
   offset: number;
+  editBasePath: string;
   onRetry: () => void;
   onDelete: (id: number, name: string) => void;
 }
@@ -27,6 +28,7 @@ export function UserTable({
   isLoading,
   error,
   offset,
+  editBasePath,
   onRetry,
   onDelete,
 }: Props) {
@@ -137,7 +139,7 @@ export function UserTable({
                   <div className="flex justify-end gap-1.5">
                     <Link
                       href={{
-                        pathname: `${config.kind}/tambah`,
+                        pathname: editBasePath,
                         query: { [config.editIdParam]: user.id, status: "edit" },
                       }}
                       aria-label={`Edit ${config.label} ${user.name}`}
