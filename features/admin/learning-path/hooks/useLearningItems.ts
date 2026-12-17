@@ -9,10 +9,13 @@ import {
   saveLearningItemOrder,
 } from "../services/learningItemService";
 import { reorderItems } from "../utils/learningItem";
-import type { LearningItem, PreviewRoutes } from "../types";
+import { loadErrorKind } from "../utils/loadError";
+import type { LearningItem, LoadErrorKind, PreviewRoutes } from "../types";
 
 export function useLearningItems(pathId: number) {
   const [items, setItems] = useState<LearningItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<LoadErrorKind | null>(null);
   const [previewRoutes, setPreviewRoutes] = useState<PreviewRoutes>({});
   const [deleteId, setDeleteId] = useState(0);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -20,9 +23,14 @@ export function useLearningItems(pathId: number) {
 
   const refresh = useCallback(async () => {
     try {
-      setItems(await loadLearningItems(pathId));
-    } catch {
-      // perilaku lama: galat memuat daftar item ditelan (fix/ terpisah)
+      setIsLoading(true);
+      const result = await loadLearningItems(pathId);
+      if (result) setItems(result);
+      setLoadError(result ? null : "other");
+    } catch (error) {
+      setLoadError(loadErrorKind(error));
+    } finally {
+      setIsLoading(false);
     }
   }, [pathId]);
 
@@ -72,7 +80,7 @@ export function useLearningItems(pathId: number) {
   };
 
   return {
-    items, previewRoutes, handleDragEnd,
+    items, isLoading, loadError, retry: refresh, previewRoutes, handleDragEnd,
     remove: { isOpen: deleteOpen, open: openDelete, close: closeDelete, confirm: confirmDelete },
     sort: { isOpen: sortOpen, close: closeSort, confirm: confirmSort },
   };

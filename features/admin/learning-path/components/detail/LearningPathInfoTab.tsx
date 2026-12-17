@@ -3,7 +3,7 @@ import type { LearningPathInfo } from "../../types";
 
 interface LearningPathInfoTabProps {
   info: LearningPathInfo;
-  itemCount: number;
+  itemCount: number | null;
   learningPathId: number;
 }
 
@@ -122,7 +122,7 @@ export function LearningPathInfoTab({ info, itemCount, learningPathId }: Learnin
               </svg>
               <div>
                 <p className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Total Kursus</p>
-                <p className="text-sm font-normal text-slate-700 mt-0.5">{itemCount} kursus</p>
+                <p className="text-sm font-normal text-slate-700 mt-0.5">{itemCount ?? "–"} kursus</p>
               </div>
             </div>
           </div>

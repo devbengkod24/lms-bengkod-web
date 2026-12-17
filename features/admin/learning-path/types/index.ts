@@ -60,3 +60,9 @@ export type SectionNode = {
 export type CourseOption = { id: number; title: string };
 export type LearningItemFormValues = { title: string; description: string; course_id: number };
 export type LearningItemErrors = { title?: string; description?: string };
+export type LearningItemEditData = { form: LearningItemFormValues; courses: CourseOption[] };
+
+export type LoadErrorKind = "connection" | "other";
+export type FormLoad<T> =
+  | { status: "ready"; value: T }
+  | { status: "failed"; kind: LoadErrorKind; message?: string };

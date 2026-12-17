@@ -15,6 +15,7 @@ import {
 import {
   loadAllCourses,
   loadFirstPageCourses,
+  loadLearningItemEdit,
   loadLearningItemForm,
   loadLearningItems,
   loadLearningPathInfo,
@@ -32,6 +33,7 @@ import {
   validateLearningItem,
 } from "../features/admin/learning-path/utils/learningItem";
 import { emptyInfo, toLearningPathInfo } from "../features/admin/learning-path/utils/learningPathInfo";
+import { canSubmitLoaded } from "../features/admin/learning-path/utils/loadError";
 import type { LearningItem } from "../features/admin/learning-path/types";
 
 type Call = { method: string; url: string; body?: unknown };
@@ -225,7 +227,7 @@ test("preview: respons array menghasilkan rute, kursus yang gagal dilewati, daft
   assert.deepEqual(none, []);
 });
 
-test("daftar item dan detail halaman: data dibaca apa adanya, tanpa data berarti daftar kosong", async t => {
+test("daftar item dan detail halaman: data dibaca apa adanya; daftar kosong dari BE tetap daftar kosong", async t => {
   respondByUrl(t, {
     [ITEMS]: { data: [item(10, 1)] },
     "/api/v2/learning-paths/5": { data: { name: "Web", path_category: { id: 2, name: "Frontend" }, author: null } },
@@ -233,8 +235,25 @@ test("daftar item dan detail halaman: data dibaca apa adanya, tanpa data berarti
   assert.deepEqual(await loadLearningItems(5), [item(10, 1)]);
   assert.deepEqual(await loadLearningPathInfo(5), { ...emptyInfo(), name: "Web", path_category: { id: 2, name: "Frontend" } });
   t.mock.restoreAll();
-  respondByUrl(t, { [ITEMS]: {} });
+  respondByUrl(t, { [ITEMS]: { data: [] } });
   assert.deepEqual(await loadLearningItems(5), []);
+});
+
+test("daftar item dan detail halaman: respons tanpa data dianggap gagal muat, bukan kosong", async t => {
+  for (const body of [{}, { data: null }]) {
+    respondByUrl(t, { [ITEMS]: body, "/api/v2/learning-paths/5": body });
+    assert.equal(await loadLearningItems(5), undefined);
+    assert.equal(await loadLearningPathInfo(5), undefined);
+    t.mock.restoreAll();
+  }
+  respondByUrl(t, { [ITEMS]: { data: {} } });
+  assert.equal(await loadLearningItems(5), undefined);
+});
+
+test("daftar item dan detail halaman: request yang gagal melempar galat ke hook, tidak ditelan service", async t => {
+  respondByUrl(t, {});
+  await assert.rejects(loadLearningItems(5));
+  await assert.rejects(loadLearningPathInfo(5));
 });
 
 test("info learning path: null jadi string kosong, kategori path boleh kosong", () => {
@@ -272,6 +291,66 @@ test("edit item: detail apa adanya, kursus hanya halaman pertama tanpa parameter
 
   respondByUrl(t, { [`${ITEMS}/9`]: {} });
   assert.equal(await loadLearningItemForm(5, 9), undefined);
+});
+
+const COURSES = "/api/v2/courses?";
+const detail = { title: "T", description: "D", course_id: 3 };
+
+test("edit item: detail lalu kursus berhasil dimuat menjadi nilai awal form dan pilihan kursus", async t => {
+  const calls = respondByUrl(t, {
+    [`${ITEMS}/9`]: { data: detail },
+    [COURSES]: { data: [{ id: 3, title: "Kursus 3" }] },
+  });
+  assert.deepEqual(await loadLearningItemEdit(5, 9), {
+    status: "ready",
+    value: { form: detail, courses: [{ id: 3, title: "Kursus 3" }] },
+  });
+  assert.deepEqual(calls.map(call => call.url), [`${ITEMS}/9`, COURSES]);
+});
+
+test("edit item: detail gagal menandai gagal muat dan tidak meminta kursus", async t => {
+  const calls = respondByUrl(t, {});
+  assert.deepEqual(await loadLearningItemEdit(5, 9), {
+    status: "failed",
+    kind: "other",
+    message: "Gagal memuat data learning item",
+  });
+  assert.deepEqual(calls.map(call => call.url), [`${ITEMS}/9`]);
+});
+
+test("edit item: pesan BE dipakai, koneksi putus tanpa pesan", async t => {
+  t.mock.method(Cookies, "get", () => "test");
+  t.mock.method(axios, "get", async () => {
+    throw { response: { status: 404, data: { meta: { message: "Item tidak ditemukan" } } } };
+  });
+  assert.deepEqual(await loadLearningItemEdit(5, 9), { status: "failed", kind: "other", message: "Item tidak ditemukan" });
+  t.mock.restoreAll();
+
+  t.mock.method(Cookies, "get", () => "test");
+  t.mock.method(axios, "get", async () => {
+    throw { request: {} };
+  });
+  assert.deepEqual(await loadLearningItemEdit(5, 9), { status: "failed", kind: "connection" });
+});
+
+test("edit item: respons detail tanpa data, atau kursus gagal atau bukan array, juga gagal muat", async t => {
+  respondByUrl(t, { [`${ITEMS}/9`]: {} });
+  assert.deepEqual(await loadLearningItemEdit(5, 9), { status: "failed", kind: "other" });
+  t.mock.restoreAll();
+
+  respondByUrl(t, { [`${ITEMS}/9`]: { data: detail } });
+  assert.equal((await loadLearningItemEdit(5, 9)).status, "failed");
+  t.mock.restoreAll();
+
+  respondByUrl(t, { [`${ITEMS}/9`]: { data: detail }, [COURSES]: {} });
+  assert.deepEqual(await loadLearningItemEdit(5, 9), { status: "failed", kind: "other" });
+});
+
+test("simpan edit item ditolak selama memuat atau setelah gagal muat", () => {
+  assert.equal(canSubmitLoaded(true, false, false), true);
+  assert.equal(canSubmitLoaded(true, true, false), false);
+  assert.equal(canSubmitLoaded(true, false, true), false);
+  assert.equal(canSubmitLoaded(false, true, true), true);
 });
 
 test("simpan item: tambah POST, edit PUT, pesan sukses sesuai teks lama", async t => {

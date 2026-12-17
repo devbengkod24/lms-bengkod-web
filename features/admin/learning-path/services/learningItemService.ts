@@ -11,22 +11,26 @@ import {
 import { getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { previewRoute, toSortPayload } from "../utils/learningItem";
 import { toLearningPathInfo } from "../utils/learningPathInfo";
+import { toFormLoad } from "./formLoad";
 import type {
   CourseOption,
+  FormLoad,
   LearningItem,
+  LearningItemEditData,
   LearningItemFormValues,
   LearningPathInfo,
   PreviewRoutes,
 } from "../types";
 
-export async function loadLearningPathInfo(id: number): Promise<LearningPathInfo> {
+// undefined: respons tanpa data (jangan ditampilkan sebagai detail atau daftar kosong).
+export async function loadLearningPathInfo(id: number): Promise<LearningPathInfo | undefined> {
   const response = await getAdminDetailLearningPath2(id);
-  return toLearningPathInfo(response.data);
+  return response?.data ? toLearningPathInfo(response.data) : undefined;
 }
 
-export async function loadLearningItems(pathId: number): Promise<LearningItem[]> {
+export async function loadLearningItems(pathId: number): Promise<LearningItem[] | undefined> {
   const response = await getAdminListLearningPathItem(pathId);
-  return response.data || [];
+  return Array.isArray(response?.data) ? response.data : undefined;
 }
 
 export async function loadPreviewRoutes(items: LearningItem[]): Promise<PreviewRoutes | undefined> {
@@ -85,9 +89,19 @@ export async function loadFirstPageCourses(): Promise<CourseOption[]> {
   return response.data;
 }
 
-export async function loadLearningItemForm(pathId: number, itemId: number): Promise<LearningItemFormValues> {
+export async function loadLearningItemForm(pathId: number, itemId: number): Promise<LearningItemFormValues | undefined> {
   const response = await getAdminDetailLearningPathItem(pathId, itemId);
-  return response.data;
+  return response?.data;
+}
+
+// Detail lalu kursus halaman pertama; salah satunya gagal berarti form edit tidak boleh tampil.
+export function loadLearningItemEdit(pathId: number, itemId: number): Promise<FormLoad<LearningItemEditData>> {
+  return toFormLoad(async () => {
+    const form = await loadLearningItemForm(pathId, itemId);
+    if (!form) return undefined;
+    const courses = await loadFirstPageCourses();
+    return Array.isArray(courses) ? { form, courses } : undefined;
+  }, "Gagal memuat data learning item");
 }
 
 export async function saveLearningItem(pathId: number, form: LearningItemFormValues, itemId?: number) {

@@ -5,7 +5,8 @@ import { getApiErrorMessage } from "@/app/lib/apiErrors";
 import type { PathCategoryDropdownItem } from "@/app/interface/PathCategory";
 import { loadFormCategoryOptions, loadLearningPathForm, saveLearningPath } from "../services/learningPathService";
 import { emptyForm } from "../utils/learningPathForm";
-import type { ImageField, LearningPathFormValues } from "../types";
+import { canSubmitLoaded } from "../utils/loadError";
+import type { ImageField, LearningPathFormValues, LoadErrorKind } from "../types";
 
 export function useLearningPathForm(editing: boolean) {
   const router = useRouter();
@@ -20,6 +21,8 @@ export function useLearningPathForm(editing: boolean) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState(editing);
   const [savedName, setSavedName] = useState("");
+  const [loadError, setLoadError] = useState<LoadErrorKind | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     loadFormCategoryOptions().then(options => {
@@ -29,20 +32,21 @@ export function useLearningPathForm(editing: boolean) {
 
   useEffect(() => {
     if (id === undefined) return;
-    const fetchData = async () => {
-      try {
-        setIsLoading(true);
-        const values = await loadLearningPathForm(id);
-        setSavedName(values.name);
-        setForm(values);
-      } catch (error) {
-        toast.error(getApiErrorMessage(error, "Gagal memuat detail learning path"));
-      } finally {
-        setIsLoading(false);
+    setIsLoading(true);
+    loadLearningPathForm(id).then(result => {
+      if (result.status === "ready") {
+        setSavedName(result.value.name);
+        setForm(result.value);
+        setLoadError(null);
+      } else {
+        setLoadError(result.kind);
+        if (result.message) toast.error(result.message);
       }
-    };
-    fetchData();
-  }, [id]);
+      setIsLoading(false);
+    });
+  }, [id, reloadKey]);
+
+  const retryLoad = () => setReloadKey(key => key + 1);
 
   const setField = <K extends keyof LearningPathFormValues>(key: K, value: LearningPathFormValues[K]) =>
     setForm(prev => ({ ...prev, [key]: value }));
@@ -54,6 +58,7 @@ export function useLearningPathForm(editing: boolean) {
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (!canSubmitLoaded(editing, isLoading, loadError !== null)) return;
     try {
       setIsSubmitting(true);
       toast.success(await saveLearningPath(form, id));
@@ -66,6 +71,6 @@ export function useLearningPathForm(editing: boolean) {
 
   return {
     id, form, setField, categoryOptions, picker, setPicker, selectImage, isLoading, isSubmitting, savedName,
-    handleSubmit, listUrl,
+    loadError, retryLoad, retried: reloadKey > 0, handleSubmit, listUrl,
   };
 }
