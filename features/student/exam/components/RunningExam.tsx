@@ -14,7 +14,7 @@ export function RunningExam({ courseId }: { courseId: number }) {
   const requested = Number(params.get("page"));
   const page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1;
   const [confirm, setConfirm] = useState(false);
-  const { exam, error, actionError, loaded, saving, finishing, select, finish, retry } = useRunningExam(courseId, page);
+  const { exam, error, actionError, failedAnswer, loaded, saving, finishing, select, finish, retry } = useRunningExam(courseId, page);
   const question = loaded ? exam?.exams?.data?.[0] : undefined;
   const lastPage = exam?.exams?.last_page ?? 0;
 
@@ -49,6 +49,14 @@ export function RunningExam({ courseId }: { courseId: number }) {
                   <span>{answer.answer}</span>
                 </label>
               ))}
+              {failedAnswer && failedAnswer.questionId === question.question_id && (
+                <div className="space-y-2">
+                  <p role="alert" className="text-sm text-danger">{failedAnswer.message}</p>
+                  <Button type="button" variant="secondary" onClick={() => { void select(failedAnswer.questionId, failedAnswer.answerId); }}>
+                    Coba simpan lagi
+                  </Button>
+                </div>
+              )}
               {actionError && <p role="alert" className="text-sm text-danger">{actionError}</p>}
             </fieldset>}
         {lastPage > 0 && <nav aria-label="Nomor soal ujian" className="grid grid-cols-5 content-start gap-2">
