@@ -7,6 +7,22 @@
 | [LMS Web](https://github.com/devbengkod24/lms-bengkod-web) | `development` | `development` | `production_v3` |
 | [LMS API](https://github.com/devbengkod24/lms-bengkod-api) | `production_v3` | `development` | `production_v3` |
 
+## Ukuran dan cakupan PR
+
+Fokuskan satu PR pada satu alur pengguna atau satu kelompok fitur yang dapat ditinjau, diuji, dan dikembalikan secara mandiri. Targetkan **maksimal 25 file**. Gunakan jumlah file sebagai panduan awal dan pertimbangkan risiko perubahan, terutama untuk hak akses, pengumpulan tugas, dan penilaian.
+
+| Ukuran | File berubah | Tindakan |
+| --- | ---: | --- |
+| Kecil | 1–10 | Ideal untuk satu perubahan terarah. |
+| Sedang | 11–25 | Wajar jika semua file mendukung tujuan yang sama. |
+| Besar | 26–50 | Sebaiknya pecah per alur. Jika tetap satu PR, koordinasikan dengan PL sebelum mengajukan review. |
+| Sangat besar | >50 | Diskusikan rencana pemecahan dengan PL sebelum membuka PR. |
+
+- Pisahkan refactor, redesign, perbaikan bug, dan fitur baru jika dapat dirilis sendiri. Sertakan tes yang membuktikan perubahan dalam PR yang sama.
+- Contoh pemecahan modul mahasiswa meliputi PR dashboard, PR pendaftaran kelas, dan PR ujian. Jangan memisahkan komponen dari hook yang dibutuhkannya hanya demi mengejar jumlah file.
+- Jika perubahan besar harus tetap bersama, tulis alasan, urutan review, bukti uji per alur, dependensi, dan cara rollback di deskripsi PR. Untuk PR besar yang sudah terbuka, batasi revisi pada temuan review dan pindahkan fitur tambahan ke tiket lain.
+- Hitung seluruh file pada tab **Files changed** di GitHub. Untuk memeriksa commit lokal sebelum push, jalankan `git fetch origin` lalu `git diff --shortstat origin/development...HEAD` untuk PR ke `development`.
+
 ## Sebelum push
 
 1. Buat branch kerja dari `origin/development`. Gunakan satu branch per tiket atau perubahan yang bisa direview sendiri.

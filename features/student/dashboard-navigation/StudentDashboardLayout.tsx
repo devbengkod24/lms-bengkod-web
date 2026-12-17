@@ -9,7 +9,7 @@ export function StudentDashboardLayout({ children }: { children: ReactNode }) {
   return (
     <ClassroomProvider>
       <StudentTour />
-      <StudentDashboardShell footerVariant="with-links" contentClassName="min-w-0 flex-1 px-[var(--student-dashboard-gutter)] py-6 lg:py-8">
+      <StudentDashboardShell footerVariant="default" contentClassName="min-w-0 flex-1 px-[var(--student-dashboard-gutter)] py-6 lg:py-8">
         <Suspense fallback={<p role="status" className="text-center text-sm text-muted-foreground">Memuat halaman…</p>}>
           {children}
         </Suspense>

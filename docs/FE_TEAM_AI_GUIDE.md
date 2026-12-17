@@ -61,6 +61,8 @@ Jika panduan ini dilampirkan di chat, gunakan salinan tersebut.
 
 1. Periksa branch, status Git, route, peran, komponen, helper API, dan tes yang relevan.
    Ringkas alur saat ini, file yang akan disentuh, dan perilaku yang harus dipertahankan.
+   Rencanakan satu PR per alur dengan target maksimal 25 file. Jika perkiraan melebihi
+   25 file, usulkan pemecahan mengikuti aturan ukuran dan cakupan PR di bagian 3.
 2. Ikuti tahap pada kartu. Untuk analisis, berhenti setelah laporan.
    Untuk implementasi, lanjutkan sesuai lingkup. Pertahankan perubahan lokal orang lain.
    Jika kontrak API, hak akses, atau kepemilikan file bersama belum jelas dan menentukan
@@ -86,7 +88,15 @@ Kartu tugas
 | Redesign | Konten utama mengikuti frame yang disepakati | Pertahankan fungsi, data, sidebar, navbar dan layout global kecuali disebut di tiket. |
 | Perbaikan bug | Langkah reproduksi, perbaikan terarah dan tes regresi | Pisahkan refactor atau desain yang tidak diperlukan untuk memperbaiki bug. |
 
-Jika tiket mencakup refactor dan redesign, simpan bukti sebelum perubahan, periksa kesetaraan setelah refactor, lalu lanjutkan desain. Pisahkan commit per tahap agar reviewer mudah membandingkan dan mengembalikan satu tahap.
+### Ukuran dan cakupan PR
+
+Ikuti [kebijakan ukuran dan cakupan PR](./GITHUB_BRANCH_POLICY.md#ukuran-dan-cakupan-pr). Satu paket kerja dapat menghasilkan beberapa PR. Pilih satu alur yang dapat diuji dan dikembalikan secara mandiri, lengkap dengan tesnya.
+
+- **1–10 file** ideal. **11–25 file** masih wajar untuk satu tujuan.
+- **26–50 file** sebaiknya dipecah. Jika tetap satu PR, koordinasikan dengan PL sebelum meminta review.
+- **Lebih dari 50 file** perlu dibahas dengan PL sebelum membuka PR. Siapkan usulan pembagian dan urutan pengerjaan.
+
+Pisahkan refactor, redesign, perbaikan bug, dan fitur baru yang dapat dirilis sendiri. Jika satu tiket mencakup refactor dan redesign, simpan bukti tampilan awal dan periksa kesetaraan fungsi pada PR refactor sebelum melanjutkan ke PR desain. Contohnya, paket N2 dapat dibagi menjadi PR Learning Path mahasiswa, pendaftaran kelas, dan sertifikat.
 
 ### Struktur dan batas modul
 
@@ -144,6 +154,7 @@ Pilih tes yang sesuai dari `scripts/`. Contoh untuk Kategori Kelas adalah `node 
 - [ ] Untuk form, periksa nilai awal, validasi, batal, sukses, gagal, dan pengiriman ganda. Pastikan perubahan yang dibatalkan tidak terkirim.
 - [ ] Untuk UI, cek desktop 1440 px dan layar sempit, misalnya 390 px. Lampirkan bukti dengan data sintetis atau tersamarkan.
 - [ ] Stage hanya file tiket. Periksa `git status --short`, `git diff --staged --stat`, `git diff --staged`, dan `git diff --staged --check`.
+- [ ] Setelah commit, cek total file dengan `git diff --shortstat origin/development...HEAD`. Pastikan setiap file mendukung tujuan PR dan ikuti ketentuan bagian 3 jika lebih dari 25 file.
 - [ ] Ikuti Conventional Commits, misalnya `refactor(kategori-learning-path): pisahkan daftar dan formulir kategori`. Push ke branch kerja. Pilih base PR `development` secara eksplisit.
 
 ### Template PR
@@ -153,6 +164,7 @@ Pilih tes yang sesuai dari `scripts/`. Contoh untuk Kategori Kelas adalah `node 
 [Tautan tiket dan masalah pengguna]
 
 ## Perubahan
+- [Tujuan tunggal dan jumlah file. Jika lebih dari 25 file, jelaskan alasan, hasil koordinasi dengan PL, urutan review dan bukti uji per alur.]
 - [Alur yang berubah, URL, dan peran terdampak]
 - [Perilaku yang dipertahankan dan dampak API]
 

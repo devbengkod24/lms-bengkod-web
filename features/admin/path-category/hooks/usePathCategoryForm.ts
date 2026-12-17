@@ -1,0 +1,72 @@
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { toast } from "react-toastify";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
+import { loadPathCategoryForm, savePathCategory } from "../services/pathCategoryService";
+import { canSubmitPathCategory, toPathCategoryForm } from "../utils/pathCategoryForm";
+import type { LoadErrorKind } from "../types";
+
+export function usePathCategoryForm(editing: boolean) {
+  const router = useRouter();
+  const params = useParams<{ user?: string; "id-kategori"?: string }>();
+  const userRole = params?.user || "admin";
+  const listUrl = `/dashboard/${userRole}/kategori-learning-path`;
+  const id = editing ? Number(params["id-kategori"]) : undefined;
+
+  const [form, setForm] = useState(() => toPathCategoryForm());
+  const [isLoading, setIsLoading] = useState(editing);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loadError, setLoadError] = useState<LoadErrorKind | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    if (!id) return;
+    setIsLoading(true);
+    loadPathCategoryForm(id).then(result => {
+      if (result.status === "ready") {
+        setForm(result.form);
+        setLoadError(null);
+      } else {
+        setLoadError(result.kind);
+        if (result.message) toast.error(result.message);
+      }
+      setIsLoading(false);
+    });
+  }, [id, reloadKey]);
+
+  const retryLoad = () => setReloadKey(key => key + 1);
+
+  const handleNameChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const name = event.target.value;
+    setForm(prev => ({ ...prev, name }));
+  };
+
+  const handleDescriptionChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
+    const description = event.target.value;
+    setForm(prev => ({ ...prev, description }));
+  };
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!canSubmitPathCategory(editing, isLoading, loadError !== null)) return;
+    if (!form.name.trim()) {
+      toast.error("Nama kategori wajib diisi");
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      toast.success(await savePathCategory(form, id));
+      setTimeout(() => router.push(listUrl), 1000);
+    } catch (error) {
+      const fallback = editing ? "Gagal simpan kategori learning path" : "Gagal tambah kategori learning path";
+      toast.error(getApiErrorMessage(error, fallback));
+      setIsSubmitting(false);
+    }
+  };
+
+  return {
+    form, isLoading, isSubmitting, loadError, retryLoad, retried: reloadKey > 0,
+    handleNameChange, handleDescriptionChange, handleSubmit, listUrl,
+  };
+}
