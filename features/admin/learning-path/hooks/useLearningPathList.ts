@@ -1,0 +1,66 @@
+import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "react";
+import Cookies from "js-cookie";
+import { loadCategoryOptions, loadLearningPaths } from "../services/learningPathService";
+import { DEFAULT_PAGE_SIZE, toCategoryPills } from "../utils/learningPathList";
+import type { CategoryOption, LearningPathList, LearningPathTab } from "../types";
+
+export function useLearningPathList() {
+  const accessToken = Cookies.get("access_token");
+  const role = Cookies.get("user_role");
+
+  const [list, setList] = useState<LearningPathList>();
+  const [categoryOptions, setCategoryOptions] = useState<CategoryOption[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [tab, setTab] = useState<LearningPathTab>("active");
+  const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [pageSize, setPageSize] = useState<number>(DEFAULT_PAGE_SIZE);
+
+  useEffect(() => {
+    loadCategoryOptions().then(options => {
+      if (options) setCategoryOptions(options);
+    });
+  }, []);
+
+  const pills = useMemo(() => toCategoryPills(categoryOptions), [categoryOptions]);
+
+  const fetchData = useCallback(async () => {
+    if (!accessToken) {
+      throw new Error("Access token not found");
+    }
+    try {
+      const response = await loadLearningPaths({ search: searchTerm, page: currentPage, pageSize, tab, categoryId }, role);
+      if (response) {
+        setList(response);
+        setTotalPages(response.meta.pagination.total_pages);
+      }
+    } catch {
+      // perilaku lama: galat memuat daftar ditelan (dicatat sebagai bug, fix/ terpisah)
+    }
+  }, [role, searchTerm, accessToken, currentPage, pageSize, tab, categoryId]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(event.target.value);
+    setCurrentPage(1);
+  };
+
+  const changeCategory = (id: number | null) => {
+    setCategoryId(id);
+    setCurrentPage(1);
+  };
+
+  const changeTab = (next: LearningPathTab) => {
+    setTab(next);
+    setCurrentPage(1);
+  };
+
+  return {
+    list, pills, tab, changeTab, categoryId, changeCategory, handleSearchChange, refresh: fetchData,
+    currentPage, setCurrentPage, totalPages, pageSize, setPageSize, isSuperadmin: role === "superadmin",
+  };
+}

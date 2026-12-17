@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import React from "react";
-import { LearningPathResponse } from "@/app/interface/dashboard/admin/LearningPath";
+import { badgeCategoryName } from "../../utils/learningPathList";
+import type { LearningPathList } from "../../types";
 
 // Modern Lucide-style outline icons
 const RestoreIcon = () => (
@@ -55,18 +55,18 @@ const EmptyIcon = () => (
 );
 
 interface ArchivedLearningPathGridProps {
-  data: LearningPathResponse | undefined;
+  data: LearningPathList | undefined;
   isSuperadmin: boolean;
   onRestore: (id: number, name: string) => void;
   onPermanentDelete: (id: number, name: string) => void;
 }
 
-const ArchivedLearningPathGrid = ({
+export function ArchivedLearningPathGrid({
   data,
   isSuperadmin,
   onRestore,
   onPermanentDelete,
-}: ArchivedLearningPathGridProps) => {
+}: ArchivedLearningPathGridProps) {
   if (!data || !data.data || data.data.length === 0) {
     return (
       <div className="bg-white rounded-[16px] shadow-sm border border-gray-200 px-6 py-16 flex flex-col items-center gap-3 text-gray-400">
@@ -78,12 +78,8 @@ const ArchivedLearningPathGrid = ({
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-      {data.data.map((learningPath: any, index: number) => {
-        const pathCategoryName =
-          learningPath.path_category?.name &&
-          learningPath.path_category.name.trim().toLowerCase() !== "lainnya"
-            ? learningPath.path_category.name.trim()
-            : null;
+      {data.data.map((learningPath, index) => {
+        const pathCategoryName = badgeCategoryName(learningPath.path_category);
 
         return (
           <div
@@ -180,6 +176,4 @@ const ArchivedLearningPathGrid = ({
       })}
     </div>
   );
-};
-
-export default ArchivedLearningPathGrid;
+}
