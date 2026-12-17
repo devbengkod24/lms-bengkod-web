@@ -38,7 +38,7 @@ export function installMaintenanceInterceptor() {
     (error) => {
       const status = error?.response?.status;
 
-      if (status === 503 || (mockMaintenance && error?.config)) {
+      if ((status === 503 && !error?.config?.handleMaintenanceLocally) || (mockMaintenance && error?.config)) {
         try {
           const method = (error?.config?.method || "").toLowerCase();
           if (WRITING_METHODS.includes(method)) {
