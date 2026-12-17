@@ -101,14 +101,14 @@ export function FeedbackTable({
                     )}
                   </div>
                 </th>
-                <td className="px-4 py-3 text-[13px] text-ink [overflow-wrap:anywhere]">
+                <td className="px-4 py-3 text-[13px] font-normal text-ink [overflow-wrap:anywhere]">
                   {item.courseTitle}
                 </td>
                 <td className="px-4 py-3">
                   <FeedbackStars rating={item.rating} />
                 </td>
-                <td className="max-w-[320px] px-4 py-3 text-xs text-muted-foreground">
-                  <p className="line-clamp-2 leading-4">{item.comment || "—"}</p>
+                <td className="max-w-[320px] px-4 py-3 text-[13px] font-normal text-ink">
+                  <p className="line-clamp-2 leading-5">{item.comment || "—"}</p>
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-[13px] text-muted-foreground">
                   {formatShortDate(item.createdAt)}
