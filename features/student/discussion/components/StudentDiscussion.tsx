@@ -5,7 +5,7 @@ import Link from "next/link";
 import EmojiPicker from "emoji-picker-react";
 import { RiArrowLeftLine, RiImageAddLine, RiEmotionLine } from "@remixicon/react";
 import { ToastContainer } from "react-toastify";
-import { StudentDataState, StudentSearch, studentTypography } from "@/features/student/dashboard-ui";
+import { StudentDataState, StudentSearch } from "@/features/student/dashboard-ui";
 import { Button } from "@/features/shared/ui";
 import DiscussionItem from "./DiscussionItem";
 import { StudentHeader } from "@/features/student/components";
@@ -14,7 +14,7 @@ export function StudentDiscussion({ courseId, initialArticle }: { courseId: numb
   const { article, groups, failure, articleFailure, sort, setSort, search, setSearch, title, setTitle, comment, setComment, images, setImages, emoji, setEmoji, pending, selectArticle, resetList, setRevision, visible, submit } = useStudentDiscussion(courseId, initialArticle);
 
   return (
-    <div data-student-v3 className={studentTypography + " min-h-screen bg-canvas"}>
+    <div className="min-h-screen bg-canvas">
       <StudentHeader />
       <main className="mx-auto max-w-7xl space-y-4 px-4 py-5 sm:px-6">
         <Link href={`/kursus/${courseId}/artikel/${Number(article) || 0}`} className="inline-flex items-center gap-2 text-sm font-medium text-navy800 hover:underline">

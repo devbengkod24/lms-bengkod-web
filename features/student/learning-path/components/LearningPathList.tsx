@@ -9,7 +9,7 @@ export function LearningPathList() {
   const { error, setError, setAttempt, status, setStatus, category, setCategory, query, setQuery, categories, filtered, paths, categoryPaths } = useLearningPathList();
 
   return (
-    <div className="space-y-[18px] font-[family-name:var(--student-font-poppins)]">
+    <div className="space-y-[18px]">
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-surface">
         <header className="px-5 py-4 sm:px-[22px] sm:py-5">
           <h1 className="text-xl font-semibold text-ink">Pembelajaran Saya</h1>

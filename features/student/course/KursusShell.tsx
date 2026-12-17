@@ -1,6 +1,5 @@
 "use client";
 
-import { studentTypography } from "@/features/student/dashboard-ui";
 import { useKursusContext } from "@/features/shared/kursus/KursusContext";
 import NavigationSidebar from "./NavigationSidebar";
 import CourseLockGuard from "@/features/shared/kursus/CourseLockGuard";
@@ -97,7 +96,7 @@ export default function KursusShell({ children }: { children: React.ReactNode })
 
   return (
     <CourseLockGuard courseId={Number(courseId)}>
-      <div data-student-v3 data-student="true" className={studentTypography + " group/course fixed inset-0 flex h-screen w-screen flex-col overflow-hidden bg-[#F4F6F9] select-text data-[student=true]:h-dvh data-[student=true]:w-full data-[student=true]:bg-canvas"}>
+      <div data-student="true" className="group/course fixed inset-0 flex h-screen w-screen flex-col overflow-hidden bg-[#F4F6F9] select-text data-[student=true]:h-dvh data-[student=true]:w-full data-[student=true]:bg-canvas">
         {/* ── Top Header Navbar ── */}
         <CourseTopbar studentTheme />
 
