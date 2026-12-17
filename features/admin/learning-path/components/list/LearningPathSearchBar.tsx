@@ -1,4 +1,6 @@
-const ListLearningPathSearchBar = ({ onChange }) => {
+import type { ChangeEventHandler } from "react";
+
+export function LearningPathSearchBar({ onChange }: { onChange: ChangeEventHandler<HTMLInputElement> }) {
   return (
     <>
       <label className="sr-only">Search</label>
@@ -28,5 +30,4 @@ const ListLearningPathSearchBar = ({ onChange }) => {
       </div>
     </>
   );
-};
-export default ListLearningPathSearchBar;
+}

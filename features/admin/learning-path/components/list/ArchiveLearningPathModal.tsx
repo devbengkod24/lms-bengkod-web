@@ -1,6 +1,6 @@
 ﻿import Modal from "@/features/shared/components/Modal";
 
-const ListLearningPathDeleteModal = ({
+export function ArchiveLearningPathModal({
   isOpen,
   onClose,
   onDelete,
@@ -12,7 +12,7 @@ const ListLearningPathDeleteModal = ({
   onDelete: () => void;
   learningPathName: string;
   errorMessage?: string;
-}) => {
+}) {
   return (
     <Modal title="Arsipkan Learning Path" isOpen={isOpen} onClose={onClose}>
       <div className="mt-4 space-y-4">
@@ -74,6 +74,4 @@ const ListLearningPathDeleteModal = ({
       </div>
     </Modal>
   );
-};
-
-export default ListLearningPathDeleteModal;
+}

@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import React from "react";
+import { badgeCategoryName } from "../../utils/learningPathList";
+import type { LearningPathList } from "../../types";
 
 // Modern Lucide-style outline icons
 const EyeIcon = () => (
@@ -69,10 +70,14 @@ const EmptyIcon = () => (
   </svg>
 );
 
-const ListLearningPath = ({ allLearningPath, onClickArchive, userRole }) => {
-  const isSuperadmin = userRole === "superadmin";
+interface LearningPathGridProps {
+  data: LearningPathList | undefined;
+  isSuperadmin: boolean;
+  onArchive: (id: number, name: string) => void;
+}
 
-  if (!allLearningPath || !allLearningPath.data || allLearningPath.data.length === 0) {
+export function LearningPathGrid({ data, isSuperadmin, onArchive }: LearningPathGridProps) {
+  if (!data || !data.data || data.data.length === 0) {
     return (
       <div className="bg-white rounded-[16px] shadow-sm border border-gray-200 px-6 py-16 flex flex-col items-center gap-3 text-gray-400">
         <EmptyIcon />
@@ -83,12 +88,8 @@ const ListLearningPath = ({ allLearningPath, onClickArchive, userRole }) => {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-      {allLearningPath.data.map((learningPath, index) => {
-        const pathCategoryName =
-          learningPath.path_category?.name &&
-          learningPath.path_category.name.trim().toLowerCase() !== "lainnya"
-            ? learningPath.path_category.name.trim()
-            : null;
+      {data.data.map((learningPath, index) => {
+        const pathCategoryName = badgeCategoryName(learningPath.path_category);
 
         return (
           <div
@@ -164,7 +165,7 @@ const ListLearningPath = ({ allLearningPath, onClickArchive, userRole }) => {
                 </Link>
                 {isSuperadmin && (
                   <button
-                    onClick={() => onClickArchive(learningPath.id, learningPath.name)}
+                    onClick={() => onArchive(learningPath.id, learningPath.name)}
                     title="Arsipkan"
                     className="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 hover:text-rose-700 hover:border-rose-300 flex items-center justify-center transition-all duration-200"
                   >
@@ -178,6 +179,4 @@ const ListLearningPath = ({ allLearningPath, onClickArchive, userRole }) => {
       })}
     </div>
   );
-};
-
-export default ListLearningPath;
+}
