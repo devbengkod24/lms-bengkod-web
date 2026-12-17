@@ -63,7 +63,7 @@ const Layout = ({ children }: LayoutProps) => {
 
       <StudentDashboardShell
         breadcrumbItems={modifiedData}
-        footerVariant="with-links"
+        footerVariant="default"
         contentClassName="flex-1 px-6 py-6"
       >
         {/* Popup notifikasi mahasiswa */}
