@@ -1,4 +1,5 @@
 "use client";
+import { useKursusContext } from "@/features/shared/kursus/KursusContext";
 import { studentTypography } from "@/features/student/dashboard-ui";
 import { useState, useEffect } from "react";
 import { ArticleFooter } from "./article/components/ArticleFooter";
@@ -52,18 +53,19 @@ const ArticleLayout = ({
   const sidebarCollapsed = mounted ? isSidebarCollapsed : studentTheme;
 
   const router = useRouter();
+  const { courseHref } = useKursusContext();
 
   const handlePrev = () => {
     if (currentArticle?.prev) {
       const prevType = currentArticle.prev.type?.toLowerCase().includes("sub_sub") ? "sub-sub-section" : "sub-section";
-      router.push(`/kursus/${courseId}/${prevType}/${currentArticle.prev.id}`);
+      router.push(courseHref(`/kursus/${courseId}/${prevType}/${currentArticle.prev.id}`));
     }
   };
 
   const handleNext = () => {
     if (currentArticle?.next) {
       const nextType = currentArticle.next.type?.toLowerCase().includes("sub_sub") ? "sub-sub-section" : "sub-section";
-      router.push(`/kursus/${courseId}/${nextType}/${currentArticle.next.id}`);
+      router.push(courseHref(`/kursus/${courseId}/${nextType}/${currentArticle.next.id}`));
     }
   };
 

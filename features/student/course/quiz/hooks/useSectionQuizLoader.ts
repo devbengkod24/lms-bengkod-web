@@ -27,7 +27,7 @@ interface QuizLoaderOptions {
 
 export function useSectionQuizLoader({ idKursus, quizId, isStudent, reloadKey, applySubmission, setQuizData, setQuizTitle, setQuizQuestions, setQuizConfig, setQuizStatus, setAttemptsLeft, setBestScore, setIsResuming, setLoadError }: QuizLoaderOptions) {
   const router = useRouter();
-  const { sections, setCurrentArticle } = useKursusContext();
+  const { sections, setCurrentArticle, courseHref } = useKursusContext();
   useEffect(() => {
     let active = true;
     setCurrentArticle(null);
@@ -41,7 +41,7 @@ export function useSectionQuizLoader({ idKursus, quizId, isStudent, reloadKey, a
         if (currentIndex === -1) {
           if (allItems.length > 0) {
             const first = allItems[0];
-            router.replace(`/kursus/${idKursus}/${first.routeType}/${first.id}`);
+            router.replace(courseHref(`/kursus/${idKursus}/${first.routeType}/${first.id}`));
             return;
           }
           setCurrentArticle(null);
@@ -117,6 +117,6 @@ export function useSectionQuizLoader({ idKursus, quizId, isStudent, reloadKey, a
     };
     fetchQuizDetail();
     return () => { active = false; };
-  }, [idKursus, quizId, isStudent, sections, reloadKey, router, setCurrentArticle, applySubmission, setQuizData, setQuizTitle, setQuizQuestions, setQuizConfig, setQuizStatus, setAttemptsLeft, setBestScore, setIsResuming, setLoadError]);
+  }, [idKursus, quizId, isStudent, sections, reloadKey, router, courseHref, setCurrentArticle, applySubmission, setQuizData, setQuizTitle, setQuizQuestions, setQuizConfig, setQuizStatus, setAttemptsLeft, setBestScore, setIsResuming, setLoadError]);
 
 }

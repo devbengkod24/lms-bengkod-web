@@ -1,16 +1,16 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import Cookies from "js-cookie";
 import { toast } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
+import { requireCourseClassroom } from "@/app/lib/classroom";
 import { useKursusContext } from "@/features/shared/kursus/KursusContext";
 import { getQuizSubmission, submitQuizAnswer, uploadFile, type MySubmissionResponse, type SubmissionAnswer, type SubmitAnswerResponse } from "../services/lesson";
 import type { LessonAssignments, LessonType } from "../types/content";
 
 export function useLessonAssignment(idKursus: number, contentType: LessonType, contentId: number, assignmentBlocks: LessonAssignments) {
-  const { addCompletedItem } = useKursusContext();
+  const { addCompletedItem, activeClassroomId } = useKursusContext();
   const uploadedUrls = useRef(new WeakMap<File, string>());
   const [uploadedFiles, setUploadedFiles] = useState<Record<string, File | null>>({});
 
@@ -38,6 +38,7 @@ export function useLessonAssignment(idKursus: number, contentType: LessonType, c
     setIsAssignmentSubmitting(true);
     let response: SubmitAnswerResponse;
     try {
+      const classroomId = requireCourseClassroom(activeClassroomId);
       const answers: { builder_field_id: number; value_text: string }[] = [];
       for (const block of assignmentBlocks) {
         if (block.is_locked) continue;
@@ -60,8 +61,6 @@ export function useLessonAssignment(idKursus: number, contentType: LessonType, c
           }
         }
       }
-      const classroomIdCookie = Cookies.get("current_classroom_id");
-      const classroomId = classroomIdCookie ? Number(classroomIdCookie) : undefined;
       response = await submitQuizAnswer(idKursus, contentType, contentId, answers, classroomId);
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Gagal mengirim jawaban. Silakan coba lagi."));

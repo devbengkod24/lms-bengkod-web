@@ -1,5 +1,6 @@
 "use client";
 
+import { requireCourseClassroom } from "@/app/lib/classroom";
 import { useKursusContext } from "@/features/shared/kursus/KursusContext";
 import { getContentDetail, submitQuizAnswer, getQuizSubmission, MySubmissionResponse, SubmissionAnswer, SubmitAnswerResponse } from "../services/assignment";
 import { uploadFile } from "../services/assignment";
@@ -12,7 +13,7 @@ import { latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
 import { courseNavigationItems } from "../../navigation/courseNavigationItems";
 
 export function useSectionAssignment() {
-  const { sections, setCurrentArticle, isClassExpired } = useKursusContext();
+  const { sections, setCurrentArticle, isClassExpired, activeClassroomId, courseHref } = useKursusContext();
   const pathname = usePathname();
   const router = useRouter();
   const pathParts = pathname.split("/");
@@ -65,7 +66,7 @@ export function useSectionAssignment() {
         if (currentIndex === -1) {
           if (allItems.length > 0) {
             const first = allItems[0];
-            router.replace(`/kursus/${idKursus}/${first.routeType}/${first.id}`);
+            router.replace(courseHref(`/kursus/${idKursus}/${first.routeType}/${first.id}`));
             return;
           }
           setCurrentArticle(null);
@@ -104,12 +105,13 @@ export function useSectionAssignment() {
     };
     void fetchAssignmentDetail();
     return () => { active = false; };
-  }, [idKursus, assignmentId, sections, reloadKey, isStudent, router, setCurrentArticle]);
+  }, [idKursus, assignmentId, sections, reloadKey, isStudent, router, courseHref, setCurrentArticle]);
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
     let response: SubmitAnswerResponse;
     try {
+      const classroomId = requireCourseClassroom(activeClassroomId);
       const answers: { builder_field_id: number; value_text: string }[] = [];
 
       if (assignmentData?.builder_fields) {
@@ -140,7 +142,6 @@ export function useSectionAssignment() {
         }
       }
 
-      const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
       response = await submitQuizAnswer(idKursus, "section", assignmentId, answers, classroomId);
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Gagal mengirim jawaban. Silakan coba lagi."));

@@ -15,7 +15,7 @@ import { readLessonBlocks } from "../utils/lessonBlocks";
 import { useLessonAssignment } from "./useLessonAssignment";
 
 export function useLessonContent() {
-  const { sections, setCurrentArticle, addCompletedItem, isClassExpired } = useKursusContext();
+  const { sections, setCurrentArticle, addCompletedItem, isClassExpired, activeClassroomId, courseHref } = useKursusContext();
   const router = useRouter();
   const pathname = usePathname();
   const pathParts = pathname.split("/");
@@ -63,6 +63,7 @@ export function useLessonContent() {
   const isAdminOrAsisten = ["admin", "asisten", "dosen"].includes(userRole);
 
   const assignment = useLessonAssignment(idKursus, contentType, contentId, assignmentBlocks);
+  const { applyAssignmentSubmission } = assignment;
 
   useEffect(() => {
     let active = true;
@@ -70,7 +71,7 @@ export function useLessonContent() {
     const matchingType = contentType === "sub-section" ? "SUB_SECTION" : "SUB_SUB_SECTION";
     const index = allItems.findIndex((item) => item.id === contentId && (item.routeType === contentType || item.type === matchingType));
     if (index < 0) {
-      if (allItems[0]) router.replace("/kursus/" + idKursus + "/" + allItems[0].routeType + "/" + allItems[0].id);
+      if (allItems[0]) router.replace(courseHref(`/kursus/${idKursus}/${allItems[0].routeType}/${allItems[0].id}`));
       else {
         setCurrentArticle(null);
         setContentBlocks([]);
@@ -104,7 +105,7 @@ export function useLessonContent() {
           } else {
             setAssignmentBlocks(data.builder_fields || []);
             setContentTitle(data.title || "Tugas");
-            if (submission?.submission_id) assignment.applyAssignmentSubmission(submission);
+            if (submission?.submission_id) applyAssignmentSubmission(submission);
           }
         } else {
           setQuizQuestions([]);
@@ -122,7 +123,7 @@ export function useLessonContent() {
     }
     void load();
     return () => { active = false; };
-  }, [idKursus, contentType, contentId, sections, reloadKey, router, setCurrentArticle, isStudent, assignment.applyAssignmentSubmission]);
+  }, [idKursus, contentType, contentId, sections, reloadKey, router, courseHref, setCurrentArticle, isStudent, applyAssignmentSubmission]);
 
   const completeItem = useRef(addCompletedItem);
   useEffect(() => { completeItem.current = addCompletedItem; }, [addCompletedItem]);
@@ -145,9 +146,7 @@ export function useLessonContent() {
 
   async function submitAnswers(answers: SubmitAnswer[]) {
     try {
-      const classroomIdCookie = Cookies.get("current_classroom_id");
-      const classroomId = classroomIdCookie ? Number(classroomIdCookie) : undefined;
-      await submitQuizAnswer(idKursus, contentType, contentId, answers, classroomId);
+      await submitQuizAnswer(idKursus, contentType, contentId, answers, activeClassroomId);
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Gagal submitting quiz. Silakan coba lagi."));
       return;

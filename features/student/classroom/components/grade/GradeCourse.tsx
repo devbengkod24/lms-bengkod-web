@@ -4,6 +4,7 @@ import { ComponentBreakdown, formatGrade } from "./GradeBreakdown";
 
 export const CourseAccordionItem = ({
   course,
+  classroomId,
   regularItems,
   finalItems,
   isExpanded,
@@ -52,6 +53,7 @@ export const CourseAccordionItem = ({
         <div className="border-t border-line p-3 flex flex-col gap-2">
           {filteredRegular.length > 0 && (
             <ComponentBreakdown
+              classroomId={classroomId}
               label="Quiz Reguler"
               data={{ items: filteredRegular }}
               isClassClosed={isClassClosed}
@@ -59,6 +61,7 @@ export const CourseAccordionItem = ({
           )}
           {filteredFinal.length > 0 && (
             <ComponentBreakdown
+              classroomId={classroomId}
               label="Final Quiz"
               data={{ items: filteredFinal }}
               isClassClosed={isClassClosed}

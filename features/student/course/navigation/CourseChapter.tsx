@@ -1,4 +1,5 @@
 "use client";
+import { useKursusContext } from "@/features/shared/kursus/KursusContext";
 
 import Link from "next/link";
 import { ActiveDotCircleIcon, CompletedIcon, UncompletedIcon } from "./LessonStatus";
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export function CourseChapter({ section, courseId, completedItems, babNumber, expansion }: Props) {
+  const { courseHref } = useKursusContext();
   const { currentType, currentIdFromUrl, expandedSections, expandedSubSections, toggleSection, toggleSubSection, keepOpen } = expansion;
   const isQuiz = section.type?.toUpperCase() === "QUIZ";
   const isAssignment = section.type?.toUpperCase() === "ASSIGNMENT";
@@ -32,7 +34,7 @@ export function CourseChapter({ section, courseId, completedItems, babNumber, ex
       {/* Chapter Header */}
       {isSpecialType ? (
         <Link
-          href={`/kursus/${courseId}/${isQuiz ? "quiz" : "assignment"}/${section.id}`}
+          href={courseHref(`/kursus/${courseId}/${isQuiz ? "quiz" : "assignment"}/${section.id}`)}
           className={`w-full py-2 px-3 rounded-xl flex items-center gap-2.5 transition-all group ${isSpecialActive ? "bg-[#F0F4F8]" : "hover:bg-neutral-50"
             }`}
         >

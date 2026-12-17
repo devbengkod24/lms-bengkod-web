@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import ConfirmModal from "@/features/shared/components/ConfirmModal";
 import { autosaveQuizAnswers } from "./services/courseQuiz";
 import { restoreMultipleAnswer, SubmitAnswer, toSubmitAnswers } from "@/app/lib/quiz";
-import Cookies from "js-cookie";
+import { useKursusContext } from "@/features/shared/kursus/KursusContext";
 
 import type { QuizQuestion, QuizFormProps } from "./types/quiz";
 import { QuizQuestionCard } from "./components/QuizQuestionCard";
@@ -22,6 +22,7 @@ export default function QuizForm({
   quizType,
   itemId,
 }: QuizFormProps) {
+  const { activeClassroomId } = useKursusContext();
   // Inisialisasi answers dari initialAnswers (restore dari autosave sebelumnya)
   const buildInitialState = (): Record<number, string | string[]> => {
     if (!initialAnswers || initialAnswers.length === 0) return {};
@@ -50,7 +51,7 @@ export default function QuizForm({
 
   // ── Autosave interval (hanya untuk Final Quiz bertimer, bukan admin/asisten) ──
   useEffect(() => {
-    if (!isTimedQuiz || isAdminOrAsisten || !courseId || !quizType || !itemId) return;
+    if (!isTimedQuiz || isAdminOrAsisten || !courseId || !quizType || !itemId || activeClassroomId === null) return;
 
     const interval = setInterval(async () => {
       const formatted = toSubmitAnswers(answersRef.current, questionsRef.current).map((a) => ({
@@ -60,9 +61,8 @@ export default function QuizForm({
       }));
       if (formatted.length === 0) return;
 
-      const classroomId = Number(Cookies.get("current_classroom_id") ?? 0);
       try {
-        await autosaveQuizAnswers(courseId, quizType, itemId, formatted, classroomId);
+        await autosaveQuizAnswers(courseId, quizType, itemId, formatted, activeClassroomId);
       } catch (err: any) {
         // 403 = waktu habis, hentikan autosave
         if (err?.status === 403) {
@@ -73,7 +73,7 @@ export default function QuizForm({
     }, 30_000); // 30 detik
 
     return () => clearInterval(interval);
-  }, [isTimedQuiz, isAdminOrAsisten, courseId, quizType, itemId]);
+  }, [isTimedQuiz, isAdminOrAsisten, courseId, quizType, itemId, activeClassroomId]);
 
   const isQuestionAnswered = (q: QuizQuestion) => {                        // ← tambahan baru
     const value = answers[q.id];

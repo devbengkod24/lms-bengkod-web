@@ -9,6 +9,7 @@ import { CourseChapter } from "./navigation/CourseChapter";
 
 export default function NavigationSidebar(props: NavigationSidebarProps) {
   const context = useKursusContext();
+  const { courseHref } = context;
 
   const courseId = props.courseId || context.courseId;
   const sections = props.sections && props.sections.length > 0 ? props.sections : context.sections;
@@ -71,7 +72,7 @@ export default function NavigationSidebar(props: NavigationSidebarProps) {
             return (
               <Link
                 key={`${item.urlType}-${item.id}`}
-                href={`/kursus/${courseId}/${item.urlType}/${item.id}`}
+                href={courseHref(`/kursus/${courseId}/${item.urlType}/${item.id}`)}
                 title={`${item.title} (${item.completed ? "Selesai" : isItemActive ? "Sedang Dibaca" : "Belum Selesai"})`}
                 className="relative group p-1 flex items-center justify-center flex-shrink-0"
               >
