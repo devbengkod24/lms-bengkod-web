@@ -7,10 +7,26 @@ import Button from "@/features/shared/components/Button";
 import Input from "@/features/shared/components/Input";
 import TextArea from "@/features/shared/components/TextArea";
 import { usePathCategoryForm } from "../../hooks/usePathCategoryForm";
+import type { LoadErrorKind } from "../../types";
+import { LoadErrorNotice } from "../LoadErrorNotice";
+
+const LOAD_ERROR_COPY: Record<LoadErrorKind, { title: string; description: string }> = {
+  connection: {
+    title: "Koneksi terputus",
+    description:
+      "Server tidak bisa dihubungi, jadi data kategori belum termuat. Formulir disembunyikan supaya data yang tersimpan tidak tertimpa. Periksa koneksi internet, lalu coba lagi.",
+  },
+  other: {
+    title: "Data kategori tidak berhasil dimuat",
+    description:
+      "Kategori ini mungkin sudah dihapus, atau server sedang bermasalah. Formulir disembunyikan supaya data yang tersimpan tidak tertimpa. Coba lagi, atau kembali ke daftar.",
+  },
+};
 
 export function PathCategoryForm({ editing = false }: { editing?: boolean }) {
   const {
-    form, isLoading, isSubmitting, handleNameChange, handleDescriptionChange, handleSubmit, listUrl,
+    form, isLoading, isSubmitting, loadError, retryLoad, retried,
+    handleNameChange, handleDescriptionChange, handleSubmit, listUrl,
   } = usePathCategoryForm(editing);
 
   return (
@@ -21,7 +37,15 @@ export function PathCategoryForm({ editing = false }: { editing?: boolean }) {
       </div>
 
       <form onSubmit={handleSubmit} className="w-full bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-        {isLoading ? (
+        {loadError ? (
+          <LoadErrorNotice
+            kind={loadError}
+            {...LOAD_ERROR_COPY[loadError]}
+            busy={isLoading}
+            onRetry={retryLoad}
+            backHref={listUrl}
+          />
+        ) : isLoading ? (
           <div className="py-8 text-center text-gray-500">Memuat data kategori...</div>
         ) : (
           <>
@@ -34,6 +58,7 @@ export function PathCategoryForm({ editing = false }: { editing?: boolean }) {
                 onChange={handleNameChange}
                 placeholder={editing ? undefined : "Contoh: Web Developer, Data Science, Mobile Development"}
                 required
+                autoFocus={retried}
               />
             </div>
 

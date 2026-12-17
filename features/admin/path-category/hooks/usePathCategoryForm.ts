@@ -2,8 +2,9 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
-import { loadPathCategory, savePathCategory } from "../services/pathCategoryService";
-import { toPathCategoryForm } from "../utils/pathCategoryForm";
+import { loadPathCategoryForm, savePathCategory } from "../services/pathCategoryService";
+import { canSubmitPathCategory, toPathCategoryForm } from "../utils/pathCategoryForm";
+import type { LoadErrorKind } from "../types";
 
 export function usePathCategoryForm(editing: boolean) {
   const router = useRouter();
@@ -15,17 +16,25 @@ export function usePathCategoryForm(editing: boolean) {
   const [form, setForm] = useState(() => toPathCategoryForm());
   const [isLoading, setIsLoading] = useState(editing);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loadError, setLoadError] = useState<LoadErrorKind | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!id) return;
     setIsLoading(true);
-    loadPathCategory(id)
-      .then(category => {
-        if (category) setForm(toPathCategoryForm(category));
-      })
-      .catch(error => toast.error(getApiErrorMessage(error, "Gagal mendapatkan data kategori learning path")))
-      .finally(() => setIsLoading(false));
-  }, [id]);
+    loadPathCategoryForm(id).then(result => {
+      if (result.status === "ready") {
+        setForm(result.form);
+        setLoadError(null);
+      } else {
+        setLoadError(result.kind);
+        if (result.message) toast.error(result.message);
+      }
+      setIsLoading(false);
+    });
+  }, [id, reloadKey]);
+
+  const retryLoad = () => setReloadKey(key => key + 1);
 
   const handleNameChange = (event: ChangeEvent<HTMLInputElement>) => {
     const name = event.target.value;
@@ -39,6 +48,7 @@ export function usePathCategoryForm(editing: boolean) {
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (!canSubmitPathCategory(editing, isLoading, loadError !== null)) return;
     if (!form.name.trim()) {
       toast.error("Nama kategori wajib diisi");
       return;
@@ -55,5 +65,8 @@ export function usePathCategoryForm(editing: boolean) {
     }
   };
 
-  return { form, isLoading, isSubmitting, handleNameChange, handleDescriptionChange, handleSubmit, listUrl };
+  return {
+    form, isLoading, isSubmitting, loadError, retryLoad, retried: reloadKey > 0,
+    handleNameChange, handleDescriptionChange, handleSubmit, listUrl,
+  };
 }

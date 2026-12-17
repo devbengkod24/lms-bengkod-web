@@ -5,11 +5,14 @@ import {
   getPathCategoryDetail,
   updatePathCategory,
 } from "@/app/api/pathCategory";
-import { getApiSuccessMessage } from "@/app/lib/apiErrors";
+import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+import { loadErrorKind } from "../utils/loadError";
+import { toPathCategoryForm } from "../utils/pathCategoryForm";
 import { toListResult } from "../utils/pathCategoryList";
 import type {
   PathCategory,
   PathCategoryDetailResponse,
+  PathCategoryFormLoad,
   PathCategoryFormValues,
   PathCategoryListResponse,
 } from "../types";
@@ -22,6 +25,17 @@ export async function loadPathCategories(page: number, search: string, perPage: 
 export async function loadPathCategory(id: number): Promise<PathCategory | undefined> {
   const response: PathCategoryDetailResponse = await getPathCategoryDetail(id);
   return response?.data;
+}
+
+export async function loadPathCategoryForm(id: number): Promise<PathCategoryFormLoad> {
+  try {
+    const category = await loadPathCategory(id);
+    return category ? { status: "ready", form: toPathCategoryForm(category) } : { status: "failed", kind: "other" };
+  } catch (error) {
+    const kind = loadErrorKind(error);
+    if (kind === "connection") return { status: "failed", kind };
+    return { status: "failed", kind, message: getApiErrorMessage(error, "Gagal mendapatkan data kategori learning path") };
+  }
 }
 
 export async function savePathCategory(form: PathCategoryFormValues, id?: number) {

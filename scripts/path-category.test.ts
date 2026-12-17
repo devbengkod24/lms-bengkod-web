@@ -12,11 +12,13 @@ import {
 import {
   loadPathCategories,
   loadPathCategory,
+  loadPathCategoryForm,
   removePathCategory,
   savePathCategory,
 } from "../features/admin/path-category/services/pathCategoryService";
 import { rowNumber, toListResult } from "../features/admin/path-category/utils/pathCategoryList";
-import { toPathCategoryForm } from "../features/admin/path-category/utils/pathCategoryForm";
+import { loadErrorKind } from "../features/admin/path-category/utils/loadError";
+import { canSubmitPathCategory, toPathCategoryForm } from "../features/admin/path-category/utils/pathCategoryForm";
 
 type Call = { method: string; url: string; body?: unknown };
 
@@ -134,4 +136,52 @@ test("form tambah kosong; form edit hanya mengambil nama dan deskripsi apa adany
     name: "Mobile",
     description: "",
   });
+});
+
+function failGet(t: TestContext, error: unknown) {
+  t.mock.method(Cookies, "get", () => "test");
+  t.mock.method(axios, "get", async () => {
+    throw error;
+  });
+}
+
+test("edit: detail berhasil dimuat menjadi nilai awal form", async t => {
+  recordRequests(t, { data: { id: 7, name: "Web", description: null } });
+  assert.deepEqual(await loadPathCategoryForm(7), { status: "ready", form: { name: "Web", description: "" } });
+});
+
+test("edit: request detail gagal menandai gagal muat, bukan form kosong", async t => {
+  failGet(t, { response: { status: 404, data: { meta: { message: "Kategori tidak ditemukan" } } } });
+  assert.deepEqual(await loadPathCategoryForm(7), {
+    status: "failed",
+    kind: "other",
+    message: "Kategori tidak ditemukan",
+  });
+  t.mock.restoreAll();
+
+  failGet(t, { request: {} });
+  assert.deepEqual(await loadPathCategoryForm(7), { status: "failed", kind: "connection" });
+});
+
+test("edit: respons tanpa data juga gagal muat, tanpa pesan galat", async t => {
+  recordRequests(t, {});
+  assert.deepEqual(await loadPathCategoryForm(7), { status: "failed", kind: "other" });
+});
+
+test("jenis galat: hanya request tanpa respons yang dianggap koneksi putus", () => {
+  assert.equal(loadErrorKind({ message: "No response received", request: {} }), "connection");
+  assert.equal(loadErrorKind({ message: "gagal", status: 500, data: {}, body: {} }), "other");
+  assert.equal(loadErrorKind({ message: "gagal", status: 404, request: {} }), "other");
+  assert.equal(loadErrorKind(new Error("Access token not found")), "other");
+  assert.equal(loadErrorKind({ message: "Error setting up API Request" }), "other");
+  assert.equal(loadErrorKind(null), "other");
+  assert.equal(loadErrorKind(undefined), "other");
+});
+
+test("simpan edit ditolak selama memuat atau setelah gagal muat; tambah tidak terpengaruh", () => {
+  assert.equal(canSubmitPathCategory(true, false, false), true);
+  assert.equal(canSubmitPathCategory(true, true, false), false);
+  assert.equal(canSubmitPathCategory(true, false, true), false);
+  assert.equal(canSubmitPathCategory(true, true, true), false);
+  assert.equal(canSubmitPathCategory(false, false, false), true);
 });

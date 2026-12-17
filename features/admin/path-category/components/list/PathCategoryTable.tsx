@@ -1,15 +1,31 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { rowNumber } from "../../utils/pathCategoryList";
-import type { PathCategory } from "../../types";
+import type { LoadErrorKind, PathCategory } from "../../types";
 import { DeleteIcon, EditIcon, EmptyIcon } from "../icons";
+import { LoadErrorNotice } from "../LoadErrorNotice";
+
+const LOAD_ERROR_COPY: Record<LoadErrorKind, { title: string; description: string }> = {
+  connection: {
+    title: "Koneksi terputus",
+    description:
+      "Server tidak bisa dihubungi, jadi daftar kategori belum termuat. Ini bukan berarti belum ada kategori. Periksa koneksi internet, lalu coba lagi.",
+  },
+  other: {
+    title: "Daftar kategori tidak berhasil dimuat",
+    description:
+      "Server bermasalah atau akun ini tidak punya akses. Ini bukan berarti belum ada kategori. Coba lagi, atau muat ulang halaman.",
+  },
+};
 
 interface Props {
   categoryData?: PathCategory[];
   isLoading: boolean;
+  loadError: LoadErrorKind | null;
   currentPage: number;
   pageSize: number;
   onDelete: (id: number, title: string) => void;
+  onRetry: () => void;
 }
 
 const messageRow = (content: ReactNode) => (
@@ -20,7 +36,9 @@ const messageRow = (content: ReactNode) => (
   </tr>
 );
 
-export function PathCategoryTable({ categoryData, isLoading, currentPage, pageSize, onDelete }: Props) {
+export function PathCategoryTable({
+  categoryData, isLoading, loadError, currentPage, pageSize, onDelete, onRetry,
+}: Props) {
   return (
     <div className="overflow-x-auto bg-white rounded-[12px] shadow-sm border border-gray-200">
       <table className="min-w-full text-sm">
@@ -33,7 +51,11 @@ export function PathCategoryTable({ categoryData, isLoading, currentPage, pageSi
           </tr>
         </thead>
         <tbody>
-          {isLoading || !categoryData ? (
+          {loadError ? (
+            messageRow(
+              <LoadErrorNotice kind={loadError} {...LOAD_ERROR_COPY[loadError]} busy={isLoading} onRetry={onRetry} />,
+            )
+          ) : isLoading || !categoryData ? (
             messageRow(<p>Memuat data kategori learning path...</p>)
           ) : categoryData.length === 0 ? (
             messageRow(

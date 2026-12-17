@@ -3,7 +3,8 @@ import Cookies from "js-cookie";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
 import { loadPathCategories, removePathCategory } from "../services/pathCategoryService";
-import type { DeleteTarget, PathCategory } from "../types";
+import { loadErrorKind } from "../utils/loadError";
+import type { DeleteTarget, LoadErrorKind, PathCategory } from "../types";
 
 export function usePathCategoryList() {
   const accessToken = Cookies.get("access_token");
@@ -14,6 +15,7 @@ export function usePathCategoryList() {
   const [pageSize, setPageSize] = useState<number>(10);
   const [categoryData, setCategoryData] = useState<PathCategory[]>();
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<LoadErrorKind | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -30,8 +32,9 @@ export function usePathCategoryList() {
         setCategoryData(result.rows);
         setTotalPages(result.totalPages);
       }
-    } catch {
-      setCategoryData([]);
+      setLoadError(result ? null : "other");
+    } catch (error) {
+      setLoadError(loadErrorKind(error));
     } finally {
       setIsLoading(false);
     }
@@ -60,7 +63,7 @@ export function usePathCategoryList() {
   };
 
   return {
-    categoryData, isLoading, currentPage, setCurrentPage, totalPages, pageSize, setPageSize,
-    searchTerm, handleSearchChange, deleteTarget, openDeleteModal, closeDeleteModal, confirmDelete,
+    categoryData, isLoading, loadError, retry: fetchData, currentPage, setCurrentPage, totalPages, pageSize,
+    setPageSize, searchTerm, handleSearchChange, deleteTarget, openDeleteModal, closeDeleteModal, confirmDelete,
   };
 }
