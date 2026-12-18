@@ -5,51 +5,19 @@ import Input from "@/features/shared/components/Input";
 import Modal from "@/features/shared/components/Modal";
 import SkeletonSectionPage from "@/features/shared/skeletons/SkeletonSectionPage";
 import TypeIcon from "@/features/shared/kursus/section/TypeIcon";
-import { useRegisterBreadcrumbLabel } from "@/features/admin/context/BreadcrumbLabelContext";
 import {
   contentEditorUrl,
-  createContent,
-  createSection,
-  createSubSection,
-  findSectionOfSubSection,
-  inList,
-  inMap,
   isLeafType,
-  loadSectionTree,
-  mapApiToSections,
-  mapApiToSubSections,
-  moveAndRenumber,
-  publishSection,
   realContentId,
   realSubSectionId,
-  removeContent,
-  removeSection,
-  removeSubSection,
-  renameSection,
-  reorderContent,
-  reorderSections,
-  reorderSubSections,
-  saveRealContentId,
-  saveRealSubSectionId,
-  saveSectionType,
   sectionEditorUrl,
   subSectionEditorUrl,
-  toApiContentType,
-  toApiSectionType,
-  toOrderPayload,
-  type ApiSection,
-  type CategoryType,
-  type ContentItem,
-  type Section,
-  type SubSection,
-  type SubSectionMap,
+  useSectionPage,
 } from "@/features/admin/course-section";
-import { usePathname } from "next/navigation";
-import React, { useEffect, useMemo, useState } from "react";
-import { DragDropContext, Draggable, Droppable, type DropResult } from "@hello-pangea/dnd";
-import { toast, ToastContainer } from "react-toastify";
+import React from "react";
+import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
+import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
 // ==================== HELPER COMPONENTS ====================
 const ChevronIcon = ({ expanded }: { expanded: boolean }) => (
@@ -75,437 +43,20 @@ const DragHandle = () => (
   <span className="cursor-grab text-gray-400 hover:text-gray-600">⠿</span>
 );
 
-const errorStatus = (error: unknown): number | undefined => {
-  const value = error as { status?: number; response?: { status?: number } } | null;
-  return value?.response?.status || value?.status;
-};
-
 // ==================== MAIN COMPONENT ====================
 const SectionKursusPage = () => {
-  const url = usePathname();
-  const segments = url.split("/");
-  const courseId = segments[segments.indexOf("kursus") + 1];
-
-  // ==================== STATES ====================
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const [listSections, setListSections] = useState<Section[]>([]);
-
-  const [expandedSections, setExpandedSections] = useState<
-    Record<number, boolean>
-  >({});
-  const [expandedSubSections, setExpandedSubSections] = useState<
-    Record<string, boolean>
-  >({});
-
-  const [sectionSubSections, setSectionSubSections] =
-    useState<SubSectionMap>({});
-  // Forms / modals
-  const [titleSection, setTitleSection] = useState("");
-  const [sectionId, setSectionId] = useState("");
-  const [sectionType, setSectionType] = useState<CategoryType>("article");
-  const [finalQuizSectionId, setFinalQuizSectionId] = useState<number | null>(
-    null,
-  );
-  const [courseTitle, setCourseTitle] = useState<string | null>(null);
-
-  useRegisterBreadcrumbLabel("course", courseId, courseTitle ?? undefined, isLoading);
-
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isModalOpenUpdate, setIsModalOpenUpdate] = useState(false);
-  const [isModalOpenDelete, setIsModalOpenDelete] = useState(false);
-
-  const [deleteType, setDeleteType] = useState<"section" | "article">(
-    "section",
-  );
-  const [deleteId, setDeleteId] = useState<number | null>(null);
-  const [deleteParentId, setDeleteParentId] = useState<number | null>(null);
-
-  const [subSectionName, setSubSectionName] = useState("");
-  const [subSectionCategory, setSubSectionCategory] =
-    useState<CategoryType>("article");
-  const [subSectionParentId, setSubSectionParentId] = useState<number | null>(
-    null,
-  );
-  const [isModalSubSectionOpen, setIsModalSubSectionOpen] = useState(false);
-
-  // Sub Sub Section states
-  const [subSubSectionName, setSubSubSectionName] = useState("");
-  const [subSubSectionCategory, setSubSubSectionCategory] =
-    useState<CategoryType>("article");
-  const [subSubSectionParentId, setSubSubSectionParentId] = useState<
-    number | null
-  >(null);
-  const [subSubSectionSectionId, setSubSubSectionSectionId] = useState<
-    number | null
-  >(null);
-  const [isModalSubSubSectionOpen, setIsModalSubSubSectionOpen] =
-    useState(false);
-
-  // 404 berarti kursus belum punya section (kosong, bukan galat).
-  const fetchData = async () => {
-    try {
-      const tree = await loadSectionTree(courseId);
-      setCourseTitle(tree.courseTitle);
-      setFinalQuizSectionId(tree.finalQuizSectionId);
-      if (!tree.apiSections || !Array.isArray(tree.apiSections)) {
-        throw new Error("Invalid API response");
-      }
-      const apiData = tree.apiSections as ApiSection[];
-      setListSections(mapApiToSections(apiData));
-      setSectionSubSections(mapApiToSubSections(apiData));
-      setIsLoading(false);
-    } catch (err) {
-      if (errorStatus(err) === 404) {
-        setListSections([]);
-        setSectionSubSections({});
-        setError(null);
-      } else {
-        setError((err as { message?: string } | null)?.message ?? "Gagal memuat data section");
-        setListSections([]);
-        setSectionSubSections({});
-      }
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // ==================== ACTIONS ====================
-  const handleOpenModal = () => {
-    setSectionType("article");
-    setTitleSection("");
-    setIsModalOpen(true);
-  };
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setTitleSection("");
-    setSectionType("article");
-  };
-
-  const handleOpenUpdateModal = (id: number, currentName: string) => {
-    setIsModalOpenUpdate(true);
-    setSectionId(String(id));
-    setTitleSection(currentName);
-  };
-  const handleCloseUpdateModal = () => {
-    setIsModalOpenUpdate(false);
-    setTitleSection("");
-    setSectionId("");
-  };
-
-  const handleOpenDeleteModal = (
-    id: number,
-    type: "section" | "article",
-    parentId?: number,
-  ) => {
-    setIsModalOpenDelete(true);
-    setDeleteType(type);
-    setDeleteId(id);
-    setDeleteParentId(parentId ?? null);
-  };
-  const handleCloseDeleteModal = () => {
-    setIsModalOpenDelete(false);
-    setDeleteType("section");
-    setDeleteId(null);
-    setDeleteParentId(null);
-  };
-
-  const handleToggleSection = (sid: number) => {
-    setExpandedSections((prev) => ({ ...prev, [sid]: !prev[sid] }));
-  };
-
-  const handleToggleSubSection = (key: string) => {
-    setExpandedSubSections((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
-
-  const handleToggleVisibility = async (sid: number) => {
-    const section = listSections.find((s) => s.id === sid);
-    if (!section) return;
-
-    const newPublishedState = !section.is_published;
-
-    // Optimistis, dikembalikan bila gagal.
-    setListSections((prev) => inList.setPublished(prev, sid, newPublishedState));
-
-    try {
-      toast.success(await publishSection(sid, newPublishedState));
-    } catch (error) {
-      setListSections((prev) => inList.setPublished(prev, sid, !newPublishedState));
-      toast.error(getApiErrorMessage(error, "Gagal mengubah visibilitas"));
-    }
-  };
-
-  const handlePostSection = async () => {
-    if (!titleSection.trim()) {
-      toast.error("Harap masukkan judul section");
-      return;
-    }
-
-    const selectedType = sectionType;
-    const apiType = toApiSectionType(selectedType);
-
-    try {
-      const payload: { course_id: number; title: string; type: string; is_final_quiz?: boolean } = {
-        course_id: Number(courseId),
-        title: titleSection,
-        type: apiType,
-      };
-      if (apiType === "QUIZ") {
-        payload.is_final_quiz = true;
-      }
-      const created = await createSection(payload);
-      toast.success(created.message);
-      handleCloseModal();
-      saveSectionType(created.id || Date.now(), selectedType);
-      await fetchData();
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "Gagal menambahkan section"));
-    }
-  };
-
-  const handleUpdateSection = async () => {
-    if (!titleSection.trim()) {
-      toast.error("Harap masukkan judul section");
-      return;
-    }
-
-    try {
-      toast.success(await renameSection(Number(sectionId), titleSection));
-      handleCloseUpdateModal();
-      await fetchData();
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "Gagal mengubah section"));
-    }
-  };
-
-  const handleDelete = async () => {
-    try {
-      if (deleteType === "section" && deleteId != null && deleteParentId != null) {
-        toast.success(await removeSubSection(deleteId));
-        setSectionSubSections((prev) => inMap.removeSubSection(prev, deleteId));
-        setListSections((prev) => inList.removeSubSection(prev, deleteId));
-      } else if (deleteType === "section" && deleteId != null) {
-        toast.success(await removeSection(deleteId));
-        setListSections((prev) => inList.removeSection(prev, deleteId));
-        setExpandedSections((prev) => {
-          const next = { ...prev };
-          delete next[deleteId];
-          return next;
-        });
-      }
-
-      if (deleteType === "article" && deleteId != null && deleteParentId != null) {
-        toast.success(await removeContent(deleteId));
-        setSectionSubSections((prev) => inMap.removeItem(prev, deleteParentId, deleteId));
-        setListSections((prev) => inList.removeItem(prev, deleteParentId, deleteId));
-      }
-
-      handleCloseDeleteModal();
-      await fetchData();
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "Gagal menghapus"));
-    }
-  };
-
-  const handleOpenModalSubSection = (sid: number) => {
-    setSectionId(String(sid));
-    setSubSectionParentId(sid);
-    setSubSectionName("");
-    setSubSectionCategory("article");
-    setIsModalSubSectionOpen(true);
-  };
-
-  const handleCloseModalSubSection = () => {
-    setIsModalSubSectionOpen(false);
-    setSubSectionName("");
-    setSubSectionCategory("article");
-    setSubSectionParentId(null);
-  };
-
-  const handleOpenModalSubSubSection = (
-    subSectionId: number,
-    sectionId: number,
-  ) => {
-    setSubSubSectionParentId(subSectionId);
-    setSubSubSectionSectionId(sectionId);
-    setSubSubSectionName("");
-    setSubSubSectionCategory("article");
-    setIsModalSubSubSectionOpen(true);
-  };
-
-  const handleCloseModalSubSubSection = () => {
-    setIsModalSubSubSectionOpen(false);
-    setSubSubSectionName("");
-    setSubSubSectionCategory("article");
-    setSubSubSectionParentId(null);
-  };
-
-  // ID sementara Date.now() lalu diganti ID asli; pemetaannya disimpan di localStorage.
-  const handlePostSubSubSection = async () => {
-    if (!subSubSectionName.trim()) {
-      toast.error("Harap masukkan nama sub section");
-      return;
-    }
-
-    if (subSubSectionParentId == null) {
-      toast.error("Parent sub section tidak ditemukan");
-      return;
-    }
-
-    const parentId = subSubSectionParentId;
-    const newItem: ContentItem = {
-      id: Date.now(),
-      title: subSubSectionName,
-      type: subSubSectionCategory,
-      sort_order: 1,
-    };
-
-    setSectionSubSections((prev) => inMap.addItem(prev, parentId, newItem, subSubSectionCategory));
-    setListSections((prev) => inList.addItem(prev, parentId, newItem, subSubSectionCategory));
-
-    try {
-      const created = await createContent({
-        section_id: subSubSectionSectionId,
-        sub_section_id: parentId,
-        title: subSubSectionName,
-        type: toApiContentType(subSubSectionCategory),
-      });
-
-      const realId = created.realId;
-      if (realId && realId !== newItem.id) {
-        saveRealContentId(newItem.id, realId);
-        setSectionSubSections((prev) => inMap.replaceItemId(prev, parentId, newItem, realId));
-        setListSections((prev) => inList.replaceItemId(prev, parentId, newItem, realId));
-      }
-
-      toast.success(created.message);
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "Gagal menambahkan konten"));
-      setSectionSubSections((prev) => inMap.removeItem(prev, parentId, newItem.id));
-      setListSections((prev) => inList.removeItem(prev, parentId, newItem.id));
-    }
-
-    handleCloseModalSubSubSection();
-  };
-
-  const handlePostSubSection = async () => {
-    if (!subSectionName.trim()) {
-      toast.error("Harap masukkan nama sub section");
-      return;
-    }
-
-    if (subSectionParentId == null) {
-      toast.error("Section parent tidak ditemukan");
-      return;
-    }
-
-    const parentId = subSectionParentId;
-    const newSubSection: SubSection = {
-      id: Date.now(),
-      name: subSectionName,
-      category: subSectionCategory,
-      sort_order: (sectionSubSections[parentId]?.length ?? 0) + 1,
-      items: [],
-      subSections: [],
-    };
-
-    setSectionSubSections((prev) => inMap.addSubSection(prev, parentId, newSubSection));
-    setListSections((prev) => inList.addSubSection(prev, parentId, newSubSection));
-
-    try {
-      const created = await createSubSection({
-        section_id: parentId,
-        title: subSectionName,
-        type: toApiContentType(subSectionCategory),
-      });
-
-      const realId = created.realId;
-      if (realId && realId !== newSubSection.id) {
-        saveRealSubSectionId(newSubSection.id, realId);
-        setSectionSubSections((prev) => inMap.replaceSubSectionId(prev, parentId, newSubSection.id, realId));
-        setListSections((prev) => inList.replaceSubSectionId(prev, parentId, newSubSection.id, realId));
-      }
-
-      toast.success(created.message);
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "Gagal menambahkan sub section"));
-      setSectionSubSections((prev) => inMap.removeSubSection(prev, newSubSection.id));
-      setListSections((prev) => inList.removeSubSection(prev, newSubSection.id));
-    }
-
-    handleCloseModalSubSection();
-  };
-
-  // ==================== DRAG ====================
-  // Urutan diterapkan dulu, dikembalikan bila API gagal.
-  const handleDragEnd = async (result: DropResult) => {
-    const { source, destination, type } = result;
-    if (!destination) return;
-
-    if (type === "SECTION") {
-      if (source.index !== destination.index) {
-        const reorderedSections = moveAndRenumber(listSections, source.index, destination.index);
-        const prevSections = listSections;
-        setListSections(reorderedSections);
-        try {
-          toast.success(await reorderSections(Number(courseId), toOrderPayload(reorderedSections)));
-        } catch (error) {
-          setListSections(prevSections);
-          toast.error(getApiErrorMessage(error, "Gagal mengurutkan section"));
-        }
-      }
-      return;
-    }
-
-    if (type === "SUBSECTION") {
-      const sid = Number(source.droppableId.replace("subsections-", ""));
-      const reorderedSubs = moveAndRenumber(sectionSubSections[sid] ?? [], source.index, destination.index);
-      const prevSubSections = sectionSubSections;
-      const prevSections = listSections;
-      setSectionSubSections((prev) => inMap.setSubSections(prev, sid, reorderedSubs));
-      setListSections(inList.setSubSections(listSections, sid, reorderedSubs));
-      try {
-        toast.success(await reorderSubSections(sid, toOrderPayload(reorderedSubs)));
-      } catch (error) {
-        setSectionSubSections(prevSubSections);
-        setListSections(prevSections);
-        toast.error(getApiErrorMessage(error, "Gagal mengurutkan sub section"));
-      }
-    }
-
-    if (type === "ITEM") {
-      const subId = Number(source.droppableId.replace("items-", ""));
-      const sectionKey = findSectionOfSubSection(sectionSubSections, subId);
-      const subs = sectionSubSections[sectionKey] ?? [];
-      const subIdx = subs.findIndex((s) => s.id === subId);
-      if (subIdx === -1) return;
-
-      const reorderedItems = moveAndRenumber(subs[subIdx].items ?? [], source.index, destination.index);
-      const prevSubSections = sectionSubSections;
-      const prevSections = listSections;
-      setSectionSubSections(inMap.setItems(sectionSubSections, sectionKey, subIdx, reorderedItems));
-      setListSections(inList.setItems(listSections, subId, reorderedItems));
-
-      const order = toOrderPayload(reorderedItems);
-      if (order.length > 0) {
-        try {
-          toast.success(await reorderContent(subId, order));
-        } catch (error) {
-          setSectionSubSections(prevSubSections);
-          setListSections(prevSections);
-          toast.error(getApiErrorMessage(error, "Gagal mengurutkan item"));
-        }
-      }
-    }
-  };
-
-  // ==================== MEMO ====================
-  const hasSections = useMemo(() => listSections.length > 0, [listSections]);
+  const {
+    isLoading, error, listSections, hasSections, expandedSections, expandedSubSections, finalQuizSectionId,
+    handleToggleSection, handleToggleSubSection, handleToggleVisibility, handleDragEnd,
+    titleSection, setTitleSection, sectionType, setSectionType, deleteType,
+    isModalOpen, handleOpenModal, handleCloseModal, handlePostSection,
+    isModalOpenUpdate, handleOpenUpdateModal, handleCloseUpdateModal, handleUpdateSection,
+    isModalOpenDelete, handleOpenDeleteModal, handleCloseDeleteModal, handleDelete,
+    isModalSubSectionOpen, handleOpenModalSubSection, handleCloseModalSubSection, handlePostSubSection,
+    subSectionName, setSubSectionName, subSectionCategory, setSubSectionCategory,
+    isModalSubSubSectionOpen, handleOpenModalSubSubSection, handleCloseModalSubSubSection, handlePostSubSubSection,
+    subSubSectionName, setSubSubSectionName, subSubSectionCategory, setSubSubSectionCategory,
+  } = useSectionPage();
 
   // ==================== RENDER ====================
   if (isLoading) {
@@ -747,7 +298,7 @@ const SectionKursusPage = () => {
                                     ref={provided2.innerRef}
                                     className="pl-4"
                                   >
-                                    {(sectionSubSections[section.id] ?? []).map(
+                                    {(section.subSections ?? []).map(
                                       (subSection, subIndex) => {
                                         const subKey = `${section.id}-${subSection.id}`;
                                         return (
@@ -1023,7 +574,7 @@ const SectionKursusPage = () => {
                                       },
                                     )}
                                     {provided2.placeholder}
-                                    {(sectionSubSections[section.id] ?? [])
+                                    {(section.subSections ?? [])
                                       .length === 0 && (
                                         <p className="text-gray-400 text-sm italic px-6 py-4 ml-8">
                                           Belum ada sub section

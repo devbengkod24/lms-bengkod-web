@@ -1,4 +1,4 @@
-import type { ApiSection, ApiSubSection, CategoryType, ContentItem, Section, SubSection, SubSectionMap } from "../types";
+import type { ApiSection, ApiSubSection, CategoryType, ContentItem, Section, SubSection } from "../types";
 
 function mapSubSection(sub: ApiSubSection): SubSection {
   return {
@@ -27,14 +27,6 @@ export function mapApiToSections(apiSections: ApiSection[]): Section[] {
     is_published: Boolean(sec.is_published ?? false),
     subSections: sec.sub_sections.map(mapSubSection),
   }));
-}
-
-export function mapApiToSubSections(apiSections: ApiSection[]): SubSectionMap {
-  const result: SubSectionMap = {};
-  apiSections.forEach((sec) => {
-    result[sec.id] = sec.sub_sections.map(mapSubSection);
-  });
-  return result;
 }
 
 // Tipe daun (kuis, tugas) tidak boleh punya anak.
