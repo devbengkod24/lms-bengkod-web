@@ -1,8 +1,3 @@
-export const scoreColor = (value) => {
-  if (value == null) return "text-gray-400";
-  return value > 0 ? "text-green-700" : "text-gray-500";
-};
-
 export const getQuizUrl = (item) => {
   if (!item) return "#";
   const base = `/kursus/${item.course_id}`;

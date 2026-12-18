@@ -1,5 +1,4 @@
-import { RiArrowDownSLine, RiBook2Line } from "@remixicon/react";
-import { scoreColor } from "./gradeValues";
+import { RiArrowDownSLine } from "@remixicon/react";
 import { ComponentBreakdown, formatGrade } from "./GradeBreakdown";
 
 export const CourseAccordionItem = ({
@@ -16,45 +15,39 @@ export const CourseAccordionItem = ({
   const filteredFinal =
     finalItems?.filter((i) => i.course_id === course.course_id) ?? [];
 
+  const score = formatGrade(course.course_score);
   const completionPct = course.completion_percent ?? 0;
 
   return (
-    <div className="border-t border-line/70 first:border-t-0">
+    <div className="border-b border-slate-100 last:border-0">
       <button
         onClick={onToggle}
-        className="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-canvas transition-colors text-left"
+        className="w-full flex items-center justify-between gap-3 rounded-lg px-2 py-4 hover:bg-navy50 transition-colors text-left"
         type="button"
         aria-expanded={isExpanded}
       >
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div className="grid size-8 shrink-0 place-items-center rounded-lg border border-navy100 bg-navy50 text-navy800">
-            <RiBook2Line aria-hidden="true" className="size-4" />
-          </div>
-          <div className="min-w-0">
-            <h4 className="text-sm font-semibold text-ink truncate">
-              {course.course_title}
-            </h4>
-            <div className="text-[11px] text-muted-foreground mt-0.5 tabular-nums">
-              {course.scored_items}/{course.total_items} selesai ({completionPct}%)
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 flex-shrink-0">
-          <span
-            className={`text-sm font-semibold tabular-nums ${scoreColor(course.course_score)}`}
-          >
-            {formatGrade(course.course_score) ?? "—"}
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold text-ink [overflow-wrap:anywhere]">{course.course_title}</span>
+          <span className="mt-1 block text-xs tabular-nums text-muted-foreground">
+            {course.scored_items} dari {course.total_items} kuis selesai ({completionPct}%)
           </span>
+        </span>
+        <span className="flex shrink-0 items-center gap-3">
+          {score === null ? (
+            <span className="sr-only">Belum ada nilai</span>
+          ) : (
+            <span className="text-sm font-semibold tabular-nums text-navy800">{score}</span>
+          )}
           <RiArrowDownSLine aria-hidden="true" className={"size-4 text-muted-foreground transition-transform " + (isExpanded ? "rotate-180" : "")} />
-        </div>
+        </span>
       </button>
 
       {isExpanded && (
-        <div className="border-t border-line p-3 flex flex-col gap-2">
+        <div className="mb-3 space-y-4 rounded-lg bg-slate-50 px-3 py-4 sm:px-5">
           {filteredRegular.length > 0 && (
             <ComponentBreakdown
               classroomId={classroomId}
-              label="Quiz Reguler"
+              label="Kuis Reguler"
               data={{ items: filteredRegular }}
               isClassClosed={isClassClosed}
             />
@@ -62,14 +55,14 @@ export const CourseAccordionItem = ({
           {filteredFinal.length > 0 && (
             <ComponentBreakdown
               classroomId={classroomId}
-              label="Final Quiz"
+              label="Kuis Akhir"
               data={{ items: filteredFinal }}
               isClassClosed={isClassClosed}
             />
           )}
           {filteredRegular.length === 0 && filteredFinal.length === 0 && (
-            <div className="text-center py-4 text-sm text-gray-400">
-              Tidak ada quiz di kursus ini
+            <div className="text-center py-4 text-sm text-muted-foreground">
+              Belum ada kuis di kursus ini.
             </div>
           )}
         </div>
