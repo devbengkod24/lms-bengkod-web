@@ -14,8 +14,3 @@ export type PremiumClass = Omit<Kelas, "period"> & {
   period?: string | { year?: string; semester?: string };
   is_history?: boolean;
 };
-
-export type PremiumCourse = ClassroomData["courses"][number] & {
-  level?: string | null;
-  rating?: number | null;
-};

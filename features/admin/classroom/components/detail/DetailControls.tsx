@@ -16,15 +16,7 @@ export const row = [
 ].join(" ");
 export const toolbar = "flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5";
 
-export function PanelTitle({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) {
-  return (
-    <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-slate-100 pb-2.5">
-      <span className="grid size-8 place-items-center rounded-lg border border-navy100 bg-navy50 text-navy800">{icon}</span>
-      <h2 className="!text-base font-bold leading-5 text-ink">{title}</h2>
-      <span className="ml-auto text-xs text-muted-foreground">{children}</span>
-    </div>
-  );
-}
+export { ClassroomPanelTitle as PanelTitle } from "@/features/shared/classroom";
 
 export function Search({ value, change, label }: { value: string; change: (term: string) => void; label: string }) {
   return (
