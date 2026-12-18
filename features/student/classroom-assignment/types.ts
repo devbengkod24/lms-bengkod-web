@@ -24,6 +24,7 @@ export interface SubmittedAnswer {
 
 export interface AssignmentSubmission {
   submission_id?: number;
+  total_score?: number | string | null;
   status?: string;
   graded_at?: string | null;
   is_graded?: boolean;
