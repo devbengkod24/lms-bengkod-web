@@ -1,17 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import type { ChangeEvent } from "react";
+import { useEffect, type ChangeEvent } from "react";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
 import { useRegisterBreadcrumbLabel } from "@/features/admin/context/BreadcrumbLabelContext";
-import Button from "@/features/shared/components/Button";
 import ImageSelector from "@/features/shared/components/ImageSelector";
-import Input from "@/features/shared/components/Input";
 import { useLearningPathForm } from "../../hooks/useLearningPathForm";
 import type { LoadErrorKind } from "../../types";
 import { LoadErrorNotice } from "../LoadErrorNotice";
-import { ImageUrlField } from "./ImageUrlField";
+import { RiCheckLine } from "@remixicon/react";
+import { primary, outline, StatePanel } from "../StatePanel";
+import { ImageUrlField, field, heading, labelStyle } from "./ImageUrlField";
 
 type TextKey = "name" | "short_description" | "category" | "url_trailer" | "author";
 
@@ -39,112 +39,99 @@ export function LearningPathForm({ editing = false }: { editing?: boolean }) {
     loadError, retryLoad, retried, handleSubmit, listUrl,
   } = useLearningPathForm(editing);
 
-  // Form tambah memakai input tak-terkontrol (perilaku lama), form edit terkontrol.
+  useEffect(() => {
+    if (!picker) return;
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setPicker(null); };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [picker, setPicker]);
+
   const bind = (key: TextKey) => ({
-    value: editing ? form[key] : undefined,
+    id: key, name: key, className: field, value: form[key],
     onChange: (event: ChangeEvent<HTMLInputElement>) => setField(key, event.target.value),
   });
 
   return (
-    <>
+    <section className="min-w-0 text-ink">
       {id !== undefined && <EditBreadcrumbLabel id={id} label={savedName} />}
-      {/* title */}
-      <div className="mb-4">
-        <p className="font-semibold text-neutral2 text-base">{editing ? "Edit Data" : "Tambah Data"}</p>
-        <p className="text-neutral3 text-sm">Learning Path</p>
-      </div>
-      {/* form card */}
-      <form onSubmit={handleSubmit} className="w-full bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-        {loadError ? (
-          <LoadErrorNotice
-            kind={loadError}
-            {...LOAD_ERROR_COPY[loadError]}
-            busy={isLoading}
-            onRetry={retryLoad}
-            backHref={listUrl}
-          />
-        ) : isLoading ? (
-          <div className="py-8 text-center text-gray-500">
-            Memuat data learning path...
+      <header className="mb-6">
+        <h1 className="!text-2xl font-bold leading-8">{editing ? "Edit" : "Tambah"} Learning Path</h1>
+        <p className="mt-1 !text-sm leading-5 text-slate-500">
+          {editing ? "Perbarui informasi dan media jalur belajar." : "Buat jalur belajar baru. Atur urutan kursus di silabus setelah menyimpan."}
+        </p>
+      </header>
+      {loadError ? (
+        <StatePanel>
+          <LoadErrorNotice kind={loadError} {...LOAD_ERROR_COPY[loadError]} busy={isLoading} onRetry={retryLoad} backHref={listUrl} />
+        </StatePanel>
+      ) : isLoading ? (
+        <StatePanel><p role="status">Memuat data learning path...</p></StatePanel>
+      ) : (
+        <form onSubmit={handleSubmit} className="grid gap-x-5 lg:grid-cols-[minmax(0,2.2fr)_minmax(280px,1fr)] lg:grid-rows-[auto_1fr]">
+          <div className="rounded-t-xl border border-line bg-white">
+            <h2 className={heading}>Informasi dasar</h2>
+            <div className="grid gap-5 p-5 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label htmlFor="name" className={labelStyle}>Nama learning path *</label>
+                <input {...bind("name")} required autoFocus={retried} placeholder="Contoh: Full-Stack Web Developer" />
+              </div>
+              <div>
+                <label htmlFor="path_category_id" className={labelStyle}>Kategori</label>
+                <select id="path_category_id" value={form.path_category_id || ""} className={field}
+                  onChange={event => setField("path_category_id", Number(event.target.value) || null)}>
+                  <option value="">Pilih kategori</option>
+                  {categoryOptions?.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
+                </select>
+                {!categoryOptions?.length && <p role="status" className="mt-1 text-sm text-muted-foreground">
+                  {categoryOptions === null ? "Kategori gagal dimuat. Muat ulang halaman untuk mencoba lagi." :
+                    categoryOptions ? "Belum ada kategori." : "Memuat kategori..."}
+                </p>}
+              </div>
+              <div>
+                <label htmlFor="author" className={labelStyle}>Penulis</label>
+                <input {...bind("author")} placeholder="Nama penyusun atau tim pengajar" />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="category" className={labelStyle}>Kategori tambahan</label>
+                <input {...bind("category")} placeholder="Pisahkan kategori dengan koma" />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="short_description" className={labelStyle}>Deskripsi singkat</label>
+                <input {...bind("short_description")} placeholder="Ringkasan untuk kartu katalog" />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="description" className={labelStyle}>Deskripsi lengkap *</label>
+                <textarea id="description" name="description" value={form.description}
+                  onChange={event => setField("description", event.target.value)}
+                  placeholder="Tuliskan tujuan belajar, prasyarat, dan keterampilan yang akan dipelajari."
+                  className={`${field} min-h-36 py-3`} />
+              </div>
+            </div>
           </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
-              {/* Kolom Kiri */}
-              <div className="flex flex-col">
-                <Input label="Name" type="text" name="name" required autoFocus={retried} {...bind("name")} />
-                <ImageUrlField
-                  label="Image URL"
-                  name="image"
-                  value={form.image}
-                  required
-                  onChange={(value) => setField("image", value)}
-                  onChoose={() => setPicker("image")}
-                />
-                <div className="mb-4">
-                  <label className="block text-sm font-medium text-neutral2 mb-1">
-                    Kategori Learning Path
-                  </label>
-                  <select
-                    value={form.path_category_id || ""}
-                    onChange={(event) => setField("path_category_id", event.target.value ? Number(event.target.value) : null)}
-                    className="w-full p-2 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 text-sm bg-white"
-                  >
-                    <option value="">Pilih Kategori</option>
-                    {categoryOptions.map((category) => (
-                      <option key={category.id} value={category.id}>
-                        {category.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <Input label="Short Description" type="text" name="short_description" {...bind("short_description")} />
-                <Input label="Category" type="text" name="category" {...bind("category")} />
-                <Input label="URL Trailer" type="text" name="url_trailer" {...bind("url_trailer")} />
-              </div>
-
-              {/* Kolom Kanan */}
-              <div className="flex flex-col">
-                <Input label="Author" type="text" name="author" {...bind("author")} />
-                <ImageUrlField
-                  label="Background Image URL"
-                  name="background_image"
-                  value={form.background_image}
-                  onChange={(value) => setField("background_image", value)}
-                  onChoose={() => setPicker("background_image")}
-                />
-                <div className="mb-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                  <textarea
-                    name="description"
-                    value={editing ? form.description : undefined}
-                    onChange={(event) => setField("description", event.target.value)}
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    style={{ minHeight: "180px" }}
-                  />
-                </div>
+          <div className="self-start border-x border-b border-line bg-white lg:row-span-2 lg:rounded-xl lg:border-t">
+            <h2 className={heading}>Media learning path</h2>
+            <div className="space-y-5 p-5">
+              <ImageUrlField label="Gambar sampul" name="image" value={form.image} required
+                onChange={value => setField("image", value)} onChoose={() => setPicker("image")} />
+              <ImageUrlField label="Gambar latar" name="background_image" value={form.background_image}
+                onChange={value => setField("background_image", value)} onChoose={() => setPicker("background_image")} />
+              <div>
+                <label htmlFor="url_trailer" className={labelStyle}>URL trailer</label>
+                <input {...bind("url_trailer")} placeholder="Tempel tautan video" />
               </div>
             </div>
-
-            <div className="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-gray-100">
-              <Link
-                href={listUrl}
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium"
-              >
-                Batal
-              </Link>
-              <Button
-                text={isSubmitting ? "Menyimpan..." : editing ? "Simpan Perubahan" : "Tambah Learning Path"}
-                type="submit"
-                disabled={isSubmitting}
-              />
-            </div>
-          </>
-        )}
-      </form>
-
-      {picker && <ImageSelector onClose={() => setPicker(null)} onSelect={(image) => selectImage(image.full_url)} />}
+          </div>
+          <footer className="flex flex-wrap justify-end gap-2 self-start rounded-b-xl border-x border-b border-line bg-white px-5 py-4">
+            <Link href={listUrl} className={outline}>Batal</Link>
+            <button type="submit" disabled={isSubmitting} className={primary}>
+              <RiCheckLine size={16} aria-hidden />
+              {isSubmitting ? "Menyimpan..." : editing ? "Simpan Perubahan" : "Simpan Learning Path"}
+            </button>
+          </footer>
+        </form>
+      )}
+      {picker && <ImageSelector onClose={() => setPicker(null)} onSelect={image => selectImage(image.full_url)} />}
       <ToastContainer />
-    </>
+    </section>
   );
 }

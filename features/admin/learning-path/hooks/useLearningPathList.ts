@@ -10,6 +10,7 @@ export function useLearningPathList() {
   const accessToken = Cookies.get("access_token");
   const role = Cookies.get("user_role");
 
+  const [loadedTab, setLoadedTab] = useState<LearningPathTab>();
   const [list, setList] = useState<LearningPathList>();
   const [categoryOptions, setCategoryOptions] = useState<CategoryOption[]>([]);
   const [searchInput, setSearchInput] = useState("");
@@ -18,7 +19,6 @@ export function useLearningPathList() {
   const [totalPages, setTotalPages] = useState(0);
   const [tab, setTab] = useState<LearningPathTab>("active");
   const [categoryId, setCategoryId] = useState<number | null>(null);
-  const [pageSize, setPageSize] = useState<number>(DEFAULT_PAGE_SIZE);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<LoadErrorKind | null>(null);
   const [gate] = useState(createLatestGate);
@@ -39,12 +39,13 @@ export function useLearningPathList() {
         if (!accessToken) {
           throw new Error("Access token not found");
         }
-        return loadLearningPaths({ search: searchTerm, page: currentPage, pageSize, tab, categoryId }, role);
+        return loadLearningPaths({ search: searchTerm, page: currentPage, pageSize: DEFAULT_PAGE_SIZE, tab, categoryId }, role);
       },
       {
         onData: response => {
           if (response) {
             setList(response);
+            setLoadedTab(tab);
             setTotalPages(response.meta?.pagination?.total_pages ?? 1);
           }
           setLoadError(response ? null : "other");
@@ -53,7 +54,7 @@ export function useLearningPathList() {
         onSettled: () => setIsLoading(false),
       }
     );
-  }, [gate, role, searchTerm, accessToken, currentPage, pageSize, tab, categoryId]);
+  }, [gate, role, searchTerm, accessToken, currentPage, tab, categoryId]);
 
   useEffect(() => {
     fetchData();
@@ -80,7 +81,7 @@ export function useLearningPathList() {
   };
 
   return {
-    list, isLoading, loadError, pills, tab, changeTab, categoryId, changeCategory, handleSearchChange, refresh: fetchData,
-    currentPage, setCurrentPage, totalPages, pageSize, setPageSize, isSuperadmin: role === "superadmin",
+    list: loadedTab === tab ? list : undefined, searching: Boolean(searchTerm.trim()), isLoading, loadError, pills, tab, changeTab, categoryId, changeCategory, handleSearchChange, refresh: fetchData,
+    currentPage, setCurrentPage, totalPages, pageSize: DEFAULT_PAGE_SIZE, isSuperadmin: role === "superadmin",
   };
 }

@@ -1,7 +1,6 @@
 import type { CategoryOption, CategoryPill } from "../types";
 
 export const DEFAULT_PAGE_SIZE = 8;
-export const PAGE_SIZE_OPTIONS = [8, 12, 20, 40, 100];
 
 export function canListLearningPaths(role?: string): boolean {
   return role === "superadmin" || role === "admin";
@@ -25,4 +24,17 @@ export function badgeCategoryName(category?: { name?: string } | null): string |
 export function isUnprocessable(error: unknown): boolean {
   const value = error as { status?: number; response?: { status?: number } } | null;
   return (value?.status ?? value?.response?.status) === 422;
+}
+
+export function listRange(currentPage: number, pageSize: number, count: number, total: number): string {
+  if (!count) return `Menampilkan 0 dari ${total} learning path`;
+  const first = (currentPage - 1) * pageSize + 1;
+  return `Menampilkan ${first}–${first + count - 1} dari ${total} learning path`;
+}
+
+export function visiblePages(current: number, pages: number): (number | null)[] {
+  if (pages <= 3) return Array.from({ length: pages }, (_, i) => i + 1);
+  if (current <= 2) return [1, 2, 3, null, pages];
+  if (current >= pages - 1) return [1, null, pages - 2, pages - 1, pages];
+  return [1, null, current - 1, current, current + 1, null, pages];
 }

@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
 import { loadAllCourses, loadLearningItemEdit, saveLearningItem } from "../services/learningItemService";
 import { validateLearningItem } from "../utils/learningItem";
-import { canSubmitLoaded } from "../utils/loadError";
+import { canSubmitLoaded, loadErrorKind } from "../utils/loadError";
 import type { CourseOption, LearningItemErrors, LearningItemFormValues, LoadErrorKind } from "../types";
 
 export function useLearningItemForm(editing: boolean) {
@@ -15,9 +15,9 @@ export function useLearningItemForm(editing: boolean) {
   const pathUrl = `/dashboard/${params?.user || "admin"}/learning-path/${params?.id}`;
 
   const [form, setForm] = useState<LearningItemFormValues>({ title: "", description: "", course_id: 0 });
-  const [courses, setCourses] = useState<CourseOption[]>([{ id: 0, title: "" }]);
+  const [courses, setCourses] = useState<CourseOption[]>([]);
   const [errors, setErrors] = useState<LearningItemErrors>({});
-  const [isLoading, setIsLoading] = useState(editing);
+  const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<LoadErrorKind | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -39,11 +39,15 @@ export function useLearningItemForm(editing: boolean) {
       return;
     }
     const fetchAdd = async () => {
+      setIsLoading(true);
       try {
         const all = await loadAllCourses();
         if (all) setCourses(all);
-      } catch {
-        // perilaku lama: galat memuat kursus ditelan
+        setLoadError(all ? null : "other");
+      } catch (error) {
+        setLoadError(loadErrorKind(error));
+      } finally {
+        setIsLoading(false);
       }
     };
     fetchAdd();
