@@ -4,14 +4,15 @@ import type { SectionPageState } from "../hooks/useSectionPage";
 import { ContentItemRow } from "./ContentItemRow";
 
 interface ContentItemListProps {
+  number: string;
   page: SectionPageState;
   section: Section;
   subSection: SubSection;
 }
 
-export function ContentItemList({ page, section, subSection }: ContentItemListProps) {
+export function ContentItemList({ number, page, section, subSection }: ContentItemListProps) {
   return (
-    <div className="ml-16 bg-white border-l-2 border-blue-200">
+    <div className="mb-2 ml-3 border-l border-lineStrong sm:ml-12">
       <Droppable
         droppableId={`items-${subSection.id}`}
         type="ITEM"
@@ -22,7 +23,7 @@ export function ContentItemList({ page, section, subSection }: ContentItemListPr
             ref={
               provided4.innerRef
             }
-            className="space-y-1 p-2"
+            className="pl-2"
           >
             {subSection.items.map(
               (
@@ -36,7 +37,7 @@ export function ContentItemList({ page, section, subSection }: ContentItemListPr
                     itemIndex
                   }
                 >
-                  {(provided5, snapshot5) => <ContentItemRow page={page} section={section} subSection={subSection} item={item} provided5={provided5} snapshot5={snapshot5} />}
+                  {(provided5, snapshot5) => <ContentItemRow number={`${number}.${itemIndex + 1}`} page={page} section={section} subSection={subSection} item={item} provided5={provided5} snapshot5={snapshot5} />}
                 </Draggable>
               ),
             )}

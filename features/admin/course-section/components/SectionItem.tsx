@@ -15,19 +15,10 @@ export function SectionItem({ page, section, providedDraggable, snapshot }: Sect
   const { expandedSections } = page;
 
   return (
-    <div
-      ref={providedDraggable.innerRef}
-      {...providedDraggable.draggableProps}
-      className={`w-full flex flex-col bg-white border-b ${snapshot.isDragging ? "shadow-lg" : ""
-        }`}
-    >
-      {/* ── Section Row ── */}
+    <article ref={providedDraggable.innerRef} {...providedDraggable.draggableProps}
+      className={`mb-3 rounded-xl border bg-white text-sm last:mb-0 ${snapshot.isDragging ? "border-navy700 ring-2 ring-navy100" : "border-line"}`}>
       <SectionRow page={page} section={section} providedDraggable={providedDraggable} />
-      {/* ── END Section Row ── */}
-
-      {/* ── Sub Sections ── */}
       {expandedSections[section.id] && <SubSectionList page={page} section={section} />}
-      {/* ── END Sub Sections ── */}
-    </div>
+    </article>
   );
 }

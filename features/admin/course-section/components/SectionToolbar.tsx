@@ -1,33 +1,57 @@
+"use client";
+
+import { RiAddLine, RiArrowDownSLine, RiArrowUpSLine, RiEyeLine } from "@remixicon/react";
 import type { SectionPageState } from "../hooks/useSectionPage";
+import { primary, secondary } from "./SectionIcons";
 
-interface SectionToolbarProps {
-  page: SectionPageState;
-}
-
-export function SectionToolbar({ page }: SectionToolbarProps) {
-  const { handleOpenModal } = page;
+export function SectionToolbar({ page }: { page: SectionPageState }) {
+  const { summary, preview, courseTitle, allOpen, toggleAll } = page;
+  const ToggleIcon = allOpen ? RiArrowUpSLine : RiArrowDownSLine;
 
   return (
-    <div className="flex flex-column sm:flex-row flex-wrap space-y-4 sm:space-y-0 items-center justify-between pb-4">
-      <p className="font-semibold text-lg">List Section</p>
-      <div className="flex gap-2">
-        <button
-          onClick={handleOpenModal}
-          className="cursor-pointer flex items-center gap-2 bg-primary1 text-white hover:bg-primary2 px-4 py-2 rounded-lg transition-all"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            height="20px"
-            viewBox="0 0 24 24"
-            width="20px"
-            fill="white"
-          >
-            <path d="M0 0h24v24H0V0z" fill="none" />
-            <path d="M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z" />
-          </svg>
-          <p>Section</p>
-        </button>
+    <>
+      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="!text-2xl font-bold leading-8">Kelola Silabus Kursus</h1>
+            {courseTitle && <span className="max-w-full break-words rounded-md border border-navy100 bg-navy50 px-2 py-1 text-xs font-semibold text-navy800">{courseTitle}</span>}
+          </div>
+          <p className="mt-1 !text-sm leading-5 text-slate-500">Susun urutan bab, materi, subtopik, kuis, dan tugas kursus.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {preview ? (
+            <a href={preview} target="_blank" rel="noopener noreferrer" className={secondary}>
+              <RiEyeLine size={16} aria-hidden />Preview<span className="sr-only"> di tab baru</span>
+            </a>
+          ) : (
+            <button disabled title="Belum ada materi untuk ditinjau" className={secondary}><RiEyeLine size={16} aria-hidden />Preview</button>
+          )}
+          <button className={secondary} onClick={() => {
+            page.handleOpenModal();
+            page.setSectionType(page.finalQuizSectionId === null ? "quiz" : "tugas");
+          }}>
+            <RiAddLine size={16} aria-hidden />Evaluasi
+          </button>
+          <button className={primary} onClick={page.handleOpenModal}><RiAddLine size={16} aria-hidden />Tambah Bab</button>
+        </div>
+      </header>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-[13px] text-muted-foreground">
+        <div className="flex flex-wrap gap-2">
+          <span className="rounded-lg border border-line bg-white px-3 py-1"><strong className="text-ink">{summary.chapters}</strong> bab</span>
+          <span className="rounded-lg border border-line bg-white px-3 py-1"><strong className="text-ink">{summary.materials}</strong> materi</span>
+          <span className="rounded-lg border border-line bg-white px-3 py-1"><strong className="text-ink">{summary.evaluations}</strong> evaluasi</span>
+        </div>
+        {page.hasSections && (
+          <div className="flex flex-wrap items-center gap-3">
+            <span>Seret ikon titik untuk mengubah urutan</span>
+            {summary.chapters > 0 && (
+              <button className={`${secondary} !h-8 !px-3 max-sm:!h-11`} onClick={toggleAll} aria-expanded={allOpen}>
+                <ToggleIcon size={16} aria-hidden />{allOpen ? "Tutup semua" : "Buka semua"}
+              </button>
+            )}
+          </div>
+        )}
       </div>
-    </div>
+    </>
   );
 }

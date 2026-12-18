@@ -47,7 +47,7 @@ export function useSectionTree(courseId: string) {
 
   return {
     isLoading, error, sections, setSections, finalQuizSectionId, courseTitle, fetchData,
-    expandedSections, setExpandedSections, expandedSubSections,
+    expandedSections, setExpandedSections, expandedSubSections, setExpandedSubSections,
     handleToggleSection: (sid: number) => setExpandedSections((prev) => ({ ...prev, [sid]: !prev[sid] })),
     handleToggleSubSection: (key: string) => setExpandedSubSections((prev) => ({ ...prev, [key]: !prev[key] })),
   };

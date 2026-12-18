@@ -1,37 +1,10 @@
-import Button from "@/features/shared/components/Button";
-import Input from "@/features/shared/components/Input";
-import Modal from "@/features/shared/components/Modal";
 import type { SectionPageState } from "../hooks/useSectionPage";
+import { SectionDialog } from "./SectionDialog";
 
-interface UpdateSectionModalProps {
-  page: SectionPageState;
-}
-
-export function UpdateSectionModal({ page }: UpdateSectionModalProps) {
-  const { titleSection, setTitleSection, isModalOpenUpdate, handleCloseUpdateModal, handleUpdateSection } = page;
-
+export function UpdateSectionModal({ page }: { page: SectionPageState }) {
+  if (!page.isModalOpenUpdate) return null;
   return (
-    <Modal
-      title="Edit"
-      isOpen={isModalOpenUpdate}
-      onClose={handleCloseUpdateModal}
-    >
-      <div className="mt-4">
-        <Input
-          label="Judul"
-          type="text"
-          name="name"
-          placeholder="Masukkan Judul"
-          value={titleSection}
-          required
-          onChange={(e) => setTitleSection(e.target.value)}
-        />
-        <Button
-          text="Simpan"
-          className="w-full mt-4"
-          onClick={handleUpdateSection}
-        />
-      </div>
-    </Modal>
+    <SectionDialog title="Edit bab" close={page.handleCloseUpdateModal} submit={page.handleUpdateSection}
+      value={page.titleSection} onChange={page.setTitleSection} />
   );
 }
