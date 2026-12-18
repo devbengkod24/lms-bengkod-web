@@ -16,54 +16,30 @@ export function CourseCard({ course, previewHref, onOpenSection, onDelete }: Cou
   const toolsList = toToolsList(course.tools);
 
   return (
-    <div
-      className="group bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden"
-    >
-      <div>
-        {/* Image Banner */}
-        <div className="p-4 pb-0">
-          <div className="relative w-full h-[200px] rounded-xl overflow-hidden bg-slate-100 flex-shrink-0">
-            <CourseImageThumbnail src={course.image} alt={course.title} />
-          </div>
-        </div>
-
-        {/* Card Body */}
-        <div className="p-4 pt-3 flex flex-col gap-1.5">
-
-          {/* Course Title */}
-          <Link
-            href={`kursus/${course.id}`}
-            className="text-[15px] sm:text-[16px] font-semibold text-slate-900 leading-snug line-clamp-2 mt-0.5 group-hover:text-blue-700 transition-colors"
-            title={course.title}
-          >
-            {course.title}
-          </Link>
-
-          <CourseCardStats course={course} />
-
-          {/* Tools / Tag Pills */}
-          {toolsList.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 pt-2">
-              {toolsList.slice(0, 5).map((tool, tIdx) => (
-                <span
-                  key={tIdx}
-                  className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-blue-600 border border-sky-100"
-                >
-                  {tool}
-                </span>
-              ))}
-              {toolsList.length > 5 && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-sky-50/70 text-blue-500 border border-sky-100">
-                  +{toolsList.length - 5}
-                </span>
-              )}
-            </div>
-          )}
-        </div>
+    <article className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-white">
+      <div className="relative h-32 border-b border-line bg-navy50">
+        <CourseImageThumbnail src={course.image} />
       </div>
-
-      {/* Footer Action Buttons */}
+      <div className="flex flex-1 flex-col items-start gap-2 break-words p-4">
+        {course.level && (
+          <span className={`max-w-full rounded-md px-2 py-1 text-xs font-semibold ${course.level === "Pemula" ? "bg-navy50 text-navy800" : "bg-slate-100 text-text"}`}>
+            {course.level}
+          </span>
+        )}
+        <h2 className="max-w-full !text-base font-bold leading-6">
+          <Link href={`kursus/${course.id}`} className="hover:text-navy700 focus-visible:ring-2 focus-visible:ring-navy700">{course.title}</Link>
+        </h2>
+        <CourseCardStats course={course} />
+        {toolsList.length > 0 && (
+          <div className="flex max-w-full flex-wrap gap-1.5 text-xs text-muted-foreground">
+            {toolsList.slice(0, 5).map((tool, index) => (
+              <span key={index} className="max-w-full rounded-md bg-slate-100 px-2 py-1">{tool}</span>
+            ))}
+            {toolsList.length > 5 && <span className="rounded-md bg-slate-100 px-2 py-1">+{toolsList.length - 5}</span>}
+          </div>
+        )}
+      </div>
       <CourseCardActions course={course} previewHref={previewHref} onOpenSection={onOpenSection} onDelete={onDelete} />
-    </div>
+    </article>
   );
 }

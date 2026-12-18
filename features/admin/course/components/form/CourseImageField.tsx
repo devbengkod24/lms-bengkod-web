@@ -1,8 +1,7 @@
 import Image from "next/image";
 import type { ChangeEventHandler } from "react";
-import Button from "@/features/shared/components/Button";
-import Input from "@/features/shared/components/Input";
-import { PREVIEW_IMAGE } from "../../utils/courseForm";
+import { RiImageLine } from "@remixicon/react";
+import { field, heading, label, secondary } from "../styles";
 
 interface CourseImageFieldProps {
   form: { image: string };
@@ -11,60 +10,29 @@ interface CourseImageFieldProps {
 
 export function CourseImageField({ form, image }: CourseImageFieldProps) {
   return (
-    <div className="flex flex-col min-w-0">
-      <div className="flex flex-col lg:flex-row items-end gap-2 mb-2">
-        <div className="w-full lg:flex-1 min-w-0">
-          <Input
-            name="image"
-            label="Image URL"
-            type="text"
-            value={form.image}
-            onChange={image.onInput}
-            required
-          />
+    <div className="min-w-0 self-start border-x border-b border-line bg-white lg:row-span-2 lg:rounded-xl lg:border-t">
+      <h2 className={heading}>Media kursus</h2>
+      <div className="space-y-3 p-5">
+        <div>
+          <label htmlFor="image" className={label}>URL gambar kursus *</label>
+          <input id="image" name="image" className={field} type="text" required placeholder="Tempel URL gambar"
+            value={form.image} onChange={image.onInput} aria-invalid={!image.isValid} aria-describedby="image-help" />
+          <p id="image-help" className="mt-2 !text-xs leading-5 text-muted-foreground">Gambar tampil sebagai sampul di katalog kursus.</p>
         </div>
-        <Button
-          className="mb-4 !py-[7px] w-full lg:w-auto"
-          text="Choose Image"
-          type="button"
-          onClick={image.openPicker}
-        />
-      </div>
-      <div className="border rounded-md relative overflow-hidden w-full aspect-video bg-gray-50">
-        {form.image === "" ? (
-          <Image
-            src={PREVIEW_IMAGE.empty}
-            alt="Default preview"
-            fill
-            className="object-cover object-center"
-            sizes="(max-width: 768px) 100vw, 50vw"
-          />
-        ) : !image.isValid ? (
-          <Image
-            src={PREVIEW_IMAGE.invalid}
-            alt="URL Not Valid"
-            fill
-            className="object-cover object-center"
-            sizes="(max-width: 768px) 100vw, 50vw"
-          />
-        ) : image.failed ? (
-          <Image
-            src={PREVIEW_IMAGE.broken}
-            alt="Error preview"
-            fill
-            className="object-cover object-center"
-            sizes="(max-width: 768px) 100vw, 50vw"
-          />
-        ) : (
-          <Image
-            src={form.image}
-            alt="Preview"
-            fill
-            className="object-cover object-center"
-            sizes="(max-width: 768px) 100vw, 50vw"
-            onError={image.markFailed}
-          />
-        )}
+        <div className="relative grid aspect-video place-items-center overflow-hidden rounded-lg border border-dashed border-lineStrong bg-slate-50 text-center">
+          {!form.image ? (
+            <RiImageLine size={32} aria-hidden className="text-muted-foreground" />
+          ) : !image.isValid || image.failed ? (
+            <p role="alert" className="px-4 !text-sm text-danger">
+              {!image.isValid ? "URL tidak valid atau domain belum diizinkan. Pilih gambar dari aset." : "Gambar gagal dimuat. Periksa URL atau pilih gambar lain."}
+            </p>
+          ) : (
+            <Image src={form.image} alt="Pratinjau sampul kursus" fill unoptimized className="object-cover" onError={image.markFailed} />
+          )}
+        </div>
+        <button type="button" onClick={image.openPicker} className={`${secondary} w-full`}>
+          <RiImageLine size={16} aria-hidden />Pilih dari aset
+        </button>
       </div>
     </div>
   );

@@ -1,6 +1,5 @@
-import Button from "@/features/shared/components/Button";
-import Input from "@/features/shared/components/Input";
-import Modal from "@/features/shared/components/Modal";
+import { danger, field, label, secondary } from "../styles";
+import { CourseDialog } from "./CourseDialog";
 
 interface DeleteCourseModalProps {
   isOpen: boolean;
@@ -13,42 +12,17 @@ interface DeleteCourseModalProps {
 
 // Hapus hanya aktif bila teks yang diketik sama persis dengan judul kursus.
 export function DeleteCourseModal({ isOpen, courseTitle, confirmText, onConfirmTextChange, onClose, onConfirm }: DeleteCourseModalProps) {
+  if (!isOpen) return null;
   return (
-    <Modal
-      title="Hapus Kursus"
-      isOpen={isOpen}
-      onClose={onClose}
-    >
-      <div className="mt-4">
-        <p className="mb-4 text-sm text-slate-600">
-          Konfirmasi hapus kursus dengan menginputkan teks berikut:{" "}
-          <b className="text-slate-900">{courseTitle}</b>
-        </p>
-        <Input
-          label=""
-          type="text"
-          name="confirmCourseDelete"
-          placeholder="Masukkan Judul Kursus"
-          required
-          onChange={(e) => onConfirmTextChange(e.target.value)}
-        />
-        <div className="mt-4">
-          {courseTitle !== confirmText ? (
-            <Button
-              text="Hapus Kursus"
-              className="w-full hover:bg-white"
-              theme="tertiary"
-              disabled
-            />
-          ) : (
-            <Button
-              text="Hapus Kursus"
-              className="w-full"
-              onClick={onConfirm}
-            />
-          )}
-        </div>
+    <CourseDialog title="Hapus Kursus" onClose={onClose}>
+      <p className="mb-4 break-words !text-sm text-text">Ketik <strong>{courseTitle}</strong> untuk mengonfirmasi penghapusan.</p>
+      <label className={label} htmlFor="confirmCourseDelete">Judul kursus</label>
+      <input className={field} id="confirmCourseDelete" name="confirmCourseDelete" autoComplete="off"
+        value={confirmText} onChange={event => onConfirmTextChange(event.target.value)} />
+      <div className="mt-5 flex flex-wrap justify-end gap-2">
+        <button className={secondary} onClick={onClose}>Batal</button>
+        <button className={danger} disabled={!courseTitle || courseTitle !== confirmText} onClick={onConfirm}>Hapus Kursus</button>
       </div>
-    </Modal>
+    </CourseDialog>
   );
 }

@@ -11,7 +11,8 @@ import {
 } from "../features/admin/course/services/courseListService";
 import {
   COURSE_PAGE_SIZE,
-  COURSE_PAGE_SIZE_OPTIONS,
+  listRange,
+  visiblePages,
   canListCourses,
   courseBreadcrumbLabels,
   coursePreviewHref,
@@ -144,5 +145,16 @@ test("tools dipecah koma dan di-trim; label breadcrumb per kursus; ukuran halama
   assert.deepEqual(toToolsList(undefined), []);
   assert.deepEqual(courseBreadcrumbLabels([course(1), course(2)]), { "course:1": "Kursus 1", "course:2": "Kursus 2" });
   assert.equal(COURSE_PAGE_SIZE, 9);
-  assert.deepEqual(COURSE_PAGE_SIZE_OPTIONS, [9, 18, 27, 45]);
+});
+
+test("rentang kursus mengikuti ukuran halaman tetap dan jumlah hasil", () => {
+  assert.equal(listRange(1, COURSE_PAGE_SIZE, 0, 0), "Menampilkan 0 dari 0 kursus");
+  assert.equal(listRange(2, COURSE_PAGE_SIZE, 3, 12), "Menampilkan 10–12 dari 12 kursus");
+});
+
+test("navigasi kursus menampilkan halaman awal, tengah dan akhir", () => {
+  assert.deepEqual(visiblePages(1, 2), [1, 2]);
+  assert.deepEqual(visiblePages(1, 8), [1, 2, 3, null, 8]);
+  assert.deepEqual(visiblePages(4, 8), [1, null, 3, 4, 5, null, 8]);
+  assert.deepEqual(visiblePages(8, 8), [1, null, 6, 7, 8]);
 });

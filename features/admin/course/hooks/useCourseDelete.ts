@@ -10,6 +10,7 @@ export function useCourseDelete(refresh: () => Promise<void>) {
   const [isOpen, setIsOpen] = useState(false);
 
   const open = (id: number, title: string) => {
+    setConfirmText("");
     setIsOpen(true);
     setCourseId(id);
     setCourseTitle(title);

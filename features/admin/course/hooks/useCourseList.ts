@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import Cookies from "js-cookie";
 import { cacheBreadcrumbLabels } from "@/features/admin/breadcrumb/label-cache";
 import { loadCourses, loadPreviewSubSectionIds } from "../services/courseListService";
@@ -14,30 +14,40 @@ export function useCourseList() {
   const [previewSubSectionIds, setPreviewSubSectionIds] = useState<PreviewSubSectionIds>({});
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(0);
-  const [pageSize, setPageSize] = useState<number>(COURSE_PAGE_SIZE);
+  const [query, setQuery] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+  const latest = useRef(0);
 
-  const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(event.target.value);
-    setCurrentPage(1);
-  };
+  const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => setSearchTerm(event.target.value);
+
+  useEffect(() => {
+    if (searchTerm === query) return;
+    const timer = setTimeout(() => {
+      setQuery(searchTerm);
+      setCurrentPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm, query]);
 
   // Perilaku lama: tanpa token melempar di luar try (skeleton terus), galat lain ditelan.
   const fetchData = useCallback(async () => {
     if (!accessToken) {
       throw new Error("Access token not found");
     }
+    const request = ++latest.current;
+    setRefreshing(true);
     try {
-      const response = await loadCourses({ search: searchTerm, page: currentPage, pageSize }, role);
-      if (response) {
+      const response = await loadCourses({ search: query, page: currentPage, pageSize: COURSE_PAGE_SIZE }, role);
+      if (response && request === latest.current) {
         setListCourses(response);
-        setTotalPages(response.meta.pagination.total_pages);
         setIsLoading(false);
       }
     } catch {
-      //
+      // B3 tetap mengikuti perilaku lama.
+    } finally {
+      if (request === latest.current) setRefreshing(false);
     }
-  }, [role, searchTerm, accessToken, currentPage, pageSize]);
+  }, [role, query, accessToken, currentPage]);
 
   useEffect(() => {
     fetchData();
@@ -61,8 +71,9 @@ export function useCourseList() {
     refresh: fetchData,
     currentPage,
     setCurrentPage,
-    totalPages,
-    pageSize,
-    setPageSize,
+    totalPages: listCourses?.meta.pagination.total_pages ?? 1,
+    total: listCourses?.meta.pagination.total,
+    refreshing,
+    searching: Boolean(query.trim()),
   };
 }
