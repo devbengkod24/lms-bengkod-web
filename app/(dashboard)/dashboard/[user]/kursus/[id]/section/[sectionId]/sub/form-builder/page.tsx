@@ -24,12 +24,25 @@ import type { ArticleEditor } from "@/features/shared/kursus/form-builder/articl
 import QuizFormBuilder from "@/features/shared/kursus/form-builder/QuizFormBuilder";
 import TugasFormBuilder from "@/features/shared/kursus/form-builder/TugasFormBuilder";
 import {
-  postAdminSectionCourses,
-  putAdminSectionCourses,
-  putAdminSubSection,
-  putAdminSubSubSection,
-  postAdminSubSubSection,
-} from "@/app/api/admin/course";
+  createdId,
+  INVALID_ID_MESSAGE,
+  isCreate,
+  isTemporaryItemId,
+  missingTitleOrIdMessage,
+  parseItemId,
+  resolveSaveTarget,
+  saveMaterial,
+  toArticleFields,
+  toQuizConfiguration,
+  toQuizFields,
+  toTugasFields,
+  type ArticleBlockInput,
+  type QuizConfigInput,
+  type QuizQuestionInput,
+  type SaveContext,
+  type SaveResponse,
+  type TugasBlockInput,
+} from "@/features/admin/course-material";
 import { toast } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import ConfirmModal from "@/features/shared/components/ConfirmModal";
@@ -37,9 +50,6 @@ import { builderTitleKey, BuilderLoadState } from "@/features/shared/kursus/form
 
 type CategoryType = "article" | "task" | "quiz" | "assignment" | "tugas";
 
-const INVALID_ID_MESSAGE = "ID konten tidak valid. Buka ulang dari halaman Section lalu simpan lagi.";
-const missingTitleOrIdMessage = (title: string) =>
-  title ? "ID konten tidak ditemukan. Buka ulang dari halaman Section lalu simpan lagi." : "Judul wajib diisi sebelum menyimpan.";
 
 const CategoryBadge = ({ type }: { type: CategoryType }) => {
   const config: Record<
@@ -64,9 +74,6 @@ const CategoryBadge = ({ type }: { type: CategoryType }) => {
   );
 };
 
-function isTemporaryItemId(itemId: string): boolean {
-  return itemId.length >= 13 && !isNaN(Number(itemId)) && Number(itemId) > 1e12;
-}
 
 function activeMaterialKeyOf(searchParams: ReadonlyURLSearchParams): string {
   const level =
@@ -278,117 +285,56 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
     router.push(pendingLeaveHref);
   };
 
-  const handleArticleSave = async (data: { title: string; blocks: any[] }) => {
-    // Save to article_builder_${itemId} so ArticleFormBuilder can load it on next edit
+  const saveContext = (): SaveContext => ({
+    category: normalizedCategory,
+    isTemporary: isTemporaryId,
+    parentSectionId: searchParams.get("parentSectionId"),
+    isFromSection,
+    subSectionId,
+    sectionId,
+    courseId: searchParams.get("courseId"),
+  });
+
+  const replaceItemIdInUrl = (realId: string) => {
+    const newUrl = new URL(window.location.href);
+    newUrl.searchParams.set("itemId", realId);
+    router.replace(newUrl.toString());
+  };
+
+  const handleArticleSave = async (data: { title: string; blocks: ArticleBlockInput[] }) => {
+    // Disimpan juga ke localStorage: dibaca ArticleFormBuilder saat edit berikutnya dan oleh preview.
     localStorage.setItem(
       `article_builder_${itemId}`,
       JSON.stringify(data.blocks),
     );
     localStorage.setItem(titleKey, data.title);
-    // Also save in saved_* format for preview
     localStorage.setItem(
       `saved_article_${itemId}`,
       JSON.stringify({ title: data.title, blocks: data.blocks }),
     );
     localStorage.setItem(`saved_title_${itemId}`, data.title);
 
-    
+    let articleResponse: SaveResponse;
+    let articleError: unknown;
 
-    let articleResponse: any;
-    let articleError: any;
-
-    // Update sub-section/sub-sub-section name via API and localStorage
     if (itemId && data.title) {
       try {
-        // Validate itemId is a valid number before making API call
-        const numericItemId = Number(itemId);
-        if (isNaN(numericItemId) || numericItemId <= 0) {
+        const numericItemId = parseItemId(itemId);
+        if (numericItemId === null) {
           throw new Error(INVALID_ID_MESSAGE);
-        } else {
-          // Determine correct endpoint:
-          // - isFromSection=true: itemId is section ID -> putAdminSectionCourses
-          // - subSectionId == sectionId: itemId is a direct sub-section (child of section) -> putAdminSubSection
-          // - subSectionId != sectionId: itemId is a sub-sub-section (child of sub-section) -> putAdminSubSubSection
-          let endpoint = "";
-          let apiFn: any = null;
-          let isCreateNew = false;
-          let apiPayload: any = { title: data.title };
-
-          if (isTemporaryId) {
-            if (searchParams.get("parentSectionId")) {
-              // Creating new sub-sub-section
-              endpoint = `/api/v3/admin/sub-sub-sections`;
-              apiFn = postAdminSubSubSection;
-              isCreateNew = true;
-              apiPayload.sub_section_id = Number(subSectionId);
-              apiPayload.course_id = Number(searchParams.get("courseId"));
-              apiPayload.type = normalizedCategory.toUpperCase();
-            } else {
-              // Creating new section
-              endpoint = `/api/v3/admin/sections`;
-              apiFn = postAdminSectionCourses;
-              isCreateNew = true;
-              apiPayload.course_id = Number(searchParams.get("courseId"));
-              apiPayload.type = normalizedCategory.toUpperCase();
-              if (normalizedCategory === "quiz") {
-                apiPayload.is_final_quiz = true;
-              }
-            }
-          } else if (searchParams.get("parentSectionId")) {
-            // Has parentSectionId = sub-sub-section level
-            endpoint = `/api/v3/admin/sub-sub-sections/${itemId}`;
-            apiFn = putAdminSubSubSection;
-            apiPayload.sub_section_id = Number(subSectionId);
-          } else {
-            // No parentSectionId = sub-section level (direct child of section)
-            endpoint = `/api/v3/admin/sub-sections/${itemId}`;
-            apiFn = putAdminSubSection;
-            apiPayload.section_id = Number(sectionId);
-          }
-
-          // Convert blocks to builder_fields format for article
-          if (data.blocks) {
-            apiPayload.builder_fields = data.blocks.map(
-              (block: any, idx: number) => {
-                // Ensure content is never null/empty - backend requires content when builder_fields is present
-                const rawContent = block.content;
-                const strContent = String(rawContent ?? "");
-                const safeContent =
-                  rawContent != null &&
-                    rawContent !== undefined &&
-                    strContent.trim() !== "" &&
-                    strContent.toLowerCase() !== "null" &&
-                    strContent.toLowerCase() !== "undefined"
-                    ? rawContent
-                    : " ";
-                return {
-                  type: block.type,
-                  content: safeContent,
-                  sort_order: idx + 1,
-                  is_required: false,
-                };
-              },
-            );
-          }
-
-          
-          const response = isCreateNew
-            ? await apiFn(apiPayload)
-            : await apiFn(numericItemId, apiPayload);
-          
-          articleResponse = response;
-
-          // If created new section, update URL with real ID
-          const returnedId = response?.data?.id || response?.id;
-          if (isCreateNew && returnedId) {
-            
-            const newUrl = new URL(window.location.href);
-            newUrl.searchParams.set("itemId", String(returnedId));
-            router.replace(newUrl.toString());
-          }
+        }
+        const target = resolveSaveTarget("article", saveContext());
+        const payload = {
+          title: data.title,
+          ...target.fields,
+          ...(data.blocks ? { builder_fields: toArticleFields(data.blocks) } : {}),
+        };
+        articleResponse = await saveMaterial(target, numericItemId, payload);
+        const returnedId = createdId(articleResponse);
+        if (isCreate(target) && returnedId) {
+          replaceItemIdInUrl(String(returnedId));
         }
       } catch (err) {
-        
         articleError = err;
       }
     } else {
@@ -409,138 +355,45 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
     setShowSaveSuccess(true);
   };
 
-  const handleQuizSave = async (data: { title: string; questions: any[]; config?: any }) => {
+  const handleQuizSave = async (data: { title: string; questions: QuizQuestionInput[]; config?: QuizConfigInput }) => {
     try {
-      // Save to quiz_builder_${itemId} so QuizFormBuilder can load it on next edit
       localStorage.setItem(
         `quiz_builder_${itemId}`,
         JSON.stringify(data.questions),
       );
       localStorage.setItem(titleKey, data.title);
-      // Also save in saved_* format for preview
       localStorage.setItem(
         `saved_quiz_${itemId}`,
         JSON.stringify({ title: data.title, questions: data.questions }),
       );
       localStorage.setItem(`saved_title_${itemId}`, data.title);
 
-      
+      let quizResponse: SaveResponse;
 
-      let quizResponse: any;
-
-      // Update sub-section/sub-sub-section name via API and localStorage
       if (itemId && data.title) {
-        const numericItemId = Number(itemId);
-        if (isNaN(numericItemId) || numericItemId <= 0) {
+        const numericItemId = parseItemId(itemId);
+        if (numericItemId === null) {
           throw new Error(INVALID_ID_MESSAGE);
-        } else {
-          let endpoint = "";
-          let apiFn: any = null;
-          let isCreateNew = false;
-          let apiPayload: any = { title: data.title };
-
-          if (isTemporaryId) {
-            if (searchParams.get("parentSectionId")) {
-              // Creating new sub-sub-section
-              endpoint = `/api/v3/admin/sub-sub-sections`;
-              apiFn = postAdminSubSubSection;
-              isCreateNew = true;
-              apiPayload.sub_section_id = Number(subSectionId);
-              apiPayload.course_id = Number(searchParams.get("courseId"));
-              apiPayload.type = normalizedCategory.toUpperCase();
-            } else {
-              // Creating new section
-              endpoint = `/api/v3/admin/sections`;
-              apiFn = postAdminSectionCourses;
-              isCreateNew = true;
-              apiPayload.course_id = Number(searchParams.get("courseId"));
-              apiPayload.type = normalizedCategory.toUpperCase();
-              if (normalizedCategory === "quiz") {
-                apiPayload.is_final_quiz = true;
-              }
-            }
-          } else if (isFromSection) {
-            endpoint = `/api/v3/admin/sections/${itemId}`;
-            apiFn = putAdminSectionCourses;
-          } else if (searchParams.get("parentSectionId")) {
-            // Has parentSectionId = sub-sub-section level
-            endpoint = `/api/v3/admin/sub-sub-sections/${itemId}`;
-            apiFn = putAdminSubSubSection;
-            apiPayload.sub_section_id = Number(subSectionId);
-          } else {
-            // No parentSectionId = sub-section level (direct child of section)
-            endpoint = `/api/v3/admin/sub-sections/${itemId}`;
-            apiFn = putAdminSubSection;
-            apiPayload.section_id = Number(sectionId);
+        }
+        const target = resolveSaveTarget("quiz", saveContext());
+        const payload = {
+          title: data.title,
+          ...target.fields,
+          ...(normalizedCategory === "quiz" && data.questions ? { builder_fields: toQuizFields(data.questions) } : {}),
+          ...(data.config && isFromSection ? { configuration: toQuizConfiguration(data.config) } : {}),
+        };
+        quizResponse = await saveMaterial(target, numericItemId, payload);
+        const returnedId = createdId(quizResponse);
+        if (isCreate(target) && returnedId) {
+          // Draf kuis dipindah dari kunci ID sementara ke ID asli.
+          const realId = String(returnedId);
+          const tempQuizData = localStorage.getItem(`quiz_builder_${itemId}`);
+          const tempTitleData = localStorage.getItem(titleKey);
+          if (tempQuizData) {
+            localStorage.setItem(`quiz_builder_${realId}`, tempQuizData);
+            localStorage.setItem(builderTitleKey(normalizedCategory, courseIdParam, realId), tempTitleData || "");
           }
-
-          // Convert quiz questions to builder_fields format
-          if (normalizedCategory === "quiz" && data.questions) {
-            apiPayload.builder_fields = data.questions.map(
-              (q: any, idx: number) => {
-                const field: any = {
-                  ...(q.builder_field_id ? { id: q.builder_field_id } : {}),
-                  type: q.type,
-                  content: q.question || "Pertanyaan baru",
-                  points: q.points || 2,
-                  sort_order: idx + 1,
-                  is_required: true,
-                };
-                if (q.options && Array.isArray(q.options)) {
-                  field.options = q.options.map((opt: any, optIdx: number) => {
-                    const isCorrect = Array.isArray(q.correctAnswer)
-                      ? q.correctAnswer.includes(opt.id)
-                      : q.correctAnswer === opt.id;
-                    return {
-                      label: opt.text || "",
-                      is_correct: isCorrect,
-                      sort_order: optIdx + 1,
-                    };
-                  });
-                }
-                if ((q.type === "shorttext" || q.type === "number") && q.correctAnswer) {
-                  field.correct_answer_text = q.correctAnswer;
-                }
-                return field;
-              },
-            );
-          }
-
-          // Add configuration if present (for section level quiz)
-          if (data.config && isFromSection) {
-            const configPayload: any = {
-              max_attempts: data.config.max_attempts ?? null,
-              duration_minutes: data.config.duration_minutes ?? null,
-              passing_grade: data.config.passing_grade ?? null,
-            };
-            apiPayload.configuration = configPayload;
-          }
-
-          
-          
-          const response = isCreateNew
-            ? await apiFn(apiPayload)
-            : await apiFn(numericItemId, apiPayload);
-          
-          quizResponse = response;
-
-          // If created new section, update URL with real ID
-          const returnedId = response?.data?.id || response?.id;
-          if (isCreateNew && returnedId) {
-            
-            // Migrate quiz data from temp ID to real ID storage key
-            const tempId = itemId;
-            const realId = String(returnedId);
-            const tempQuizData = localStorage.getItem(`quiz_builder_${tempId}`);
-            const tempTitleData = localStorage.getItem(titleKey);
-            if (tempQuizData) {
-              localStorage.setItem(`quiz_builder_${realId}`, tempQuizData);
-              localStorage.setItem(builderTitleKey(normalizedCategory, courseIdParam, realId), tempTitleData || "");
-            }
-            const newUrl = new URL(window.location.href);
-            newUrl.searchParams.set("itemId", realId);
-            router.replace(newUrl.toString());
-          }
+          replaceItemIdInUrl(realId);
         }
       } else {
         throw new Error(missingTitleOrIdMessage(data.title));
@@ -550,40 +403,24 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
       toast.success(getApiSuccessMessage(quizResponse, "Berhasil menyimpan quiz"));
       setShowSaveSuccess(true);
     } catch (err) {
-      
       const errorMsg = getApiErrorMessage(err, "Gagal menyimpan quiz");
       setSaveErrorMessage(errorMsg);
       setShowSaveError(true);
     }
   };
 
-  const mapCategoryToApiType = (category: string): string => {
-    switch (category?.toLowerCase()) {
-      case "tugas":
-        return "ASSIGNMENT";
-      case "quiz":
-        return "QUIZ";
-      case "article":
-        return "ARTICLE";
-      default:
-        return "ARTICLE";
-    }
-  };
-
   const handleTugasSave = async (data: {
     title: string;
-    blocks: any[];
-    config: any;
+    blocks: TugasBlockInput[];
+    config: unknown;
     startTime: string;
     deadline: string;
   }) => {
-    // Save to tugas_builder_${itemId} so TugasFormBuilder can load it on next edit
     localStorage.setItem(
       `tugas_builder_${itemId}`,
       JSON.stringify({ blocks: data.blocks, title: data.title, startTime: data.startTime, deadline: data.deadline }),
     );
     localStorage.setItem(titleKey, data.title);
-    // Also save in saved_* format for preview
     localStorage.setItem(
       `saved_tugas_${itemId}`,
       JSON.stringify({
@@ -596,132 +433,28 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
     );
     localStorage.setItem(`saved_title_${itemId}`, data.title);
 
-    
+    let tugasResponse: SaveResponse;
 
-    let tugasResponse: any;
-
-    // Update sub-section/sub-sub-section name via API and localStorage
     if (itemId && data.title) {
       try {
-        // Validate itemId is a valid number before making API call
-        const numericItemId = Number(itemId);
-        if (isNaN(numericItemId) || numericItemId <= 0) {
+        const numericItemId = parseItemId(itemId);
+        if (numericItemId === null) {
           throw new Error(INVALID_ID_MESSAGE);
-        } else {
-          // Determine correct endpoint:
-          // - isFromSection=true: itemId is section ID -> putAdminSectionCourses
-          // - subSectionId == sectionId: itemId is a direct sub-section (child of section) -> putAdminSubSection
-          // - subSectionId != sectionId: itemId is a sub-sub-section (child of sub-section) -> putAdminSubSubSection
-          let endpoint = "";
-          let apiFn: any = null;
-          let isCreateNew = false;
-          let apiPayload: any = {
-            title: data.title,
-            start_time: data.startTime || null,
-            end_time: data.deadline || null,
-          };
-
-          if (isTemporaryId) {
-            if (searchParams.get("parentSectionId")) {
-              // Creating new sub-sub-section
-              endpoint = `/api/v3/admin/sub-sub-sections`;
-              apiFn = postAdminSubSubSection;
-              isCreateNew = true;
-              apiPayload.sub_section_id = Number(subSectionId);
-              apiPayload.course_id = Number(searchParams.get("courseId"));
-              apiPayload.type = normalizedCategory.toUpperCase();
-            } else {
-              // Creating new section
-              endpoint = `/api/v3/admin/sections`;
-              apiFn = postAdminSectionCourses;
-              isCreateNew = true;
-              apiPayload.course_id = Number(searchParams.get("courseId"));
-              apiPayload.type = mapCategoryToApiType(normalizedCategory);
-              if (normalizedCategory === "quiz") {
-                apiPayload.is_final_quiz = true;
-              }
-            }
-          } else if (isFromSection) {
-            endpoint = `/api/v3/admin/sections/${itemId}`;
-            apiFn = putAdminSectionCourses;
-          } else if (searchParams.get("parentSectionId")) {
-            // Has parentSectionId = sub-sub-section level
-            endpoint = `/api/v3/admin/sub-sub-sections/${itemId}`;
-            apiFn = putAdminSubSubSection;
-            apiPayload.sub_section_id = Number(subSectionId);
-          } else {
-            // No parentSectionId = sub-section level (direct child of section)
-            endpoint = `/api/v3/admin/sub-sections/${itemId}`;
-            apiFn = putAdminSubSection;
-            apiPayload.section_id = Number(sectionId);
-            // Always send type to preserve it — backend may otherwise reset it to NULL
-            apiPayload.type = mapCategoryToApiType(normalizedCategory);
-          }
-
-          // Convert blocks to builder_fields format for tugas - INCLUDE all fields
-          if (data.blocks) {
-            apiPayload.builder_fields = data.blocks.map(
-              (block: any, idx: number) => {
-                // Ensure content is never null/empty - backend requires content when builder_fields is present
-                const rawContent = block.content;
-                const strContent = String(rawContent ?? "");
-                const safeContent =
-                  rawContent != null &&
-                    rawContent !== undefined &&
-                    strContent.trim() !== "" &&
-                    strContent.toLowerCase() !== "null" &&
-                    strContent.toLowerCase() !== "undefined"
-                    ? rawContent
-                    : " ";
-
-                // Parse content JSON for file type to extract top-level fields
-                const isFileType = block.type === "file" || block.type === "file_upload";
-                let fileConfig: any = {};
-                if (isFileType && safeContent && safeContent !== " ") {
-                  try {
-                    fileConfig = JSON.parse(safeContent);
-                  } catch { }
-                }
-
-                return {
-                  ...(block.builder_field_id ? { id: block.builder_field_id } : {}),
-                  type: block.type,
-                  content: isFileType ? (fileConfig.content || safeContent) : safeContent,
-                  points: block.points || 0,
-                  sort_order: idx + 1,
-                  is_required: false,
-                  is_locked: block.is_locked ?? false,
-                  // File-specific fields (only for file type)
-                  ...(isFileType ? {
-                    file_url: fileConfig.uploadedFileUrl || null,
-                    file_name: fileConfig.uploadedFileName || null,
-                    label: fileConfig.label || null,
-                    allowed_types: fileConfig.allowedTypes || null,
-                    max_size: fileConfig.maxSize || null,
-                  } : {}),
-                };
-              },
-            );
-          }
-
-          
-          const response = isCreateNew
-            ? await apiFn(apiPayload)
-            : await apiFn(numericItemId, apiPayload);
-          
-          tugasResponse = response;
-
-          // If created new section, update URL with real ID
-          const returnedId = response?.data?.id || response?.id;
-          if (isCreateNew && returnedId) {
-            
-            const newUrl = new URL(window.location.href);
-            newUrl.searchParams.set("itemId", String(returnedId));
-            router.replace(newUrl.toString());
-          }
         }
-      } catch (err: any) {
-        
+        const target = resolveSaveTarget("tugas", saveContext());
+        const payload = {
+          title: data.title,
+          start_time: data.startTime || null,
+          end_time: data.deadline || null,
+          ...target.fields,
+          ...(data.blocks ? { builder_fields: toTugasFields(data.blocks) } : {}),
+        };
+        tugasResponse = await saveMaterial(target, numericItemId, payload);
+        const returnedId = createdId(tugasResponse);
+        if (isCreate(target) && returnedId) {
+          replaceItemIdInUrl(String(returnedId));
+        }
+      } catch (err) {
         const errorMsg = getApiErrorMessage(err, "Gagal menyimpan tugas");
         setSaveErrorMessage(errorMsg);
         setShowSaveError(true);
