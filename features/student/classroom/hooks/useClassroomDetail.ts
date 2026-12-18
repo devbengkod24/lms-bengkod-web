@@ -4,6 +4,7 @@ import { getClassroomDetail3, getCourseSections, getAssignmentsStudent, getMySub
 import { useCallback, useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
+import type { StudentAttendanceStatistic } from "@/app/interface/Kelas";
 import type { ClassroomAssignmentSummary } from "../types";
 
 export function useClassroomDetail(classroomId: string) {
@@ -42,7 +43,7 @@ export function useClassroomDetail(classroomId: string) {
     presences_count: 0,
     total_session: 0,
     class_managements_count: 0,
-    statistic: null as any,
+    statistic: null as StudentAttendanceStatistic | null,
     is_history: false,
     end_class_status: "active" as "active" | "expired" | "unknown",
   });
@@ -54,7 +55,7 @@ export function useClassroomDetail(classroomId: string) {
       const res = await getClassroomDetail3(Number(classroomId));
       const data = res.data;
       if (!data) throw new Error("Detail kelas belum tersedia.");
-      const envelope = res as unknown as { statistic?: typeof classroomData.statistic };
+      const envelope = res as unknown as { statistic?: StudentAttendanceStatistic };
       setClassroomData({ ...data, statistic: envelope.statistic ?? null });
 
       // Fetch assignments V3 API terpisah

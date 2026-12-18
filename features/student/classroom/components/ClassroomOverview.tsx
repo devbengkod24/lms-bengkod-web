@@ -8,7 +8,8 @@ import StudentCourseCard from "./StudentCourseCard";
 
 type Classroom = ReturnType<typeof useClassroomDetail>["classroomData"];
 
-export function ClassroomOverview({ classroom, classroomId, previewIds }: {
+export function ClassroomOverview({ classroom, classroomId, previewIds, history }: {
+  history: boolean;
   classroom: Classroom;
   classroomId: string;
   previewIds: Record<number, number>;
@@ -22,8 +23,8 @@ export function ClassroomOverview({ classroom, classroomId, previewIds }: {
   const duration = [formatDate(classroom.start_class ?? classroom.start_date), formatDate(classroom.end_class)].filter(Boolean).join(" – ");
 
   const status = (
-    classroom.is_history || classroom.end_class_status === "expired"
-      ? <span className="inline-flex items-center gap-1 rounded-md bg-canvas px-2 py-1 text-xs text-text"><RiLockLine aria-hidden="true" className="size-3" /> Hanya-Baca</span>
+    history
+      ? <span className="inline-flex items-center gap-1 rounded-md bg-canvas px-2 py-1 text-xs font-medium text-text"><RiLockLine aria-hidden="true" className="size-3" /> Kelas Berakhir</span>
       : classroom.end_class_status === "active" && <span className="rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-success">Aktif</span>
   );
   const period = classroom.period_label && <span className="rounded-md border border-line bg-canvas px-2 py-1 text-xs text-text">{classroom.period_label}</span>;

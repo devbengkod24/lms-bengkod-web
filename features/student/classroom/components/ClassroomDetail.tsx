@@ -1,6 +1,9 @@
 "use client";
 
 import { PremiumClassroomTabs } from "@/features/shared/classroom";
+import { isHistoryClassroom } from "@/app/lib/classroomStatus";
+import Link from "next/link";
+import { RiArrowLeftLine } from "@remixicon/react";
 import { useState } from "react";
 import { StudentDataState } from "@/features/student/dashboard-ui";
 import { useClassroomDetail } from "../hooks/useClassroomDetail";
@@ -20,12 +23,20 @@ export function ClassroomDetail({ classroomId, initialAnnouncement }: { classroo
   if (isLoading) return <StudentDataState state="loading" message="Memuat detail kelas…" />;
   if (error) return <StudentDataState state="error" message={error} retry={() => { void fetchData(); }} />;
 
-  const available = classroomData.is_free ? sections.slice(2) : sections;
+  const history = isHistoryClassroom(classroomData);
+  const available: readonly Section[] = history
+    ? classroomData.is_free ? ["Detail Nilai", "Pengumuman"] : ["Detail Nilai", "Tugas", "Kehadiran", "Pengumuman"]
+    : classroomData.is_free ? sections.slice(2) : sections;
   const active = selected && available.includes(selected) ? selected : available[0];
 
   return (
     <div className="space-y-4">
-      <ClassroomOverview classroom={classroomData} classroomId={classroomId} previewIds={previewSubSectionIds} />
+      {history && (
+        <Link href="/dashboard/student/kelas" className="inline-flex items-center gap-2 text-sm font-medium text-navy800 hover:underline">
+          <RiArrowLeftLine aria-hidden="true" className="size-4" /> Kembali ke Riwayat Kelas
+        </Link>
+      )}
+      <ClassroomOverview history={history} classroom={classroomData} classroomId={classroomId} previewIds={previewSubSectionIds} />
       <section className="min-w-0 overflow-hidden rounded-xl border border-line bg-surface">
         {classroomData.is_free ? (
           <nav aria-label="Bagian detail kelas" className="flex gap-2 overflow-x-auto border-b border-line px-4">
@@ -52,11 +63,11 @@ export function ClassroomDetail({ classroomId, initialAnnouncement }: { classroo
           />
         )}
         <div id="classroom-content" className={active === "Kehadiran" ? undefined : "p-4 sm:p-5"}>
-          {active === "Tugas" && <StudentClassroomAssignment classroomId={classroomId} assignments={assignments} />}
+          {active === "Tugas" && <StudentClassroomAssignment readOnly={history} classroomId={classroomId} assignments={assignments} />}
           {active === "Kehadiran" && <StudentClassroomAttendance presences={classroomData.presences ?? []} statistic={classroomData.statistic ?? null} />}
           {active === "Pengumuman" && <StudentClassroomAnnouncement announcement={classroomData.class_informations ?? []} />}
           {active === "Detail Nilai" && <StudentClassroomGradeDetail classroomId={Number(classroomId)} isFree={classroomData.is_free}
-            assignments={assignments} isClassClosed={classroomData.is_history || classroomData.end_class_status === "expired"} pathId={classroomData.path?.id} pathName={classroomData.path?.name} />}
+            assignments={assignments} isClassClosed={history} pathId={classroomData.path?.id} pathName={classroomData.path?.name} />}
         </div>
       </section>
     </div>

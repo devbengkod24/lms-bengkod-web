@@ -16,10 +16,12 @@ const statuses = {
   overdue: { label: "Tenggat Terlewat", color: "bg-red-50 text-red-800" },
 };
 
-function AssignmentRow({ row, classroomId }: { row: ReturnType<typeof assignmentRow>; classroomId: string }) {
+function AssignmentRow({ row, classroomId, readOnly }: { readOnly: boolean; row: ReturnType<typeof assignmentRow>; classroomId: string }) {
   const { item, state, start, deadline, dueToday } = row;
-  const status = statuses[state];
-  const emphasis = state === "overdue" ? "text-red-700" : dueToday ? "text-amber-800" : "text-text";
+  const status = readOnly && (state === "open" || state === "upcoming" || state === "overdue")
+    ? { label: "Tidak Dikumpulkan", color: "bg-slate-100 text-slate-700" }
+    : statuses[state];
+  const emphasis = readOnly ? "text-muted-foreground" : state === "overdue" ? "text-red-700" : dueToday && !readOnly ? "text-amber-800" : "text-text";
   return (
     <li>
       <Link
@@ -41,7 +43,7 @@ function AssignmentRow({ row, classroomId }: { row: ReturnType<typeof assignment
               {deadline && (
                 <span className={`flex items-center gap-1 font-medium ${emphasis}`}>
                   <RiTimeLine aria-hidden="true" className="size-3.5 shrink-0" />
-                  {dueToday ? "Tenggat hari ini, " : "Tenggat "}{deadline}
+                  {dueToday && !readOnly ? "Tenggat hari ini, " : "Tenggat "}{deadline}
                 </span>
               )}
               {start && <span>{state === "upcoming" ? "Dibuka" : "Diberikan"} {start}</span>}
@@ -70,7 +72,8 @@ function EmptyAssignments({ filtered }: { filtered: boolean }) {
   );
 }
 
-export default function StudentClassroomAssignment({ assignments = [], classroomId }: {
+export default function StudentClassroomAssignment({ assignments = [], classroomId, readOnly = false }: {
+  readOnly?: boolean;
   assignments?: ClassroomAssignmentSummary[];
   classroomId: string;
 }) {
@@ -103,9 +106,9 @@ export default function StudentClassroomAssignment({ assignments = [], classroom
       </div>
       {results.length ? (
         <ul className="divide-y divide-slate-100 border-t border-line">
-          {results.map(row => <AssignmentRow key={row.item.id} row={row} classroomId={classroomId} />)}
+          {results.map(row => <AssignmentRow readOnly={readOnly} key={row.item.id} row={row} classroomId={classroomId} />)}
         </ul>
-      ) : <EmptyAssignments filtered={assignments.length > 0} />}
+      ) : readOnly && !assignments.length ? <p className="py-8 text-center text-sm text-muted-foreground">Tidak ada tugas di kelas ini.</p> : <EmptyAssignments filtered={assignments.length > 0} />}
     </section>
   );
 }

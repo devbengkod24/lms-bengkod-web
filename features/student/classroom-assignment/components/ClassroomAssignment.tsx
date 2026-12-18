@@ -23,7 +23,7 @@ function groupFields(fields: Field[]) {
 }
 
 export function ClassroomAssignment({ classroomId, assignmentId }: { classroomId: string; assignmentId: string }) {
-  const { assignment, submission, pending, overdue, state, error, retry, submit, timeLeft } = useClassroomAssignment(classroomId, assignmentId);
+  const { assignment, submission, readOnly, pending, overdue, state, error, retry, submit, timeLeft } = useClassroomAssignment(classroomId, assignmentId);
   const [showConfirm, setShowConfirm] = useState(false);
   const [edit, setEdit] = useState(false);
   const [text, setText] = useState<Record<number, string>>({});
@@ -36,7 +36,7 @@ export function ClassroomAssignment({ classroomId, assignmentId }: { classroomId
   const fields = [...(assignment.builder_fields ?? [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
   const groups = groupFields(fields);
   const submitted = Boolean(submission);
-  const { graded, editable, submittedAt, status } = submissionState(submission, overdue);
+  const { graded, editable, submittedAt, status } = submissionState(submission, overdue, readOnly);
   const canEdit = editable && (!submitted || edit);
   const rawScore = submission?.total_score;
   const totalScore = rawScore == null || String(rawScore).trim() === "" ? null : Number(rawScore);
@@ -47,6 +47,7 @@ export function ClassroomAssignment({ classroomId, assignmentId }: { classroomId
         <RiArrowLeftLine aria-hidden="true" className="size-4" /> Kembali ke kelas
       </Link>
       <AssignmentHeader assignment={assignment} status={status} submittedAt={submittedAt} timeLeft={timeLeft} score={totalScore} />
+      {readOnly && <p role="status" className="rounded-xl bg-navy50 px-4 py-3 text-sm text-navy800">Kelas sudah berakhir. Instruksi dan jawaban hanya dapat dibaca.</p>}
       {!fields.length && <StudentDataState state="empty" message="Belum ada instruksi tugas." />}
       {groups.map(({ title, items }, index) => (
         <section key={title} aria-label={title} className="rounded-2xl border border-line bg-white px-4 shadow-sm sm:px-6">
@@ -76,7 +77,7 @@ export function ClassroomAssignment({ classroomId, assignmentId }: { classroomId
           )}
         </section>
       ))}
-      <ConfirmModal isOpen={showConfirm} onClose={() => { if (!pending) setShowConfirm(false); }} title="Konfirmasi Pengiriman"
+      <ConfirmModal isOpen={!readOnly && showConfirm} onClose={() => { if (!pending) setShowConfirm(false); }} title="Konfirmasi Pengiriman"
         message="Apakah Anda yakin ingin mengumpulkan tugas ini?" subMessage="Pastikan semua berkas dan jawaban Anda sudah benar."
         cancelText="Periksa Lagi" confirmText="Ya, Kirim Sekarang" isLoading={pending}
         onConfirm={async () => {

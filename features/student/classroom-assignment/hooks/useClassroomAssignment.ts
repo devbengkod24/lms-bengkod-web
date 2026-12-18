@@ -1,6 +1,7 @@
 "use client";
 
-import { getAssignmentDetailStudent, getMySubmissionStudent, submitAssignmentStudent, uploadFile } from "../services/classroom-assignment";
+import { assignmentReadOnly } from "@/app/lib/classroomStatus";
+import { getClassroomDetail3, getAssignmentDetailStudent, getMySubmissionStudent, submitAssignmentStudent, uploadFile } from "../services/classroom-assignment";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
@@ -18,15 +19,20 @@ export function useClassroomAssignment(classroomId: string, assignmentId: string
   const [timeLeft, setTimeLeft] = useState("");
   const [overdue, setOverdue] = useState(false);
   const sending = useRef(false);
-  const deadline = assignment?.end_time;
+  const [readOnly, setReadOnly] = useState(true);
+  const deadline = readOnly ? undefined : assignment?.end_time;
 
   useEffect(() => {
     let active = true;
 
     async function load() {
       try {
-        const response = await getAssignmentDetailStudent(classroomId, assignmentId);
+        const [response, classroom] = await Promise.all([
+          getAssignmentDetailStudent(classroomId, assignmentId),
+          getClassroomDetail3(Number(classroomId)),
+        ]);
         if (!active) return;
+        setReadOnly(assignmentReadOnly(classroom.data));
         const data: ClassroomAssignmentData | null = response.data?.data ?? response.data ?? null;
         setAssignment(data);
         if (data?.end_time) setOverdue(Date.parse(data.end_time) <= Date.now());
@@ -76,7 +82,7 @@ export function useClassroomAssignment(classroomId: string, assignmentId: string
   }, [pending]);
 
   async function submit(text: Record<number, string>, files: Record<number, File>) {
-    if (sending.current) return false;
+    if (readOnly || state !== "ready" || sending.current) return false;
     if (deadline && Date.parse(deadline) <= Date.now()) {
       toast.error("Batas waktu pengumpulan tugas telah berakhir.");
       return false;
@@ -120,5 +126,5 @@ export function useClassroomAssignment(classroomId: string, assignmentId: string
     setAttempt((previous) => previous + 1);
   }
 
-  return { assignment, submission, pending, overdue, state, error, retry, submit, timeLeft };
+  return { assignment, submission, readOnly, pending, overdue, state, error, retry, submit, timeLeft };
 }
