@@ -14,6 +14,13 @@ export interface SidebarClassroom {
   name: string;
   end_class?: string | null;
   is_history?: boolean;
+  is_active?: boolean;
+  start_class?: string | null;
+  start_date?: string | null;
+  day?: number | string | null;
+  time_start?: string | null;
+  time_end?: string | null;
+  room?: string | null;
 }
 
 export interface SidebarCategoryClassroom {
@@ -24,6 +31,7 @@ interface ClassroomContextValue {
   classrooms: SidebarCategoryClassroom[];
   historyClassrooms: SidebarCategoryClassroom[];
   isLoading: boolean;
+  loadFailed: boolean;
   refresh: () => Promise<void>;
 }
 
@@ -53,6 +61,7 @@ export const ClassroomProvider = ({
   const [historyClassrooms, setHistoryClassrooms] = useState<
     SidebarCategoryClassroom[]
   >([]);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchClassrooms = useCallback(async () => {
@@ -87,8 +96,10 @@ export const ClassroomProvider = ({
         }))
         .filter((category) => category.classrooms.length > 0);
 
+      setLoadFailed(false);
       setClassrooms(filtered);
     } catch (error) {
+      setLoadFailed(true);
       setClassrooms([]);
       setHistoryClassrooms([]);
     } finally {
@@ -106,6 +117,7 @@ export const ClassroomProvider = ({
         classrooms,
         historyClassrooms,
         isLoading,
+        loadFailed,
         refresh: fetchClassrooms,
       }}
     >
