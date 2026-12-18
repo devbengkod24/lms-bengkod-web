@@ -10,20 +10,13 @@ function toItems(categories: SidebarCategoryClassroom[]): NavChild[] {
   );
 }
 
-/**
- * Mengubah state kategori kelas (dari ClassroomContext) menjadi NavChildrenState
- * untuk dua submenu dynamicChildren student: "kelas" dan "riwayat-kelas".
- * Keduanya memakai flag loading yang sama karena berasal dari satu fetch context.
- */
 export function toStudentNavChildren(
   classrooms: SidebarCategoryClassroom[],
-  history: SidebarCategoryClassroom[],
   isLoading: boolean,
-): Record<"kelas" | "riwayat-kelas", NavChildrenState> {
+): Record<"kelas", NavChildrenState> {
   const status = isLoading ? "loading" : "ready";
 
   return {
     kelas: { status, items: toItems(classrooms) },
-    "riwayat-kelas": { status, items: toItems(history) },
   };
 }

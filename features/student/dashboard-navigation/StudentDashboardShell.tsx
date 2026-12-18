@@ -17,8 +17,7 @@ export type StudentDashboardShellProps = Pick<DashboardShellProps, "footerVarian
 /**
  * Wrapper student untuk `DashboardShell` (shared, V3). Membaca
  * `ClassroomContext` (harus dirender di dalam `ClassroomProvider`, lihat
- * layout student) lalu mengubahnya menjadi `navChildren` submenu "Kelas" dan
- * "Riwayat Kelas" lewat `toStudentNavChildren`. Tombol "Lihat Panduan Lagi"
+ * layout student) untuk submenu kelas aktif dan breadcrumb. Tombol "Lihat Panduan Lagi"
  * dipasang lewat `sidebarActions` agar tetap di footer sidebar, persis posisi
  * legacy (`student/components/Aside.tsx:347-376`).
  */
@@ -31,7 +30,7 @@ export function StudentDashboardShell({
   const pathname = usePathname();
   const { classrooms, historyClassrooms, isLoading } = useClassroom();
   const breadcrumbItems = studentBreadcrumb(pathname, classrooms, historyClassrooms);
-  const navChildren = toStudentNavChildren(classrooms, historyClassrooms, isLoading);
+  const navChildren = toStudentNavChildren(classrooms, isLoading);
 
   return (
     <div ref={shell}>

@@ -12,6 +12,14 @@ const fixture: Record<DashboardRole, unknown> = JSON.parse(fs.readFileSync(fixtu
 
 const ROLES: DashboardRole[] = ["superadmin", "admin", "dosen", "asisten", "student"];
 
+test("Riwayat Kelas mahasiswa langsung membuka daftar, kelas aktif tetap dropdown", () => {
+  const items = getNavigation("student");
+  const history = items.find(item => item.id === "riwayat-kelas");
+  assert.equal(history?.href, "/dashboard/student/kelas");
+  assert.ok(!history?.dynamicChildren && !history?.children);
+  assert.equal(items.find(item => item.id === "kelas")?.dynamicChildren, true);
+});
+
 for (const role of ROLES) {
   test(`grup sidebar ${role} hanya menampilkan menu role tersebut satu kali`, () => {
     const items = getNavigation(role);

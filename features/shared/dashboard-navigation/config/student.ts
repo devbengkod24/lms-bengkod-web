@@ -45,6 +45,5 @@ export const studentNavigation: NavItem[] = [
     href: "/dashboard/student/kelas",
     icon: RiHistoryLine,
     tourId: "tour-riwayat-kelas",
-    dynamicChildren: true,
   },
 ];
