@@ -21,6 +21,17 @@ test("fieldsToQuestions memetakan kunci jawaban berdasarkan label", () => {
   assert.equal(essay.correctAnswer, undefined);
 });
 
+test("fieldsToQuestions memuat jawaban Short Text dan Number dari correct_answer_text", () => {
+  const [short, num, empty] = fieldsToQuestions([
+    { type: "shorttext", content: "Ibu kota?", correct_answer_text: "Jakarta" },
+    { type: "number", content: "Jumlah heading?", correct_answer_text: "6" },
+    { type: "number", content: "Kosong", correct_answer_text: null },
+  ], { defaultPoints: 2, withFieldId: true, withCorrect: true }, 1);
+  assert.equal(short.correctAnswer, "Jakarta");
+  assert.equal(num.correctAnswer, "6");
+  assert.equal(empty.correctAnswer, undefined);
+});
+
 test("fieldsToQuestions tanpa id field dan tanpa kunci untuk template yang diseret", () => {
   const [single] = fieldsToQuestions(fields, { defaultPoints: 1, withFieldId: false, withCorrect: false }, 1);
   assert.equal("builder_field_id" in single, false);
