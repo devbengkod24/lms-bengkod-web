@@ -48,7 +48,9 @@ const LayoutInner = ({ children }: LayoutProps) => {
 
 const Layout = ({ children }: LayoutProps) => (
   <BreadcrumbLabelProvider>
-    <LayoutInner>{children}</LayoutInner>
+    <Suspense fallback={<div className="min-h-screen bg-canvas" />}>
+      <LayoutInner>{children}</LayoutInner>
+    </Suspense>
   </BreadcrumbLabelProvider>
 );
 
