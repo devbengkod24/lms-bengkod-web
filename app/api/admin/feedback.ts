@@ -13,7 +13,7 @@ export const getAdminListFeedback = async (
   limit: number
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/admin/feedbacks?search=${search}&page=${page}&limit=${limit}`
+    `/api/v1/admin/feedbacks?search=${search}&page=${page}&limit=${limit}&per_page=${limit}`
   );
 
 // Course Detail Feedback
