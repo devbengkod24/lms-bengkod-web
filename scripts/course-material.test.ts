@@ -2,24 +2,10 @@ import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
 import axios from "axios";
 import Cookies from "js-cookie";
-import {
-  INVALID_ID_MESSAGE,
-  createdId,
-  isCreate,
-  isTemporaryItemId,
-  missingTitleOrIdMessage,
-  parseItemId,
-  resolveSaveTarget,
-  saveMaterial,
-  safeContent,
-  toApiContentType,
-  toArticleFields,
-  toQuizConfiguration,
-  toQuizFields,
-  toTugasFields,
-  type EditorKind,
-  type SaveContext,
-} from "../features/admin/course-material";
+import { INVALID_ID_MESSAGE, isTemporaryItemId, missingTitleOrIdMessage, parseItemId, resolveSaveTarget, toApiContentType } from "../features/admin/course-material/utils/saveTarget";
+import { safeContent, toArticleFields, toQuizConfiguration, toQuizFields, toTugasFields } from "../features/admin/course-material/utils/materialPayload";
+import { createdId, isCreate, saveMaterial } from "../features/admin/course-material/services/materialService";
+import type { EditorKind, SaveContext } from "../features/admin/course-material/types";
 
 // ── Oracle: cabang penentu tujuan simpan disalin apa adanya dari tiga handler lama ──
 
