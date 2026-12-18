@@ -268,6 +268,7 @@ interface ToolboxSidebarProps {
   onApplyTemplate?: (template: Template) => void;
   onApplyTemplateSuccess?: () => void;
   onDragTemplate?: (templateId: string) => void;
+  fill?: boolean;
 }
 
 // ==================== TOOLBOX SIDEBAR COMPONENT ====================
@@ -282,6 +283,7 @@ export default function ToolboxSidebar({
   onApplyTemplate,
   onApplyTemplateSuccess,
   onDragTemplate,
+  fill = true,
 }: ToolboxSidebarProps) {
   const [activeTab, setActiveTab] = useState<"template" | "komponen">(
     "komponen",
@@ -400,7 +402,9 @@ export default function ToolboxSidebar({
   const components = getComponentsForCategory();
 
   return (
-    <div className="w-52 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-140px)] overflow-hidden flex flex-col">
+    <div className={fill
+      ? "w-52 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-140px)] overflow-hidden flex flex-col"
+      : "w-full bg-white rounded-xl border border-line overflow-hidden flex flex-col"}>
       {/* Tab Bar */}
       <div className="flex border-b border-[#e2e8f0]">
         <button
@@ -436,12 +440,13 @@ export default function ToolboxSidebar({
                 {group.items
                   .filter((item) => !(item.type === "longtext" && !isSectionLevel && category === "quiz"))
                   .map((item, iIdx) => (
-                    <div
+                    <button
+                      type="button"
                       key={iIdx}
                       draggable
                       onDragStart={() => onDragStart(item.type)}
                       onClick={() => onAddComponent(item.type)}
-                      className="flex items-center gap-2.5 px-4 py-2.5 cursor-grab active:cursor-grabbing hover:bg-primary5 transition-colors border-b border-[#f0f5fe]"
+                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left cursor-grab active:cursor-grabbing hover:bg-primary5 transition-colors border-b border-[#f0f5fe] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-navy700"
                     >
                       <div className="w-7 h-7 rounded-[6px] bg-[#f0f5fe] flex items-center justify-center flex-shrink-0 text-primary1">
                         {item.icon}
@@ -449,7 +454,7 @@ export default function ToolboxSidebar({
                       <span className="text-xs font-medium text-primary1">
                         {item.label}
                       </span>
-                    </div>
+                    </button>
                   ))}
               </div>
             ))}

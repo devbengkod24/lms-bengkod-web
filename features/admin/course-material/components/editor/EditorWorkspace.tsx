@@ -15,7 +15,7 @@ interface EditorWorkspaceProps {
 }
 
 export function EditorWorkspace({ screen, layout, material, onReloadMaterial }: EditorWorkspaceProps) {
-  const { searchParams, category, normalizedCategory, itemId, subSectionId, isFromSection, fromPreview, isArticle, title, setBuilderLoadState, articleEditor, setArticleEditor, activeMaterialKey, hasUnsavedChanges, markArticleUnsaved, handleCancel, handleQuizSave, handleTugasSave } = screen;
+  const { searchParams, category, normalizedCategory, itemId, subSectionId, isFromSection, fromPreview, isArticle, title, setBuilderLoadState, articleEditor, setArticleEditor, activeMaterialKey, hasUnsavedChanges, markArticleUnsaved, handleCancel, handleTugasSave } = screen;
 
   return (
     <div className="w-full px-2 pb-4 lg:px-4">
@@ -64,9 +64,6 @@ export function EditorWorkspace({ screen, layout, material, onReloadMaterial }: 
           parentSectionId={searchParams.get("parentSectionId") ?? undefined}
           category="quiz"
           isSectionLevel={isFromSection}
-          onSave={handleQuizSave}
-          onCancel={handleCancel}
-          showHeaderButtons={false}
           onLoadStateChange={setBuilderLoadState}
           isAdmin={true}
         />
