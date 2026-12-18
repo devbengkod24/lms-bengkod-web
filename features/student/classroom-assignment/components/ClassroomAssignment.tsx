@@ -8,6 +8,7 @@ import ConfirmModal from "@/features/shared/components/ConfirmModal";
 import { StudentDataState } from "@/features/student/dashboard-ui";
 import { Button } from "@/features/shared/ui";
 import { useClassroomAssignment } from "../hooks/useClassroomAssignment";
+import { submissionState } from "../submissionState";
 import { AssignmentField } from "./AssignmentField";
 
 function dateLabel(value: string) {
@@ -27,10 +28,9 @@ export function ClassroomAssignment({ classroomId, assignmentId }: { classroomId
 
   const fields = [...(assignment.builder_fields ?? [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
   const submitted = Boolean(submission);
-  const graded = submitted && submission.status !== "PENDING_GRADING";
-  const canEdit = !overdue && (!submitted || edit);
+  const { graded, editable, submittedAt, status } = submissionState(submission, overdue);
+  const canEdit = editable && (!submitted || edit);
   const totalScore = submission?.answers?.reduce((sum, answer) => sum + Number(answer.score ?? 0), 0) ?? 0;
-  const submittedAt = submission?.graded_at || submission?.last_attempted_at || submission?.attempted_at || submission?.submitted_at;
 
   return (
     <div className="space-y-4">
@@ -48,7 +48,7 @@ export function ClassroomAssignment({ classroomId, assignmentId }: { classroomId
           </div>
           <div className="flex flex-wrap gap-2">
             <span className={`rounded-md px-2 py-1 text-xs font-medium ${graded ? "bg-green-50 text-success" : submitted ? "bg-amber100 text-amber900" : "bg-dangerBg text-danger"}`}>
-              {graded ? "Sudah Dinilai" : submitted ? "Menunggu Dinilai" : "Belum Dikumpulkan"}
+              {graded ? "Sudah Dinilai" : status === "pending" ? "Menunggu Dinilai" : submitted ? "Sudah Dikumpulkan" : "Belum Dikumpulkan"}
             </span>
             {!submitted && timeLeft && <span className="rounded-md bg-canvas px-2 py-1 text-xs text-text">{timeLeft}</span>}
           </div>
@@ -64,7 +64,7 @@ export function ClassroomAssignment({ classroomId, assignmentId }: { classroomId
           onFile={(value) => setFiles((previous) => ({ ...previous, [field.id]: value }))}
         />;
       })}
-      {fields.length > 0 && !overdue && (
+      {fields.length > 0 && editable && (
         <div className="flex flex-wrap justify-end gap-2">
           {submitted && !edit && <Button variant="outline" onClick={() => {
             setText({});
