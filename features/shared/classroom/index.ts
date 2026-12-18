@@ -8,3 +8,6 @@ export type { ClassroomDetailModel } from "./hooks/useClassroomDetail";
 export { useClassroomGrades } from "./hooks/useClassroomGrades";
 export { ClassroomDialogs } from "./components/detail/ClassroomDialogs";
 export { CATEGORY_FILTERS, filterAssignments, getTypeLabel } from "./utils/classroomAssignments";
+export { ClassroomPanelTitle } from "./components/detail/ClassroomPanelTitle";
+export { PremiumClassroomOverview } from "./components/detail/PremiumClassroomOverview";
+export { PremiumClassroomTabs } from "./components/detail/PremiumClassroomTabs";

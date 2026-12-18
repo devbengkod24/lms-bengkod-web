@@ -45,17 +45,19 @@ export default function StudentClassroomGradeDetail({ classroomId, isFree = fals
     (tasksOpen ? ", " + tasksOpen + " belum dikerjakan" : "") : "Belum ada tugas rutin.";
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5 bg-white">
+      <FinalSummarySection summary={data.summary} weights={data.weights} isFree={isFree} />
       <CertificateEligibilityBanner eligibility={eligibility} pathName={pathName} />
       {courseComp && (
         <GradePanel title="Progres Kursus" icon="course"
           description={courseStatus ? percent + "% selesai (" + (courseStatus.scored_items ?? 0) + " dari " + (courseStatus.total_items ?? 0) + " kuis tuntas)" : undefined}
-          trailing={<div className="ml-auto flex items-center gap-3">
-            {courseStatus && <div role="progressbar" aria-label="Progres kursus" aria-valuenow={percent} className="h-1.5 w-20 overflow-hidden rounded-full bg-line sm:w-40">
+          trailing={courseScore !== null && <span className="text-xs text-text">Rata-rata <strong className="ml-1 text-sm tabular-nums text-navy800">{courseScore}</strong></span>}>
+          {courseStatus && (
+            <div role="progressbar" aria-label="Progres kursus" aria-valuenow={percent}
+              className="mb-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
               <div className="h-full rounded-full bg-navy800" style={{ width: percent + "%" }} />
-            </div>}
-            {courseScore !== null && <strong className="text-sm tabular-nums text-navy800">{courseScore}</strong>}
-          </div>}>
+            </div>
+          )}
           {byCourse.length ? byCourse.map((course) => (
             <CourseAccordionItem key={course.course_id} course={course} classroomId={classroomId} regularItems={regularItems} finalItems={finalItems}
               isExpanded={expandedCourses.has(course.course_id)} onToggle={() => toggleCourse(course.course_id)} isClassClosed={isClassClosed} />
@@ -68,16 +70,15 @@ export default function StudentClassroomGradeDetail({ classroomId, isFree = fals
         </GradePanel>
       )}
       {!isFree && assignComp && <>
-        <GradePanel title="Komponen Penugasan" icon="tasks" description={taskDescription}
-          trailing={taskAverage && <span className="rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-ink">Rata-rata: {taskAverage}</span>}>
+        <GradePanel title="Nilai Tugas" icon="tasks" description={taskDescription}
+          trailing={taskAverage && <span className="text-xs text-text">Rata-rata <strong className="ml-1 text-sm tabular-nums text-navy800">{taskAverage}</strong></span>}>
           <GradeRows items={tasks} assignments={assignments} classroomId={classroomId} isClassClosed={isClassClosed} />
         </GradePanel>
-        <GradePanel title="UTS dan UAS" icon="exams" description="Evaluasi tengah dan akhir semester kelas"
-          trailing={exams.length > 0 && <span className="rounded-full border border-line bg-surface px-2.5 py-1 text-xs text-text">{examsScored} dari {exams.length} ujian dinilai</span>}>
+        <GradePanel title="Nilai Ujian" icon="exams" description="UTS dan UAS"
+          trailing={exams.length > 0 && <span className="text-xs text-muted-foreground">{examsScored} dari {exams.length} ujian dinilai</span>}>
           <GradeRows items={exams} assignments={assignments} classroomId={classroomId} isClassClosed={isClassClosed} />
         </GradePanel>
       </>}
-      <FinalSummarySection summary={data.summary} weights={data.weights} isFree={isFree} />
     </div>
   );
 }

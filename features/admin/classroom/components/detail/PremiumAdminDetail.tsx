@@ -1,6 +1,6 @@
 "use client";
 
-import { ClassroomDialogs, type ClassroomDetailModel } from "@/features/shared/classroom";
+import { PremiumClassroomTabs, ClassroomDialogs, type ClassroomDetailModel } from "@/features/shared/classroom";
 import type { ClassroomHistory } from "../../hooks/useClassroomHistory";
 import { ClassroomHistoryActions } from "./ClassroomHistoryActions";
 import { PremiumOverview } from "./PremiumOverview";
@@ -23,19 +23,15 @@ export function PremiumAdminDetail({ model, history }: { model: ClassroomDetailM
     <div className="min-w-0 space-y-5 text-text">
       <PremiumOverview item={item} actions={<ClassroomHistoryActions history={history} />} />
       <section className="min-w-0 rounded-xl border border-line bg-white">
-        <nav aria-label="Bagian kelas" className="grid grid-cols-2 gap-x-3 border-b border-line px-4 sm:flex sm:gap-7 sm:overflow-x-auto sm:px-5">
-          {tabs.map(({ id, label, count }) => (
-            <button key={id} onClick={() => setActiveSection(id)} aria-pressed={activeSection === id}
-              aria-controls="group-content"
-              className={`flex h-10 shrink-0 items-center justify-center gap-1.5 border-b-2 text-sm sm:h-12 sm:gap-2 hover:text-navy800 ${
-                activeSection === id ? "border-navy800 font-bold text-navy800" : "border-transparent text-muted-foreground"
-              }`}>
-              {label}
-              {(id === "mahasiswa" || id === "tugas" || activeSection === id) &&
-                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${activeSection === id ? "bg-navy50" : "bg-slate-100"}`}>{count}</span>}
-            </button>
-          ))}
-        </nav>
+        <PremiumClassroomTabs
+          label="Bagian kelas"
+          controls="group-content"
+          active={activeSection}
+          onSelect={setActiveSection}
+          tabs={tabs.map(({ id, label, count }) => ({
+            id, label, count: id === "mahasiswa" || id === "tugas" || activeSection === id ? count : undefined,
+          }))}
+        />
         <div id="group-content"><Panel item={item} model={model} /></div>
       </section>
       <ClassroomDialogs model={model} />

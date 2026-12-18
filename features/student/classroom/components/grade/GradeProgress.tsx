@@ -6,20 +6,20 @@ export const CertificateEligibilityBanner = ({ eligibility, pathName }) => {
 
   if (eligibility.is_eligible) {
     return (
-      <div className="border border-green-200 bg-green-50 rounded-lg p-4 flex items-start gap-3">
-        <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center shrink-0 text-green-700">
+      <div className="bg-emerald-50 rounded-xl p-4 flex items-start gap-3">
+        <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center shrink-0 text-emerald-700">
           <Icon name="trophy" size={20} />
         </div>
-        <div className="flex-1 min-w-0">
-          <h3 className="text-sm font-semibold text-green-900">
-            Selamat! Kamu eligible mendapat sertifikat 🎉
+        <div className="flex-1 min-w-0 [overflow-wrap:anywhere]">
+          <h3 className="text-sm font-semibold text-emerald-900">
+            Selamat! Kamu berhak mendapatkan sertifikat.
           </h3>
-          <p className="text-xs text-green-700 mt-1">
-            Semua course di {pathName ? `path "${pathName}"` : "learning path ini"} sudah 100% selesai dan lulus KKM.
+          <p className="text-xs text-emerald-700 mt-1">
+            Kamu telah menyelesaikan seluruh kursus di {pathName || "jalur belajar ini"} dan memenuhi KKM.
           </p>
           <Link
             href="/dashboard/student/sertifikat"
-            className="inline-block mt-2 text-xs font-medium text-green-700 underline hover:text-green-800"
+            className="inline-block mt-2 text-xs font-medium text-emerald-700 underline hover:text-emerald-800"
           >
             Lihat Sertifikat
           </Link>
@@ -29,23 +29,23 @@ export const CertificateEligibilityBanner = ({ eligibility, pathName }) => {
   }
 
   return (
-    <div className="border border-amber-200 bg-amber-50 rounded-lg p-4 flex items-start gap-3">
-      <div className="mt-0.5 shrink-0 text-warning">
+    <div className="bg-slate-50 rounded-xl p-4 flex items-start gap-3">
+      <div className="mt-0.5 shrink-0 text-navy800">
         <Icon name="alert-circle" size={18} />
       </div>
-      <div className="flex-1 min-w-0">
-        <h3 className="text-sm font-semibold text-amber-900">
-          Selesaikan beberapa materi lagi untuk mendapat sertifikat
+      <div className="flex-1 min-w-0 [overflow-wrap:anywhere]">
+        <h3 className="text-sm font-semibold text-ink">
+          Persyaratan sertifikat yang belum terpenuhi
         </h3>
         {eligibility.missing_requirements?.length > 0 ? (
-          <ul className="text-xs text-amber-700 mt-2 space-y-1 list-disc pl-4">
+          <ul className="text-xs text-text mt-2 space-y-1 list-disc pl-4">
             {eligibility.missing_requirements.map((req, i) => (
               <li key={i}>{req}</li>
             ))}
           </ul>
         ) : (
-          <p className="text-xs text-amber-700 mt-1">
-            Masih ada course yang belum 100% di {pathName ? `path "${pathName}"` : "learning path ini"}.
+          <p className="text-xs text-text mt-1">
+            Periksa progres dan nilai kursus di {pathName || "jalur belajar ini"}.
           </p>
         )}
       </div>
