@@ -5,3 +5,4 @@ export * from "./utils/sectionRoutes";
 export * from "./utils/sectionStorage";
 export * from "./services/sectionService";
 export { useSectionPage } from "./hooks/useSectionPage";
+export { SectionPage } from "./components/SectionPage";

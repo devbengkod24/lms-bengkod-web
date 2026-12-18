@@ -21,3 +21,5 @@ export function useSectionPage() {
 
   return { ...tree, listSections: tree.sections, hasSections, ...dialogs, ...actions, ...childActions, handleDragEnd };
 }
+
+export type SectionPageState = ReturnType<typeof useSectionPage>;
