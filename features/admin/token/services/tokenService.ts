@@ -14,11 +14,13 @@ export async function listTokens(
   expired: string,
   page: number,
   limit = 10,
+  search = "",
 ): Promise<{ items: TokenItem[]; pagination: TokenPaginationMeta }> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const res: any = await getListTokens(used, expired, page, limit);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const items: TokenItem[] = (res?.data ?? []).map((row: any) => ({
+  const res = await getListTokens(used, expired, page, limit, search) as unknown as {
+    data: import("@/app/interface/Tokens").Token[];
+    meta?: { pagination: TokenPaginationMeta };
+  };
+  const items: TokenItem[] = (res?.data ?? []).map((row) => ({
     id: row.id,
     token: row.token ?? "",
     started: row.started ?? "",
@@ -62,8 +64,6 @@ export async function sendTokenByExcel(file: File, categoryClassId: number) {
 }
 
 export async function listCategoryOptions(): Promise<ClassroomCategoryOption[]> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const res: any = await getClassroomCategory();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (res?.data ?? []).map((c: any) => ({ id: c.id, name: c.name ?? "" }));
+  const res: { data: ClassroomCategoryOption[] } = await getClassroomCategory();
+  return (res?.data ?? []).map((c) => ({ id: c.id, name: c.name ?? "" }));
 }

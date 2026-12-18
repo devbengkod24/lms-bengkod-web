@@ -23,11 +23,15 @@ export const getListTokens = async (
   used: string,
   expired: string,
   page: number,
-  limit: number
-): Promise<AxiosResponse> =>
-  createRequest(
-    `/api/v1/admin/tokens?used=${used}&expired=${expired}&page=${page}&limit=${limit}`
-  );
+  limit: number,
+  search = "",
+): Promise<AxiosResponse> => {
+  const query = new URLSearchParams({ page: String(page), per_page: String(limit) });
+  if (used !== "") query.set("used", used);
+  if (expired !== "") query.set("expired", expired);
+  if (search.trim()) query.set("search", search.trim());
+  return createRequest(`/api/v1/admin/tokens?${query}`);
+};
 
 // Get Export Tokens
 export const getExportTokens = async (used: string, expired: string) => {

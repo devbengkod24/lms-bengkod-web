@@ -2,7 +2,6 @@ import {
   RiErrorWarningLine,
   RiFileCopyLine,
   RiRefreshLine,
-  RiSendPlaneLine,
 } from "@remixicon/react";
 import { toast } from "react-toastify";
 import type { TokenItem } from "../types";
@@ -11,11 +10,7 @@ interface Props {
   tokens: TokenItem[];
   isLoading: boolean;
   error: string | null;
-  selectedIds: number[];
-  onToggleSelect: (id: number) => void;
-  onToggleSelectAll: () => void;
   onRetry: () => void;
-  onSend: () => void;
 }
 
 const iconBtn =
@@ -36,13 +31,8 @@ export function TokenTable({
   tokens,
   isLoading,
   error,
-  selectedIds,
-  onToggleSelect,
-  onToggleSelectAll,
   onRetry,
-  onSend,
 }: Props) {
-  const allSelected = tokens.length > 0 && selectedIds.length === tokens.length;
 
   const copyToken = (code: string) => {
     navigator.clipboard?.writeText(code);
@@ -54,15 +44,6 @@ export function TokenTable({
       <table aria-label="Daftar Token" className="w-full min-w-[740px] text-left">
         <thead className="border-y border-line bg-slate-50/60 text-xs font-semibold text-text">
           <tr className="h-10">
-            <th scope="col" className="w-12 px-4 text-center">
-              <input
-                type="checkbox"
-                aria-label="Pilih semua token"
-                checked={allSelected}
-                onChange={onToggleSelectAll}
-                className="size-4 rounded border-lineStrong text-navy800 focus:ring-navy700"
-              />
-            </th>
             <th scope="col" className="px-4 font-semibold">Kode token</th>
             <th scope="col" className="px-4 font-semibold">Tanggal aktif</th>
             <th scope="col" className="px-4 font-semibold">Tanggal kedaluwarsa</th>
@@ -73,13 +54,13 @@ export function TokenTable({
         <tbody className="divide-y divide-line">
           {isLoading ? (
             <tr>
-              <td colSpan={6} className="px-5 py-16 text-center text-sm text-muted-foreground">
+              <td colSpan={5} className="px-5 py-16 text-center text-sm text-muted-foreground">
                 <span role="status">Memuat data token...</span>
               </td>
             </tr>
           ) : error ? (
             <tr>
-              <td colSpan={6} className="px-5 py-14 text-center">
+              <td colSpan={5} className="px-5 py-14 text-center">
                 <div className="mx-auto flex max-w-md flex-col items-center gap-2.5 text-danger">
                   <RiErrorWarningLine size={24} aria-hidden />
                   <p className="!text-sm font-medium text-ink">{error}</p>
@@ -95,22 +76,13 @@ export function TokenTable({
             </tr>
           ) : tokens.length === 0 ? (
             <tr>
-              <td colSpan={6} className="px-5 py-16 text-center text-sm text-muted-foreground">
+              <td colSpan={5} className="px-5 py-16 text-center text-sm text-muted-foreground">
                 <span role="status">Tidak ada data token tersedia.</span>
               </td>
             </tr>
           ) : (
             tokens.map((item) => (
               <tr key={item.id} className="h-[60px] transition-colors hover:bg-slate-50/70">
-                <td className="px-4 text-center">
-                  <input
-                    type="checkbox"
-                    aria-label={`Pilih token ${item.token}`}
-                    checked={selectedIds.includes(item.id)}
-                    onChange={() => onToggleSelect(item.id)}
-                    className="size-4 rounded border-lineStrong text-navy800 focus:ring-navy700"
-                  />
-                </td>
                 <td className="px-4 py-3">
                   <span className="inline-block rounded-md border border-line bg-slate-50/70 px-2.5 py-1 font-mono text-xs font-semibold text-ink">
                     {item.token}
@@ -139,14 +111,6 @@ export function TokenTable({
                 </td>
                 <td className="px-4 py-3 pr-5">
                   <div className="flex justify-end gap-1.5">
-                    <button
-                      type="button"
-                      aria-label={`Kirim token ${item.token}`}
-                      onClick={onSend}
-                      className={`${iconBtn} border-line text-muted-foreground hover:border-navy100 hover:bg-navy50 hover:text-navy800`}
-                    >
-                      <RiSendPlaneLine size={16} aria-hidden />
-                    </button>
                     <button
                       type="button"
                       aria-label={`Salin token ${item.token}`}

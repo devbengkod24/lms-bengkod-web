@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { saveAs } from "file-saver";
+import { useAdminList } from "@/features/admin/shared/list/useAdminList";
 import { toast } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import {
@@ -12,20 +13,14 @@ import {
   sendTokenByExcel,
   sendTokenByForm,
 } from "../services/tokenService";
-import type { ClassroomCategoryOption, TokenItem, TokenPaginationMeta } from "../types";
+import type { ClassroomCategoryOption } from "../types";
 import type { SendTokenByFormRequest } from "@/app/interface/Tokens";
 
 export function useTokenList() {
-  const [tokens, setTokens] = useState<TokenItem[]>([]);
-  const [pagination, setPagination] = useState<TokenPaginationMeta | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
   const [searchTerm, setSearchTerm] = useState("");
   const [usedFilter, setUsedFilter] = useState("");
   const [expiredFilter, setExpiredFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const [isExporting, setIsExporting] = useState(false);
   const [isGenerateOpen, setIsGenerateOpen] = useState(false);
@@ -34,50 +29,19 @@ export function useTokenList() {
   const [isSending, setIsSending] = useState(false);
   const [categories, setCategories] = useState<ClassroomCategoryOption[]>([]);
 
-  const fetchTokens = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const result = await listTokens(usedFilter, expiredFilter, currentPage, 10);
-      setTokens(result.items);
-      setPagination(result.pagination);
-      setSelectedIds([]);
-    } catch (err) {
-      setError(getApiErrorMessage(err, "Gagal memuat data token."));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [usedFilter, expiredFilter, currentPage]);
-
-  useEffect(() => {
-    fetchTokens();
-  }, [fetchTokens]);
+  const load = useCallback(
+    () => listTokens(usedFilter, expiredFilter, currentPage, 10, searchTerm),
+    [usedFilter, expiredFilter, currentPage, searchTerm],
+  );
+  const { data: result, error, isLoading, refetch } = useAdminList(
+    load, searchTerm, "Gagal memuat data token.",
+  );
 
   useEffect(() => {
     listCategoryOptions()
       .then(setCategories)
       .catch(() => {});
   }, []);
-
-  const filteredTokens = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
-    if (!q) return tokens;
-    return tokens.filter((t) => t.token.toLowerCase().includes(q));
-  }, [tokens, searchTerm]);
-
-  const toggleSelect = (id: number) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
-  };
-
-  const toggleSelectAll = () => {
-    if (selectedIds.length === filteredTokens.length && filteredTokens.length > 0) {
-      setSelectedIds([]);
-    } else {
-      setSelectedIds(filteredTokens.map((t) => t.id));
-    }
-  };
 
   const handleExport = async () => {
     setIsExporting(true);
@@ -102,7 +66,7 @@ export function useTokenList() {
       const res = await generateTokens(count, startDate, endDate);
       toast.success(getApiSuccessMessage(res, `Berhasil generate ${count} token`));
       setIsGenerateOpen(false);
-      await fetchTokens();
+      refetch();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Gagal generate token"));
     } finally {
@@ -141,12 +105,12 @@ export function useTokenList() {
   };
 
   return {
-    tokens: filteredTokens,
-    pagination,
+    tokens: result?.items ?? [],
+    pagination: result?.pagination,
     isLoading,
     error,
     searchTerm,
-    setSearchTerm,
+    setSearchTerm: (value: string) => { setSearchTerm(value); setCurrentPage(1); },
     usedFilter,
     setUsedFilter: (v: string) => {
       setUsedFilter(v);
@@ -157,12 +121,9 @@ export function useTokenList() {
       setExpiredFilter(v);
       setCurrentPage(1);
     },
-    currentPage,
+    currentPage: result?.pagination?.current_page ?? currentPage,
     setCurrentPage,
-    selectedIds,
-    toggleSelect,
-    toggleSelectAll,
-    refetch: fetchTokens,
+    refetch,
     isExporting,
     handleExport,
     isGenerateOpen,

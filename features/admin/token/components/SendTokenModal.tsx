@@ -38,31 +38,16 @@ export function SendTokenModal({
   const [excelCategoryId, setExcelCategoryId] = useState(0);
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Send Token ke Mahasiswa">
+    <Modal isOpen={isOpen} onClose={onClose} title="Kirim Token Baru ke Mahasiswa">
       <div className="pt-4">
         <div className="mb-4 flex gap-2 border-b border-line pb-3">
-          <button
-            type="button"
-            onClick={() => setTab("form")}
-            className={`h-8 rounded-lg px-3 text-xs font-semibold transition-colors ${
-              tab === "form"
-                ? "bg-navy50 text-navy800 border border-navy100"
-                : "text-muted-foreground hover:bg-slate-50"
-            }`}
-          >
-            Kirim Satuan (Form)
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("excel")}
-            className={`h-8 rounded-lg px-3 text-xs font-semibold transition-colors ${
-              tab === "excel"
-                ? "bg-navy50 text-navy800 border border-navy100"
-                : "text-muted-foreground hover:bg-slate-50"
-            }`}
-          >
-            Kirim Massal (Excel)
-          </button>
+          {(["form", "excel"] as const).map((mode) => (
+            <button key={mode} type="button" onClick={() => setTab(mode)}
+              aria-pressed={tab === mode}
+              className="h-8 rounded-lg px-3 text-xs font-semibold text-muted-foreground hover:bg-slate-50 aria-pressed:bg-navy50 aria-pressed:text-navy800">
+              {mode === "form" ? "Kirim Satuan (Form)" : "Kirim Massal (Excel)"}
+            </button>
+          ))}
         </div>
 
         {tab === "form" ? (
