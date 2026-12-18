@@ -22,12 +22,20 @@ export type QuizConfig = { max_attempts: number | null; duration_minutes: number
 export const emptyQuizConfig: QuizConfig = { max_attempts: null, duration_minutes: null, passing_grade: null };
 
 type ApiOption = { label?: string | null; is_correct?: boolean | null };
-export type ApiField = { id?: number | null; type: string; content?: string | null; points?: number | null; options?: ApiOption[] | null };
+export type ApiField = {
+  id?: number | null;
+  type: string;
+  content?: string | null;
+  points?: number | null;
+  options?: ApiOption[] | null;
+  correct_answer_text?: string | null;
+};
 export type QuizDetail = { builder_fields?: ApiField[]; title?: string; configuration?: Partial<QuizConfig> | null };
 
 type MapOptions = { defaultPoints: number; withFieldId: boolean; withCorrect: boolean };
 
 const isChoice = (type: string) => type === "single" || type === "multiple";
+const isTextAnswer = (type: string) => type === "shorttext" || type === "number";
 
 export function fieldsToQuestions(fields: ApiField[], { defaultPoints, withFieldId, withCorrect }: MapOptions, now = Date.now()): QuizQuestion[] {
   return fields.map((field, idx) => {
@@ -49,7 +57,7 @@ export function fieldsToQuestions(fields: ApiField[], { defaultPoints, withField
         ? field.type === "multiple"
           ? options.filter((o) => correctLabels.includes(o.text)).map((o) => o.id)
           : options.find((o) => correctLabels.includes(o.text))?.id
-        : undefined;
+        : isTextAnswer(field.type) ? field.correct_answer_text || undefined : undefined;
     }
     return question;
   });
