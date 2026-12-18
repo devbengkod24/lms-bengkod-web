@@ -159,8 +159,8 @@ export const getClassroomDetail3 = async (
 
 // V3: Student — list kelas history (kelas yang sudah lewat end_class atau period non-aktif).
 // Endpoint: GET /api/v3/student/classrooms/history
-export const getStudentClassroomsHistoryV3 = async (): Promise<AxiosResponse> =>
-  createRequest(`/api/v3/student/classrooms/history`);
+export const getStudentClassroomsHistoryV3 = async (page = 1) =>
+  createRequest(`/api/v3/student/classrooms/history${page > 1 ? `?page=${page}` : ""}`);
 
 export const getGradesByClassroom2 = async (
   classroom_id: number

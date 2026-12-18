@@ -25,21 +25,19 @@ test("toAsistenNavChildren: menerima array langsung maupun terbungkus data.data,
 });
 
 test("toStudentNavChildren: status ikut isLoading, item urut sesuai kategori", () => {
-  assert.deepEqual(toStudentNavChildren([], [], false), {
+  assert.deepEqual(toStudentNavChildren([], false), {
     kelas: { status: "ready", items: [] },
-    "riwayat-kelas": { status: "ready", items: [] },
   });
 
-  assert.deepEqual(toStudentNavChildren([], [], true), {
+  assert.deepEqual(toStudentNavChildren([], true), {
     kelas: { status: "loading", items: [] },
-    "riwayat-kelas": { status: "loading", items: [] },
   });
 
   const category = [{ classrooms: [{ id: 1, name: "A" }, { id: 2, name: "B" }] }];
-  const result = toStudentNavChildren(category, [], false);
+  const result = toStudentNavChildren(category, false);
   assert.deepEqual(result.kelas.items, [
     { title: "A", href: "/dashboard/student/classroom/1" },
     { title: "B", href: "/dashboard/student/classroom/2" },
   ]);
-  assert.deepEqual(result["riwayat-kelas"], { status: "ready", items: [] });
+  assert.deepEqual(Object.keys(result), ["kelas"]);
 });

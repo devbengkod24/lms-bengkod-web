@@ -57,7 +57,7 @@ export const ClassroomProvider = ({
 
   const fetchClassrooms = useCallback(async () => {
     try {
-      // V3 history endpoint untuk dropdown Riwayat Kelas di sidebar.
+      // Riwayat digunakan untuk breadcrumb dan menyaring daftar kelas aktif.
       const historyRes = await getStudentClassroomsHistoryV3().catch(
         () => ({ data: [] }) as any
       );

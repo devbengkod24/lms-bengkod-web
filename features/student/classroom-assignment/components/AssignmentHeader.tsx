@@ -3,6 +3,7 @@ import type { ClassroomAssignmentData } from "../types";
 import type { submissionState } from "../submissionState";
 
 const badges = {
+  archived: ["Tidak Dikumpulkan", "bg-slate-100 text-slate-700"],
   open: ["Belum Dikumpulkan", "bg-amber-50 text-amber-800"],
   upcoming: ["Belum Dibuka", "bg-slate-100 text-slate-700"],
   overdue: ["Tenggat Terlewat", "bg-red-50 text-red-800"],

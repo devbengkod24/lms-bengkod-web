@@ -55,9 +55,7 @@ export function NavMenuItem({ item, role, navChildren, isActive }: NavMenuItemPr
   }
 
   // "Loading..." dan "Tidak ada kelas aktif" hanya untuk asisten (spec B3).
-  // Submenu dinamis student ("kelas", "riwayat-kelas") mengikuti legacy
-  // `student/components/Aside.tsx:294-307`: hanya me-render daftar anak apa
-  // adanya, tanpa teks kosong/memuat sama sekali (list kosong ya tampil kosong).
+  // Submenu kelas mahasiswa hanya menampilkan daftar kelas aktif.
   const showAsistenStatusText = Boolean(item.dynamicChildren) && role === "asisten";
   const isLoading = showAsistenStatusText && state?.status === "loading";
   const isEmpty = showAsistenStatusText && !isLoading && children.length === 0;
