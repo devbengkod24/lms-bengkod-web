@@ -13,7 +13,7 @@ export const getUserAdmin = async (
   limit: number
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/superadmin/admins?search=${search}&page=${page}&limit=${limit}`
+    `/api/v1/superadmin/admins?search=${search}&page=${page}&limit=${limit}&per_page=${limit}`
   );
 
 //   Get Detal User Admin

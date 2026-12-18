@@ -31,7 +31,7 @@ export const getAllLectureData = async (
   limit: number
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/admin/lectures?search=${search}&page=${page}&limit=${limit}`
+    `/api/v1/admin/lectures?search=${search}&page=${page}&limit=${limit}&per_page=${limit}`
   );
 
 export const findLectureData = async (id: string): Promise<AxiosResponse> =>
@@ -41,10 +41,11 @@ export const findLectureData = async (id: string): Promise<AxiosResponse> =>
 export const getAllAssistantData = async (
   search: string,
   page: number,
-  limit: number
+  limit: number,
+  active?: boolean,
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/admin/assistants?search=${search}&page=${page}&limit=${limit}`
+    `/api/v1/admin/assistants?search=${search}&page=${page}&limit=${limit}&per_page=${limit}${active === undefined ? "" : "&is_active=" + Number(active)}`
   );
 
 export const findAssistantData = async (id: string): Promise<AxiosResponse> =>
@@ -57,7 +58,7 @@ export const getAllStudentData = async (
   limit: number
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/admin/students?search=${search}&page=${page}&limit=${limit}`
+    `/api/v1/admin/students?search=${search}&page=${page}&limit=${limit}&per_page=${limit}`
   );
 
 export const findStudentData = async (id: string): Promise<AxiosResponse> =>
