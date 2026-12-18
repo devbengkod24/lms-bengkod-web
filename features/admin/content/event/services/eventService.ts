@@ -7,12 +7,18 @@ import {
 } from "@/app/api/event";
 import type { EventFormValues, EventItem } from "../types";
 
+type EventRow = {
+  id: number;
+  title: string;
+  description: string;
+  date_event: string;
+  images?: { image: string }[];
+};
+
 export async function listEvents(): Promise<EventItem[]> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const res: any = await getAdminAllEvent();
+  const res: { data: EventRow[] } = await getAdminAllEvent();
   const rows = res?.data ?? [];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return rows.map((row: any) => ({
+  return rows.map((row) => ({
     id: row.id,
     title: row.title ?? "",
     description: row.description ?? "",
@@ -22,9 +28,9 @@ export async function listEvents(): Promise<EventItem[]> {
 }
 
 export async function findEvent(id: number): Promise<EventFormValues> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const res: any = await getEvent(id);
-  const d = res?.data ?? {};
+  const res: { data: EventRow } = await getEvent(id);
+  const d = res?.data;
+  if (!d || Number(d.id) !== id || !d.title) throw new Error("Detail event tidak valid");
   const rawDate = String(d.date_event ?? "");
   return {
     title: d.title ?? "",

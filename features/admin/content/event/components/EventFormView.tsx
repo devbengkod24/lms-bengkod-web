@@ -1,5 +1,4 @@
 "use client";
-
 import { useState } from "react";
 import Link from "next/link";
 import { RiCheckLine, RiUpload2Line } from "@remixicon/react";
@@ -7,15 +6,12 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import ImageSelector from "@/features/shared/components/ImageSelector";
 import { useEventForm } from "../hooks/useEventForm";
-
 const field =
   "block h-[42px] w-full rounded-lg border border-lineStrong bg-white px-3.5 text-sm text-ink placeholder:text-muted-foreground focus:border-navy700 focus:outline-none focus:ring-2 focus:ring-navy100";
-
 export function EventFormView({ eventId }: { eventId?: number }) {
-  const { isEditing, isLoading, isSubmitting, form, updateField, handleSubmit, listUrl } =
+  const { isEditing, isLoading, loadError, retryLoad, isSubmitting, form, updateField, handleSubmit, listUrl } =
     useEventForm(eventId);
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
-
   return (
     <section className="min-w-0 text-ink">
       <header className="mb-5">
@@ -28,8 +24,14 @@ export function EventFormView({ eventId }: { eventId?: number }) {
             : "Publikasikan agenda kegiatan atau kompetisi baru untuk sivitas Bengkel Koding"}
         </p>
       </header>
-
-      {isLoading ? (
+      {loadError ? (
+          <div role="alert" className="rounded-xl border border-line bg-white p-8 text-center text-sm">
+            <p>Data event gagal dimuat. Muat ulang data sebelum mengedit.</p>
+            <button type="button" className="mt-4 rounded-lg bg-navy800 px-4 py-2 text-white" onClick={retryLoad}>
+              Coba Lagi
+            </button>
+          </div>
+        ) : isLoading ? (
         <div
           role="status"
           className="rounded-xl border border-line bg-white py-16 text-center text-sm text-muted-foreground"
@@ -41,12 +43,10 @@ export function EventFormView({ eventId }: { eventId?: number }) {
           onSubmit={handleSubmit}
           className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]"
         >
-          {/* Kiri: Informasi event */}
           <div className="overflow-hidden rounded-xl border border-line bg-white">
             <div className="border-b border-line px-5 py-4 sm:px-6">
               <h2 className="!text-base !font-bold !leading-6 text-ink">Informasi event</h2>
             </div>
-
             <div className="space-y-4 p-5 sm:p-6">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
@@ -63,7 +63,6 @@ export function EventFormView({ eventId }: { eventId?: number }) {
                     className={field}
                   />
                 </div>
-
                 <div>
                   <label htmlFor="event-date" className="mb-1.5 block text-xs font-semibold text-ink">
                     Tanggal event <span className="text-danger">*</span>
@@ -78,7 +77,6 @@ export function EventFormView({ eventId }: { eventId?: number }) {
                   />
                 </div>
               </div>
-
               <div>
                 <label htmlFor="event-desc" className="mb-1.5 block text-xs font-semibold text-ink">
                   Deskripsi <span className="text-danger">*</span>
@@ -98,7 +96,6 @@ export function EventFormView({ eventId }: { eventId?: number }) {
                 </div>
               </div>
             </div>
-
             <footer className="flex flex-wrap justify-end gap-2.5 border-t border-line bg-slate-50/70 px-5 py-3.5 text-[13px] sm:px-6">
               <Link
                 href={listUrl}
@@ -116,13 +113,10 @@ export function EventFormView({ eventId }: { eventId?: number }) {
               </button>
             </footer>
           </div>
-
-          {/* Kanan: Poster event */}
           <div className="overflow-hidden rounded-xl border border-line bg-white">
             <div className="border-b border-line px-5 py-4 sm:px-6">
-              <h2 className="!text-base !font-bold !leading-6 text-ink">Poster event</h2>
+              <h2 className="!text-base !font-bold !leading-6 text-ink">Poster event (wajib)</h2>
             </div>
-
             <div className="space-y-3 p-5 sm:p-6">
               <div>
                 <p className="!text-xs font-semibold text-ink">
@@ -132,7 +126,6 @@ export function EventFormView({ eventId }: { eventId?: number }) {
                   Poster atau banner publikasi kegiatan
                 </p>
               </div>
-
               <button
                 type="button"
                 onClick={() => setIsImageModalOpen(true)}
@@ -161,7 +154,6 @@ export function EventFormView({ eventId }: { eventId?: number }) {
                   </>
                 )}
               </button>
-
               <div>
                 <label htmlFor="event-poster-url" className="mb-1 block text-xs font-medium text-muted-foreground">
                   Atau tempel URL gambar
@@ -179,7 +171,6 @@ export function EventFormView({ eventId }: { eventId?: number }) {
           </div>
         </form>
       )}
-
       {isImageModalOpen && (
         <ImageSelector
           onClose={() => setIsImageModalOpen(false)}
@@ -189,7 +180,6 @@ export function EventFormView({ eventId }: { eventId?: number }) {
           }}
         />
       )}
-
       <ToastContainer />
     </section>
   );

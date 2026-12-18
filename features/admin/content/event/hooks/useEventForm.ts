@@ -17,33 +17,44 @@ const EMPTY_FORM: EventFormValues = {
 export function useEventForm(eventId?: number) {
   const router = useRouter();
   const pathname = usePathname();
-  const isEditing = Boolean(eventId);
+  const isEditing = eventId !== undefined;
   const role = pathname.split("/")[2] || "admin";
   const listUrl = `/dashboard/${role}/event`;
 
   const [form, setForm] = useState<EventFormValues>(EMPTY_FORM);
-  const [isLoading, setIsLoading] = useState(isEditing);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const requestKey = String(eventId) + ":" + attempt;
+  const [loadedKey, setLoadedKey] = useState("");
+  const isLoading = isEditing && loadedKey !== requestKey;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submitLock = useRef(false);
 
   useEffect(() => {
-    if (!eventId) return;
+    setLoadError(false);
+    setForm(EMPTY_FORM);
+    if (!isEditing) return;
+    if (!eventId || !Number.isSafeInteger(eventId) || eventId < 1) {
+      setLoadError(true);
+      return;
+    }
     let cancelled = false;
-    setIsLoading(true);
+    setLoadedKey("");
     findEvent(eventId)
       .then((data) => {
-        if (!cancelled) setForm(data);
+        if (cancelled) return;
+        setForm(data);
+        setLoadedKey(requestKey);
       })
       .catch((err) => {
+        if (cancelled) return;
+        setLoadError(true);
         toast.error(getApiErrorMessage(err, "Gagal memuat data event"));
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [eventId]);
+  }, [eventId, isEditing, requestKey]);
 
   const updateField = <K extends keyof EventFormValues>(
     key: K,
@@ -54,7 +65,7 @@ export function useEventForm(eventId?: number) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitLock.current) return;
+    if (submitLock.current || loadError || isLoading) return;
 
     if (!form.title.trim() || !form.dateEvent || !form.description.trim()) {
       toast.error("Judul, tanggal, dan deskripsi event wajib diisi");
@@ -85,6 +96,8 @@ export function useEventForm(eventId?: number) {
   return {
     isEditing,
     isLoading,
+    loadError,
+    retryLoad: () => setAttempt((value) => value + 1),
     isSubmitting,
     form,
     updateField,
