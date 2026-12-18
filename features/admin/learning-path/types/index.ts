@@ -2,7 +2,7 @@ import type { LearningPathData, LearningPathResponse } from "@/app/interface/das
 import type { PathCategoryDropdownItem, PathCategoryItem } from "@/app/interface/PathCategory";
 
 export type LearningPathTab = "active" | "archived";
-export type LearningPathItem = LearningPathData & { archived_at?: string | null };
+export type LearningPathItem = LearningPathData & { is_archived?: boolean; archived_at?: string | null };
 export type LearningPathList = Omit<LearningPathResponse, "data"> & { data: LearningPathItem[] };
 export type CategoryOption = PathCategoryItem | PathCategoryDropdownItem;
 export type CategoryPill = { id: number | null; name: string };
@@ -31,7 +31,7 @@ export type LearningPathDetail = Partial<LearningPathData>;
 export type ImageField = "image" | "background_image";
 
 export type DetailTab = "items" | "detail";
-export type CoursePreview = { id: number; title: string; image: string; level: string };
+export type CoursePreview = { id: number; title: string; image: string; level: string; module_count?: number | null };
 export type LearningItem = {
   id: number;
   title: string;

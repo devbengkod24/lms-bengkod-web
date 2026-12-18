@@ -16,7 +16,7 @@ export function useLearningPathForm(editing: boolean) {
   const id = editing ? Number(params?.id) : undefined;
 
   const [form, setForm] = useState<LearningPathFormValues>(emptyForm);
-  const [categoryOptions, setCategoryOptions] = useState<PathCategoryDropdownItem[]>([]);
+  const [categoryOptions, setCategoryOptions] = useState<PathCategoryDropdownItem[] | null>();
   const [picker, setPicker] = useState<ImageField | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState(editing);
@@ -25,9 +25,7 @@ export function useLearningPathForm(editing: boolean) {
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    loadFormCategoryOptions().then(options => {
-      if (options) setCategoryOptions(options);
-    });
+    loadFormCategoryOptions().then(options => setCategoryOptions(options ?? null));
   }, []);
 
   useEffect(() => {
