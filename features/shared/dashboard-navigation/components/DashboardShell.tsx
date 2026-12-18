@@ -16,7 +16,7 @@ import type { TopbarProps } from "./Topbar";
  * `SidebarContext` (lihat `Topbar.tsx`) sehingga bisa dipakai berdiri
  * sendiri di halaman tanpa sidebar (B11).
  */
-function ShellTopbar(props: Pick<TopbarProps, "breadcrumbItems" | "role">) {
+function ShellTopbar(props: Pick<TopbarProps, "breadcrumbItems" | "breadcrumbSlot" | "role">) {
   const { toggleSidebar } = useSidebar();
   return (
     <div className="sticky top-0 z-40 flow-root shrink-0 bg-canvas">
@@ -29,6 +29,7 @@ function ShellTopbar(props: Pick<TopbarProps, "breadcrumbItems" | "role">) {
 export function DashboardShell({
   role,
   breadcrumbItems,
+  breadcrumbSlot,
   navChildren: navChildrenProp,
   footerVariant = "default",
   contentClassName = "flex-1",
@@ -48,7 +49,7 @@ export function DashboardShell({
     <SidebarProvider open={open} onOpenChange={setOpen}>
       <AppSidebar role={role} navChildren={navChildren} sidebarActions={sidebarActions} />
       <SidebarInset className="bg-canvas">
-        <ShellTopbar breadcrumbItems={breadcrumbItems} role={role} />
+        <ShellTopbar breadcrumbItems={breadcrumbItems} breadcrumbSlot={breadcrumbSlot} role={role} />
         <main className={`no-scrollbar ${contentClassName}`}>{children}</main>
         <DashboardFooter variant={footerVariant} />
       </SidebarInset>

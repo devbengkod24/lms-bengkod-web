@@ -2,9 +2,9 @@
 import PageNotFound from "@/features/shared/components/PageNotFound";
 import { BreadcrumbLabelProvider } from "@/features/admin/context/BreadcrumbLabelContext";
 import { useBreadcrumbItems } from "@/features/admin/breadcrumb/use-breadcrumb-items";
-import { DashboardShell, type DashboardRole } from "@/features/shared/dashboard-navigation";
+import { DashboardShell, TopbarBreadcrumb, type DashboardRole } from "@/features/shared/dashboard-navigation";
 import { usePathname } from "next/navigation";
-import React from "react";
+import React, { Suspense } from "react";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -16,18 +16,26 @@ function isValidUserRole(role: string): role is DashboardRole {
   return (validRoles as readonly string[]).includes(role);
 }
 
+const AdminBreadcrumb = () => {
+  const breadcrumbItems = useBreadcrumbItems();
+  return <TopbarBreadcrumb items={breadcrumbItems} />;
+};
+
 const LayoutInner = ({ children }: LayoutProps) => {
   const url = usePathname();
   const parts = url.split("/");
   const userRole = parts[2];
-  const breadcrumbItems = useBreadcrumbItems();
 
   const accessed = isValidUserRole(userRole);
 
   return accessed ? (
     <DashboardShell
       role={userRole}
-      breadcrumbItems={breadcrumbItems}
+      breadcrumbSlot={
+        <Suspense fallback={null}>
+          <AdminBreadcrumb />
+        </Suspense>
+      }
       footerVariant="default"
       contentClassName="flex-1 px-6 py-6"
     >

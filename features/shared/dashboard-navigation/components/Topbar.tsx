@@ -13,6 +13,7 @@ import { TopbarBreadcrumb } from "./TopbarBreadcrumb";
 
 export interface TopbarProps {
   breadcrumbItems?: BreadcrumbItem[];
+  breadcrumbSlot?: React.ReactNode;
   role?: string;
   onToggleSidebar?: () => void;
 }
@@ -25,7 +26,7 @@ export interface TopbarProps {
  *
  * ShellTopbar mengatur posisi sticky dan menutup celah di sekeliling panel.
  */
-export function Topbar({ breadcrumbItems = [], role, onToggleSidebar }: TopbarProps) {
+export function Topbar({ breadcrumbItems = [], breadcrumbSlot, role, onToggleSidebar }: TopbarProps) {
   const resolvedRole = role || normalizeRole(Cookies.get("user_role"));
 
   return (
@@ -43,7 +44,7 @@ export function Topbar({ breadcrumbItems = [], role, onToggleSidebar }: TopbarPr
             <RiSideBarLine aria-hidden="true" />
           </Button>
         )}
-        <TopbarBreadcrumb items={breadcrumbItems} />
+        {breadcrumbSlot ?? <TopbarBreadcrumb items={breadcrumbItems} />}
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <NotificationSlot />
