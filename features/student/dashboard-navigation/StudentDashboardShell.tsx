@@ -5,7 +5,6 @@ import type { DashboardShellProps } from "@/features/shared/dashboard-navigation
 
 import { useRef } from "react";
 import { StudentNotificationShortcut } from "./StudentNotificationShortcut";
-import styles from "./StudentDashboardShell.module.css";
 import { usePathname } from "next/navigation";
 import { studentBreadcrumb } from "./student-breadcrumb";
 import { useClassroom } from "@/features/student/context/ClassroomContext";
@@ -35,7 +34,7 @@ export function StudentDashboardShell({
   const navChildren = toStudentNavChildren(classrooms, historyClassrooms, isLoading);
 
   return (
-    <div className={styles.shell} ref={shell}>
+    <div ref={shell}>
       <DashboardShell
         role="student"
         breadcrumbItems={breadcrumbItems}
