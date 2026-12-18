@@ -1,16 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { useAdminList } from "@/features/admin/shared/list/useAdminList";
+import { collectPages, pageOf } from "@/features/admin/shared/list/pagination";
+import { summarizeFeedback } from "../utils/summarizeFeedback";
 import { toast } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { listFeedbacks, removeFeedback } from "../services/feedbackService";
-import type { FeedbackItem, FeedbackPaginationMeta, RatingFilter } from "../types";
+import type { FeedbackItem, RatingFilter } from "../types";
 
 export function useFeedbackList() {
-  const [feedbacks, setFeedbacks] = useState<FeedbackItem[]>([]);
-  const [pagination, setPagination] = useState<FeedbackPaginationMeta | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [ratingFilter, setRatingFilter] = useState<RatingFilter>("all");
   const [currentPage, setCurrentPage] = useState(1);
@@ -19,36 +18,15 @@ export function useFeedbackList() {
   const [feedbackToDelete, setFeedbackToDelete] = useState<FeedbackItem | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const fetchFeedbacks = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const result = await listFeedbacks(searchTerm, currentPage, 10);
-      setFeedbacks(result.items);
-      setPagination(result.pagination);
-    } catch (err) {
-      setError(getApiErrorMessage(err, "Gagal memuat data feedback mahasiswa."));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [searchTerm, currentPage]);
-
-  useEffect(() => {
-    fetchFeedbacks();
-  }, [fetchFeedbacks]);
-
-  const filteredFeedbacks = useMemo(() => {
-    if (ratingFilter === "5") return feedbacks.filter((f) => f.rating === 5);
-    if (ratingFilter === "4") return feedbacks.filter((f) => f.rating === 4);
-    if (ratingFilter === "lte3") return feedbacks.filter((f) => f.rating <= 3);
-    return feedbacks;
-  }, [feedbacks, ratingFilter]);
-
-  const averageRating = useMemo(() => {
-    if (!feedbacks.length) return "0.0";
-    const sum = feedbacks.reduce((acc, item) => acc + item.rating, 0);
-    return (sum / feedbacks.length).toFixed(1);
-  }, [feedbacks]);
+  const load = useCallback((signal: AbortSignal) =>
+    collectPages((page) => listFeedbacks(searchTerm, page, 100), signal), [searchTerm]);
+  const { data, error, isLoading, refetch } = useAdminList(
+    load, searchTerm, "Gagal memuat data feedback mahasiswa.",
+  );
+  const { filtered, averageRating } = useMemo(
+    () => summarizeFeedback(data ?? [], ratingFilter), [data, ratingFilter],
+  );
+  const { items, pagination } = pageOf(filtered, currentPage);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -64,7 +42,7 @@ export function useFeedbackList() {
         getApiSuccessMessage(res, `Berhasil menghapus feedback ${feedbackToDelete.studentName}`),
       );
       setFeedbackToDelete(null);
-      await fetchFeedbacks();
+      refetch();
     } catch (err) {
       toast.error(
         getApiErrorMessage(err, `Gagal menghapus feedback ${feedbackToDelete.studentName}`),
@@ -75,18 +53,18 @@ export function useFeedbackList() {
   };
 
   return {
-    feedbacks: filteredFeedbacks,
+    feedbacks: items,
     averageRating,
     pagination,
     isLoading,
     error,
     searchTerm,
     ratingFilter,
-    setRatingFilter,
-    currentPage,
+    setRatingFilter: (value: RatingFilter) => { setRatingFilter(value); setCurrentPage(1); },
+    currentPage: pagination.current_page,
     setCurrentPage,
     handleSearchChange,
-    refetch: fetchFeedbacks,
+    refetch,
     selectedFeedback,
     setSelectedFeedback,
     feedbackToDelete,

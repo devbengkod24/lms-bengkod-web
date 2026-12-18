@@ -4,15 +4,27 @@ import {
 } from "@/app/api/admin/feedback";
 import type { FeedbackItem, FeedbackPaginationMeta } from "../types";
 
+interface FeedbackRow {
+  id: number;
+  student_name?: string;
+  student_nim?: string;
+  nim?: string;
+  identity_code?: string;
+  course_title?: string;
+  rating?: number;
+  comment?: string;
+  created_at?: string;
+}
+
 export async function listFeedbacks(
   search: string,
   page: number,
   limit = 10,
 ): Promise<{ items: FeedbackItem[]; pagination: FeedbackPaginationMeta }> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const res: any = await getAdminListFeedback(search, page, limit);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const items: FeedbackItem[] = (res?.data ?? []).map((row: any) => ({
+  const res = await getAdminListFeedback(encodeURIComponent(search), page, limit) as unknown as {
+    data: FeedbackRow[]; meta?: { pagination: FeedbackPaginationMeta };
+  };
+  const items: FeedbackItem[] = (res?.data ?? []).map((row) => ({
     id: row.id,
     studentName: row.student_name ?? "Mahasiswa",
     studentNim: row.student_nim ?? row.nim ?? row.identity_code ?? "",
