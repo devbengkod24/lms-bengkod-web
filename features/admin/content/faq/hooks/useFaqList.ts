@@ -1,22 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import { useAdminList } from "@/features/admin/shared/list/useAdminList";
 import { toast } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { listFaqs, removeFaq, saveFaq } from "../services/faqService";
-import type { FaqFormValues, FaqItem, FaqPaginationMeta } from "../types";
+import type { FaqFormValues, FaqItem } from "../types";
 
 const EMPTY_FORM: FaqFormValues = {
   question: "",
   answer: "",
-  showOnHomepage: false,
+  status: 1,
 };
 
 export function useFaqList() {
-  const [faqs, setFaqs] = useState<FaqItem[]>([]);
-  const [pagination, setPagination] = useState<FaqPaginationMeta | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -27,23 +25,13 @@ export function useFaqList() {
   const [faqToDelete, setFaqToDelete] = useState<{ id: number; question: string } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const fetchFaqs = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const result = await listFaqs(searchTerm, currentPage, 10);
-      setFaqs(result.items);
-      setPagination(result.pagination);
-    } catch (err) {
-      setError(getApiErrorMessage(err, "Gagal memuat data pertanyaan (FAQ)."));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [searchTerm, currentPage]);
-
-  useEffect(() => {
-    fetchFaqs();
-  }, [fetchFaqs]);
+  const load = useCallback(
+    () => listFaqs(searchTerm, currentPage, 10, status),
+    [searchTerm, currentPage, status],
+  );
+  const { data, isLoading, error, refetch } = useAdminList(
+    load, searchTerm, "Gagal memuat data pertanyaan (FAQ).",
+  );
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -60,7 +48,7 @@ export function useFaqList() {
       id: faq.id,
       question: faq.question ?? "",
       answer: faq.answer ?? "",
-      showOnHomepage: faq.status === 3,
+      status: faq.status || 1,
     });
     setIsFormOpen(true);
   };
@@ -82,7 +70,7 @@ export function useFaqList() {
         : "Berhasil menambahkan pertanyaan FAQ";
       toast.success(getApiSuccessMessage(res, fallback));
       setIsFormOpen(false);
-      await fetchFaqs();
+      refetch();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Gagal menyimpan pertanyaan FAQ"));
     } finally {
@@ -97,7 +85,7 @@ export function useFaqList() {
       const res = await removeFaq(faqToDelete.id);
       toast.success(getApiSuccessMessage(res, "Berhasil menghapus FAQ"));
       setFaqToDelete(null);
-      await fetchFaqs();
+      refetch();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Gagal menghapus FAQ"));
     } finally {
@@ -106,15 +94,17 @@ export function useFaqList() {
   };
 
   return {
-    faqs,
-    pagination,
+    faqs: data?.items ?? [],
+    pagination: data?.pagination,
+    status,
+    changeStatus: (value: number) => { setStatus(value); setCurrentPage(1); },
     isLoading,
     error,
     searchTerm,
     currentPage,
     setCurrentPage,
     handleSearchChange,
-    refetch: fetchFaqs,
+    refetch,
     isFormOpen,
     isSubmitting,
     formValues,

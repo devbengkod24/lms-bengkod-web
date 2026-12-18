@@ -18,5 +18,5 @@ export interface FaqFormValues {
   id?: number;
   question: string;
   answer: string;
-  showOnHomepage: boolean;
+  status: number;
 }

@@ -35,7 +35,7 @@ export function FaqListView() {
     pagination,
     isLoading,
     error,
-    searchTerm,
+    status, changeStatus, searchTerm,
     currentPage,
     setCurrentPage,
     handleSearchChange,
@@ -93,6 +93,14 @@ export function FaqListView() {
               className="h-9 w-full rounded-lg border border-line bg-slate-50/70 pl-9 pr-3 text-sm text-ink outline-none placeholder:text-muted-foreground focus:border-navy700 focus:bg-white focus:ring-2 focus:ring-navy100"
             />
           </label>
+          <select aria-label="Filter status FAQ" value={status}
+            onChange={(event) => changeStatus(Number(event.target.value))}
+            className="h-9 rounded-lg border border-lineStrong bg-white px-3 text-sm text-ink">
+            <option value={0}>Semua status</option>
+            <option value={1}>Tidak ditampilkan</option>
+            <option value={2}>Ditampilkan di FAQ</option>
+            <option value={3}>Ditampilkan di halaman utama</option>
+          </select>
           <span aria-live="polite" className="text-[13px] font-medium text-muted-foreground">
             {total} pertanyaan
           </span>

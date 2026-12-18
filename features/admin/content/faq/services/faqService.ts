@@ -10,9 +10,11 @@ export async function listFaqs(
   search: string,
   page: number,
   limit = 10,
+  status = 0,
 ): Promise<{ items: FaqItem[]; pagination: FaqPaginationMeta }> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const res: any = await getAdminAnsweredFAQ(search, page, limit, 0);
+  const res = await getAdminAnsweredFAQ(encodeURIComponent(search), page, limit, status) as unknown as {
+    data: FaqItem[]; meta?: { pagination: FaqPaginationMeta };
+  };
   const items: FaqItem[] = res?.data ?? [];
   const pagination: FaqPaginationMeta = res?.meta?.pagination ?? {
     total: items.length,
@@ -25,7 +27,7 @@ export async function listFaqs(
 }
 
 export async function saveFaq(values: FaqFormValues) {
-  const status = values.showOnHomepage ? 3 : 1;
+  const status = values.status;
   if (values.id) {
     return putAdminFAQ(values.id, values.question.trim(), values.answer.trim(), status);
   }

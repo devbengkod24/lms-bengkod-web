@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { RiCheckLine, RiCloseLine, RiHome4Line } from "@remixicon/react";
+import { RiCheckLine, RiCloseLine } from "@remixicon/react";
 import type { FaqFormValues } from "../types";
 
 interface Props {
@@ -108,37 +108,16 @@ export function FaqFormModal({
               />
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-navy100 bg-navy50/60 px-4 py-3">
-              <div className="flex items-center gap-3">
-                <span className="inline-grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-white text-navy800">
-                  <RiHome4Line size={16} aria-hidden />
-                </span>
-                <div>
-                  <p className="text-xs font-semibold text-ink">Tampilkan di Homepage</p>
-                  <p className="text-[11px] text-muted-foreground">
-                    Pertanyaan ini ikut muncul pada seksi FAQ halaman utama
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={values.showOnHomepage}
-                aria-label="Tampilkan di Homepage"
-                onClick={() =>
-                  setValues((v) => ({ ...v, showOnHomepage: !v.showOnHomepage }))
-                }
-                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                  values.showOnHomepage ? "bg-navy800" : "bg-slate-300"
-                }`}
-              >
-                <span
-                  className={`inline-block size-4 transform rounded-full bg-white transition-transform ${
-                    values.showOnHomepage ? "translate-x-6" : "translate-x-1"
-                  }`}
-                />
-              </button>
-            </div>
+            <label className="block text-sm font-semibold text-ink">
+              Visibilitas jawaban
+              <select value={values.status}
+                onChange={(event) => setValues({ ...values, status: Number(event.target.value) })}
+                className="mt-2 block h-10 w-full rounded-lg border border-lineStrong bg-white px-3 font-normal">
+                <option value={1}>Tidak ditampilkan</option>
+                <option value={2}>Tampilkan di FAQ</option>
+                <option value={3}>Tampilkan di halaman utama</option>
+              </select>
+            </label>
           </div>
 
           <div className="flex justify-end gap-2.5 border-t border-line bg-slate-50/70 px-6 py-4 text-[13px]">
