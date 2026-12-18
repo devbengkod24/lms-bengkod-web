@@ -2,41 +2,12 @@ import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
 import axios from "axios";
 import Cookies from "js-cookie";
-import {
-  contentEditorUrl,
-  createContent,
-  createSection,
-  createSubSection,
-  inList,
-  isLeafType,
-  loadSectionTree,
-  mapApiToSections,
-  moveAndRenumber,
-  publishSection,
-  readSectionRoute,
-  realContentId,
-  realSubSectionId,
-  removeContent,
-  removeSection,
-  removeSubSection,
-  renameSection,
-  reorderContent,
-  reorderSections,
-  reorderSubSections,
-  saveRealContentId,
-  saveRealSubSectionId,
-  saveSectionType,
-  sectionOfSubSection,
-  sectionEditorUrl,
-  subSectionEditorUrl,
-  toApiContentType,
-  toApiSectionType,
-  toOrderPayload,
-  type ApiSection,
-  type ContentItem,
-  type Section,
-  type SubSection,
-} from "../features/admin/course-section";
+import { isLeafType, mapApiToSections, toApiContentType, toApiSectionType } from "../features/admin/course-section/utils/sectionMapping";
+import { inList, moveAndRenumber, sectionOfSubSection, toOrderPayload } from "../features/admin/course-section/utils/sectionTree";
+import { contentEditorUrl, readSectionRoute, sectionEditorUrl, subSectionEditorUrl } from "../features/admin/course-section/utils/sectionRoutes";
+import { realContentId, realSubSectionId, saveRealContentId, saveRealSubSectionId, saveSectionType } from "../features/admin/course-section/utils/sectionStorage";
+import { createContent, createSection, createSubSection, loadSectionTree, publishSection, removeContent, removeSection, removeSubSection, renameSection, reorderContent, reorderSections, reorderSubSections } from "../features/admin/course-section/services/sectionService";
+import type { ApiSection, ContentItem, Section, SubSection } from "../features/admin/course-section/types";
 
 type Call = { method: string; url: string; body?: unknown };
 const apiPath = (url: string) => url.slice(url.indexOf("/api/"));
