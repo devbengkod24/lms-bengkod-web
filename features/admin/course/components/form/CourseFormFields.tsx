@@ -1,5 +1,8 @@
+"use client";
+
+import { RiArrowDownSLine } from "@remixicon/react";
 import MarkdownEditor from "@uiw/react-markdown-editor";
-import Input from "@/features/shared/components/Input";
+import { field, heading, label } from "../styles";
 import type { useLectureSearch } from "../../hooks/useLectureSearch";
 import { COURSE_LEVELS } from "../../utils/courseForm";
 import type { CourseFormValues } from "../../types";
@@ -10,55 +13,43 @@ interface CourseFormFieldsProps {
   setField: <K extends keyof CourseFormValues>(key: K, value: CourseFormValues[K]) => void;
   role?: string;
   lecture: ReturnType<typeof useLectureSearch>;
-  descriptionLabel: string;
 }
 
-export function CourseFormFields({ form, setField, role, lecture, descriptionLabel }: CourseFormFieldsProps) {
+export function CourseFormFields({ form, setField, role, lecture }: CourseFormFieldsProps) {
   return (
-    <div className="flex flex-col gap-4 [&>div]:mb-0 min-w-0">
-      <Input
-        name="title"
-        label="Title"
-        type="text"
-        value={form.title}
-        onChange={(e) => setField("title", e.target.value)}
-        required
-      />
-
-      <Input
-        name="tools"
-        label="Tools (comma-separated)"
-        type="text"
-        value={form.tools}
-        onChange={(e) => setField("tools", e.target.value)}
-      />
-
-      <div>
-        <label htmlFor="level" className="block text-neutral2">
-          Level
-        </label>
-        <select
-          id="level"
-          value={form.level}
-          onChange={(e) => setField("level", e.target.value)}
-          className="mt-1 bg-white px-3 py-2 border rounded-md w-full"
-          required
-        >
-          {COURSE_LEVELS.map((level) => (
-            <option key={level} value={level}>{level}</option>
-          ))}
-        </select>
-      </div>
-
-      {role !== "lecture" && <LectureSearchField lecture={lecture} />}
-
-      <div className="flex-1 flex flex-col min-w-0">
-        <span className="text-gray-700 mb-1">{descriptionLabel}</span>
-        <MarkdownEditor
-          value={form.description}
-          onChange={(value) => setField("description", value)}
-          className="mt-1 flex-1 min-h-[150px]"
-        />
+    <div className="min-w-0 rounded-t-xl border border-line bg-white">
+      <h2 className={heading}>Informasi dasar</h2>
+      <div className="space-y-5 p-5">
+        <div>
+          <label htmlFor="title" className={label}>Judul kursus *</label>
+          <input id="title" name="title" required className={field} placeholder="Contoh: Dasar HTML & CSS"
+            value={form.title} onChange={event => setField("title", event.target.value)} />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+          {role !== "lecture" && <LectureSearchField lecture={lecture} />}
+          <div>
+            <label htmlFor="level" className={label}>Level *</label>
+            <div className="relative">
+              <select id="level" className={`${field} appearance-none pr-10`} required value={form.level}
+                onChange={event => setField("level", event.target.value)}>
+                {COURSE_LEVELS.map(level => <option key={level}>{level}</option>)}
+              </select>
+              <RiArrowDownSLine size={18} aria-hidden className="pointer-events-none absolute right-3 top-3 text-muted-foreground" />
+            </div>
+          </div>
+        </div>
+        <div>
+          <label htmlFor="tools" className={label}>Alat dan teknologi *</label>
+          <input id="tools" name="tools" className={field} placeholder="Pisahkan dengan koma, misalnya HTML, CSS"
+            value={form.tools} onChange={event => setField("tools", event.target.value)} />
+        </div>
+        <div data-color-mode="light">
+          <span id="description-label" className={label}>Deskripsi *</span>
+          <MarkdownEditor value={form.description} height="172px"
+            onCreateEditor={view => view.contentDOM.setAttribute("aria-labelledby", "description-label")}
+            onChange={value => setField("description", value)}
+            className="min-w-0 !rounded-lg !border-lineStrong focus-within:ring-2 focus-within:ring-navy100" />
+        </div>
       </div>
     </div>
   );

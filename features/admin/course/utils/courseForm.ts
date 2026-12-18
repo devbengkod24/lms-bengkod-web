@@ -1,12 +1,7 @@
 import type { CourseDetail, CourseFormValues, LectureOption } from "../types";
 
 export const COURSE_LEVELS = ["Pemula", "Menengah", "Mahir"];
-export const PREVIEW_IMAGE = {
-  empty: "/img/default-kursus/gambar-kosong.png",
-  broken: "/img/default-kursus/gambar-rusak.png",
-  invalid: "/img/default-kursus/gambar-url-tidak-valid.png",
-};
-export const INVALID_IMAGE_MESSAGE = "Invalid image URL. Please use allowed domains.";
+export const INVALID_IMAGE_MESSAGE = "URL gambar tidak valid. Gunakan domain yang diizinkan.";
 
 export function emptyCourseForm(): CourseFormValues {
   return { title: "", description: "", image: "", tools: "", level: "Pemula", lecture_id: 0 };

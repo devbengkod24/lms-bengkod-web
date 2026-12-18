@@ -34,6 +34,7 @@ export function useLectureSearch(onSelect: (id: number) => void) {
     searchTerm,
     setSearchTerm,
     isDropdownOpen,
+    closeDropdown: () => setIsDropdownOpen(false),
     openDropdown: () => setIsDropdownOpen(true),
     dropdownRef,
     filteredOptions: filterLectures(options, searchTerm),
