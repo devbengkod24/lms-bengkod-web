@@ -25,81 +25,37 @@ import {
 } from "@/app/api/superadmin/userAdmin";
 import {
   ensureAssistantPrefix,
-  getAssistantIdentityCode,
   stripAssistantPrefix,
-  type AdminData,
-  type AssistantData,
-  type DosenData,
-  type StudentData,
 } from "@/app/interface/UserManagement";
-import type { UserFormValues, UserListResult, UserRecord, UserRoleKind } from "../types";
-
-function mapAdmin(item: AdminData & { created_at?: string | null }): UserRecord {
-  return {
-    id: item.id,
-    name: item.name,
-    email: item.email,
-    identityCode: item.identity_code ?? "",
-    isActive: Boolean(item.is_active),
-    createdAt: item.created_at ?? null,
-  };
-}
-
-function mapDosen(item: DosenData): UserRecord {
-  return {
-    id: item.id,
-    name: item.name,
-    email: item.email,
-    identityCode: item.npp ?? "",
-    isActive: Boolean(item.is_active),
-  };
-}
-
-function mapAsisten(item: AssistantData): UserRecord {
-  return {
-    id: item.id,
-    name: item.name,
-    email: item.email,
-    identityCode: getAssistantIdentityCode(item),
-    phone: item.phone ?? null,
-    isActive: Boolean(item.is_active),
-    activeClassrooms: item.active_classrooms ?? [],
-    activeStudentsCount: item.active_students_count ?? 0,
-  };
-}
-
-function mapMahasiswa(item: StudentData): UserRecord {
-  return {
-    id: item.id,
-    name: item.name,
-    email: item.email,
-    identityCode: item.nim ?? "",
-    isActive: Boolean(item.is_active),
-  };
-}
+import { mapAdmin, mapDosen, mapAsisten, mapMahasiswa } from "../utils/userMapping";
+import type { UserFormValues, UserListResult, UserPaginationMeta, UserRecord, UserRoleKind } from "../types";
 
 export async function listUsers(
   kind: UserRoleKind,
   search: string,
   page: number,
   limit = 10,
+  active?: boolean,
 ): Promise<UserListResult> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let res: any;
+  let res: { data: unknown; meta?: { pagination?: UserPaginationMeta } };
   let items: UserRecord[] = [];
 
   if (kind === "admin") {
-    res = await getUserAdmin(search, page, limit);
-    items = (res?.data ?? []).map(mapAdmin);
+    const response = await getUserAdmin(encodeURIComponent(search), page, limit);
+    res = response;
+    items = (response.data ?? []).map(mapAdmin);
   } else if (kind === "dosen") {
-    res = await getAllLectureData(search, page, limit);
-    items = (res?.data ?? []).map(mapDosen);
+    const response = await getAllLectureData(encodeURIComponent(search), page, limit);
+    res = response;
+    items = (response.data ?? []).map(mapDosen);
   } else if (kind === "asisten") {
-    res = await getAllAssistantData(search, page, limit);
-    items = (res?.data ?? []).map(mapAsisten);
+    const response = await getAllAssistantData(encodeURIComponent(search), page, limit, active);
+    res = response;
+    items = (response.data ?? []).map(mapAsisten);
   } else {
-    res = await getAllStudentData(search, page, limit);
-    items = (res?.data ?? []).map(mapMahasiswa);
+    const response = await getAllStudentData(encodeURIComponent(search), page, limit);
+    res = response;
+    items = (response.data ?? []).map(mapMahasiswa);
   }
 
   const p = res?.meta?.pagination ?? {
@@ -114,14 +70,17 @@ export async function listUsers(
 }
 
 export async function findUser(kind: UserRoleKind, id: string): Promise<UserFormValues> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let res: any;
+  let res: { data: {
+    id: number; name: string; email: string; npp?: string; nim?: string;
+    identity_code?: string; phone?: string; is_active?: boolean | number;
+  } };
   if (kind === "admin") res = await getDetailUserAdmin(id);
   else if (kind === "dosen") res = await findLectureData(id);
   else if (kind === "asisten") res = await findAssistantData(id);
   else res = await findStudentData(id);
 
-  const d = res?.data ?? {};
+  const d = res?.data;
+  if (!d || Number(d.id) !== Number(id) || !d.name || !d.email) throw new Error("Detail pengguna tidak valid");
   const rawCode =
     kind === "dosen"
       ? d.npp ?? d.identity_code ?? ""

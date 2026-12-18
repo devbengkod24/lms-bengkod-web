@@ -95,7 +95,9 @@ export function UserListView({ kind }: { kind: UserRoleKind }) {
             </select>
           </div>
           <span aria-live="polite" className="text-[13px] font-medium text-muted-foreground">
-            {activeCount} aktif · {inactiveCount} nonaktif
+            {statusFilter === "all"
+              ? `Halaman ini · ${activeCount} aktif · ${inactiveCount} nonaktif`
+              : `${pagination?.total ?? 0} pengguna ${statusFilter === "active" ? "aktif" : "nonaktif"}`}
           </span>
         </div>
 

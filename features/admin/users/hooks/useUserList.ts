@@ -1,18 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
+import { useAdminList } from "@/features/admin/shared/list/useAdminList";
+import { collectPages, pageOf } from "@/features/admin/shared/list/pagination";
 import { toast } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { importStudentsExcel, listUsers, removeUser } from "../services/userService";
 import { USER_ROLE_CONFIG } from "../utils/userConfig";
-import type { UserPaginationMeta, UserRecord, UserRoleKind, UserStatusFilter } from "../types";
+import type { UserRoleKind, UserStatusFilter } from "../types";
 
 export function useUserList(kind: UserRoleKind) {
   const config = USER_ROLE_CONFIG[kind];
-  const [users, setUsers] = useState<UserRecord[]>([]);
-  const [pagination, setPagination] = useState<UserPaginationMeta | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<UserStatusFilter>("all");
   const [currentPage, setCurrentPage] = useState(1);
@@ -23,32 +21,24 @@ export function useUserList(kind: UserRoleKind) {
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
 
-  const fetchUsers = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const result = await listUsers(kind, searchTerm, currentPage, 10);
-      setUsers(result.items);
-      setPagination(result.pagination);
-    } catch (err) {
-      setError(getApiErrorMessage(err, `Gagal memuat data ${config.label.toLowerCase()}.`));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [kind, searchTerm, currentPage, config.label]);
+  const filtered = kind !== "asisten" && statusFilter !== "all";
+  const active = kind === "asisten" && statusFilter !== "all" ? statusFilter === "active" : undefined;
+  const serverPage = filtered ? 1 : currentPage;
+  const load = useCallback(async (signal: AbortSignal) => {
+    if (!filtered) return listUsers(kind, searchTerm, serverPage, 10, active);
+    const items = await collectPages((page) => listUsers(kind, searchTerm, page, 100), signal);
+    return { items, pagination: null };
+  }, [kind, searchTerm, serverPage, filtered, active]);
 
-  useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
-
-  const filteredUsers = useMemo(() => {
-    if (statusFilter === "active") return users.filter((u) => u.isActive);
-    if (statusFilter === "inactive") return users.filter((u) => !u.isActive);
-    return users;
-  }, [users, statusFilter]);
-
-  const activeCount = useMemo(() => users.filter((u) => u.isActive).length, [users]);
-  const inactiveCount = useMemo(() => users.filter((u) => !u.isActive).length, [users]);
+  const { data, isLoading, error, refetch } = useAdminList(
+    load, searchTerm, `Gagal memuat data ${config.label.toLowerCase()}.`,
+  );
+  const users = data?.items ?? [];
+  const activeCount = users.filter((user) => user.isActive).length;
+  const inactiveCount = users.length - activeCount;
+  const result = filtered
+    ? pageOf(users.filter((user) => user.isActive === (statusFilter === "active")), currentPage)
+    : data;
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -69,7 +59,7 @@ export function useUserList(kind: UserRoleKind) {
         getApiSuccessMessage(res, `Berhasil menghapus ${config.label} ${userToDelete.name}`),
       );
       setUserToDelete(null);
-      await fetchUsers();
+      refetch();
     } catch (err) {
       toast.error(
         getApiErrorMessage(err, `Gagal menghapus ${config.label} ${userToDelete.name}`),
@@ -97,7 +87,7 @@ export function useUserList(kind: UserRoleKind) {
       const res = await importStudentsExcel(file);
       toast.success(getApiSuccessMessage(res, "Berhasil import data mahasiswa!"));
       setIsImportOpen(false);
-      await fetchUsers();
+      refetch();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Gagal import data mahasiswa"));
     } finally {
@@ -107,19 +97,19 @@ export function useUserList(kind: UserRoleKind) {
 
   return {
     config,
-    users: filteredUsers,
+    users: result?.items ?? [],
     activeCount,
     inactiveCount,
-    pagination,
+    pagination: result?.pagination ?? null,
     isLoading,
     error,
     searchTerm,
     statusFilter,
-    setStatusFilter,
-    currentPage,
+    setStatusFilter: (value: UserStatusFilter) => { setStatusFilter(value); setCurrentPage(1); },
+    currentPage: result?.pagination?.current_page ?? currentPage,
     setCurrentPage,
     handleSearchChange,
-    refetch: fetchUsers,
+    refetch,
     userToDelete,
     isDeleting,
     openDeleteModal,

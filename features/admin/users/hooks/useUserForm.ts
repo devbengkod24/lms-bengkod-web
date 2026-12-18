@@ -27,34 +27,45 @@ export function useUserForm(kind: UserRoleKind) {
 
   const editIdRaw = searchParams.get(config.editIdParam);
   const statusParam = searchParams.get("status");
-  const isEditing = Boolean(statusParam && editIdRaw);
+  const isEditing = statusParam !== null || editIdRaw !== null;
   const editId = editIdRaw ? Number(editIdRaw) : undefined;
 
   const listUrl = pathname.replace(/\/tambah$/, "") || `/dashboard/admin/pengguna/${kind}`;
 
   const [form, setForm] = useState<UserFormValues>(EMPTY_FORM);
-  const [isLoading, setIsLoading] = useState(isEditing);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const requestKey = kind + ":" + editIdRaw + ":" + attempt;
+  const [loadedKey, setLoadedKey] = useState("");
+  const isLoading = isEditing && loadedKey !== requestKey;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submitLock = useRef(false);
 
   useEffect(() => {
-    if (!isEditing || !editIdRaw) return;
+    setLoadError(false);
+    setForm(EMPTY_FORM);
+    if (!isEditing) return;
+    if (!editId || !Number.isSafeInteger(editId) || editId < 1 || !editIdRaw) {
+      setLoadError(true);
+      return;
+    }
     let cancelled = false;
-    setIsLoading(true);
+    setLoadedKey("");
     findUser(kind, editIdRaw)
       .then((data) => {
-        if (!cancelled) setForm(data);
+        if (cancelled) return;
+        setForm(data);
+        setLoadedKey(requestKey);
       })
       .catch((err) => {
+        if (cancelled) return;
+        setLoadError(true);
         toast.error(getApiErrorMessage(err, `Gagal memuat data ${config.label.toLowerCase()}`));
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [kind, editIdRaw, isEditing, config.label]);
+  }, [kind, editIdRaw, editId, isEditing, config.label, requestKey]);
 
   const updateField = <K extends keyof UserFormValues>(key: K, value: UserFormValues[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -62,7 +73,7 @@ export function useUserForm(kind: UserRoleKind) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitLock.current) return;
+    if (submitLock.current || loadError || isLoading) return;
 
     if (!form.identityCode.trim() || !form.name.trim() || !form.email.trim()) {
       toast.error("Mohon lengkapi seluruh kolom wajib");
@@ -108,6 +119,8 @@ export function useUserForm(kind: UserRoleKind) {
     config,
     isEditing,
     isLoading,
+    loadError,
+    retryLoad: () => setAttempt((value) => value + 1),
     isSubmitting,
     form,
     updateField,
