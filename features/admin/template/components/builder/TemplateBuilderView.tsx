@@ -102,10 +102,7 @@ export function TemplateBuilderView({ templateId }: TemplateBuilderViewProps) {
         <div className="flex flex-col gap-4 min-w-0">
           <section className="rounded-xl border border-line bg-white p-4 space-y-3">
             <div>
-              <label
-                htmlFor="template-title"
-                className="block !text-[12px] !font-medium text-ink mb-1.5"
-              >
+              <label htmlFor="template-title" className="block !text-[12px] !font-medium text-ink mb-1.5">
                 Nama Template
               </label>
               <input
@@ -117,12 +114,8 @@ export function TemplateBuilderView({ templateId }: TemplateBuilderViewProps) {
                 className="h-9 w-full rounded-lg border border-line px-3 !text-[13px] text-ink placeholder:text-[#9CA3AF] focus:border-navy800 focus:outline-none"
               />
             </div>
-
             <div>
-              <label
-                htmlFor="template-description"
-                className="block !text-[12px] !font-medium text-ink mb-1.5"
-              >
+              <label htmlFor="template-description" className="block !text-[12px] !font-medium text-ink mb-1.5">
                 Keterangan
               </label>
               <textarea
