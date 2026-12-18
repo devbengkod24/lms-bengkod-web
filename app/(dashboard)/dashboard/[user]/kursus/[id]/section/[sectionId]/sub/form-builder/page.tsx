@@ -24,6 +24,15 @@ import type { ArticleEditor } from "@/features/shared/kursus/form-builder/articl
 import QuizFormBuilder from "@/features/shared/kursus/form-builder/QuizFormBuilder";
 import TugasFormBuilder from "@/features/shared/kursus/form-builder/TugasFormBuilder";
 import {
+  editorTitleKey,
+  migrateQuizDraft,
+  readDraftToSave,
+  syncPreviewDraft,
+  useUnsavedGuard,
+  writeArticleDraft,
+  writePreviewMeta,
+  writeQuizDraft,
+  writeTugasDraft,
   createdId,
   INVALID_ID_MESSAGE,
   isCreate,
@@ -166,9 +175,7 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
   const isTemporaryId = isTemporaryItemId(itemId);
   const isArticle = normalizedCategory === "article";
   const courseIdParam = searchParams.get("courseId") || "";
-  const titleKey = isArticle
-    ? `title_${itemId}`
-    : builderTitleKey(normalizedCategory, courseIdParam, itemId);
+  const titleKey = editorTitleKey(normalizedCategory, courseIdParam, itemId);
 
   const [title, setTitle] = useState(() => {
     // Draf judul dari localStorage hanya dipakai saat kembali dari preview; selain itu judul dari server (param name).
@@ -184,11 +191,8 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
   const [isTopSaving, setIsTopSaving] = useState(false);
   // Simpan hanya setelah builder selesai memuat data server (atau item baru tanpa data server)
   const [builderLoadState, setBuilderLoadState] = useState<BuilderLoadState>("loading");
-  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
-  const [pendingLeaveHref, setPendingLeaveHref] = useState<string | null>(null);
   const [articleEditor, setArticleEditor] = useState<ArticleEditor | null>(null);
   const [isMaterialDrawerOpen, setIsMaterialDrawerOpen] = useState(false);
-  const unsavedArticleKey = `unsaved_article_${itemId}`;
   const activeMaterialKey = activeMaterialKeyOf(searchParams);
   const closeMaterialDrawer = useCallback(() => setIsMaterialDrawerOpen(false), []);
   // Editor artikel baru terbentuk setelah ArticleFormBuilder selesai memuat data server
@@ -201,68 +205,13 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
     }
   }, [title, itemId, titleKey]);
 
-  useEffect(() => {
-    if (normalizedCategory === "article" && fromPreview) {
-      setHasUnsavedChanges(localStorage.getItem(unsavedArticleKey) === "1");
-    }
-  }, [normalizedCategory, fromPreview, unsavedArticleKey]);
-
-  useEffect(() => {
-    if (!hasUnsavedChanges) return;
-
-    const warnBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-
-    const confirmInternalNavigation = (event: MouseEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      ) {
-        return;
-      }
-      const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
-      if (
-        !(anchor instanceof HTMLAnchorElement) ||
-        anchor.target === "_blank" ||
-        anchor.hasAttribute("download") ||
-        anchor.closest("[contenteditable='true']")
-      ) {
-        return;
-      }
-      const destination = new URL(anchor.href, window.location.href);
-      const isSamePage =
-        destination.pathname === window.location.pathname &&
-        destination.search === window.location.search;
-      if (destination.origin !== window.location.origin || isSamePage) return;
-
-      event.preventDefault();
-      event.stopPropagation();
-      setPendingLeaveHref(`${destination.pathname}${destination.search}${destination.hash}`);
-    };
-
-    window.addEventListener("beforeunload", warnBeforeUnload);
-    document.addEventListener("click", confirmInternalNavigation, true);
-    return () => {
-      window.removeEventListener("beforeunload", warnBeforeUnload);
-      document.removeEventListener("click", confirmInternalNavigation, true);
-    };
-  }, [hasUnsavedChanges]);
-
-  const markArticleUnsaved = () => {
-    setHasUnsavedChanges(true);
-    localStorage.setItem(unsavedArticleKey, "1");
-  };
-
-  const clearUnsavedArticle = () => {
-    setHasUnsavedChanges(false);
-    localStorage.removeItem(unsavedArticleKey);
-  };
+  const {
+    hasUnsavedChanges,
+    pendingLeaveHref,
+    setPendingLeaveHref,
+    markUnsaved: markArticleUnsaved,
+    clearUnsaved: clearUnsavedArticle,
+  } = useUnsavedGuard(itemId, normalizedCategory === "article" && fromPreview);
 
   const getBackUrl = () => {
     const courseId = searchParams.get("courseId") || "";
@@ -303,16 +252,7 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
 
   const handleArticleSave = async (data: { title: string; blocks: ArticleBlockInput[] }) => {
     // Disimpan juga ke localStorage: dibaca ArticleFormBuilder saat edit berikutnya dan oleh preview.
-    localStorage.setItem(
-      `article_builder_${itemId}`,
-      JSON.stringify(data.blocks),
-    );
-    localStorage.setItem(titleKey, data.title);
-    localStorage.setItem(
-      `saved_article_${itemId}`,
-      JSON.stringify({ title: data.title, blocks: data.blocks }),
-    );
-    localStorage.setItem(`saved_title_${itemId}`, data.title);
+    writeArticleDraft(itemId, titleKey, data.title, data.blocks);
 
     let articleResponse: SaveResponse;
     let articleError: unknown;
@@ -357,16 +297,7 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
 
   const handleQuizSave = async (data: { title: string; questions: QuizQuestionInput[]; config?: QuizConfigInput }) => {
     try {
-      localStorage.setItem(
-        `quiz_builder_${itemId}`,
-        JSON.stringify(data.questions),
-      );
-      localStorage.setItem(titleKey, data.title);
-      localStorage.setItem(
-        `saved_quiz_${itemId}`,
-        JSON.stringify({ title: data.title, questions: data.questions }),
-      );
-      localStorage.setItem(`saved_title_${itemId}`, data.title);
+      writeQuizDraft(itemId, titleKey, data.title, data.questions);
 
       let quizResponse: SaveResponse;
 
@@ -385,14 +316,8 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
         quizResponse = await saveMaterial(target, numericItemId, payload);
         const returnedId = createdId(quizResponse);
         if (isCreate(target) && returnedId) {
-          // Draf kuis dipindah dari kunci ID sementara ke ID asli.
           const realId = String(returnedId);
-          const tempQuizData = localStorage.getItem(`quiz_builder_${itemId}`);
-          const tempTitleData = localStorage.getItem(titleKey);
-          if (tempQuizData) {
-            localStorage.setItem(`quiz_builder_${realId}`, tempQuizData);
-            localStorage.setItem(builderTitleKey(normalizedCategory, courseIdParam, realId), tempTitleData || "");
-          }
+          migrateQuizDraft(itemId, realId, titleKey, builderTitleKey(normalizedCategory, courseIdParam, realId));
           replaceItemIdInUrl(realId);
         }
       } else {
@@ -416,22 +341,7 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
     startTime: string;
     deadline: string;
   }) => {
-    localStorage.setItem(
-      `tugas_builder_${itemId}`,
-      JSON.stringify({ blocks: data.blocks, title: data.title, startTime: data.startTime, deadline: data.deadline }),
-    );
-    localStorage.setItem(titleKey, data.title);
-    localStorage.setItem(
-      `saved_tugas_${itemId}`,
-      JSON.stringify({
-        title: data.title,
-        blocks: data.blocks,
-        config: data.config,
-        startTime: data.startTime,
-        deadline: data.deadline,
-      }),
-    );
-    localStorage.setItem(`saved_title_${itemId}`, data.title);
+    writeTugasDraft(itemId, titleKey, data);
 
     let tugasResponse: SaveResponse;
 
@@ -472,79 +382,9 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
   };
 
   const handlePreview = () => {
-    // Populate saved_* localStorage from draft data before navigating to preview
     const courseId = searchParams.get("courseId") || "";
-
-    if (normalizedCategory === "article") {
-      const blocksData = localStorage.getItem(`article_builder_${itemId}`);
-      if (blocksData) {
-        const blocks = JSON.parse(blocksData);
-        localStorage.setItem(
-          `saved_article_${itemId}`,
-          JSON.stringify({ title: itemName, blocks }),
-        );
-        localStorage.setItem(`saved_title_${itemId}`, itemName);
-      }
-    } else if (normalizedCategory === "quiz") {
-      const quizData = localStorage.getItem(`quiz_builder_${itemId}`);
-      if (quizData) {
-        const parsed = JSON.parse(quizData);
-        // QuizFormBuilder saves as array directly, not object with questions property
-        const questions = Array.isArray(parsed)
-          ? parsed
-          : parsed.questions || [];
-        localStorage.setItem(
-          `saved_quiz_${itemId}`,
-          JSON.stringify({ title: itemName, questions }),
-        );
-        localStorage.setItem(`saved_title_${itemId}`, itemName);
-      }
-    } else if (normalizedCategory === "tugas") {
-      const tugasData = localStorage.getItem(`tugas_builder_${itemId}`);
-      if (tugasData) {
-        const parsed = JSON.parse(tugasData);
-        // Handle both array format and object format
-        const blocks = Array.isArray(parsed) ? parsed : parsed.blocks || [];
-        // Preserve existing startTime and deadline if they exist
-        const existingSaved = localStorage.getItem(`saved_tugas_${itemId}`);
-        let existingStartTime = "";
-        let existingDeadline = "";
-        if (existingSaved) {
-          try {
-            const existingParsed = JSON.parse(existingSaved);
-            existingStartTime = existingParsed.startTime || "";
-            existingDeadline = existingParsed.deadline || "";
-          } catch { }
-        }
-        // Use NEW values from parsed if available, otherwise fall back to existing
-        const startTime = parsed.startTime || existingStartTime;
-        const deadline = parsed.deadline || existingDeadline;
-        localStorage.setItem(
-          `saved_tugas_${itemId}`,
-          JSON.stringify({
-            title: itemName,
-            blocks,
-            soal: parsed.soal || "",
-            deskripsi: parsed.deskripsi || "",
-            config: parsed.config || {},
-            startTime,
-            deadline,
-          }),
-        );
-        localStorage.setItem(`saved_title_${itemId}`, itemName);
-      }
-    }
-
-    localStorage.setItem(
-      `preview_${itemId}`,
-      JSON.stringify({
-        category,
-        itemName,
-        itemId,
-        subSectionId,
-        timestamp: Date.now(),
-      }),
-    );
+    syncPreviewDraft(normalizedCategory, itemId, itemName);
+    writePreviewMeta(itemId, { category, itemName, subSectionId });
     const parentSectionId = searchParams.get("parentSectionId") || "";
     const parentSectionIdParam = parentSectionId ? `&parentSectionId=${parentSectionId}` : "";
     const isSectionLevel = searchParams.get("isSectionLevel") === "true" || isFromSection;
@@ -565,38 +405,10 @@ function FormBuilderScreen({ layout, material, onReloadMaterial }: FormBuilderSc
   };
 
   const saveFromStorage = async () => {
-    // Judul terbaru ditulis builder ke localStorage
-    const finalTitle = localStorage.getItem(titleKey) || itemName;
-
-    if (normalizedCategory === "article") {
-      const blocksData = localStorage.getItem(`article_builder_${itemId}`);
-      if (blocksData) {
-        await handleArticleSave({
-          title: finalTitle,
-          blocks: JSON.parse(blocksData),
-        });
-      }
-    } else if (normalizedCategory === "quiz") {
-      const quizData = localStorage.getItem(`quiz_builder_${itemId}`);
-      if (quizData) {
-        // Load config from localStorage
-        const configData = localStorage.getItem(`quiz_config_${itemId}`);
-        const config = configData ? JSON.parse(configData) : undefined;
-        await handleQuizSave({ title: finalTitle, questions: JSON.parse(quizData), config });
-      }
-    } else if (normalizedCategory === "tugas") {
-      const tugasData = localStorage.getItem(`tugas_builder_${itemId}`);
-      if (tugasData) {
-        const parsed = JSON.parse(tugasData);
-        await handleTugasSave({
-          title: finalTitle,
-          blocks: parsed.blocks || [],
-          config: parsed.config || {},
-          startTime: parsed.startTime || "",
-          deadline: parsed.deadline || "",
-        });
-      }
-    }
+    const draft = readDraftToSave(normalizedCategory, itemId, titleKey, itemName);
+    if (draft?.kind === "article") await handleArticleSave(draft.data);
+    else if (draft?.kind === "quiz") await handleQuizSave(draft.data);
+    else if (draft?.kind === "tugas") await handleTugasSave(draft.data);
   };
 
   return (
