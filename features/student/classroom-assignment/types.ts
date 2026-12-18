@@ -25,7 +25,10 @@ export interface SubmittedAnswer {
 export interface AssignmentSubmission {
   submission_id?: number;
   status?: string;
-  graded_at?: string;
+  graded_at?: string | null;
+  is_graded?: boolean;
+  can_edit?: boolean;
+  is_past_deadline?: boolean;
   last_attempted_at?: string;
   attempted_at?: string;
   submitted_at?: string;

@@ -4,6 +4,7 @@ import { getAssignmentDetailStudent, getMySubmissionStudent, submitAssignmentStu
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+import { submissionState } from "../submissionState";
 import { serializeFileAnswer } from "@/app/lib/formatFile";
 import type { AssignmentSubmission, ClassroomAssignmentData, SubmittedAnswer } from "../types";
 
@@ -33,9 +34,11 @@ export function useClassroomAssignment(classroomId: string, assignmentId: string
         try {
           const response = await getMySubmissionStudent(classroomId, assignmentId);
           const result: AssignmentSubmission = response.data?.data ?? response.data;
-          if (active && result?.submission_id && result.answers?.length) setSubmission(result);
-        } catch {
-          // Kelas yang belum memiliki pengumpulan tetap dapat membuka tugas.
+          if (active) setSubmission(result?.submission_id ? result : null);
+        } catch (failure) {
+          // API mengembalikan 404 bila mahasiswa belum mengumpulkan tugas.
+          if ((failure as { status?: number })?.status !== 404) throw failure;
+          if (active) setSubmission(null);
         }
 
         if (active) setState("ready");
@@ -79,6 +82,10 @@ export function useClassroomAssignment(classroomId: string, assignmentId: string
       return false;
     }
 
+    if (!submissionState(submission, overdue).editable) {
+      toast.error("Jawaban ini tidak dapat diubah.");
+      return false;
+    }
     sending.current = true;
     setPending(true);
     try {
@@ -96,7 +103,7 @@ export function useClassroomAssignment(classroomId: string, assignmentId: string
       }
 
       const response = await submitAssignmentStudent(classroomId, assignmentId, { answers });
-      setSubmission(response.data ?? response);
+      setSubmission(response.data?.data ?? response.data ?? response);
       toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
       return true;
     } catch (failure) {
