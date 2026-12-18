@@ -7,13 +7,10 @@ import {
   createContent,
   createSection,
   createSubSection,
-  findSectionOfSubSection,
   inList,
-  inMap,
   isLeafType,
   loadSectionTree,
   mapApiToSections,
-  mapApiToSubSections,
   moveAndRenumber,
   publishSection,
   readSectionRoute,
@@ -29,6 +26,7 @@ import {
   saveRealContentId,
   saveRealSubSectionId,
   saveSectionType,
+  sectionOfSubSection,
   sectionEditorUrl,
   subSectionEditorUrl,
   toApiContentType,
@@ -70,7 +68,7 @@ const section = (id: number, subs: SubSection[] = [], type: Section["type"] = "S
 
 // ── Pemetaan respons ──
 
-test("pemetaan respons BE ke daftar section dan peta sub-section", () => {
+test("pemetaan respons BE ke satu daftar section bertingkat", () => {
   const sections = mapApiToSections(apiTree);
   assert.deepEqual(sections[0], {
     id: 1, name: "Pengenalan", type: "SECTION", sort_order: 1, is_published: true,
@@ -78,7 +76,7 @@ test("pemetaan respons BE ke daftar section dan peta sub-section", () => {
   });
   assert.equal(sections[1].sort_order, 0);
   assert.equal(sections[1].is_published, false);
-  assert.deepEqual(mapApiToSubSections(apiTree), { 1: sections[0].subSections, 2: [] });
+  assert.deepEqual(sections[1].subSections, []);
 });
 
 test("tipe daun dan tipe API section/konten sama dengan cabang lama", () => {
@@ -96,64 +94,47 @@ test("pindah urutan menomori ulang 1..n; payload urutan dari posisi", () => {
   assert.deepEqual(toOrderPayload(moved), [{ id: 3, sort_order: 1 }, { id: 1, sort_order: 2 }, { id: 2, sort_order: 3 }]);
 });
 
-test("tambah konten, ganti ID sementara, lalu hapus: peta dan daftar tetap sama isinya", () => {
-  const map = { 1: [sub(11, [item(111)], null)], 2: [sub(21)] };
-  const list = [section(1, map[1]), section(2, map[2])];
+test("tambah konten, ganti ID sementara, lalu hapus; section lain tidak berubah isinya", () => {
+  const list = [section(1, [sub(11, [item(111)], null)]), section(2, [sub(21)])];
   const temp = item(1700000000000);
-  const addedMap = inMap.addItem(map, 11, temp, "article");
-  const addedList = inList.addItem(list, 11, temp, "article");
-  assert.deepEqual(addedMap[1][0].items.map((i) => i.id), [111, temp.id]);
-  assert.equal(addedMap[1][0].category, "article");
-  assert.deepEqual(addedList[0].subSections, addedMap[1]);
+  const added = inList.addItem(list, 11, temp, "article");
+  assert.deepEqual(added[0].subSections[0].items.map((i) => i.id), [111, temp.id]);
+  assert.equal(added[0].subSections[0].category, "article");
+  assert.deepEqual(added[1], list[1]);
 
-  const realMap = inMap.replaceItemId(addedMap, 11, temp, 555);
-  const realList = inList.replaceItemId(addedList, 11, temp, 555);
-  assert.deepEqual(realMap[1][0].items.map((i) => i.id), [111, 555]);
-  assert.deepEqual(realList[0].subSections, realMap[1]);
-
-  assert.deepEqual(inMap.removeItem(realMap, 11, 555)[1][0].items.map((i) => i.id), [111]);
-  assert.deepEqual(inList.removeItem(realList, 11, 555)[0].subSections[0].items.map((i) => i.id), [111]);
+  const real = inList.replaceItemId(added, 11, temp, 555);
+  assert.deepEqual(real[0].subSections[0].items.map((i) => i.id), [111, 555]);
+  assert.deepEqual(inList.removeItem(real, 11, 555)[0].subSections[0].items.map((i) => i.id), [111]);
 });
 
 test("kategori sub-section lama tidak ditimpa saat menambah konten", () => {
-  const map = { 1: [sub(11, [], "quiz")] };
-  assert.equal(inMap.addItem(map, 11, item(1), "article")[1][0].category, "quiz");
+  const list = [section(1, [sub(11, [], "quiz")])];
+  assert.equal(inList.addItem(list, 11, item(1), "article")[0].subSections[0].category, "quiz");
 });
 
 test("tambah sub-section, ganti ID sementara, lalu batalkan", () => {
-  const map = { 1: [sub(11)] };
-  const list = [section(1, map[1]), section(2)];
+  const list = [section(1, [sub(11)]), section(2)];
   const temp = sub(1700000000001);
-  const addedMap = inMap.addSubSection(map, 1, temp);
-  const addedList = inList.addSubSection(list, 1, temp);
-  assert.deepEqual(addedMap[1].map((s) => s.id), [11, temp.id]);
-  assert.deepEqual(addedList[0].subSections.map((s) => s.id), [11, temp.id]);
-  assert.deepEqual(inMap.addSubSection({}, 3, temp), { 3: [temp] });
-
-  const realMap = inMap.replaceSubSectionId(addedMap, 1, temp.id, 77);
-  const realList = inList.replaceSubSectionId(addedList, 1, temp.id, 77);
-  assert.deepEqual(realMap[1].map((s) => s.id), [11, 77]);
-  assert.deepEqual(realList[0].subSections.map((s) => s.id), [11, 77]);
-
-  assert.deepEqual(inMap.removeSubSection(realMap, 77), { 1: [map[1][0]] });
-  assert.deepEqual(inList.removeSubSection(realList, 77)[0].subSections.map((s) => s.id), [11]);
+  const added = inList.addSubSection(list, 1, temp);
+  assert.deepEqual(added[0].subSections.map((s) => s.id), [11, temp.id]);
+  assert.deepEqual(added[1], list[1]);
+  const real = inList.replaceSubSectionId(added, 1, temp.id, 77);
+  assert.deepEqual(real[0].subSections.map((s) => s.id), [11, 77]);
+  assert.deepEqual(inList.removeSubSection(real, 77)[0].subSections.map((s) => s.id), [11]);
 });
 
 test("hapus section, publikasi, susun ulang sub-section dan konten", () => {
   const list = [section(1, [sub(11, [item(1, 1), item(2, 2)]), sub(12)]), section(2)];
-  const map = { 1: list[0].subSections, 2: [] };
   assert.deepEqual(inList.removeSection(list, 1).map((s) => s.id), [2]);
   assert.equal(inList.setPublished(list, 2, false)[1].is_published, false);
   assert.equal(inList.setPublished(list, 2, false)[0].is_published, true);
 
-  const subs = moveAndRenumber(map[1], 1, 0);
-  assert.deepEqual(inMap.setSubSections(map, 1, subs)[1].map((s) => s.id), [12, 11]);
+  const subs = moveAndRenumber(list[0].subSections, 1, 0);
   assert.deepEqual(inList.setSubSections(list, 1, subs)[0].subSections.map((s) => s.id), [12, 11]);
 
-  assert.equal(findSectionOfSubSection(map, 11), 1);
-  assert.ok(Number.isNaN(findSectionOfSubSection(map, 99)));
-  const items = moveAndRenumber(map[1][0].items, 1, 0);
-  assert.deepEqual(inMap.setItems(map, 1, 0, items)[1][0].items.map((i) => i.id), [2, 1]);
+  assert.equal(sectionOfSubSection(list, 11)?.id, 1);
+  assert.equal(sectionOfSubSection(list, 99), undefined);
+  const items = moveAndRenumber(list[0].subSections[0].items, 1, 0);
   assert.deepEqual(inList.setItems(list, 11, items)[0].subSections[0].items.map((i) => i.id), [2, 1]);
 });
 

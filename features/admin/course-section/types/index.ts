@@ -32,7 +32,6 @@ export interface Section {
   subSections: SubSection[];
 }
 
-export type SubSectionMap = Record<number, SubSection[]>;
 export type OrderEntry = { id: number; sort_order: number };
 
 // Respons BE (snake_case).
