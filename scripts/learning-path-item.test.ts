@@ -24,12 +24,13 @@ import {
   saveLearningItemOrder,
 } from "../features/admin/learning-path/services/learningItemService";
 import {
-  itemPreviewHref,
+  itemPreview,
   previewRoute,
   reorderItems,
   toSortPayload,
   validateLearningItem,
 } from "../features/admin/learning-path/utils/learningItem";
+import { commitItemOrder } from "../features/admin/learning-path/utils/itemOrder";
 import { emptyInfo, toLearningPathInfo } from "../features/admin/learning-path/utils/learningPathInfo";
 import { canSubmitLoaded } from "../features/admin/learning-path/utils/loadError";
 import type { LearningItem } from "../features/admin/learning-path/types";
@@ -203,23 +204,42 @@ test("preview memuat pohon section tiap kursus; respons BE berbentuk objek mengh
     "/api/v3/admin/sections?course_id=80": { data: tree },
   });
   const routes = await loadPreviewRoutes([70, 80]);
-  assert.deepEqual(routes, { 70: "/kursus/70/quiz/2", 80: "/kursus/80/quiz/2" });
+  assert.deepEqual(routes, { 70: { href: "/kursus/70/quiz/2" }, 80: { href: "/kursus/80/quiz/2" } });
   assert.deepEqual(calls.map(call => call.url), [
     "/api/v3/admin/sections?course_id=70",
     "/api/v3/admin/sections?course_id=80",
   ]);
-  assert.equal(itemPreviewHref(item(7, 1), routes ?? {}), "/kursus/70/quiz/2");
+  assert.deepEqual(itemPreview(item(7, 1), routes ?? {}), { href: "/kursus/70/quiz/2" });
 });
 
-test("preview: respons array menghasilkan rute, kursus yang gagal dilewati, daftar kosong tanpa request", async t => {
+test("preview: subbagian pertama ber-ID selain 1, kursus tanpa materi, dan kursus gagal dimuat tidak memakai ID buatan", async t => {
   const calls = respondByUrl(t, {
-    "/api/v3/admin/sections?course_id=70": { data: [{ id: 2, type: "QUIZ" }] },
-    "/api/v3/admin/sections?course_id=90": { data: [{ id: 1, type: "SECTION", sub_sections: [{ id: 5 }] }] },
+    "/api/v3/admin/sections?course_id=20": {
+      data: {
+        final_quiz_section_id: 9,
+        sections: [
+          { id: 9, type: "QUIZ", sort_order: 3 },
+          { id: 4, type: "SECTION", sort_order: 1, sub_sections: [{ id: 12, sort_order: 2 }, { id: 11, sort_order: 1 }] },
+        ],
+      },
+    },
+    "/api/v3/admin/sections?course_id=30": { data: { final_quiz_section_id: null, sections: [] } },
   });
-  const routes = await loadPreviewRoutes([70, 80, 90]);
-  assert.deepEqual(routes, { 70: "/kursus/70/quiz/2", 90: "/kursus/90/sub-section/5" });
-  assert.equal(itemPreviewHref(item(7, 1), routes ?? {}), "/kursus/70/quiz/2");
+  const routes = await loadPreviewRoutes([20, 30, 40]);
+  assert.deepEqual(routes, {
+    20: { href: "/kursus/20/sub-section/11" },
+    30: { unavailable: "empty" },
+    40: { unavailable: "failed" },
+  });
   assert.equal(calls.length, 3);
+  assert.deepEqual(itemPreview(item(3, 1), routes ?? {}), { unavailable: "empty" });
+  assert.deepEqual(itemPreview(item(4, 1), routes ?? {}), { unavailable: "failed" });
+  assert.equal(itemPreview(item(5, 1), routes ?? {}), undefined);
+  assert.deepEqual(itemPreview({ ...item(6, 1), course: undefined as never }, {}), { unavailable: "empty" });
+  t.mock.restoreAll();
+
+  respondByUrl(t, { "/api/v3/admin/sections?course_id=70": { data: { sections: [{ id: 2, type: "Assignment", sort_order: 1 }] } } });
+  assert.deepEqual(await loadPreviewRoutes([70]), { 70: { href: "/kursus/70/assignment/2" } });
   t.mock.restoreAll();
 
   const none = recordRequests(t);
@@ -376,4 +396,41 @@ test("validasi tambah item: judul dan deskripsi di-trim", () => {
     title: "Judul wajib diisi",
     description: "Deskripsi wajib diisi",
   });
+});
+
+// ── #54: batal, gagal simpan, dan berhasil simpan urutan ──
+
+test("urutan: batal kembali ke urutan tersimpan tanpa mengirim request simpan", async t => {
+  const calls = recordRequests(t);
+  const saved = [item(1, 1), item(2, 2)];
+  const dragged = reorderItems(saved, 1, 0);
+  assert.deepEqual(dragged.map(entry => entry.id), [2, 1]);
+  // Batal di hook memanggil setItems(savedOrder.current) saja.
+  assert.deepEqual(saved.map(entry => entry.id), [1, 2]);
+  assert.deepEqual(calls, []);
+});
+
+test("urutan: gagal simpan memulihkan urutan tersimpan dan membawa pesan galat", async () => {
+  const saved = [item(1, 1), item(2, 2)];
+  const dragged = reorderItems(saved, 1, 0);
+  const outcome = await commitItemOrder(dragged, saved, async () => {
+    throw { status: 500, data: { meta: { message: "Server sibuk" } } };
+  });
+  assert.equal(outcome.ok, false);
+  assert.deepEqual(outcome.items.map(entry => entry.id), [1, 2]);
+  assert.equal(outcome.saved, saved);
+  assert.equal(outcome.message, "Server sibuk");
+});
+
+test("urutan: berhasil simpan mengirim urutan baru dan menjadikannya urutan tersimpan", async t => {
+  const calls = recordRequests(t, { meta: { message: "Urutan disimpan" } });
+  const saved = [item(1, 1), item(2, 2)];
+  const dragged = reorderItems(saved, 1, 0);
+  const outcome = await commitItemOrder(dragged, saved, next => saveLearningItemOrder(5, next));
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.message, "Urutan disimpan");
+  assert.deepEqual(outcome.saved.map(entry => entry.id), [2, 1]);
+  assert.deepEqual(calls, [
+    { method: "PUT", url: ITEMS, body: { learning_items: [{ id: 2, sort_order: 1 }, { id: 1, sort_order: 2 }] } },
+  ]);
 });

@@ -8,6 +8,7 @@ import {
   removeLearningItem,
   saveLearningItemOrder,
 } from "../services/learningItemService";
+import { commitItemOrder } from "../utils/itemOrder";
 import { reorderItems } from "../utils/learningItem";
 import { loadErrorKind } from "../utils/loadError";
 import type { LearningItem, LoadErrorKind, PreviewRoutes } from "../types";
@@ -20,13 +21,16 @@ export function useLearningItems(pathId: number) {
   const [deleteId, setDeleteId] = useState(0);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
-  const orderBeforeDrag = useRef<LearningItem[] | null>(null);
+  const savedOrder = useRef<LearningItem[]>([]);
 
   const refresh = useCallback(async () => {
     try {
       setIsLoading(true);
       const result = await loadLearningItems(pathId);
-      if (result) setItems(result);
+      if (result) {
+        setItems(result);
+        savedOrder.current = result;
+      }
       setLoadError(result ? null : "other");
     } catch (error) {
       setLoadError(loadErrorKind(error));
@@ -42,10 +46,14 @@ export function useLearningItems(pathId: number) {
   // Bergantung pada daftar kursus, bukan items: mengubah urutan tidak memuat ulang pohon section.
   const courseKey = items.map(item => item.course?.id ?? "").join(",");
   useEffect(() => {
+    let cancelled = false;
     const courseIds = courseKey.split(",").map(Number).filter(Boolean);
     loadPreviewRoutes(courseIds).then(routes => {
-      if (routes) setPreviewRoutes(routes);
+      if (routes && !cancelled) setPreviewRoutes(routes);
     });
+    return () => {
+      cancelled = true;
+    };
   }, [courseKey]);
 
   const openDelete = (itemId: number) => {
@@ -66,26 +74,23 @@ export function useLearningItems(pathId: number) {
   };
 
   const cancelSort = () => {
-    if (orderBeforeDrag.current) setItems(orderBeforeDrag.current);
-    orderBeforeDrag.current = null;
+    setItems(savedOrder.current);
     setSortOpen(false);
   };
 
   const handleDragEnd = (result: DropResult) => {
     if (!result.destination || result.destination.index === result.source.index) return;
-    orderBeforeDrag.current ??= items;
     setItems(reorderItems(items, result.source.index, result.destination.index));
     setSortOpen(true);
   };
 
   const confirmSort = async () => {
-    try {
-      toast.success(await saveLearningItemOrder(pathId, items));
-      orderBeforeDrag.current = null;
-      setSortOpen(false);
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "Gagal memperbarui urutan"));
-    }
+    const outcome = await commitItemOrder(items, savedOrder.current, next => saveLearningItemOrder(pathId, next));
+    savedOrder.current = outcome.saved;
+    setItems(outcome.items);
+    setSortOpen(false);
+    if (outcome.ok) toast.success(outcome.message);
+    else toast.error(outcome.message);
   };
 
   return {

@@ -30,6 +30,7 @@ import {
   isUnprocessable,
   toCategoryPills,
 } from "../features/admin/learning-path/utils/learningPathList";
+import { createLatestGate, runLatest } from "../features/admin/learning-path/utils/latestRequest";
 import { canSubmitLoaded, loadErrorKind } from "../features/admin/learning-path/utils/loadError";
 
 type Call = { method: string; url: string; body?: unknown };
@@ -442,4 +443,65 @@ test("cabang 422 mengenali galat {status} dari request.ts dan galat axios mentah
   assert.equal(isUnprocessable({ status: 500, data: {}, body: {} }), false);
   assert.equal(isUnprocessable(null), false);
   assert.equal(isUnprocessable(new Error("x")), false);
+});
+
+// ── #53: hanya permintaan terbaru yang boleh mengubah daftar ──
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (error: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+function track() {
+  const events: string[] = [];
+  return {
+    events,
+    handlers: (name: string) => ({
+      onData: (value: string) => events.push(`${name}:data:${value}`),
+      onError: () => events.push(`${name}:error`),
+      onSettled: () => events.push(`${name}:settled`),
+    }),
+  };
+}
+
+test("respons lama yang datang belakangan tidak menimpa hasil pencarian terbaru", async () => {
+  const gate = createLatestGate();
+  const { events, handlers } = track();
+  const awal = deferred<string>();
+  const cari = deferred<string>();
+  const runAwal = runLatest(gate, () => awal.promise, handlers("awal"));
+  const runCari = runLatest(gate, () => cari.promise, handlers("cari"));
+  cari.resolve("0 hasil");
+  await runCari;
+  awal.resolve("6 hasil");
+  await runAwal;
+  assert.deepEqual(events, ["cari:data:0 hasil", "cari:settled"]);
+});
+
+test("permintaan lama yang gagal setelah permintaan terbaru berhasil tidak memunculkan galat", async () => {
+  const gate = createLatestGate();
+  const { events, handlers } = track();
+  const lama = deferred<string>();
+  const baru = deferred<string>();
+  const runLama = runLatest(gate, () => lama.promise, handlers("lama"));
+  const runBaru = runLatest(gate, () => baru.promise, handlers("baru"));
+  baru.resolve("tab arsip");
+  await runBaru;
+  lama.reject({ request: {} });
+  await runLama;
+  assert.deepEqual(events, ["baru:data:tab arsip", "baru:settled"]);
+});
+
+test("permintaan terbaru yang gagal tetap menampilkan galat dan mengakhiri memuat", async () => {
+  const gate = createLatestGate();
+  const { events, handlers } = track();
+  await runLatest(gate, async () => {
+    throw new Error("x");
+  }, handlers("satu"));
+  assert.deepEqual(events, ["satu:error", "satu:settled"]);
 });

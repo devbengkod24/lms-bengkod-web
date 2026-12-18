@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "rea
 import Cookies from "js-cookie";
 import { loadCategoryOptions, loadLearningPaths } from "../services/learningPathService";
 import { DEFAULT_PAGE_SIZE, toCategoryPills } from "../utils/learningPathList";
+import { createLatestGate, runLatest } from "../utils/latestRequest";
 import { loadErrorKind } from "../utils/loadError";
 import type { CategoryOption, LearningPathList, LearningPathTab, LoadErrorKind } from "../types";
 
@@ -20,6 +21,7 @@ export function useLearningPathList() {
   const [pageSize, setPageSize] = useState<number>(DEFAULT_PAGE_SIZE);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<LoadErrorKind | null>(null);
+  const [gate] = useState(createLatestGate);
 
   useEffect(() => {
     loadCategoryOptions().then(options => {
@@ -30,23 +32,28 @@ export function useLearningPathList() {
   const pills = useMemo(() => toCategoryPills(categoryOptions), [categoryOptions]);
 
   const fetchData = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      if (!accessToken) {
-        throw new Error("Access token not found");
+    setIsLoading(true);
+    await runLatest(
+      gate,
+      async () => {
+        if (!accessToken) {
+          throw new Error("Access token not found");
+        }
+        return loadLearningPaths({ search: searchTerm, page: currentPage, pageSize, tab, categoryId }, role);
+      },
+      {
+        onData: response => {
+          if (response) {
+            setList(response);
+            setTotalPages(response.meta?.pagination?.total_pages ?? 1);
+          }
+          setLoadError(response ? null : "other");
+        },
+        onError: error => setLoadError(loadErrorKind(error)),
+        onSettled: () => setIsLoading(false),
       }
-      const response = await loadLearningPaths({ search: searchTerm, page: currentPage, pageSize, tab, categoryId }, role);
-      if (response) {
-        setList(response);
-        setTotalPages(response.meta?.pagination?.total_pages ?? 1);
-      }
-      setLoadError(response ? null : "other");
-    } catch (error) {
-      setLoadError(loadErrorKind(error));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [role, searchTerm, accessToken, currentPage, pageSize, tab, categoryId]);
+    );
+  }, [gate, role, searchTerm, accessToken, currentPage, pageSize, tab, categoryId]);
 
   useEffect(() => {
     fetchData();

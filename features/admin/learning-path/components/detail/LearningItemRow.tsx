@@ -1,8 +1,9 @@
 import Link from "next/link";
 import type { DraggableProvided, DraggableStateSnapshot } from "@hello-pangea/dnd";
-import { itemPreviewHref } from "../../utils/learningItem";
+import { itemPreview } from "../../utils/learningItem";
 import type { LearningItem, PreviewRoutes } from "../../types";
 import { CourseThumbnail } from "./CourseThumbnail";
+import { ItemPreviewButton } from "./ItemPreviewButton";
 
 interface LearningItemRowProps {
   item: LearningItem;
@@ -105,25 +106,7 @@ export function LearningItemRow({ item, index, provided, snapshot, learningPathI
 
       {/* Action Buttons */}
       <div className="flex items-center gap-1.5 shrink-0">
-        <Link
-          href={itemPreviewHref(item, previewRoutes)}
-          title="Preview Materi Kursus"
-          aria-label={`Preview materi ${item.title} (tab baru)`}
-          target="_blank"
-          className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 hover:text-blue-700 hover:border-blue-300 flex items-center justify-center transition-all duration-150"
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          >
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-        </Link>
+        <ItemPreviewButton route={itemPreview(item, previewRoutes)} title={item.title} />
         <Link
           href={`${learningPathId}/${item.id}/edit`}
           title="Edit Langkah"

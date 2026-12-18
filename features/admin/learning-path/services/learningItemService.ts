@@ -40,10 +40,10 @@ export async function loadPreviewRoutes(courseIds: number[]): Promise<PreviewRou
     courseIds.map(async (courseId) => {
       try {
         const response = await getAdminSectionCourse(String(courseId));
-        const route = previewRoute(courseId, response.data);
-        if (route) routes[courseId] = route;
+        const href = previewRoute(courseId, response.data);
+        routes[courseId] = href ? { href } : { unavailable: "empty" };
       } catch {
-        // fallback ke rute bawaan
+        routes[courseId] = { unavailable: "failed" };
       }
     })
   );

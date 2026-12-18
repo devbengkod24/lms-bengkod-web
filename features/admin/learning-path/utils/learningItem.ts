@@ -2,6 +2,7 @@ import type {
   LearningItem,
   LearningItemErrors,
   LearningItemFormValues,
+  PreviewRoute,
   PreviewRoutes,
   SectionNode,
 } from "../types";
@@ -43,10 +44,9 @@ export function previewRoute(courseId: number, data: unknown): string | undefine
   return undefined;
 }
 
-export function itemPreviewHref(item: LearningItem, routes: PreviewRoutes): string {
-  return item.course?.id && routes[item.course.id]
-    ? routes[item.course.id]
-    : `/kursus/${item.course?.id}/sub-section/1`;
+export function itemPreview(item: LearningItem, routes: PreviewRoutes): PreviewRoute | undefined {
+  const courseId = item.course?.id;
+  return courseId ? routes[courseId] : { unavailable: "empty" };
 }
 
 export function validateLearningItem(form: LearningItemFormValues): LearningItemErrors {
