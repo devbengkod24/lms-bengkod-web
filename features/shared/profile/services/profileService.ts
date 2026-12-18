@@ -3,7 +3,6 @@ import { getProfile } from "@/app/api/general";
 import type { UserProfile } from "../types";
 
 export async function fetchUserProfile(): Promise<UserProfile> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const res: any = await getProfile();
   const d = res?.data ?? {};
   return {

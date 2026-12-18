@@ -99,8 +99,8 @@ export function useProfile() {
     setIsSavingPhone(true);
     try {
       const res = await updateAssistantPhone(cleaned === "" ? null : trimmed);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const updatedPhone: string | null = (res as any)?.data?.phone ?? null;
+      const updatedPhone: string | null =
+        (res as { data?: { phone?: string | null } })?.data?.phone ?? null;
       setProfile((prev) => (prev ? { ...prev, phone: updatedPhone } : prev));
       setPhoneInput(updatedPhone ?? "");
       toast.success(getApiSuccessMessage(res, "Berhasil memperbarui nomor telepon"));
