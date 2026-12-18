@@ -1,27 +1,22 @@
 import { formatTugasDate as formatDate, readTugasSoal } from "../../utils/previewData";
-import type { PreviewBlock, PreviewCategory } from "../../types";
-import { PreviewCategoryBadge as CategoryBadge } from "./PreviewCategoryBadge";
+import type { PreviewBlock } from "../../types";
 import { TugasBlocks } from "./TugasBlocks";
 
 interface TugasPreviewProps {
   itemId: string;
-  category: PreviewCategory;
   title: string;
   startTime: string;
   deadline: string;
   blocks: PreviewBlock[];
 }
 
-export function TugasPreview({ itemId, category, title, startTime, deadline, blocks }: TugasPreviewProps) {
+export function TugasPreview({ itemId, title, startTime, deadline, blocks }: TugasPreviewProps) {
   const soal = readTugasSoal(itemId);
 
   return (
     <>
       {/* TASK HEADER - Reference Design */}
       <div className="mb-6">
-        <div className="flex items-center gap-2 mb-3">
-          <CategoryBadge type={category} />
-        </div>
         <h2 className="text-2xl font-bold text-[#0F172A] mb-1">{title || "Tanpa Judul"}</h2>
         {/* Date Pills - Outlined style */}
         <div className="flex flex-wrap gap-3">
