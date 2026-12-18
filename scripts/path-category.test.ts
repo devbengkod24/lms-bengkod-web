@@ -16,7 +16,7 @@ import {
   removePathCategory,
   savePathCategory,
 } from "../features/admin/path-category/services/pathCategoryService";
-import { rowNumber, toListResult } from "../features/admin/path-category/utils/pathCategoryList";
+import { listRange, rowNumber, toListResult, visiblePages } from "../features/admin/path-category/utils/pathCategoryList";
 import { loadErrorKind } from "../features/admin/path-category/utils/loadError";
 import { canSubmitPathCategory, toPathCategoryForm } from "../features/admin/path-category/utils/pathCategoryForm";
 
@@ -116,9 +116,22 @@ test("hasil daftar: tanpa data diabaikan, tanpa paginasi dianggap 1 halaman", ()
   assert.equal(toListResult(undefined), undefined);
   assert.equal(toListResult({ meta: {} } as never), undefined);
   const rows = [{ id: 1, name: "Web", description: null }];
-  assert.deepEqual(toListResult({ data: rows } as never), { rows, totalPages: 1 });
+  assert.deepEqual(toListResult({ data: rows } as never), { rows, totalPages: 1, total: 1 });
   const meta = { pagination: { total: 25, per_page: 10, current_page: 1, total_pages: 3 } };
-  assert.deepEqual(toListResult({ data: rows, meta } as never), { rows, totalPages: 3 });
+  assert.deepEqual(toListResult({ data: rows, meta } as never), { rows, totalPages: 3, total: 25 });
+});
+
+test("keterangan footer menghitung rentang baris dari halaman dan total", () => {
+  assert.equal(listRange(1, 10, 6, 6), "Menampilkan 1–6 dari 6 kategori");
+  assert.equal(listRange(3, 10, 5, 25), "Menampilkan 21–25 dari 25 kategori");
+  assert.equal(listRange(1, 10, 0, 0), "Menampilkan 0 dari 0 kategori");
+});
+
+test("tombol halaman: semua bila sedikit, dipotong elipsis bila banyak", () => {
+  assert.deepEqual(visiblePages(1, 2), [1, 2]);
+  assert.deepEqual(visiblePages(1, 8), [1, 2, 3, null, 8]);
+  assert.deepEqual(visiblePages(5, 8), [1, null, 4, 5, 6, null, 8]);
+  assert.deepEqual(visiblePages(8, 8), [1, null, 6, 7, 8]);
 });
 
 test("nomor baris mengikuti halaman dan ukuran halaman", () => {
