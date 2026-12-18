@@ -133,38 +133,16 @@ export function ImageAssetTable({
                 </td>
                 <td className="px-4 py-3 pr-5">
                   <div className="flex justify-end gap-1.5">
-                    <button
-                      type="button"
-                      aria-label={`Salin URL ${item.title}`}
-                      onClick={() => handleCopy(item.fullUrl)}
-                      className={`${iconBtn} border-line text-muted-foreground hover:border-navy100 hover:bg-navy50 hover:text-navy800`}
-                    >
+                    <button type="button" aria-label={`Salin URL ${item.title}`} onClick={() => handleCopy(item.fullUrl)} className={`${iconBtn} border-line text-muted-foreground hover:border-navy100 hover:bg-navy50 hover:text-navy800`}>
                       <RiFileCopyLine size={16} aria-hidden />
                     </button>
-                    <button
-                      type="button"
-                      aria-label={`Lihat gambar ${item.title}`}
-                      onClick={() => onPreview(item)}
-                      className={`${iconBtn} border-line text-muted-foreground hover:border-navy100 hover:bg-navy50 hover:text-navy800`}
-                    >
+                    <button type="button" aria-label={`Lihat gambar ${item.title}`} onClick={() => onPreview(item)} className={`${iconBtn} border-line text-muted-foreground hover:border-navy100 hover:bg-navy50 hover:text-navy800`}>
                       <RiEyeLine size={16} aria-hidden />
                     </button>
-                    <Link
-                      href={{
-                        pathname: `${basePath}/tambah`,
-                        query: { idImage: item.id, status: "edit" },
-                      }}
-                      aria-label={`Edit gambar ${item.title}`}
-                      className={`${iconBtn} border-line text-muted-foreground hover:border-navy100 hover:bg-navy50 hover:text-navy800`}
-                    >
+                    <Link href={{ pathname: `${basePath}/tambah`, query: { idImage: item.id, status: "edit" } }} aria-label={`Edit gambar ${item.title}`} className={`${iconBtn} border-line text-muted-foreground hover:border-navy100 hover:bg-navy50 hover:text-navy800`}>
                       <RiEditLine size={16} aria-hidden />
                     </Link>
-                    <button
-                      type="button"
-                      aria-label={`Hapus gambar ${item.title}`}
-                      onClick={() => onDelete(item)}
-                      className={`${iconBtn} border-line text-danger hover:border-red-200 hover:bg-red-50`}
-                    >
+                    <button type="button" aria-label={`Hapus gambar ${item.title}`} onClick={() => onDelete(item)} className={`${iconBtn} border-line text-danger hover:border-red-200 hover:bg-red-50`}>
                       <RiDeleteBinLine size={16} aria-hidden />
                     </button>
                   </div>

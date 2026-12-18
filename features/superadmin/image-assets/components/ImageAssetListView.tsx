@@ -2,17 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  RiAddLine,
-  RiArrowLeftSLine,
-  RiArrowRightSLine,
-  RiSearchLine,
-} from "@remixicon/react";
+import { RiAddLine, RiSearchLine } from "@remixicon/react";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import Modal from "@/features/shared/components/Modal";
 import { useImageAssetList } from "../hooks/useImageAssetList";
 import type { ImageFormatFilter } from "../types";
+import { DeleteImageAssetModal, ImageAssetPagination } from "./ImageAssetListFooter";
 import { ImageAssetTable } from "./ImageAssetTable";
 import { ImagePreviewModal } from "./ImagePreviewModal";
 
@@ -23,21 +18,6 @@ const FORMAT_FILTERS: { key: ImageFormatFilter; label: string }[] = [
   { key: "svg", label: "SVG" },
   { key: "webp", label: "WEBP" },
 ];
-
-const pageBtn =
-  "inline-grid size-8 place-items-center rounded-lg border border-line bg-white text-[13px] text-ink transition-colors hover:bg-navy50 disabled:cursor-not-allowed disabled:opacity-40";
-
-function getPages(current: number, total: number): (number | null)[] {
-  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
-  const pages: (number | null)[] = [1];
-  if (current > 3) pages.push(null);
-  for (let p = Math.max(2, current - 1); p <= Math.min(total - 1, current + 1); p += 1) {
-    pages.push(p);
-  }
-  if (current < total - 2) pages.push(null);
-  pages.push(total);
-  return pages;
-}
 
 export function ImageAssetListView() {
   const pathname = usePathname();
@@ -145,76 +125,27 @@ export function ImageAssetListView() {
           onDelete={openDeleteModal}
         />
 
-        {pagination && pagination.total_pages > 0 && (
-          <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-[13px] text-muted-foreground sm:px-5">
-            <span>
-              {images.length ? `Menampilkan ${start}–${end} dari ${total} berkas` : "Menampilkan 0 berkas"}
-            </span>
-            <nav aria-label="Halaman Aset Gambar" className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                className={pageBtn}
-                aria-label="Halaman sebelumnya"
-                disabled={currentPage <= 1}
-                onClick={() => setCurrentPage(currentPage - 1)}
-              >
-                <RiArrowLeftSLine size={16} aria-hidden />
-              </button>
-              {getPages(currentPage, pagination.total_pages).map((page, idx) =>
-                page === null ? (
-                  <span key={`gap-${idx}`} className="px-1 text-muted-foreground">…</span>
-                ) : (
-                  <button
-                    type="button"
-                    key={page}
-                    aria-current={page === currentPage ? "page" : undefined}
-                    className={`${pageBtn} aria-[current=page]:border-navy800 aria-[current=page]:bg-navy800 aria-[current=page]:font-semibold aria-[current=page]:text-white`}
-                    onClick={() => setCurrentPage(page)}
-                  >
-                    {page}
-                  </button>
-                ),
-              )}
-              <button
-                type="button"
-                className={pageBtn}
-                aria-label="Halaman berikutnya"
-                disabled={currentPage >= pagination.total_pages}
-                onClick={() => setCurrentPage(currentPage + 1)}
-              >
-                <RiArrowRightSLine size={16} aria-hidden />
-              </button>
-            </nav>
-          </footer>
+        {pagination && (
+          <ImageAssetPagination
+            currentPage={currentPage}
+            totalPages={pagination.total_pages}
+            total={total}
+            count={images.length}
+            start={start}
+            end={end}
+            onPageChange={setCurrentPage}
+          />
         )}
       </div>
 
       <ImagePreviewModal item={previewItem} onClose={() => setPreviewItem(null)} />
 
-      <Modal isOpen={!!itemToDelete} onClose={closeDeleteModal} title="Konfirmasi Hapus">
-        <p className="pt-4 !text-sm text-text">
-          Apakah Anda yakin ingin menghapus aset gambar{" "}
-          <strong className="font-semibold text-ink">{itemToDelete?.title}</strong>?
-        </p>
-        <div className="mt-5 flex justify-end gap-2 text-[13px]">
-          <button
-            type="button"
-            onClick={closeDeleteModal}
-            disabled={isDeleting}
-            className="h-[38px] rounded-lg border border-lineStrong bg-white px-4 text-text hover:bg-navy50 disabled:opacity-50"
-          >
-            Batal
-          </button>
-          <button
-            type="button"
-            onClick={confirmDelete}
-            disabled={isDeleting}
-            className="h-[38px] rounded-lg bg-danger px-4 font-semibold text-white hover:opacity-90 disabled:opacity-50"
-          >
-            {isDeleting ? "Menghapus..." : "Hapus"}
-          </button>
-        </div>
-      </Modal>
+      <DeleteImageAssetModal
+        item={itemToDelete}
+        isDeleting={isDeleting}
+        onClose={closeDeleteModal}
+        onConfirm={confirmDelete}
+      />
 
       <ToastContainer />
     </section>

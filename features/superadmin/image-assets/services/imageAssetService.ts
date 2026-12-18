@@ -12,9 +12,7 @@ export async function listImageAssets(
   page: number,
   limit = 10,
 ): Promise<{ items: ImageAssetItem[]; pagination: ImagePaginationMeta }> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const res: any = await getAllImage(search, page, limit);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const items: ImageAssetItem[] = (res?.data ?? []).map((row: any) => ({
     id: row.id,
     title: row.title ?? "",
@@ -36,7 +34,6 @@ export async function listImageAssets(
 }
 
 export async function findImageAsset(id: string): Promise<ImageAssetItem> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const res: any = await findImageData(id);
   const d = res?.data ?? {};
   return {
