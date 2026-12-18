@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { DropResult } from "@hello-pangea/dnd";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
@@ -8,6 +8,7 @@ import {
   removeLearningItem,
   saveLearningItemOrder,
 } from "../services/learningItemService";
+import { commitItemOrder } from "../utils/itemOrder";
 import { reorderItems } from "../utils/learningItem";
 import { loadErrorKind } from "../utils/loadError";
 import type { LearningItem, LoadErrorKind, PreviewRoutes } from "../types";
@@ -20,12 +21,16 @@ export function useLearningItems(pathId: number) {
   const [deleteId, setDeleteId] = useState(0);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
+  const savedOrder = useRef<LearningItem[]>([]);
 
   const refresh = useCallback(async () => {
     try {
       setIsLoading(true);
       const result = await loadLearningItems(pathId);
-      if (result) setItems(result);
+      if (result) {
+        setItems(result);
+        savedOrder.current = result;
+      }
       setLoadError(result ? null : "other");
     } catch (error) {
       setLoadError(loadErrorKind(error));
@@ -38,11 +43,18 @@ export function useLearningItems(pathId: number) {
     refresh();
   }, [refresh]);
 
+  // Bergantung pada daftar kursus, bukan items: mengubah urutan tidak memuat ulang pohon section.
+  const courseKey = items.map(item => item.course?.id ?? "").join(",");
   useEffect(() => {
-    loadPreviewRoutes(items).then(routes => {
-      if (routes) setPreviewRoutes(routes);
+    let cancelled = false;
+    const courseIds = courseKey.split(",").map(Number).filter(Boolean);
+    loadPreviewRoutes(courseIds).then(routes => {
+      if (routes && !cancelled) setPreviewRoutes(routes);
     });
-  }, [items]);
+    return () => {
+      cancelled = true;
+    };
+  }, [courseKey]);
 
   const openDelete = (itemId: number) => {
     setDeleteOpen(true);
@@ -61,27 +73,29 @@ export function useLearningItems(pathId: number) {
     }
   };
 
-  const closeSort = () => setSortOpen(false);
+  const cancelSort = () => {
+    setItems(savedOrder.current);
+    setSortOpen(false);
+  };
 
-  // Batal di modal urutan tidak mengembalikan urutan lokal (perilaku lama, fix/ terpisah).
   const handleDragEnd = (result: DropResult) => {
-    if (!result.destination) return;
+    if (!result.destination || result.destination.index === result.source.index) return;
     setItems(reorderItems(items, result.source.index, result.destination.index));
     setSortOpen(true);
   };
 
   const confirmSort = async () => {
-    try {
-      toast.success(await saveLearningItemOrder(pathId, items));
-      closeSort();
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "Gagal memperbarui urutan"));
-    }
+    const outcome = await commitItemOrder(items, savedOrder.current, next => saveLearningItemOrder(pathId, next));
+    savedOrder.current = outcome.saved;
+    setItems(outcome.items);
+    setSortOpen(false);
+    if (outcome.ok) toast.success(outcome.message);
+    else toast.error(outcome.message);
   };
 
   return {
     items, isLoading, loadError, retry: refresh, previewRoutes, handleDragEnd,
     remove: { isOpen: deleteOpen, open: openDelete, close: closeDelete, confirm: confirmDelete },
-    sort: { isOpen: sortOpen, close: closeSort, confirm: confirmSort },
+    sort: { isOpen: sortOpen, close: cancelSort, confirm: confirmSort },
   };
 }

@@ -30,6 +30,7 @@ import {
   isUnprocessable,
   toCategoryPills,
 } from "../features/admin/learning-path/utils/learningPathList";
+import { createLatestGate, runLatest } from "../features/admin/learning-path/utils/latestRequest";
 import { canSubmitLoaded, loadErrorKind } from "../features/admin/learning-path/utils/loadError";
 
 type Call = { method: string; url: string; body?: unknown };
@@ -165,12 +166,12 @@ test("service daftar mengirim request yang sama dengan wrapper lama", async t =>
   await loadLearningPaths(query, "admin");
   await loadLearningPaths({ ...query, search: "web", page: 2, pageSize: 12, categoryId: 5 }, "superadmin");
   await loadLearningPaths({ ...query, tab: "archived" }, "admin");
-  await loadLearningPaths({ ...query, tab: "archived", search: "C++ & UI", categoryId: 5 }, "superadmin");
+  await loadLearningPaths({ ...query, tab: "archived", search: "C++ & UI #1%", categoryId: 5 }, "superadmin");
   assert.deepEqual(calls, [
     { method: "GET", url: `${LP}?search=&page=1&limit=8&per_page=8` },
     { method: "GET", url: `${LP}?search=web&page=2&limit=12&per_page=12&path_category_id=5` },
     { method: "GET", url: `${LP}?search=&page=1&limit=8&per_page=8${ARCHIVED}` },
-    { method: "GET", url: `${LP}?search=C++ & UI&page=1&limit=8&per_page=8${ARCHIVED}&path_category_id=5` },
+    { method: "GET", url: `${LP}?search=C%2B%2B%20%26%20UI%20%231%25&page=1&limit=8&per_page=8${ARCHIVED}&path_category_id=5` },
   ]);
 });
 
@@ -436,9 +437,71 @@ test("badge kategori kartu: tanpa nama atau Lainnya tidak ditampilkan", () => {
   assert.equal(badgeCategoryName(undefined), null);
 });
 
-test("cabang 422 membaca error.response.status, padahal request.ts melempar {status}: tak pernah jalan", () => {
+test("cabang 422 mengenali galat {status} dari request.ts dan galat axios mentah", () => {
   assert.equal(isUnprocessable({ response: { status: 422 } }), true);
-  assert.equal(isUnprocessable({ status: 422, data: {}, body: {} }), false);
+  assert.equal(isUnprocessable({ status: 422, data: {}, body: {} }), true);
+  assert.equal(isUnprocessable({ status: 500, data: {}, body: {} }), false);
   assert.equal(isUnprocessable(null), false);
   assert.equal(isUnprocessable(new Error("x")), false);
+});
+
+// ── #53: hanya permintaan terbaru yang boleh mengubah daftar ──
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (error: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+function track() {
+  const events: string[] = [];
+  return {
+    events,
+    handlers: (name: string) => ({
+      onData: (value: string) => events.push(`${name}:data:${value}`),
+      onError: () => events.push(`${name}:error`),
+      onSettled: () => events.push(`${name}:settled`),
+    }),
+  };
+}
+
+test("respons lama yang datang belakangan tidak menimpa hasil pencarian terbaru", async () => {
+  const gate = createLatestGate();
+  const { events, handlers } = track();
+  const awal = deferred<string>();
+  const cari = deferred<string>();
+  const runAwal = runLatest(gate, () => awal.promise, handlers("awal"));
+  const runCari = runLatest(gate, () => cari.promise, handlers("cari"));
+  cari.resolve("0 hasil");
+  await runCari;
+  awal.resolve("6 hasil");
+  await runAwal;
+  assert.deepEqual(events, ["cari:data:0 hasil", "cari:settled"]);
+});
+
+test("permintaan lama yang gagal setelah permintaan terbaru berhasil tidak memunculkan galat", async () => {
+  const gate = createLatestGate();
+  const { events, handlers } = track();
+  const lama = deferred<string>();
+  const baru = deferred<string>();
+  const runLama = runLatest(gate, () => lama.promise, handlers("lama"));
+  const runBaru = runLatest(gate, () => baru.promise, handlers("baru"));
+  baru.resolve("tab arsip");
+  await runBaru;
+  lama.reject({ request: {} });
+  await runLama;
+  assert.deepEqual(events, ["baru:data:tab arsip", "baru:settled"]);
+});
+
+test("permintaan terbaru yang gagal tetap menampilkan galat dan mengakhiri memuat", async () => {
+  const gate = createLatestGate();
+  const { events, handlers } = track();
+  await runLatest(gate, async () => {
+    throw new Error("x");
+  }, handlers("satu"));
+  assert.deepEqual(events, ["satu:error", "satu:settled"]);
 });

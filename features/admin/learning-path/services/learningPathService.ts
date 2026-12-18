@@ -26,7 +26,8 @@ import type { PathCategoryDropdownItem } from "@/app/interface/PathCategory";
 // undefined: peran tanpa akses atau respons tanpa data (jangan ditampilkan sebagai daftar kosong).
 export async function loadLearningPaths(query: ListQuery, role?: string) {
   if (!canListLearningPaths(role)) return undefined;
-  const { search, page, pageSize, tab, categoryId } = query;
+  const { page, pageSize, tab, categoryId } = query;
+  const search = encodeURIComponent(query.search);
   const response = tab === "archived"
     ? await getAdminListLearningPathByStatus(search, page, pageSize, "archived", categoryId)
     : await getAdminListLearningPath(search, page, pageSize, categoryId);

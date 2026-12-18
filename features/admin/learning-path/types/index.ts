@@ -39,7 +39,9 @@ export type LearningItem = {
   sort_order: number;
   course: CoursePreview;
 };
-export type PreviewRoutes = Record<number, string>;
+// Kunci kursus yang belum ada berarti tautan preview masih dimuat.
+export type PreviewRoute = { href: string } | { unavailable: "empty" | "failed" };
+export type PreviewRoutes = Record<number, PreviewRoute>;
 export type LearningPathInfo = {
   name: string;
   description: string;

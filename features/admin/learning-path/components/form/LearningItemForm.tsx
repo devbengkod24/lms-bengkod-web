@@ -24,7 +24,7 @@ const LOAD_ERROR_COPY: Record<LoadErrorKind, { title: string; description: strin
 };
 
 export function LearningItemForm({ editing = false }: { editing?: boolean }) {
-  const { form, setField, courses, errors, handleSubmit, isLoading, loadError, retryLoad, retried, pathUrl } =
+  const { form, setField, courses, errors, handleSubmit, isSubmitting, isLoading, loadError, retryLoad, retried, pathUrl } =
     useLearningItemForm(editing);
 
   // Form tambah memakai input tak-terkontrol (perilaku lama), form edit terkontrol.
@@ -37,7 +37,7 @@ export function LearningItemForm({ editing = false }: { editing?: boolean }) {
     <>
       {/* title */}
       <div className="mb-4">
-        <p className="font-semibold text-neutral2 text-base">Tambah Data</p>
+        <p className="font-semibold text-neutral2 text-base">{editing ? "Edit Data" : "Tambah Data"}</p>
         <p className="text-neutral3 text-sm">Learning Item</p>
       </div>
       {/* form */}
@@ -113,7 +113,7 @@ export function LearningItemForm({ editing = false }: { editing?: boolean }) {
           />
 
           <div className="text-end">
-            <Button text={editing ? "Edit Learning Item" : "Tambah Learning Item"} type="submit" />
+            <Button text={editing ? "Edit Learning Item" : "Tambah Learning Item"} type="submit" disabled={isSubmitting} />
           </div>
         </form>
       )}

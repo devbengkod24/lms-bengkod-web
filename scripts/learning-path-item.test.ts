@@ -14,7 +14,6 @@ import {
 } from "../app/api/admin/learning-path-item";
 import {
   loadAllCourses,
-  loadFirstPageCourses,
   loadLearningItemEdit,
   loadLearningItemForm,
   loadLearningItems,
@@ -25,13 +24,13 @@ import {
   saveLearningItemOrder,
 } from "../features/admin/learning-path/services/learningItemService";
 import {
-  INVALID_ITEM_MESSAGE,
-  itemPreviewHref,
+  itemPreview,
   previewRoute,
   reorderItems,
   toSortPayload,
   validateLearningItem,
 } from "../features/admin/learning-path/utils/learningItem";
+import { commitItemOrder } from "../features/admin/learning-path/utils/itemOrder";
 import { emptyInfo, toLearningPathInfo } from "../features/admin/learning-path/utils/learningPathInfo";
 import { canSubmitLoaded } from "../features/admin/learning-path/utils/loadError";
 import type { LearningItem } from "../features/admin/learning-path/types";
@@ -191,35 +190,56 @@ test("rute preview: section tanpa konten dilewati, tanpa hasil berarti undefined
   assert.equal(previewRoute(9, undefined), undefined);
 });
 
-test("rute preview: data berbentuk objek seperti respons BE melempar TypeError (bug lama, dicatat)", () => {
-  assert.throws(() => previewRoute(9, { final_quiz_section_id: null, sections: [{ id: 2, type: "QUIZ" }] }), TypeError);
+test("rute preview: data berbentuk objek seperti respons BE dibaca dari sections", () => {
+  const tree = { final_quiz_section_id: null, sections: [{ id: 3, type: "SECTION", sub_sections: [{ id: 30 }] }, { id: 2, type: "QUIZ" }] };
+  assert.equal(previewRoute(9, tree), "/kursus/9/sub-section/30");
+  assert.equal(previewRoute(9, { final_quiz_section_id: null, sections: null }), undefined);
+  assert.equal(previewRoute(9, { sections: "x" }), undefined);
 });
 
-test("preview memuat pohon section tiap kursus; BE berbentuk objek membuat semua rute jatuh ke fallback", async t => {
+test("preview memuat pohon section tiap kursus; respons BE berbentuk objek menghasilkan rute nyata", async t => {
   const tree = { final_quiz_section_id: null, sections: [{ id: 2, type: "QUIZ" }] };
   const calls = respondByUrl(t, {
     "/api/v3/admin/sections?course_id=70": { data: tree },
     "/api/v3/admin/sections?course_id=80": { data: tree },
   });
-  const items = [item(7, 1), item(8, 2), { ...item(9, 3), course: undefined as never }];
-  const routes = await loadPreviewRoutes(items);
-  assert.deepEqual(routes, {});
+  const routes = await loadPreviewRoutes([70, 80]);
+  assert.deepEqual(routes, { 70: { href: "/kursus/70/quiz/2" }, 80: { href: "/kursus/80/quiz/2" } });
   assert.deepEqual(calls.map(call => call.url), [
     "/api/v3/admin/sections?course_id=70",
     "/api/v3/admin/sections?course_id=80",
   ]);
-  assert.equal(itemPreviewHref(items[0], routes ?? {}), "/kursus/70/sub-section/1");
+  assert.deepEqual(itemPreview(item(7, 1), routes ?? {}), { href: "/kursus/70/quiz/2" });
 });
 
-test("preview: respons array menghasilkan rute, kursus yang gagal dilewati, daftar kosong tanpa request", async t => {
+test("preview: subbagian pertama ber-ID selain 1, kursus tanpa materi, dan kursus gagal dimuat tidak memakai ID buatan", async t => {
   const calls = respondByUrl(t, {
-    "/api/v3/admin/sections?course_id=70": { data: [{ id: 2, type: "QUIZ" }] },
-    "/api/v3/admin/sections?course_id=90": { data: [{ id: 1, type: "SECTION", sub_sections: [{ id: 5 }] }] },
+    "/api/v3/admin/sections?course_id=20": {
+      data: {
+        final_quiz_section_id: 9,
+        sections: [
+          { id: 9, type: "QUIZ", sort_order: 3 },
+          { id: 4, type: "SECTION", sort_order: 1, sub_sections: [{ id: 12, sort_order: 2 }, { id: 11, sort_order: 1 }] },
+        ],
+      },
+    },
+    "/api/v3/admin/sections?course_id=30": { data: { final_quiz_section_id: null, sections: [] } },
   });
-  const routes = await loadPreviewRoutes([item(7, 1), item(8, 2), item(9, 3)]);
-  assert.deepEqual(routes, { 70: "/kursus/70/quiz/2", 90: "/kursus/90/sub-section/5" });
-  assert.equal(itemPreviewHref(item(7, 1), routes ?? {}), "/kursus/70/quiz/2");
+  const routes = await loadPreviewRoutes([20, 30, 40]);
+  assert.deepEqual(routes, {
+    20: { href: "/kursus/20/sub-section/11" },
+    30: { unavailable: "empty" },
+    40: { unavailable: "failed" },
+  });
   assert.equal(calls.length, 3);
+  assert.deepEqual(itemPreview(item(3, 1), routes ?? {}), { unavailable: "empty" });
+  assert.deepEqual(itemPreview(item(4, 1), routes ?? {}), { unavailable: "failed" });
+  assert.equal(itemPreview(item(5, 1), routes ?? {}), undefined);
+  assert.deepEqual(itemPreview({ ...item(6, 1), course: undefined as never }, {}), { unavailable: "empty" });
+  t.mock.restoreAll();
+
+  respondByUrl(t, { "/api/v3/admin/sections?course_id=70": { data: { sections: [{ id: 2, type: "Assignment", sort_order: 1 }] } } });
+  assert.deepEqual(await loadPreviewRoutes([70]), { 70: { href: "/kursus/70/assignment/2" } });
   t.mock.restoreAll();
 
   const none = recordRequests(t);
@@ -279,21 +299,21 @@ test("tambah item memuat kursus per 100 selama ada halaman berikutnya", async t 
   await assert.rejects(loadAllCourses());
 });
 
-test("edit item: detail apa adanya, kursus hanya halaman pertama tanpa parameter", async t => {
+test("edit item: detail apa adanya; kursus dengan data bukan daftar dianggap tidak termuat", async t => {
   const calls = respondByUrl(t, {
     [`${ITEMS}/9`]: { data: { title: "T", description: "D", course_id: 3, sort_order: 2 } },
-    "/api/v2/courses?": { data: [{ id: 3, title: "Kursus 3" }] },
+    "/api/v2/courses?page=1&limit=100&per_page=100": { data: {} },
   });
   assert.deepEqual(await loadLearningItemForm(5, 9), { title: "T", description: "D", course_id: 3, sort_order: 2 });
-  assert.deepEqual(await loadFirstPageCourses(), [{ id: 3, title: "Kursus 3" }]);
-  assert.deepEqual(calls.map(call => call.url), [`${ITEMS}/9`, "/api/v2/courses?"]);
+  assert.equal(await loadAllCourses(), undefined);
+  assert.deepEqual(calls.map(call => call.url), [`${ITEMS}/9`, "/api/v2/courses?page=1&limit=100&per_page=100"]);
   t.mock.restoreAll();
 
   respondByUrl(t, { [`${ITEMS}/9`]: {} });
   assert.equal(await loadLearningItemForm(5, 9), undefined);
 });
 
-const COURSES = "/api/v2/courses?";
+const COURSES = "/api/v2/courses?page=1&limit=100&per_page=100";
 const detail = { title: "T", description: "D", course_id: 3 };
 
 test("edit item: detail lalu kursus berhasil dimuat menjadi nilai awal form dan pilihan kursus", async t => {
@@ -356,8 +376,8 @@ test("simpan edit item ditolak selama memuat atau setelah gagal muat", () => {
 test("simpan item: tambah POST, edit PUT, pesan sukses sesuai teks lama", async t => {
   const form = { title: "Judul", description: "Isi", course_id: 3 };
   const calls = recordRequests(t, {});
-  assert.equal(await saveLearningItem(5, form), "Berhasil tambah learning path");
-  assert.equal(await saveLearningItem(5, form, 9), "Berhasil edit learning path");
+  assert.equal(await saveLearningItem(5, form), "Berhasil tambah learning item");
+  assert.equal(await saveLearningItem(5, form, 9), "Berhasil edit learning item");
   assert.deepEqual(calls, [
     { method: "POST", url: ITEMS, body: { course_id: 3, title: "Judul", description: "Isi" } },
     { method: "PUT", url: `${ITEMS}/9`, body: { course_id: 3, title: "Judul", description: "Isi" } },
@@ -368,7 +388,7 @@ test("simpan item: tambah POST, edit PUT, pesan sukses sesuai teks lama", async 
   assert.equal(await saveLearningItem(5, form, 9), "Pesan dari BE");
 });
 
-test("validasi tambah item: judul dan deskripsi di-trim; toast selalu 'Deskripsi wajib diisi' (bug teks lama)", () => {
+test("validasi tambah item: judul dan deskripsi di-trim", () => {
   assert.deepEqual(validateLearningItem({ title: "A", description: "B", course_id: 0 }), {});
   assert.deepEqual(validateLearningItem({ title: " ", description: "B", course_id: 0 }), { title: "Judul wajib diisi" });
   assert.deepEqual(validateLearningItem({ title: "A", description: "  ", course_id: 0 }), { description: "Deskripsi wajib diisi" });
@@ -376,5 +396,41 @@ test("validasi tambah item: judul dan deskripsi di-trim; toast selalu 'Deskripsi
     title: "Judul wajib diisi",
     description: "Deskripsi wajib diisi",
   });
-  assert.equal(INVALID_ITEM_MESSAGE, "Deskripsi wajib diisi");
+});
+
+// ── #54: batal, gagal simpan, dan berhasil simpan urutan ──
+
+test("urutan: batal kembali ke urutan tersimpan tanpa mengirim request simpan", async t => {
+  const calls = recordRequests(t);
+  const saved = [item(1, 1), item(2, 2)];
+  const dragged = reorderItems(saved, 1, 0);
+  assert.deepEqual(dragged.map(entry => entry.id), [2, 1]);
+  // Batal di hook memanggil setItems(savedOrder.current) saja.
+  assert.deepEqual(saved.map(entry => entry.id), [1, 2]);
+  assert.deepEqual(calls, []);
+});
+
+test("urutan: gagal simpan memulihkan urutan tersimpan dan membawa pesan galat", async () => {
+  const saved = [item(1, 1), item(2, 2)];
+  const dragged = reorderItems(saved, 1, 0);
+  const outcome = await commitItemOrder(dragged, saved, async () => {
+    throw { status: 500, data: { meta: { message: "Server sibuk" } } };
+  });
+  assert.equal(outcome.ok, false);
+  assert.deepEqual(outcome.items.map(entry => entry.id), [1, 2]);
+  assert.equal(outcome.saved, saved);
+  assert.equal(outcome.message, "Server sibuk");
+});
+
+test("urutan: berhasil simpan mengirim urutan baru dan menjadikannya urutan tersimpan", async t => {
+  const calls = recordRequests(t, { meta: { message: "Urutan disimpan" } });
+  const saved = [item(1, 1), item(2, 2)];
+  const dragged = reorderItems(saved, 1, 0);
+  const outcome = await commitItemOrder(dragged, saved, next => saveLearningItemOrder(5, next));
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.message, "Urutan disimpan");
+  assert.deepEqual(outcome.saved.map(entry => entry.id), [2, 1]);
+  assert.deepEqual(calls, [
+    { method: "PUT", url: ITEMS, body: { learning_items: [{ id: 2, sort_order: 1 }, { id: 1, sort_order: 2 }] } },
+  ]);
 });

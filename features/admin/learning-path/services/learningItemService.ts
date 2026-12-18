@@ -33,19 +33,17 @@ export async function loadLearningItems(pathId: number): Promise<LearningItem[] 
   return Array.isArray(response?.data) ? response.data : undefined;
 }
 
-export async function loadPreviewRoutes(items: LearningItem[]): Promise<PreviewRoutes | undefined> {
-  if (items.length === 0) return undefined;
+export async function loadPreviewRoutes(courseIds: number[]): Promise<PreviewRoutes | undefined> {
+  if (courseIds.length === 0) return undefined;
   const routes: PreviewRoutes = {};
   await Promise.all(
-    items.map(async (item) => {
-      const courseId = item.course?.id;
-      if (!courseId) return;
+    courseIds.map(async (courseId) => {
       try {
         const response = await getAdminSectionCourse(String(courseId));
-        const route = previewRoute(courseId, response.data);
-        if (route) routes[courseId] = route;
+        const href = previewRoute(courseId, response.data);
+        routes[courseId] = href ? { href } : { unavailable: "empty" };
       } catch {
-        // fallback ke rute bawaan
+        routes[courseId] = { unavailable: "failed" };
       }
     })
   );
@@ -62,17 +60,19 @@ export async function saveLearningItemOrder(pathId: number, items: LearningItem[
   return getApiSuccessMessage(response, "Urutan berhasil diperbarui");
 }
 
-export async function loadAllCourses(): Promise<CourseOption[]> {
+// undefined: salah satu halaman tidak berisi daftar (jangan ditampilkan sebagai pilihan kosong).
+export async function loadAllCourses(): Promise<CourseOption[] | undefined> {
   let allCourses: CourseOption[] = [];
   let page = 1;
   let hasMore = true;
   while (hasMore) {
     const response = await getAdminListCourses("", page, 100);
-    const courses: CourseOption[] = response.data;
+    const courses: unknown = response.data;
+    if (!Array.isArray(courses)) return undefined;
     if (courses.length === 0) {
       hasMore = false;
     } else {
-      allCourses = [...allCourses, ...courses];
+      allCourses = [...allCourses, ...(courses as CourseOption[])];
       const next = (response as { meta?: { pagination?: { links?: { next?: string | null } } } }).meta?.pagination?.links?.next;
       if (next) {
         page++;
@@ -84,23 +84,18 @@ export async function loadAllCourses(): Promise<CourseOption[]> {
   return allCourses;
 }
 
-export async function loadFirstPageCourses(): Promise<CourseOption[]> {
-  const response = await getAdminListCourses();
-  return response.data;
-}
-
 export async function loadLearningItemForm(pathId: number, itemId: number): Promise<LearningItemFormValues | undefined> {
   const response = await getAdminDetailLearningPathItem(pathId, itemId);
   return response?.data;
 }
 
-// Detail lalu kursus halaman pertama; salah satunya gagal berarti form edit tidak boleh tampil.
+// Detail lalu semua kursus; salah satunya gagal berarti form edit tidak boleh tampil.
 export function loadLearningItemEdit(pathId: number, itemId: number): Promise<FormLoad<LearningItemEditData>> {
   return toFormLoad(async () => {
     const form = await loadLearningItemForm(pathId, itemId);
     if (!form) return undefined;
-    const courses = await loadFirstPageCourses();
-    return Array.isArray(courses) ? { form, courses } : undefined;
+    const courses = await loadAllCourses();
+    return courses ? { form, courses } : undefined;
   }, "Gagal memuat data learning item");
 }
 
@@ -108,5 +103,5 @@ export async function saveLearningItem(pathId: number, form: LearningItemFormVal
   const response = itemId === undefined
     ? await postAdminLearningPathItem(pathId, form.course_id, form.title, form.description)
     : await putAdminLearningPathItem(pathId, itemId, form.course_id, form.title, form.description);
-  return getApiSuccessMessage(response, itemId === undefined ? "Berhasil tambah learning path" : "Berhasil edit learning path");
+  return getApiSuccessMessage(response, itemId === undefined ? "Berhasil tambah learning item" : "Berhasil edit learning item");
 }

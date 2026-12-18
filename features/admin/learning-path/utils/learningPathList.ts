@@ -21,8 +21,8 @@ export function badgeCategoryName(category?: { name?: string } | null): string |
   return category?.name && category.name.trim().toLowerCase() !== "lainnya" ? category.name.trim() : null;
 }
 
-// request.ts melempar { status }, bukan { response.status }: cabang 422 tidak pernah jalan (perilaku lama, fix/ terpisah).
+// request.ts melempar { status }; { response.status } tetap diterima untuk galat axios mentah.
 export function isUnprocessable(error: unknown): boolean {
-  const status = (error as { response?: { status?: number } } | null)?.response?.status;
-  return status === 422;
+  const value = error as { status?: number; response?: { status?: number } } | null;
+  return (value?.status ?? value?.response?.status) === 422;
 }
