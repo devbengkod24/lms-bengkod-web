@@ -2,7 +2,7 @@ import { getAllCertificateV3 } from "@/app/api/student/course";
 
 export interface StudentCertificate {
   id: number;
-  certificate_code: string;
+  certificate_code: string | null;
   certificate_url?: string | null;
   created_at?: string | null;
   expires_at?: string | null;
