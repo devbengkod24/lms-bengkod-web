@@ -30,6 +30,7 @@ import {
   isUnprocessable,
   toCategoryPills,
 } from "../features/admin/learning-path/utils/learningPathList";
+import { canSubmitLoaded, loadErrorKind } from "../features/admin/learning-path/utils/loadError";
 
 type Call = { method: string; url: string; body?: unknown };
 
@@ -325,14 +326,82 @@ test("simpan edit: PUT ke ID di URL, type_path dipertahankan, pesan sukses edit"
   assert.equal(await saveLearningPath(filled), "Pesan dari BE");
 });
 
-test("edit: detail dimuat jadi nilai awal form; respons tanpa data melempar TypeError (perilaku lama)", async t => {
+test("edit: detail dimuat jadi nilai awal form", async t => {
   const calls = recordRequests(t, { data: { ...filled, path_category: { id: 3, name: "Web" } } });
-  assert.deepEqual(await loadLearningPathForm(7), filled);
+  assert.deepEqual(await loadLearningPathForm(7), { status: "ready", value: filled });
   assert.deepEqual(calls, [{ method: "GET", url: `${LP}/7` }]);
+});
+
+function failGet(t: TestContext, error: unknown) {
+  t.mock.method(Cookies, "get", () => "test");
+  t.mock.method(axios, "get", async () => {
+    throw error;
+  });
+}
+
+test("edit: request detail gagal menandai gagal muat, bukan form kosong", async t => {
+  failGet(t, { response: { status: 404, data: { meta: { message: "Learning path tidak ditemukan" } } } });
+  assert.deepEqual(await loadLearningPathForm(7), {
+    status: "failed",
+    kind: "other",
+    message: "Learning path tidak ditemukan",
+  });
   t.mock.restoreAll();
 
+  failGet(t, { response: { status: 500, data: {} } });
+  assert.deepEqual(await loadLearningPathForm(7), {
+    status: "failed",
+    kind: "other",
+    message: "Gagal memuat detail learning path",
+  });
+  t.mock.restoreAll();
+
+  failGet(t, { request: {} });
+  assert.deepEqual(await loadLearningPathForm(7), { status: "failed", kind: "connection" });
+});
+
+test("edit: respons tanpa data juga gagal muat, tanpa pesan galat", async t => {
   recordRequests(t, {});
-  await assert.rejects(loadLearningPathForm(7), TypeError);
+  assert.deepEqual(await loadLearningPathForm(7), { status: "failed", kind: "other" });
+  t.mock.restoreAll();
+
+  recordRequests(t, { data: null });
+  assert.deepEqual(await loadLearningPathForm(7), { status: "failed", kind: "other" });
+});
+
+test("daftar: respons tanpa array data dianggap gagal muat, bukan daftar kosong", async t => {
+  recordRequests(t, { data: [] });
+  assert.deepEqual(await loadLearningPaths(query, "admin"), { data: [] });
+  t.mock.restoreAll();
+
+  for (const body of [{}, { data: null }, { data: {} }, { meta: {} }]) {
+    recordRequests(t, body);
+    assert.equal(await loadLearningPaths(query, "admin"), undefined);
+    t.mock.restoreAll();
+  }
+});
+
+test("daftar: request yang gagal melempar galat ke hook, tidak ditelan service", async t => {
+  failGet(t, { response: { status: 500, data: {} } });
+  await assert.rejects(loadLearningPaths(query, "admin"));
+});
+
+test("jenis galat: hanya request tanpa respons yang dianggap koneksi putus", () => {
+  assert.equal(loadErrorKind({ message: "No response received", request: {} }), "connection");
+  assert.equal(loadErrorKind({ message: "gagal", status: 500, data: {}, body: {} }), "other");
+  assert.equal(loadErrorKind({ message: "gagal", status: 404, request: {} }), "other");
+  assert.equal(loadErrorKind(new Error("Access token not found")), "other");
+  assert.equal(loadErrorKind({ message: "Error setting up API Request" }), "other");
+  assert.equal(loadErrorKind(null), "other");
+  assert.equal(loadErrorKind(undefined), "other");
+});
+
+test("simpan edit ditolak selama memuat atau setelah gagal muat; tambah tidak terpengaruh", () => {
+  assert.equal(canSubmitLoaded(true, false, false), true);
+  assert.equal(canSubmitLoaded(true, true, false), false);
+  assert.equal(canSubmitLoaded(true, false, true), false);
+  assert.equal(canSubmitLoaded(true, true, true), false);
+  assert.equal(canSubmitLoaded(false, false, false), true);
 });
 
 test("nilai form edit: null jadi string kosong, kategori dari path_category lalu path_category_id", () => {

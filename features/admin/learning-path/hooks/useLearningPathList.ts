@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "rea
 import Cookies from "js-cookie";
 import { loadCategoryOptions, loadLearningPaths } from "../services/learningPathService";
 import { DEFAULT_PAGE_SIZE, toCategoryPills } from "../utils/learningPathList";
-import type { CategoryOption, LearningPathList, LearningPathTab } from "../types";
+import { loadErrorKind } from "../utils/loadError";
+import type { CategoryOption, LearningPathList, LearningPathTab, LoadErrorKind } from "../types";
 
 export function useLearningPathList() {
   const accessToken = Cookies.get("access_token");
@@ -16,6 +17,8 @@ export function useLearningPathList() {
   const [tab, setTab] = useState<LearningPathTab>("active");
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [pageSize, setPageSize] = useState<number>(DEFAULT_PAGE_SIZE);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<LoadErrorKind | null>(null);
 
   useEffect(() => {
     loadCategoryOptions().then(options => {
@@ -26,17 +29,21 @@ export function useLearningPathList() {
   const pills = useMemo(() => toCategoryPills(categoryOptions), [categoryOptions]);
 
   const fetchData = useCallback(async () => {
-    if (!accessToken) {
-      throw new Error("Access token not found");
-    }
     try {
+      setIsLoading(true);
+      if (!accessToken) {
+        throw new Error("Access token not found");
+      }
       const response = await loadLearningPaths({ search: searchTerm, page: currentPage, pageSize, tab, categoryId }, role);
       if (response) {
         setList(response);
-        setTotalPages(response.meta.pagination.total_pages);
+        setTotalPages(response.meta?.pagination?.total_pages ?? 1);
       }
-    } catch {
-      // perilaku lama: galat memuat daftar ditelan (dicatat sebagai bug, fix/ terpisah)
+      setLoadError(response ? null : "other");
+    } catch (error) {
+      setLoadError(loadErrorKind(error));
+    } finally {
+      setIsLoading(false);
     }
   }, [role, searchTerm, accessToken, currentPage, pageSize, tab, categoryId]);
 
@@ -60,7 +67,7 @@ export function useLearningPathList() {
   };
 
   return {
-    list, pills, tab, changeTab, categoryId, changeCategory, handleSearchChange, refresh: fetchData,
+    list, isLoading, loadError, pills, tab, changeTab, categoryId, changeCategory, handleSearchChange, refresh: fetchData,
     currentPage, setCurrentPage, totalPages, pageSize, setPageSize, isSuperadmin: role === "superadmin",
   };
 }
