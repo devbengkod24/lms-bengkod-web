@@ -72,11 +72,10 @@ const EmptyIcon = () => (
 
 interface LearningPathGridProps {
   data: LearningPathList | undefined;
-  isSuperadmin: boolean;
   onArchive: (id: number, name: string) => void;
 }
 
-export function LearningPathGrid({ data, isSuperadmin, onArchive }: LearningPathGridProps) {
+export function LearningPathGrid({ data, onArchive }: LearningPathGridProps) {
   if (!data || !data.data || data.data.length === 0) {
     return (
       <div className="bg-white rounded-[16px] shadow-sm border border-gray-200 px-6 py-16 flex flex-col items-center gap-3 text-gray-400">
@@ -152,6 +151,7 @@ export function LearningPathGrid({ data, isSuperadmin, onArchive }: LearningPath
                 <Link
                   href={`learning-path/${learningPath.id}`}
                   title="Lihat Detail"
+                  aria-label={`Lihat detail ${learningPath.name}`}
                   className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 text-blue-600 hover:bg-blue-100 hover:text-blue-700 hover:border-blue-300 flex items-center justify-center transition-all duration-200"
                 >
                   <EyeIcon />
@@ -159,19 +159,20 @@ export function LearningPathGrid({ data, isSuperadmin, onArchive }: LearningPath
                 <Link
                   href={`learning-path/${learningPath.id}/edit`}
                   title="Edit"
+                  aria-label={`Edit ${learningPath.name}`}
                   className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 text-amber-600 hover:bg-amber-100 hover:text-amber-700 hover:border-amber-300 flex items-center justify-center transition-all duration-200"
                 >
                   <EditIcon />
                 </Link>
-                {isSuperadmin && (
-                  <button
-                    onClick={() => onArchive(learningPath.id, learningPath.name)}
-                    title="Arsipkan"
-                    className="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 hover:text-rose-700 hover:border-rose-300 flex items-center justify-center transition-all duration-200"
-                  >
-                    <ArchiveIcon />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => onArchive(learningPath.id, learningPath.name)}
+                  title="Arsipkan"
+                  aria-label={`Arsipkan ${learningPath.name}`}
+                  className="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 hover:text-rose-700 hover:border-rose-300 flex items-center justify-center transition-all duration-200"
+                >
+                  <ArchiveIcon />
+                </button>
               </div>
             </div>
           </div>

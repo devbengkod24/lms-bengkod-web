@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { DropResult } from "@hello-pangea/dnd";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
@@ -20,6 +20,7 @@ export function useLearningItems(pathId: number) {
   const [deleteId, setDeleteId] = useState(0);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
+  const orderBeforeDrag = useRef<LearningItem[] | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -38,11 +39,14 @@ export function useLearningItems(pathId: number) {
     refresh();
   }, [refresh]);
 
+  // Bergantung pada daftar kursus, bukan items: mengubah urutan tidak memuat ulang pohon section.
+  const courseKey = items.map(item => item.course?.id ?? "").join(",");
   useEffect(() => {
-    loadPreviewRoutes(items).then(routes => {
+    const courseIds = courseKey.split(",").map(Number).filter(Boolean);
+    loadPreviewRoutes(courseIds).then(routes => {
       if (routes) setPreviewRoutes(routes);
     });
-  }, [items]);
+  }, [courseKey]);
 
   const openDelete = (itemId: number) => {
     setDeleteOpen(true);
@@ -61,11 +65,15 @@ export function useLearningItems(pathId: number) {
     }
   };
 
-  const closeSort = () => setSortOpen(false);
+  const cancelSort = () => {
+    if (orderBeforeDrag.current) setItems(orderBeforeDrag.current);
+    orderBeforeDrag.current = null;
+    setSortOpen(false);
+  };
 
-  // Batal di modal urutan tidak mengembalikan urutan lokal (perilaku lama, fix/ terpisah).
   const handleDragEnd = (result: DropResult) => {
-    if (!result.destination) return;
+    if (!result.destination || result.destination.index === result.source.index) return;
+    orderBeforeDrag.current ??= items;
     setItems(reorderItems(items, result.source.index, result.destination.index));
     setSortOpen(true);
   };
@@ -73,7 +81,8 @@ export function useLearningItems(pathId: number) {
   const confirmSort = async () => {
     try {
       toast.success(await saveLearningItemOrder(pathId, items));
-      closeSort();
+      orderBeforeDrag.current = null;
+      setSortOpen(false);
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Gagal memperbarui urutan"));
     }
@@ -82,6 +91,6 @@ export function useLearningItems(pathId: number) {
   return {
     items, isLoading, loadError, retry: refresh, previewRoutes, handleDragEnd,
     remove: { isOpen: deleteOpen, open: openDelete, close: closeDelete, confirm: confirmDelete },
-    sort: { isOpen: sortOpen, close: closeSort, confirm: confirmSort },
+    sort: { isOpen: sortOpen, close: cancelSort, confirm: confirmSort },
   };
 }

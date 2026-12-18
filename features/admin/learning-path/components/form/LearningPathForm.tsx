@@ -82,7 +82,7 @@ export function LearningPathForm({ editing = false }: { editing?: boolean }) {
                   onChoose={() => setPicker("image")}
                 />
                 <div className="mb-4">
-                  <label className={`block ${editing ? "text-sm" : "text-md"} font-medium text-neutral2 mb-1`}>
+                  <label className="block text-sm font-medium text-neutral2 mb-1">
                     Kategori Learning Path
                   </label>
                   <select

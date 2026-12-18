@@ -164,6 +164,7 @@ export function ArchivedLearningPathGrid({
                       onPermanentDelete(learningPath.id, learningPath.name)
                     }
                     title="Hapus Permanen"
+                    aria-label={`Hapus permanen ${learningPath.name}`}
                     className="w-8 h-8 rounded-lg bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 hover:text-red-700 hover:border-red-300 flex items-center justify-center transition-all duration-200"
                   >
                     <TrashIcon />

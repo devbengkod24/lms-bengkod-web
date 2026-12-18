@@ -165,12 +165,12 @@ test("service daftar mengirim request yang sama dengan wrapper lama", async t =>
   await loadLearningPaths(query, "admin");
   await loadLearningPaths({ ...query, search: "web", page: 2, pageSize: 12, categoryId: 5 }, "superadmin");
   await loadLearningPaths({ ...query, tab: "archived" }, "admin");
-  await loadLearningPaths({ ...query, tab: "archived", search: "C++ & UI", categoryId: 5 }, "superadmin");
+  await loadLearningPaths({ ...query, tab: "archived", search: "C++ & UI #1%", categoryId: 5 }, "superadmin");
   assert.deepEqual(calls, [
     { method: "GET", url: `${LP}?search=&page=1&limit=8&per_page=8` },
     { method: "GET", url: `${LP}?search=web&page=2&limit=12&per_page=12&path_category_id=5` },
     { method: "GET", url: `${LP}?search=&page=1&limit=8&per_page=8${ARCHIVED}` },
-    { method: "GET", url: `${LP}?search=C++ & UI&page=1&limit=8&per_page=8${ARCHIVED}&path_category_id=5` },
+    { method: "GET", url: `${LP}?search=C%2B%2B%20%26%20UI%20%231%25&page=1&limit=8&per_page=8${ARCHIVED}&path_category_id=5` },
   ]);
 });
 
@@ -436,9 +436,10 @@ test("badge kategori kartu: tanpa nama atau Lainnya tidak ditampilkan", () => {
   assert.equal(badgeCategoryName(undefined), null);
 });
 
-test("cabang 422 membaca error.response.status, padahal request.ts melempar {status}: tak pernah jalan", () => {
+test("cabang 422 mengenali galat {status} dari request.ts dan galat axios mentah", () => {
   assert.equal(isUnprocessable({ response: { status: 422 } }), true);
-  assert.equal(isUnprocessable({ status: 422, data: {}, body: {} }), false);
+  assert.equal(isUnprocessable({ status: 422, data: {}, body: {} }), true);
+  assert.equal(isUnprocessable({ status: 500, data: {}, body: {} }), false);
   assert.equal(isUnprocessable(null), false);
   assert.equal(isUnprocessable(new Error("x")), false);
 });

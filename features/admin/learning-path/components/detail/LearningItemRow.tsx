@@ -30,6 +30,7 @@ export function LearningItemRow({ item, index, provided, snapshot, learningPathI
         {...provided.dragHandleProps}
         className="p-1 rounded-md text-slate-300 group-hover:text-slate-400 hover:bg-slate-50 cursor-grab active:cursor-grabbing transition-colors shrink-0"
         title="Tarik untuk urutkan"
+        aria-label={`Tarik untuk mengurutkan ${item.title}`}
       >
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
           <circle cx="9" cy="5" r="1.5" />
@@ -107,6 +108,7 @@ export function LearningItemRow({ item, index, provided, snapshot, learningPathI
         <Link
           href={itemPreviewHref(item, previewRoutes)}
           title="Preview Materi Kursus"
+          aria-label={`Preview materi ${item.title} (tab baru)`}
           target="_blank"
           className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 hover:text-blue-700 hover:border-blue-300 flex items-center justify-center transition-all duration-150"
         >
@@ -125,6 +127,7 @@ export function LearningItemRow({ item, index, provided, snapshot, learningPathI
         <Link
           href={`${learningPathId}/${item.id}/edit`}
           title="Edit Langkah"
+          aria-label={`Edit ${item.title}`}
           className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 border border-amber-200 hover:bg-amber-100 hover:text-amber-700 hover:border-amber-300 flex items-center justify-center transition-all duration-150"
         >
           <svg
@@ -140,8 +143,10 @@ export function LearningItemRow({ item, index, provided, snapshot, learningPathI
           </svg>
         </Link>
         <button
+          type="button"
           onClick={() => onDelete(item.id)}
           title="Hapus Dari Learning Path"
+          aria-label={`Hapus ${item.title} dari learning path`}
           className="w-8 h-8 rounded-lg bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 hover:text-red-700 hover:border-red-300 flex items-center justify-center transition-all duration-150"
         >
           <svg

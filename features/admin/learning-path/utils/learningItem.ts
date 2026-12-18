@@ -6,7 +6,6 @@ import type {
   SectionNode,
 } from "../types";
 
-export const INVALID_ITEM_MESSAGE = "Deskripsi wajib diisi";
 
 export function reorderItems(items: LearningItem[], from: number, to: number): LearningItem[] {
   const next = Array.from(items);
@@ -22,10 +21,15 @@ export function toSortPayload(items: LearningItem[]) {
 const bySortOrder = (a: { sort_order?: number }, b: { sort_order?: number }) =>
   (a.sort_order ?? 0) - (b.sort_order ?? 0);
 
-// BE mengirim data berupa objek {final_quiz_section_id, sections}, bukan array: spread melempar TypeError
-// dan rute selalu jatuh ke fallback (perilaku lama, fix/ terpisah).
+// BE mengirim objek {final_quiz_section_id, sections}; array mentah tetap diterima.
+function readSectionNodes(data: unknown): SectionNode[] {
+  if (Array.isArray(data)) return data;
+  const sections = (data as { sections?: unknown } | null)?.sections;
+  return Array.isArray(sections) ? sections : [];
+}
+
 export function previewRoute(courseId: number, data: unknown): string | undefined {
-  const sections = (data || []) as SectionNode[];
+  const sections = readSectionNodes(data);
   for (const section of [...sections].sort(bySortOrder)) {
     const type = section.type?.toUpperCase();
     if (type === "QUIZ" || type === "ASSIGNMENT") {

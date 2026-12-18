@@ -1,14 +1,15 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
 import { loadAllCourses, loadLearningItemEdit, saveLearningItem } from "../services/learningItemService";
-import { INVALID_ITEM_MESSAGE, validateLearningItem } from "../utils/learningItem";
+import { validateLearningItem } from "../utils/learningItem";
 import { canSubmitLoaded } from "../utils/loadError";
 import type { CourseOption, LearningItemErrors, LearningItemFormValues, LoadErrorKind } from "../types";
 
 export function useLearningItemForm(editing: boolean) {
   const params = useParams<{ user?: string; id?: string; learningItemId?: string }>();
+  const router = useRouter();
   const pathId = Number(params?.id);
   const itemId = editing ? Number(params?.learningItemId) : undefined;
   const pathUrl = `/dashboard/${params?.user || "admin"}/learning-path/${params?.id}`;
@@ -19,6 +20,7 @@ export function useLearningItemForm(editing: boolean) {
   const [isLoading, setIsLoading] = useState(editing);
   const [loadError, setLoadError] = useState<LoadErrorKind | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (itemId !== undefined) {
@@ -38,7 +40,8 @@ export function useLearningItemForm(editing: boolean) {
     }
     const fetchAdd = async () => {
       try {
-        setCourses(await loadAllCourses());
+        const all = await loadAllCourses();
+        if (all) setCourses(all);
       } catch {
         // perilaku lama: galat memuat kursus ditelan
       }
@@ -53,22 +56,25 @@ export function useLearningItemForm(editing: boolean) {
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!canSubmitLoaded(editing, isLoading, loadError !== null)) return;
+    if (isSubmitting || !canSubmitLoaded(editing, isLoading, loadError !== null)) return;
     if (!editing) {
       const next = validateLearningItem(form);
       setErrors(next);
-      if (Object.keys(next).length > 0) {
-        toast.error(INVALID_ITEM_MESSAGE);
+      const firstError = next.title ?? next.description;
+      if (firstError) {
+        toast.error(firstError);
         return;
       }
     }
     try {
+      setIsSubmitting(true);
       toast.success(await saveLearningItem(pathId, form, itemId));
-      window.location.href = editing ? "./../" : "./";
+      setTimeout(() => router.push(pathUrl), 1000);
     } catch (error) {
-      toast.error(getApiErrorMessage(error, editing ? "Gagal edit learning path" : "Gagal tambah learning path"));
+      toast.error(getApiErrorMessage(error, editing ? "Gagal edit learning item" : "Gagal tambah learning item"));
+      setIsSubmitting(false);
     }
   };
 
-  return { form, setField, courses, errors, handleSubmit, isLoading, loadError, retryLoad, retried: reloadKey > 0, pathUrl };
+  return { form, setField, courses, errors, handleSubmit, isSubmitting, isLoading, loadError, retryLoad, retried: reloadKey > 0, pathUrl };
 }

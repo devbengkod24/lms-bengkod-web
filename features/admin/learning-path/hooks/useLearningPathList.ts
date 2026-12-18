@@ -11,6 +11,7 @@ export function useLearningPathList() {
 
   const [list, setList] = useState<LearningPathList>();
   const [categoryOptions, setCategoryOptions] = useState<CategoryOption[]>([]);
+  const [searchInput, setSearchInput] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
@@ -51,10 +52,15 @@ export function useLearningPathList() {
     fetchData();
   }, [fetchData]);
 
-  const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(event.target.value);
-    setCurrentPage(1);
-  };
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearchTerm(searchInput);
+      setCurrentPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => setSearchInput(event.target.value);
 
   const changeCategory = (id: number | null) => {
     setCategoryId(id);

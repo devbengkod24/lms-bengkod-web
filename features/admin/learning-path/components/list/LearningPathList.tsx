@@ -109,7 +109,7 @@ export function LearningPathList() {
             <p>Memuat learning path...</p>
           </StatePanel>
         ) : tab === "active" ? (
-          <LearningPathGrid data={list} isSuperadmin={isSuperadmin} onArchive={archive.open} />
+          <LearningPathGrid data={list} onArchive={archive.open} />
         ) : (
           <ArchivedLearningPathGrid
             data={list}
