@@ -1,11 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { RiCheckLine } from "@remixicon/react";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
-import Button from "@/features/shared/components/Button";
-import Input from "@/features/shared/components/Input";
-import TextArea from "@/features/shared/components/TextArea";
 import { usePathCategoryForm } from "../../hooks/usePathCategoryForm";
 import type { LoadErrorKind } from "../../types";
 import { LoadErrorNotice } from "../LoadErrorNotice";
@@ -23,6 +21,9 @@ const LOAD_ERROR_COPY: Record<LoadErrorKind, { title: string; description: strin
   },
 };
 
+const field =
+  "block w-full rounded-lg border border-lineStrong bg-white px-3.5 text-sm text-ink placeholder:text-slate-400 focus:border-navy700 focus:outline-none focus:ring-2 focus:ring-navy100";
+
 export function PathCategoryForm({ editing = false }: { editing?: boolean }) {
   const {
     form, isLoading, isSubmitting, loadError, retryLoad, retried,
@@ -30,66 +31,60 @@ export function PathCategoryForm({ editing = false }: { editing?: boolean }) {
   } = usePathCategoryForm(editing);
 
   return (
-    <>
-      <div className="mb-4">
-        <p className="font-semibold text-neutral2 text-base">{editing ? "Edit Data" : "Tambah Data"}</p>
-        <p className="text-neutral3 text-sm">Kategori Learning Path</p>
-      </div>
+    <section className="min-w-0 text-ink">
+      <header className="mb-6">
+        <h1 className="!text-2xl font-bold leading-8">{editing ? "Edit" : "Tambah"} Kategori Learning Path</h1>
+        <p className="mt-1 !text-sm leading-5 text-slate-500">
+          {editing
+            ? "Perbarui nama dan deskripsi kategori learning path"
+            : "Tambahkan kategori baru untuk mengelompokkan learning path di Bengkel Koding"}
+        </p>
+      </header>
 
-      <form onSubmit={handleSubmit} className="w-full bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+      <form onSubmit={handleSubmit} className="overflow-hidden rounded-xl border border-line bg-white">
+        <h2 className="border-b border-line px-6 py-4 !text-base font-semibold leading-6 text-ink">Informasi kategori</h2>
         {loadError ? (
-          <LoadErrorNotice
-            kind={loadError}
-            {...LOAD_ERROR_COPY[loadError]}
-            busy={isLoading}
-            onRetry={retryLoad}
-            backHref={listUrl}
-          />
+          <div className="p-6">
+            <LoadErrorNotice kind={loadError} {...LOAD_ERROR_COPY[loadError]} busy={isLoading}
+              onRetry={retryLoad} backHref={listUrl} />
+          </div>
         ) : isLoading ? (
-          <div className="py-8 text-center text-gray-500">Memuat data kategori...</div>
+          <p role="status" className="px-6 py-10 text-center text-sm text-slate-500">Memuat data kategori...</p>
         ) : (
           <>
-            <div className="mb-4">
-              <Input
-                name="name"
-                label="Nama Kategori Learning Path"
-                type="text"
-                value={form.name}
-                onChange={handleNameChange}
-                placeholder={editing ? undefined : "Contoh: Web Developer, Data Science, Mobile Development"}
-                required
-                autoFocus={retried}
-              />
+            <div className="flex flex-col gap-5 p-6">
+              <div>
+                <label htmlFor="name" className="mb-2 block !text-sm text-text">
+                  Nama kategori learning path <span aria-hidden="true">*</span>
+                </label>
+                <input id="name" name="name" type="text" value={form.name} onChange={handleNameChange}
+                  required maxLength={255} autoFocus={retried}
+                  placeholder="Contoh: Web Development, Mobile Development, Data Science"
+                  className={`${field} h-11`} />
+              </div>
+              <div>
+                <label htmlFor="description" className="mb-2 block !text-sm text-text">Deskripsi</label>
+                <textarea id="description" name="description" value={form.description || ""}
+                  onChange={handleDescriptionChange} rows={6}
+                  placeholder="Tuliskan deskripsi singkat mengenai ruang lingkup atau tujuan kategori learning path ini..."
+                  className={`${field} min-h-[152px] py-3`} />
+              </div>
             </div>
-
-            <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Deskripsi (Opsional)</label>
-              <TextArea
-                name="description"
-                value={form.description || ""}
-                onChange={handleDescriptionChange}
-                placeholder={editing ? undefined : "Deskripsi singkat seputar kategori learning path ini..."}
-                className="block w-full px-3 py-2 border rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
-              />
-            </div>
-
-            <div className="flex items-center justify-end gap-3">
-              <Link
-                href={listUrl}
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium"
-              >
+            <footer className="flex flex-wrap justify-end gap-2.5 border-t border-line px-6 py-4 text-[13px]">
+              <Link href={listUrl}
+                className="inline-flex h-10 items-center rounded-lg border border-lineStrong bg-white px-5 text-text hover:bg-navy50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy700">
                 Batal
               </Link>
-              <Button
-                text={isSubmitting ? "Menyimpan..." : editing ? "Simpan Perubahan" : "Tambah Kategori"}
-                type="submit"
-                disabled={isSubmitting}
-              />
-            </div>
+              <button type="submit" disabled={isSubmitting}
+                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-navy800 px-4 font-semibold text-white hover:bg-navy900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
+                <RiCheckLine size={16} aria-hidden />
+                {isSubmitting ? "Menyimpan..." : editing ? "Simpan Perubahan" : "Simpan Kategori"}
+              </button>
+            </footer>
           </>
         )}
       </form>
       <ToastContainer />
-    </>
+    </section>
   );
 }

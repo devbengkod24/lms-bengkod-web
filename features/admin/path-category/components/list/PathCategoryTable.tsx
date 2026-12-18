@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { RiDeleteBinLine, RiEditLine, RiFolderOpenLine } from "@remixicon/react";
 import { rowNumber } from "../../utils/pathCategoryList";
 import type { LoadErrorKind, PathCategory } from "../../types";
-import { DeleteIcon, EditIcon, EmptyIcon } from "../icons";
 import { LoadErrorNotice } from "../LoadErrorNotice";
 
 const LOAD_ERROR_COPY: Record<LoadErrorKind, { title: string; description: string }> = {
@@ -22,74 +22,74 @@ interface Props {
   categoryData?: PathCategory[];
   isLoading: boolean;
   loadError: LoadErrorKind | null;
+  searching: boolean;
   currentPage: number;
   pageSize: number;
   onDelete: (id: number, title: string) => void;
   onRetry: () => void;
 }
 
+const action =
+  "inline-grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg border bg-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy700";
+
 const messageRow = (content: ReactNode) => (
   <tr>
-    <td colSpan={4} className="px-6 py-8 text-center text-[#888888]">
-      {content}
-    </td>
+    <td colSpan={4} className="px-5 py-14 text-center text-sm text-slate-500">{content}</td>
   </tr>
 );
 
 export function PathCategoryTable({
-  categoryData, isLoading, loadError, currentPage, pageSize, onDelete, onRetry,
+  categoryData, isLoading, loadError, searching, currentPage, pageSize, onDelete, onRetry,
 }: Props) {
   return (
-    <div className="overflow-x-auto bg-white rounded-[12px] shadow-sm border border-gray-200">
-      <table className="min-w-full text-sm">
-        <thead className="bg-[#F0F5FE] text-[#1E3A8A]">
-          <tr className="text-center">
-            <th className="px-6 py-4 text-left font-medium w-16">No</th>
-            <th className="px-6 py-4 text-left font-medium min-w-[250px]">Nama Kategori</th>
-            <th className="px-6 py-4 text-left font-medium min-w-[300px]">Deskripsi</th>
-            <th className="px-6 py-4 text-center font-medium min-w-[120px]">Aksi</th>
+    <div className="overflow-x-auto">
+      <table aria-label="Daftar kategori learning path" aria-busy={isLoading}
+        className="w-full min-w-[720px] text-left text-sm">
+        <thead className="border-y border-line bg-slate-50 text-[13px] text-ink">
+          <tr className="h-11 [&>th]:font-semibold">
+            <th scope="col" className="w-16 pl-5">No</th>
+            <th scope="col" className="w-[24%]">Nama kategori</th>
+            <th scope="col">Deskripsi</th>
+            <th scope="col" className="w-28 pr-5 text-right">Aksi</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className={isLoading && categoryData ? "opacity-60 transition-opacity" : "transition-opacity"}>
           {loadError ? (
             messageRow(
               <LoadErrorNotice kind={loadError} {...LOAD_ERROR_COPY[loadError]} busy={isLoading} onRetry={onRetry} />,
             )
-          ) : isLoading || !categoryData ? (
-            messageRow(<p>Memuat data kategori learning path...</p>)
-          ) : categoryData.length === 0 ? (
+          ) : isLoading && !categoryData ? (
+            messageRow(<span role="status">Memuat data kategori learning path...</span>)
+          ) : !categoryData?.length ? (
             messageRow(
               <div className="flex flex-col items-center gap-2">
-                <EmptyIcon />
-                <p>Tidak ada kategori learning path tersedia</p>
+                <RiFolderOpenLine size={40} aria-hidden className="text-slate-300" />
+                <p className="font-semibold text-ink">
+                  {searching ? "Tidak ada kategori yang cocok" : "Belum ada kategori learning path"}
+                </p>
+                <p>{searching ? "Coba kata kunci lain." : "Tambahkan kategori pertama lewat tombol di kanan atas."}</p>
               </div>,
             )
           ) : (
             categoryData.map((category, index) => (
-              <tr key={category.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200">
-                <td className="px-6 py-4 text-[#888888] w-16">{rowNumber(currentPage, pageSize, index)}</td>
-                <td className="px-6 py-4 min-w-[250px]">
-                  <div className="text-xs flex flex-col gap-1">
-                    <p className="font-semibold text-[#1E3A8A] whitespace-normal break-words">{category.name}</p>
-                  </div>
+              <tr key={category.id} className="border-b border-slate-100 last:border-b-0 hover:bg-slate-50/70">
+                <td className="py-4 pl-5 text-slate-500">{rowNumber(currentPage, pageSize, index)}</td>
+                <th scope="row" className="py-4 pr-4 font-semibold text-ink [overflow-wrap:anywhere]">
+                  {category.name}
+                </th>
+                <td className="py-4 pr-4 text-text [overflow-wrap:anywhere]">
+                  {category.description || <span className="text-slate-400">Tanpa deskripsi</span>}
                 </td>
-                <td className="px-6 py-4 text-[#888888] min-w-[300px] whitespace-normal break-words">
-                  {category.description || "-"}
-                </td>
-                <td className="px-6 py-4 min-w-[120px]">
-                  <div className="flex gap-1 justify-center flex-wrap">
-                    <Link
-                      href={`kategori-learning-path/${category.id}/edit`}
-                      className="bg-yellow-500 hover:bg-yellow-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-yellow-500/50 focus:outline-none"
-                    >
-                      <EditIcon />
+                <td className="py-4 pr-5">
+                  <div className="flex justify-end gap-1.5">
+                    <Link href={`kategori-learning-path/${category.id}/edit`} aria-label={`Edit kategori ${category.name}`}
+                      className={`${action} border-line text-slate-600 hover:border-navy100 hover:bg-navy50 hover:text-navy800`}>
+                      <RiEditLine size={16} aria-hidden />
                     </Link>
-                    <button
+                    <button type="button" aria-label={`Hapus kategori ${category.name}`}
                       onClick={() => onDelete(category.id, category.name || "Kategori Learning Path")}
-                      className="bg-red-500 hover:bg-red-600 p-2 rounded-[6px] transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-red-500/50 focus:outline-none inline-flex items-center justify-center"
-                      title="Hapus Kategori"
-                    >
-                      <DeleteIcon />
+                      className={`${action} border-red-200 text-red-600 hover:bg-red-50`}>
+                      <RiDeleteBinLine size={16} aria-hidden />
                     </button>
                   </div>
                 </td>
