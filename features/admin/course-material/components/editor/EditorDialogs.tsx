@@ -28,7 +28,7 @@ export function EditorDialogs({ screen, layout, material, onReloadMaterial }: Ed
                 type="button"
                 onClick={closeMaterialDrawer}
                 autoFocus
-                className="rounded-md px-2 py-1 text-xs font-medium text-neutral3 transition-colors hover:bg-neutral5 hover:text-primary1"
+                className="inline-flex h-8 cursor-pointer items-center rounded-lg px-2 text-xs font-semibold text-slate-600 hover:bg-navy50 hover:text-navy800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy700"
               >
                 Tutup
               </button>

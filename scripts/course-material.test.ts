@@ -5,6 +5,7 @@ import Cookies from "js-cookie";
 import { INVALID_ID_MESSAGE, isTemporaryItemId, missingTitleOrIdMessage, parseItemId, resolveSaveTarget, toApiContentType } from "../features/admin/course-material/utils/saveTarget";
 import { safeContent, toArticleFields, toQuizConfiguration, toQuizFields, toTugasFields } from "../features/admin/course-material/utils/materialPayload";
 import { createdId, isCreate, saveMaterial } from "../features/admin/course-material/services/materialService";
+import { editorCopy, materialKindOf, previewCopy } from "../features/admin/course-material/utils/editorCopy";
 import type { EditorKind, SaveContext } from "../features/admin/course-material/types";
 
 // ── Oracle: cabang penentu tujuan simpan disalin apa adanya dari tiga handler lama ──
@@ -151,4 +152,21 @@ test("ID baru dibaca dari data.id lalu id", () => {
   assert.equal(createdId({ data: { id: 5 } }), 5);
   assert.equal(createdId({ id: 6 }), 6);
   assert.equal(createdId(undefined), undefined);
+});
+
+test("editorCopy memberi judul, badge, dan label tombol per jenis materi", () => {
+  assert.deepEqual(editorCopy("quiz", true), {
+    heading: "Editor Kuis",
+    subtitle: "Atur batas pengerjaan, nilai kelulusan, serta daftar soal dan kunci jawaban kuis.",
+    badge: "Kuis evaluasi",
+    preview: "Preview Kuis",
+    save: "Simpan Kuis",
+  });
+  assert.equal(editorCopy("quiz", false).badge, "Kuis materi");
+  assert.equal(editorCopy("assignment", true).heading, "Editor Tugas");
+  assert.equal(editorCopy("tugas", false).badge, "Tugas");
+  assert.equal(editorCopy("article", false).save, "Simpan Artikel");
+  assert.equal(materialKindOf("ARTICLE"), "article");
+  assert.equal(materialKindOf("task"), "tugas");
+  assert.equal(previewCopy("quiz").heading, "Pratinjau Kuis");
 });

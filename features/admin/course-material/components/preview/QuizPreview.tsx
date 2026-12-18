@@ -5,13 +5,7 @@ import { RichTextPreview } from "./RichTextPreview";
 export function QuizPreview({ title, quizConfig, questions }: { title: string; quizConfig: PreviewQuizConfig | null; questions: PreviewQuestion[] }) {
   return (
     <>
-      {/* Header — sama dengan QuizResult di /kursus */}
       <div className="mb-6">
-        <div className="flex items-center gap-2 mb-3">
-          <span className="px-2.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold tracking-wider rounded uppercase">
-            QUIZ
-          </span>
-        </div>
         <h2 className="text-2xl font-bold text-[#0F172A]">{title || "Tanpa Judul"}</h2>
         {/* Quiz Config Info */}
         {quizConfig && (
@@ -44,7 +38,7 @@ export function QuizPreview({ title, quizConfig, questions }: { title: string; q
         )}
       </div>
 
-      {/* Soal-soal — setiap soal dalam card sendiri */}
+      {/* Soal-soal, setiap soal dalam card sendiri */}
       <div className="space-y-4">
         {questions.length === 0 ? (
           <p className="text-neutral3 italic">Belum ada soal</p>
@@ -121,7 +115,7 @@ export function QuizPreview({ title, quizConfig, questions }: { title: string; q
                 {isText && (
                   <div className="p-4 rounded-lg border border-neutral4 bg-neutral5">
                     <p className="text-xs text-neutral3 mb-1 font-medium uppercase tracking-wider">Jawaban Benar</p>
-                    <p className="text-sm text-neutral1 font-medium">{q.correctAnswer as string || "—"}</p>
+                    <p className="text-sm text-neutral1 font-medium">{q.correctAnswer as string || "Belum diisi"}</p>
                   </div>
                 )}
 

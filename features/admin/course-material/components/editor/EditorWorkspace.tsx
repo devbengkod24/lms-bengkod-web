@@ -18,7 +18,7 @@ export function EditorWorkspace({ screen, layout, material, onReloadMaterial }: 
   const { searchParams, category, normalizedCategory, itemId, subSectionId, isFromSection, fromPreview, isArticle, title, setBuilderLoadState, articleEditor, setArticleEditor, activeMaterialKey, hasUnsavedChanges, markArticleUnsaved, handleCancel, handleQuizSave, handleTugasSave } = screen;
 
   return (
-    <div className="w-full px-2 lg:px-4 pb-4 pt-4">
+    <div className="w-full px-2 pb-4 lg:px-4">
       {isArticle && (
         <ArticleWorkspace
           layout={layout}
