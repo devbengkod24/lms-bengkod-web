@@ -9,9 +9,7 @@ export async function listActivityLogs(
   page: number,
   perPage = 10,
 ): Promise<{ items: ActivityLogItem[]; pagination: ActivityLogPaginationMeta }> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const res: any = await getActivityLogs(search, page, perPage, "", "");
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const items: ActivityLogItem[] = (res?.data ?? []).map((row: any) => ({
     id: row.id,
     userId: row.user_id,

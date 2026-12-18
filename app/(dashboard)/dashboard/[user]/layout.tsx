@@ -4,7 +4,7 @@ import { BreadcrumbLabelProvider } from "@/features/admin/context/BreadcrumbLabe
 import { useBreadcrumbItems } from "@/features/admin/breadcrumb/use-breadcrumb-items";
 import { DashboardShell, type DashboardRole } from "@/features/shared/dashboard-navigation";
 import { usePathname } from "next/navigation";
-import React from "react";
+import React, { Suspense } from "react";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -40,7 +40,9 @@ const LayoutInner = ({ children }: LayoutProps) => {
 
 const Layout = ({ children }: LayoutProps) => (
   <BreadcrumbLabelProvider>
-    <LayoutInner>{children}</LayoutInner>
+    <Suspense fallback={<div className="min-h-screen bg-canvas" />}>
+      <LayoutInner>{children}</LayoutInner>
+    </Suspense>
   </BreadcrumbLabelProvider>
 );
 
