@@ -1,24 +1,15 @@
-import Button from "@/features/shared/components/Button";
-import Modal from "@/features/shared/components/Modal";
 import type { SectionPageState } from "../hooks/useSectionPage";
+import { SectionDialog } from "./SectionDialog";
 
-interface DeleteSectionModalProps {
-  page: SectionPageState;
-}
-
-export function DeleteSectionModal({ page }: DeleteSectionModalProps) {
-  const { deleteType, isModalOpenDelete, handleCloseDeleteModal, handleDelete } = page;
-
+export function DeleteSectionModal({ page }: { page: SectionPageState }) {
+  if (!page.isModalOpenDelete) return null;
+  const subs = page.sections.flatMap(section => section.subSections);
+  const target = page.deleteType === "article"
+    ? subs.find(sub => sub.id === page.deleteParentId)?.items.find(item => item.id === page.deleteId)?.title
+    : (page.deleteParentId === null ? page.sections : subs).find(row => row.id === page.deleteId)?.name;
   return (
-    <Modal
-      title={deleteType === "section" ? "Hapus Section" : "Hapus Artikel"}
-      isOpen={isModalOpenDelete}
-      onClose={handleCloseDeleteModal}
-    >
-      <div className="mt-4">
-        <p className="mb-4">Apakah anda yakin ingin menghapus ini?</p>
-        <Button text="Hapus" className="w-full" onClick={handleDelete} />
-      </div>
-    </Modal>
+    <SectionDialog title="Hapus dari silabus?" destructive close={page.handleCloseDeleteModal} submit={page.handleDelete}>
+      <p className="break-words !text-sm">“{target}” beserta isinya akan dihapus. Tindakan ini tidak bisa dibatalkan.</p>
+    </SectionDialog>
   );
 }

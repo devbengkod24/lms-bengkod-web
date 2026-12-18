@@ -3,7 +3,6 @@
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
-import SkeletonSectionPage from "@/features/shared/skeletons/SkeletonSectionPage";
 import { useSectionPage } from "../hooks/useSectionPage";
 import { AddContentModal } from "./AddContentModal";
 import { AddSectionModal } from "./AddSectionModal";
@@ -17,79 +16,44 @@ export function SectionPage() {
   const page = useSectionPage();
   const { isLoading, error, listSections, hasSections, handleDragEnd } = page;
 
-  if (isLoading) {
-    return (
-      <div className="bg-[#f7f9fa] min-h-screen">
-        <div className="lg:max-w-screen-xl mx-auto px-2 lg:px-4 py-4">
-          <SkeletonSectionPage />
-        </div>
-      </div>
-    );
-  }
-
-  if (error) return <p>{error}</p>;
+  if (isLoading) return <p role="status" className="rounded-xl border border-line bg-white p-10 text-center text-sm text-muted-foreground">Memuat silabus kursus...</p>;
+  if (error) return (
+    <div role="alert" className="rounded-xl border border-line bg-white p-6 text-sm">
+      <p className="break-words text-danger">{error}</p>
+      <p className="mt-2 text-text">Periksa koneksi dan muat ulang halaman.</p>
+    </div>
+  );
 
   return (
-    <>
-      <div className="lg:max-w-screen-xl">
-        <SectionToolbar page={page} />
-
+    <section className="min-w-0 text-ink">
+      <SectionToolbar page={page} />
+      {hasSections ? (
         <DragDropContext onDragEnd={handleDragEnd}>
-          <div className="flex flex-row text-sm text-neutral2 bg-gray-100">
-            <div className="w-8" />
-            <div className="w-full px-6 py-3">Name</div>
-            <div className="w-80 px-6 py-3">Action</div>
-          </div>
-
           <Droppable droppableId="sections" type="SECTION">
-            {(provided) => (
-              <div
-                {...provided.droppableProps}
-                ref={provided.innerRef}
-                className="w-full text-sm text-left text-neutral3 rounded-lg overflow-hidden"
-              >
-                {hasSections ? (
-                  listSections.map((section, sectionIndex) => (
-                    <Draggable
-                      key={section.id}
-                      draggableId={`section-${section.id}`}
-                      index={sectionIndex}
-                    >
-                      {(providedDraggable, snapshot) => <SectionItem page={page} section={section} providedDraggable={providedDraggable} snapshot={snapshot} />}
-                    </Draggable>
-                  ))
-                ) : (
-                  <div className="flex flex-col items-center gap-3 py-16">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      height="48"
-                      width="48"
-                      viewBox="0 0 24 24"
-                      className="opacity-30 fill-current text-gray-400"
-                    >
-                      <path d="M3 7V5a2 2 0 0 1 2-2h5l2 2h5a2 2 0 0 1 2 2v1M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9M3 7l1-4h16l1 4" />
-                    </svg>
-                    <p className="text-gray-400 text-sm">Tidak ada materi untuk kursus ini</p>
-                  </div>
-                )}
+            {provided => (
+              <div {...provided.droppableProps} ref={provided.innerRef}>
+                {listSections.map((section, index) => (
+                  <Draggable key={section.id} draggableId={`section-${section.id}`} index={index}>
+                    {(drag, snapshot) => <SectionItem page={page} section={section} providedDraggable={drag} snapshot={snapshot} />}
+                  </Draggable>
+                ))}
                 {provided.placeholder}
               </div>
             )}
           </Droppable>
         </DragDropContext>
-      </div>
-
+      ) : (
+        <div className="rounded-xl border border-line bg-white px-6 py-16 text-center">
+          <h2 className="!text-base font-semibold">Belum ada materi</h2>
+          <p className="mt-1 !text-sm text-muted-foreground">Pilih Tambah Bab untuk mulai menyusun silabus.</p>
+        </div>
+      )}
       <AddSectionModal page={page} />
-
       <UpdateSectionModal page={page} />
-
       <DeleteSectionModal page={page} />
-
       <AddSubSectionModal page={page} />
-
       <AddContentModal page={page} />
-
-      <ToastContainer />
-    </>
+      <ToastContainer position="bottom-right" limit={1} />
+    </section>
   );
 }

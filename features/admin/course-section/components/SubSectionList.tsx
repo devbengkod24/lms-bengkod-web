@@ -10,7 +10,7 @@ interface SubSectionListProps {
 
 export function SubSectionList({ page, section }: SubSectionListProps) {
   return (
-    <div className="bg-gray-50">
+    <div className="sm:pl-10">
       <Droppable
         droppableId={`subsections-${section.id}`}
         type="SUBSECTION"
@@ -19,7 +19,7 @@ export function SubSectionList({ page, section }: SubSectionListProps) {
           <div
             {...provided2.droppableProps}
             ref={provided2.innerRef}
-            className="pl-4"
+            className="px-3 sm:pr-4"
           >
             {(section.subSections ?? []).map(
               (subSection, subIndex) => {
@@ -30,7 +30,7 @@ export function SubSectionList({ page, section }: SubSectionListProps) {
                     draggableId={`subsection-${subSection.id}`}
                     index={subIndex}
                   >
-                    {(provided3, snapshot3) => <SubSectionItem page={page} section={section} subSection={subSection} subKey={subKey} provided3={provided3} snapshot3={snapshot3} />}
+                    {(provided3, snapshot3) => <SubSectionItem number={`${page.summary.numbers.get(section.id)}.${subIndex + 1}`} page={page} section={section} subSection={subSection} subKey={subKey} provided3={provided3} snapshot3={snapshot3} />}
                   </Draggable>
                 );
               },
@@ -38,8 +38,8 @@ export function SubSectionList({ page, section }: SubSectionListProps) {
             {provided2.placeholder}
             {(section.subSections ?? [])
               .length === 0 && (
-                <p className="text-gray-400 text-sm italic px-6 py-4 ml-8">
-                  Belum ada sub section
+                <p className="py-4 pl-8 !text-sm text-muted-foreground">
+                  Bab ini belum punya materi.
                 </p>
               )}
           </div>

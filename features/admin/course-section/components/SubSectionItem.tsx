@@ -5,6 +5,7 @@ import { ContentItemList } from "./ContentItemList";
 import { SubSectionRow } from "./SubSectionRow";
 
 interface SubSectionItemProps {
+  number: string;
   page: SectionPageState;
   section: Section;
   subSection: SubSection;
@@ -13,25 +14,18 @@ interface SubSectionItemProps {
   snapshot3: DraggableStateSnapshot;
 }
 
-export function SubSectionItem({ page, section, subSection, subKey, provided3, snapshot3 }: SubSectionItemProps) {
+export function SubSectionItem({ number, page, section, subSection, subKey, provided3, snapshot3 }: SubSectionItemProps) {
   const { expandedSubSections } = page;
 
   return (
     <div
       ref={provided3.innerRef}
       {...provided3.draggableProps}
-      className={`border-b border-gray-200 last:border-b-0 ${snapshot3.isDragging
-        ? "shadow-lg bg-white"
-        : ""
-        }`}
+      className={`border-t border-line first:border-0 ${snapshot3.isDragging ? "bg-white ring-2 ring-navy100" : ""}`}
     >
-      {/* ── SubSection Row ── */}
-      <SubSectionRow page={page} section={section} subSection={subSection} subKey={subKey} provided3={provided3} />
-      {/* ── END SubSection Row ── */}
+      <SubSectionRow number={number} page={page} section={section} subSection={subSection} subKey={subKey} provided3={provided3} />
 
-      {/* ── Items ── */}
-      {expandedSubSections[subKey] && <ContentItemList page={page} section={section} subSection={subSection} />}
-      {/* ── END Items ── */}
+      {expandedSubSections[subKey] && <ContentItemList number={number} page={page} section={section} subSection={subSection} />}
     </div>
   );
 }
