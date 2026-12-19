@@ -1,6 +1,6 @@
 "use client";
 
-import { getAllPivotCoursesPathTaken, getDetailPathTaken, enrollPath, getCourseSectionsClient } from "../services/learning-path";
+import { loadPathCourses, getDetailPathTaken, enrollPath, getCourseSectionsClient } from "../services/learning-path";
 import { withCourseClassroom } from "@/app/lib/classroom";
 import { useEffect, useState } from "react";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
@@ -32,13 +32,13 @@ export function usePathDetail(id: number) {
     }
 
     let active = true;
-    Promise.all([getDetailPathTaken(id), getAllPivotCoursesPathTaken(id)]).then(([path, pivot]) => {
+    Promise.all([getDetailPathTaken(id), loadPathCourses(id, () => active)]).then(([path, courses]) => {
       if (!active) return;
       if (!path.data) {
         setError("Detail learning path belum tersedia.");
         return;
       }
-      setResult({ detail: path.data, courses: Array.isArray(pivot.data) ? pivot.data : [] });
+      setResult({ detail: path.data, courses });
     }).catch((failure) => {
       if (active) setError(getApiErrorMessage(failure, "Learning path gagal dimuat. Periksa koneksi dan coba lagi."));
     });
