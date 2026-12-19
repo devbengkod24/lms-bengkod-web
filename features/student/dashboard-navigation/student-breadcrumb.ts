@@ -4,7 +4,7 @@ import type { SidebarCategoryClassroom } from "@/features/student/context/Classr
 const root = "/dashboard/student";
 const labels: Record<string, string> = {
   assignment: "Tugas",
-  enroll: "Enroll Kelas",
+  enroll: "Pendaftaran Kelas",
   kelas: "Riwayat Kelas",
   "learning-path": "Learning Path",
   notification: "Notifikasi",
