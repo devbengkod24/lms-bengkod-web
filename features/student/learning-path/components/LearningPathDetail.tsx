@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { RiArrowRightLine, RiBookOpenLine, RiPlayCircleLine } from "@remixicon/react";
+import { RiArrowRightLine, RiAwardLine, RiBookOpenLine, RiFileList3Line, RiPlayCircleLine, RiUserLine } from "@remixicon/react";
 import { ToastContainer } from "react-toastify";
-import { StudentMetrics, StudentDataState } from "@/features/student/dashboard-ui";
+import { StudentDataState } from "@/features/student/dashboard-ui";
 import { Button } from "@/features/shared/ui";
 import { usePathDetail } from "../hooks/usePathDetail";
+import Modal from "@/features/shared/components/Modal";
+import { LearningPathCover } from "./LearningPathCover";
+import { LearningPathCourses } from "./LearningPathCourses";
 import { PremiumEnrollment } from "./PremiumEnrollment";
 
 function trailerSource(value: string | null) {
@@ -23,6 +26,7 @@ function trailerSource(value: string | null) {
 
 export function LearningPathDetail({ id }: { id: number }) {
   const { result, error, reload, enrolling, enroll, openCourse } = usePathDetail(id);
+  const [showTrailer, setShowTrailer] = useState(false);
   const [premium, setPremium] = useState(false);
 
   if (error) return <StudentDataState state="error" message={error} retry={reload} />;
@@ -40,82 +44,85 @@ export function LearningPathDetail({ id }: { id: number }) {
   const trailer = trailerSource(detail.url_trailer);
   const category = [detail.path_category?.name, detail.category].filter(Boolean).join(" · ");
 
+  const materials = courses.reduce((sum, pivot) => sum + (pivot.course?.total_article ?? 0), 0);
+  const action = progress >= 100 ? "Pelajari Kembali" : progress > 0 || active?.last_article_id || detail.last_course?.last_read_article?.id
+    ? "Lanjutkan Belajar" : "Mulai Belajar";
+
   return (
     <div className="space-y-5">
-      <section className="overflow-hidden rounded-xl border border-line bg-surface">
-        <div className="grid gap-5 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_240px]">
-          <div className="space-y-3">
-            {(category || enrolled) && <p className="text-xs font-medium text-navy800">{[category, enrolled && "Sedang dipelajari"].filter(Boolean).join(" · ")}</p>}
-            <h1 className="text-2xl font-semibold text-ink">{detail.name}</h1>
-            {detail.short_description && <p className="text-sm text-muted-foreground">{detail.short_description}</p>}
-            {detail.certificate?.certificate_url && <a href={detail.certificate.certificate_url} target="_blank" rel="noopener noreferrer" className="inline-flex font-medium text-navy800 underline">Lihat Sertifikat</a>}
-          </div>
-          <div className="grid min-h-28 place-items-center overflow-hidden rounded-xl border border-navy100 bg-navy50">
-            {detail.image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={detail.image} alt="" className="h-32 w-full object-cover" />
-            ) : <RiBookOpenLine aria-hidden="true" className="size-12 rounded-lg bg-surface p-3 text-navy800" />}
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-y border-line bg-canvas/60 px-5 py-3 sm:px-6">
-          {enrolled && <div className="min-w-40 flex-1">
-            <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
-              <span className="font-semibold text-ink">Progres Belajar</span>
-              <span className="text-muted-foreground">{completed} dari {courses.length} kursus selesai</span>
-              <span className="font-semibold text-navy800">{progress}%</span>
-            </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-navy100" role="progressbar" aria-label="Progres learning path" aria-valuenow={progress}>
-              <div className="h-full rounded-full bg-navy800" style={{ width: `${progress}%` }} />
-            </div>
-          </div>}
-          {enrolled ? active && <Button data-student-action className="h-[42px] w-full max-w-[268px] rounded-lg bg-navy800 shadow-none hover:bg-navy700 sm:w-[268px]" onClick={() => {
-            void openCourse(active.id, active.last_article_id || detail.last_course?.last_read_article?.id);
-          }}>Lanjutkan Belajar <RiArrowRightLine aria-hidden="true" /></Button> : (
-            <div className="flex flex-wrap gap-2">
-              {free && <Button className="bg-navy800 shadow-none hover:bg-navy700" disabled={enrolling} onClick={() => { void enroll(); }}>{enrolling ? "Memproses…" : "Daftar Gratis"}</Button>}
-              {(mixed || !free) && <Button variant="outline" className="shadow-none" onClick={() => setPremium(true)}>Daftar Premium</Button>}
-            </div>
-          )}
-        </div>
-        <StudentMetrics variant="learningPath" className="gap-4 px-5 py-4 text-xs sm:px-6 [&>div]:before:-left-2">
-          <div><dt className="text-muted-foreground">Penyusun jalur</dt><dd className="font-medium">{detail.author ?? "—"}</dd></div>
-          <div><dt className="text-muted-foreground">Total kursus</dt><dd className="font-medium">{courses.length} kursus</dd></div>
-          <div><dt className="text-muted-foreground">Total materi</dt><dd className="font-medium">{courses.reduce((sum, pivot) => sum + (pivot.course?.total_article ?? 0), 0)} artikel</dd></div>
-          <div><dt className="text-muted-foreground">Kursus aktif</dt><dd className="font-medium">{enrolled ? active?.title ?? "—" : "—"}</dd></div>
-        </StudentMetrics>
-      </section>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section className="rounded-xl border border-line bg-surface p-5">
-          <h2 className="text-base font-semibold text-ink">Deskripsi Lengkap</h2>
-          <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{detail.description || "Belum ada deskripsi."}</p>
-        </section>
-        <section className="rounded-xl border border-line bg-surface p-5">
-          <h2 className="mb-3 text-base font-semibold text-ink">Trailer Learning Path</h2>
-          {trailer ? <iframe src={trailer} title="Video pengantar learning path" loading="lazy" allowFullScreen className="aspect-video w-full rounded-lg border border-line" />
-            : <div className="grid aspect-video place-content-center justify-items-center gap-2 rounded-lg border border-line bg-canvas text-xs text-muted-foreground"><RiPlayCircleLine className="size-9" aria-hidden="true" /> Trailer belum tersedia</div>}
-        </section>
-      </div>
-      <section className="space-y-4 rounded-xl border border-line bg-surface p-5">
-        <h2 className="text-base font-semibold text-ink">Daftar Kursus dalam Alur Pembelajaran Ini</h2>
-        {!courses.length && <p className="text-sm text-muted-foreground">Belum ada kursus pada jalur ini.</p>}
-        <ol className="space-y-3">
-          {courses.map((pivot, index) => (
-            <li key={pivot.id} className="flex flex-wrap items-center gap-4 rounded-lg border border-line p-3">
-              <div className="grid min-h-16 w-24 place-items-center rounded-lg bg-navy50 text-xs font-semibold text-navy800">Kursus {index + 1}</div>
-              <div className="min-w-[180px] flex-1 space-y-1">
-                <h3 className="text-sm font-semibold text-ink">{pivot.course?.title || pivot.title}</h3>
-                {pivot.course?.description && <p className="line-clamp-2 text-xs text-muted-foreground">{pivot.course.description}</p>}
-                <p className="text-xs text-muted-foreground">{[pivot.course?.level, pivot.course?.total_article != null && `${pivot.course.total_article} modul`].filter(Boolean).join(" · ")}</p>
+      <header>
+        <h1 className="text-xl font-semibold text-ink">Detail Learning Path</h1>
+        <p className="mt-1 !text-sm text-muted-foreground">Pelajari materi dan pantau perkembangan belajar Anda.</p>
+      </header>
+      <section aria-labelledby="path-name" className="rounded-xl border border-line bg-surface px-4 sm:px-6">
+        <div className="grid items-center gap-5 py-5 sm:grid-cols-[minmax(12rem,28%)_minmax(0,1fr)] sm:gap-6 sm:py-6 xl:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)]">
+          <LearningPathCover variant="detail" name={detail.name} image={detail.image} background={detail.background_image} />
+          <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
+            {(enrolled || category) && (
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+                {enrolled && <span className="rounded-md bg-navy50 px-2 py-1 text-navy800">Terdaftar</span>}
+                {category && <span className="text-muted-foreground">{category}</span>}
               </div>
-              {detail.is_enrolled && pivot.course?.id
-                ? <div className="flex flex-wrap items-center gap-3"><span className="text-xs font-medium text-navy800">{pivot.course.course_progress ?? 0}% Selesai</span>
-                  <Button size="sm" className="bg-navy800 shadow-none hover:bg-navy700" onClick={() => { void openCourse(pivot.course.id, pivot.course.last_article_id); }}>Buka Kursus <RiArrowRightLine aria-hidden="true" /></Button>
+            )}
+            <h2 id="path-name" className="!text-xl font-semibold text-ink sm:!text-2xl">{detail.name}</h2>
+            {detail.short_description && detail.short_description !== detail.description && (
+              <p className="max-w-3xl !text-sm leading-relaxed text-text">{detail.short_description}</p>
+            )}
+            {detail.description && <p className="max-w-3xl whitespace-pre-wrap !text-sm leading-relaxed text-muted-foreground">{detail.description}</p>}
+            <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-[13px] text-text">
+              <span className="inline-flex items-center gap-1.5"><RiBookOpenLine className="size-4 text-navy800" aria-hidden />{courses.length} kursus</span>
+              <span className="inline-flex items-center gap-1.5"><RiFileList3Line className="size-4 text-navy800" aria-hidden />{materials} materi</span>
+              {detail.author && <span className="inline-flex items-center gap-1.5"><RiUserLine className="size-4 shrink-0 text-navy800" aria-hidden />{detail.author}</span>}
+            </div>
+            {(trailer || detail.certificate?.certificate_url) && (
+              <div className="flex flex-wrap gap-x-5 text-[13px] font-semibold text-navy800">
+                {trailer && <button type="button" className="inline-flex min-h-9 items-center gap-1.5 hover:underline" onClick={() => setShowTrailer(true)}>
+                  <RiPlayCircleLine className="size-4" aria-hidden /> Tonton Trailer
+                </button>}
+                {detail.certificate?.certificate_url && (
+                  <a href={detail.certificate.certificate_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 hover:underline">
+                    <RiAwardLine className="size-4" aria-hidden /> Lihat Sertifikat
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+        {(!enrolled || courses.length > 0) && (
+          <div className="flex flex-col gap-4 border-t border-line py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+            {enrolled && (
+              <div className="min-w-0 flex-1 sm:max-w-2xl">
+                <div className="flex justify-between text-sm font-semibold text-ink">
+                  <span>Progres materi</span><span className="text-navy800">{progress}%</span>
                 </div>
-                : <span className="rounded-md bg-canvas px-2 py-1 text-xs text-muted-foreground">Terkunci</span>}
-            </li>
-          ))}
-        </ol>
+                <div className="my-2 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Progres learning path" aria-valuenow={progress}>
+                  <div className="h-full rounded-full bg-navy800" style={{ width: `${progress}%` }} />
+                </div>
+                <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                  <span>{completed} dari {courses.length} kursus selesai</span>
+                  {active?.title && <span className="[overflow-wrap:anywhere]">Kursus aktif · {active.title}</span>}
+                </div>
+              </div>
+            )}
+            {enrolled ? active && (
+              <Button data-student-action className="h-11 w-full rounded-lg bg-navy800 px-6 shadow-none hover:bg-navy700 sm:w-auto" onClick={() => {
+                void openCourse(active.id, active.last_article_id || detail.last_course?.last_read_article?.id);
+              }}>{action} <RiArrowRightLine aria-hidden /></Button>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {free && <Button className="bg-navy800 shadow-none hover:bg-navy700" disabled={enrolling} onClick={() => { void enroll(); }}>{enrolling ? "Memproses…" : "Daftar Gratis"}</Button>}
+                {(mixed || !free) && <Button variant="outline" className="shadow-none" onClick={() => setPremium(true)}>Daftar Premium</Button>}
+              </div>
+            )}
+          </div>
+        )}
       </section>
+      <LearningPathCourses courses={courses} enrolled={detail.is_enrolled} openCourse={openCourse} />
+      {trailer && showTrailer && (
+        <Modal isOpen={showTrailer} onClose={() => setShowTrailer(false)} title="Trailer Learning Path">
+          <iframe src={trailer} title="Video pengantar learning path" allowFullScreen className="mt-4 aspect-video w-full rounded-lg" />
+        </Modal>
+      )}
       <PremiumEnrollment open={premium} close={() => setPremium(false)} pathName={detail.name} />
       <ToastContainer position="top-right" autoClose={3000} />
     </div>
