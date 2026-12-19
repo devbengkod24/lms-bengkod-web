@@ -26,12 +26,6 @@ export function SectionToolbar({ page }: { page: SectionPageState }) {
           ) : (
             <button disabled title="Belum ada materi untuk ditinjau" className={secondary}><RiEyeLine size={16} aria-hidden />Preview</button>
           )}
-          <button className={secondary} onClick={() => {
-            page.handleOpenModal();
-            page.setSectionType(page.finalQuizSectionId === null ? "quiz" : "tugas");
-          }}>
-            <RiAddLine size={16} aria-hidden />Evaluasi
-          </button>
           <button className={primary} onClick={page.handleOpenModal}><RiAddLine size={16} aria-hidden />Tambah Bab</button>
         </div>
       </header>

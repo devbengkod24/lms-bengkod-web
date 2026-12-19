@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { RiCheckLine } from "@remixicon/react";
 import { primary, outline, StatePanel } from "../StatePanel";
@@ -28,10 +27,6 @@ export function LearningItemForm({ editing = false }: { editing?: boolean }) {
   const { form, setField, courses, errors, handleSubmit, isSubmitting, isLoading, loadError, retryLoad, retried, pathUrl } =
     useLearningItemForm(editing);
 
-  const [query, setQuery] = useState("");
-  const search = query.trim().toLowerCase();
-  const options = courses.filter(course => course.title.toLowerCase().includes(search));
-
   return (
     <section className="min-w-0 text-ink">
       <header className="mb-6">
@@ -58,22 +53,13 @@ export function LearningItemForm({ editing = false }: { editing?: boolean }) {
               {errors.title && <p role="alert" className="text-danger">{errors.title}</p>}
             </div>
             <div>
-              {!editing && (
-                <div className="mb-5">
-                  <label htmlFor="course-search" className={labelStyle}>Cari kursus</label>
-                  <input id="course-search" type="search" placeholder="Ketik nama kursus" className={field}
-                    value={query} onChange={event => { setQuery(event.target.value); setField("course_id", 0); }} />
-                </div>
-              )}
               <label htmlFor="courseId" className={labelStyle}>Kursus *</label>
               <select id="courseId" name="courseId" value={form.course_id || ""} required className={field}
                 onChange={event => setField("course_id", Number(event.target.value))}>
                 <option value="" disabled>Pilih kursus</option>
-                {options.map(course => <option key={course.id} value={course.id}>{course.title}</option>)}
+                {courses.map(course => <option key={course.id} value={course.id}>{course.title}</option>)}
               </select>
-              {!options.length && <p role="status" className="mt-2 text-sm text-muted-foreground">
-                {courses.length ? "Tidak ada kursus yang cocok." : "Belum ada kursus."}
-              </p>}
+              {!courses.length && <p role="status" className="mt-2 text-sm text-muted-foreground">Belum ada kursus.</p>}
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="description" className={labelStyle}>Deskripsi *</label>

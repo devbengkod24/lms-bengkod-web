@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RiArchiveLine, RiDeleteBinLine, RiEditLine, RiEyeLine, RiRestartLine } from "@remixicon/react";
+import { RiArchiveLine, RiDeleteBinLine, RiEditLine, RiRestartLine } from "@remixicon/react";
 import { badgeCategoryName } from "../../utils/learningPathList";
 import type { LearningPathItem } from "../../types";
 import { badge, deleteButton, iconButton } from "../StatePanel";
@@ -55,9 +55,6 @@ export function LearningPathGrid({ paths, archived, onArchive, onRestore, onPerm
                 <>
                   <Link href={href} className="mr-auto inline-flex h-8 items-center rounded-lg border border-line bg-slate-50 px-3 font-medium text-navy800 hover:bg-navy50">
                     Lihat Silabus<span className="sr-only"> {name}</span>
-                  </Link>
-                  <Link href={href} title="Lihat detail" aria-label={`Lihat detail ${name}`} className={iconButton}>
-                    <RiEyeLine size={16} aria-hidden />
                   </Link>
                   <Link href={`${href}/edit`} aria-label={`Edit ${name}`} title="Edit" className={iconButton}>
                     <RiEditLine size={16} aria-hidden />
