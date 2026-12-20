@@ -4,7 +4,7 @@ import { AssistantDashboardContent } from "@/features/assistant/dashboard";
 import { LecturerDashboardContent } from "@/features/lecturer/dashboard";
 import { DashboardError, DashboardLoading, useTeachingProfile } from "@/features/shared/teaching-dashboard";
 
-export default function HomeDosenAsisten() {
+export default function TeachingDashboardHome() {
   const { profile, loading } = useTeachingProfile();
   if (loading) return <DashboardLoading />;
   if (profile?.role === "assistant") return <AssistantDashboardContent profile={profile} />;
