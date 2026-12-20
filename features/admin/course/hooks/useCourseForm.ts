@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useParams } from "next/navigation";
+import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
 import Cookies from "js-cookie";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
@@ -11,7 +12,7 @@ import { useLectureSearch } from "./useLectureSearch";
 export function useCourseForm(editing: boolean) {
   const params = useParams();
   const courseId = editing ? String(params["id"]) : undefined;
-  const userRole = String(params["user"]);
+  const userRole = useDashboardRouteRole();
   const role = Cookies.get("user_role");
 
   const [form, setForm] = useState<CourseFormValues>(emptyCourseForm);

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
+import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
 import { fetchSubmissionDetail, gradeSubmission, gradeSubmissionWithStatus } from "../services/submissionDetailService";
@@ -8,10 +9,10 @@ import type { Scores, StudentSubmission, SubmissionField } from "../types/submis
 import { initialScores, manualScores } from "../utils/submissionGrading";
 
 export function useSubmissionDetail(type: ModuleType) {
-  const { assignmentId, submissionId, user, detail } = useParams<{
-    assignmentId: string; submissionId: string; user: string; detail: string;
+  const { assignmentId, submissionId, detail } = useParams<{
+    assignmentId: string; submissionId: string; detail: string;
   }>();
-  const assistant = user === "asisten";
+  const assistant = useDashboardRouteRole() === "asisten";
   const searchParams = useSearchParams();
   const courseId = searchParams.get("courseId") || "";
   const itemType = searchParams.get("type") || "section";

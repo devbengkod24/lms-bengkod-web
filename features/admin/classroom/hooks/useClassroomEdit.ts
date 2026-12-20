@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
 import { toast } from "react-toastify";
 import type { SelectPath } from "@/app/interface/SelectData";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
@@ -21,7 +22,7 @@ function useClassroomEdit(
 ) {
   const params = useParams();
   const router = useRouter();
-  const userRole = String(params.user);
+  const userRole = useDashboardRouteRole();
   const classroomId = String(params.detail);
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);

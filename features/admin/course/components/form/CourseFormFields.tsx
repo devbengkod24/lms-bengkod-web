@@ -1,12 +1,14 @@
 "use client";
 
 import { RiArrowDownSLine } from "@remixicon/react";
-import MarkdownEditor from "@uiw/react-markdown-editor";
+import dynamic from "next/dynamic";
 import { field, heading, label } from "../styles";
 import type { useLectureSearch } from "../../hooks/useLectureSearch";
 import { COURSE_LEVELS } from "../../utils/courseForm";
 import type { CourseFormValues } from "../../types";
 import { LectureSearchField } from "./LectureSearchField";
+
+const MarkdownEditor = dynamic(() => import("@uiw/react-markdown-editor"), { ssr: false });
 
 interface CourseFormFieldsProps {
   form: CourseFormValues;

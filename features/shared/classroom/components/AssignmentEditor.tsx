@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Cookies from "js-cookie";
 import { toast, ToastContainer } from "react-toastify";
@@ -9,10 +10,12 @@ import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import TugasFormBuilder from "../../kursus/form-builder/TugasFormBuilder";
 import type { TugasDraft } from "../../kursus/form-builder/tugas/tugasModel";
 import { classroomName, createAssignment } from "../services/assignmentEditorService";
+import { classroomPreviewKey, storeClassroomPreview } from "../utils/classroomPreview";
 import { assignmentPayload } from "../utils/assignmentPayload";
 
 export function AssignmentEditor() {
-  const { user, detail } = useParams<{ user: string; detail: string }>();
+  const { detail } = useParams<{ detail: string }>();
+  const user = useDashboardRouteRole();
   const params = useSearchParams();
   const router = useRouter();
   const id = params.get("idClassroom");
@@ -35,13 +38,9 @@ export function AssignmentEditor() {
     return () => { active = false; };
   }, [id, valid, role, attempt]);
 
-  function preview({ title, blocks, startTime, deadline, assignmentType }: TugasDraft) {
-    const content = { title, blocks, startTime, deadline };
+  function preview(draft: TugasDraft) {
     try {
-      sessionStorage.setItem("kelas_tugas_preview_new", JSON.stringify({ ...content, itemId: `temp_${Date.now()}`, classroomId: id }));
-      sessionStorage.setItem("kelas_tugas_preview_new_title", title);
-      localStorage.setItem("tugas_builder_new", JSON.stringify({ ...content, type: assignmentType }));
-      localStorage.setItem("preview_new", "true");
+      storeClassroomPreview(id, "new", draft);
       router.push(`${back}/tugas/preview?idClassroom=${id}&idAssignment=new`);
     } catch {
       toast.error("Draf tidak tersimpan. Periksa ruang penyimpanan browser.");
@@ -68,7 +67,7 @@ export function AssignmentEditor() {
   return (
     <section className="min-w-0 text-ink">
       <TugasFormBuilder key={id} courseId={id} itemId="new" showConfigPanel showHeaderButtons
-        isAdmin={admin} fromPreview={fromPreview} onCancel={() => router.push(back)} onSave={save} onPreview={preview}
+        classroomPreviewKey={classroomPreviewKey(id, "new")} isAdmin={admin} fromPreview={fromPreview} onCancel={() => router.push(back)} onSave={save} onPreview={preview}
         header={
           <div className="min-w-0 flex-1 basis-80 break-words">
             <h1 className="!text-[22px] font-bold leading-8 text-slate-900">Tambah Tugas Kelas</h1>
