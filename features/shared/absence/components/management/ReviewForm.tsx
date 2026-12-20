@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Absence, Review } from "@/features/shared/absence";
+import type { Absence, Review } from "../../types";
 
 export interface ReviewFormProps {
   row: Absence;

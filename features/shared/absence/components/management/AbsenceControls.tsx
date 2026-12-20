@@ -1,6 +1,6 @@
 import { RiArrowDownSLine, RiArrowLeftSLine, RiArrowRightSLine, RiSearchLine } from "@remixicon/react";
-import type { AbsenceModel } from "@/features/shared/absence";
-import { pageNumbers, pageOffset, typeLabel } from "../utils/absence";
+import type { AbsenceModel } from "../AbsenceContent";
+import { pageNumbers, pageOffset, typeLabel } from "../../utils/management";
 
 const field = "h-9 w-full rounded-lg border border-lineStrong bg-white pl-3 pr-8 text-sm text-text outline-none focus:border-navy700 focus:ring-2 focus:ring-navy100";
 const arrow = "pointer-events-none absolute right-2 top-2.5 text-slate-500";
@@ -28,13 +28,11 @@ export function AbsenceToolbar({ model, type, setType }: Props & { setType: (typ
         </select>
         <RiArrowDownSLine size={16} className={arrow} aria-hidden />
       </label>
-      <label className="relative min-w-[174px] flex-1 sm:flex-none" title="Filter keterangan di halaman ini">
-        <select aria-label="Keterangan di halaman ini" className={`${field} appearance-none`}
+      <label className="relative min-w-[174px] flex-1 sm:flex-none">
+        <select aria-label="Filter keterangan" className={`${field} appearance-none`}
           value={type} onChange={event => setType(event.target.value)}>
           <option value="">Semua Keterangan</option>
-          <optgroup label="Di halaman ini">
-            {[...types].filter(Boolean).map(value => <option key={value} value={value}>{value}</option>)}
-          </optgroup>
+          {[...types].filter(Boolean).map(value => <option key={value} value={value}>{value}</option>)}
         </select>
         <RiArrowDownSLine size={16} className={arrow} aria-hidden />
       </label>

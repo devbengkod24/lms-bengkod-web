@@ -1,6 +1,7 @@
 import { useState } from "react";
-import type { Absence, AbsenceModel, Review } from "@/features/shared/absence";
-import { pageOffset, typeLabel } from "../utils/absence";
+import type { Absence, Review } from "../../types";
+import type { AbsenceModel } from "../AbsenceContent";
+import { pageOffset, typeLabel } from "../../utils/management";
 import { Attachment, ReviewActions } from "./ReviewActions";
 import { Status } from "./Status";
 
@@ -16,7 +17,7 @@ interface Props {
   type: string;
 }
 
-export function AdminAbsenceTable({ model, rows, type }: Props) {
+export function AbsenceTable({ model, rows, type }: Props) {
   const { pageInfo, submitReview } = model;
   const [editor, setEditor] = useState<Absence | null>(null);
   const [saving, setSaving] = useState(false);
