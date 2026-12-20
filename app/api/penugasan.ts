@@ -1,7 +1,7 @@
 import axios, { AxiosResponse } from "axios";
 import Cookies from "js-cookie";
 
-import { createPostRequest, createRequest, deleteRequest } from "./request";
+import { createPostRequest, createRequest, deleteRequest, type ReadRequestOptions } from "./request";
 
 // ==========================================
 // DOWNLOAD FILE
@@ -56,10 +56,11 @@ export const getAssigmentAdmin = async (
 
 export const getAssignmentDetailAdmin = async (
   classroomId: string,
-  assignmentId: string
+  assignmentId: string,
+  options?: ReadRequestOptions
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v3/admin/classrooms/${classroomId}/assignments/${assignmentId}`
+    `/api/v3/admin/classrooms/${classroomId}/assignments/${assignmentId}`, options
   );
 
 export const createAssignmentAdmin = async (
@@ -112,10 +113,11 @@ export const createAssignmentAssistant = async (
 
 export const getAssignmentDetailAssistant = async (
   classroomId: string,
-  assignmentId: string
+  assignmentId: string,
+  options?: ReadRequestOptions
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v3/assistant/classrooms/${classroomId}/assignments/${assignmentId}`
+    `/api/v3/assistant/classrooms/${classroomId}/assignments/${assignmentId}`, options
   );
 
 export const updateAssignmentAssistant = async (

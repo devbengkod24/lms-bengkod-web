@@ -1,9 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  fieldsToBlocks, sanitizeBlocks, toggleLock, totalPoints, type Block,
+  fieldsToBlocks, moveBlock, sanitizeBlocks, toggleLock, totalPoints, type Block,
 } from "../features/shared/kursus/form-builder/tugas/tugasModel";
-import { assignmentPayload } from "../features/shared/classroom/utils/assignmentPayload";
+import { assignmentDraft, assignmentPayload, validAssignmentId } from "../features/shared/classroom/utils/assignmentPayload";
+import { clearAssignmentDraft } from "../features/shared/classroom/utils/assignmentDraftStorage";
+
+test("buka biasa hanya membersihkan draf tugas yang dibuka", () => {
+  for (const id of ["new", "10"]) {
+    const removed: string[] = [];
+    clearAssignmentDraft("7", id, false, { removeItem: key => removed.push(key) });
+    assert.deepEqual(removed, [`kelas_tugas_preview_7_${id}`]);
+  }
+});
+
+test("kembali dari preview mempertahankan draf Tambah dan Edit", () => {
+  for (const id of ["new", "10"]) {
+    clearAssignmentDraft("7", id, true, { removeItem: key => assert.fail(`Kunci ${key} terhapus`) });
+  }
+});
 
 const fields = [
   { id: 7, type: "longtext", content: " Soal ", sort_order: 1 },
@@ -70,4 +85,42 @@ test("label dan tipe file tanpa unggahan tetap berada di content", () => {
   const [field] = assignmentPayload({ ...draft, blocks }).builder_fields;
   assert.deepEqual(JSON.parse(field.content), { uploadedFileName: "", uploadedFileUrl: "", ...settings });
   assert.equal(field.file_url, null);
+});
+
+const detail = {
+  id: 10, classroom_id: 1, title: draft.title, type: "uas",
+  start_time: draft.startTime, end_time: draft.deadline,
+  builder_fields: [{ ...fields[0], is_locked: true }, { ...fields[1], content: upload.uploadedFileUrl }],
+};
+
+test("edit membaca tipe, jadwal, ID blok dan nama lampiran dari URL", () => {
+  const loaded = assignmentDraft(detail, "1", "10");
+  assert.equal(loaded.assignmentType, "uas");
+  assert.equal(loaded.startTime, draft.startTime);
+  assert.equal(loaded.deadline, draft.deadline);
+  assert.equal(loaded.blocks[0].builder_field_id, 7);
+  assert.deepEqual(JSON.parse(loaded.blocks[1].content), upload);
+});
+
+test("edit menjaga ID saat urutan berubah, tanpa tipe penugasan maupun atribut khusus tambah", () => {
+  const blocks = moveBlock([...draft.blocks, { ...text, builder_field_id: null }], 1, 0);
+  const payload = assignmentPayload({ ...draft, blocks }, true);
+  assert.equal("type" in payload, false);
+  const [first, second, added] = payload.builder_fields;
+  assert.deepEqual([first.id, second.id, added.id], [9, 7, undefined]);
+  assert.deepEqual(payload.builder_fields.map(field => field.sort_order), [1, 2, 3]);
+  assert.equal("file_url" in first || "file_name" in first, false);
+  assert.equal(first.content, upload.uploadedFileUrl);
+  assert.equal("id" in added, false);
+});
+
+test("edit menolak ID tidak valid, detail tidak lengkap dan tugas kelas lain", () => {
+  for (const value of [null, "", "new", "0", "-1", "1.5", "1e3", "99999999999999999"]) {
+    assert.equal(validAssignmentId(value), false);
+  }
+  assert.equal(validAssignmentId("10"), true);
+  assert.throws(() => assignmentDraft(detail, "2", "10"));
+  assert.throws(() => assignmentDraft(detail, "1", "11"));
+  assert.throws(() => assignmentDraft({ ...detail, builder_fields: undefined }, "1", "10"));
+  assert.throws(() => assignmentDraft({ ...detail, type: "" }, "1", "10"));
 });

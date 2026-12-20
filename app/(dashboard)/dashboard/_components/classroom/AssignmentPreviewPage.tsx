@@ -110,32 +110,22 @@ export default function KelasTugasPreviewPage() {
       return;
     }
 
-    const storageKey = idAssignment === "new" ? classroomPreviewKey(idClassroom, idAssignment) : `kelas_tugas_preview_${idAssignment}`;
-    const titleKey = `kelas_tugas_preview_${idAssignment}_title`;
-
-    const savedTitle = idAssignment === "new" ? null : sessionStorage.getItem(titleKey);
-    const savedData = sessionStorage.getItem(storageKey);
-
+    const storageKey = classroomPreviewKey(idClassroom, idAssignment);
     setBlocks([]);
     setStartTime("");
     setDeadline("");
     setTitle("");
-    if (savedTitle) {
-      setTitle(savedTitle);
-    }
-
-    if (savedData) {
-      try {
-        const parsed = JSON.parse(savedData);
-        if (parsed.title) setTitle(parsed.title);
-        if (parsed.blocks && Array.isArray(parsed.blocks)) {
-          setBlocks(parsed.blocks);
-        }
+    try {
+      const saved = sessionStorage.getItem(storageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.title === "string") setTitle(parsed.title);
+        if (Array.isArray(parsed.blocks)) setBlocks(parsed.blocks);
         if (parsed.startTime) setStartTime(parsed.startTime);
         if (parsed.deadline) setDeadline(parsed.deadline);
-      } catch (error) {
-
       }
+    } catch {
+      setTitle("Pratinjau tidak dapat dimuat. Buka kembali editor tugas.");
     }
     setLoading(false);
   }, [idAssignment, idClassroom]);

@@ -68,7 +68,6 @@ export function useTugasBuilder(options: BuilderOptions) {
       setState("loading");
       if (classroomPreviewKey) {
         const snapshot = fromPreview && sessionStorage.getItem(classroomPreviewKey);
-        if (!fromPreview) sessionStorage.removeItem(classroomPreviewKey);
         setDraft(snapshot ? restore(snapshot, initial) : initial);
         setState("ready");
         return;
