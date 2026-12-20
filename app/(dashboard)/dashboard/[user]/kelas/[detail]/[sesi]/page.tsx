@@ -1,1 +1,1 @@
-export { default } from "../../../../_components/classroom/MeetingPage";
+export { default } from "@/features/shared/components/PageNotFound";
