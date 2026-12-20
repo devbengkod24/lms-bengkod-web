@@ -1,3 +1,4 @@
+import type { ClassroomDetailModel } from "../hooks/useClassroomDetail";
 import type { ClassroomData } from "@/app/interface/Kelas";
 
 export interface UseClassroomOptions {
@@ -34,4 +35,9 @@ export interface ModuleCourse {
 
 export interface ModuleListResponse {
   courses: ModuleCourse[];
+}
+
+export interface DetailProps {
+  model: ClassroomDetailModel;
+  item: ClassroomData;
 }

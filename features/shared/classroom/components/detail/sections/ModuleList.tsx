@@ -2,12 +2,7 @@
 
 import { useClassroomModules } from "../../../hooks/useClassroomModules";
 import type { ModuleType } from "../../../types/classroomDetail";
-import { getRolePath } from "@/app/lib/getRolePath";
-
-const MODULE_TEXT: Record<ModuleType, { label: string; route: string }> = {
-  QUIZ: { label: "Quiz", route: "quiz" },
-  ASSIGNMENT: { label: "Assignment", route: "assignment" },
-};
+import { MODULE_TEXT, moduleDetails } from "../../../utils/classroomModules";
 
 const getInitials = (name: string) =>
   name
@@ -26,7 +21,7 @@ interface ModuleListProps {
 export function ModuleList({ moduleType, classroomId, role_user }: ModuleListProps) {
   const { courses, expandedCourses, searchCourse, setSearchCourse, toggleCourse, filteredCourses } =
     useClassroomModules(classroomId, moduleType);
-  const { label, route } = MODULE_TEXT[moduleType];
+  const { label } = MODULE_TEXT[moduleType];
   const labelLower = label.toLowerCase();
 
   return (
@@ -99,11 +94,8 @@ export function ModuleList({ moduleType, classroomId, role_user }: ModuleListPro
                           </thead>
                           <tbody>
                             {course.items.map((item, idx) => {
-                              const { submitted, total_students } = item.submission_summary;
-                              const progress = total_students > 0 ? (submitted / total_students) * 100 : 0;
-                              const isManual = item.builder_fields.some(
-                                (field) => field.needs_manual_grading || !field.is_auto_graded
-                              );
+                              const { submitted, total_students, progress, isManual, href } =
+                                moduleDetails(item, classroomId, role_user, moduleType);
                               return (
                                 <tr key={`${item.type}-${item.id}`} className="border-t border-gray-100">
                                   <td className="px-4 py-3 text-slate-600 text-center">{idx + 1}</td>
@@ -135,7 +127,7 @@ export function ModuleList({ moduleType, classroomId, role_user }: ModuleListPro
                                   <td className="px-4 py-3">
                                     <button
                                       onClick={() => {
-                                        window.location.href = `/dashboard/${getRolePath(role_user || "")}/kelas/${classroomId}/${route}/${item.id}?assignmentId=${item.id}&itemType=${item.type}&classroomId=${classroomId}`;
+                                        window.location.href = href;
                                       }}
                                       className="bg-green-600 hover:bg-green-700 p-2 rounded-[6px] focus:ring-2 focus:ring-green-600/50 focus:outline-none"
                                     >

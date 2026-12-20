@@ -2,7 +2,7 @@
 
 import { RiArrowLeftSLine, RiArrowRightSLine } from "@remixicon/react";
 import type { ClassroomListModel } from "@/features/shared/classroom";
-import { pageNumbers } from "../../utils/classroomList";
+import { pageNumbers } from "@/features/shared/classroom";
 
 const button = "inline-flex size-8 items-center justify-center rounded-md border border-line text-[13px] hover:bg-navy50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-300";
 

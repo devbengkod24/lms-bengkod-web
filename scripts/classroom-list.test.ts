@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pageNumbers } from "../features/admin/classroom/utils/classroomList";
+import { pageNumbers } from "../features/shared/classroom/utils/detail";
 import {
   classroomAccess,
   classroomPage,

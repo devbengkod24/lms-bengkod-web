@@ -1,10 +1,4 @@
-import type { ClassroomData, Kelas } from "@/app/interface/Kelas";
-import type { ClassroomDetailModel } from "@/features/shared/classroom";
-
-export interface DetailProps {
-  model: ClassroomDetailModel;
-  item: ClassroomData;
-}
+import type { Kelas } from "@/app/interface/Kelas";
 
 export type PremiumClass = Omit<Kelas, "period"> & {
   day_label?: string;

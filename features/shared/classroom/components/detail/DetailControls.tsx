@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { RiArrowLeftSLine, RiArrowRightSLine, RiSearchLine } from "@remixicon/react";
-import { pageNumbers } from "../../utils/classroomList";
+import { pageNumbers } from "../../utils/detail";
 
 export const primary = "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-navy800 px-3.5 text-[13px] font-semibold text-white hover:bg-navy900 disabled:opacity-50";
 export const secondary = "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-lineStrong bg-white px-3 text-[13px] font-medium text-text hover:bg-navy50";
@@ -16,7 +16,7 @@ export const row = [
 ].join(" ");
 export const toolbar = "flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5";
 
-export { ClassroomPanelTitle as PanelTitle } from "@/features/shared/classroom";
+export { ClassroomPanelTitle as PanelTitle } from "./ClassroomPanelTitle";
 
 export function Search({ value, change, label }: { value: string; change: (term: string) => void; label: string }) {
   return (
@@ -28,13 +28,20 @@ export function Search({ value, change, label }: { value: string; change: (term:
   );
 }
 
-export function DetailTable({ headings, children }: { headings: string[]; children: ReactNode }) {
+export function DetailTable({ headings, centered = [], className = "", children }: {
+  headings: string[];
+  centered?: string[];
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="overflow-x-auto">
+    <div className={`overflow-x-auto ${className}`}>
       <table className="block w-full sm:table text-left text-sm leading-5 text-text">
         <thead className="max-sm:sr-only border-y border-slate-100 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           <tr>{headings.map(title =>
-            <th key={title} scope="col" className="whitespace-nowrap px-3 py-2.5 first:pl-5 last:pr-5 last:text-right">{title}</th>
+            <th key={title} scope="col" className={`whitespace-nowrap px-3 py-2.5 first:pl-5 ${centered.includes(title) ? "text-center" : "last:pr-5 last:text-right"}`}>
+              {title}
+            </th>
           )}</tr>
         </thead>
         <tbody className="block sm:table-row-group">{children}</tbody>

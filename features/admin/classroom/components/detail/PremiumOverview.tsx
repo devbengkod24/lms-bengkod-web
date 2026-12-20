@@ -4,10 +4,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { RiEditLine } from "@remixicon/react";
 import type { ClassroomData } from "@/app/interface/Kelas";
-import { PremiumClassroomOverview } from "@/features/shared/classroom";
+import { PremiumClassroomOverview, displayDate, secondary } from "@/features/shared/classroom";
 import type { PremiumClass } from "../../types/detail";
-import { displayDate } from "../../utils/detail";
-import { secondary } from "./DetailControls";
 
 export function PremiumOverview({ item, actions }: { item: ClassroomData; actions: ReactNode }) {
   const data = item.classroom as PremiumClass;
