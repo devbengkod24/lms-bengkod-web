@@ -95,7 +95,7 @@ export function ClassroomTable({ kelas, currentPage, itemsPerPage }: {
                   {classroom.lecture_name || classroom.lecture?.name}
                 </td>
                 <td className="px-6 py-4 text-center w-24">
-                  {classroom.is_free ? (
+                  {classroom.is_free === null ? "-" : classroom.is_free ? (
                     <span className="inline-block bg-green-100 text-green-700 px-2 py-1 rounded-[6px] text-xs font-medium">
                       Free
                     </span>

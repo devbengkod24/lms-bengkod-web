@@ -50,7 +50,7 @@ export function ClassroomCards({ kelas }: { kelas: Classroom[] }) {
                   </p>
                 </div>
 
-                {classroom.is_free ? (
+                {classroom.is_free === null ? "-" : classroom.is_free ? (
                   <span className="flex-shrink-0 bg-green-100 text-green-700 px-2 py-1 rounded-md text-[10px] font-semibold">
                     Free
                   </span>
