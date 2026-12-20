@@ -1,4 +1,4 @@
-import type { Absence, AbsenceModel } from "@/features/shared/absence";
+import type { Absence, AbsencePagination } from "../types";
 
 export function typeLabel(value?: string) {
   const type = value?.trim();
@@ -16,6 +16,6 @@ export function pageNumbers(page: number, total: number): (number | null)[] {
   return [1, null, page - 1, page, page + 1, null, total];
 }
 
-export function pageOffset(info: AbsenceModel["pageInfo"]) {
+export function pageOffset(info?: AbsencePagination) {
   return ((info?.current_page ?? 1) - 1) * (info?.per_page ?? 0);
 }

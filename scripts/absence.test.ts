@@ -3,11 +3,11 @@ import test from "node:test";
 import axios from "axios";
 import Cookies from "js-cookie";
 import type { Absence } from "../features/shared/absence";
-import { pageNumbers, pageOffset, visibleAbsences } from "../features/admin/absence/utils/absence";
-import { loadAbsences, saveAbsenceReview } from "../features/shared/absence/services/absenceService";
+import { pageNumbers, pageOffset, visibleAbsences } from "../features/shared/absence/utils/management";
+import { loadAbsenceRole, loadAbsences, loadAbsenceStats, saveAbsenceReview } from "../features/shared/absence/services/absenceService";
 import { absenceRole, absenceTotals, getStatusLabel, reviewDecision } from "../features/shared/absence/utils/absence";
 
-test("filter keterangan admin memakai jenis izin pada halaman aktif tanpa mengubah data", () => {
+test("filter keterangan memakai jenis izin pada halaman aktif tanpa mengubah data", () => {
   const rows = [{ absence_type: "SAKIT" }, { absence_type: "Izin" }] as Absence[];
   assert.deepEqual(visibleAbsences(rows, "Sakit"), [rows[0]]);
   assert.deepEqual(visibleAbsences(rows, "Lainnya"), []);
@@ -23,7 +23,7 @@ test("nomor baris memakai ukuran halaman API dan navigasi tetap menjangkau halam
 
 test("hanya superadmin memakai alias admin untuk API absensi", () => {
   assert.equal(absenceRole("superadmin"), "admin");
-  for (const role of ["admin", "asisten", "dosen"]) assert.equal(absenceRole(role), role);
+  for (const role of ["admin", "assistant", "lecture"]) assert.equal(absenceRole(role), role);
 });
 
 test("filter, pencarian, dan pagination tetap memakai parameter absensi lama", async t => {
@@ -33,9 +33,9 @@ test("filter, pencarian, dan pagination tetap memakai parameter absensi lama", a
     urls.push(url.slice(url.indexOf("/api/v1/")));
     return { data: { data: [], meta: { pagination: { total_pages: 5 } } } };
   });
-  const base = "/api/v1/dosen/presences/absences?search=Test&page=2&limit=3";
+  const base = "/api/v1/lecture/presences/absences?search=Test&page=2&limit=3";
   for (const filter of ["semua", "menunggu", "approved", "rejected"]) {
-    assert.deepEqual(await loadAbsences("dosen", "Test", 2, filter), { rows: [], pagination: { total_pages: 5 } });
+    assert.deepEqual(await loadAbsences("lecture", "Test", 2, filter), { rows: [], pagination: { total_pages: 5 } });
   }
   assert.deepEqual(urls, [base, ...[1, 2, 3].map(code => base + "&approve_status=" + code)]);
 });
@@ -48,20 +48,40 @@ test("label data kosong mengikuti filter dan statistik global memakai total dari
   });
 });
 
-test("setujui dan tolak menjaga ID pertemuan, ID izin, status, dan keterangan", async t => {
-  const calls: unknown[] = [];
-  t.mock.method(Cookies, "get", () => "test");
-  t.mock.method(axios, "post", async (url: string, body: unknown) => {
-    calls.push([url.slice(url.indexOf("/api/v1/")), body]);
-    return { data: { meta: { message: "Tersimpan" } } };
+for (const [sessionRole, apiRole] of Object.entries({
+  admin: "admin", superadmin: "admin", assistant: "assistant", lecture: "lecture",
+})) {
+  test(`absensi ${sessionRole} memakai endpoint sesi untuk daftar, statistik, dan verifikasi`, async t => {
+    const calls: unknown[] = [];
+    const stats = { total: 2, menunggu: 1, diterima: 1, ditolak: 0 };
+    t.mock.method(Cookies, "get", () => "test");
+    t.mock.method(axios, "get", async (url: string) => {
+      const path = url.slice(url.indexOf("/api/v1/"));
+      calls.push(path);
+      if (path === "/api/v1/auth/role") return { data: { data: { role: sessionRole } } };
+      if (path.endsWith("/stats")) return { data: { data: stats } };
+      return { data: { data: [], meta: { pagination: { total_pages: 1 } } } };
+    });
+    t.mock.method(axios, "post", async (url: string, body: unknown) => {
+      calls.push([url.slice(url.indexOf("/api/v1/")), body]);
+      return { data: { meta: { message: "Tersimpan" } } };
+    });
+
+    const role = await loadAbsenceRole();
+    assert.equal(role, apiRole);
+    await loadAbsences(role, "", 1, "semua");
+    assert.deepEqual(await loadAbsenceStats(role), stats);
+    for (const action of ["approve", "reject"] as const) {
+      const review = { presenceId: 17, absenceId: 8, action };
+      assert.equal(await saveAbsenceReview(role, review, "Catatan", reviewDecision(action)), "Tersimpan");
+    }
+    const base = `/api/v1/${apiRole}/presences`;
+    assert.deepEqual(calls, [
+      "/api/v1/auth/role",
+      base + "/absences?search=&page=1&limit=3",
+      base + "/absences/stats",
+      [base + "/17/absences/8", { approve_status: 2, approve_note: "Catatan" }],
+      [base + "/17/absences/8", { approve_status: 3, approve_note: "Catatan" }],
+    ]);
   });
-  for (const action of ["approve", "reject"] as const) {
-    const review = { presenceId: 17, absenceId: 8, action };
-    assert.equal(await saveAbsenceReview("admin", review, "Catatan", reviewDecision(action)), "Tersimpan");
-  }
-  const url = "/api/v1/admin/presences/17/absences/8";
-  assert.deepEqual(calls, [
-    [url, { approve_status: 2, approve_note: "Catatan" }],
-    [url, { approve_status: 3, approve_note: "Catatan" }],
-  ]);
-});
+}

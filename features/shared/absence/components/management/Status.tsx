@@ -1,4 +1,4 @@
-import type { Absence } from "@/features/shared/absence";
+import type { Absence } from "../../types";
 
 const statuses = {
   1: ["Menunggu", "border-amber-200 bg-amber-50 text-amber-700"],

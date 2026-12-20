@@ -4,7 +4,7 @@ import {
 } from "@floating-ui/react";
 import { ReviewForm, type ReviewFormProps } from "./ReviewForm";
 import { RiEditLine, RiFileLine } from "@remixicon/react";
-import type { Absence } from "@/features/shared/absence";
+import type { Absence } from "../../types";
 
 const button = "inline-grid size-8 shrink-0 place-items-center rounded-lg border transition-colors focus-visible:ring-2 focus-visible:ring-navy700";
 
