@@ -11,19 +11,19 @@ import { displayDate, visibleRows } from "../../../utils/detail";
 import { iconButton, Pager, primary, Search, toolbar } from "../DetailControls";
 
 export function PremiumAnnouncements({ model, item }: DetailProps) {
-  const assistant = model.role_user === "assistant";
+  const teaching = model.role_user === "assistant" || model.role_user === "lecture";
   const [localSearch, setLocalSearch] = useState("");
-  const search = assistant ? model.searchTerm : localSearch;
+  const search = teaching ? model.searchTerm : localSearch;
   const [requested, change] = useState(1);
   const { selectedInformation: selected } = model;
   const id = item.classroom.id;
   const matches = item.class_informations.filter(info => info.title.toLowerCase().includes(search.toLowerCase()));
-  const size = assistant ? 5 : 4;
-  const page = assistant ? model.currentPageInfo : requested;
-  const changePage = assistant ? model.setCurrentPageInfo : change;
+  const size = teaching ? 5 : 4;
+  const page = teaching ? model.currentPageInfo : requested;
+  const changePage = teaching ? model.setCurrentPageInfo : change;
   const { page: current, rows } = visibleRows(matches, page, size);
   function searchInfo(value: string) {
-    if (assistant) {
+    if (teaching) {
       model.setSearchTerm(value);
       model.setCurrentPage(1);
     } else setLocalSearch(value);

@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import Cookies from "js-cookie";
+import { PremiumLecturerDetail } from "@/features/lecturer/classroom";
 import { PremiumAssistantDetail } from "@/features/assistant/classroom";
 import { ClassroomDetail, useClassroomDetail } from "@/features/shared/classroom";
 import { PremiumAdminDetail, ClassroomHistoryDialogs, useClassroomHistory } from "@/features/admin/classroom";
@@ -20,6 +21,7 @@ export default function DashboardDetailKelasPage() {
   return (
     <ClassroomDetail
       model={model}
+      lecturerPremium={<PremiumLecturerDetail model={model} />}
       assistantPremium={<PremiumAssistantDetail model={model} />}
       adminPremium={<PremiumAdminDetail model={model} history={history} />}
       dialogs={<ClassroomHistoryDialogs history={history} />}

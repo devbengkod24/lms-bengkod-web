@@ -12,10 +12,11 @@ interface Props {
   model: ClassroomDetailModel;
   adminPremium: ReactNode;
   assistantPremium: ReactNode;
+  lecturerPremium: ReactNode;
   dialogs: ReactNode;
 }
 
-export function ClassroomDetail({ model, adminPremium, assistantPremium, dialogs }: Props) {
+export function ClassroomDetail({ model, adminPremium, assistantPremium, lecturerPremium, dialogs }: Props) {
   const { loading, error, kelas, isFreeClass: isFreeClassFromHook } = model;
   if (loading) {
     if (isFreeClassFromHook === false) {
@@ -30,6 +31,10 @@ export function ClassroomDetail({ model, adminPremium, assistantPremium, dialogs
 
   if (isFreeClass && firstKelas) {
     return <FreeClassDetailView model={model} kelasItem={firstKelas} />;
+  }
+
+  if (model.role_user === "lecture" && firstKelas) {
+    return <>{lecturerPremium}{dialogs}</>;
   }
 
   if (model.role_user === "assistant" && firstKelas) {

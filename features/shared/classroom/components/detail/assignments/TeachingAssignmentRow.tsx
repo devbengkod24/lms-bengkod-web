@@ -9,6 +9,7 @@ import { iconButton } from "../DetailControls";
 
 interface Props {
   task: Assignment;
+  lecturer: boolean;
   now: number;
   badge: ReactNode;
   editHref: LinkProps["href"];
@@ -29,11 +30,13 @@ const time = new Intl.DateTimeFormat("id-ID", {
   hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta",
 });
 
-export function AssistantAssignmentRow({ task, now, badge, editHref, gradeHref, onDelete }: Props) {
-  const { submitted = 0, total_students: total = 0 } = task.submission_summary ?? {};
-  const status = statuses[getAssignmentStatus(task.start_time, task.end_time, now)];
+export function TeachingAssignmentRow({ task, lecturer, now, badge, editHref, gradeHref, onDelete }: Props) {
+  const submitted = (lecturer ? task.student?.total_submitted : task.submission_summary?.submitted) ?? 0;
+  const total = (lecturer ? task.student?.student_need_to_submit : task.submission_summary?.total_students) ?? 0;
+  const deadline = lecturer ? task.deadline : task.end_time;
+  const status = statuses[getAssignmentStatus(task.start_time, deadline, now)];
   const start = Date.parse(task.start_time);
-  const end = Date.parse(task.end_time ?? "");
+  const end = Date.parse(deadline ?? "");
   return (
     <tr className="grid grid-cols-2 items-center gap-4 border-t border-line p-4 hover:bg-slate-50/70 max-sm:first:border-t-0 sm:table-row sm:[&>td]:px-3 sm:[&>td]:py-4">
       <td className="col-span-full min-w-0 sm:min-w-52 sm:!pl-5">
@@ -54,7 +57,7 @@ export function AssistantAssignmentRow({ task, now, badge, editHref, gradeHref, 
       <td className="whitespace-nowrap tabular-nums">
         <span className="block text-xs text-muted-foreground sm:hidden">Tenggat</span>
         {Number.isFinite(end) ? (
-          <time dateTime={task.end_time}>{date.format(end)}
+          <time dateTime={deadline}>{date.format(end)}
             <span className="mt-0.5 block text-xs text-muted-foreground">{time.format(end)} WIB</span>
           </time>
         ) : "-"}
