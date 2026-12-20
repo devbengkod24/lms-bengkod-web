@@ -20,3 +20,5 @@ export { PremiumModules } from "./components/detail/modules/PremiumModules";
 export { DetailTable, iconButton, Pager, primary, row, secondary, toolbar } from "./components/detail/DetailControls";
 export { displayDate, pageNumbers } from "./utils/detail";
 export type { DetailProps } from "./types/classroomDetail";
+export { ModuleGrading } from "./components/module-grading/ModuleGrading";
+export { SubmissionDetail } from "./components/submission-detail/SubmissionDetail";

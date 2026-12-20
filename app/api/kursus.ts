@@ -103,16 +103,27 @@ export const submitQuizAnswer = async (
 export const isManualGradingField = (field: { type?: string }) => field.type === "longtext" || field.type === "file";
 
 // Satu request untuk semua field manual: BE menyimpan semuanya atau menolak semuanya (pesan di meta.error).
+export async function gradeSubmissionWithStatus(
+  submissionId: string,
+  scores: { builder_field_id: number; score: number }[]
+) {
+  type Result = { total_score?: unknown; status?: SubmissionStatus };
+  const res = (await createPutRequest(
+    `/api/v3/assistant/assistant-submissions/${submissionId}/grade`,
+    { scores }
+  )) as (Result & { data?: Result }) | null;
+  const returned = res?.data?.total_score ?? res?.total_score;
+  return {
+    total: typeof returned === "number" ? returned : null,
+    status: res?.data?.status ?? res?.status,
+  };
+}
+
 export async function gradeSubmission(
   submissionId: string,
   scores: { builder_field_id: number; score: number }[]
 ): Promise<number | null> {
-  const res = (await createPutRequest(
-    `/api/v3/assistant/assistant-submissions/${submissionId}/grade`,
-    { scores }
-  )) as { data?: { total_score?: unknown }; total_score?: unknown } | null;
-  const returned = res?.data?.total_score ?? res?.total_score;
-  return typeof returned === "number" ? returned : null;
+  return (await gradeSubmissionWithStatus(submissionId, scores)).total;
 }
 
 // Mark Article/Material as Completed (Student Only)
