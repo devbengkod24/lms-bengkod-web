@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
 import { useParams, useSearchParams } from "next/navigation";
 import { useLayoutEffect, useState } from "react";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import TugasFormBuilder from "../../kursus/form-builder/TugasFormBuilder";
 import { useAssignmentEditor } from "../hooks/useAssignmentEditor";
+import { classroomPreviewKey } from "../utils/classroomPreview";
 import { clearAssignmentDraft } from "../utils/assignmentDraftStorage";
 import { validAssignmentId } from "../utils/assignmentPayload";
 
@@ -40,15 +42,15 @@ function AssignmentForm({ id, itemId, back, fromPreview }: FormProps) {
   const { editing, draft, name, error } = editor;
   const [storage, setStorage] = useState<"pending" | "ready" | "failed">("pending");
 
-  // Builder membaca penanda preview saat dipasang, jadi tunggu pembersihan selesai.
+  // Jangan hapus pratinjau ketika pengguna kembali ke editor.
   useLayoutEffect(() => {
     try {
-      clearAssignmentDraft(itemId, fromPreview);
+      clearAssignmentDraft(id, itemId, fromPreview);
       setStorage("ready");
     } catch {
       setStorage("failed");
     }
-  }, [itemId, fromPreview]);
+  }, [id, itemId, fromPreview]);
 
   if (storage === "failed") {
     return <LoadError message="Penyimpanan browser tidak bisa diakses. Izinkan penyimpanan lalu buka ulang tugas." back={back} />;
@@ -61,6 +63,7 @@ function AssignmentForm({ id, itemId, back, fromPreview }: FormProps) {
   return (
     <section className="min-w-0 text-ink">
       <TugasFormBuilder courseId={id} itemId={itemId} showConfigPanel showHeaderButtons showTypeSelector={!editing}
+        classroomPreviewKey={classroomPreviewKey(id, itemId)}
         initialBlocks={draft?.blocks} initialTitle={draft?.title} initialStartTime={draft?.startTime}
         initialDeadline={draft?.deadline} assignmentType={draft?.assignmentType}
         isAdmin={editor.admin} fromPreview={fromPreview} onCancel={editor.cancel} onSave={editor.save} onPreview={editor.preview}
@@ -83,7 +86,8 @@ function AssignmentForm({ id, itemId, back, fromPreview }: FormProps) {
 }
 
 export function AssignmentEditor({ editing = false }: { editing?: boolean }) {
-  const { user, detail } = useParams<{ user: string; detail: string }>();
+  const { detail } = useParams<{ detail: string }>();
+  const user = useDashboardRouteRole();
   const params = useSearchParams();
   const id = params.get("idClassroom");
   const itemId = editing ? params.get("idAssignment") : "new";

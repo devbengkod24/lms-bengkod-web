@@ -1,6 +1,8 @@
-export function clearAssignmentDraft(itemId: string, fromPreview: boolean, storage?: Pick<Storage, "removeItem">) {
+import { classroomPreviewKey } from "./classroomPreview";
+
+export function clearAssignmentDraft(
+  classroomId: string, itemId: string, fromPreview: boolean, storage?: Pick<Storage, "removeItem">,
+) {
   if (fromPreview) return;
-  const target = storage ?? window.localStorage;
-  target.removeItem(`preview_${itemId}`);
-  target.removeItem(`tugas_builder_${itemId}`);
+  (storage ?? window.sessionStorage).removeItem(classroomPreviewKey(classroomId, itemId));
 }

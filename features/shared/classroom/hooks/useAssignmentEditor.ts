@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import type { TugasDraft } from "../../kursus/form-builder/tugas/tugasModel";
+import { storeClassroomPreview } from "../utils/classroomPreview";
 import { classroomName, loadAssignment, saveAssignment } from "../services/assignmentEditorService";
 
 function loadError(error: unknown) {
@@ -52,15 +53,9 @@ export function useAssignmentEditor(id: string, itemId: string, back: string) {
     return () => { active = false; };
   }, [editing, role, admin, id, itemId, request]);
 
-  function preview({ title, blocks, startTime, deadline, assignmentType }: TugasDraft) {
-    const content = { title, blocks, startTime, deadline };
-    const previewId = editing ? itemId : `temp_${Date.now()}`;
-    const key = `kelas_tugas_preview_${itemId}`;
+  function preview(draft: TugasDraft) {
     try {
-      sessionStorage.setItem(key, JSON.stringify({ ...content, itemId: previewId, classroomId: id }));
-      sessionStorage.setItem(`${key}_title`, title);
-      localStorage.setItem(`tugas_builder_${itemId}`, JSON.stringify({ ...content, type: assignmentType }));
-      localStorage.setItem(`preview_${itemId}`, "true");
+      storeClassroomPreview(id, itemId, draft);
       router.push(`${back}/tugas/preview?idClassroom=${id}&idAssignment=${itemId}`);
     } catch {
       toast.error("Draf tidak tersimpan. Periksa ruang penyimpanan browser.");

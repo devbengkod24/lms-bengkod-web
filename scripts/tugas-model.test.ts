@@ -6,17 +6,17 @@ import {
 import { assignmentDraft, assignmentPayload, validAssignmentId } from "../features/shared/classroom/utils/assignmentPayload";
 import { clearAssignmentDraft } from "../features/shared/classroom/utils/assignmentDraftStorage";
 
-test("buka biasa hanya membersihkan penanda dan draf tugas yang dibuka", () => {
+test("buka biasa hanya membersihkan draf tugas yang dibuka", () => {
   for (const id of ["new", "10"]) {
     const removed: string[] = [];
-    clearAssignmentDraft(id, false, { removeItem: key => removed.push(key) });
-    assert.deepEqual(removed, [`preview_${id}`, `tugas_builder_${id}`]);
+    clearAssignmentDraft("7", id, false, { removeItem: key => removed.push(key) });
+    assert.deepEqual(removed, [`kelas_tugas_preview_7_${id}`]);
   }
 });
 
 test("kembali dari preview mempertahankan draf Tambah dan Edit", () => {
   for (const id of ["new", "10"]) {
-    clearAssignmentDraft(id, true, { removeItem: key => assert.fail(`Kunci ${key} terhapus`) });
+    clearAssignmentDraft("7", id, true, { removeItem: key => assert.fail(`Kunci ${key} terhapus`) });
   }
 });
 

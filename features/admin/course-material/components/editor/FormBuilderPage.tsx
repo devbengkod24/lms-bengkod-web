@@ -1,6 +1,7 @@
 "use client";
 
 import { useParams, useSearchParams } from "next/navigation";
+import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
 import { useWorkspaceLayout } from "@/features/shared/kursus/form-builder/ArticleWorkspace";
 import { useCourseMaterial } from "@/features/shared/kursus/form-builder/course-material";
 import { useMaterialBreadcrumb, useScreenKey } from "../../hooks/useEditorRoute";
@@ -14,7 +15,7 @@ export function FormBuilderPage() {
   const courseId = typeof params.id === "string" ? params.id : "";
   const material = useCourseMaterial({
     courseId,
-    userRole: typeof params.user === "string" ? params.user : "",
+    userRole: useDashboardRouteRole(),
   });
   useMaterialBreadcrumb(courseId, material.state, searchParams);
 

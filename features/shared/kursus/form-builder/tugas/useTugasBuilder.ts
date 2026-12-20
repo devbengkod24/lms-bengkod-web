@@ -24,6 +24,7 @@ export interface BuilderOptions {
   isSectionLevel?: boolean;
   showConfigPanel?: boolean;
   fromPreview?: boolean;
+  classroomPreviewKey?: string;
   onLoadStateChange?: (state: BuilderLoadState) => void;
   onChange?: () => void;
 }
@@ -45,6 +46,7 @@ function restore(saved: string, initial: TugasDraft): TugasDraft {
 
 export function useTugasBuilder(options: BuilderOptions) {
   const { itemId, courseId = "", parentSectionId, subSectionId, isSectionLevel, showConfigPanel, fromPreview, onLoadStateChange } = options;
+  const { classroomPreviewKey } = options;
   const storageKey = itemId || courseId;
   const draftKey = `tugas_builder_${storageKey}`;
   const [initial] = useState<TugasDraft>(() => ({
@@ -64,6 +66,12 @@ export function useTugasBuilder(options: BuilderOptions) {
     let active = true;
     async function load() {
       setState("loading");
+      if (classroomPreviewKey) {
+        const snapshot = fromPreview && sessionStorage.getItem(classroomPreviewKey);
+        setDraft(snapshot ? restore(snapshot, initial) : initial);
+        setState("ready");
+        return;
+      }
       const previewKey = `preview_${storageKey}`;
       const preview = fromPreview || localStorage.getItem(previewKey) !== null;
       const numericId = Number(itemId);
@@ -86,10 +94,10 @@ export function useTugasBuilder(options: BuilderOptions) {
     }
     load().catch(() => { if (active) setState("error"); });
     return () => { active = false; };
-  }, [itemId, parentSectionId, subSectionId, isSectionLevel, fromPreview, draftKey, storageKey, initial, attempt, showConfigPanel]);
+  }, [classroomPreviewKey, itemId, parentSectionId, subSectionId, isSectionLevel, fromPreview, draftKey, storageKey, initial, attempt, showConfigPanel]);
 
   useEffect(() => {
-    if (!storageKey || state !== "ready") return;
+    if (classroomPreviewKey || !storageKey || state !== "ready") return;
     const { assignmentType: type, ...data } = draft;
     try {
       localStorage.removeItem(`preview_${storageKey}`);
@@ -98,7 +106,7 @@ export function useTugasBuilder(options: BuilderOptions) {
     } catch {
       setState("error");
     }
-  }, [draft, storageKey, state, courseId, draftKey, showConfigPanel]);
+  }, [classroomPreviewKey, draft, storageKey, state, courseId, draftKey, showConfigPanel]);
 
   function change(changes: Partial<TugasDraft>) {
     setDraft(current => ({ ...current, ...changes }));

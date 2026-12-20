@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
 import { loadPathCategoryForm, savePathCategory } from "../services/pathCategoryService";
@@ -8,8 +9,8 @@ import type { LoadErrorKind } from "../types";
 
 export function usePathCategoryForm(editing: boolean) {
   const router = useRouter();
-  const params = useParams<{ user?: string; "id-kategori"?: string }>();
-  const userRole = params?.user || "admin";
+  const params = useParams<{ "id-kategori"?: string }>();
+  const userRole = useDashboardRouteRole();
   const listUrl = `/dashboard/${userRole}/kategori-learning-path`;
   const id = editing ? Number(params["id-kategori"]) : undefined;
 

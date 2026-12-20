@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
 import { getModuleStudents } from "../services/moduleGradingService";
 import type { ModuleType } from "../types/classroomDetail";
 import type { GradingContext, ModuleStudentList } from "../types/moduleGrading";
 import { showGradingStatus } from "../utils/moduleGrading";
 
 export function useModuleGrading(type: ModuleType) {
-  const { user } = useParams<{ user: string }>();
+  const user = useDashboardRouteRole();
   const query = useSearchParams();
   const assignmentId = query.get("assignmentId") || "";
   const itemType = query.get("itemType") || "section";

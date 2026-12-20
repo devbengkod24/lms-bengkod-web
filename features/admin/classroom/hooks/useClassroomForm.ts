@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
 import { toast } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import type { SelectPath } from "@/app/interface/SelectData";
@@ -34,7 +35,7 @@ export function usePremiumClassroom() {
 }
 
 export function useClassroomSubmit(formData: ClassroomForm) {
-  const userRole = String(useParams()["user"]);
+  const userRole = useDashboardRouteRole();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
