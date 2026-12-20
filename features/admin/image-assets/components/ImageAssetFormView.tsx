@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Button from "@/features/shared/components/Button";
 import InputBasic from "@/features/shared/components/InputBasic";
@@ -90,7 +90,7 @@ export default function DashboardUploadImagePage() {
           // Tambahkan data lainnya jika diperlukan
         })
         .catch((error) => {
-          
+
           toast.error(getApiErrorMessage(error, "Gagal memuat detail image"));
         });
     }
@@ -119,7 +119,7 @@ export default function DashboardUploadImagePage() {
       }
       window.location.href = `./`;
     } catch (error: any) {
-      
+
       toast.error(getApiErrorMessage(error, "Gagal menyimpan image"));
     } finally {
       setIsStatus(false);
