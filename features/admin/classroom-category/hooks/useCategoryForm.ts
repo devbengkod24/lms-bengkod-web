@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
 import { loadCategory, saveCategory } from "../services/classroomCategoryService";
@@ -7,8 +8,8 @@ import { toCategoryForm } from "../utils/categoryForm";
 
 export function useCategoryForm(editing: boolean) {
   const router = useRouter();
-  const params = useParams<{ user: string; "id-kategori"?: string }>();
-  const userRole = params?.user || "admin";
+  const params = useParams<{ "id-kategori"?: string }>();
+  const userRole = useDashboardRouteRole();
   const listUrl = `/dashboard/${userRole}/kategori-kelas`;
   const id = editing ? Number(params["id-kategori"]) : undefined;
   const [form, setForm] = useState(() => toCategoryForm());
