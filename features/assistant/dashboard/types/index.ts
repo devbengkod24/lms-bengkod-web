@@ -16,6 +16,7 @@ export interface AssistantProfile {
 
 export interface ThisWeekMeeting {
   presence_id: number;
+  classroom_id?: number;
   classroom_name: string;
   room: string;
   presence_date: string;
@@ -67,14 +68,4 @@ export interface LastCourse {
   classroom_name: string[];
 }
 
-export interface DashboardProfile {
-  role: string;
-  name: string;
-  identity_code: string;
-  image?: string;
-}
-
-export interface AssistedClassPage {
-  data: { id: number; name: string; student_count: number | null }[];
-  meta: { pagination: { total_pages: number } };
-}
+export type { DashboardProfile, TeachingClassPage as AssistedClassPage } from "@/features/shared/teaching-dashboard";

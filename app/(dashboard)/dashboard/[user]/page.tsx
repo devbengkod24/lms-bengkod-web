@@ -36,7 +36,7 @@ const HomeDashboardPage = () => {
   if (userRole.role === "admin" || userRole.role === "superadmin") {
     return <AdminDashboardContent key={userRole.role} userRole={userRole.role} />;
   } else if (userRole.role === "lecture" || userRole.role === "assistant") {
-    return <HomeDosenAsisten role={userRole.role} />;
+    return <HomeDosenAsisten />;
   }
 
   return isLoading ? null : <div>Role tidak dikenali</div>;

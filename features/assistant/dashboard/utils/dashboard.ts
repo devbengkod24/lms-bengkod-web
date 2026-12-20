@@ -8,23 +8,21 @@ export function toAssistantDashboard(
 ) {
   const waiting = data?.presence_report?.waiting_approval ?? [];
   return {
-    rolePath: "asisten",
+    rolePath: "asisten" as const,
     header: {
-      name: data?.profile?.name || profile.name || "Assistant",
+      name: data?.profile?.name || profile.name,
       identityCode: data?.profile?.identity_code || profile.identity_code,
       image: data?.profile?.image_url || profile.image,
-      initials: profile.name ? profile.name.split(" ").slice(0, 2).map(w => w[0]).join("").toUpperCase() : "AA",
+      initials: profile.name ? profile.name.split(" ").slice(0, 2).map(w => w[0]).join("").toUpperCase() : "",
     },
     meetings: (data?.this_week_meetings ?? []).map(meeting => ({
       id: meeting.presence_id,
       classroom: meeting.classroom_name,
       date: meeting.presence_date,
       day: formatPresenceDateLong(meeting.presence_date),
-      time: `${meeting.time_start.slice(0, 5)} - ${meeting.time_end.slice(0, 5)}`,
+      time: meeting.time_start && meeting.time_end ? `${meeting.time_start.slice(0, 5)} - ${meeting.time_end.slice(0, 5)}` : "",
       room: meeting.room,
-      // V1 belum mengirim nomor pertemuan dan ID kelas. Pertahankan label dan tautan lama.
-      meet: 1,
-      classroom_id: 1,
+      classroom_id: meeting.classroom_id,
     })).sort((a, b) => a.date.slice(0, 10).localeCompare(b.date.slice(0, 10)) || a.time.localeCompare(b.time)),
     assignments: (data?.upcoming_assignments ?? []).map(task => ({
       id: task.id,
@@ -60,5 +58,3 @@ export function toAssistantDashboard(
     }),
   };
 }
-
-export type AssistantView = ReturnType<typeof toAssistantDashboard>;
