@@ -3,9 +3,9 @@ import { getRole } from "@/app/api/general";
 import Cookies from "js-cookie";
 import { useEffect, useRef, useState } from "react";
 import { AdminDashboardContent } from "@/features/admin/dashboard";
-import HomeDosenAsisten from "./home-dashboard/DosenAsisten";
+import TeachingDashboardHome from "./TeachingDashboardHome";
 
-const HomeDashboardPage = () => {
+export default function StaffDashboardHome() {
   const [isLoading, setIsLoading] = useState(true);
   const [userRole, setUserRole] = useState({ role: "" });
   const roleRequest = useRef<ReturnType<typeof getRole> | null>(null);
@@ -23,8 +23,8 @@ const HomeDashboardPage = () => {
         roleRequest.current ??= getRole();
         const responseUserRole = await roleRequest.current;
         setUserRole(responseUserRole.data);
-      } catch (err) {
-        
+      } catch {
+        // Keep the initial cookie role if the API is unavailable.
       } finally {
         setIsLoading(false);
       }
@@ -36,10 +36,8 @@ const HomeDashboardPage = () => {
   if (userRole.role === "admin" || userRole.role === "superadmin") {
     return <AdminDashboardContent key={userRole.role} userRole={userRole.role} />;
   } else if (userRole.role === "lecture" || userRole.role === "assistant") {
-    return <HomeDosenAsisten />;
+    return <TeachingDashboardHome />;
   }
 
   return isLoading ? null : <div>Role tidak dikenali</div>;
-};
-
-export default HomeDashboardPage;
+}
