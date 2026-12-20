@@ -2,7 +2,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { RiArrowRightUpLine } from "@remixicon/react";
-import type { AssistantView } from "../utils/dashboard";
+import type { TeachingView } from "../types";
 
 function Cover({ image }: { image?: string | null }) {
   const [failed, setFailed] = useState(false);
@@ -16,10 +16,21 @@ function Cover({ image }: { image?: string | null }) {
   );
 }
 
-export function Courses({ courses }: Pick<AssistantView, "courses">) {
+export function Courses({ courses, rolePath, retry }: Pick<TeachingView, "courses" | "rolePath"> & { retry?: () => void }) {
   return (
     <section className="overflow-hidden rounded-xl border border-line bg-surface">
-      <h2 className="border-b border-line px-5 py-4 !text-base font-semibold text-ink">Kursus Tersedia</h2>
+      <h2 className="border-b border-line px-5 py-4 !text-base font-semibold text-ink">
+        Kursus Tersedia
+        {rolePath === "dosen" && <span className="mt-1 block text-[13px] font-normal text-muted-foreground">
+          Mengikuti halaman Kelas yang Diampu
+        </span>}
+      </h2>
+      {retry && (
+        <p role="alert" className="px-5 py-4 text-sm">
+          Data kursus belum dapat dimuat sepenuhnya.{" "}
+          <button type="button" className="font-semibold text-navy800 hover:underline" onClick={retry}>Coba lagi</button>
+        </p>
+      )}
       {courses.length ? (
         <ul className="divide-y divide-line">
           {courses.map(course => (
@@ -39,9 +50,9 @@ export function Courses({ courses }: Pick<AssistantView, "courses">) {
             </li>
           ))}
         </ul>
-      ) : (
+      ) : retry ? null : (
         <p className="px-5 py-5 text-center !text-sm text-muted-foreground">
-          Belum ada kursus untuk kelas yang Anda dampingi.
+          Belum ada kursus untuk kelas yang Anda {rolePath === "dosen" ? "ampu" : "dampingi"}.
         </p>
       )}
     </section>

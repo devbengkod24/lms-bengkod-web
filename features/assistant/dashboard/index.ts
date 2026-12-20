@@ -1,1 +1,1 @@
-export { AssistantDashboardContent, DashboardLoading } from "./components/AssistantDashboardContent";
+export { AssistantDashboardContent } from "./components/AssistantDashboardContent";

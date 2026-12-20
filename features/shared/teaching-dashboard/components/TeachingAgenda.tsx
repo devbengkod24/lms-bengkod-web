@@ -2,8 +2,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { RiArrowRightSLine, RiCalendarCheckLine, RiFileList3Line, RiMapPinLine, RiTimeLine } from "@remixicon/react";
 import { formatDateTime, formatTimeRange } from "@/app/lib/formatDate";
-import { useDashboardPage } from "@/features/shared/teaching-dashboard";
-import type { AssistantView } from "../utils/dashboard";
+import { useDashboardPage } from "../hooks/useDashboardPage";
+import type { TeachingView } from "../types";
 import { PageControls } from "./PageControls";
 
 const panel = "flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface";
@@ -14,18 +14,38 @@ const empty = "flex min-h-20 flex-1 items-center justify-center gap-2 px-5 py-4 
 
 const meetingLimit = 3;
 
-export function Meetings({ meetings }: Pick<AssistantView, "meetings">) {
+function AgendaDate({ meeting }: { meeting: TeachingView["meetings"][number] }) {
+  // Lecture V1 provides a weekday and meeting number, without a calendar date.
+  const date = meeting.date?.match(/^\d{4}-\d{2}-(\d{2})/);
+  const day = meeting.day?.split(",")[0];
+  if (!date) {
+    return (
+      <span className="grid min-h-14 w-16 shrink-0 place-items-center rounded-lg bg-navy50 text-[13px] font-semibold text-navy800">
+        {day || "-"}
+      </span>
+    );
+  }
+  return (
+    <time dateTime={meeting.date} title={meeting.day} aria-label={meeting.day}
+      className="flex w-14 shrink-0 flex-col items-center gap-0.5 rounded-lg bg-navy50 py-2 text-navy800">
+      <span className="text-xs font-medium">{day?.slice(0, 3)}</span>
+      <span className="text-base font-semibold leading-5">{Number(date[1])}</span>
+    </time>
+  );
+}
+
+export function Meetings({ meetings, rolePath }: Pick<TeachingView, "meetings" | "rolePath">) {
   const [expanded, setExpanded] = useState(false);
   const rows = expanded ? meetings : meetings.slice(0, meetingLimit);
   return (
     <section className={panel}>
       <div className={`${title} flex flex-wrap items-center justify-between gap-2`}>
-        <h2 className="!text-base font-semibold text-ink">Pertemuan Terdekat</h2>
+        <h2 className="!text-base font-semibold text-ink">{rolePath === "dosen" ? "Pertemuan Minggu Ini" : "Pertemuan Terdekat"}</h2>
         {meetings.length > meetingLimit && (
           <button
             type="button"
             aria-expanded={expanded}
-            aria-controls="assistant-meetings"
+            aria-controls="teaching-meetings"
             onClick={() => setExpanded(value => !value)}
             className="rounded text-[13px] font-semibold text-navy800 hover:underline focus-visible:ring-2"
           >
@@ -34,23 +54,21 @@ export function Meetings({ meetings }: Pick<AssistantView, "meetings">) {
         )}
       </div>
       {rows.length ? (
-        <ul id="assistant-meetings" className="flex-1 divide-y divide-line">
+        <ul id="teaching-meetings" className="flex-1 divide-y divide-line">
           {rows.map(meeting => {
-            const date = new Date(meeting.date);
+            // The session page fetches by presence ID. Assistant V1 omits the classroom ID.
+            const classroom = meeting.classroom_id ?? "pertemuan";
             return (
               <li key={meeting.id}>
-                <Link className={row} href={`/dashboard/asisten/kelas/${meeting.classroom_id}/${meeting.id}`}>
-                  <time dateTime={meeting.date} title={meeting.day}
-                    className="flex w-14 shrink-0 flex-col items-center gap-0.5 rounded-lg bg-navy50 py-2 text-navy800">
-                    <span className="text-xs font-medium">{meeting.day.slice(0, 3)}</span>
-                    <span className="text-base font-semibold leading-5">{meeting.day === "-" ? "–" : date.getDate()}</span>
-                  </time>
+                <Link className={row} href={`/dashboard/${rolePath}/kelas/${classroom}/${meeting.id}`}>
+                  <AgendaDate meeting={meeting} />
                   <div className="min-w-0 flex-1">
                     <h3 className="break-words !text-sm font-semibold text-ink">{meeting.classroom}</h3>
                     <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 !text-[13px] leading-5 text-muted-foreground">
-                      <span className="inline-flex items-center gap-1">
+                      {meeting.meet && <span>{meeting.meet}</span>}
+                      {meeting.time && <span className="inline-flex items-center gap-1">
                         <RiTimeLine aria-hidden="true" className="size-4" />{formatTimeRange(meeting.time)} WIB
-                      </span>
+                      </span>}
                       {meeting.room && <span className="inline-flex items-center gap-1">
                         <RiMapPinLine aria-hidden="true" className="size-4" />{meeting.room}
                       </span>}
@@ -72,7 +90,7 @@ export function Meetings({ meetings }: Pick<AssistantView, "meetings">) {
   );
 }
 
-export function Assignments({ assignments }: Pick<AssistantView, "assignments">) {
+export function Assignments({ assignments, rolePath }: Pick<TeachingView, "assignments" | "rolePath">) {
   const { rows, pagination } = useDashboardPage(assignments, 4);
   return (
     <section className={panel}>
@@ -87,7 +105,7 @@ export function Assignments({ assignments }: Pick<AssistantView, "assignments">)
             return (
               <li key={task.id}>
                 <Link className={row} href={{
-                  pathname: `/dashboard/asisten/kelas/${task.id}/penilaian`,
+                  pathname: `/dashboard/${rolePath}/kelas/${task.classroom_id}/penilaian`,
                   query: { idClassroom: task.classroom_id, idAssignment: task.id, deadlineTask: task.deadline },
                 }}>
                   <div className="min-w-0 flex-1 space-y-2.5">

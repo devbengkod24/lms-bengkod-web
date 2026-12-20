@@ -1,4 +1,3 @@
-export { TeachingDashboard } from "./components/TeachingDashboard";
-export type { TeachingDashboardProps } from "./types";
-export { useDashboardClock } from "./hooks/useDashboardClock";
-export { useDashboardPage } from "./hooks/useDashboardPage";
+export { TeachingDashboard, DashboardLoading, DashboardError } from "./components/TeachingDashboard";
+export type { TeachingView, TeachingClassPage, TeachingClassesModel, DashboardProfile } from "./types";
+export { useTeachingProfile } from "./hooks/useTeachingProfile";

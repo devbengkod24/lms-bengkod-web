@@ -30,6 +30,7 @@ test("dashboard asisten mempertahankan profil, jadwal, identitas tugas dan jumla
   assert.equal(view.rolePath, "asisten");
   assert.deepEqual(view.header, { name: "Asisten Kelas", identityCode: "A01", image: "/avatar.png", initials: "AU" });
   assert.equal(view.meetings[0].id, 8);
+  assert.equal(view.meetings[0].classroom_id, undefined);
   assert.equal(view.meetings[0].time, "08:15 - 10:30");
   assert.deepEqual(view.assignments[0], {
     id: 9, classroom_id: 12, classroom: "Kelas B", title: "Tugas",

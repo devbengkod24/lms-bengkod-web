@@ -1,5 +1,5 @@
 import { RiArrowLeftSLine, RiArrowRightSLine } from "@remixicon/react";
-import type { useDashboardPage } from "@/features/shared/teaching-dashboard";
+import type { useDashboardPage } from "../hooks/useDashboardPage";
 
 type Props = ReturnType<typeof useDashboardPage>["pagination"] & { label: string };
 
