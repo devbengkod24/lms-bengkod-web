@@ -174,6 +174,7 @@ export function useMaterialSave(input: MaterialSaveInput) {
     }
 
     onReloadMaterial();
+    clearUnsavedArticle();
     toast.success(getApiSuccessMessage(tugasResponse, "Berhasil menyimpan tugas"));
     setShowSaveSuccess(true);
   };
