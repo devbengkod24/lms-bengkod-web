@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
+import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
 import { toast } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { loadAssignmentSubmission, saveAssignmentScores } from "../services/assignmentSubmissionService";
@@ -13,7 +14,7 @@ export function useAssignmentSubmission() {
   const submissionId = String(params["submissionId"]);
   const classroomId = searchParams.get("idClassroom") || "";
   const assignmentId = searchParams.get("idAssignment") || "";
-  const assistant = params.user === "asisten";
+  const assistant = useDashboardRouteRole() === "asisten";
   const [assignment, setAssignment] = useState({ title: "", type: "" });
   const [failed, setFailed] = useState(false);
   const [submissionData, setSubmissionData] = useState<AssignmentSubmission | null>(null);

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
 import Cookies from "js-cookie";
 import { toast } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
@@ -22,7 +23,7 @@ export function useAssignmentGrading() {
   const classroomId = searchParams.get("idClassroom");
   const assignmentId = searchParams.get("idAssignment");
   const deadlineTask = searchParams.get("deadlineTask");
-  const { user } = useParams<{ user: string }>();
+  const user = useDashboardRouteRole();
   const assistant = user === "asisten";
   const [overview, setOverview] = useState<AssignmentOverview>({});
   const [deadline, setDeadline] = useState<string | null>(null);
