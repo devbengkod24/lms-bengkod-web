@@ -1,1 +1,1 @@
-export { default } from "../[user]/layout";
+export { StaffDashboardLayout as default } from "../_components/StaffDashboardLayout";
