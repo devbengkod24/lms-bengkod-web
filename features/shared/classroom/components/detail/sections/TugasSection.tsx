@@ -6,6 +6,8 @@ import Pagination from "@/features/shared/components/PaginationCustom";
 import { getTypeBadgeColor, getTypeLabel } from "../../../utils/classroomAssignments";
 
 interface TugasSectionProps {
+  status?: "loading" | "ready" | "error";
+  retry?: () => void;
   tugas: Assignment[];
   kelasItem: ClassroomData;
   isMobile: boolean;
@@ -21,6 +23,8 @@ interface TugasSectionProps {
 }
 
 export default function TugasSection({
+  status,
+  retry,
   tugas,
   kelasItem,
   isMobile,
@@ -49,7 +53,16 @@ export default function TugasSection({
         </div>
       </div>
 
-      {isMobile ? (
+      {status === "loading" ? (
+        <p role="status" className="py-4 text-center text-sm">Memuat tugas…</p>
+      ) : status === "error" ? (
+        <p role="alert" className="py-4 text-center text-sm">
+          Daftar tugas gagal dimuat.{" "}
+          <button type="button" onClick={retry} className="font-semibold text-navy800 hover:underline">
+            Coba lagi
+          </button>
+        </p>
+      ) : isMobile ? (
         <section className="flex flex-col gap-4">
           {tugas.map((tugasItem, index) => (
             <div key={tugasItem.id} className="w-full flex flex-col gap-4 border p-4 rounded-[12px] bg-white transition-all duration-300 hover:shadow-md hover:border-[#1E3A8A]/30 transform hover:-translate-y-1 animate-fadeIn" style={{ animationDelay: `${index * 150}ms` }}>

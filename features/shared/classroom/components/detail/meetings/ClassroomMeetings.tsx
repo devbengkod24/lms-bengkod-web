@@ -11,10 +11,11 @@ import { MeetingTable, type ManagementTable } from "./MeetingTable";
 interface Props {
   item: ClassroomData;
   renderActions: (meeting: Presence) => ReactNode;
+  toolbar?: ReactNode;
   management?: ManagementTable & { toolbar: ReactNode };
 }
 
-export function ClassroomMeetings({ item, renderActions, management }: Props) {
+export function ClassroomMeetings({ item, renderActions, management, toolbar }: Props) {
   const { classroom, presences, students } = item;
   const total = classroom.student_count ?? students.length;
   const today = todayInJakarta();
@@ -37,7 +38,7 @@ export function ClassroomMeetings({ item, renderActions, management }: Props) {
       ) : (
         <section className="min-w-0">
           <ClassroomPanelTitle title="Daftar Pertemuan">
-            {rows.length} sesi
+            {toolbar || <>{rows.length} sesi</>}
           </ClassroomPanelTitle>
           {table}
         </section>

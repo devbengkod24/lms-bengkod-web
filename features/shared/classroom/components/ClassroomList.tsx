@@ -7,12 +7,37 @@ import Pagination from "@/features/shared/components/PaginationCustom";
 import type { ClassroomListModel } from "../hooks/useClassroomList";
 import { ClassroomCards } from "./ClassroomCards";
 import { ClassroomTable } from "./ClassroomTable";
+import { TeachingClassroomList } from "./list/TeachingClassroomList";
 import { ClassroomToolbar } from "./ClassroomToolbar";
 
 export function ClassroomList({ model }: { model: ClassroomListModel }) {
   const { kelas, loading, error, isMobile, itemsPerPage, filters, pagination } = model;
 
+  if (loading && (model.role === "lecture" || model.role === "assistant" || model.teachingRole)) {
+    return (
+      <div role="status" className="space-y-5 motion-safe:animate-pulse">
+        <span className="sr-only">Memuat daftar kelas…</span>
+        <div className="space-y-2">
+          <div className="h-7 w-52 rounded-lg bg-line" />
+          <div className="h-4 w-full max-w-sm rounded-lg bg-line" />
+        </div>
+        <div className="divide-y divide-line rounded-2xl border border-line bg-white">
+          <div className="p-5"><div className="h-6 w-56 rounded-lg bg-line" /></div>
+          {[1, 2].map(key => (
+            <div key={key} className="space-y-3 p-5">
+              <div className="h-5 w-2/3 max-w-xs rounded bg-line" />
+              <div className="h-4 w-36 rounded bg-line" />
+              <div className="h-4 w-full max-w-sm rounded bg-line" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
   if (loading) return <SkletonListKelas />;
+  if (model.teachingRole) {
+    return <TeachingClassroomList role={model.teachingRole} classes={kelas} error={error} retry={model.refresh} />;
+  }
   if (error) return <p>{error}</p>;
 
   return (
