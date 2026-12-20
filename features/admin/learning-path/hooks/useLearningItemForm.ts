@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
 import { loadAllCourses, loadLearningItemEdit, saveLearningItem } from "../services/learningItemService";
@@ -8,11 +9,11 @@ import { canSubmitLoaded, loadErrorKind } from "../utils/loadError";
 import type { CourseOption, LearningItemErrors, LearningItemFormValues, LoadErrorKind } from "../types";
 
 export function useLearningItemForm(editing: boolean) {
-  const params = useParams<{ user?: string; id?: string; learningItemId?: string }>();
+  const params = useParams<{ id?: string; learningItemId?: string }>();
   const router = useRouter();
   const pathId = Number(params?.id);
   const itemId = editing ? Number(params?.learningItemId) : undefined;
-  const pathUrl = `/dashboard/${params?.user || "admin"}/learning-path/${params?.id}`;
+  const pathUrl = `/dashboard/${useDashboardRouteRole()}/learning-path/${params?.id}`;
 
   const [form, setForm] = useState<LearningItemFormValues>({ title: "", description: "", course_id: 0 });
   const [courses, setCourses] = useState<CourseOption[]>([]);

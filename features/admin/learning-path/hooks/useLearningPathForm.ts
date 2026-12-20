@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
 import type { PathCategoryDropdownItem } from "@/app/interface/PathCategory";
@@ -10,8 +11,8 @@ import type { ImageField, LearningPathFormValues, LoadErrorKind } from "../types
 
 export function useLearningPathForm(editing: boolean) {
   const router = useRouter();
-  const params = useParams<{ user?: string; id?: string }>();
-  const userRole = params?.user || "admin";
+  const params = useParams<{ id?: string }>();
+  const userRole = useDashboardRouteRole();
   const listUrl = `/dashboard/${userRole}/learning-path`;
   const id = editing ? Number(params?.id) : undefined;
 

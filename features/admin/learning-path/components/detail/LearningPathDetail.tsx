@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useParams } from "next/navigation";
+import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
 import { useLearningItems } from "../../hooks/useLearningItems";
@@ -30,9 +31,9 @@ const INFO_ERROR_COPY: Record<LoadErrorKind, { title: string; description: strin
 };
 
 export function LearningPathDetail() {
-  const params = useParams<{ user?: string; id?: string }>();
+  const params = useParams<{ id?: string }>();
   const learningPathId = Number(params?.id);
-  const listUrl = `/dashboard/${params?.user || "admin"}/learning-path`;
+  const listUrl = `/dashboard/${useDashboardRouteRole()}/learning-path`;
   const [activeTab, setActiveTab] = useState<DetailTab>("items");
   const { info, isLoading: infoLoading, loadError: infoError, retry: retryInfo } = useLearningPathInfo(learningPathId);
   const { items, isLoading: itemsLoading, loadError: itemsError, retry: retryItems, previewRoutes, handleDragEnd, remove, sort } =
