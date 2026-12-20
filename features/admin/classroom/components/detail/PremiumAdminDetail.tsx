@@ -1,13 +1,10 @@
 "use client";
 
-import { PremiumClassroomTabs, ClassroomDialogs, type ClassroomDetailModel } from "@/features/shared/classroom";
+import { PremiumClassroomTabs, ClassroomDialogs, type ClassroomDetailModel, PremiumStudents, PremiumAssignments, PremiumAnnouncements } from "@/features/shared/classroom";
 import type { ClassroomHistory } from "../../hooks/useClassroomHistory";
 import { ClassroomHistoryActions } from "./ClassroomHistoryActions";
 import { PremiumOverview } from "./PremiumOverview";
 import { PremiumMeetings } from "./PremiumMeetings";
-import { PremiumStudents } from "./PremiumStudents";
-import { PremiumAssignments } from "./PremiumAssignments";
-import { PremiumAnnouncements } from "./PremiumAnnouncements";
 
 export function PremiumAdminDetail({ model, history }: { model: ClassroomDetailModel; history: ClassroomHistory }) {
   const item = model.kelas[0];

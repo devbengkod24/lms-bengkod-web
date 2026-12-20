@@ -1,8 +1,9 @@
 "use client";
 
+import { primary } from "@/features/shared/classroom";
+
 import { RiCheckLine, RiRestartLine } from "@remixicon/react";
 import type { ClassroomHistory } from "../../hooks/useClassroomHistory";
-import { primary } from "./DetailControls";
 
 export function ClassroomHistoryActions({ history }: { history: ClassroomHistory }) {
   if (!history.isAdmin || history.historyIsFree) return null;

@@ -11,10 +11,11 @@ import PremiumClassDetailView from "./PremiumClassDetailView";
 interface Props {
   model: ClassroomDetailModel;
   adminPremium: ReactNode;
+  assistantPremium: ReactNode;
   dialogs: ReactNode;
 }
 
-export function ClassroomDetail({ model, adminPremium, dialogs }: Props) {
+export function ClassroomDetail({ model, adminPremium, assistantPremium, dialogs }: Props) {
   const { loading, error, kelas, isFreeClass: isFreeClassFromHook } = model;
   if (loading) {
     if (isFreeClassFromHook === false) {
@@ -29,6 +30,10 @@ export function ClassroomDetail({ model, adminPremium, dialogs }: Props) {
 
   if (isFreeClass && firstKelas) {
     return <FreeClassDetailView model={model} kelasItem={firstKelas} />;
+  }
+
+  if (model.role_user === "assistant" && firstKelas) {
+    return <>{assistantPremium}{dialogs}</>;
   }
 
   return (

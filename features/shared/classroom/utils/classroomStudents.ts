@@ -21,3 +21,10 @@ export const normalizeStudents = (raw: any): Student[] => {
     }))
     .filter((s: Student) => Boolean(s.id) && Boolean(s.name));
 };
+
+export function studentAccess(role: string | undefined, isMobile: boolean) {
+  const admin = role === "admin";
+  const assistant = role === "assistant";
+  // Aksi tambah untuk asisten sebelumnya hanya tersedia di tampilan ponsel.
+  return { admin, assistant, canAdd: admin || (assistant && isMobile) };
+}

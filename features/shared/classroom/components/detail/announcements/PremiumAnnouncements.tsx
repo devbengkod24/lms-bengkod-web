@@ -6,23 +6,35 @@ import Modal from "@/features/shared/components/Modal";
 import EditFormInfo from "@/features/shared/components/EditFormInfo";
 import PostFormInfo from "@/features/shared/components/PostFormInfo";
 import splitTextByURL from "@/app/lib/validUrl";
-import type { DetailProps } from "../../types/detail";
-import { displayDate, visibleRows } from "../../utils/detail";
-import { iconButton, Pager, primary, Search, toolbar } from "./DetailControls";
+import type { DetailProps } from "../../../types/classroomDetail";
+import { displayDate, visibleRows } from "../../../utils/detail";
+import { iconButton, Pager, primary, Search, toolbar } from "../DetailControls";
 
 export function PremiumAnnouncements({ model, item }: DetailProps) {
-  const [search, setSearch] = useState("");
+  const assistant = model.role_user === "assistant";
+  const [localSearch, setLocalSearch] = useState("");
+  const search = assistant ? model.searchTerm : localSearch;
   const [requested, change] = useState(1);
   const { selectedInformation: selected } = model;
   const id = item.classroom.id;
   const matches = item.class_informations.filter(info => info.title.toLowerCase().includes(search.toLowerCase()));
-  const { page, rows } = visibleRows(matches, requested);
+  const size = assistant ? 5 : 4;
+  const page = assistant ? model.currentPageInfo : requested;
+  const changePage = assistant ? model.setCurrentPageInfo : change;
+  const { page: current, rows } = visibleRows(matches, page, size);
+  function searchInfo(value: string) {
+    if (assistant) {
+      model.setSearchTerm(value);
+      model.setCurrentPage(1);
+    } else setLocalSearch(value);
+    changePage(1);
+  }
   return (
     <div id="informasi">
       <div className={toolbar}>
         <p className="!text-sm text-muted-foreground">Pengumuman yang tampil di halaman mahasiswa kelas</p>
         <div className="flex flex-wrap gap-2">
-          <Search value={search} change={value => { setSearch(value); change(1); }} label="Cari informasi..." />
+          <Search value={search} change={searchInfo} label="Cari informasi..." />
           <button className={primary} onClick={() => model.handleOpenModalInfo()}><RiAddLine size={18} /> Tambah Informasi</button>
         </div>
       </div>
@@ -44,7 +56,7 @@ export function PremiumAnnouncements({ model, item }: DetailProps) {
           </div>
         </article>
       ))}
-      <Pager total={matches.length} page={page} change={change} label="informasi" />
+      <Pager total={matches.length} page={current} size={size} change={changePage} label="informasi" />
       <Modal title={selected?.id ? "Update Info" : "Tambah Info"} isOpen={model.isModalOpen} onClose={model.handleCloseModalInfo}>
         {selected?.id
           ? <EditFormInfo user={selected} onSave={info => model.handleUpdateInfo(info, id, selected.id!)} />

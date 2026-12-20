@@ -11,3 +11,12 @@ export { CATEGORY_FILTERS, filterAssignments, getTypeLabel } from "./utils/class
 export { ClassroomPanelTitle } from "./components/detail/ClassroomPanelTitle";
 export { PremiumClassroomOverview } from "./components/detail/PremiumClassroomOverview";
 export { PremiumClassroomTabs } from "./components/detail/PremiumClassroomTabs";
+export { PremiumClassSections, teachingTabs } from "./components/detail/PremiumClassSections";
+export { ClassroomMeetings } from "./components/detail/meetings/ClassroomMeetings";
+export { PremiumStudents } from "./components/detail/students/PremiumStudents";
+export { PremiumAssignments } from "./components/detail/assignments/PremiumAssignments";
+export { PremiumAnnouncements } from "./components/detail/announcements/PremiumAnnouncements";
+export { PremiumModules } from "./components/detail/modules/PremiumModules";
+export { DetailTable, iconButton, Pager, primary, row, secondary, toolbar } from "./components/detail/DetailControls";
+export { displayDate, pageNumbers } from "./utils/detail";
+export type { DetailProps } from "./types/classroomDetail";
