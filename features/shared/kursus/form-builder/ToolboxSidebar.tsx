@@ -1,524 +1,157 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useState } from "react";
+import {
+  RiAlignLeft, RiCheckboxLine, RiDraggable, RiFileTextLine, RiImageLine, RiNumber1,
+  RiRadioButtonLine, RiText, RiUpload2Line, RiVideoLine,
+} from "@remixicon/react";
+import { FIELD_TYPE_LABELS, type FieldType } from "@/app/api/admin/course";
+import { getListTemplates as adminTemplates } from "@/app/api/admin/template-builder";
+import { getListTemplates as assistantTemplates } from "@/app/api/assistant/template-builder";
 import { toast } from "react-toastify";
-import { FIELD_TYPE_LABELS } from "@/app/api/admin/course";
-import { getListTemplates as getListTemplatesAdmin } from "@/app/api/admin/template-builder";
-import { getListTemplates as getListTemplatesAssistant } from "@/app/api/assistant/template-builder";
-import { getApiErrorMessage } from "@/app/lib/apiErrors";
 
-// Re-export for backwards compatibility
-export type QuestionType =
-  | "single"
-  | "multiple"
-  | "longtext"
-  | "shorttext"
-  | "number"
-  | "date";
-export type BlockType =
-  | "file"
-  | "longtext"
-  | "richtext"
-  | "image"
-  | "video"
-  | "file_upload"
-  | "long_text"
-  | "rich_text";
+export type QuestionType = "single" | "multiple" | "longtext" | "shorttext" | "number" | "date";
+export type BlockType = "file" | "longtext" | "richtext" | "image" | "video" | "file_upload" | "long_text" | "rich_text";
 export type CategoryType = "quiz" | "article" | "task";
 
-interface TemplateOption {
-  id?: number | null;
-  label: string;
-  is_correct?: boolean;
-  sort_order: number;
-}
-
-interface BuilderField {
-  id?: number | null;
-  type: string;
-  content?: string | null;
-  points?: number;
-  sort_order: number;
-  is_required?: boolean;
-  options?: TemplateOption[];
-}
-
-interface Template {
+export interface Template {
   id: string;
   title: string;
   description: string;
   category: CategoryType;
   course_id: string;
-  blocks?: any[];
-  questions?: any[];
-  builder_fields?: BuilderField[];
   created_at: string;
+  builder_fields?: {
+    id?: number | null;
+    type: string;
+    content?: string | null;
+    points?: number;
+    sort_order: number;
+    is_required?: boolean;
+    is_locked?: boolean;
+    options?: { id?: number | null; label: string; is_correct?: boolean; sort_order: number }[];
+  }[];
 }
 
-// ==================== ICONS ====================
-const SingleChoiceIcon = () => (
-  <svg
-    className="w-4 h-4"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-  >
-    <circle cx="12" cy="12" r="10" />
-    <circle cx="12" cy="12" r="4" fill="currentColor" />
-  </svg>
-);
-
-const MultipleChoiceIcon = () => (
-  <svg
-    className="w-4 h-4"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-  >
-    <rect x="3" y="3" width="7" height="7" rx="1" />
-    <rect x="3" y="14" width="7" height="7" rx="1" />
-  </svg>
-);
-
-const EssayIcon = () => (
-  <svg
-    className="w-4 h-4"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-  >
-    <line x1="4" y1="6" x2="20" y2="6" />
-    <line x1="4" y1="12" x2="20" y2="12" />
-    <line x1="4" y1="18" x2="14" y2="18" />
-  </svg>
-);
-
-const ShortAnswerIcon = () => (
-  <svg
-    className="w-4 h-4"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-  >
-    <line x1="4" y1="9" x2="20" y2="9" />
-    <line x1="4" y1="15" x2="14" y2="15" />
-  </svg>
-);
-
-const NumberIcon = () => (
-  <svg
-    className="w-4 h-4"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-  >
-    <path d="M9 7v10M12 7v10M15 7v10" />
-    <rect x="5" y="5" width="14" height="14" rx="2" />
-  </svg>
-);
-
-const CalendarIcon = () => (
-  <svg
-    className="w-4 h-4"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-  >
-    <rect x="3" y="4" width="18" height="18" rx="2" />
-    <line x1="16" y1="2" x2="16" y2="6" />
-    <line x1="8" y1="2" x2="8" y2="6" />
-    <line x1="3" y1="10" x2="21" y2="10" />
-  </svg>
-);
-
-const FileUploadIcon = () => (
-  <svg
-    className="w-4 h-4"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-  >
-    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-    <polyline points="17 8 12 3 7 8" />
-    <line x1="12" y1="3" x2="12" y2="15" />
-  </svg>
-);
-
-const ImageIcon = () => (
-  <svg
-    className="w-4 h-4"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-  >
-    <rect x="3" y="3" width="18" height="18" rx="2" />
-    <circle cx="8.5" cy="8.5" r="1.5" />
-    <polyline points="21 15 16 10 5 21" />
-  </svg>
-);
-
-const RichTextIcon = () => (
-  <svg
-    className="w-4 h-4"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-  >
-    <path d="M4 6h16M4 12h16M4 18h8" />
-  </svg>
-);
-
-const VideoIcon = () => (
-  <svg
-    className="w-5 h-5"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-  >
-    <rect x="3" y="3" width="18" height="18" rx="2" />
-    <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" />
-  </svg>
-);
-
-// ==================== COMPONENT CONFIGS ====================
-interface ComponentItem {
-  type: string;
-  label: string;
-  icon: React.ReactNode;
-}
-
-interface ComponentGroup {
-  items: ComponentItem[];
-}
-
-const QUIZ_COMPONENTS: ComponentGroup[] = [
-  {
-    items: [
-      {
-        type: "single",
-        label: FIELD_TYPE_LABELS.single,
-        icon: <SingleChoiceIcon />,
-      },
-      {
-        type: "multiple",
-        label: FIELD_TYPE_LABELS.multiple,
-        icon: <MultipleChoiceIcon />,
-      },
-      {
-        type: "longtext",
-        label: FIELD_TYPE_LABELS.longtext,
-        icon: <EssayIcon />,
-      },
-      {
-        type: "shorttext",
-        label: FIELD_TYPE_LABELS.shorttext,
-        icon: <ShortAnswerIcon />,
-      },
-      { type: "number", label: FIELD_TYPE_LABELS.number, icon: <NumberIcon /> },
-    ],
-  },
-];
-
-const ARTICLE_COMPONENTS: ComponentGroup[] = [
-  {
-    items: [
-      {
-        type: "richtext",
-        label: FIELD_TYPE_LABELS.richtext,
-        icon: <RichTextIcon />,
-      },
-      { type: "image", label: FIELD_TYPE_LABELS.image, icon: <ImageIcon /> },
-      { type: "video", label: FIELD_TYPE_LABELS.video, icon: <VideoIcon /> },
-    ],
-  },
-];
-
-const TUGAS_COMPONENTS: ComponentGroup[] = [
-  {
-    items: [
-      { type: "file", label: FIELD_TYPE_LABELS.file, icon: <FileUploadIcon /> },
-      {
-        type: "longtext",
-        label: FIELD_TYPE_LABELS.longtext,
-        icon: <EssayIcon />,
-      },
-    ],
-  },
-];
-
-// ==================== TOOLBOX SIDEBAR PROPS ====================
 interface ToolboxSidebarProps {
   category: CategoryType;
   courseId?: string;
   subSectionId?: string;
   isSectionLevel?: boolean;
   isAdmin?: boolean;
-  onDragStart: (type: string) => void;
+  onDragStart?: (type: string) => void;
   onAddComponent: (type: string) => void;
-  onApplyTemplate?: (template: Template) => void;
+  onApplyTemplate: (template: Template) => void;
   onApplyTemplateSuccess?: () => void;
   onDragTemplate?: (templateId: string) => void;
   fill?: boolean;
 }
 
-// ==================== TOOLBOX SIDEBAR COMPONENT ====================
-export default function ToolboxSidebar({
-  category,
-  courseId,
-  subSectionId,
-  isSectionLevel = false,
-  isAdmin = true,
-  onDragStart,
-  onAddComponent,
-  onApplyTemplate,
-  onApplyTemplateSuccess,
-  onDragTemplate,
-  fill = true,
-}: ToolboxSidebarProps) {
-  const [activeTab, setActiveTab] = useState<"template" | "komponen">(
-    "komponen",
-  );
-  const [templates, setTemplates] = useState<Template[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [applying, setApplying] = useState(false);
+const components: Record<CategoryType, FieldType[]> = {
+  quiz: ["single", "multiple", "longtext", "shorttext", "number"],
+  article: ["richtext", "image", "video"],
+  task: ["longtext", "file"],
+};
+const icons = {
+  single: RiRadioButtonLine, multiple: RiCheckboxLine, longtext: RiAlignLeft, shorttext: RiText,
+  number: RiNumber1, file: RiUpload2Line, richtext: RiFileTextLine, image: RiImageLine, video: RiVideoLine,
+};
+const apiTypes = { quiz: "QUIZ", article: "ARTICLE", task: "ASSIGNMENT" };
+const item = "flex min-h-11 w-full cursor-grab items-center gap-2 rounded-lg border border-line bg-slate-50 px-2 py-2.5 text-left text-xs hover:border-navy700 hover:bg-navy50 focus-visible:outline-2 focus-visible:outline-navy700 active:cursor-grabbing";
 
-  // Map category to API type
-  const getApiType = (cat: CategoryType): string => {
-    const mapping: Record<CategoryType, string> = {
-      quiz: "QUIZ",
-      article: "ARTICLE",
-      task: "ASSIGNMENT",
-    };
-    return mapping[cat] || cat.toUpperCase();
-  };
-
-  // Normalize API category (QUIZ/ARTICLE/ASSIGNMENT) to lowercase (quiz/article/task)
-  const normalizeCategory = (type: string): CategoryType => {
-    const map: Record<string, CategoryType> = {
-      QUIZ: "quiz",
-      ARTICLE: "article",
-      ASSIGNMENT: "task",
-    };
-    return map[type.toUpperCase()] || "article";
-  };
-
-  const fetchTemplates = useCallback(async () => {
-    setLoading(true);
-    try {
-      // Fetch templates filtered by current category prop from API
-      const apiType = getApiType(category);
-      const listTemplates = isAdmin ? getListTemplatesAdmin : getListTemplatesAssistant;
-      const response = await listTemplates(`type=${apiType}`);
-      
-
-      // Handle different response structures
-      let templatesData: Template[] = [];
-      if (Array.isArray(response)) {
-        templatesData = response;
-      } else if (response && typeof response === "object") {
-        // Handle { data: [...], meta: {...} } or { data: [...] } structure
-        templatesData = (response as any).data || (response as any);
-      }
-
-      // Normalize categories to lowercase
-      const normalized = templatesData.map((t: any) => ({
-        ...t,
-        category: normalizeCategory(t.type || t.category),
-      }));
-
-      setTemplates(normalized);
-      
-    } catch (error) {
-      
-      toast.error(getApiErrorMessage(error, "Gagal memuat template"));
-    } finally {
-      setLoading(false);
-    }
-  }, [category, isAdmin]);
-
-  // Strip template IDs and fill empty content with space to pass backend validation
-  const stripTemplateFields = (fields: any[]) => {
-    return fields.map(({ id, options, content, ...field }) => ({
-      ...field,
-      id: null,
-      content:
-        content !== null && content !== undefined && content.toString().trim() !== ""
-          ? content
-          : " ",
-      options: options?.map(({ id: optId, label, content: optContent, ...opt }) => ({
-        ...opt,
-        id: null,
-        label: label ?? optContent ?? " ",
-      })),
-    }));
-  };
-
-  const handleTemplateClick = async (template: Template) => {
-    if (!template || applying) return;
-
-    setApplying(true);
-    try {
-      // Just pass the template to the callback - QuizFormBuilder will handle conversion
-      if (onApplyTemplate) {
-        onApplyTemplate(template);
-      }
-    } catch (error) {
-      
-      toast.error("Gagal menerapkan template");
-    } finally {
-      setApplying(false);
-    }
-  };
+export default function ToolboxSidebar(props: ToolboxSidebarProps) {
+  const { category, isAdmin = true, isSectionLevel, fill = true, onDragStart, onAddComponent, onApplyTemplate } = props;
+  const [tab, setTab] = useState("Komponen");
+  const [templates, setTemplates] = useState<Template[] | null>(null);
+  const [error, setError] = useState(false);
+  const [attempt, retry] = useState(0);
 
   useEffect(() => {
-    if (activeTab === "template") {
-      fetchTemplates();
-    }
-  }, [activeTab, category, fetchTemplates]);
-
-  const getComponentsForCategory = (): ComponentGroup[] => {
-    switch (category) {
-      case "quiz":
-        return QUIZ_COMPONENTS;
-      case "article":
-        return ARTICLE_COMPONENTS;
-      case "task":
-        return TUGAS_COMPONENTS;
-      default:
-        return [];
-    }
-  };
-
-  const components = getComponentsForCategory();
+    if (tab !== "Template") return;
+    let active = true;
+    setError(false);
+    setTemplates(null);
+    const list = isAdmin ? adminTemplates : assistantTemplates;
+    list(`type=${apiTypes[category]}`).then(response => {
+      const data: Template[] = Array.isArray(response) ? response : response.data;
+      if (!Array.isArray(data)) throw new Error();
+      if (active) setTemplates(data.map(template => ({ ...template, category })));
+    }).catch(() => {
+      if (active) setError(true);
+    });
+    return () => { active = false; };
+  }, [category, isAdmin, tab, attempt]);
 
   return (
-    <div className={fill
-      ? "w-52 bg-white rounded-[12px] shadow-sm border border-[#e2e8f0] flex-shrink-0 sticky top-0 h-[calc(100vh-140px)] overflow-hidden flex flex-col"
-      : "w-full bg-white rounded-xl border border-line overflow-hidden flex flex-col"}>
-      {/* Tab Bar */}
-      <div className="flex border-b border-[#e2e8f0]">
-        <button
-          type="button"
-          onClick={() => setActiveTab("komponen")}
-          className={`flex-1 py-3 text-xs font-medium transition-all ${
-            activeTab === "komponen"
-              ? "text-primary1 border-b-2 border-primary1"
-              : "text-[#888888] hover:text-primary1"
-          }`}
-        >
-          + Komponen
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("template")}
-          className={`flex-1 py-3 text-xs font-medium transition-all ${
-            activeTab === "template"
-              ? "text-primary1 border-b-2 border-primary1"
-              : "text-[#888888] hover:text-primary1"
-          }`}
-        >
-          Template
-        </button>
+    <div className={`rounded-xl border border-line bg-white ${fill ? "w-52" : "w-full"}`}>
+      <div className="flex border-b border-line px-3">
+        {["Komponen", "Template"].map(name => (
+          <button key={name} type="button" aria-pressed={tab === name} onClick={() => setTab(name)}
+            className={`h-11 flex-1 cursor-pointer border-b-2 text-[13px] hover:bg-navy50 focus-visible:outline-navy700 ${tab === name
+              ? "border-navy800 font-bold text-navy800" : "border-transparent text-muted-foreground"}`}>
+            {name}
+          </button>
+        ))}
       </div>
-
-      {/* Tab Content */}
-      <div className="flex-1 overflow-y-auto">
-        {activeTab === "komponen" && (
-          <div className="py-2">
-            {components.map((group, gIdx) => (
-              <div key={gIdx}>
-                {group.items
-                  .filter((item) => !(item.type === "longtext" && !isSectionLevel && category === "quiz"))
-                  .map((item, iIdx) => (
-                    <button
-                      type="button"
-                      key={iIdx}
-                      draggable
-                      onDragStart={() => onDragStart(item.type)}
-                      onClick={() => onAddComponent(item.type)}
-                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left cursor-grab active:cursor-grabbing hover:bg-primary5 transition-colors border-b border-[#f0f5fe] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-navy700"
-                    >
-                      <div className="w-7 h-7 rounded-[6px] bg-[#f0f5fe] flex items-center justify-center flex-shrink-0 text-primary1">
-                        {item.icon}
-                      </div>
-                      <span className="text-xs font-medium text-primary1">
-                        {item.label}
+      <div className="max-h-[55vh] space-y-2.5 overflow-y-auto p-4 text-xs text-muted-foreground">
+        {tab === "Komponen" ? (
+          <>
+            {category === "task" && <p className="!text-xs">Seret komponen ke canvas tugas</p>}
+            {components[category].map(type => {
+              if (type === "longtext" && category === "quiz" && !isSectionLevel) return null;
+              const Icon = icons[type as keyof typeof icons];
+              return (
+                <button key={type} type="button" draggable className={item}
+                  onDragStart={event => {
+                    event.dataTransfer.setData("component_type", type);
+                    onDragStart?.(type);
+                  }}
+                  onClick={() => onAddComponent(type)}>
+                  <RiDraggable size={14} className="shrink-0 text-subtle" aria-hidden />
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-navy100 bg-navy50 text-navy800">
+                    <Icon size={16} aria-hidden />
+                  </span>
+                  <span className="font-semibold text-ink">
+                    {FIELD_TYPE_LABELS[type]}
+                    {category === "task" && (
+                      <span className="mt-0.5 block text-[10.5px] font-normal text-muted-foreground">
+                        {type === "file" ? "Lampiran PDF, ZIP, gambar" : "Paragraf soal atau jawaban"}
                       </span>
-                    </button>
-                  ))}
-              </div>
-            ))}
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </>
+        ) : error ? (
+          <div role="alert">
+            Daftar template tidak bisa dimuat. Periksa koneksi dan akses akun.
+            <button type="button" className="block h-11 cursor-pointer font-semibold text-navy800 hover:underline focus-visible:outline-navy700"
+              onClick={() => retry(attempt + 1)}>Coba Lagi</button>
           </div>
-        )}
-
-        {activeTab === "template" && (
-          <div className="p-3">
-            {loading ? (
-              <div className="flex items-center justify-center py-8">
-                <div className="w-6 h-6 border-2 border-primary1 border-t-transparent rounded-full animate-spin" />
-              </div>
-            ) : templates.length === 0 ? (
-              <div className="text-center py-8">
-                <svg
-                  className="w-10 h-10 text-[#e2e8f0] mx-auto mb-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  strokeWidth={1.5}
-                >
-                  <rect x="3" y="3" width="18" height="18" rx="2" />
-                  <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
-                </svg>
-                <p className="text-xs text-[#888888]">
-                  Belum ada template untuk section ini
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {templates.map((template) => (
-                  <button
-                    key={template.id}
-                    draggable
-                    onDragStart={(e) => {
-                      e.dataTransfer.setData(
-                        "template_id",
-                        String(template.id),
-                      );
-                      e.dataTransfer.setData(
-                        "template_data",
-                        JSON.stringify(template),
-                      );
-                      onDragTemplate?.(String(template.id));
-                    }}
-                    onClick={() => handleTemplateClick(template)}
-                    disabled={applying}
-                    className="w-full text-left border border-[#e2e8f0] rounded-[8px] p-3 hover:border-primary1/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-grab active:cursor-grabbing"
-                  >
-                    <p className="text-xs font-bold text-primary1 truncate">
-                      {template.title}
-                    </p>
-                    <p className="text-xs text-[#888888] truncate max-h-8 overflow-hidden mt-1">
-                      {template.description}
-                    </p>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        ) : !templates ? (
+          <p role="status">Memuat template...</p>
+        ) : templates.length === 0 ? (
+          <p>Belum ada template. Pilih Komponen untuk menyusun isi.</p>
+        ) : templates.map(template => (
+          <button key={template.id} type="button" draggable className={item}
+            onDragStart={event => {
+              event.dataTransfer.setData("template_id", String(template.id));
+              event.dataTransfer.setData("template_data", JSON.stringify(template));
+              props.onDragTemplate?.(String(template.id));
+            }}
+            onClick={() => {
+              if (!template.builder_fields?.length) return toast.error("Template belum berisi komponen.");
+              try { onApplyTemplate(template); } catch { toast.error("Template gagal diterapkan."); }
+            }}>
+            <RiDraggable size={14} className="shrink-0 text-subtle" aria-hidden />
+            <span className="min-w-0 break-words font-semibold text-ink">
+              {template.title}
+              <span className="block font-normal text-muted-foreground">{template.description}</span>
+            </span>
+          </button>
+        ))}
       </div>
     </div>
   );
 }
-
-export type { Template };

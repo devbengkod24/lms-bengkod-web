@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
+import { classroomPreviewKey } from "@/features/shared/classroom/utils/classroomPreview";
 import { sanitizeHtml } from "@/app/lib/sanitizeHtml";
 
 type CategoryType = "article" | "tugas" | "quiz";
@@ -109,12 +110,16 @@ export default function KelasTugasPreviewPage() {
       return;
     }
 
-    const storageKey = `kelas_tugas_preview_${idAssignment}`;
+    const storageKey = idAssignment === "new" ? classroomPreviewKey(idClassroom, idAssignment) : `kelas_tugas_preview_${idAssignment}`;
     const titleKey = `kelas_tugas_preview_${idAssignment}_title`;
 
-    const savedTitle = sessionStorage.getItem(titleKey);
+    const savedTitle = idAssignment === "new" ? null : sessionStorage.getItem(titleKey);
     const savedData = sessionStorage.getItem(storageKey);
 
+    setBlocks([]);
+    setStartTime("");
+    setDeadline("");
+    setTitle("");
     if (savedTitle) {
       setTitle(savedTitle);
     }
@@ -122,6 +127,7 @@ export default function KelasTugasPreviewPage() {
     if (savedData) {
       try {
         const parsed = JSON.parse(savedData);
+        if (parsed.title) setTitle(parsed.title);
         if (parsed.blocks && Array.isArray(parsed.blocks)) {
           setBlocks(parsed.blocks);
         }
@@ -132,7 +138,7 @@ export default function KelasTugasPreviewPage() {
       }
     }
     setLoading(false);
-  }, [idAssignment]);
+  }, [idAssignment, idClassroom]);
 
   const handleBack = () => {
     const isEdit = idAssignment && idAssignment !== "new";

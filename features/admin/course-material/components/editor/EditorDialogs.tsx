@@ -61,7 +61,7 @@ export function EditorDialogs({ screen, layout, material, onReloadMaterial }: Ed
         onConfirm={leaveWithoutSaving}
         variant="confirm"
         title="Perubahan belum disimpan"
-        message="Perubahan pada artikel ini akan hilang jika kamu keluar sekarang."
+        message={isArticle ? "Perubahan pada artikel ini akan hilang jika kamu keluar sekarang." : "Perubahan pada tugas ini akan hilang jika kamu keluar sekarang."}
         confirmText="Keluar tanpa simpan"
         cancelText="Tetap di sini"
       />

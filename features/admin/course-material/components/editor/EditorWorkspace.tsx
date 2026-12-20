@@ -70,6 +70,7 @@ export function EditorWorkspace({ screen, layout, material, onReloadMaterial }: 
       )}
       {normalizedCategory === "tugas" && (
         <TugasFormBuilder
+          onChange={markArticleUnsaved}
           initialTitle={title}
           fromPreview={fromPreview}
           courseId={searchParams.get("courseId") || ""}

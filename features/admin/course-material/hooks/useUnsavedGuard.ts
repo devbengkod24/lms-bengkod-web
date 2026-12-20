@@ -2,11 +2,10 @@ import { useEffect, useState } from "react";
 import { draftKey } from "../utils/draftStorage";
 import { leaveTargetOf } from "../utils/leaveGuard";
 
-// Penanda belum disimpan untuk artikel ikut disimpan di localStorage agar bertahan saat kembali dari preview.
-export function useUnsavedGuard(itemId: string, restoreFromStorage: boolean) {
+export function useUnsavedGuard(itemId: string, restoreFromStorage: boolean, tugas = false) {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [pendingLeaveHref, setPendingLeaveHref] = useState<string | null>(null);
-  const unsavedKey = draftKey.unsavedArticle(itemId);
+  const unsavedKey = tugas ? `unsaved_tugas_${itemId}` : draftKey.unsavedArticle(itemId);
 
   useEffect(() => {
     if (restoreFromStorage) {

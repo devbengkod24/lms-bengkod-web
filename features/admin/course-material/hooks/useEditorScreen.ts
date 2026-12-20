@@ -57,7 +57,7 @@ export function useEditorScreen(onReloadMaterial: () => void) {
     setPendingLeaveHref,
     markUnsaved: markArticleUnsaved,
     clearUnsaved: clearUnsavedArticle,
-  } = useUnsavedGuard(itemId, normalizedCategory === "article" && fromPreview);
+  } = useUnsavedGuard(itemId, (isArticle || normalizedCategory === "tugas") && fromPreview, normalizedCategory === "tugas");
 
   const getBackUrl = () => {
     const courseId = searchParams.get("courseId") || "";

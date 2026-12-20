@@ -25,3 +25,4 @@ export { ModuleGrading } from "./components/module-grading/ModuleGrading";
 export { SubmissionDetail } from "./components/submission-detail/SubmissionDetail";
 export { AssignmentGrading } from "./components/assignment-grading/AssignmentGrading";
 export { AssignmentSubmissionDetail } from "./components/assignment-submission/AssignmentSubmissionDetail";
+export { AssignmentEditor } from "./components/AssignmentEditor";
