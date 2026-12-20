@@ -4,7 +4,7 @@ import Button from "@/features/shared/components/Button";
 import Input from "@/features/shared/components/Input";
 import MarkdownReader from "@/features/shared/components/MarkdownReader";
 import Modal from "@/features/shared/components/Modal";
-import MarkdownEditor from "@uiw/react-markdown-editor";
+import dynamic from "next/dynamic";
 import { marked } from "marked";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -12,6 +12,8 @@ import React, { useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
+
+const MarkdownEditor = dynamic(() => import("@uiw/react-markdown-editor"), { ssr: false });
 
 const TambahArticleKursusPage = () => {
   const url = usePathname();
