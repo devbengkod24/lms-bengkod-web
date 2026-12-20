@@ -1,7 +1,1 @@
-"use client";
-
-import { AssignmentSubmissionDetail } from "@/features/shared/classroom";
-
-export default function PenilaianTugasDetail() {
-  return <AssignmentSubmissionDetail />;
-}
+export { default } from "@/features/shared/components/PageNotFound";
