@@ -61,7 +61,20 @@ export interface AlphaAnomaly {
 
 export interface LastCourse {
   id: number;
-  first_article_id: number;
+  first_article_id: number | null;
+  image_url?: string | null;
   course_name: string;
   classroom_name: string[];
+}
+
+export interface DashboardProfile {
+  role: string;
+  name: string;
+  identity_code: string;
+  image?: string;
+}
+
+export interface AssistedClassPage {
+  data: { id: number; name: string; student_count: number | null }[];
+  meta: { pagination: { total_pages: number } };
 }
