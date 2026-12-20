@@ -1,4 +1,6 @@
 import { normalizeStudents } from "../utils/classroomStudents";
+import { createRequest } from "@/app/api/request";
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 import { getAdminDropdownStudents } from "@/app/api/admin/dropdown-select/dropdown";
 import { getAllClassroom } from "@/app/api/kelas";
 import type { ClassroomData, Assistant } from "@/app/interface/Kelas";
@@ -20,6 +22,10 @@ export type { AssistantStudentGrade, ClassroomWeights, ClassroomWeightsPayload }
 export function requestClassroomDetail(
   classroomId: string, role: string | undefined, search: string, page: number, limit: number,
 ) {
+  if (role === "lecture") {
+    // Only load tasks after the lecturer's access to the detail has been confirmed.
+    return { detail: getDetailClassroom(classroomId, role), assignments: null };
+  }
   const assignments = role === "admin"
     ? getAssigmentAdmin(classroomId, search, page, limit)
     : getAssigmentAssistant(classroomId, search, page, limit);
@@ -27,6 +33,25 @@ export function requestClassroomDetail(
     ? getDetailClassroomV3(classroomId)
     : getDetailClassroom(classroomId, role as string);
   return { assignments, detail };
+}
+
+export async function loadLectureAssignments(classroomId: string, search: string, page: number, limit: number) {
+  const params = new URLSearchParams({ search, page: String(page), per_page: String(limit) });
+  const response = await createRequest(`/api/v1/lecture/classrooms/${classroomId}/assignments?${params}`);
+  const totalPages = response?.meta?.pagination?.total_pages;
+  if (!Array.isArray(response?.data) || !Number.isInteger(totalPages)) {
+    throw new Error("Respons tugas dosen tidak valid");
+  }
+  return { rows: response.data, totalPages, total: response.meta.pagination.total ?? response.data.length };
+}
+
+export function lectureDetailError(error: unknown) {
+  const status = error && typeof error === "object" && "status" in error ? error.status : undefined;
+  const reason = getApiErrorMessage(error, "").trim().toLowerCase();
+  if (reason.includes("kelas sudah tidak aktif")) return "Kelas sudah tidak aktif.";
+  if (status === 404 || reason.includes("kelas tidak ditemukan")) return "Kelas tidak ditemukan.";
+  if (status === 403) return "Anda tidak memiliki akses ke kelas ini.";
+  return "Detail kelas gagal dimuat. Silakan coba lagi.";
 }
 
 export async function mapClassroomDetail(rawData: any): Promise<ClassroomData> {

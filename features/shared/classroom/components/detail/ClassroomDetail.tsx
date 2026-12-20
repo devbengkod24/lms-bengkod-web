@@ -23,7 +23,7 @@ export function ClassroomDetail({ model, adminPremium, assistantPremium, dialogs
     }
     return <SkeletonFreeDetail />;
   }
-  if (error) return <p>Kelas Tidak ditemukan</p>;
+  if (error) return <p>{model.role_user === "lecture" ? error : "Kelas Tidak ditemukan"}</p>;
 
   const firstKelas = kelas[0];
   const isFreeClass = (firstKelas?.classroom as any)?.is_free === true;

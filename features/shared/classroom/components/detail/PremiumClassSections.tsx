@@ -14,10 +14,11 @@ interface Props {
 }
 
 export function teachingTabs({ model, kelasItem }: Props) {
+  const taskCount = model.role_user === "lecture" ? model.assignmentTotal : model.tugas.length;
   return SECTIONS.filter(section => !section.roles || section.roles.includes(model.role_user ?? ""))
     .map(section => ({
       ...section,
-      count: section.id === "mahasiswa" ? kelasItem.students.length : section.id === "tugas" ? model.tugas.length : undefined,
+      count: section.id === "mahasiswa" ? kelasItem.students.length : section.id === "tugas" ? taskCount : undefined,
     }));
 }
 
@@ -90,6 +91,8 @@ export function PremiumClassSections({ model, kelasItem }: Props) {
 
         {activeSection === "tugas" && (
           <TugasSection
+            status={model.assignmentStatus}
+            retry={model.retryAssignments}
             tugas={tugas}
             kelasItem={kelasItem}
             isMobile={isMobile}

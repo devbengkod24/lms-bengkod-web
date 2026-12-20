@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { ClassroomData, Assignment } from "@/app/interface/Kelas";
-import { requestClassroomDetail, mapClassroomDetail } from "../services/classroomDetailService";
+import { requestClassroomDetail, mapClassroomDetail, lectureDetailError, loadLectureAssignments } from "../services/classroomDetailService";
 import { UseClassroomOptions } from "../types/classroomDetail";
 
 import Cookies from "js-cookie";
@@ -15,6 +15,9 @@ const ITEMS_PER_PAGE = 5;
 export function useClassroomDetail({ classroomId, role_user, access }: UseClassroomOptions) {
   const [kelas, setKelas] = useState<ClassroomData[]>([]);
   const [tugas, setTugas] = useState<Assignment[]>([]);
+  const [assignmentStatus, setAssignmentStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [assignmentTotal, setAssignmentTotal] = useState(0);
+  const [assignmentAttempt, setAssignmentAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [isFreeClass, setIsFreeClass] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -33,10 +36,12 @@ export function useClassroomDetail({ classroomId, role_user, access }: UseClassr
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  const detailSearch = role_user === "lecture" ? "" : searchTerm;
+  const detailPage = role_user === "lecture" ? 1 : currentPage;
   const fetchClassrooms = useCallback(async () => {
     try {
       const { assignments, detail } = requestClassroomDetail(
-        classroomId, role_user, searchTerm, currentPage, ITEMS_PER_PAGE,
+        classroomId, role_user, detailSearch, detailPage, ITEMS_PER_PAGE,
       );
       const response = await detail;
       const rawData = response.data?.data ?? response.data;
@@ -47,16 +52,42 @@ export function useClassroomDetail({ classroomId, role_user, access }: UseClassr
 
       const transformedData = await mapClassroomDetail(rawData);
       setKelas([transformedData]);
+      if (assignmentResponse === null) {
+        setError(null);
+        return;
+      }
 
       const assignmentRaw = assignmentResponse.data?.data ?? assignmentResponse.data;
       setTugas(Array.isArray(assignmentRaw) ? assignmentRaw : []);
       setTotalPages(assignmentResponse.data?.meta?.pagination?.total_pages ?? 1);
     } catch (err) {
-      setError("Failed to fetch classrooms");
+      setError(role_user === "lecture" ? lectureDetailError(err) : "Failed to fetch classrooms");
     } finally {
       setLoading(false);
     }
-  }, [classroomId, role_user, searchTerm, currentPage]);
+  }, [classroomId, role_user, detailSearch, detailPage]);
+
+  useEffect(() => {
+    if (role_user !== "lecture" || error || String(kelas[0]?.classroom.id) !== classroomId) return;
+    let current = true;
+    setAssignmentStatus("loading");
+    loadLectureAssignments(classroomId, searchTerm, currentPage, ITEMS_PER_PAGE)
+      .then(({ rows, totalPages, total }) => {
+        if (!current) return;
+        setTugas(rows);
+        setAssignmentTotal(total);
+        setTotalPages(totalPages);
+        setAssignmentStatus("ready");
+      })
+      .catch(() => {
+        if (!current) return;
+        setTugas([]);
+        setAssignmentTotal(0);
+        setTotalPages(0);
+        setAssignmentStatus("error");
+      });
+    return () => { current = false; };
+  }, [role_user, classroomId, kelas, error, searchTerm, currentPage, assignmentAttempt]);
 
   useEffect(() => { fetchClassrooms(); }, [fetchClassrooms, currentPageInfo]);
 
@@ -82,6 +113,9 @@ export function useClassroomDetail({ classroomId, role_user, access }: UseClassr
 
   return {
     classroomId, role_user, chartOptions, currentDataInfo, totalPagesInfo,
+    assignmentTotal,
+    assignmentStatus: role_user === "lecture" ? assignmentStatus : "ready" as const,
+    retryAssignments: () => setAssignmentAttempt(value => value + 1),
     kelas, tugas, loading, error, searchTerm, setSearchTerm, currentPage, setCurrentPage,
     currentPageInfo, setCurrentPageInfo, totalPages, activeSection, setActiveSection,
     isMobile, fetchClassrooms, today, isFreeClass,
