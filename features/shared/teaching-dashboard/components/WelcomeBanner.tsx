@@ -16,18 +16,14 @@ export function WelcomeBanner({ view, activeClasses }: { view: TeachingView; act
   return (
     <header className="grid min-h-36 items-center gap-5 rounded-2xl border border-line bg-white px-5 py-6 sm:px-7 xl:min-h-40 xl:grid-cols-[minmax(0,1fr)_auto]">
       <div className="flex min-w-0 items-center gap-4 sm:gap-5">
-        {lecturer && (
-          <Avatar className="size-14 shrink-0 ring-4 ring-white sm:size-16" aria-hidden>
-            {photo && <AvatarImage key={photo} src={photo} alt="" className="object-cover" />}
-            <AvatarFallback className="bg-navy800 text-lg font-semibold text-white">{initials}</AvatarFallback>
-          </Avatar>
-        )}
+        <Avatar className="size-14 shrink-0 ring-4 ring-white sm:size-16" aria-hidden>
+          {photo && <AvatarImage key={photo} src={photo} alt="" className="object-cover" />}
+          <AvatarFallback className="bg-navy800 text-lg font-semibold text-white">{initials}</AvatarFallback>
+        </Avatar>
         <div className="min-w-0">
-          {lecturer && (
-            <p className="mb-1.5 !text-[13px] font-medium tabular-nums text-navy800">
-              {date}
-            </p>
-          )}
+          <p className="mb-1.5 !text-[13px] font-medium tabular-nums text-navy800">
+            {date}
+          </p>
           <h1 className="!text-xl font-bold !leading-tight tracking-tight text-navy950 [overflow-wrap:anywhere] sm:!text-2xl">
             {greeting.charAt(0) + greeting.slice(1).toLowerCase()}{name && `, ${name}`}
           </h1>

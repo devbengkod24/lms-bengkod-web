@@ -18,16 +18,15 @@ import {
 
 import { resolveActiveIcon } from "../utils/active-icon";
 import { matchPath } from "../utils/match-path";
-import type { DashboardRole, NavChild, NavChildrenState, NavItem } from "../types/nav";
+import type { NavChild, NavChildrenState, NavItem } from "../types/nav";
 
 export interface NavMenuItemProps {
   item: NavItem;
-  role: DashboardRole;
   navChildren?: Record<string, NavChildrenState>;
   isActive: (target: NavItem | NavChild) => boolean;
 }
 
-export function NavMenuItem({ item, role, navChildren, isActive }: NavMenuItemProps) {
+export function NavMenuItem({ item, navChildren, isActive }: NavMenuItemProps) {
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
   const closeOnMobile = (): void => {
@@ -54,12 +53,6 @@ export function NavMenuItem({ item, role, navChildren, isActive }: NavMenuItemPr
     );
   }
 
-  // "Loading..." dan "Tidak ada kelas aktif" hanya untuk asisten (spec B3).
-  // Submenu kelas mahasiswa hanya menampilkan daftar kelas aktif.
-  const showAsistenStatusText = Boolean(item.dynamicChildren) && role === "asisten";
-  const isLoading = showAsistenStatusText && state?.status === "loading";
-  const isEmpty = showAsistenStatusText && !isLoading && children.length === 0;
-
   return (
     <SidebarMenuItem>
       <Collapsible defaultOpen={childActive || active} className="group/collapsible">
@@ -75,16 +68,6 @@ export function NavMenuItem({ item, role, navChildren, isActive }: NavMenuItemPr
         </CollapsibleTrigger>
         <CollapsibleContent>
           <SidebarMenuSub>
-            {isLoading && (
-              <SidebarMenuSubItem>
-                <span className="block px-2 py-1 text-xs text-sidebar-foreground/70">Loading...</span>
-              </SidebarMenuSubItem>
-            )}
-            {isEmpty && (
-              <SidebarMenuSubItem>
-                <span className="block px-2 py-1 text-xs text-sidebar-foreground/70">Tidak ada kelas aktif</span>
-              </SidebarMenuSubItem>
-            )}
             {children.map((child, index) => (
               <SidebarMenuSubItem key={`${child.href}-${index}`}>
                 <SidebarMenuSubButton asChild isActive={matchPath(pathname, child.href)}>

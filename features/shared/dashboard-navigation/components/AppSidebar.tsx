@@ -30,7 +30,7 @@ export function AppSidebar({ role, navChildren, sidebarActions }: AppSidebarProp
         <span className="text-xs font-medium text-navy700">LMS Bengkel Koding</span>
       </SidebarHeader>
       <SidebarContent className="no-scrollbar px-3 pb-2">
-        <NavMenu items={items} role={role} navChildren={navChildren} />
+        <NavMenu items={items} navChildren={navChildren} />
       </SidebarContent>
       <SidebarFooter className="px-3 pb-5">
         <SidebarMenu>

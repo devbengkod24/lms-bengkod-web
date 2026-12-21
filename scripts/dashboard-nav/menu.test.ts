@@ -20,6 +20,14 @@ test("Riwayat Kelas mahasiswa langsung membuka daftar, kelas aktif tetap dropdow
   assert.equal(items.find(item => item.id === "kelas")?.dynamicChildren, true);
 });
 
+test("Kelas asisten dan dosen langsung membuka daftar tanpa submenu", () => {
+  for (const role of ["asisten", "dosen"] as const) {
+    const item = getNavigation(role).find(entry => entry.id === "kelas");
+    assert.equal(item?.href, `/dashboard/${role}/kelas`);
+    assert.ok(!item?.dynamicChildren && !item?.children);
+  }
+});
+
 for (const role of ROLES) {
   test(`grup sidebar ${role} hanya menampilkan menu role tersebut satu kali`, () => {
     const items = getNavigation(role);

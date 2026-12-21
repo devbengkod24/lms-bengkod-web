@@ -12,8 +12,7 @@ function normalize(value: string): string {
  * dashboard tiap role; selain itu pathname dianggap cocok jika sama persis
  * atau merupakan turunan langsung (dipisah "/") dari href.
  *
- * href kosong/hanya spasi (dipakai item `dynamicChildren` seperti asisten
- * "Kelas" yang tidak punya href navigasi nyata) tidak pernah cocok dengan
+ * Href kosong atau hanya spasi pada menu dinamis tidak pernah cocok dengan
  * pathname apa pun, terlepas dari `exact` — tanpa ini, `normalize("")`
  * menghasilkan "" dan `startsWith("/")` akan benar untuk semua pathname.
  */
