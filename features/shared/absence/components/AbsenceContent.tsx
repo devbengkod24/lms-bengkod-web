@@ -1,8 +1,7 @@
 "use client";
 
 import { Suspense, type ComponentType } from "react";
-import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 import Pagination from "@/features/shared/components/PaginationCustom";
 import Modal from "@/features/shared/components/Modal";
 import Keterangan from "@/features/shared/components/Keterangan";

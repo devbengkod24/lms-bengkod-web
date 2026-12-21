@@ -6,8 +6,7 @@ import Input from "@/features/shared/components/Input";
 import Button from "@/features/shared/components/Button";
 import Image from "next/image";
 import ReCAPTCHA from "react-google-recaptcha";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast, ToastContainer } from "@/features/shared/toast";
 import { postContactUs } from "../../api/contactUs";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 

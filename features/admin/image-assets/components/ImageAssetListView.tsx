@@ -6,8 +6,7 @@ import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import Cookies from "js-cookie";
 
-import "react-toastify/dist/ReactToastify.css";
-import { toast, ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from "@/features/shared/toast";
 import { ImageRespon, ImageSimple } from "@/app/interface/Image";
 import { deleteImage, findImageData, getAllImage } from "@/app/api/imageAsset";
 import Pagination from "@/features/shared/components/PaginationCustom";

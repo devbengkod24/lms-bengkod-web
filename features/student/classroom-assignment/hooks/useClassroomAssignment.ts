@@ -94,6 +94,7 @@ export function useClassroomAssignment(classroomId: string, assignmentId: string
     }
     sending.current = true;
     setPending(true);
+    let submitting = false;
     try {
       const answers: SubmittedAnswer[] = [];
       for (const field of assignment?.builder_fields ?? []) {
@@ -108,12 +109,17 @@ export function useClassroomAssignment(classroomId: string, assignmentId: string
         }
       }
 
+      submitting = true;
       const response = await submitAssignmentStudent(classroomId, assignmentId, { answers });
       setSubmission(response.data?.data ?? response.data ?? response);
       toast.success(getApiSuccessMessage(response, "Jawaban berhasil dikirim!"));
       return true;
     } catch (failure) {
-      toast.error(getApiErrorMessage(failure, "Gagal mengirim jawaban. Silakan coba lagi."));
+      toast.error(getApiErrorMessage(
+        failure,
+        "Gagal mengirim jawaban. Silakan coba lagi.",
+        submitting ? "assignment-submit" : undefined
+      ));
       return false;
     } finally {
       sending.current = false;

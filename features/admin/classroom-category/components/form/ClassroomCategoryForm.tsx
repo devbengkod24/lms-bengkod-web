@@ -4,8 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { RiCheckLine } from "@remixicon/react";
 import TextArea from "@/features/shared/components/TextArea";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import { useCategoryForm } from "../../hooks/useCategoryForm";
 
 const field = "block w-full rounded-lg border border-lineStrong bg-white px-3.5 text-sm leading-5 text-ink placeholder:text-slate-400 focus:border-navy700 focus:outline-none focus:ring-2 focus:ring-navy100";

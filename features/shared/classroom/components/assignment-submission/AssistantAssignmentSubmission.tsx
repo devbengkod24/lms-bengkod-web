@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { RiArrowDownSLine, RiArrowLeftLine } from "@remixicon/react";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 import type { useAssignmentSubmission } from "../../hooks/useAssignmentSubmission";
 import type { SubmissionField } from "../../types/submissionDetail";
 import { getTypeLabel } from "../../utils/classroomAssignments";

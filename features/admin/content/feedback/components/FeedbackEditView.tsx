@@ -4,8 +4,7 @@ import React from "react";
 import Button from "@/features/shared/components/Button";
 import Input from "@/features/shared/components/Input";
 import InputBasic from "@/features/shared/components/InputBasic";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import { useFeedbackEdit } from "../hooks/useFeedbackEdit";
 
 const DashboardEditFeedbackPage = () => {

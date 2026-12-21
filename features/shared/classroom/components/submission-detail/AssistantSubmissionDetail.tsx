@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { RiArrowLeftLine } from "@remixicon/react";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 import { isManualGradingField } from "@/app/api/kursus";
 import type { SubmissionDetailModel } from "../../hooks/useSubmissionDetail";
 import { MODULE_TEXT } from "../../utils/classroomModules";

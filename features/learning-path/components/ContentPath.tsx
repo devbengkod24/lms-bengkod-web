@@ -15,8 +15,7 @@ import Modal from "@/features/shared/components/Modal";
 import Input from "@/features/shared/components/Input";
 import { loggedIn } from "@/app/api/checkAccessToken";
 import { postAktivasiToken } from "@/app/api/learning-path/aktivasiToken";
-import "react-toastify/dist/ReactToastify.css";
-import { toast, ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from "@/features/shared/toast";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const ContentPath = ({ selectedMenu }) => {

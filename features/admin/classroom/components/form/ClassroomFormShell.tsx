@@ -1,8 +1,7 @@
 "use client";
 
 import type { FormEventHandler, ReactNode } from "react";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import type { ClassroomForm } from "../../types";
 
 interface Props {

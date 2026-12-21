@@ -5,8 +5,7 @@ import {
   RiStarFill,
 } from "@remixicon/react";
 import { PageButtons } from "@/features/admin/shared/list/PageButtons";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import Modal from "@/features/shared/components/Modal";
 import { ContentTabs } from "../../shared/ContentTabs";
 import { useFeedbackList } from "../hooks/useFeedbackList";

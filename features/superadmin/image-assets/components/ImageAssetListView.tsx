@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { RiAddLine, RiSearchLine } from "@remixicon/react";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import { useImageAssetList } from "../hooks/useImageAssetList";
 import type { ImageFormatFilter } from "../types";
 import { DeleteImageAssetModal, ImageAssetPagination } from "./ImageAssetListFooter";

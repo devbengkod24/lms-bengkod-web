@@ -1,7 +1,6 @@
 "use client";
 
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import { isManualGradingField } from "@/app/api/kursus";
 import { useSubmissionDetail } from "../../hooks/useSubmissionDetail";
 import type { ModuleType } from "../../types/classroomDetail";

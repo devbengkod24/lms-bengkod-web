@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { RiUpload2Line } from "@remixicon/react";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import { useImageAssetForm } from "../hooks/useImageAssetForm";
 import { ImageUploadDropzone } from "./ImageUploadDropzone";
 

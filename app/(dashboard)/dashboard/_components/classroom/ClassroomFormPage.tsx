@@ -1,10 +1,9 @@
 ﻿"use client";
-import "react-toastify/dist/ReactToastify.css";
 import React, { useEffect, useRef, useState } from "react";
 import { ClassFormData, EditFormClassroom, Assistant } from "@/app/interface/Kelas";
 
 import Button from "@/features/shared/components/Button";
-import { toast, ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from "@/features/shared/toast";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import {
   SelectLecture,

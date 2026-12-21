@@ -10,8 +10,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast, ToastContainer } from "@/features/shared/toast";
 import Cookies from "js-cookie";
 import { addImage, findImageData, updateImage } from "@/app/api/imageAsset";
 import axios from "axios";

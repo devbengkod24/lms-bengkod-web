@@ -1,7 +1,6 @@
 "use client";
 
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import AssignmentView from "../AssignmentView";
 import ContentLoadError from "@/features/shared/kursus/ContentLoadError";
 import { useSectionAssignment } from "../hooks/useSectionAssignment";

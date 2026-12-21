@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 import { useLearningPathActions } from "../../hooks/useLearningPathActions";
 import { useLearningPathList } from "../../hooks/useLearningPathList";
 import type { LoadErrorKind } from "../../types";
