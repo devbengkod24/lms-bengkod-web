@@ -14,7 +14,7 @@ export function AbsenceToolbar({ model, type, setType }: Props & { setType: (typ
     <div className="flex flex-wrap items-center gap-2.5 px-4 py-3.5 sm:px-5">
       <label className="relative w-full sm:w-[292px]">
         <RiSearchLine size={16} className="absolute left-3 top-2.5 text-slate-400" aria-hidden />
-        <input type="text" id="table-search" aria-label="Cari mahasiswa atau kelas"
+        <input type="text" id="table-search" value={filters.searchInput} aria-label="Cari mahasiswa atau kelas"
           placeholder="Cari nama mahasiswa atau kelas..." onChange={filters.handleSearchChange}
           className={`${field} !border-line !bg-slate-50 !pl-9 !pr-2 placeholder:text-slate-400`} />
       </label>

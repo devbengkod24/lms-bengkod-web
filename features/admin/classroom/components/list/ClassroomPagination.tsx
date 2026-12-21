@@ -20,7 +20,7 @@ export function ClassroomPagination({ pagination, offset, count, total }: {
           Menampilkan {count ? `${offset + 1}–${offset + count}` : 0}{total != null && ` dari ${total}`} kelas
         </span>
         <select aria-label="Jumlah kelas per halaman" value={pageSize}
-          onChange={(event) => { setPageSize(Number(event.target.value)); setCurrentPage(1); }}
+          onChange={(event) => setPageSize(Number(event.target.value))}
           className="h-8 rounded-md border border-line bg-white px-2">
           {[10, 25, 50].map((size) => <option key={size} value={size}>{size} / halaman</option>)}
         </select>

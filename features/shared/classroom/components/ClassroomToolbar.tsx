@@ -2,7 +2,7 @@
 
 import type { ChangeEventHandler } from "react";
 
-export function ClassroomToolbar({ handleSearchChange }: { handleSearchChange: ChangeEventHandler<HTMLInputElement> }) {
+export function ClassroomToolbar({ handleSearchChange, searchInput }: { searchInput: string; handleSearchChange: ChangeEventHandler<HTMLInputElement> }) {
   return (
     <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 sm:gap-2 pb-4 px-2 sm:px-0">
 
@@ -29,7 +29,7 @@ export function ClassroomToolbar({ handleSearchChange }: { handleSearchChange: C
           <input
             type="text"
             id="table-search"
-            onChange={handleSearchChange}
+            value={searchInput} onChange={handleSearchChange}
             className="block w-full sm:w-[200px] lg:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 text-sm"
             placeholder="Cari Kelas"
           />

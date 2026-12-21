@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import type { AbsenceModel } from "../AbsenceContent";
 import { visibleAbsences } from "../../utils/management";
 import { AbsenceToolbar, AbsencePager } from "./AbsenceControls";
@@ -27,7 +26,7 @@ function Summary({ stats }: { stats: AbsenceModel["stats"] }) {
 }
 
 export function AbsenceManagement({ model }: { model: AbsenceModel }) {
-  const [type, setType] = useState("");
+  const { type, setType } = model.filters;
   const rows = visibleAbsences(model.list.filteredData, type);
   return (
     <section className="min-w-0 space-y-4 text-ink">

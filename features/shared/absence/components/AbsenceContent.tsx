@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentType } from "react";
+import { Suspense, type ComponentType } from "react";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
 import Pagination from "@/features/shared/components/PaginationCustom";
@@ -19,7 +19,11 @@ interface Props {
   view?: ComponentType<{ model: AbsenceModel }>;
 }
 
-export function AbsenceContent({ view: View }: Props) {
+export function AbsenceContent(props: Props) {
+  return <Suspense fallback={null}><AbsenceList {...props} /></Suspense>;
+}
+
+function AbsenceList({ view: View }: Props) {
   const model = useAbsence();
   const { stats, filters, list, isMobile, pagination, dialog } = model;
 

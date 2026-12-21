@@ -36,7 +36,7 @@ export function ClassroomList({ model }: { model: ClassroomListModel }) {
   }
   if (loading) return <SkletonListKelas />;
   if (model.teachingRole) {
-    return <TeachingClassroomList role={model.teachingRole} classes={kelas} error={error} retry={model.refresh} />;
+    return <TeachingClassroomList table={model.table} role={model.teachingRole} classes={kelas} error={error} retry={model.refresh} />;
   }
   if (error) return <p>{error}</p>;
 
@@ -52,7 +52,7 @@ export function ClassroomList({ model }: { model: ClassroomListModel }) {
             Kelola kelas dan informasi pembelajaran
           </p>
         </div>
-        <ClassroomToolbar handleSearchChange={filters.handleSearchChange} />
+        <ClassroomToolbar searchInput={filters.searchInput} handleSearchChange={filters.handleSearchChange} />
         {isMobile ? (
           <ClassroomCards kelas={kelas} />
         ) : (

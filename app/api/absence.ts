@@ -10,7 +10,7 @@ export const getAllAbsence = async (
   approveStatus?: number
 ): Promise<AxiosResponse> =>
   createRequest(
-    `/api/v1/${user}/presences/absences?search=${search}&page=${page}&limit=${limit}` +
+    `/api/v1/${user}/presences/absences?search=${encodeURIComponent(search)}&page=${page}&limit=${limit}` +
       (approveStatus ? `&approve_status=${approveStatus}` : "")
   );
 

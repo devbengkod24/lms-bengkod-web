@@ -106,3 +106,20 @@ test("daftar dosen memakai V1, memetakan label dan mempertahankan pencarian sert
     assert.equal(urls[urls.length - 1].pathname, `/api/v3/${role === "superadmin" ? "admin" : role}/classrooms`);
   }
 });
+
+test("pencarian kelas tetap satu nilai dan tidak menimpa kategori, halaman atau akses", async t => {
+  const searchTerm = "C++ &is_free=true#kelas";
+  const urls: URL[] = [];
+  t.mock.method(Cookies, "get", () => "test");
+  t.mock.method(axios, "get", async (url: string) => {
+    urls.push(new URL(url.slice(url.indexOf("/api/")), "https://example.test"));
+    return { data: { data: [], meta: { pagination: { total_pages: 2, total: 26 } } } };
+  });
+  await listClassrooms({ ...query, role: "superadmin", searchTerm, kategoriFilter: "premium", itemsPerPage: 25 });
+  assert.equal(urls[0].pathname, "/api/v3/admin/classrooms");
+  const params = urls[0].searchParams;
+  assert.equal(params.get("search"), searchTerm);
+  assert.deepEqual(params.getAll("is_free"), ["false"]);
+  assert.equal(params.get("per_page"), "25");
+  assert.equal(params.get("page"), "2");
+});

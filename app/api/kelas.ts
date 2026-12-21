@@ -50,7 +50,7 @@ export const getAllClassroomV3 = async (
   sort: string,
   kategori: string
 ): Promise<KelasV3Response> => {
-  let url = `/api/v3/${user}/classrooms?search=${search}&page=${page}&limit=${limit}&per_page=${limit}`;
+  let url = `/api/v3/${user}/classrooms?search=${encodeURIComponent(search)}&page=${page}&limit=${limit}&per_page=${limit}`;
 
   if (status && status !== "all") {
     url += `&status=${status}`;

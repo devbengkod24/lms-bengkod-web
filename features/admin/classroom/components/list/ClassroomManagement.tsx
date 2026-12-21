@@ -10,7 +10,7 @@ import { ClassroomPagination } from "./ClassroomPagination";
 const field = "h-9 w-full rounded-lg border border-lineStrong bg-white pl-3 pr-8 text-sm text-ink outline-none focus:border-navy700 focus:ring-2 focus:ring-navy100";
 
 function Filters({ filters, kelas, total }: Pick<Model, "filters" | "kelas" | "total">) {
-  const { handleSearchChange, setCurrentPage, statusFilter, setStatusFilter, kategoriFilter, setKategoriFilter } = filters;
+  const { handleSearchChange, searchInput, statusFilter, setStatusFilter, kategoriFilter, setKategoriFilter } = filters;
   const active = kelas.filter((row) => row.is_active).length;
 
   return (
@@ -18,11 +18,11 @@ function Filters({ filters, kelas, total }: Pick<Model, "filters" | "kelas" | "t
       <label className="relative w-full sm:w-auto sm:min-w-48 sm:max-w-[290px] sm:flex-1">
         <RiSearchLine aria-hidden size={16} className="absolute left-3 top-2.5 text-slate-400" />
         <input id="table-search" type="search" aria-label="Cari nama kelas" placeholder="Cari nama kelas..."
-          onChange={handleSearchChange} className={`${field} !border-line !bg-slate-50 !pl-9 placeholder:text-slate-400`} />
+          value={searchInput} onChange={handleSearchChange} className={`${field} !border-line !bg-slate-50 !pl-9 placeholder:text-slate-400`} />
       </label>
       <label className="relative min-w-[144px] flex-1 sm:w-[148px] sm:flex-none">
         <select aria-label="Status kelas" className={`${field} cursor-pointer appearance-none`} value={statusFilter}
-          onChange={(event) => { setStatusFilter(event.target.value); setCurrentPage(1); }}>
+          onChange={(event) => setStatusFilter(event.target.value)}>
           <option value="all">Semua Status</option>
           <option value="active">Aktif</option>
           <option value="inactive">Tidak Aktif</option>
@@ -31,7 +31,7 @@ function Filters({ filters, kelas, total }: Pick<Model, "filters" | "kelas" | "t
       </label>
       <label className="relative min-w-[160px] flex-1 sm:w-[164px] sm:flex-none">
         <select aria-label="Kategori kelas" className={`${field} cursor-pointer appearance-none`} value={kategoriFilter}
-          onChange={(event) => { setKategoriFilter(event.target.value); setCurrentPage(1); }}>
+          onChange={(event) => setKategoriFilter(event.target.value)}>
           <option value="all">Semua Kategori</option>
           <option value="free">Free</option>
           <option value="premium">Premium</option>
