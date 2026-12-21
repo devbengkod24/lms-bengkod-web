@@ -3,6 +3,7 @@ import test, { type TestContext } from "node:test";
 import axios from "axios";
 import Cookies from "js-cookie";
 import { loadPreviewDetail } from "../features/admin/course-material/services/previewService";
+import { previewAttachment } from "../features/shared/kursus/preview/previewAttachment";
 import { formatTugasDate } from "../features/shared/kursus/preview/formatTugasDate";
 import {
   apiPreviewPatch,
@@ -113,4 +114,27 @@ test("soal tugas dan format tanggal", () => {
   assert.equal(readTugasSoal("4"), "");
   assert.equal(formatTugasDate(""), "");
   assert.match(formatTugasDate("2026-12-10T23:59:00"), /2026 · 23\.59$/);
+});
+
+test("lampiran dari URL lama atau JSON tanpa nama memakai nama berkas tanpa query", () => {
+  const url = "https://example.org/bab/Panduan%20UTS.pdf?download=1#page=3";
+  for (const content of [url, JSON.stringify({ uploadedFileUrl: url })]) {
+    const [block] = mapPreviewBlocks([{ type: "file", content }]);
+    assert.deepEqual(previewAttachment(block), { url, name: "Panduan UTS.pdf" });
+  }
+});
+
+test("lampiran mendukung kolom API terpisah dan mempertahankan nama dari server", () => {
+  const url = "/storage/berkas.pdf";
+  const [block] = mapPreviewBlocks([{ type: "file_upload", file_url: url, file_name: "Materi.pdf" }]);
+  assert.deepEqual(previewAttachment(block), { url, name: "Materi.pdf" });
+  assert.deepEqual(previewAttachment({ ...block, file_name: undefined }), { url, name: "berkas.pdf" });
+});
+
+test("lampiran rusak tidak membuat tautan kosong atau menghentikan pratinjau", () => {
+  const block = { id: "1", type: "file", content: "{rusak" };
+  assert.equal(previewAttachment(block), null);
+  assert.equal(previewAttachment({ ...block, file_url: "data:text/plain,abc" }), null);
+  assert.deepEqual(previewAttachment({ ...block, file_name: "Dokumen" }), { name: "Dokumen", url: null });
+  assert.equal(previewAttachment({ ...block, file_url: "https://example.org/%ZZ" })?.name, "%ZZ");
 });

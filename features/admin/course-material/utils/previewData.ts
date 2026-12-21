@@ -111,6 +111,8 @@ export function mapPreviewBlocks(fields: Loose[], now: number = Date.now()): Pre
     id: f.id ? `block_${f.id}` : `block_${now}_${idx}`,
     type: f.type as string,
     content: (f.content as string) ?? "",
+    ...(typeof f.file_url === "string" && { file_url: f.file_url }),
+    ...(typeof f.file_name === "string" && { file_name: f.file_name }),
     uploadInstruction: (f.upload_instruction || f.uploadInstruction) as string | undefined,
     is_locked: (f.is_locked as boolean) ?? true,
     points: (f.points as number) ?? 0,
