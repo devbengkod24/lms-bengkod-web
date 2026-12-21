@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { RiAddLine } from "@remixicon/react";
 import { ToastContainer } from "@/features/shared/toast";
@@ -10,9 +11,13 @@ import { PathCategoryTable } from "./PathCategoryTable";
 import { PathCategoryToolbar } from "./PathCategoryToolbar";
 
 export function PathCategoryList() {
+  return <Suspense fallback={null}><PathCategoryListContent /></Suspense>;
+}
+
+function PathCategoryListContent() {
   const {
     categoryData, isLoading, loadError, retry, currentPage, setCurrentPage, totalPages, total, pageSize,
-    searchTerm, searching, handleSearchChange, deleteTarget, openDeleteModal, closeDeleteModal, confirmDelete,
+    querySuffix, searchTerm, searching, handleSearchChange, deleteTarget, openDeleteModal, closeDeleteModal, confirmDelete,
   } = usePathCategoryList();
   const ready = Boolean(categoryData) && !loadError;
 
@@ -25,7 +30,7 @@ export function PathCategoryList() {
             Kelola daftar kategori untuk mengelompokkan learning path di Bengkel Koding
           </p>
         </div>
-        <Link href="kategori-learning-path/tambah"
+        <Link href={"kategori-learning-path/tambah" + querySuffix}
           className="inline-flex h-10 items-center gap-2 rounded-lg bg-navy800 px-4 text-[13px] font-semibold text-white hover:bg-navy900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy700 focus-visible:ring-offset-2">
           <RiAddLine size={16} aria-hidden /><span className="sr-only">Tambah</span> Kategori Learning Path
         </Link>
@@ -35,6 +40,7 @@ export function PathCategoryList() {
         <PathCategoryToolbar searchTerm={searchTerm} onSearchChange={handleSearchChange}
           total={ready ? total : undefined} busy={ready && isLoading} />
         <PathCategoryTable
+          querySuffix={querySuffix}
           categoryData={categoryData}
           isLoading={isLoading}
           loadError={loadError}

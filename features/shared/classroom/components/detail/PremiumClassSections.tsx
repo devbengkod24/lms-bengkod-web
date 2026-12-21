@@ -6,7 +6,7 @@ import InformasiSection from "./sections/InformasiSection";
 import MahasiswaSection from "./sections/MahasiswaSection";
 import TugasSection from "./sections/TugasSection";
 import PenilaianModulSection from "./sections/PenilaianModulSection";
-import { SECTIONS } from "./PremiumTabs";
+import { premiumSections } from "./PremiumTabs";
 
 interface Props {
   model: ClassroomDetailModel;
@@ -15,7 +15,7 @@ interface Props {
 
 export function teachingTabs({ model, kelasItem }: Props) {
   const taskCount = model.role_user === "lecture" ? model.assignmentTotal : model.tugas.length;
-  return SECTIONS.filter(section => !section.roles || section.roles.includes(model.role_user ?? ""))
+  return premiumSections(model.role_user)
     .map(section => ({
       ...section,
       count: section.id === "mahasiswa" ? kelasItem.students.length : section.id === "tugas" ? taskCount : undefined,

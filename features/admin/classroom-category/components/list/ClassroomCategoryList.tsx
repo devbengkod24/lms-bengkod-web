@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { RiAddLine, RiSearchLine } from "@remixicon/react";
 import { ToastContainer } from "@/features/shared/toast";
@@ -9,8 +10,12 @@ import { CategoryTable } from "./CategoryTable";
 import { CategoryPagination } from "./CategoryPagination";
 
 export function ClassroomCategoryList() {
+  return <Suspense fallback={null}><CategoryListContent /></Suspense>;
+}
+
+function CategoryListContent() {
   const {
-    classroomCategoryData, pagination, currentPage, setCurrentPage, handleSearchChange,
+    classroomCategoryData, pagination, currentPage, setCurrentPage, handleSearchChange, searchInput, querySuffix,
     classroomCategoryToDelete, openDeleteModal, closeDeleteModal, confirmDelete,
   } = useCategoryList();
 
@@ -23,7 +28,7 @@ export function ClassroomCategoryList() {
             Kelola daftar kategori untuk mengelompokkan kelas di Bengkel Koding
           </p>
         </div>
-        <Link href="kategori-kelas/tambah" aria-label="Tambah kategori kelas"
+        <Link href={"kategori-kelas/tambah" + querySuffix} aria-label="Tambah kategori kelas"
           className="inline-flex h-[38px] items-center gap-2 rounded-lg bg-navy800 px-4 text-[13px] font-semibold text-white hover:bg-navy900 focus-visible:ring-2 focus-visible:ring-navy700 focus-visible:ring-offset-2">
           <RiAddLine size={16} aria-hidden /> Kategori Kelas
         </Link>
@@ -32,7 +37,7 @@ export function ClassroomCategoryList() {
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
           <label className="relative w-full sm:w-[300px]">
             <RiSearchLine size={16} aria-hidden className="absolute left-3 top-2.5 text-slate-400" />
-            <input type="text" id="table-search" aria-label="Cari kategori kelas" onChange={handleSearchChange}
+            <input type="text" id="table-search" aria-label="Cari kategori kelas" value={searchInput} onChange={handleSearchChange}
               className="h-9 w-full rounded-lg border border-line bg-slate-50 pl-9 pr-3 text-sm text-ink outline-none placeholder:text-slate-400 focus:border-navy700 focus:ring-2 focus:ring-navy100"
               placeholder="Cari kategori kelas..." />
           </label>
@@ -42,7 +47,7 @@ export function ClassroomCategoryList() {
             </span>
           )}
         </div>
-        <CategoryTable classroomCategoryData={classroomCategoryData} openDeleteModal={openDeleteModal}
+        <CategoryTable querySuffix={querySuffix} classroomCategoryData={classroomCategoryData} openDeleteModal={openDeleteModal}
           offset={((pagination?.current_page ?? 1) - 1) * (pagination?.per_page ?? 0)} />
         {pagination && (
           <CategoryPagination pagination={pagination} count={classroomCategoryData?.length ?? 0}

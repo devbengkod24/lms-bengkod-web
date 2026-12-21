@@ -85,3 +85,20 @@ for (const [sessionRole, apiRole] of Object.entries({
     ]);
   });
 }
+
+test("karakter khusus pada pencarian absensi tidak mengubah status atau halaman", async t => {
+  const search = "A+B &approve_status=3#izin";
+  const urls: URL[] = [];
+  t.mock.method(Cookies, "get", () => "test");
+  t.mock.method(axios, "get", async (url: string) => {
+    urls.push(new URL(url.slice(url.indexOf("/api/")), "https://example.test"));
+    return { data: { data: [], meta: { pagination: { total_pages: 4 } } } };
+  });
+  await loadAbsences("assistant", search, 2, "approved");
+  assert.equal(urls[0].pathname, "/api/v1/assistant/presences/absences");
+  const params = urls[0].searchParams;
+  assert.equal(params.get("search"), search);
+  assert.deepEqual(params.getAll("approve_status"), ["2"]);
+  assert.equal(params.get("page"), "2");
+  assert.equal(params.get("limit"), "3");
+});

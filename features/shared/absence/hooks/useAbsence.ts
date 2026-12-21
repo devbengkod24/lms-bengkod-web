@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ChangeEvent } from "react";
+import { useTableQuery } from "@/features/shared/hooks/useTableQuery";
 import Cookies from "js-cookie";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
@@ -10,9 +11,17 @@ export function useAbsence() {
   const token = Cookies.get("access_token");
   const cookieRole = Cookies.get("user_role");
   const [role, setRole] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filteredStatus, setFilteredStatus] = useState("semua");
-  const [currentPage, setCurrentPage] = useState(1);
+  const {
+    search, searchInput, setSearchInput, isSearching, page: currentPage, setPage: setCurrentPage,
+    filters, setFilter, replacePage,
+  } = useTableQuery({
+    filters: {
+      status: ["menunggu", "approved", "rejected"],
+      type: value => value.length <= 100 && !/[<>]/.test(value),
+    },
+  });
+  const filteredStatus = filters.status ?? "semua";
+  const [revision, setRevision] = useState(0);
   const [pageInfo, setPageInfo] = useState<AbsencePagination>();
   const [filteredData, setRows] = useState<Absence[]>([]);
   const [stats, setStats] = useState(() => absenceTotals());
@@ -33,22 +42,26 @@ export function useAbsence() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const fetchData = useCallback(async () => {
-    if (!role) return;
-    try {
-      const result = await loadAbsences(role, searchTerm, currentPage, filteredStatus);
-      if (result) {
+  useEffect(() => {
+    if (!role || isSearching) return;
+    let active = true;
+    loadAbsences(role, search, currentPage, filteredStatus)
+      .then(result => {
+        if (!active || !result) return;
         setRows(result.rows);
         setPageInfo(result.pagination);
-      }
-    } catch {
-      window.location.reload();
-    }
-  }, [role, searchTerm, currentPage, filteredStatus]);
+      })
+      .catch(() => {
+        if (active) window.location.reload();
+      });
+    return () => { active = false; };
+  }, [role, search, currentPage, filteredStatus, isSearching, revision, token, cookieRole]);
 
   useEffect(() => {
-    void fetchData();
-  }, [fetchData, token, cookieRole]);
+    if (!pageInfo || pageInfo.current_page !== currentPage || isSearching) return;
+    const last = Math.max(1, pageInfo.total_pages);
+    if (currentPage > last) replacePage(last);
+  }, [pageInfo, currentPage, isSearching, replacePage]);
 
   const fetchStats = useCallback(async () => {
     if (!role) return;
@@ -65,13 +78,11 @@ export function useAbsence() {
   }, [fetchStats]);
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(event.target.value);
-    setCurrentPage(1);
+    setSearchInput(event.target.value);
   };
 
   const handleFilterChange = (status: string) => {
-    setFilteredStatus(status);
-    setCurrentPage(1);
+    setFilter("status", status);
   };
 
   const openModalForApproval = (presenceId: number, absenceId: number) =>
@@ -86,7 +97,7 @@ export function useAbsence() {
     try {
       const message = await saveAbsenceReview(role, request, note, decision);
       toast.success(message);
-      void fetchData();
+      setRevision(value => value + 1);
       void fetchStats();
       return true;
     } catch (error) {
@@ -101,7 +112,12 @@ export function useAbsence() {
 
   return {
     submitReview, stats, isMobile, pageInfo,
-    filters: { handleSearchChange, handleFilterChange },
+    filters: {
+      searchInput, filteredStatus, handleSearchChange, handleFilterChange,
+      // Keterangan hanya menyaring baris yang sudah dimuat di halaman aktif.
+      type: filters.type ?? "",
+      setType: (value: string) => setFilter("type", value, { keepPage: true }),
+    },
     list: { filteredData, filteredStatus, openModalForApproval, openModalForRejection },
     pagination: { totalPages: pageInfo?.total_pages ?? 0, currentPage, setCurrentPage },
     dialog: {

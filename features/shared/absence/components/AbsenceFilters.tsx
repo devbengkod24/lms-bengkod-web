@@ -1,22 +1,15 @@
-import { useState, type ChangeEvent } from "react";
+import type { ChangeEvent } from "react";
 
 const StatusFilterDropdown = ({
-  onFilterChange,
+  selectedStatus, onFilterChange,
 }: {
+  selectedStatus: string;
   onFilterChange: (status: string) => void;
 }) => {
-  const [selectedStatus, setSelectedStatus] = useState<string>("semua");
-
-  const handleStatusChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value;
-    setSelectedStatus(value);
-    onFilterChange(value);
-  };
-
   return (
     <select
       value={selectedStatus}
-      onChange={handleStatusChange}
+      onChange={event => onFilterChange(event.target.value)}
       className="w-full  p-2 pl-3 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
     >
       <option value="semua">Semua Status</option>
@@ -28,11 +21,13 @@ const StatusFilterDropdown = ({
 };
 
 interface Props {
+  searchInput: string;
+  filteredStatus: string;
   handleSearchChange: (event: ChangeEvent<HTMLInputElement>) => void;
   handleFilterChange: (status: string) => void;
 }
 
-export function AbsenceFilters({ handleSearchChange, handleFilterChange }: Props) {
+export function AbsenceFilters({ searchInput, filteredStatus, handleSearchChange, handleFilterChange }: Props) {
   return (
     <div className="flex flex-col w-full md:flex-row sm:justify-between items-center gap-2">
       <div className="grid grid-cols-2 gap-3 w-full md:w-auto">
@@ -55,12 +50,13 @@ export function AbsenceFilters({ handleSearchChange, handleFilterChange }: Props
           <input
             type="text"
             id="table-search"
+            value={searchInput}
             onChange={handleSearchChange}
             className="block w-full md:w-[300px] p-2 ps-10 border border-neutral4 rounded-md text-neutral1 focus:outline-none focus:ring-4 focus:ring-primary5 focus:border-primary1 sm:text-sm"
             placeholder="Cari Mahasiswa"
           />
         </div>
-        <StatusFilterDropdown onFilterChange={handleFilterChange} />
+        <StatusFilterDropdown selectedStatus={filteredStatus} onFilterChange={handleFilterChange} />
       </div>
     </div>
   );

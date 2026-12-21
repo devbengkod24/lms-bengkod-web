@@ -19,6 +19,7 @@ const LOAD_ERROR_COPY: Record<LoadErrorKind, { title: string; description: strin
 };
 
 interface Props {
+  querySuffix: string;
   categoryData?: PathCategory[];
   isLoading: boolean;
   loadError: LoadErrorKind | null;
@@ -39,7 +40,7 @@ const messageRow = (content: ReactNode) => (
 );
 
 export function PathCategoryTable({
-  categoryData, isLoading, loadError, searching, currentPage, pageSize, onDelete, onRetry,
+  querySuffix, categoryData, isLoading, loadError, searching, currentPage, pageSize, onDelete, onRetry,
 }: Props) {
   return (
     <div className="overflow-x-auto">
@@ -82,7 +83,7 @@ export function PathCategoryTable({
                 </td>
                 <td className="py-4 pr-5">
                   <div className="flex justify-end gap-1.5">
-                    <Link href={`kategori-learning-path/${category.id}/edit`} aria-label={`Edit kategori ${category.name}`}
+                    <Link href={`kategori-learning-path/${category.id}/edit${querySuffix}`} aria-label={`Edit kategori ${category.name}`}
                       className={`${action} border-line text-slate-600 hover:border-navy100 hover:bg-navy50 hover:text-navy800`}>
                       <RiEditLine size={16} aria-hidden />
                     </Link>

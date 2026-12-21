@@ -7,6 +7,11 @@ import type { ClassroomDetailModel } from "../features/shared/classroom/hooks/us
 // tsx runs the project's preserved JSX outside Next.js.
 Object.assign(globalThis, { React });
 
+// Node renders markup without Next.js's CSS loader in this test process.
+require.extensions[".css"] = (module) => {
+  module.exports = {};
+};
+
 async function render(role: "lecture" | "assistant", section: string, mobile = false, failed = false) {
   const { PremiumTeachingDetail } = await import("../features/shared/classroom/components/detail/PremiumTeachingDetail");
   const model = {

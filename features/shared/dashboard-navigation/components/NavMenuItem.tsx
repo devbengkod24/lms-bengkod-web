@@ -53,10 +53,11 @@ export function NavMenuItem({ item, navChildren, isActive }: NavMenuItemProps) {
     );
   }
 
+  const panelId = `dashboard-submenu-${item.id}`;
   return (
     <SidebarMenuItem>
       <Collapsible defaultOpen={childActive || active} className="group/collapsible">
-        <CollapsibleTrigger asChild>
+        <CollapsibleTrigger asChild aria-controls={panelId}>
           <SidebarMenuButton isActive={active} id={item.tourId}>
             <Icon aria-hidden="true" />
             <span>{item.title}</span>
@@ -66,7 +67,7 @@ export function NavMenuItem({ item, navChildren, isActive }: NavMenuItemProps) {
             />
           </SidebarMenuButton>
         </CollapsibleTrigger>
-        <CollapsibleContent>
+        <CollapsibleContent id={panelId}>
           <SidebarMenuSub>
             {children.map((child, index) => (
               <SidebarMenuSubItem key={`${child.href}-${index}`}>

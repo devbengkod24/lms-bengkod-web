@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { readTableQuery, tableQueryString } from "@/features/shared/hooks/tableQuery";
 import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
@@ -10,7 +11,8 @@ export function useCategoryForm(editing: boolean) {
   const router = useRouter();
   const params = useParams<{ "id-kategori"?: string }>();
   const userRole = useDashboardRouteRole();
-  const listUrl = `/dashboard/${userRole}/kategori-kelas`;
+  const { search, page } = readTableQuery(useSearchParams());
+  const listUrl = `/dashboard/${userRole}/kategori-kelas` + tableQueryString(search, page);
   const id = editing ? Number(params["id-kategori"]) : undefined;
   const [form, setForm] = useState(() => toCategoryForm());
   const [isLoading, setIsLoading] = useState(editing);

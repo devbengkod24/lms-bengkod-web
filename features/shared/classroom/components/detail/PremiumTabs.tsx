@@ -60,3 +60,12 @@ export const SECTIONS: { id: string; label: string; icon: JSX.Element; roles?: s
     ),
   },
 ];
+
+export const FREE_SECTIONS = [
+  { id: "mahasiswa", label: "Mahasiswa" },
+  { id: "informasi", label: "Informasi" },
+];
+
+export function premiumSections(role?: string) {
+  return SECTIONS.filter(section => !section.roles || section.roles.includes(role ?? ""));
+}

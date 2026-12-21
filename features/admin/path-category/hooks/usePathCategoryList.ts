@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
+import { useTableQuery } from "@/features/shared/hooks/useTableQuery";
 import Cookies from "js-cookie";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
@@ -7,15 +8,15 @@ import { loadErrorKind } from "../utils/loadError";
 import type { DeleteTarget, LoadErrorKind, PathCategory } from "../types";
 
 const pageSize = 10;
-const searchDelay = 300;
 
 export function usePathCategoryList() {
   const accessToken = Cookies.get("access_token");
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [query, setQuery] = useState("");
-  const latestRequest = useRef(0);
-  const [currentPage, setCurrentPage] = useState(1);
+  const {
+    search: query, searchInput: searchTerm, setSearchInput, isSearching,
+    page: currentPage, setPage: setCurrentPage, replacePage, querySuffix,
+  } = useTableQuery();
+  const [revision, setRevision] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [total, setTotal] = useState(0);
   const [categoryData, setCategoryData] = useState<PathCategory[]>();
@@ -24,42 +25,40 @@ export function usePathCategoryList() {
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(event.target.value);
+    setSearchInput(event.target.value);
   };
 
-  useEffect(() => {
-    if (searchTerm === query) return;
-    const timeout = setTimeout(() => {
-      setQuery(searchTerm);
-      setCurrentPage(1);
-    }, searchDelay);
-    return () => clearTimeout(timeout);
-  }, [searchTerm, query]);
-
-  const fetchData = useCallback(async () => {
-    if (!accessToken) return;
-    const request = ++latestRequest.current;
-    const isLatest = () => request === latestRequest.current;
-    try {
-      setIsLoading(true);
-      const result = await loadPathCategories(currentPage, query, pageSize);
-      if (!isLatest()) return;
-      if (result) {
-        setCategoryData(result.rows);
-        setTotalPages(result.totalPages);
-        setTotal(result.total);
-      }
-      setLoadError(result ? null : "other");
-    } catch (error) {
-      if (isLatest()) setLoadError(loadErrorKind(error));
-    } finally {
-      if (isLatest()) setIsLoading(false);
-    }
-  }, [accessToken, currentPage, query]);
+  const retry = () => setRevision(value => value + 1);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    if (!accessToken || isSearching) return;
+    let active = true;
+    setIsLoading(true);
+
+    loadPathCategories(currentPage, query, pageSize)
+      .then(result => {
+        if (!active) return;
+        if (result) {
+          const lastPage = Math.max(1, result.totalPages);
+          if (currentPage > lastPage) {
+            replacePage(lastPage);
+            return;
+          }
+          setCategoryData(result.rows);
+          setTotalPages(result.totalPages);
+          setTotal(result.total);
+        }
+        setLoadError(result ? null : "other");
+      })
+      .catch(error => {
+        if (active) setLoadError(loadErrorKind(error));
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [accessToken, currentPage, query, isSearching, replacePage, revision]);
 
   const openDeleteModal = (id: number, title: string) => setDeleteTarget({ id, title });
   const closeDeleteModal = () => setDeleteTarget(null);
@@ -67,7 +66,7 @@ export function usePathCategoryList() {
   const handleDelete = async (id: number) => {
     try {
       toast.success(await removePathCategory(id));
-      fetchData();
+      retry();
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Gagal menghapus kategori learning path"));
     }
@@ -80,7 +79,7 @@ export function usePathCategoryList() {
   };
 
   return {
-    categoryData, isLoading, loadError, retry: fetchData, currentPage, setCurrentPage, totalPages, total,
+    categoryData, isLoading, loadError, retry, querySuffix, currentPage, setCurrentPage, totalPages, total,
     pageSize, searchTerm, searching: query.trim() !== "", handleSearchChange, deleteTarget, openDeleteModal, closeDeleteModal, confirmDelete,
   };
 }

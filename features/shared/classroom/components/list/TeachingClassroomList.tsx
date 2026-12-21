@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import type { ClassroomListModel } from "../../hooks/useClassroomList";
 import { RiSearchLine } from "@remixicon/react";
 import type { Classroom, TeachingRole } from "../../types";
 import { classesPerPage, classTabs, teachingList, type ClassTab } from "../../utils/teachingList";
@@ -8,29 +9,23 @@ import { Pager, secondary } from "../detail/DetailControls";
 import { TeachingClassroomCard } from "./TeachingClassroomCard";
 
 interface Props {
+  table: ClassroomListModel["table"];
   role: TeachingRole;
   classes: Classroom[];
   error: string | null;
   retry: () => void;
 }
 
-export function TeachingClassroomList({ role, classes, error, retry }: Props) {
+export function TeachingClassroomList({ table, role, classes, error, retry }: Props) {
   const lecturer = role === "lecture";
-  const [input, setInput] = useState("");
-  const [search, setSearch] = useState("");
-  const [tab, setTab] = useState<ClassTab>("all");
-  const [requested, setPage] = useState(1);
+  const { searchInput: input, setSearchInput: setInput, search, filters, page: requested, setPage, replacePage } = table;
+  const tab: ClassTab = filters.status === "active" || filters.status === "inactive" ? filters.status : "all";
+  const { rows, page, counts } = teachingList(classes, search, tab, requested);
 
   useEffect(() => {
-    if (input === search) return;
-    const timer = setTimeout(() => {
-      setSearch(input);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [input, search]);
+    if (!error && page !== requested) replacePage(page);
+  }, [error, page, requested, replacePage]);
 
-  const { rows, page, counts } = teachingList(classes, search, tab, requested);
   const total = counts[tab];
   const empty = !classes.length
     ? `Belum ada kelas yang Anda ${lecturer ? "ampu" : "dampingi"}.`
@@ -52,7 +47,7 @@ export function TeachingClassroomList({ role, classes, error, retry }: Props) {
           <div className="flex flex-col-reverse gap-2 border-b border-line px-4 pt-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-5 lg:pt-0">
             <div role="group" aria-label="Status kelas" className="flex justify-between gap-1 sm:justify-start sm:gap-6">
               {classTabs.map(({ id, label }) => (
-                <button key={id} type="button" aria-pressed={tab === id} onClick={() => { setTab(id); setPage(1); }}
+                <button key={id} type="button" aria-pressed={tab === id} onClick={() => id === tab ? setPage(1) : table.setFilter("status", id)}
                   className={`flex min-h-12 items-center gap-1 border-b-2 text-xs font-medium focus-visible:outline-offset-[-3px] sm:gap-2 sm:text-sm lg:min-h-16 ${tab === id
                     ? "border-navy800 font-semibold text-navy800" : "border-transparent text-muted-foreground hover:text-navy800"}`}>
                   {label}
@@ -76,7 +71,7 @@ export function TeachingClassroomList({ role, classes, error, retry }: Props) {
               {empty}
               {classes.length > 0 && (
                 <button type="button" className="mx-auto mt-3 block font-semibold text-navy800 hover:underline"
-                  onClick={() => { setInput(""); setSearch(""); setTab("all"); setPage(1); }}>
+                  onClick={table.resetTable}>
                   Tampilkan semua kelas
                 </button>
               )}

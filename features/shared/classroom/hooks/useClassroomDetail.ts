@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useSearchParams } from "next/navigation";
+import { useTabQuery } from "@/features/shared/hooks/useTabQuery";
+import { FREE_SECTIONS, premiumSections } from "../components/detail/PremiumTabs";
 import { ClassroomData, Assignment } from "@/app/interface/Kelas";
 import { requestClassroomDetail, mapClassroomDetail, lectureDetailError, loadLectureAssignments } from "../services/classroomDetailService";
 import { UseClassroomOptions } from "../types/classroomDetail";
@@ -25,7 +28,17 @@ export function useClassroomDetail({ classroomId, role_user, access }: UseClassr
   const [currentPage, setCurrentPage] = useState(1);
   const [currentPageInfo, setCurrentPageInfo] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
-  const [activeSection, setActiveSection] = useState("pertemuan");
+  const moduleType = useSearchParams().get("penilaian");
+  const fromGrading = role_user === "assistant" && (moduleType === "QUIZ" || moduleType === "ASSIGNMENT");
+  const sections = isFreeClass ? FREE_SECTIONS : premiumSections(role_user);
+  const { activeTab: activeSection, setActiveTab: setActiveSection } = useTabQuery(
+    sections.map(section => section.id),
+    {
+      enabled: !loading && !error && isFreeClass !== null,
+      fallback: fromGrading ? "penilaian" : undefined,
+      valueOfTab: id => id === "penilaian" ? "penilaian-modul" : id,
+    },
+  );
   const [isMobile, setIsMobile] = useState(false);
   const today = new Date().toISOString().split("T")[0];
 

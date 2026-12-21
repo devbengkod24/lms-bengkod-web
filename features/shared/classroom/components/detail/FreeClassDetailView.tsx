@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import { FREE_SECTIONS } from "./PremiumTabs";
 import type { ClassroomDetailModel } from "../../hooks/useClassroomDetail";
 import ClassHeader from "./ClassHeader";
 import SectionTabs from "./SectionTabs";
@@ -9,21 +9,13 @@ import InformasiSection from "./sections/InformasiSection";
 import { ClassroomDialogs } from "./ClassroomDialogs";
 import { FreeCourses } from "./FreeCourses";
 
-const FREE_SECTIONS = [
-  { id: "mahasiswa", label: "Mahasiswa" },
-  { id: "informasi", label: "Informasi" },
-];
-
 interface Props {
   model: ClassroomDetailModel;
   kelasItem: ClassroomDetailModel["kelas"][number];
 }
 
 export default function FreeClassDetailView({ model: props, kelasItem }: Props) {
-  const { role_user, setActiveSection } = props;
-  React.useEffect(() => {
-    setActiveSection((current) => current === "pertemuan" ? "mahasiswa" : current);
-  }, [setActiveSection]);
+  const { role_user } = props;
 
   return (
     <>
