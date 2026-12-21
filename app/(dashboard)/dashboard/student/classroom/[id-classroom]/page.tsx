@@ -1,10 +1,13 @@
+import { Suspense } from "react";
 import { ClassroomDetail } from "@/features/student/classroom";
 
-export default async function StudentClassroomPage({ params, searchParams }: {
+export default async function StudentClassroomPage({ params }: {
   params: Promise<{ "id-classroom": string }>;
-  searchParams: Promise<{ tab?: string }>;
 }) {
-  const [{ "id-classroom": classroomId }, { tab }] = await Promise.all([params, searchParams]);
-  const initialAnnouncement = tab === "pengumuman";
-  return <ClassroomDetail key={`${classroomId}-${initialAnnouncement}`} classroomId={classroomId} initialAnnouncement={initialAnnouncement} />;
+  const { "id-classroom": classroomId } = await params;
+  return (
+    <Suspense fallback={null}>
+      <ClassroomDetail key={classroomId} classroomId={classroomId} />
+    </Suspense>
+  );
 }

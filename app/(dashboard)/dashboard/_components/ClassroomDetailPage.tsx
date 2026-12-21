@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useParams } from "next/navigation";
 import Cookies from "js-cookie";
 import { PremiumLecturerDetail } from "@/features/lecturer/classroom";
@@ -8,6 +9,10 @@ import { ClassroomDetail, useClassroomDetail } from "@/features/shared/classroom
 import { PremiumAdminDetail, ClassroomHistoryDialogs, useClassroomHistory } from "@/features/admin/classroom";
 
 export default function ClassroomDetailPage() {
+  return <Suspense fallback={null}><ClassroomDetailContent /></Suspense>;
+}
+
+function ClassroomDetailContent() {
   const { detail: classroomId } = useParams<{ detail: string }>();
 
   let role_user = Cookies.get("user_role");

@@ -1,8 +1,7 @@
 "use client";
 
 import { SubmissionProgress } from "../SubmissionProgress";
-import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useTabQuery } from "@/features/shared/hooks/useTabQuery";
 import { RiArrowDownSLine, RiArrowRightLine } from "@remixicon/react";
 import { useClassroomModules } from "../../../hooks/useClassroomModules";
 import type { DetailProps, ModuleType } from "../../../types/classroomDetail";
@@ -12,8 +11,7 @@ import { DetailTable, iconButton, row, Search, toolbar } from "../DetailControls
 const types = ["QUIZ", "ASSIGNMENT"] as const;
 
 export function PremiumModules({ model }: DetailProps) {
-  const initial = useSearchParams().get("penilaian");
-  const [type, setType] = useState<ModuleType>(initial === "ASSIGNMENT" ? "ASSIGNMENT" : "QUIZ");
+  const { activeTab: type, setActiveTab: setType } = useTabQuery(types, { param: "penilaian" });
   if (model.role_user !== "assistant") return null;
   return (
     <div id="penilaian">

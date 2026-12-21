@@ -4,7 +4,7 @@ import { PremiumClassroomTabs } from "@/features/shared/classroom";
 import { isHistoryClassroom } from "@/app/lib/classroomStatus";
 import Link from "next/link";
 import { RiArrowLeftLine } from "@remixicon/react";
-import { useState } from "react";
+import { useTabQuery } from "@/features/shared/hooks/useTabQuery";
 import { StudentDataState } from "@/features/student/dashboard-ui";
 import { useClassroomDetail } from "../hooks/useClassroomDetail";
 import { ClassroomOverview } from "./ClassroomOverview";
@@ -16,18 +16,19 @@ import StudentClassroomGradeDetail from "./StudentClassroomGradeDetail";
 const sections = ["Tugas", "Kehadiran", "Pengumuman", "Detail Nilai"] as const;
 type Section = typeof sections[number];
 
-export function ClassroomDetail({ classroomId, initialAnnouncement }: { classroomId: string; initialAnnouncement?: boolean }) {
+export function ClassroomDetail({ classroomId }: { classroomId: string }) {
   const { classroomData, assignments, previewSubSectionIds, isLoading, error, fetchData } = useClassroomDetail(classroomId);
-  const [selected, setSelected] = useState<Section | null>(initialAnnouncement ? "Pengumuman" : null);
-
-  if (isLoading) return <StudentDataState state="loading" message="Memuat detail kelas…" />;
-  if (error) return <StudentDataState state="error" message={error} retry={() => { void fetchData(); }} />;
-
   const history = isHistoryClassroom(classroomData);
   const available: readonly Section[] = history
     ? classroomData.is_free ? ["Detail Nilai", "Pengumuman"] : ["Detail Nilai", "Tugas", "Kehadiran", "Pengumuman"]
     : classroomData.is_free ? sections.slice(2) : sections;
-  const active = selected && available.includes(selected) ? selected : available[0];
+  const { activeTab: active, setActiveTab: setSelected } = useTabQuery(available, {
+    enabled: !isLoading && !error,
+    valueOfTab: section => section.toLowerCase().replaceAll(" ", "-"),
+  });
+
+  if (isLoading) return <StudentDataState state="loading" message="Memuat detail kelas…" />;
+  if (error) return <StudentDataState state="error" message={error} retry={() => { void fetchData(); }} />;
 
   return (
     <div className="space-y-4">
