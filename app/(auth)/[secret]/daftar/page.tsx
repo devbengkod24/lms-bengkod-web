@@ -9,8 +9,7 @@ import { useParams, useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import { postPublicRegister } from "../../../api/auth";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import "react-toastify/dist/ReactToastify.css";
-import { toast, ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from "@/features/shared/toast";
 
 const DaftarPage = () => {
   const router = useRouter();

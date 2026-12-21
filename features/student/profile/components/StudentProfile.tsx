@@ -2,7 +2,7 @@
 
 import { useStudentProfile } from "../hooks/useStudentProfile";
 import { RiLockLine, RiMailLine, RiProfileLine } from "@remixicon/react";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 import Avatar from "@/features/shared/components/Avatar";
 import Modal from "@/features/shared/components/Modal";
 import { Button } from "@/features/shared/ui";

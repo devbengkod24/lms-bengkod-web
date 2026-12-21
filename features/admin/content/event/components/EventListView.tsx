@@ -8,8 +8,7 @@ import {
   RiArrowRightSLine,
   RiSearchLine,
 } from "@remixicon/react";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import Modal from "@/features/shared/components/Modal";
 import { ContentTabs } from "../../shared/ContentTabs";
 import { useEventList } from "../hooks/useEventList";

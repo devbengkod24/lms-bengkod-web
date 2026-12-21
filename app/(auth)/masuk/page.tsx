@@ -9,8 +9,7 @@ import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import { login } from "../../api/auth";
 import { LoginResponse } from "@/features/shared/types/auth";
-import "react-toastify/dist/ReactToastify.css";
-import { toast, ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from "@/features/shared/toast";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { LOGIN_NEXT_KEY, loginRedirect } from "@/app/lib/safeNext";
 import { getAlumniPortalUrl } from "@/features/landing/types/alumniLanding";
@@ -62,10 +61,10 @@ const MasukPage = () => {
         const path = roleToPath[response.data.role as keyof typeof roleToPath] || "/";
         router.push(loginRedirect(new URLSearchParams(window.location.search).get("next"), path));
       } else {
-        toast.error(getApiErrorMessage(response, response.meta.message || "Gagal Masuk"));
+        toast.error(getApiErrorMessage(response, response.meta.message || "Gagal Masuk", "login"));
       }
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Gagal Masuk. Email atau Password Anda Salah!"));
+      toast.error(getApiErrorMessage(error, "Gagal Masuk. Email atau Password Anda Salah!", "login"));
     } finally {
       setIsBtnLoading(false);
     }

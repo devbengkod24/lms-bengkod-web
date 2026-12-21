@@ -4,7 +4,7 @@ import type { ClassroomDetailModel } from "../../hooks/useClassroomDetail";
 import DeleteConfirmModal from "./modals/DeleteConfirmModal";
 import MoveStudentModal from "./modals/MoveStudentModal";
 import AddStudentModal from "./modals/AddStudentModal";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 
 export function ClassroomDialogs({ model }: { model: ClassroomDetailModel }) {
   const {

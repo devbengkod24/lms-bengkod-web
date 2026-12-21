@@ -3,8 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { RiArrowLeftLine } from "@remixicon/react";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import ConfirmModal from "@/features/shared/components/ConfirmModal";
 import { StudentDataState } from "@/features/student/dashboard-ui";
 import { Button } from "@/features/shared/ui";
@@ -91,7 +90,6 @@ export function ClassroomAssignment({ classroomId, assignmentId }: { classroomId
       <ToastContainer
         position="top-right"
         autoClose={3000}
-        toastStyle={{ minHeight: 44, fontSize: 13, padding: "4px 8px" }}
       />
     </div>
   );

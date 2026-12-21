@@ -4,7 +4,7 @@ import { useStudentDiscussion } from "../hooks/useStudentDiscussion";
 import Link from "next/link";
 import EmojiPicker from "emoji-picker-react";
 import { RiArrowLeftLine, RiImageAddLine, RiEmotionLine } from "@remixicon/react";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 import { StudentDataState, StudentSearch } from "@/features/student/dashboard-ui";
 import { Button } from "@/features/shared/ui";
 import DiscussionItem from "./DiscussionItem";

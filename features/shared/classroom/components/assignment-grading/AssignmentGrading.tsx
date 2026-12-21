@@ -1,7 +1,6 @@
 "use client";
 
-import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 import Pagination from "@/features/shared/components/PaginationCustom";
 import Button from "@/features/shared/components/Button";
 import { useAssignmentGrading } from "../../hooks/useAssignmentGrading";

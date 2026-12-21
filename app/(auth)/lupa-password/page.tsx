@@ -1,13 +1,12 @@
 ﻿"use client";
 
-import "react-toastify/dist/ReactToastify.css";
 import Image from "next/image";
 import React, { useState } from "react";
 import Input from "@/features/shared/components/Input";
 import Button from "@/features/shared/components/Button";
 import Link from "next/link";
 import { postForgotPassword } from "@/app/api/auth";
-import { toast, ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from "@/features/shared/toast";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 
 const LupaPasswordPage = () => {

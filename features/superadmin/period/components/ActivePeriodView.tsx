@@ -9,8 +9,7 @@ import Input from "@/features/shared/components/Input";
 import Modal from "@/features/shared/components/Modal";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import React, { useEffect, useState } from "react";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast, ToastContainer } from "@/features/shared/toast";
 
 const HomeDashboardPilihPeriode = () => {
   const [isLoading, setIsLoading] = useState(true);

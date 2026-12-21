@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { RiAddLine, RiSearchLine } from "@remixicon/react";
-import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 import Modal from "@/features/shared/components/Modal";
 import { useCategoryList } from "../../hooks/useCategoryList";
 import { CategoryTable } from "./CategoryTable";

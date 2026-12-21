@@ -4,8 +4,7 @@ import { PathResponse } from "@/app/interface/LearningPath";
 import { getDetailLearningPaths } from "@/app/api/learning-path/API-LearningPath";
 import { loggedIn } from "@/app/api/checkAccessToken";
 // @ts-ignore
-import "react-toastify/dist/ReactToastify.css";
-import { toast, ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from "@/features/shared/toast";
 import SkeletonLearningPath from "@/features/shared/skeletons/SkeletonLearningPath";
 import Button from "@/features/shared/components/Button";
 import { enrollPath } from "@/app/api/student/path";

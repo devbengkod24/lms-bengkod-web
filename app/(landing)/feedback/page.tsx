@@ -7,9 +7,8 @@ import Footer from "@/features/shared/components/Footer";
 import Button from "@/features/shared/components/Button";
 import Cookies from "js-cookie";
 import { getFeedback, postFeedback } from "../../api/student/feedback";
-import { toast, ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from "@/features/shared/toast";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
-import "react-toastify/dist/ReactToastify.css";
 
 const FeedbackPage = () => {
   const router = useRouter();

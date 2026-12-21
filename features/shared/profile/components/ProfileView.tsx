@@ -1,8 +1,7 @@
 "use client";
 
 import { RiErrorWarningLine, RiPhoneLine, RiRefreshLine } from "@remixicon/react";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import { useProfile } from "../hooks/useProfile";
 import { ProfileIdentityCard } from "./ProfileIdentityCard";
 import { ProfileSecurityCard } from "./ProfileSecurityCard";

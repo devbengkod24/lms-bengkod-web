@@ -1,7 +1,6 @@
 "use client";
 
-import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { useSectionPage, type SectionPageState } from "../hooks/useSectionPage";
 import { AddContentModal } from "./AddContentModal";

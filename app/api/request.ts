@@ -23,7 +23,11 @@ const toRequestError = (url: string, error: unknown) => {
     };
   }
   if (request) {
-    return { message: `No response received for API Request to ${url}`, request };
+    return {
+      message: `No response received for API Request to ${url}`,
+      request,
+      code: Axios.isAxiosError(error) ? error.code : undefined,
+    };
   }
   return { message: `Error setting up API Request to ${url}: ${error instanceof Error ? error.message : String(error)}` };
 };

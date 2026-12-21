@@ -1,7 +1,6 @@
 "use client";
 
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import SkletonListKelas from "@/features/shared/skeletons/SkletonListKelas";
 import Pagination from "@/features/shared/components/PaginationCustom";
 import type { ClassroomListModel } from "../hooks/useClassroomList";

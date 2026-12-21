@@ -1,7 +1,6 @@
 "use client";
 
-import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 import { useAssignmentSubmission } from "../../hooks/useAssignmentSubmission";
 import { AssistantAssignmentSubmission } from "./AssistantAssignmentSubmission";
 import { AssignmentAnswerField } from "./AssignmentAnswerField";
