@@ -3,8 +3,7 @@
 import { UserIdentityFields } from "./UserIdentityFields";
 import Link from "next/link";
 import { UserPasswordFields } from "./UserPasswordFields";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import { useUserForm } from "../../hooks/useUserForm";
 import type { UserRoleKind } from "../../types";
 

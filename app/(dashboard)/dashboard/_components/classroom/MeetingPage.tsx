@@ -8,8 +8,7 @@ import Modal from "@/features/shared/components/Modal";
 import Keterangan from "@/features/shared/components/Keterangan";
 import { detailSesi, Student } from "@/app/interface/DetailSesi";
 import Cookies from "js-cookie";
-import "react-toastify/dist/ReactToastify.css";
-import { toast, ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from "@/features/shared/toast";
 import {
   getDetailQrSession,
   getGenerateQr,

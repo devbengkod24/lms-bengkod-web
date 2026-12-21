@@ -1,8 +1,7 @@
 "use client";
 
 import { RiDeleteBinLine, RiSearchLine } from "@remixicon/react";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import { useActivityLogList } from "../hooks/useActivityLogList";
 import { ActivityLogPagination, ConfirmDeleteModal } from "./ActivityLogFooter";
 import { ActivityLogTable } from "./ActivityLogTable";

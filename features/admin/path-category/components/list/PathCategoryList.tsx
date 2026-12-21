@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { RiAddLine } from "@remixicon/react";
-import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 import { usePathCategoryList } from "../../hooks/usePathCategoryList";
 import { DeletePathCategoryModal } from "./DeletePathCategoryModal";
 import { PathCategoryFooter } from "./PathCategoryFooter";

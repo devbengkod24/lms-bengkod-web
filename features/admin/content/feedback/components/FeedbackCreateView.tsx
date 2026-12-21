@@ -9,8 +9,7 @@ import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import Input from "@/features/shared/components/Input";
 import InputBasic from "@/features/shared/components/InputBasic";
 import React, { useEffect, useRef, useState } from "react";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast, ToastContainer } from "@/features/shared/toast";
 
 const DashboardTambahFeedbackPage = () => {
   const [courseId, setCourseId] = useState(0);

@@ -2,8 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { RiAddLine, RiSearchLine } from "@remixicon/react";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import { useTemplateList } from "../hooks/useTemplateList";
 import type { TemplateFilter } from "../types";
 import { CreateTemplateModal } from "./CreateTemplateModal";

@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { useDashboardRouteRole } from "@/app/lib/useDashboardRouteRole";
-import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 import { useLearningItems } from "../../hooks/useLearningItems";
 import { useLearningPathInfo } from "../../hooks/useLearningPathInfo";
 import type { DetailTab, LoadErrorKind } from "../../types";

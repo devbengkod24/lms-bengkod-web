@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, type ChangeEvent } from "react";
-import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 import { useRegisterBreadcrumbLabel } from "@/features/admin/context/BreadcrumbLabelContext";
 import ImageSelector from "@/features/shared/components/ImageSelector";
 import { useLearningPathForm } from "../../hooks/useLearningPathForm";

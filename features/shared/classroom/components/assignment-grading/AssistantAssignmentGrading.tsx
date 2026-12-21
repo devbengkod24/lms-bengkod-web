@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useState } from "react";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 import { RiArrowLeftLine, RiDownloadLine } from "@remixicon/react";
 import type { useAssignmentGrading } from "../../hooks/useAssignmentGrading";
 import { filterAssignmentStudents } from "../../utils/assignmentGrading";

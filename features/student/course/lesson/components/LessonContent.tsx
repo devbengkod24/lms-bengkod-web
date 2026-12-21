@@ -6,8 +6,7 @@ import QuizResult from "@/features/shared/kursus/quiz/QuizResult";
 import AssignmentView from "../../assignment/AssignmentView";
 import ContentLoadError from "@/features/shared/kursus/ContentLoadError";
 import { latestAttemptScore } from "@/app/lib/quiz";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import { useLessonContent } from "../hooks/useLessonContent";
 import { LessonArticle } from "./LessonArticle";
 

@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { RiCheckLine } from "@remixicon/react";
-import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 import { usePathCategoryForm } from "../../hooks/usePathCategoryForm";
 import type { LoadErrorKind } from "../../types";
 import { LoadErrorNotice } from "../LoadErrorNotice";

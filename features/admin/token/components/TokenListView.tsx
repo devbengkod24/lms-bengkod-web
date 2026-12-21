@@ -7,8 +7,7 @@ import {
   RiSendPlaneLine,
 } from "@remixicon/react";
 import { PageButtons } from "@/features/admin/shared/list/PageButtons";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import { useTokenList } from "../hooks/useTokenList";
 import { GenerateTokenModal } from "./GenerateTokenModal";
 import { SendTokenModal } from "./SendTokenModal";

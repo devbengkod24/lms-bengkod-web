@@ -13,8 +13,7 @@ import StartAttemptScreen from "@/features/shared/kursus/quiz/StartAttemptScreen
 import QuizForm from "@/features/shared/kursus/quiz/QuizForm";
 import QuizResult from "@/features/shared/kursus/quiz/QuizResult";
 import AssignmentView from "@/features/shared/kursus/assignment/AssignmentView";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast, ToastContainer } from "@/features/shared/toast";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { contentLoadError, latestAttemptAnswers, latestAttemptScore } from "@/app/lib/quiz";
 import { escapeHtml, sanitizeHtml } from "@/app/lib/sanitizeHtml";

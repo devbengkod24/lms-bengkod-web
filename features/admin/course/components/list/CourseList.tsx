@@ -1,7 +1,6 @@
 "use client";
 
-import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 import { CourseFooter } from "./CourseFooter";
 import { useCourseDelete } from "../../hooks/useCourseDelete";
 import { useCourseList } from "../../hooks/useCourseList";

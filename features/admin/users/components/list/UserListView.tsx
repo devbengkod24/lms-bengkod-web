@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { RiAddLine, RiSearchLine, RiUpload2Line } from "@remixicon/react";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "@/features/shared/toast";
 import Modal from "@/features/shared/components/Modal";
 import { useUserList } from "../../hooks/useUserList";
 import type { UserRoleKind, UserStatusFilter } from "../../types";

@@ -1,0 +1,94 @@
+.stack {
+  --toastify-icon-color-success: #0b7a41;
+  --toastify-color-progress-success: #0b7a41;
+  --toastify-icon-color-error: #b42318;
+  --toastify-color-progress-error: #b42318;
+  --toastify-icon-color-warning: #a44a00;
+  --toastify-color-progress-warning: #a44a00;
+  --toastify-icon-color-info: #1e3a8a;
+  --toastify-color-progress-info: #1e3a8a;
+  --toastify-color-progress-light: #1e3a8a;
+  --toastify-color-progress-bgo: 0.1;
+}
+
+.stack :global(.Toastify__toast) {
+  min-height: 64px;
+  padding: 12px;
+  gap: 8px;
+  border: 1px solid #e2e6ee;
+  border-radius: 12px;
+  background: #fff;
+  color: #13255e;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  box-shadow: 0 6px 24px #0b1a4514, 0 2px 6px #0b1a450a;
+}
+
+.stack :global(.Toastify__toast-body) {
+  min-width: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+
+.stack :global(.Toastify__toast-icon) {
+  width: 36px;
+  height: 36px;
+  margin-inline-end: 12px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #eff3fd;
+}
+
+.stack :global(.Toastify__toast-icon) svg {
+  width: 20px;
+  height: 20px;
+}
+
+.stack :global(.Toastify__toast--success .Toastify__toast-icon) {
+  background: #e8f7ef;
+}
+
+.stack :global(.Toastify__toast--error .Toastify__toast-icon) {
+  background: #fdecea;
+}
+
+.stack :global(.Toastify__toast--warning .Toastify__toast-icon) {
+  background: #fff3d9;
+}
+
+.stack :global(.Toastify__progress-bar--wrp) {
+  height: 3px;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  flex: 0 0 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: #586176;
+}
+
+.close:hover, .close:focus-visible {
+  background: #eff3fd;
+  color: #1e3a8a;
+}
+
+.close:focus-visible {
+  outline: 2px solid #2448b8;
+}
+
+@media (max-width: 480px) {
+  .stack:global(.Toastify__toast-container) {
+    padding: 12px;
+    max-width: 100%;
+  }
+
+  .stack :global(.Toastify__toast) {
+    margin-bottom: 8px;
+  }
+}

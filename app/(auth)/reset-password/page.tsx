@@ -1,6 +1,5 @@
 ﻿"use client";
 
-import "react-toastify/dist/ReactToastify.css";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import Input from "@/features/shared/components/Input";
@@ -8,7 +7,7 @@ import Button from "@/features/shared/components/Button";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { postChangePassword } from "@/app/api/auth";
-import { toast, ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from "@/features/shared/toast";
 import { Suspense } from "react";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 

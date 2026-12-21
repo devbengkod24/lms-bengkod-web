@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { useClassroomDialogs } from "../../hooks/useClassroomDialogs";
 import Modal from "@/features/shared/components/Modal";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 
 export function ClassroomDialogs({
   role, isTypeModalOpen, setIsTypeModalOpen, deleteModal, closeDeleteModal, handleDeleteKelas,

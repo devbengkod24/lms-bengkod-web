@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer } from "@/features/shared/toast";
 import { StudentDataState } from "@/features/student/dashboard-ui";
 import { usePathDetail } from "../hooks/usePathDetail";
 import { LearningPathCourses } from "./LearningPathCourses";
