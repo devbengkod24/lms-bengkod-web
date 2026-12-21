@@ -5,12 +5,13 @@ import type { Category } from "../../types";
 interface Props {
   classroomCategoryData?: Category[];
   offset: number;
+  querySuffix: string;
   openDeleteModal: (id: number, title: string) => void;
 }
 
 const action = "inline-grid size-8 shrink-0 place-items-center rounded-lg border bg-white transition-colors focus-visible:ring-2 focus-visible:ring-navy700";
 
-export function CategoryTable({ classroomCategoryData, offset, openDeleteModal }: Props) {
+export function CategoryTable({ classroomCategoryData, offset, querySuffix, openDeleteModal }: Props) {
   return (
     <table aria-label="Daftar kategori kelas" className="block w-full table-fixed text-left text-sm leading-5 sm:table">
       <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 max-sm:sr-only">
@@ -38,7 +39,7 @@ export function CategoryTable({ classroomCategoryData, offset, openDeleteModal }
             <td className="col-span-full text-text [overflow-wrap:anywhere] sm:py-4 sm:pr-4">{category.description}</td>
             <td className="col-start-2 row-start-1 sm:pr-5">
               <div className="flex justify-end gap-1.5">
-                <Link href={`kategori-kelas/${category.id}/edit`} aria-label={`Edit kategori ${category.name}`}
+                <Link href={`kategori-kelas/${category.id}/edit${querySuffix}`} aria-label={`Edit kategori ${category.name}`}
                   className={`${action} border-line text-slate-600 hover:border-navy100 hover:bg-navy50 hover:text-navy800`}>
                   <RiEditLine size={16} aria-hidden />
                 </Link>

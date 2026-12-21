@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { RiCheckLine } from "@remixicon/react";
 import TextArea from "@/features/shared/components/TextArea";
@@ -10,6 +11,10 @@ import { useCategoryForm } from "../../hooks/useCategoryForm";
 const field = "block w-full rounded-lg border border-lineStrong bg-white px-3.5 text-sm leading-5 text-ink placeholder:text-slate-400 focus:border-navy700 focus:outline-none focus:ring-2 focus:ring-navy100";
 
 export function ClassroomCategoryForm({ editing = false }: { editing?: boolean }) {
+  return <Suspense fallback={null}><CategoryFormContent editing={editing} /></Suspense>;
+}
+
+function CategoryFormContent({ editing }: { editing: boolean }) {
   const {
     form, isLoading, isSubmitting, handleNameChange, handleDescriptionChange, handleSubmit, listUrl,
   } = useCategoryForm(editing);
