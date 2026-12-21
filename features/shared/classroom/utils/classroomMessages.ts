@@ -10,15 +10,7 @@ export const getApiMessage = (response: any, fallback: string): string => {
   );
 };
 
-export const getErrorMessage = (error: any, fallback: string): string => {
-  return (
-    error?.response?.data?.meta?.message ||
-    error?.response?.data?.message ||
-    error?.data?.meta?.message ||
-    error?.data?.message ||
-    fallback
-  );
-};
+export { getApiErrorMessage as getErrorMessage } from "@/app/lib/apiErrors";
 
 // Shared toast options: disable default icon (sesuai request: "jangan ada icon")
 export const TOAST_OPTS = { icon: false } as const;

@@ -38,81 +38,85 @@ const fieldOrder = [
   "is_active",
 ];
 
+const messages: Record<number, string> = {
+  401: "Sesi Anda telah berakhir. Silakan masuk kembali.",
+  403: "Anda tidak memiliki akses untuk tindakan ini.",
+  404: "Data yang Anda cari tidak ditemukan.",
+  408: "Respons terlalu lama. Silakan coba lagi.",
+  429: "Terlalu banyak percobaan. Silakan coba lagi nanti.",
+  500: "Terjadi gangguan pada sistem. Silakan coba lagi nanti.",
+  503: "Layanan sedang tidak tersedia. Silakan coba lagi nanti.",
+};
+
+const networkMessage = "Koneksi bermasalah. Periksa jaringan Anda.";
+const unconfirmed = "Pengiriman jawaban belum terkonfirmasi. Periksa status tugas sebelum mengirim ulang.";
+
+function userMessage(value: unknown): string | undefined {
+  if (typeof value !== "string" || !value.trim()) return;
+  if (/^\s*(?:<(!doctype|html)|(?:type|reference|syntax)?error:|error setting up|ERR_[A-Z_]+)/i.test(value)) return;
+  if (/no response received|network error|failed to fetch|^timeout |^request timed out/i.test(value)) return;
+  if (/api\s+(?:(?:get|post|put|delete|patch)\s+)?request\b|\bapi\/v\d+\/|https?:\/\/|SQLSTATE|AxiosError|\bException\b|stack trace|\.php:\d+/i.test(value)) return;
+  if (/^server error|^bad gateway|failed with status|^unauthenticated|^unauthorized|^forbidden|^not found|^internal server error|^service unavailable/i.test(value)) return;
+  if (/too many (attempts|requests)/i.test(value)) return messages[429];
+  return value;
+}
+
 export function getApiErrorMessage(
   error: unknown,
-  fallback = "Terjadi kesalahan"
+  fallback = "Terjadi kesalahan",
+  context?: "assignment-submit" | "login" | "inline"
 ): string {
-  // 1. Cek error validasi field-level dari BE (biasanya berupa object)
-  const metaError =
-    pick(error, "error") ||
-    pick(error, "data", "error") ||
-    pick(error, "response", "data", "error") ||
-    pick(error, "response", "data", "meta", "error") ||
-    pick(error, "data", "meta", "error");
+  // request.ts menyimpan meta di data dan respons lengkap di body.
+  const sources = [
+    pick(error, "response", "data", "meta"), pick(error, "data", "meta"),
+    pick(error, "meta"), pick(error, "data"), pick(error, "response", "data"),
+    pick(error, "body", "meta"), pick(error, "body"), error,
+  ].filter(isObject);
 
-  // Validasi yang jatuh ke Handler BE (submit, grade, reorder) memakai meta.errors
-  const metaErrors =
-    pick(error, "data", "errors") ||
-    pick(error, "response", "data", "meta", "errors") ||
-    pick(error, "data", "meta", "errors");
-
-  const fieldErrors = isObject(metaError) ? metaError : metaErrors;
-
-  if (isObject(fieldErrors)) {
-    // Sort the keys of fieldErrors based on the fieldOrder
-    const keys = Object.keys(fieldErrors).sort((a, b) => {
-      const idxA = fieldOrder.indexOf(a);
-      const idxB = fieldOrder.indexOf(b);
-
-      // If a key is not in fieldOrder, put it at the end
-      const posA = idxA === -1 ? 999 : idxA;
-      const posB = idxB === -1 ? 999 : idxB;
-
-      return posA - posB;
-    });
-
-    for (const field of keys) {
-      const val = fieldErrors[field];
-      const msgs = Array.isArray(val) ? val : [val];
-      for (const msg of msgs) {
-        if (msg) {
-          // BE sudah dipastikan selalu mengirim pesan yang self-explanatory
-          return String(msg);
+  for (const source of sources) {
+    for (const fields of [source.error, source.errors]) {
+      if (!isObject(fields)) continue;
+      const keys = Object.keys(fields);
+      const priority = (key: string) => fieldOrder.includes(key) ? fieldOrder.indexOf(key) : fieldOrder.length;
+      keys.sort((a, b) => priority(a) - priority(b));
+      for (const key of keys) {
+        const value = fields[key];
+        for (const item of Array.isArray(value) ? value : [value]) {
+          const validation = userMessage(item);
+          if (validation) return validation;
         }
       }
     }
   }
 
-  const translateAttempts = (msg: string): string => {
-    const lower = msg.trim().toLowerCase();
-    if (lower.includes("too many attempts") || lower.includes("too many requests")) {
-      return "Terlalu banyak percobaan. Silakan coba lagi nanti.";
+  const status = Number(pick(error, "response", "status") ?? pick(error, "status"));
+  const code = pick(error, "code");
+  const raw = String(typeof error === "string" ? error : pick(error, "message") ?? "");
+  const safeFallback = fallback === "" ? "" : userMessage(fallback) ?? "Terjadi kesalahan. Silakan coba lagi.";
+
+  if (status === 429) return messages[429];
+  if (status === 408 || status === 504) return context === "assignment-submit" ? unconfirmed : messages[408];
+
+
+  if (!status) {
+    if (/access token not found/i.test(raw)) return messages[401];
+    const timeout = code === "ECONNABORTED" || code === "ETIMEDOUT" || /^(?:request )?timeout|timed out/i.test(raw);
+    const network = code === "ERR_NETWORK" || /no response received|network error|failed to fetch|load failed/i.test(raw);
+    if (timeout || network || (pick(error, "request") && !pick(error, "response"))) {
+      if (context === "assignment-submit") return unconfirmed;
+      return timeout ? messages[408] : networkMessage;
     }
-    return msg;
-  };
-
-  if (metaError && typeof metaError === "string") {
-    return translateAttempts(metaError);
   }
 
-  // 2. Cek top-level message atau exception message
-  const metaMessage =
-    pick(error, "data", "message") ||
-    pick(error, "response", "data", "meta", "message") ||
-    pick(error, "data", "meta", "message") ||
-    pick(error, "response", "data", "message") ||
-    pick(error, "message");
-
-  // Hindari mengembalikan pesan internal axios/request.ts seperti "API Request for..." / "API POST Request for..."
-  const isInternalMsg = (s: string) =>
-    /^API\s+(GET|POST|PUT|DELETE|PATCH)?\s*Request for/.test(s) ||
-    s.startsWith("API Request for");
-
-  if (metaMessage && typeof metaMessage === "string" && !isInternalMsg(metaMessage)) {
-    return translateAttempts(metaMessage);
+  // Utamakan alasan spesifik dari backend, misalnya kelas sudah tidak aktif.
+  for (const source of sources) {
+    if (status >= 500 && source === error) continue;
+    const reason = userMessage(source.error) ?? userMessage(source.message);
+    if (reason) return reason;
   }
-
-  return fallback;
+  if (status >= 500) return context === "inline" ? safeFallback : messages[status] ?? messages[500];
+  if (status === 401 && context === "login") return safeFallback;
+  return messages[status] ?? safeFallback;
 }
 
 /**

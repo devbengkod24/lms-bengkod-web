@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/app/lib/apiErrors";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import type { Classroom } from "@/features/shared/classroom";
@@ -28,8 +29,7 @@ export function useClassroomDialogs(refresh: () => Promise<void>) {
       closeDeleteModal();
       refresh();
     } catch (error) {
-      const { response } = error as { response?: { data?: { meta?: { message?: string }; message?: string } } };
-      toast.error(response?.data?.meta?.message || response?.data?.message || "Gagal menghapus kelas.");
+      toast.error(getApiErrorMessage(error, "Gagal menghapus kelas."));
       closeDeleteModal();
     }
   }

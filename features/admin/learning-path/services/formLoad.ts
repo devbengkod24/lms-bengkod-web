@@ -10,6 +10,6 @@ export async function toFormLoad<T>(load: () => Promise<T | undefined>, fallback
   } catch (error) {
     const kind = loadErrorKind(error);
     if (kind === "connection") return { status: "failed", kind };
-    return { status: "failed", kind, message: getApiErrorMessage(error, fallbackMessage) };
+    return { status: "failed", kind, message: getApiErrorMessage(error, fallbackMessage, "inline") };
   }
 }

@@ -61,10 +61,10 @@ const MasukPage = () => {
         const path = roleToPath[response.data.role as keyof typeof roleToPath] || "/";
         router.push(loginRedirect(new URLSearchParams(window.location.search).get("next"), path));
       } else {
-        toast.error(getApiErrorMessage(response, response.meta.message || "Gagal Masuk"));
+        toast.error(getApiErrorMessage(response, response.meta.message || "Gagal Masuk", "login"));
       }
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Gagal Masuk. Email atau Password Anda Salah!"));
+      toast.error(getApiErrorMessage(error, "Gagal Masuk. Email atau Password Anda Salah!", "login"));
     } finally {
       setIsBtnLoading(false);
     }
