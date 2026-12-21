@@ -46,3 +46,35 @@ for (const role of ROLES) {
     assert.deepEqual(snapshot, fixture[role]);
   });
 }
+
+test("ID panel submenu stabil saat posisi React berubah dan tombol mengontrol panel yang benar", async () => {
+  const React = await import("react");
+  Object.assign(globalThis, { React });
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { SidebarProvider } = await import("../../features/shared/ui");
+  const { NavMenuItem } = await import("../../features/shared/dashboard-navigation/components/NavMenuItem");
+
+  for (const role of ROLES) {
+    const ids = new Set<string>();
+    for (const item of getNavigation(role).filter(entry => entry.children || entry.dynamicChildren)) {
+      // Slot kosong mengubah posisi useId tanpa menambah elemen HTML.
+      const render = (open: boolean, shifted: boolean) => {
+        const entry = React.createElement(NavMenuItem, {
+          item: { ...item, children: [] }, isActive: () => open,
+        });
+        const tree = shifted ? React.createElement(React.Fragment, null, null, entry) : entry;
+        const html = renderToStaticMarkup(React.createElement(SidebarProvider, null,
+          React.createElement("ul", null, tree)));
+        const panel = html.match(/<div [^>]*\bid="([^"]+)"/)?.[1];
+        assert.ok(panel, item.id);
+        if (open) assert.equal(html.match(/aria-controls="([^"]+)"/)?.[1], panel);
+        return panel;
+      };
+      const id = render(false, false);
+      assert.equal(render(false, true), id);
+      assert.equal(render(true, true), id);
+      assert.ok(!ids.has(id));
+      ids.add(id);
+    }
+  }
+});
