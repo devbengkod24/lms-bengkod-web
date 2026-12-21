@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { RiCheckLine } from "@remixicon/react";
 import "react-toastify/dist/ReactToastify.css";
@@ -25,6 +26,10 @@ const field =
   "block w-full rounded-lg border border-lineStrong bg-white px-3.5 text-sm text-ink placeholder:text-slate-400 focus:border-navy700 focus:outline-none focus:ring-2 focus:ring-navy100";
 
 export function PathCategoryForm({ editing = false }: { editing?: boolean }) {
+  return <Suspense fallback={null}><PathCategoryFormContent editing={editing} /></Suspense>;
+}
+
+function PathCategoryFormContent({ editing }: { editing: boolean }) {
   const {
     form, isLoading, isSubmitting, loadError, retryLoad, retried,
     handleNameChange, handleDescriptionChange, handleSubmit, listUrl,

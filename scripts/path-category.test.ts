@@ -16,6 +16,7 @@ import {
   removePathCategory,
   savePathCategory,
 } from "../features/admin/path-category/services/pathCategoryService";
+import { readTableQuery, tableQueryString } from "../features/shared/hooks/tableQuery";
 import { listRange, rowNumber, toListResult, visiblePages } from "../features/admin/path-category/utils/pathCategoryList";
 import { loadErrorKind } from "../features/admin/path-category/utils/loadError";
 import { canSubmitPathCategory, toPathCategoryForm } from "../features/admin/path-category/utils/pathCategoryForm";
@@ -48,6 +49,17 @@ function recordRequests(t: TestContext, body: unknown = { data: [] }) {
 }
 
 const form = { name: "Web Developer", description: "Baris 1\nBaris 2" };
+
+test("tautan formulir mempertahankan pencarian dan halaman tanpa meneruskan parameter asing ke API", async t => {
+  const calls = recordRequests(t);
+  const url = new URLSearchParams("search=C%2B%2B+%26+UI&page=3&tab=lain&per_page=99");
+  const { search, page } = readTableQuery(url);
+  const suffix = tableQueryString(search, page);
+  assert.equal(suffix, "?search=C%2B%2B+%26+UI&page=3");
+  const restored = readTableQuery(new URLSearchParams(suffix));
+  await loadPathCategories(restored.page, restored.search, 10);
+  assert.equal(calls[0].url, BASE + "?page=3&search=C%2B%2B+%26+UI&per_page=10");
+});
 
 test("daftar kategori mengirim page, search, per_page dan melewati search kosong", async t => {
   const calls = recordRequests(t);
