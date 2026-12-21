@@ -3,9 +3,9 @@ import test, { type TestContext } from "node:test";
 import axios from "axios";
 import Cookies from "js-cookie";
 import { loadPreviewDetail } from "../features/admin/course-material/services/previewService";
+import { formatTugasDate } from "../features/shared/kursus/preview/formatTugasDate";
 import {
   apiPreviewPatch,
-  formatTugasDate,
   mapPreviewBlocks,
   mapPreviewQuestions,
   previewSource,

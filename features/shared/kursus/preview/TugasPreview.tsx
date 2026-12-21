@@ -1,24 +1,20 @@
-import { formatTugasDate as formatDate, readTugasSoal } from "../../utils/previewData";
-import type { PreviewBlock } from "../../types";
+import { formatTugasDate as formatDate } from "./formatTugasDate";
+import type { PreviewBlock } from "./types";
 import { TugasBlocks } from "./TugasBlocks";
 
 interface TugasPreviewProps {
-  itemId: string;
+  soal?: string;
   title: string;
   startTime: string;
   deadline: string;
   blocks: PreviewBlock[];
 }
 
-export function TugasPreview({ itemId, title, startTime, deadline, blocks }: TugasPreviewProps) {
-  const soal = readTugasSoal(itemId);
-
+export function TugasPreview({ soal, title, startTime, deadline, blocks }: TugasPreviewProps) {
   return (
     <>
-      {/* TASK HEADER - Reference Design */}
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-[#0F172A] mb-1">{title || "Tanpa Judul"}</h2>
-        {/* Date Pills - Outlined style */}
+        <h2 className="mb-1 break-words text-2xl font-bold text-slate-900">{title || "Tanpa Judul"}</h2>
         <div className="flex flex-wrap gap-3">
           {startTime && (
             <span className="inline-flex items-center gap-2 text-sm text-gray-600 border border-gray-300 rounded-full px-4 py-2">
@@ -43,7 +39,6 @@ export function TugasPreview({ itemId, title, startTime, deadline, blocks }: Tug
         </div>
       </div>
 
-      {/* SOAL CARD */}
       {soal && (
         <div className="bg-white rounded-xl border border-gray-200 p-5 mb-4">
           <div className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 mb-2">Soal</div>

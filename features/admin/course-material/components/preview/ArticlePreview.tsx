@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import { layoutImageProps } from "@/app/lib/imageLayout";
 import type { PreviewBlock } from "../../types";
-import { FileUploadPreview, ImagePreview, VideoPreview } from "./PreviewMedia";
-import { RichTextPreview } from "./RichTextPreview";
+import { FileUploadPreview, ImagePreview, RichTextPreview, VideoPreview } from "@/features/shared/kursus/preview";
 
 export function ArticlePreview({ blocks }: { blocks: PreviewBlock[] }) {
   return (

@@ -26,3 +26,4 @@ export { SubmissionDetail } from "./components/submission-detail/SubmissionDetai
 export { AssignmentGrading } from "./components/assignment-grading/AssignmentGrading";
 export { AssignmentSubmissionDetail } from "./components/assignment-submission/AssignmentSubmissionDetail";
 export { AssignmentEditor } from "./components/AssignmentEditor";
+export { AssignmentPreview } from "./components/AssignmentPreview";
