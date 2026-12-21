@@ -13,9 +13,8 @@ export const asistenNavigation: NavItem[] = [
   {
     id: "kelas",
     title: "Kelas",
-    href: "",
+    href: "/dashboard/asisten/kelas",
     icon: RiBookOpenLine,
-    dynamicChildren: true,
   },
   {
     id: "absensi",

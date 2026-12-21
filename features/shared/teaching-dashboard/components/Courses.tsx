@@ -21,9 +21,6 @@ export function Courses({ courses, rolePath, retry }: Pick<TeachingView, "course
     <section className="overflow-hidden rounded-xl border border-line bg-surface">
       <h2 className="border-b border-line px-5 py-4 !text-base font-semibold text-ink">
         Kursus Tersedia
-        {rolePath === "dosen" && <span className="mt-1 block text-[13px] font-normal text-muted-foreground">
-          Mengikuti halaman Kelas yang Diampu
-        </span>}
       </h2>
       {retry && (
         <p role="alert" className="px-5 py-4 text-sm">

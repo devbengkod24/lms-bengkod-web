@@ -10,7 +10,7 @@ export interface MenuSnapshotItem {
 /**
  * Proyeksi `NavItem[]` murni-data untuk dibandingkan dengan fixture menu legacy.
  * Item dengan `dynamicChildren: true` tidak menyertakan `children`, karena
- * submenu-nya diisi saat runtime (useAsistenClasses / useClassroom), bukan dari config.
+ * submenu-nya diisi saat runtime (useClassroom), bukan dari config.
  */
 export function toMenuSnapshot(items: NavItem[]): MenuSnapshotItem[] {
   return items.map((item) => {
