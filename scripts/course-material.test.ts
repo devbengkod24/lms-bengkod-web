@@ -5,7 +5,7 @@ import Cookies from "js-cookie";
 import { INVALID_ID_MESSAGE, isTemporaryItemId, missingTitleOrIdMessage, parseItemId, resolveSaveTarget, toApiContentType } from "../features/admin/course-material/utils/saveTarget";
 import { safeContent, toArticleFields, toQuizConfiguration, toQuizFields, toTugasFields } from "../features/admin/course-material/utils/materialPayload";
 import { createdId, isCreate, saveMaterial } from "../features/admin/course-material/services/materialService";
-import { editorCopy, materialKindOf, previewCopy } from "../features/admin/course-material/utils/editorCopy";
+import { editorCopy, materialKindOf, previewCopy } from "../features/shared/kursus/preview/editorCopy";
 import type { EditorKind, SaveContext } from "../features/admin/course-material/types";
 
 // ── Oracle: cabang penentu tujuan simpan disalin apa adanya dari tiga handler lama ──

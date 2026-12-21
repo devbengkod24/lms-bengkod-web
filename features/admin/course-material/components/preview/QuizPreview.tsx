@@ -1,6 +1,5 @@
 import type { PreviewQuestion, PreviewQuizConfig } from "../../types";
-import { FileUploadPreview, ImagePreview, VideoPreview } from "./PreviewMedia";
-import { RichTextPreview } from "./RichTextPreview";
+import { FileUploadPreview, ImagePreview, RichTextPreview, VideoPreview } from "@/features/shared/kursus/preview";
 
 export function QuizPreview({ title, quizConfig, questions }: { title: string; quizConfig: PreviewQuizConfig | null; questions: PreviewQuestion[] }) {
   return (

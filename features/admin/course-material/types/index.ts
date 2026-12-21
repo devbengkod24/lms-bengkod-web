@@ -1,3 +1,6 @@
+import type { PreviewBlock } from "@/features/shared/kursus/preview";
+
+export type { PreviewBlock };
 export type EditorKind = "article" | "quiz" | "tugas";
 
 // Konteks dari query string form-builder.
@@ -38,14 +41,6 @@ export interface PreviewQuestion {
   options?: { id: string; text: string; is_correct?: boolean }[];
   points?: number;
   correctAnswer?: string | string[];
-}
-export interface PreviewBlock {
-  id: string;
-  type: string;
-  content?: string;
-  uploadInstruction?: string;
-  is_locked?: boolean;
-  points?: number;
 }
 export type PreviewQuizConfig = { max_attempts: number | null; duration_minutes: number | null; passing_grade: number | null };
 export type PreviewState = {

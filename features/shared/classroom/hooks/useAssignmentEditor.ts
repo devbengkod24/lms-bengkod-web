@@ -56,6 +56,10 @@ export function useAssignmentEditor(id: string, itemId: string, back: string) {
   function preview(draft: TugasDraft) {
     try {
       storeClassroomPreview(id, itemId, draft);
+      // Back harus memulihkan draf hanya pada entri editor yang membuka pratinjau.
+      const editor = new URL(window.location.href);
+      editor.searchParams.set("fromPreview", "true");
+      window.history.replaceState(window.history.state, "", editor);
       router.push(`${back}/tugas/preview?idClassroom=${id}&idAssignment=${itemId}`);
     } catch {
       toast.error("Draf tidak tersimpan. Periksa ruang penyimpanan browser.");

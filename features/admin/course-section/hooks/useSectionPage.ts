@@ -1,7 +1,8 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useRegisterBreadcrumbLabel } from "@/features/admin/context/BreadcrumbLabelContext";
 import { useCachedBreadcrumbLabels } from "@/features/admin/breadcrumb/label-cache";
+import { resolveBreadcrumbLabel } from "@/features/admin/breadcrumb/resolvers";
 import { entityKey } from "@/features/admin/breadcrumb/routes";
 import { isLeafType } from "../utils/sectionMapping";
 import { summarizeSyllabus, syllabusPreview } from "../utils/syllabus";
@@ -16,13 +17,26 @@ export function useSectionPage() {
   const courseId = segments[segments.indexOf("kursus") + 1];
 
   const tree = useSectionTree(courseId);
-  useRegisterBreadcrumbLabel("course", courseId, tree.courseTitle ?? undefined, tree.isLoading);
   const dialogs = useSectionDialogs();
   const actions = useSectionActions(courseId, tree, dialogs);
   const childActions = useSectionChildActions(tree, dialogs);
   const { handleDragEnd } = useSectionDrag(courseId, tree);
   const labels = useCachedBreadcrumbLabels();
   const courseTitle = tree.courseTitle || labels[entityKey("course", courseId)];
+  const [missingTitleId, setMissingTitleId] = useState<string>();
+  const titleLoading = !courseTitle && missingTitleId !== courseId;
+  useRegisterBreadcrumbLabel("course", courseId, courseTitle || (titleLoading ? undefined : null), titleLoading);
+
+  // Respons silabus bisa tanpa nama. Tunggu hasil pencarian yang juga dipakai breadcrumb.
+  useEffect(() => {
+    if (tree.isLoading || !titleLoading) return;
+    let active = true;
+    resolveBreadcrumbLabel("course", courseId, {}).catch(() => null).then(title => {
+      if (active && !title) setMissingTitleId(courseId);
+    });
+    return () => { active = false; };
+  }, [courseId, tree.isLoading, titleLoading]);
+
   const summary = useMemo(() => summarizeSyllabus(tree.sections), [tree.sections]);
   const preview = syllabusPreview(courseId, tree.sections);
   const chapters = tree.sections.filter(section => summary.numbers.has(section.id));
@@ -39,7 +53,7 @@ export function useSectionPage() {
 
   return {
     ...tree, ...dialogs, ...actions, ...childActions, handleDragEnd,
-    courseTitle, summary, preview, allOpen, toggleAll,
+    courseTitle, titleLoading, summary, preview, allOpen, toggleAll,
     listSections: tree.sections, hasSections: tree.sections.length > 0,
   };
 }

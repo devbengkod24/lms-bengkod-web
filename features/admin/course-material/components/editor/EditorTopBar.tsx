@@ -1,8 +1,7 @@
 import { RiCheckLine, RiEyeLine } from "@remixicon/react";
 import { MaterialDrawerButton, type WorkspaceLayout } from "@/features/shared/kursus/form-builder/ArticleWorkspace";
 import type { EditorScreenState } from "../../hooks/useEditorScreen";
-import { editorCopy } from "../../utils/editorCopy";
-import { MaterialBadge } from "../MaterialBadge";
+import { editorCopy, MaterialBadge } from "@/features/shared/kursus/preview";
 import { outlineButton, pageSubtitle, pageTitle, primaryButton } from "../styles";
 
 interface EditorTopBarProps {

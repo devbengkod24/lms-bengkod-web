@@ -3,7 +3,7 @@
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
-import { useSectionPage } from "../hooks/useSectionPage";
+import { useSectionPage, type SectionPageState } from "../hooks/useSectionPage";
 import { AddContentModal } from "./AddContentModal";
 import { AddSectionModal } from "./AddSectionModal";
 import { AddSubSectionModal } from "./AddSubSectionModal";
@@ -14,6 +14,15 @@ import { UpdateSectionModal } from "./UpdateSectionModal";
 
 export function SectionPage() {
   const page = useSectionPage();
+  return (
+    <section className="min-w-0 text-ink">
+      <SectionToolbar page={page} />
+      <SectionContent page={page} />
+    </section>
+  );
+}
+
+function SectionContent({ page }: { page: SectionPageState }) {
   const { isLoading, error, listSections, hasSections, handleDragEnd } = page;
 
   if (isLoading) return <p role="status" className="rounded-xl border border-line bg-white p-10 text-center text-sm text-muted-foreground">Memuat silabus kursus...</p>;
@@ -25,8 +34,7 @@ export function SectionPage() {
   );
 
   return (
-    <section className="min-w-0 text-ink">
-      <SectionToolbar page={page} />
+    <>
       {hasSections ? (
         <DragDropContext onDragEnd={handleDragEnd}>
           <Droppable droppableId="sections" type="SECTION">
@@ -54,6 +62,6 @@ export function SectionPage() {
       <AddSubSectionModal page={page} />
       <AddContentModal page={page} />
       <ToastContainer position="bottom-right" limit={1} />
-    </section>
+    </>
   );
 }
