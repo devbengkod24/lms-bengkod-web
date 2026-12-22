@@ -23,6 +23,7 @@ export interface BreadcrumbItem { text: string; href?: string; alwaysShow?: bool
 export interface DashboardShellProps {
   role: DashboardRole;
   breadcrumbItems?: BreadcrumbItem[];
+  activePathname?: string;
   breadcrumbSlot?: React.ReactNode;
   navChildren?: Record<string, NavChildrenState>; // key = NavItem.id
   footerVariant?: "default" | "with-links";

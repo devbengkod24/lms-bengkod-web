@@ -6,6 +6,13 @@ export interface ActiveClassroom {
   time_end?: string | null;
   room?: string | null;
   is_free?: boolean;
+  is_history?: boolean;
+  is_active?: boolean;
+  end_class_status?: string;
+  end_class?: string | null;
+  day_label?: string | null;
+  period_label?: string | null;
+  classroom_category_name?: string | null;
 }
 
 export interface ClassroomPage {

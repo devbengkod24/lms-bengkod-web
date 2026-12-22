@@ -183,7 +183,7 @@
     },
     {
       "title": "Kelas",
-      "href": "/dashboard/student/pengguna",
+      "href": "/dashboard/student/classroom",
       "tourId": "tour-kelas"
     },
     {

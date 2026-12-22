@@ -19,7 +19,7 @@ export { PremiumAssignments } from "./components/detail/assignments/PremiumAssig
 export { PremiumAnnouncements } from "./components/detail/announcements/PremiumAnnouncements";
 export { PremiumModules } from "./components/detail/modules/PremiumModules";
 export { DetailTable, iconButton, Pager, primary, row, secondary, toolbar } from "./components/detail/DetailControls";
-export { displayDate, pageNumbers } from "./utils/detail";
+export { displayDate, pageNumbers, visibleRows } from "./utils/detail";
 export type { DetailProps } from "./types/classroomDetail";
 export { ModuleGrading } from "./components/module-grading/ModuleGrading";
 export { SubmissionDetail } from "./components/submission-detail/SubmissionDetail";
@@ -31,3 +31,4 @@ export { AssignmentDetailHeader } from "./components/assignment-detail/Assignmen
 export { AssignmentDetailSections } from "./components/assignment-detail/AssignmentDetailSections";
 export { sortFields } from "./utils/assignmentDetail";
 export type { AssignmentDetailStatus, AssignmentField, ClassroomAssignmentData, SubmittedAnswer } from "./types/assignmentDetail";
+export { ClassroomListCard } from "./components/list/ClassroomListCard";

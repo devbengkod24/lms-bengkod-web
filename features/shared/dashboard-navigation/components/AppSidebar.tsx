@@ -13,12 +13,13 @@ import { NavMenu } from "./NavMenu";
 
 export interface AppSidebarProps {
   role: DashboardRole;
+  activePathname?: string;
   navChildren?: Record<string, NavChildrenState>;
   sidebarActions?: React.ReactNode;
 }
 
 // Tetap di atas tombol fixed halaman lama yang menggunakan z-10.
-export function AppSidebar({ role, navChildren, sidebarActions }: AppSidebarProps) {
+export function AppSidebar({ role, activePathname, navChildren, sidebarActions }: AppSidebarProps) {
   const items = getNavigation(role);
 
   return (
@@ -30,7 +31,7 @@ export function AppSidebar({ role, navChildren, sidebarActions }: AppSidebarProp
         <span className="text-xs font-medium text-navy700">LMS Bengkel Koding</span>
       </SidebarHeader>
       <SidebarContent className="no-scrollbar px-3 pb-2">
-        <NavMenu items={items} navChildren={navChildren} />
+        <NavMenu items={items} activePathname={activePathname} navChildren={navChildren} />
       </SidebarContent>
       <SidebarFooter className="px-3 pb-5">
         <SidebarMenu>

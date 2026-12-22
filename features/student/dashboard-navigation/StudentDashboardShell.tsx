@@ -6,18 +6,17 @@ import type { DashboardShellProps } from "@/features/shared/dashboard-navigation
 import { useRef } from "react";
 import { StudentNotificationShortcut } from "./StudentNotificationShortcut";
 import { usePathname } from "next/navigation";
-import { studentBreadcrumb } from "./student-breadcrumb";
+import { studentBreadcrumb, studentClassroomNavigationPath } from "./student-breadcrumb";
 import { useClassroom } from "@/features/student/context/ClassroomContext";
 
 import { RestartTourButton } from "./RestartTourButton";
-import { toStudentNavChildren } from "./to-nav-children";
 
 export type StudentDashboardShellProps = Pick<DashboardShellProps, "footerVariant" | "contentClassName" | "children">;
 
 /**
  * Wrapper student untuk `DashboardShell` (shared, V3). Membaca
  * `ClassroomContext` (harus dirender di dalam `ClassroomProvider`, lihat
- * layout student) untuk submenu kelas aktif dan breadcrumb. Tombol "Lihat Panduan Lagi"
+ * layout student) untuk breadcrumb dan posisi menu kelas. Tombol "Lihat Panduan Lagi"
  * dipasang lewat `sidebarActions` agar tetap di footer sidebar, persis posisi
  * legacy (`student/components/Aside.tsx:347-376`).
  */
@@ -28,16 +27,16 @@ export function StudentDashboardShell({
 }: StudentDashboardShellProps) {
   const shell = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const { classrooms, historyClassrooms, isLoading } = useClassroom();
+  const { classrooms, historyClassrooms } = useClassroom();
   const breadcrumbItems = studentBreadcrumb(pathname, classrooms, historyClassrooms);
-  const navChildren = toStudentNavChildren(classrooms, isLoading);
+  const activePathname = studentClassroomNavigationPath(pathname, historyClassrooms);
 
   return (
     <div ref={shell}>
       <DashboardShell
         role="student"
         breadcrumbItems={breadcrumbItems}
-        navChildren={navChildren}
+        activePathname={activePathname}
         footerVariant={footerVariant}
         contentClassName={contentClassName}
         sidebarActions={<RestartTourButton />}
