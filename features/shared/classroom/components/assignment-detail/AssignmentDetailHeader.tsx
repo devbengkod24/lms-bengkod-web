@@ -1,6 +1,5 @@
 import { RiCalendarLine, RiCheckboxCircleLine, RiTimeLine, RiTimerLine } from "@remixicon/react";
-import type { ClassroomAssignmentData } from "../types";
-import type { submissionState } from "../submissionState";
+import type { AssignmentDetailStatus, ClassroomAssignmentData } from "../../types/assignmentDetail";
 
 const badges = {
   archived: ["Tidak Dikumpulkan", "bg-slate-100 text-slate-700"],
@@ -21,31 +20,32 @@ function dateLabel(value?: string) {
 
 interface HeaderProps {
   assignment: ClassroomAssignmentData;
-  status: ReturnType<typeof submissionState>["status"];
+  status?: AssignmentDetailStatus;
   submittedAt?: string;
-  timeLeft: string;
-  score: number | null;
+  timeLeft?: string;
+  score?: number | null;
+  heading?: "h1" | "h2";
 }
 
-export function AssignmentHeader({ assignment, status, submittedAt, timeLeft, score }: HeaderProps) {
+export function AssignmentDetailHeader({ assignment, status, submittedAt, timeLeft, score = null, heading: Heading = "h1" }: HeaderProps) {
   const now = Date.now();
   const upcoming = status === "open" && assignment.start_time && Date.parse(assignment.start_time) > now;
-  const [label, color] = badges[upcoming ? "upcoming" : status];
+  const badge = status && badges[upcoming ? "upcoming" : status];
   const remaining = assignment.end_time ? Date.parse(assignment.end_time) - now : Infinity;
   const urgency = status === "overdue" ? "text-red-800" : remaining <= 86_400_000 ? "text-amber-800" : "text-navy800";
   const details = [
     { title: "Diberikan", icon: RiCalendarLine, value: dateLabel(assignment.start_time) },
     { title: "Tenggat", icon: RiTimeLine, value: dateLabel(assignment.end_time) },
-    status === "open" || status === "overdue"
+    ...(!status ? [] : [status === "open" || status === "overdue"
       ? { title: "Sisa Waktu", icon: RiTimerLine, value: upcoming ? null : timeLeft, tone: urgency }
-      : { title: "Dikumpulkan", icon: RiCheckboxCircleLine, value: dateLabel(submittedAt) },
+      : { title: "Dikumpulkan", icon: RiCheckboxCircleLine, value: dateLabel(submittedAt) }]),
   ].filter(detail => detail.value);
 
   return (
     <section className="rounded-2xl border border-line bg-white shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3 p-5 sm:p-6">
-        <h1 className="min-w-0 flex-[1_1_20rem] !text-xl font-bold leading-7 text-ink [overflow-wrap:anywhere] sm:!text-2xl">{assignment.title}</h1>
-        <span className={`rounded-md px-2.5 py-1 text-xs font-medium ${color}`}>{label}</span>
+        <Heading className="min-w-0 flex-[1_1_20rem] !text-xl font-bold leading-7 text-ink [overflow-wrap:anywhere] sm:!text-2xl">{assignment.title}</Heading>
+        {badge && <span className={`rounded-md px-2.5 py-1 text-xs font-medium ${badge[1]}`}>{badge[0]}</span>}
         {status === "graded" && (
           <div className="flex w-full items-center justify-between rounded-xl bg-navy50 px-4 py-3 text-navy800">
             <span className="text-sm font-semibold">Nilai Anda</span>

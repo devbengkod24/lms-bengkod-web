@@ -7,10 +7,11 @@ interface Props {
   category: MaterialKind;
   isSectionLevel?: boolean;
   loading: boolean;
+  framed?: boolean;
   children: ReactNode;
 }
 
-export function MaterialPreviewLayout({ category, isSectionLevel = false, loading, children }: Props) {
+export function MaterialPreviewLayout({ category, isSectionLevel = false, loading, framed = true, children }: Props) {
   const copy = previewCopy(category);
   return (
     <section className="min-w-0 text-ink">
@@ -21,11 +22,11 @@ export function MaterialPreviewLayout({ category, isSectionLevel = false, loadin
         </div>
         <p className="mt-1 !text-sm leading-5 text-slate-500">{copy.subtitle}</p>
       </header>
-      {loading ? <PreviewSkeleton /> : (
+      {loading ? <PreviewSkeleton /> : framed ? (
         <div className="overflow-hidden rounded-xl border border-line bg-white p-4 md:p-6">
           {children}
         </div>
-      )}
+      ) : children}
     </section>
   );
 }

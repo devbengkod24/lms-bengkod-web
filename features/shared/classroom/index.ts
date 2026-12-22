@@ -27,3 +27,7 @@ export { AssignmentGrading } from "./components/assignment-grading/AssignmentGra
 export { AssignmentSubmissionDetail } from "./components/assignment-submission/AssignmentSubmissionDetail";
 export { AssignmentEditor } from "./components/AssignmentEditor";
 export { AssignmentPreview } from "./components/AssignmentPreview";
+export { AssignmentDetailHeader } from "./components/assignment-detail/AssignmentDetailHeader";
+export { AssignmentDetailSections } from "./components/assignment-detail/AssignmentDetailSections";
+export { sortFields } from "./utils/assignmentDetail";
+export type { AssignmentDetailStatus, AssignmentField, ClassroomAssignmentData, SubmittedAnswer } from "./types/assignmentDetail";
