@@ -13,7 +13,7 @@ interface Props {
   now: number;
   badge: ReactNode;
   editHref: LinkProps["href"];
-  gradeHref: LinkProps["href"];
+  gradeHref?: LinkProps["href"];
   onDelete: () => void;
 }
 
@@ -31,9 +31,9 @@ const time = new Intl.DateTimeFormat("id-ID", {
 });
 
 export function TeachingAssignmentRow({ task, lecturer, now, badge, editHref, gradeHref, onDelete }: Props) {
-  const submitted = (lecturer ? task.student?.total_submitted : task.submission_summary?.submitted) ?? 0;
-  const total = (lecturer ? task.student?.student_need_to_submit : task.submission_summary?.total_students) ?? 0;
-  const deadline = lecturer ? task.deadline : task.end_time;
+  const submitted = lecturer ? task.student?.total_submitted : task.submission_summary?.submitted ?? task.student?.total_submitted;
+  const total = lecturer ? task.student?.student_need_to_submit : task.submission_summary?.total_students ?? task.student?.student_need_to_submit;
+  const deadline = lecturer ? task.deadline : task.end_time ?? task.deadline;
   const status = statuses[getAssignmentStatus(task.start_time, deadline, now)];
   const start = Date.parse(task.start_time);
   const end = Date.parse(deadline ?? "");
@@ -66,14 +66,18 @@ export function TeachingAssignmentRow({ task, lecturer, now, badge, editHref, gr
         <span className={`inline-block whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ${status.color}`}>{status.label}</span>
       </td>
       <td className="col-span-full sm:min-w-44">
-        <SubmissionProgress submitted={submitted} total={total} />
+        {submitted == null || total == null
+          ? <span className="text-muted-foreground"><span className="sm:hidden">Pengumpulan: </span>-</span>
+          : <SubmissionProgress submitted={submitted} total={total} />}
       </td>
       <td className="col-span-full sm:!pr-5">
         <div className="flex items-center justify-end gap-2">
-          <Link href={gradeHref} prefetch={false} aria-label={`Penilaian ${task.title}`}
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-navy100 bg-navy50 px-3 text-[13px] font-semibold text-navy800 hover:bg-navy100 max-sm:flex-1">
-            Penilaian <RiArrowRightLine size={16} aria-hidden />
-          </Link>
+          {gradeHref && (
+            <Link href={gradeHref} prefetch={false} aria-label={`Penilaian ${task.title}`}
+              className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-navy100 bg-navy50 px-3 text-[13px] font-semibold text-navy800 hover:bg-navy100 max-sm:flex-1">
+              Penilaian <RiArrowRightLine size={16} aria-hidden />
+            </Link>
+          )}
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <button type="button" aria-label={`Aksi lainnya untuk ${task.title}`} className={iconButton + " !size-9"}>
