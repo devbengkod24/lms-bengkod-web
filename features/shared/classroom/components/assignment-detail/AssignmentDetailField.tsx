@@ -1,20 +1,30 @@
+"use client";
+
 import { RiExternalLinkLine, RiFileLine, RiUploadCloud2Line } from "@remixicon/react";
 import { useRef } from "react";
 import { parseFileValue } from "@/app/lib/formatFile";
-import type { AssignmentField as Field, SubmittedAnswer } from "../types";
+import type { AssignmentField as Field, SubmittedAnswer } from "../../types/assignmentDetail";
+
+function readable(name: string) {
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name;
+  }
+}
 
 function FileRow({ name, url }: { name: string; url?: string }) {
   const safeUrl = url && /^(https?:\/\/|\/(?!\/))/i.test(url) ? url : undefined;
   return (
     <div className="flex items-center gap-2 rounded-lg border border-line bg-canvas px-3 py-2 text-sm">
       <RiFileLine aria-hidden="true" className="size-4 shrink-0 text-navy800" />
-      <span className="min-w-0 flex-1 break-all">{name}</span>
+      <span className="min-w-0 flex-1 break-all">{readable(name)}</span>
       {safeUrl && <a className="inline-flex items-center gap-1 font-medium text-navy800 hover:underline" href={safeUrl} target="_blank" rel="noopener noreferrer">Lihat <RiExternalLinkLine aria-hidden="true" className="size-4" /></a>}
     </div>
   );
 }
 
-export function AssignmentField({ field, answer, editing, graded, text, file, onText, onFile }: {
+export function AssignmentDetailField({ field, answer, editing, graded, text, file, onText, onFile }: {
   field: Field;
   answer?: SubmittedAnswer;
   editing: boolean;
