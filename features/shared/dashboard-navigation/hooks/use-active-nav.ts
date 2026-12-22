@@ -14,8 +14,9 @@ function isNavItem(item: NavItem | NavChild): item is NavItem {
  * (mis. "Kelas") tetap ditandai aktif lewat anak statisnya meski objek yang
  * diperiksa tidak membawa `children`-nya sendiri (dicari ulang lewat `id`).
  */
-export function useActiveNav(items: NavItem[]): (item: NavItem | NavChild) => boolean {
-  const pathname = usePathname();
+export function useActiveNav(items: NavItem[], activePathname?: string): (item: NavItem | NavChild) => boolean {
+  const currentPathname = usePathname();
+  const pathname = activePathname ?? currentPathname;
 
   return (item: NavItem | NavChild): boolean => {
     const exact = isNavItem(item) ? item.exact : undefined;

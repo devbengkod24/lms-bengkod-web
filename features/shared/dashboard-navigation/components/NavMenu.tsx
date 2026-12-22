@@ -9,11 +9,12 @@ import { NavMenuItem } from "./NavMenuItem";
 
 export interface NavMenuProps {
   items: NavItem[];
+  activePathname?: string;
   navChildren?: Record<string, NavChildrenState>;
 }
 
-export function NavMenu({ items, navChildren }: NavMenuProps) {
-  const isActive = useActiveNav(items);
+export function NavMenu({ items, activePathname, navChildren }: NavMenuProps) {
+  const isActive = useActiveNav(items, activePathname);
 
   return (
     <nav aria-label="Navigasi utama" className="space-y-5">

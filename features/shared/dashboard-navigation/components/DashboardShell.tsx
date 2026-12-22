@@ -28,6 +28,7 @@ function ShellTopbar(props: Pick<TopbarProps, "breadcrumbItems" | "breadcrumbSlo
 export function DashboardShell({
   role,
   breadcrumbItems,
+  activePathname,
   breadcrumbSlot,
   navChildren,
   footerVariant = "default",
@@ -39,7 +40,7 @@ export function DashboardShell({
 
   return (
     <SidebarProvider open={open} onOpenChange={setOpen}>
-      <AppSidebar role={role} navChildren={navChildren} sidebarActions={sidebarActions} />
+      <AppSidebar role={role} activePathname={activePathname} navChildren={navChildren} sidebarActions={sidebarActions} />
       <SidebarInset className="bg-canvas">
         <ShellTopbar breadcrumbItems={breadcrumbItems} breadcrumbSlot={breadcrumbSlot} role={role} />
         <main className={`no-scrollbar ${contentClassName}`}>{children}</main>

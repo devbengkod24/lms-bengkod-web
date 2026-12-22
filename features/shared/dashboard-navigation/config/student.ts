@@ -20,10 +20,9 @@ export const studentNavigation: NavItem[] = [
   {
     id: "kelas",
     title: "Kelas",
-    href: "/dashboard/student/pengguna",
+    href: "/dashboard/student/classroom",
     icon: RiBookOpenLine,
     tourId: "tour-kelas",
-    dynamicChildren: true,
   },
   {
     id: "learning-path",

@@ -12,12 +12,15 @@ const fixture: Record<DashboardRole, unknown> = JSON.parse(fs.readFileSync(fixtu
 
 const ROLES: DashboardRole[] = ["superadmin", "admin", "dosen", "asisten", "student"];
 
-test("Riwayat Kelas mahasiswa langsung membuka daftar, kelas aktif tetap dropdown", () => {
+test("Kelas Aktif dan Riwayat Kelas mahasiswa masing-masing punya tautan langsung", () => {
   const items = getNavigation("student");
   const history = items.find(item => item.id === "riwayat-kelas");
   assert.equal(history?.href, "/dashboard/student/kelas");
   assert.ok(!history?.dynamicChildren && !history?.children);
-  assert.equal(items.find(item => item.id === "kelas")?.dynamicChildren, true);
+  const active = items.find(item => item.id === "kelas");
+  assert.equal(active?.href, "/dashboard/student/classroom");
+  assert.equal(active?.tourId, "tour-kelas");
+  assert.ok(!active?.dynamicChildren && !active?.children);
 });
 
 test("Kelas asisten dan dosen langsung membuka daftar tanpa submenu", () => {

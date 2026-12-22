@@ -4,23 +4,20 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import { getStudentClassroomsV2 } from "@/app/api/student/dashboard";
-import { getStudentClassroomsHistoryV3 } from "@/app/api/student/course";
+import { getHistoryPage } from "../classroom-history/services/classroom-history";
+import { loadHistory } from "../classroom-history/utils/history";
+import type { HistoryClassroom } from "../classroom-history/types/classroomHistory";
+import { createDashboardClassroomRequests } from "../dashboard/services/dashboard";
+import type { ActiveClassroom } from "../dashboard/utils/activeClassrooms";
+import { isPastClassroom } from "../classroom/utils/activeClassroomList";
 
-export interface SidebarClassroom {
-  id: number;
-  name: string;
-  end_class?: string | null;
-  is_history?: boolean;
-  is_active?: boolean;
+export interface SidebarClassroom extends ActiveClassroom {
   start_class?: string | null;
   start_date?: string | null;
-  day?: number | string | null;
-  time_start?: string | null;
-  time_end?: string | null;
-  room?: string | null;
 }
 
 export interface SidebarCategoryClassroom {
@@ -29,7 +26,11 @@ export interface SidebarCategoryClassroom {
 
 interface ClassroomContextValue {
   classrooms: SidebarCategoryClassroom[];
+  enrolledClassrooms: SidebarClassroom[];
   historyClassrooms: SidebarCategoryClassroom[];
+  history: HistoryClassroom[];
+  historyFailed: boolean;
+  classroomRequests: ReturnType<typeof createDashboardClassroomRequests>;
   isLoading: boolean;
   loadFailed: boolean;
   refresh: () => Promise<void>;
@@ -39,86 +40,70 @@ const ClassroomContext = createContext<ClassroomContextValue | undefined>(
   undefined
 );
 
-const isClassHistory = (cls: any): boolean => {
-  if (!cls) return false;
-  if (cls.is_history === true) return true;
-  if (cls.end_class_status === "expired") return true;
-  if (cls.end_class) {
-    const end = new Date(cls.end_class);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (!isNaN(end.getTime()) && end < today) return true;
-  }
-  return false;
-};
-
 export const ClassroomProvider = ({
   children,
 }: {
   children: React.ReactNode;
 }) => {
   const [classrooms, setClassrooms] = useState<SidebarCategoryClassroom[]>([]);
-  const [historyClassrooms, setHistoryClassrooms] = useState<
-    SidebarCategoryClassroom[]
-  >([]);
+  const [enrolledClassrooms, setEnrolledClassrooms] = useState<SidebarClassroom[]>([]);
+  const [history, setHistory] = useState<HistoryClassroom[]>([]);
+  const [historyFailed, setHistoryFailed] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [classroomRequests, setClassroomRequests] = useState(createDashboardClassroomRequests);
+  const version = useRef(0);
 
   const fetchClassrooms = useCallback(async () => {
-    try {
-      // Riwayat digunakan untuk breadcrumb dan menyaring daftar kelas aktif.
-      const historyRes = await getStudentClassroomsHistoryV3().catch(
-        () => ({ data: [] }) as any
-      );
-      const historyList: SidebarClassroom[] = ((historyRes as any)?.data ?? [])
-        .map((c: any) => ({
-          id: Number(c.id),
-          name: c.name,
-          end_class: c.end_class,
-          is_history: true,
-        }))
-        .filter((c: SidebarClassroom) => Boolean(c.id) && Boolean(c.name));
-      const historyIds = new Set(historyList.map((c) => c.id));
-      setHistoryClassrooms(
-        historyList.length > 0 ? [{ classrooms: historyList }] : []
-      );
+    const current = ++version.current;
+    setIsLoading(true);
+    const [historyResult, enrolled] = await Promise.allSettled([
+      loadHistory(getHistoryPage),
+      getStudentClassroomsV2({ handleMaintenanceLocally: true }),
+    ]);
+    if (current !== version.current) return;
 
-      const response = await getStudentClassroomsV2();
-      const rawData = (response?.data ?? []) as any[];
+    const archived = historyResult.status === "fulfilled" ? historyResult.value : [];
+    const historyIds = new Set(archived.map(item => Number(item.id)));
+    const categories = enrolled.status === "fulfilled" && Array.isArray(enrolled.value.data)
+      ? enrolled.value.data as SidebarCategoryClassroom[]
+      : null;
 
-      const filtered = rawData
-        .map((category) => ({
-          ...category,
-          classrooms: (category.classrooms ?? []).filter(
-            (cls: any) =>
-              !historyIds.has(Number(cls.id)) && !isClassHistory(cls)
-          ),
-        }))
-        .filter((category) => category.classrooms.length > 0);
-
-      setLoadFailed(false);
-      setClassrooms(filtered);
-    } catch (error) {
-      setLoadFailed(true);
-      setClassrooms([]);
-      setHistoryClassrooms([]);
-    } finally {
-      setIsLoading(false);
-    }
+    setEnrolledClassrooms((categories ?? []).flatMap(category => category.classrooms ?? []));
+    setHistory(archived);
+    setHistoryFailed(historyResult.status === "rejected");
+    setClassrooms((categories ?? []).map(category => ({
+      ...category,
+      classrooms: (category.classrooms ?? []).filter(item =>
+        !historyIds.has(Number(item.id)) && !isPastClassroom(item),
+      ),
+    })).filter(category => category.classrooms.length > 0));
+    setLoadFailed(categories === null);
+    setIsLoading(false);
   }, []);
 
   useEffect(() => {
-    fetchClassrooms();
+    if (version.current === 0) void fetchClassrooms();
   }, [fetchClassrooms]);
+
+  const refresh = useCallback(() => {
+    setClassroomRequests(createDashboardClassroomRequests());
+    return fetchClassrooms();
+  }, [fetchClassrooms]);
+  const historyClassrooms = history.length ? [{ classrooms: history }] : [];
 
   return (
     <ClassroomContext.Provider
       value={{
         classrooms,
+        enrolledClassrooms,
         historyClassrooms,
+        history,
+        historyFailed,
+        classroomRequests,
         isLoading,
         loadFailed,
-        refresh: fetchClassrooms,
+        refresh,
       }}
     >
       {children}

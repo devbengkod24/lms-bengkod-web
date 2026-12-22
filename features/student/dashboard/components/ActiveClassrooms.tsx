@@ -2,7 +2,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { RiArrowRightSLine, RiBookOpenLine, RiMapPinLine, RiTimeLine } from "@remixicon/react";
 import { useClassroom } from "@/features/student/context/ClassroomContext";
-import { getClassroomPage } from "../services/dashboard";
 import { classroomRows, classroomSchedule, type ActiveClassroom, type ClassroomPage } from "../utils/activeClassrooms";
 import { ShowAll } from "./ShowAll";
 
@@ -41,7 +40,7 @@ function ClassroomRow({ item }: { item: ActiveClassroom }) {
 export function ActiveClassrooms({ page, failed, retry }: {
   page?: ClassroomPage; failed: boolean; retry: () => void;
 }) {
-  const { classrooms } = useClassroom();
+  const { classrooms, classroomRequests: { getPage } } = useClassroom();
   const [expanded, setExpanded] = useState(false);
   const [extra, setExtra] = useState<ActiveClassroom[] | null>(null);
   const [error, setError] = useState(false);
@@ -54,7 +53,7 @@ export function ActiveClassrooms({ page, failed, retry }: {
     async function loadMore() {
       const rest: ActiveClassroom[] = [];
       for (let i = 2; i <= last; i++) {
-        const rows = await getClassroomPage(i);
+        const { data: rows } = await getPage(i);
         if (cancelled) return;
         rest.push(...rows);
       }
@@ -62,7 +61,7 @@ export function ActiveClassrooms({ page, failed, retry }: {
     }
     loadMore().catch(() => { if (!cancelled) setError(true); });
     return () => { cancelled = true; };
-  }, [loading, last]);
+  }, [getPage, loading, last]);
 
   const all = [...(page?.data ?? []), ...(extra ?? [])];
   const rows = classroomRows(all, classrooms, expanded);

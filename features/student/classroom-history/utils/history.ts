@@ -2,14 +2,14 @@ import type { HistoryClassroom, HistoryOrder, HistoryPage } from "../types/class
 
 export async function loadHistory(
   fetchPage: (page: number) => Promise<HistoryPage>,
-  signal: AbortSignal,
+  signal?: AbortSignal,
 ) {
   const classes = new Map<number, HistoryClassroom>();
   let lastPage = 1;
   let total = 0;
   for (let page = 1; page <= lastPage; page++) {
     const { data, pagination } = await fetchPage(page);
-    signal.throwIfAborted();
+    signal?.throwIfAborted();
     if (!Array.isArray(data) || pagination?.current_page !== page) {
       throw new Error("Respons riwayat kelas tidak valid.");
     }

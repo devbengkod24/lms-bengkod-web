@@ -1,6 +1,7 @@
 "use client";
 
-import { getAssignmentPage, getStudentDashboardV3 } from "../services/dashboard";
+import { useClassroom } from "@/features/student/context/ClassroomContext";
+import { getAssignmentPage } from "../services/dashboard";
 import { useEffect, useState, type ComponentProps } from "react";
 import { assignmentItems, remainingAssignments, type AssignmentItem, type AssignmentGroups } from "../utils/agenda";
 import type { DashboardStatistics } from "../components/DashboardHero";
@@ -17,6 +18,7 @@ interface DashboardData {
 }
 
 export function useDashboard() {
+  const { classroomRequests: { getDashboard } } = useClassroom();
   const [data, setData] = useState<DashboardData | null>(null);
   const [state, setState] = useState<"loading" | "error" | "ready">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -33,7 +35,7 @@ export function useDashboard() {
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    getStudentDashboardV3({ limit: 50 }).then(response => {
+    getDashboard().then(response => {
       if (signal.aborted) return;
       const dashboard: DashboardData = response.data;
       const first = assignmentItems(dashboard.assignments);
@@ -48,7 +50,7 @@ export function useDashboard() {
       }).catch(() => { if (!signal.aborted) setIncomplete(true); });
     }).catch(() => { if (!signal.aborted) setState("error"); });
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, getDashboard]);
 
   function retry() {
     setState("loading");
