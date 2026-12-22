@@ -20,6 +20,7 @@ export function ClassroomMeetings({ item, renderActions, management, toolbar }: 
   const total = classroom.student_count ?? students.length;
   const today = todayInJakarta();
   const rows = presences.map(meeting => meetingRow(meeting, today, management ? "management" : "schedule"));
+  const chartRows = management ? presences.map(meeting => meetingRow(meeting, today, "schedule")) : rows;
   const startDate = management
     ? classroom.start_date_formatted || management.formatDate(classroom.start_date)
     : undefined;
@@ -27,10 +28,8 @@ export function ClassroomMeetings({ item, renderActions, management, toolbar }: 
 
   return (
     <div id="pertemuan" className={management ? undefined : "space-y-5"}>
-      <div className={management
-        ? "grid gap-4 sm:gap-5 border-b border-line p-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,1fr)] sm:p-5"
-        : "grid items-stretch gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]"}>
-        <AttendanceChart type={management ? "area" : "bar"} rows={rows} total={total} />
+      <div className={`grid items-stretch gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] ${management ? "border-b border-line p-4 sm:p-5" : ""}`}>
+        <AttendanceChart rows={chartRows} total={total} />
         <MeetingSummary classroom={classroom} count={rows.length} total={total} startDate={startDate} />
       </div>
       {management ? (

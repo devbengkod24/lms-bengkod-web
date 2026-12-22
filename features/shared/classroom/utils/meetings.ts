@@ -26,3 +26,12 @@ export function meetingPage<T>(rows: T[], requested: number, size: number) {
   const start = (page - 1) * size;
   return { page, totalPages, visible: rows.slice(start, start + size) };
 }
+
+export function meetingSummary(maxAbsent: number | null | undefined, count: number, total: number, startDate?: string) {
+  return [
+    ...(startDate === undefined ? [] : [["Pertemuan dimulai", startDate || "—"]]),
+    ["Maksimal izin", maxAbsent == null ? "—" : `${maxAbsent} kali`],
+    ["Total pertemuan", `${count} sesi`],
+    ["Jumlah mahasiswa", `${total} orang`],
+  ];
+}

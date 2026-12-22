@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { meetingPage, meetingRow, todayInJakarta } from "../features/shared/classroom/utils/meetings";
+import { meetingPage, meetingRow, meetingSummary, todayInJakarta } from "../features/shared/classroom/utils/meetings";
 
 test("status pertemuan berpindah pada tengah malam WIB dan nol hadir tetap nol", () => {
   const today = todayInJakarta(new Date("2026-12-19T17:00:00Z"));
@@ -26,4 +26,15 @@ test("admin mempertahankan angka dari API untuk jadwal mendatang dan empat baris
   assert.equal(meetingRow(session, today, "management").attended, 0);
   assert.equal(meetingRow(session, today, "schedule").attended, null);
   assert.deepEqual(meetingPage([1, 2, 3, 4, 5], 2, 4), { page: 2, totalPages: 2, visible: [5] });
+});
+
+test("kontrak admin memakai baris ringkasan pengajar ditambah tanggal mulai", () => {
+  assert.deepEqual(meetingSummary(3, 16, 30), [
+    ["Maksimal izin", "3 kali"], ["Total pertemuan", "16 sesi"], ["Jumlah mahasiswa", "30 orang"],
+  ]);
+  assert.deepEqual(meetingSummary(0, 0, 0, "12 Jan 2026").slice(0, 3), [
+    ["Pertemuan dimulai", "12 Jan 2026"], ["Maksimal izin", "0 kali"], ["Total pertemuan", "0 sesi"],
+  ]);
+  assert.deepEqual(meetingSummary(null, 0, 0, "")[0], ["Pertemuan dimulai", "—"]);
+  assert.equal(meetingSummary(undefined, 1, 1)[0][1], "—");
 });
