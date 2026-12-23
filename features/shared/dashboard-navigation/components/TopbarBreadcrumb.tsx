@@ -3,6 +3,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 
+import { cn } from "@/features/shared/lib/utils";
 import {
   Breadcrumb,
   BreadcrumbEllipsis,
@@ -50,10 +51,10 @@ export function TopbarBreadcrumb({ items }: TopbarBreadcrumbProps) {
   const showsSeparatorOnMobile = new Set(mobileSeparatorIndexes);
 
   return (
-    <Breadcrumb className="min-w-0">
+    <Breadcrumb className="min-w-0 flex-1">
       <BreadcrumbList className="flex-nowrap font-medium">
         {collapsedIndexes.length > 0 && (
-          <UiBreadcrumbItem className="lg:hidden">
+          <UiBreadcrumbItem className="shrink-0 lg:hidden">
             <DropdownMenu>
               <DropdownMenuTrigger aria-label="Tampilkan breadcrumb lainnya" className="flex items-center">
                 <BreadcrumbEllipsis />
@@ -87,7 +88,14 @@ export function TopbarBreadcrumb({ items }: TopbarBreadcrumbProps) {
                   className={`shrink-0 [&>svg]:size-4 ${showsSeparatorOnMobile.has(index) ? "" : "hidden lg:flex"}`}
                 />
               )}
-              <UiBreadcrumbItem className={index === 0 || hideOnMobile ? "hidden lg:inline-flex" : undefined}>
+              {/* Saat sempit crumb induk mengecil dulu, halaman aktif paling akhir; yang pendek (mis. ID) tetap utuh. */}
+              <UiBreadcrumbItem
+                className={cn(
+                  isLast ? "min-w-0" : item.text.length > 4 ? "min-w-0 shrink-[99999]" : "shrink-0",
+                  isLast && showsSeparatorOnMobile.has(index) && "max-w-[70%]",
+                  (index === 0 || hideOnMobile) && "hidden lg:inline-flex",
+                )}
+              >
                 {item.loading ? (
                   <Skeleton className="h-4 w-20" />
                 ) : isLast ? (
