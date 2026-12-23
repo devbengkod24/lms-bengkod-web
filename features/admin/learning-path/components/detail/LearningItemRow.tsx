@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { DraggableProvided, DraggableStateSnapshot } from "@hello-pangea/dnd";
 import { itemPreview } from "../../utils/learningItem";
 import type { LearningItem, PreviewRoutes } from "../../types";
-import { CourseThumbnail } from "./CourseThumbnail";
+import { ImageThumbnail } from "../../../shared/ImageThumbnail";
 import { ItemPreviewButton } from "./ItemPreviewButton";
 
 interface LearningItemRowProps {
@@ -27,7 +27,7 @@ export function LearningItemRow({ item, index, provided, snapshot, learningPathI
       </div>
       <span className="grid size-7 place-items-center rounded-full bg-navy800 text-sm font-semibold text-white">{index + 1}</span>
       <div className="relative hidden h-10 w-14 overflow-hidden rounded-md border border-line bg-slate-50 sm:block">
-        <CourseThumbnail src={item.course?.image} />
+        <ImageThumbnail src={item.course?.image} />
       </div>
       <div className="min-w-0 flex-1 break-words">
         <div className="flex flex-wrap items-center gap-2">

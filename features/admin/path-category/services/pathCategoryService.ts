@@ -8,8 +8,10 @@ import {
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { loadErrorKind } from "../utils/loadError";
 import { toPathCategoryForm } from "../utils/pathCategoryForm";
+import { toPathCategoryPayload } from "../utils/pathCategoryImage";
 import { toListResult } from "../utils/pathCategoryList";
 import type {
+  ImageChange,
   PathCategory,
   PathCategoryDetailResponse,
   PathCategoryFormLoad,
@@ -30,7 +32,8 @@ export async function loadPathCategory(id: number): Promise<PathCategory | undef
 export async function loadPathCategoryForm(id: number): Promise<PathCategoryFormLoad> {
   try {
     const category = await loadPathCategory(id);
-    return category ? { status: "ready", form: toPathCategoryForm(category) } : { status: "failed", kind: "other" };
+    if (!category) return { status: "failed", kind: "other" };
+    return { status: "ready", form: toPathCategoryForm(category), imageUrl: category.image_url || null };
   } catch (error) {
     const kind = loadErrorKind(error);
     if (kind === "connection") return { status: "failed", kind };
@@ -38,10 +41,13 @@ export async function loadPathCategoryForm(id: number): Promise<PathCategoryForm
   }
 }
 
-export async function savePathCategory(form: PathCategoryFormValues, id?: number) {
+export async function savePathCategory(
+  form: PathCategoryFormValues, id?: number, imageChange: ImageChange = { type: "keep" },
+) {
+  const payload = toPathCategoryPayload(form, imageChange);
   const response = id === undefined
-    ? await createPathCategory(form)
-    : await updatePathCategory(id, form);
+    ? await createPathCategory(payload)
+    : await updatePathCategory(id, payload);
   return getApiSuccessMessage(response, id === undefined
     ? "Berhasil tambah kategori learning path"
     : "Berhasil simpan kategori learning path");

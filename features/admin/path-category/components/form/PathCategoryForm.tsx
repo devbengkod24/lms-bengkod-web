@@ -7,6 +7,7 @@ import { ToastContainer } from "@/features/shared/toast";
 import { usePathCategoryForm } from "../../hooks/usePathCategoryForm";
 import type { LoadErrorKind } from "../../types";
 import { LoadErrorNotice } from "../LoadErrorNotice";
+import { PathCategoryImageField } from "./PathCategoryImageField";
 
 const LOAD_ERROR_COPY: Record<LoadErrorKind, { title: string; description: string }> = {
   connection: {
@@ -30,7 +31,7 @@ export function PathCategoryForm({ editing = false }: { editing?: boolean }) {
 
 function PathCategoryFormContent({ editing }: { editing: boolean }) {
   const {
-    form, isLoading, isSubmitting, loadError, retryLoad, retried,
+    form, image, isLoading, isSubmitting, loadError, retryLoad, retried,
     handleNameChange, handleDescriptionChange, handleSubmit, listUrl,
   } = usePathCategoryForm(editing);
 
@@ -40,7 +41,7 @@ function PathCategoryFormContent({ editing }: { editing: boolean }) {
         <h1 className="!text-2xl font-bold leading-8">{editing ? "Edit" : "Tambah"} Kategori Learning Path</h1>
         <p className="mt-1 !text-sm leading-5 text-slate-500">
           {editing
-            ? "Perbarui nama dan deskripsi kategori learning path"
+            ? "Perbarui nama, deskripsi, dan gambar kategori learning path"
             : "Tambahkan kategori baru untuk mengelompokkan learning path di Bengkel Koding"}
         </p>
       </header>
@@ -73,6 +74,7 @@ function PathCategoryFormContent({ editing }: { editing: boolean }) {
                   placeholder="Tuliskan deskripsi singkat mengenai ruang lingkup atau tujuan kategori learning path ini..."
                   className={`${field} min-h-[152px] py-3`} />
               </div>
+              <PathCategoryImageField image={image} disabled={isSubmitting} />
             </div>
             <footer className="flex flex-wrap justify-end gap-2.5 border-t border-line px-6 py-4 text-[13px]">
               <Link href={listUrl}
