@@ -7,7 +7,7 @@ import type { LearningPathInfo } from "../../types";
 import { useLearningPathActions } from "../../hooks/useLearningPathActions";
 import { ArchiveLearningPathModal } from "../list/ArchiveLearningPathModal";
 import { badge, outline } from "../StatePanel";
-import { CourseThumbnail } from "./CourseThumbnail";
+import { ImageThumbnail } from "../../../shared/ImageThumbnail";
 
 interface Props {
   info: LearningPathInfo;
@@ -37,7 +37,7 @@ export function LearningPathHero({ info, itemCount, moduleCount, id, listUrl, on
           </div>
         </div>
         <div className="relative h-36 w-full overflow-hidden rounded-xl border border-line bg-navy50 sm:w-60">
-          <CourseThumbnail src={info.image} />
+          <ImageThumbnail src={info.image} />
         </div>
       </div>
       {(info.author || itemCount !== null) && (

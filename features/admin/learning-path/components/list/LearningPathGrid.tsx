@@ -3,7 +3,7 @@ import { RiArchiveLine, RiDeleteBinLine, RiEditLine, RiRestartLine } from "@remi
 import { badgeCategoryName } from "../../utils/learningPathList";
 import type { LearningPathItem } from "../../types";
 import { badge, deleteButton, iconButton } from "../StatePanel";
-import { CourseThumbnail } from "../detail/CourseThumbnail";
+import { ImageThumbnail } from "../../../shared/ImageThumbnail";
 
 type Action = (id: number, name: string) => void;
 
@@ -24,7 +24,7 @@ export function LearningPathGrid({ paths, archived, onArchive, onRestore, onPerm
         return (
           <article key={id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-white">
             <div className="relative h-[120px] border-b border-line bg-slate-50">
-              <CourseThumbnail src={image} />
+              <ImageThumbnail src={image} />
             </div>
             <div className="flex-1 break-words p-4">
               <div className="flex flex-wrap items-center gap-2">

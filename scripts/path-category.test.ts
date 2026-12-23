@@ -19,6 +19,7 @@ import {
 import { readTableQuery, tableQueryString } from "../features/shared/hooks/tableQuery";
 import { listRange, rowNumber, toListResult, visiblePages } from "../features/admin/path-category/utils/pathCategoryList";
 import { loadErrorKind } from "../features/admin/path-category/utils/loadError";
+import { imageFileError } from "../features/admin/path-category/utils/pathCategoryImage";
 import { canSubmitPathCategory, toPathCategoryForm } from "../features/admin/path-category/utils/pathCategoryForm";
 
 type Call = { method: string; url: string; body?: unknown };
@@ -172,7 +173,12 @@ function failGet(t: TestContext, error: unknown) {
 
 test("edit: detail berhasil dimuat menjadi nilai awal form", async t => {
   recordRequests(t, { data: { id: 7, name: "Web", description: null } });
-  assert.deepEqual(await loadPathCategoryForm(7), { status: "ready", form: { name: "Web", description: "" } });
+  assert.deepEqual(await loadPathCategoryForm(7), { status: "ready", form: { name: "Web", description: "" }, imageUrl: null });
+  t.mock.restoreAll();
+
+  const image_url = "http://localhost:8000/storage/path_categories/web.png";
+  recordRequests(t, { data: { id: 7, name: "Web", description: "Isi", image_url } });
+  assert.deepEqual(await loadPathCategoryForm(7), { status: "ready", form: { name: "Web", description: "Isi" }, imageUrl: image_url });
 });
 
 test("edit: request detail gagal menandai gagal muat, bukan form kosong", async t => {
@@ -209,4 +215,40 @@ test("simpan edit ditolak selama memuat atau setelah gagal muat; tambah tidak te
   assert.equal(canSubmitPathCategory(true, false, true), false);
   assert.equal(canSubmitPathCategory(true, true, true), false);
   assert.equal(canSubmitPathCategory(false, false, false), true);
+});
+
+const png = new File(["gambar"], "web.png", { type: "image/png" });
+
+test("gambar: edit teks tidak mengirim berkas maupun instruksi hapus", async t => {
+  const calls = recordRequests(t);
+  await savePathCategory(form, 7, { type: "keep" });
+  assert.deepEqual(calls, [{ method: "PUT", url: `${BASE}/7`, body: form }]);
+});
+
+test("gambar: hapus memakai PUT kategori dengan nama dan deskripsi, bukan DELETE", async t => {
+  const calls = recordRequests(t);
+  await savePathCategory(form, 7, { type: "remove" });
+  assert.deepEqual(calls, [{ method: "PUT", url: `${BASE}/7`, body: { ...form, remove_image: true } }]);
+});
+
+test("gambar: tambah dan ganti memakai FormData tanpa instruksi hapus", async t => {
+  const calls = recordRequests(t);
+  await savePathCategory(form, undefined, { type: "replace", file: png });
+  await savePathCategory(form, 7, { type: "replace", file: png });
+  assert.deepEqual(calls.map(({ method, url }) => ({ method, url })), [
+    { method: "POST", url: BASE },
+    { method: "POST", url: `${BASE}/7` },
+  ]);
+  const [created, replaced] = calls.map(call => Object.fromEntries(call.body as FormData));
+  assert.deepEqual(created, { ...form, image: png });
+  assert.deepEqual(replaced, { ...form, image: png, _method: "PUT" });
+});
+
+test("gambar: hanya JPG, PNG, WebP sampai 2 MB yang diterima", () => {
+  const limit = 2 * 1024 * 1024;
+  for (const type of ["image/jpeg", "image/png", "image/webp"]) assert.equal(imageFileError({ type, size: limit }), null);
+  assert.match(imageFileError({ type: "image/png", size: limit + 1 }) ?? "", /2 MB/);
+  for (const type of ["image/svg+xml", "image/gif", "application/pdf", ""]) {
+    assert.match(imageFileError({ type, size: 10 }) ?? "", /Format gambar/);
+  }
 });

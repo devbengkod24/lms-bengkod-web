@@ -1,8 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { RiDeleteBinLine, RiEditLine, RiFolderOpenLine } from "@remixicon/react";
+import { RiDeleteBinLine, RiEditLine, RiFolderOpenLine, RiImageLine } from "@remixicon/react";
 import { rowNumber } from "../../utils/pathCategoryList";
 import type { LoadErrorKind, PathCategory } from "../../types";
+import { ImageThumbnail } from "../../../shared/ImageThumbnail";
 import { LoadErrorNotice } from "../LoadErrorNotice";
 
 const LOAD_ERROR_COPY: Record<LoadErrorKind, { title: string; description: string }> = {
@@ -49,7 +50,7 @@ export function PathCategoryTable({
         <thead className="border-y border-line bg-slate-50 text-[13px] text-ink">
           <tr className="h-11 [&>th]:font-semibold">
             <th scope="col" className="w-16 pl-5">No</th>
-            <th scope="col" className="w-[24%]">Nama kategori</th>
+            <th scope="col" className="w-[34%]">Nama kategori</th>
             <th scope="col">Deskripsi</th>
             <th scope="col" className="w-28 pr-5 text-right">Aksi</th>
           </tr>
@@ -76,7 +77,13 @@ export function PathCategoryTable({
               <tr key={category.id} className="border-b border-slate-100 last:border-b-0 hover:bg-slate-50/70">
                 <td className="py-4 pl-5 text-slate-500">{rowNumber(currentPage, pageSize, index)}</td>
                 <th scope="row" className="py-4 pr-4 font-semibold text-ink [overflow-wrap:anywhere]">
-                  {category.name}
+                  <div className="flex items-center gap-3">
+                    <div className="relative grid h-9 w-16 shrink-0 place-items-center overflow-hidden rounded-md border border-line bg-navy50">
+                      <ImageThumbnail src={category.image_url}
+                        fallback={<RiImageLine size={16} aria-hidden className="text-slate-400" />} />
+                    </div>
+                    <span className="min-w-0">{category.name}</span>
+                  </div>
                 </th>
                 <td className="py-4 pr-4 text-text [overflow-wrap:anywhere]">
                   {category.description || <span className="text-slate-400">Tanpa deskripsi</span>}

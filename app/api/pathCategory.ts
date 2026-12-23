@@ -31,7 +31,7 @@ export const getPathCategoryDetail = async (
 
 // Create Kategori Learning Path
 export const createPathCategory = async (
-  data: PathCategoryRequest
+  data: PathCategoryRequest | FormData
 ): Promise<any> => {
   return createPostRequest(`/api/v3/admin/path-categories`, data);
 };
@@ -39,8 +39,13 @@ export const createPathCategory = async (
 // Update Kategori Learning Path
 export const updatePathCategory = async (
   id: number,
-  data: PathCategoryRequest
+  data: PathCategoryRequest | FormData
 ): Promise<any> => {
+  // PHP hanya membaca berkas multipart dari POST.
+  if (data instanceof FormData) {
+    data.set("_method", "PUT");
+    return createPostRequest(`/api/v3/admin/path-categories/${id}`, data);
+  }
   return createPutRequest(`/api/v3/admin/path-categories/${id}`, data);
 };
 

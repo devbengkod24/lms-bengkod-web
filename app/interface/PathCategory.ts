@@ -2,6 +2,7 @@ export interface PathCategoryItem {
   id: number;
   name: string;
   description: string | null;
+  image_url?: string | null;
   created_at?: string;
   updated_at?: string;
   paths?: Array<{
@@ -16,6 +17,7 @@ export interface PathCategoryItem {
 export interface PathCategoryRequest {
   name: string;
   description?: string;
+  remove_image?: true;
 }
 
 export interface PathCategoryDropdownItem {

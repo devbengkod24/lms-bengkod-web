@@ -7,6 +7,7 @@ import { getApiErrorMessage } from "@/app/lib/apiErrors";
 import { loadPathCategoryForm, savePathCategory } from "../services/pathCategoryService";
 import { canSubmitPathCategory, toPathCategoryForm } from "../utils/pathCategoryForm";
 import type { LoadErrorKind } from "../types";
+import { usePathCategoryImage } from "./usePathCategoryImage";
 
 export function usePathCategoryForm(editing: boolean) {
   const router = useRouter();
@@ -21,6 +22,8 @@ export function usePathCategoryForm(editing: boolean) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loadError, setLoadError] = useState<LoadErrorKind | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [savedImageUrl, setSavedImageUrl] = useState<string | null>(null);
+  const image = usePathCategoryImage(savedImageUrl);
 
   useEffect(() => {
     if (!id) return;
@@ -28,6 +31,7 @@ export function usePathCategoryForm(editing: boolean) {
     loadPathCategoryForm(id).then(result => {
       if (result.status === "ready") {
         setForm(result.form);
+        setSavedImageUrl(result.imageUrl);
         setLoadError(null);
       } else {
         setLoadError(result.kind);
@@ -59,7 +63,7 @@ export function usePathCategoryForm(editing: boolean) {
 
     try {
       setIsSubmitting(true);
-      toast.success(await savePathCategory(form, id));
+      toast.success(await savePathCategory(form, id, image.change));
       setTimeout(() => router.push(listUrl), 1000);
     } catch (error) {
       const fallback = editing ? "Gagal simpan kategori learning path" : "Gagal tambah kategori learning path";
@@ -69,7 +73,7 @@ export function usePathCategoryForm(editing: boolean) {
   };
 
   return {
-    form, isLoading, isSubmitting, loadError, retryLoad, retried: reloadKey > 0,
+    form, image, isLoading, isSubmitting, loadError, retryLoad, retried: reloadKey > 0,
     handleNameChange, handleDescriptionChange, handleSubmit, listUrl,
   };
 }

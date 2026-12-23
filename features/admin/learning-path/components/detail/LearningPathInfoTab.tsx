@@ -1,6 +1,6 @@
 import type { LearningPathInfo } from "../../types";
 import { badge } from "../StatePanel";
-import { CourseThumbnail } from "./CourseThumbnail";
+import { ImageThumbnail } from "../../../shared/ImageThumbnail";
 
 export function LearningPathInfoTab({ info }: { info: LearningPathInfo }) {
   return (
@@ -11,7 +11,7 @@ export function LearningPathInfoTab({ info }: { info: LearningPathInfo }) {
           {info.category.split(",").map(c => c.trim()).filter(Boolean).map((c, i) => <span key={i} className={badge}>{c}</span>)}
         </div>}
         {info.background_image && <div className="relative h-40 overflow-hidden rounded-lg bg-slate-50">
-          <CourseThumbnail src={info.background_image} />
+          <ImageThumbnail src={info.background_image} />
         </div>}
       </div>
       {/^https?:\/\//i.test(info.url_trailer) ? (
