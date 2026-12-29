@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { RiArrowRightLine, RiBookOpenLine } from "@remixicon/react";
+import { RiArrowRightLine } from "@remixicon/react";
 import { withCourseClassroom } from "@/app/lib/classroom";
 import { ShowAll } from "./ShowAll";
 
@@ -38,7 +38,6 @@ export function LastStudy({ courses }: { courses: LastStudyItem[] }) {
       </div>
       {!courses.length && (
         <div className="flex flex-wrap items-center gap-3 py-6">
-          <RiBookOpenLine aria-hidden="true" className="size-11 rounded-xl bg-navy50 p-2.5 text-navy800" />
           <div className="min-w-0 flex-[1_1_13rem]">
             <p className="!text-sm font-semibold text-ink">Belum ada kursus yang sedang dipelajari.</p>
             <p className="mt-1 !text-sm text-muted-foreground">Materi terakhir yang Anda buka akan muncul di sini.</p>

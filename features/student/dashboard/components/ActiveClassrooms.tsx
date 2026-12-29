@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { RiArrowRightSLine, RiBookOpenLine, RiMapPinLine, RiTimeLine } from "@remixicon/react";
+import { RiArrowRightSLine, RiMapPinLine } from "@remixicon/react";
 import { useClassroom } from "@/features/student/context/ClassroomContext";
 import { classroomRows, classroomSchedule, type ActiveClassroom, type ClassroomPage } from "../utils/activeClassrooms";
 import { ShowAll } from "./ShowAll";
@@ -11,10 +11,8 @@ function ClassroomRow({ item }: { item: ActiveClassroom }) {
   return (
     <li>
       <Link href={`/dashboard/student/classroom/${item.id}`}
-        className="group -mx-2 flex items-center gap-3 rounded-lg px-2 py-3.5 transition-colors hover:bg-navy50 focus-visible:ring-2 focus-visible:ring-navy700">
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-navy50 text-navy800">
-          <RiBookOpenLine size={18} aria-hidden />
-        </span>
+        className="group -mx-2 flex items-center gap-3 rounded-lg px-2 py-4 transition-colors hover:bg-navy50 focus-visible:ring-2 focus-visible:ring-navy700">
+        <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-navy800" />
         <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h3 className="!text-sm font-semibold text-ink group-hover:text-navy800">{item.name}</h3>
@@ -26,7 +24,7 @@ function ClassroomRow({ item }: { item: ActiveClassroom }) {
           </div>
           {(schedule || room) && (
             <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
-              {schedule && <span className="flex items-center gap-1.5"><RiTimeLine className="shrink-0" size={15} aria-hidden />{schedule}</span>}
+              {schedule && <span>{schedule}</span>}
               {room && <span className="flex min-w-0 items-center gap-1.5"><RiMapPinLine className="shrink-0" size={15} aria-hidden />{room}</span>}
             </div>
           )}
@@ -72,7 +70,7 @@ export function ActiveClassrooms({ page, failed, retry }: {
         <h2 className="!text-base font-semibold text-ink">Kelas Aktif</h2>
         {!failed && count > 3 && <ShowAll label="kelas aktif" expanded={expanded} toggle={() => setExpanded(!expanded)} count={count} />}
       </div>
-      {!failed && rows.length > 0 && <ul className="divide-y divide-line">
+      {!failed && rows.length > 0 && <ul className="divide-y divide-line py-2">
         {rows.map(item => <ClassroomRow key={item.id} item={item} />)}
       </ul>}
       {!failed && !count && <p className="py-5 !text-sm text-muted-foreground">Belum ada kelas aktif.</p>}

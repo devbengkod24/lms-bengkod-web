@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { RiMegaphoneLine } from "@remixicon/react";
 import { ShowAll } from "./ShowAll";
 
 interface InformationItem {
@@ -40,9 +39,8 @@ export default function Informations({ informations, classrooms }: InformationsP
       {!latest.length && <p className="py-5 !text-sm text-muted-foreground">Belum ada pengumuman kelas.</p>}
       <ul className="divide-y divide-line">
         {(expanded ? latest : latest.slice(0, 3)).map(item => (
-          <li key={item.id} className="flex items-start gap-3 py-4">
-            <RiMegaphoneLine className="mt-0.5 size-4 shrink-0 text-navy800" aria-hidden="true" />
-            <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+          <li key={item.id} className="py-4">
+            <div className="[overflow-wrap:anywhere]">
               <h3 className="!text-sm font-semibold text-ink">{item.title}</h3>
               <p className="mt-1 !text-xs text-muted-foreground">
                 {classroomMap.get(item.classroom_id) || `Kelas #${item.classroom_id}`} · {" "}
