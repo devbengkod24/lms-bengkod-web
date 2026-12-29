@@ -21,7 +21,7 @@ export function DashboardHero({ statistics }: { statistics?: DashboardStatistics
   ] as const;
 
   return (
-    <header className="space-y-4">
+    <header className="space-y-4 xl:space-y-6 2xl:space-y-8">
       <section className="relative isolate flex min-h-[108px] flex-wrap items-center justify-between gap-3 overflow-hidden rounded-xl border border-navy100 bg-gradient-to-r from-white via-[#f2f6ff] to-[#dbeafe] px-5 py-4 sm:px-6">
         <div
           aria-hidden="true"
@@ -39,12 +39,12 @@ export function DashboardHero({ statistics }: { statistics?: DashboardStatistics
           </p>
         </div>
       </section>
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 xl:gap-6 2xl:gap-8">
         {metrics.map(([label, count, Icon]) => (
-          <div key={label} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 sm:p-4">
+          <div key={label} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 sm:p-4 xl:gap-4 xl:p-5 2xl:p-6">
             <Icon aria-hidden="true" className="size-5 shrink-0 text-navy800 sm:size-6" />
-            <div><dt className="text-[13px] font-medium text-muted-foreground">{label}</dt>
-              <dd className="text-2xl font-bold leading-8 tabular-nums text-ink">{count ?? "—"}</dd>
+            <div><dt className="text-sm xl:text-base font-medium text-muted-foreground">{label}</dt>
+              <dd className="text-[28px] leading-8 xl:text-3xl font-bold tabular-nums text-ink">{count ?? "—"}</dd>
             </div>
           </div>
         ))}
