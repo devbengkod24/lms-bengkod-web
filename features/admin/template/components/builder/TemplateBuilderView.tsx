@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Button } from "@/features/shared/ui";
 import { RiCheckLine, RiEyeLine, RiLoader4Line } from "@remixicon/react";
 import { useTemplateBuilder } from "../../hooks/useTemplateBuilder";
 import { BUILDER_CATEGORY_META } from "../../types/builder";
@@ -14,8 +15,15 @@ interface TemplateBuilderViewProps {
 }
 
 export function TemplateBuilderView({ templateId }: TemplateBuilderViewProps) {
-  const numericId = templateId ? Number(templateId) : undefined;
+  return <TemplateBuilder key={templateId} templateId={templateId} />;
+}
+
+function TemplateBuilder({ templateId }: TemplateBuilderViewProps) {
   const {
+    canSave,
+    loadError,
+    retry,
+    backToList,
     isEditing,
     isLoading,
     isSubmitting,
@@ -35,9 +43,7 @@ export function TemplateBuilderView({ templateId }: TemplateBuilderViewProps) {
     handleSave,
     isPreviewOpen,
     setIsPreviewOpen,
-  } = useTemplateBuilder(
-    numericId !== undefined && Number.isFinite(numericId) ? numericId : undefined,
-  );
+  } = useTemplateBuilder(templateId === undefined ? undefined : Number(templateId));
 
   const meta = BUILDER_CATEGORY_META[category];
 
@@ -73,6 +79,7 @@ export function TemplateBuilderView({ templateId }: TemplateBuilderViewProps) {
         <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
+            disabled={Boolean(loadError)}
             onClick={() => setIsPreviewOpen(true)}
             className="inline-flex items-center gap-1.5 rounded-lg border border-lineStrong bg-white px-3.5 py-2 !text-[13px] !font-medium text-ink transition-colors hover:bg-canvas"
           >
@@ -81,7 +88,7 @@ export function TemplateBuilderView({ templateId }: TemplateBuilderViewProps) {
           </button>
           <button
             type="button"
-            disabled={isSubmitting}
+            disabled={!canSave}
             onClick={handleSave}
             className="inline-flex items-center gap-1.5 rounded-lg bg-navy900 px-4 py-2 !text-[13px] !font-medium text-white transition-colors hover:bg-navy950 disabled:opacity-60"
           >
@@ -95,7 +102,20 @@ export function TemplateBuilderView({ templateId }: TemplateBuilderViewProps) {
         </div>
       </div>
 
-      {/* 3-Column Builder Layout */}
+      {loadError ? (
+        <div className="space-y-4 rounded-xl border border-line bg-surface p-6">
+          <div role="alert">
+            <p className="font-medium text-danger">Detail template gagal dimuat</p>
+            <p className="mt-2 text-sm text-text">{loadError}</p>
+            <p className="text-sm text-muted">Muat ulang detail sebelum menyimpan perubahan.</p>
+          </div>
+          <div className="flex gap-3">
+            <Button type="button" variant="outline" onClick={backToList}>Kembali</Button>
+            <Button type="button" onClick={retry} className="bg-navy800 hover:bg-navy700">Coba Lagi</Button>
+          </div>
+        </div>
+      ) : (
+      <>
       <div className="grid grid-cols-1 gap-4 items-stretch lg:grid-cols-[220px_minmax(0,1fr)_280px]">
         <TemplateToolbox tools={meta.tools} onAddTool={addComponent} />
 
@@ -153,6 +173,8 @@ export function TemplateBuilderView({ templateId }: TemplateBuilderViewProps) {
         description={description}
         components={components}
       />
+      </>
+      )}
     </div>
   );
 }
