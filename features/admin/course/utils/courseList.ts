@@ -19,21 +19,29 @@ export function courseBreadcrumbLabels(courses: CourseData[]): Record<string, st
   return Object.fromEntries(courses.map((course) => [entityKey("course", course.id), course.title]));
 }
 
-type SectionLike = { sub_sections?: { id: number }[] };
+export function courseTemplateHref(pathname: string): string {
+  const role = pathname.split("/")[2] === "superadmin" ? "superadmin" : "admin";
+  return `/dashboard/${role}/template`;
+}
 
-// BE mengirim objek {final_quiz_section_id, sections}, bukan array: for...of melempar TypeError,
-// sehingga preview selalu memakai first_article_id (perilaku lama, fix/ terpisah).
+function ordered(items: unknown) {
+  if (!Array.isArray(items)) return [];
+  return items.filter(item => item && typeof item === "object")
+    .sort((a, b) => (a.sort_order ?? Infinity) - (b.sort_order ?? Infinity));
+}
+
 export function firstSubSectionId(data: unknown): number | null {
-  const sections = (data || []) as SectionLike[];
-  for (const section of sections) {
-    const first = section.sub_sections?.[0];
+  const sections = data && typeof data === "object" && "sections" in data ? data.sections : data;
+  for (const section of ordered(sections)) {
+    const first = ordered(section.sub_sections).find(sub => Number.isSafeInteger(sub.id) && sub.id > 0);
     if (first) return first.id;
   }
   return null;
 }
 
-export function coursePreviewHref(course: CourseData, previewIds: PreviewSubSectionIds): string {
-  return `/kursus/${course.id}/sub-section/${previewIds[course.id] || course.first_article_id}`;
+export function coursePreviewHref(course: CourseData, previewIds: PreviewSubSectionIds): string | null {
+  const id = previewIds[course.id];
+  return id ? `/kursus/${course.id}/sub-section/${id}` : null;
 }
 
 export function listRange(currentPage: number, pageSize: number, count: number, total: number): string {

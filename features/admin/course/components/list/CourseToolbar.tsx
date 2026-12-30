@@ -1,9 +1,12 @@
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { courseTemplateHref } from "../../utils/courseList";
 import type { ChangeEventHandler } from "react";
 import { RiAddLine, RiLayoutLine, RiSearchLine } from "@remixicon/react";
 import { primary, secondary } from "../styles";
 
 export function CourseToolbar({ onSearchChange }: { onSearchChange: ChangeEventHandler<HTMLInputElement> }) {
+  const pathname = usePathname();
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
@@ -17,7 +20,7 @@ export function CourseToolbar({ onSearchChange }: { onSearchChange: ChangeEventH
           <input id="table-search" type="search" placeholder="Ketik judul kursus" onChange={onSearchChange}
             className="h-10 w-full rounded-lg border border-line bg-slate-50 pl-9 pr-3 text-sm placeholder:text-muted-foreground focus:border-navy700 focus:outline-none focus:ring-2 focus:ring-navy100" />
         </div>
-        <Link href="/dashboard/admin/template" className={secondary}><RiLayoutLine size={16} aria-hidden />Template</Link>
+        <Link href={courseTemplateHref(pathname)} className={secondary}><RiLayoutLine size={16} aria-hidden />Template</Link>
         <Link href="kursus/tambah" className={primary}>
           <RiAddLine size={18} aria-hidden /><span className="sr-only">Tambah </span>Kursus
         </Link>

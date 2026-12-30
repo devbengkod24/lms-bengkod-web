@@ -16,6 +16,7 @@ import {
   canListCourses,
   courseBreadcrumbLabels,
   coursePreviewHref,
+  courseTemplateHref,
   firstSubSectionId,
   toToolsList,
 } from "../features/admin/course/utils/courseList";
@@ -102,7 +103,7 @@ test("peran lain tidak mengirim request dan tidak mengubah daftar", async t => {
   assert.deepEqual(calls, []);
 });
 
-test("galat daftar diteruskan ke pemanggil (hook menelannya, perilaku lama)", async t => {
+test("galat daftar diteruskan ke pemanggil", async t => {
   respondByUrl(t, {});
   await assert.rejects(loadCourses({ search: "", page: 1, pageSize: 9 }, "admin"));
 });
@@ -114,20 +115,49 @@ test("hapus: pesan BE atau teks bawaan; galat diteruskan", async t => {
   await assert.rejects(removeCourse(5));
 });
 
-test("preview: respons BE berbentuk objek melempar TypeError, jadi selalu first_article_id (bug lama, dicatat)", async t => {
+test("preview: respons objek dan array mengarah ke materi pertama, bukan first_article_id", async t => {
   const tree = { final_quiz_section_id: null, sections: [{ id: 1, sub_sections: [{ id: 11 }] }] };
-  assert.throws(() => firstSubSectionId(tree), TypeError);
+  assert.equal(firstSubSectionId(tree), 11);
   const calls = respondByUrl(t, {
     "GET /api/v3/admin/sections?course_id=1": { data: tree },
-    "GET /api/v3/admin/sections?course_id=2": { data: tree },
+    "GET /api/v3/admin/sections?course_id=2": { data: tree.sections },
   });
-  assert.deepEqual(await loadPreviewSubSectionIds([course(1), course(2), course(3)]), {});
+  const ready: number[] = [];
+  const ids = await loadPreviewSubSectionIds([course(1), course(2), course(3)], id => ready.push(id));
+  assert.deepEqual(ids, { 1: 11, 2: 11 });
+  assert.deepEqual(ready, [1, 2]);
   assert.deepEqual(calls.map(call => call.url), [
     "/api/v3/admin/sections?course_id=1",
     "/api/v3/admin/sections?course_id=2",
     "/api/v3/admin/sections?course_id=3",
   ]);
-  assert.equal(coursePreviewHref(course(1), {}), "/kursus/1/sub-section/100");
+  assert.equal(coursePreviewHref(course(1), ids), "/kursus/1/sub-section/11");
+  assert.equal(coursePreviewHref(course(3), ids), null);
+});
+
+test("preview mengikuti sort_order bab dan materi tanpa mengubah data asal", () => {
+  const sections = [
+    { sort_order: 3, sub_sections: [{ id: 99 }] },
+    { sort_order: 1, sub_sections: [] },
+    { sort_order: 2, sub_sections: [{ id: 15, sort_order: 2 }, { id: 42, sort_order: 1 }] },
+  ];
+  assert.equal(firstSubSectionId(sections), 42);
+  assert.equal(firstSubSectionId({ sections }), 42);
+  assert.equal(sections[0].sort_order, 3);
+  assert.equal(sections[2].sub_sections[0].id, 15);
+});
+
+test("preview kosong atau rusak tidak membuat tautan palsu", () => {
+  for (const sections of [null, {}, [], [null], [{ sub_sections: [{ id: 0 }, {}] }]]) {
+    assert.equal(firstSubSectionId({ sections }), null);
+  }
+  assert.equal(coursePreviewHref(course(1), {}), null);
+});
+
+test("toolbar kursus membuka Template sesuai role aktif", () => {
+  for (const role of ["admin", "superadmin"]) {
+    assert.equal(courseTemplateHref(`/dashboard/${role}/kursus`), `/dashboard/${role}/template`);
+  }
 });
 
 test("preview: data array lama tetap dibaca; tanpa subbagian atau galat = null", async t => {
