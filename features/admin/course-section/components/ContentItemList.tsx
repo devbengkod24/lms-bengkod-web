@@ -2,6 +2,7 @@ import { Draggable, Droppable } from "@hello-pangea/dnd";
 import type { Section, SubSection } from "../types";
 import type { SectionPageState } from "../hooks/useSectionPage";
 import { ContentItemRow } from "./ContentItemRow";
+import { acceptsItem, acceptsMaterial } from "../utils/sectionDrag";
 
 interface ContentItemListProps {
   number: string;
@@ -16,6 +17,7 @@ export function ContentItemList({ number, page, section, subSection }: ContentIt
       <Droppable
         droppableId={`items-${subSection.id}`}
         type="ITEM"
+        isDropDisabled={!acceptsMaterial(section, page.finalQuizSectionId) || !acceptsItem(subSection)}
       >
         {(provided4) => (
           <div
@@ -23,7 +25,7 @@ export function ContentItemList({ number, page, section, subSection }: ContentIt
             ref={
               provided4.innerRef
             }
-            className="pl-2"
+            className="min-h-10 pl-2"
           >
             {subSection.items.map(
               (
@@ -32,6 +34,7 @@ export function ContentItemList({ number, page, section, subSection }: ContentIt
               ) => (
                 <Draggable
                   key={item.id}
+                  isDragDisabled={page.savingOrder}
                   draggableId={`item-${item.id}`}
                   index={
                     itemIndex
@@ -42,6 +45,9 @@ export function ContentItemList({ number, page, section, subSection }: ContentIt
               ),
             )}
             {provided4.placeholder}
+            {!subSection.items.length && page.dragLevel === "item" && (
+              <p className="py-2 text-sm text-muted">Letakkan subtopik di sini</p>
+            )}
           </div>
         )}
       </Droppable>

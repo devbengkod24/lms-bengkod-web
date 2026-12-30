@@ -20,7 +20,7 @@ export function useSectionPage() {
   const dialogs = useSectionDialogs();
   const actions = useSectionActions(courseId, tree, dialogs);
   const childActions = useSectionChildActions(tree, dialogs);
-  const { handleDragEnd } = useSectionDrag(courseId, tree);
+  const drag = useSectionDrag(courseId, tree);
   const labels = useCachedBreadcrumbLabels();
   const courseTitle = tree.courseTitle || labels[entityKey("course", courseId)];
   const [missingTitleId, setMissingTitleId] = useState<string>();
@@ -52,7 +52,7 @@ export function useSectionPage() {
   };
 
   return {
-    ...tree, ...dialogs, ...actions, ...childActions, handleDragEnd,
+    ...tree, ...dialogs, ...actions, ...childActions, ...drag,
     courseTitle, titleLoading, summary, preview, allOpen, toggleAll,
     listSections: tree.sections, hasSections: tree.sections.length > 0,
   };

@@ -3,6 +3,7 @@ import type { Section, SubSection } from "../types";
 import type { SectionPageState } from "../hooks/useSectionPage";
 import { ContentItemList } from "./ContentItemList";
 import { SubSectionRow } from "./SubSectionRow";
+import { acceptsItem } from "../utils/sectionDrag";
 
 interface SubSectionItemProps {
   number: string;
@@ -25,7 +26,8 @@ export function SubSectionItem({ number, page, section, subSection, subKey, prov
     >
       <SubSectionRow number={number} page={page} section={section} subSection={subSection} subKey={subKey} provided3={provided3} />
 
-      {expandedSubSections[subKey] && <ContentItemList number={number} page={page} section={section} subSection={subSection} />}
+      {(expandedSubSections[subKey] || (page.dragLevel === "item" && acceptsItem(subSection))) &&
+        <ContentItemList number={number} page={page} section={section} subSection={subSection} />}
     </div>
   );
 }

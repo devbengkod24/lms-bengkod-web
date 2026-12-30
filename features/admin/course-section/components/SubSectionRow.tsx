@@ -23,7 +23,7 @@ export function SubSectionRow({ number, page, section, subSection, subKey, provi
   return (
     <div className="flex flex-wrap items-center gap-2 py-2">
       <div className="flex min-w-0 flex-1 items-center gap-2 max-sm:basis-full">
-        <DragHandle provided={provided3} name={name} />
+        <DragHandle provided={provided3} name={name} onMove={step => page.moveToNeighbor("SUBSECTION", id, step)} />
         {!leaf && items.length > 0 ? (
           <ExpandButton name={name} expanded={Boolean(page.expandedSubSections[subKey])}
             toggle={() => page.handleToggleSubSection(subKey)} />

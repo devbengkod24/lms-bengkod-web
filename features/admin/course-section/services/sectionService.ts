@@ -15,6 +15,7 @@ import {
 import { getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { readCourseTitle } from "@/features/shared/kursus/form-builder/course-material";
 import type { OrderEntry, SectionTree } from "../types";
+import type { DragPlan } from "../utils/sectionDrag";
 
 type Created = { data?: { id?: number }; id?: number } | undefined;
 
@@ -76,4 +77,22 @@ export async function reorderSubSections(sectionId: number, order: OrderEntry[])
 
 export async function reorderContent(subSectionId: number, order: OrderEntry[]) {
   return getApiSuccessMessage(await patchReorderSubSubSections(subSectionId, order), "Urutan item berhasil diperbarui");
+}
+
+export async function persistOrder(type: string, changes: DragPlan["changes"]) {
+  const reorder = type === "SECTION" ? reorderSections
+    : type === "SUBSECTION" ? reorderSubSections : reorderContent;
+  let saved = 0;
+  let message = "";
+  try {
+    for (const change of changes) {
+      message = await reorder(change.parent, change.order);
+      saved++;
+    }
+    return { ok: true as const, message };
+  } catch (error) {
+    const status = error?.response?.status ?? error?.status;
+    const partial = saved > 0;
+    return { ok: false as const, error, status, partial, reload: partial || !status || status === 404 };
+  }
 }
