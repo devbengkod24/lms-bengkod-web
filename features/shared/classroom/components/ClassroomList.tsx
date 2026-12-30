@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { ToastContainer } from "@/features/shared/toast";
 import SkletonListKelas from "@/features/shared/skeletons/SkletonListKelas";
 import Pagination from "@/features/shared/components/PaginationCustom";
@@ -11,7 +12,10 @@ import { ClassroomToolbar } from "./ClassroomToolbar";
 
 export function ClassroomList({ model }: { model: ClassroomListModel }) {
   const { kelas, loading, error, isMobile, itemsPerPage, filters, pagination } = model;
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
+  if (!mounted) return <SkletonListKelas />;
   if (loading && (model.role === "lecture" || model.role === "assistant" || model.teachingRole)) {
     return (
       <div role="status" className="space-y-5 motion-safe:animate-pulse">
