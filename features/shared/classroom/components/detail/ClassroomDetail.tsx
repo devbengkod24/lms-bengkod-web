@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import "react-toastify/dist/ReactToastify.css";
 import SkeletonFreeDetail from "@/features/shared/skeletons/SkeletonFreeDetail";
@@ -24,7 +25,22 @@ export function ClassroomDetail({ model, adminPremium, assistantPremium, lecture
     }
     return <SkeletonFreeDetail />;
   }
-  if (error) return <p>{model.role_user === "lecture" ? error : "Kelas Tidak ditemukan"}</p>;
+  if (error) {
+    const backHref =
+      model.role_user === "lecture"
+        ? "/dashboard/dosen/kelas"
+        : model.role_user === "assistant"
+          ? "/dashboard/asisten/kelas"
+          : "/dashboard/admin/kelas";
+    return (
+      <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white p-6 text-center">
+        <p className="text-base font-medium text-gray-800">{error}</p>
+        <Link href={backHref} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+          Kembali ke Daftar Kelas
+        </Link>
+      </div>
+    );
+  }
 
   const firstKelas = kelas[0];
   const isFreeClass = (firstKelas?.classroom as any)?.is_free === true;

@@ -52,16 +52,25 @@ export function useClassroomDetail({ classroomId, role_user, access }: UseClassr
   const detailSearch = role_user === "lecture" ? "" : searchTerm;
   const detailPage = role_user === "lecture" ? 1 : currentPage;
   const fetchClassrooms = useCallback(async () => {
+    if (!/^\d+$/.test(classroomId)) {
+      setError("Kelas tidak ditemukan.");
+      setLoading(false);
+      return;
+    }
     try {
       const { assignments, detail } = requestClassroomDetail(
         classroomId, role_user, detailSearch, detailPage, ITEMS_PER_PAGE,
       );
-      const response = await detail;
+      const [detailResult, assignmentResult] = await Promise.allSettled([detail, assignments]);
+      if (detailResult.status === "rejected") {
+        throw detailResult.reason;
+      }
+      const response = detailResult.value;
       const rawData = response.data?.data ?? response.data;
       const classroom = rawData.classroom ?? rawData;
       setIsFreeClass(classroom?.is_free === true);
 
-      const assignmentResponse = await assignments;
+      const assignmentResponse = assignmentResult.status === "fulfilled" ? assignmentResult.value : null;
 
       const transformedData = await mapClassroomDetail(rawData);
       setKelas([transformedData]);
@@ -73,8 +82,15 @@ export function useClassroomDetail({ classroomId, role_user, access }: UseClassr
       const assignmentRaw = assignmentResponse.data?.data ?? assignmentResponse.data;
       setTugas(Array.isArray(assignmentRaw) ? assignmentRaw : []);
       setTotalPages(assignmentResponse.data?.meta?.pagination?.total_pages ?? 1);
-    } catch (err) {
-      setError(role_user === "lecture" ? lectureDetailError(err) : "Failed to fetch classrooms");
+    } catch (err: any) {
+      const status = err?.response?.status;
+      if (status === 403) {
+        setError("Anda tidak memiliki akses ke kelas ini.");
+      } else if (status === 404) {
+        setError("Kelas tidak ditemukan.");
+      } else {
+        setError(role_user === "lecture" ? lectureDetailError(err) : "Gagal memuat detail kelas.");
+      }
     } finally {
       setLoading(false);
     }
