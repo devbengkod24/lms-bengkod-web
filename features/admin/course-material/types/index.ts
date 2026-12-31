@@ -29,7 +29,7 @@ export type QuizQuestionInput = {
   correctAnswer?: unknown;
 };
 export type QuizConfigInput = { max_attempts?: number | null; duration_minutes?: number | null; passing_grade?: number | null };
-export type TugasBlockInput = { builder_field_id?: number | null; type: string; content?: unknown; points?: number; is_locked?: boolean };
+export type TugasBlockInput = { builder_field_id?: number | null; type: string; content?: unknown; points?: number; is_required?: boolean; is_locked?: boolean };
 
 export type CategoryType = "article" | "task" | "quiz" | "assignment" | "tugas";
 
