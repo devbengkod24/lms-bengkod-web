@@ -20,8 +20,8 @@ export function useSectionDrag(courseId: string, tree: SectionTreeState) {
     busy.current = true;
     setSavingOrder(true);
     setSections(plan.sections);
-    if (plan.changes.length > 1) {
-      const target = plan.changes[0].parent;
+    if (plan.crossParent) {
+      const target = plan.target.parent;
       const chapter = move.type === "SUBSECTION" ? target
         : sections.find(s => s.subSections.some(sub => sub.id === target))?.id;
       tree.setExpandedSections(prev => ({ ...prev, [chapter]: true }));
@@ -30,17 +30,17 @@ export function useSectionDrag(courseId: string, tree: SectionTreeState) {
       }
     }
     try {
-      const result = await persistOrder(move.type, plan.changes);
+      const result = await persistOrder(move.type, plan.target);
       if (result.ok === true) {
         toast.success(result.message);
         return;
       }
       setSections(sections);
-      const { status, error, partial, reload } = result;
+      const { status, error, reload } = result;
       const message = status === 404 ? "Materi atau tujuannya tidak ditemukan."
         : status === 422 ? "Urutan atau tujuan materi tidak valid."
         : getApiErrorMessage(error, "Gagal menyimpan urutan. Periksa koneksi dan coba lagi.");
-      toast.error(partial ? "Urutan baru tersimpan sebagian. Memuat ulang silabus dari server." : message);
+      toast.error(message);
       if (reload) await tree.fetchData();
     } finally {
       busy.current = false;

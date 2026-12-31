@@ -5,7 +5,7 @@ import { inList, toOrderPayload } from "./sectionTree";
 export type Move = Pick<DropResult, "draggableId" | "source" | "destination" | "type">;
 type Group<T> = { id: number; entries: T[] };
 type Change = { parent: number; order: OrderEntry[] };
-export type DragPlan = { sections: Section[]; changes: Change[] };
+export type DragPlan = { sections: Section[]; target: Change; crossParent: boolean };
 
 export function acceptsMaterial(section: Section, finalId: number | null) {
   return section.type === "SECTION" && section.id !== finalId;
@@ -38,16 +38,14 @@ function transfer<T extends OrderEntry>(
   remaining.splice(source.index, 1);
   const target = same ? remaining : [...to.entries];
   target.splice(index, 0, original);
-  const changes: Change[] = [];
-  const apply = (parent: number, entries: T[]) => {
-    const numbered = entries.map((entry, i) => ({ ...entry, sort_order: i + 1 }));
-    sections = replace(sections, parent, numbered);
-    changes.push({ parent, order: toOrderPayload(numbered) });
+  const renumber = (entries: T[]) => entries.map((entry, i) => ({ ...entry, sort_order: i + 1 }));
+  const updated = replace(sections, to.id, renumber(target));
+  // QA-03: server merapikan asal secara atomik. FE hanya menyesuaikan daftar asal di UI.
+  return {
+    sections: same ? updated : replace(updated, from.id, renumber(remaining)),
+    target: { parent: to.id, order: toOrderPayload(target) },
+    crossParent: !same,
   };
-  // PATCH tujuan memindahkan relasi. Setelah itu rapikan urutan asal, termasuk daftar kosong.
-  apply(to.id, target);
-  if (!same) apply(from.id, remaining);
-  return { sections, changes };
 }
 
 export function planDrag(sections: Section[], finalId: number | null, courseId: number, move: Move) {

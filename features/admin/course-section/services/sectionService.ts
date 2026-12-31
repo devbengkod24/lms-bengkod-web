@@ -79,20 +79,14 @@ export async function reorderContent(subSectionId: number, order: OrderEntry[]) 
   return getApiSuccessMessage(await patchReorderSubSubSections(subSectionId, order), "Urutan item berhasil diperbarui");
 }
 
-export async function persistOrder(type: string, changes: DragPlan["changes"]) {
+export async function persistOrder(type: string, target: DragPlan["target"]) {
   const reorder = type === "SECTION" ? reorderSections
     : type === "SUBSECTION" ? reorderSubSections : reorderContent;
-  let saved = 0;
-  let message = "";
   try {
-    for (const change of changes) {
-      message = await reorder(change.parent, change.order);
-      saved++;
-    }
+    const message = await reorder(target.parent, target.order);
     return { ok: true as const, message };
   } catch (error) {
     const status = error?.response?.status ?? error?.status;
-    const partial = saved > 0;
-    return { ok: false as const, error, status, partial, reload: partial || !status || status === 404 };
+    return { ok: false as const, error, status, reload: !status || status === 404 };
   }
 }
