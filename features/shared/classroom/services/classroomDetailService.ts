@@ -37,7 +37,7 @@ export function requestClassroomDetail(
 
 export async function loadLectureAssignments(classroomId: string, search: string, page: number, limit: number) {
   const params = new URLSearchParams({ search, page: String(page), per_page: String(limit) });
-  const response = await createRequest(`/api/v1/lecture/classrooms/${classroomId}/assignments?${params}`);
+  const response = await createRequest(`/api/v3/assistant/classrooms/${classroomId}/assignments?${params}`);
   const totalPages = response?.meta?.pagination?.total_pages;
   if (!Array.isArray(response?.data) || !Number.isInteger(totalPages)) {
     throw new Error("Respons tugas dosen tidak valid");
