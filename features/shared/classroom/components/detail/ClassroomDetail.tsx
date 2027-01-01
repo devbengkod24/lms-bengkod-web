@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import "react-toastify/dist/ReactToastify.css";
@@ -18,6 +19,7 @@ interface Props {
 }
 
 export function ClassroomDetail({ model, adminPremium, assistantPremium, lecturerPremium, dialogs }: Props) {
+  const pathname = usePathname();
   const { loading, error, kelas, isFreeClass: isFreeClassFromHook } = model;
   if (loading) {
     if (isFreeClassFromHook === false) {
@@ -31,7 +33,7 @@ export function ClassroomDetail({ model, adminPremium, assistantPremium, lecture
         ? "/dashboard/dosen/kelas"
         : model.role_user === "assistant"
           ? "/dashboard/asisten/kelas"
-          : "/dashboard/admin/kelas";
+          : pathname.startsWith("/dashboard/superadmin/") ? "/dashboard/superadmin/kelas" : "/dashboard/admin/kelas";
     return (
       <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white p-6 text-center">
         <p className="text-base font-medium text-gray-800">{error}</p>
