@@ -35,12 +35,12 @@ function SectionContent({ page }: { page: SectionPageState }) {
   return (
     <>
       {hasSections ? (
-        <DragDropContext onDragEnd={handleDragEnd}>
+        <DragDropContext onBeforeCapture={page.beforeCapture} onDragEnd={handleDragEnd}>
           <Droppable droppableId="sections" type="SECTION">
             {provided => (
               <div {...provided.droppableProps} ref={provided.innerRef}>
                 {listSections.map((section, index) => (
-                  <Draggable key={section.id} draggableId={`section-${section.id}`} index={index}>
+                  <Draggable key={section.id} draggableId={`section-${section.id}`} index={index} isDragDisabled={page.savingOrder}>
                     {(drag, snapshot) => <SectionItem page={page} section={section} providedDraggable={drag} snapshot={snapshot} />}
                   </Draggable>
                 ))}

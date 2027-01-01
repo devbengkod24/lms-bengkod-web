@@ -10,9 +10,18 @@ export const danger = `${button} bg-danger font-semibold text-white hover:bg-red
 export const badge = "inline-flex shrink-0 items-center rounded-md px-2 py-1 text-xs font-semibold";
 export const icon = "inline-grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg text-muted-foreground hover:bg-navy50 hover:text-navy800 focus-visible:ring-2 focus-visible:ring-navy700 max-sm:size-11";
 
-export function DragHandle({ provided, name }: { provided: DraggableProvided; name: string }) {
+export function DragHandle({ provided, name, onMove }: {
+  provided: DraggableProvided; name: string; onMove?: (step: number) => void;
+}) {
   return (
     <div {...provided.dragHandleProps} aria-label={`Urutkan ${name}`}
+      title={onMove ? "Alt + panah atas/bawah untuk pindah ke kelompok sebelumnya/berikutnya" : undefined}
+      aria-keyshortcuts={onMove ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
+      onKeyDown={event => {
+        if (!onMove || !event.altKey || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
+        event.preventDefault();
+        onMove(event.key === "ArrowUp" ? -1 : 1);
+      }}
       className="grid h-9 w-6 shrink-0 cursor-grab place-items-center rounded-md text-muted-foreground hover:bg-navy50 focus-visible:ring-2 focus-visible:ring-navy700 max-sm:size-11">
       <RiDraggable size={16} aria-hidden />
     </div>

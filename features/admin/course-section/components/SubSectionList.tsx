@@ -2,6 +2,7 @@ import { Draggable, Droppable } from "@hello-pangea/dnd";
 import type { Section } from "../types";
 import type { SectionPageState } from "../hooks/useSectionPage";
 import { SubSectionItem } from "./SubSectionItem";
+import { acceptsMaterial } from "../utils/sectionDrag";
 
 interface SubSectionListProps {
   page: SectionPageState;
@@ -14,6 +15,7 @@ export function SubSectionList({ page, section }: SubSectionListProps) {
       <Droppable
         droppableId={`subsections-${section.id}`}
         type="SUBSECTION"
+        isDropDisabled={!acceptsMaterial(section, page.finalQuizSectionId)}
       >
         {(provided2) => (
           <div
@@ -29,6 +31,7 @@ export function SubSectionList({ page, section }: SubSectionListProps) {
                     key={subSection.id}
                     draggableId={`subsection-${subSection.id}`}
                     index={subIndex}
+                    isDragDisabled={page.savingOrder}
                   >
                     {(provided3, snapshot3) => <SubSectionItem number={`${page.summary.numbers.get(section.id)}.${subIndex + 1}`} page={page} section={section} subSection={subSection} subKey={subKey} provided3={provided3} snapshot3={snapshot3} />}
                   </Draggable>
