@@ -7,6 +7,7 @@ export interface Block {
   content: string;
   order: number;
   points: number;
+  is_required?: boolean;
   is_locked?: boolean;
 }
 
@@ -31,6 +32,7 @@ export type ApiField = {
   content?: string | null;
   sort_order?: number;
   points?: number;
+  is_required?: boolean;
   is_locked?: boolean;
   file_name?: string;
   file_url?: string;
@@ -75,6 +77,7 @@ export function fieldsToBlocks(fields: ApiField[], templateOffset?: number, now 
       content: !content.trim() || /^(null|undefined)$/i.test(content) ? " " : content,
       order: template ? templateOffset + index : field.sort_order || index,
       points: locked ? 0 : field.points ?? 0,
+      is_required: field.is_required ?? false,
       is_locked: locked,
     };
   });

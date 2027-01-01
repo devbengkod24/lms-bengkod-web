@@ -68,7 +68,7 @@ export function toTugasFields(blocks: TugasBlockInput[]) {
       content: isFileType ? (fileConfig.content || content) : content,
       points: block.points || 0,
       sort_order: idx + 1,
-      is_required: false,
+      is_required: block.is_required ?? false,
       is_locked: block.is_locked ?? false,
       ...(isFileType
         ? {

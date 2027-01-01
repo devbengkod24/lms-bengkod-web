@@ -31,7 +31,7 @@ const draft = { title: "Latihan", blocks: [text, file], assignmentType: "uts" as
 
 test("API mempertahankan ID, urutan dan kunci serta menormalkan isi kosong", () => {
   const [first, second] = fieldsToBlocks(fields);
-  assert.deepEqual(first, { ...text, id: "block_7", order: 1, points: 0, is_locked: true });
+  assert.deepEqual(first, { ...text, id: "block_7", order: 1, points: 0, is_required: false, is_locked: true });
   assert.equal(second.builder_field_id, 9);
   assert.equal(second.content, " ");
   assert.equal(second.is_locked, false);
