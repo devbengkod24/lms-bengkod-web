@@ -7,7 +7,7 @@ import { CourseImageThumbnail } from "./CourseImageThumbnail";
 
 interface CourseCardProps {
   course: CourseData;
-  previewHref: string;
+  previewHref: string | null;
   onOpenSection: (url: string) => void;
   onDelete: (id: number, title: string) => void;
 }

@@ -20,11 +20,17 @@ export async function loadFirstSubSectionId(courseId: number): Promise<number | 
 }
 
 // Berurutan satu per satu, sama dengan perilaku lama.
-export async function loadPreviewSubSectionIds(courses: CourseData[]): Promise<PreviewSubSectionIds> {
+export async function loadPreviewSubSectionIds(
+  courses: CourseData[],
+  onReady?: (courseId: number, subId: number) => void,
+): Promise<PreviewSubSectionIds> {
   const ids: PreviewSubSectionIds = {};
   for (const course of courses) {
     const subSectionId = await loadFirstSubSectionId(course.id);
-    if (subSectionId) ids[course.id] = subSectionId;
+    if (subSectionId) {
+      ids[course.id] = subSectionId;
+      onReady?.(course.id, subSectionId);
+    }
   }
   return ids;
 }

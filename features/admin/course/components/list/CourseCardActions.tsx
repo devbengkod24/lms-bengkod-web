@@ -4,7 +4,7 @@ import type { CourseData } from "../../types";
 
 interface CourseCardActionsProps {
   course: CourseData;
-  previewHref: string;
+  previewHref: string | null;
   onOpenSection: (url: string) => void;
   onDelete: (id: number, title: string) => void;
 }
@@ -19,10 +19,17 @@ export function CourseCardActions({ course, previewHref, onOpenSection, onDelete
         title="Kelola silabus" aria-label={`Kelola silabus ${course.title}`}>
         <RiFileListLine size={16} aria-hidden />
       </button>
-      <a href={previewHref} target="_blank" rel="noopener noreferrer" className={action}
-        title="Pratinjau materi" aria-label={`Pratinjau materi ${course.title} (tab baru)`}>
-        <RiEyeLine size={16} aria-hidden />
-      </a>
+      {previewHref ? (
+        <a href={previewHref} target="_blank" rel="noopener noreferrer" className={action}
+          title="Pratinjau materi" aria-label={`Pratinjau materi ${course.title} (tab baru)`}>
+          <RiEyeLine size={16} aria-hidden />
+        </a>
+      ) : (
+        <button type="button" disabled className={`${icon} cursor-not-allowed border-line text-subtle`}
+          title="Pratinjau belum tersedia" aria-label={`Pratinjau ${course.title} belum tersedia`}>
+          <RiEyeLine size={16} aria-hidden />
+        </button>
+      )}
       <Link href={`kursus/${course.id}/edit`} className={action} title="Edit kursus" aria-label={`Edit ${course.title}`}>
         <RiEditLine size={16} aria-hidden />
       </Link>

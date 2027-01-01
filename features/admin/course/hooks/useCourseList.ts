@@ -10,6 +10,7 @@ export function useCourseList() {
   const role = Cookies.get("user_role");
 
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
   const [listCourses, setListCourses] = useState<CourseResponse>();
   const [previewSubSectionIds, setPreviewSubSectionIds] = useState<PreviewSubSectionIds>({});
   const [searchTerm, setSearchTerm] = useState("");
@@ -29,28 +30,33 @@ export function useCourseList() {
     return () => clearTimeout(timer);
   }, [searchTerm, query]);
 
-  // Perilaku lama: tanpa token melempar di luar try (skeleton terus), galat lain ditelan.
   const fetchData = useCallback(async () => {
-    if (!accessToken) {
-      throw new Error("Access token not found");
-    }
     const request = ++latest.current;
     setRefreshing(true);
+    setError("");
     try {
-      const response = await loadCourses({ search: query, page: currentPage, pageSize: COURSE_PAGE_SIZE }, role);
-      if (response && request === latest.current) {
-        setListCourses(response);
-        setIsLoading(false);
+      if (!accessToken) {
+        setError("Sesi tidak tersedia. Silakan masuk kembali.");
+        return;
       }
+      const response = await loadCourses({ search: query, page: currentPage, pageSize: COURSE_PAGE_SIZE }, role);
+      if (request !== latest.current) return;
+      if (!Array.isArray(response?.data)) throw new Error("Invalid course data");
+      setPreviewSubSectionIds({});
+      setListCourses(response);
     } catch {
-      // B3 tetap mengikuti perilaku lama.
+      if (request === latest.current) setError("Daftar kursus gagal dimuat. Periksa koneksi dan coba lagi.");
     } finally {
-      if (request === latest.current) setRefreshing(false);
+      if (request === latest.current) {
+        setIsLoading(false);
+        setRefreshing(false);
+      }
     }
   }, [role, query, accessToken, currentPage]);
 
   useEffect(() => {
     fetchData();
+    return () => { latest.current += 1; };
   }, [fetchData]);
 
   useEffect(() => {
@@ -60,19 +66,24 @@ export function useCourseList() {
 
   useEffect(() => {
     if (!listCourses?.data) return;
-    loadPreviewSubSectionIds(listCourses.data).then(setPreviewSubSectionIds);
+    let cancelled = false;
+    loadPreviewSubSectionIds(listCourses.data, (id, subId) => {
+      if (!cancelled) setPreviewSubSectionIds(prev => ({ ...prev, [id]: subId }));
+    });
+    return () => { cancelled = true; };
   }, [listCourses]);
 
   return {
     isLoading,
+    error,
     courses: listCourses?.data ?? [],
     previewSubSectionIds,
     handleSearchChange,
     refresh: fetchData,
     currentPage,
     setCurrentPage,
-    totalPages: listCourses?.meta.pagination.total_pages ?? 1,
-    total: listCourses?.meta.pagination.total,
+    totalPages: listCourses?.meta?.pagination?.total_pages ?? 1,
+    total: listCourses?.meta?.pagination?.total,
     refreshing,
     searching: Boolean(query.trim()),
   };
