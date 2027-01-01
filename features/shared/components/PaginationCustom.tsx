@@ -86,6 +86,8 @@ const Pagination: React.FC<PaginationProps> = ({
           <ul className="inline-flex -space-x-px rtl:space-x-reverse text-xs h-7 ms-12">
             <li>
               <button
+                type="button"
+                aria-label="Halaman sebelumnya"
                 onClick={() => setCurrentPage(Math.max(currentPage - 1, 1))}
                 className="flex items-center justify-center w-7 h-7 ms-0 leading-tight text-neutral3 bg-white border border-gray-300 rounded-s-lg hover:bg-gray-100 hover:text-neutral2 text-xs disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={currentPage === 1}
@@ -119,6 +121,8 @@ const Pagination: React.FC<PaginationProps> = ({
 
             <li>
               <button
+                type="button"
+                aria-label="Halaman berikutnya"
                 onClick={() =>
                   setCurrentPage(Math.min(currentPage + 1, totalPages))
                 }
