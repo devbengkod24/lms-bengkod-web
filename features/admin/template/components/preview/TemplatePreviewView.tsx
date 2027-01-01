@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
+import { templateListUrl } from "../../utils/templateAccess";
 import { getDetailTemplate } from "@/app/api/admin/template-builder";
 import { renderField, type ApiField } from "./renderField";
 
@@ -22,6 +23,7 @@ interface TemplateDetail {
 export function TemplatePreviewView() {
   const params = useParams();
   const router = useRouter();
+  const listUrl = templateListUrl(usePathname());
   const id = (params.id as string) || "";
 
   const [template, setTemplate] = useState<TemplateDetail | null>(null);
@@ -95,7 +97,7 @@ export function TemplatePreviewView() {
           Template tidak ditemukan
         </p>
         <button
-          onClick={() => router.push("/dashboard/admin/template")}
+          onClick={() => router.push(listUrl)}
           className="px-4 py-2 bg-primary1 text-white rounded-lg hover:bg-primary2 transition-colors text-sm font-medium"
         >
           Kembali

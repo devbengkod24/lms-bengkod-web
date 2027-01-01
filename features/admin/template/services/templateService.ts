@@ -12,6 +12,7 @@ import type {
   TemplatePaginationMeta,
 } from "../types";
 import type { BuilderComponent, BuilderComponentType } from "../types/builder";
+import { validateTemplateDetail } from "../utils/templateAccess";
 
 const TYPE_TO_CATEGORY: Record<string, TemplateCategory> = {
   QUIZ: "quiz",
@@ -99,7 +100,8 @@ export async function findTemplateDetail(id: number): Promise<{
   components: BuilderComponent[];
 }> {
   const res: any = await getDetailTemplate(id);
-  const d = res?.data ?? res ?? {};
+  const d = res?.data ?? res;
+  validateTemplateDetail(d, id);
   const rawType = String(d.type ?? "QUIZ").toUpperCase();
   const category = TYPE_TO_CATEGORY[rawType] ?? "quiz";
   const fields = Array.isArray(d.builder_fields) ? d.builder_fields : [];

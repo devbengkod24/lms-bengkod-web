@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "react-toastify";
 import { getApiErrorMessage, getApiSuccessMessage } from "@/app/lib/apiErrors";
 import { findTemplateDetail, saveBuilderTemplate } from "../services/templateService";
+import { canSaveTemplate, templateListUrl } from "../utils/templateAccess";
 import type { TemplateCategory } from "../types";
 import {
   COMP_DEFAULTS,
@@ -22,28 +23,33 @@ export function useTemplateBuilder(templateId?: number) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const role = pathname.split("/")[2] || "admin";
-  const listUrl = `/dashboard/${role}/template`;
+  const listUrl = templateListUrl(pathname);
 
   const rawCat = searchParams.get("category") as TemplateCategory | null;
   const initialCategory: TemplateCategory =
     rawCat === "quiz" || rawCat === "tugas" || rawCat === "artikel" ? rawCat : "quiz";
 
-  const isEditing = Boolean(templateId);
+  const isEditing = templateId !== undefined;
   const [category, setCategory] = useState<TemplateCategory>(initialCategory);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [components, setComponents] = useState<BuilderComponent[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const [isLoading, setIsLoading] = useState(isEditing);
+  const [loadedId, setLoadedId] = useState<number | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const ready = canSaveTemplate(templateId, loadedId);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   useEffect(() => {
-    if (!templateId) return;
+    if (templateId === undefined) return;
+    if (!Number.isSafeInteger(templateId) || templateId <= 0) {
+      setLoadError("ID template tidak valid.");
+      return;
+    }
     let cancelled = false;
-    setIsLoading(true);
     findTemplateDetail(templateId)
       .then((data) => {
         if (!cancelled) {
@@ -52,18 +58,21 @@ export function useTemplateBuilder(templateId?: number) {
           setCategory(data.category);
           setComponents(data.components);
           setSelectedId(data.components[0]?.id ?? null);
+          setLoadedId(templateId);
         }
       })
       .catch((err) => {
-        toast.error(getApiErrorMessage(err, "Gagal memuat detail template"));
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
+        if (!cancelled) setLoadError(getApiErrorMessage(err, "Gagal memuat detail template"));
       });
     return () => {
       cancelled = true;
     };
-  }, [templateId]);
+  }, [templateId, attempt]);
+
+  const retry = () => {
+    setLoadError("");
+    setAttempt((value) => value + 1);
+  };
 
   const addComponent = (type: BuilderComponentType) => {
     const def = COMP_DEFAULTS[type];
@@ -99,6 +108,7 @@ export function useTemplateBuilder(templateId?: number) {
   };
 
   const handleSave = async () => {
+    if (!ready || isSubmitting) return;
     if (!title.trim()) {
       toast.error("Nama template belum diisi");
       return;
@@ -130,7 +140,11 @@ export function useTemplateBuilder(templateId?: number) {
 
   return {
     isEditing,
-    isLoading,
+    isLoading: !ready && !loadError,
+    canSave: ready && !isSubmitting,
+    loadError,
+    retry,
+    backToList: () => router.push(listUrl),
     isSubmitting,
     category,
     title,
