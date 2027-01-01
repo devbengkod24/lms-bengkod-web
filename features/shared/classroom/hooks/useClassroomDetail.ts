@@ -52,29 +52,43 @@ export function useClassroomDetail({ classroomId, role_user, access }: UseClassr
   const detailSearch = role_user === "lecture" ? "" : searchTerm;
   const detailPage = role_user === "lecture" ? 1 : currentPage;
   const fetchClassrooms = useCallback(async () => {
+    if (!/^\d+$/.test(classroomId)) {
+      setError("Kelas tidak ditemukan.");
+      setLoading(false);
+      return;
+    }
+    if (role_user !== "lecture") setAssignmentStatus("loading");
     try {
       const { assignments, detail } = requestClassroomDetail(
         classroomId, role_user, detailSearch, detailPage, ITEMS_PER_PAGE,
       );
-      const response = await detail;
+      const [detailResult, assignmentResult] = await Promise.allSettled([detail, assignments]);
+      if (detailResult.status === "rejected") {
+        throw detailResult.reason;
+      }
+      const response = detailResult.value;
       const rawData = response.data?.data ?? response.data;
       const classroom = rawData.classroom ?? rawData;
       setIsFreeClass(classroom?.is_free === true);
 
-      const assignmentResponse = await assignments;
-
       const transformedData = await mapClassroomDetail(rawData);
       setKelas([transformedData]);
-      if (assignmentResponse === null) {
-        setError(null);
+      setError(null);
+      if (role_user === "lecture") return;
+
+      const responseData = assignmentResult.status === "fulfilled" ? assignmentResult.value?.data : null;
+      const rows = responseData?.data ?? responseData;
+      if (!Array.isArray(rows)) {
+        setTugas([]);
+        setTotalPages(0);
+        setAssignmentStatus("error");
         return;
       }
-
-      const assignmentRaw = assignmentResponse.data?.data ?? assignmentResponse.data;
-      setTugas(Array.isArray(assignmentRaw) ? assignmentRaw : []);
-      setTotalPages(assignmentResponse.data?.meta?.pagination?.total_pages ?? 1);
+      setTugas(rows);
+      setTotalPages(responseData?.meta?.pagination?.total_pages ?? 1);
+      setAssignmentStatus("ready");
     } catch (err) {
-      setError(role_user === "lecture" ? lectureDetailError(err) : "Failed to fetch classrooms");
+      setError(lectureDetailError(err));
     } finally {
       setLoading(false);
     }
@@ -127,8 +141,11 @@ export function useClassroomDetail({ classroomId, role_user, access }: UseClassr
   return {
     classroomId, role_user, chartOptions, currentDataInfo, totalPagesInfo,
     assignmentTotal,
-    assignmentStatus: role_user === "lecture" ? assignmentStatus : "ready" as const,
-    retryAssignments: () => setAssignmentAttempt(value => value + 1),
+    assignmentStatus,
+    retryAssignments: () => {
+      if (role_user === "lecture") setAssignmentAttempt(value => value + 1);
+      else void fetchClassrooms();
+    },
     kelas, tugas, loading, error, searchTerm, setSearchTerm, currentPage, setCurrentPage,
     currentPageInfo, setCurrentPageInfo, totalPages, activeSection, setActiveSection,
     isMobile, fetchClassrooms, today, isFreeClass,

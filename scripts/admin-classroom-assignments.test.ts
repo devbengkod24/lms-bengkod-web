@@ -16,7 +16,7 @@ const task = (id: number, title: string, type = "task", summary = true) => ({
 async function render(role: string, tugas: ReturnType<typeof task>[]) {
   const { PremiumAssignments } = await import("../features/shared/classroom/components/detail/assignments/PremiumAssignments");
   const item = { classroom: { id: 7 } } as unknown as DetailProps["item"];
-  const model = { role_user: role, tugas, isMobile: false } as unknown as ClassroomDetailModel;
+  const model = { role_user: role, tugas, assignmentStatus: "ready", isMobile: false } as unknown as ClassroomDetailModel;
   return renderToStaticMarkup(React.createElement(PremiumAssignments, { item, model }));
 }
 

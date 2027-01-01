@@ -62,3 +62,10 @@ test("tugas V1 memakai jumlah pengumpulan, tautan, halaman server dan tombol cob
   assert.match(html, /dari 6 tugas/);
   assert.match(await render("lecture", "tugas", false, true), /Coba lagi/);
 });
+
+test("asisten dapat mencoba lagi saat tugas gagal tanpa menampilkan baris lama", async () => {
+  const html = await render("assistant", "tugas", false, true);
+  assert.match(html, /Daftar tugas gagal dimuat/);
+  assert.match(html, /Coba lagi/);
+  assert.doesNotMatch(html, /Proyek/);
+});

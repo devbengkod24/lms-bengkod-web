@@ -48,9 +48,9 @@ export function PremiumAssignments({ item, model }: DetailProps) {
           </Link>
         </div>
       </div>
-      {lecturer && model.assignmentStatus === "loading" ? (
+      {model.assignmentStatus === "loading" ? (
         <p role="status" className="py-4 text-center text-sm">Memuat tugas...</p>
-      ) : lecturer && model.assignmentStatus === "error" ? (
+      ) : model.assignmentStatus === "error" ? (
         <p role="alert" className="py-4 text-center text-sm">
           Daftar tugas gagal dimuat.{" "}
           <button type="button" onClick={model.retryAssignments} className="font-semibold text-navy800 hover:underline">
@@ -71,13 +71,13 @@ export function PremiumAssignments({ item, model }: DetailProps) {
           ))}
         </DetailTable>
       )}
-      {lecturer ? (
-        model.assignmentStatus === "ready" && (model.totalPages > 1 || !rows.length) && (
+      {model.assignmentStatus === "ready" && (lecturer ? (
+        (model.totalPages > 1 || !rows.length) && (
           <Pager size={size} total={model.assignmentTotal} page={page} pages={model.totalPages} change={model.setCurrentPage} label="tugas" />
         )
       ) : (!assistant || !filtered.length || filtered.length > size) && (
         <Pager size={size} total={filtered.length} page={page} change={change} label="tugas" />
-      )}
+      ))}
     </div>
   );
 }
