@@ -3,7 +3,7 @@ import { createRequest } from "@/app/api/request";
 import { getApiErrorMessage } from "@/app/lib/apiErrors";
 import { getAdminDropdownStudents } from "@/app/api/admin/dropdown-select/dropdown";
 import { getAllClassroom } from "@/app/api/kelas";
-import type { ClassroomData, Assistant } from "@/app/interface/Kelas";
+import type { ClassroomData, Assistant, Assignment } from "@/app/interface/Kelas";
 import { getDetailClassroom, getDetailClassroomV3 } from "@/app/api/detailClassroom";
 import { getAssigmentAdmin, getAssigmentAssistant } from "@/app/api/penugasan";
 import { findAssistantData, getAllStudentData } from "@/app/api/manageUser";
@@ -37,12 +37,32 @@ export function requestClassroomDetail(
 
 export async function loadLectureAssignments(classroomId: string, search: string, page: number, limit: number) {
   const params = new URLSearchParams({ search, page: String(page), per_page: String(limit) });
-  const response = await createRequest(`/api/v1/lecture/classrooms/${classroomId}/assignments?${params}`);
-  const totalPages = response?.meta?.pagination?.total_pages;
-  if (!Array.isArray(response?.data) || !Number.isInteger(totalPages)) {
-    throw new Error("Respons tugas dosen tidak valid");
+  const response = await createRequest(`/api/v3/assistant/classrooms/${classroomId}/assignments?${params}`);
+  if (!Array.isArray(response?.data)) throw new Error("Respons tugas dosen tidak valid");
+  const tasks: Assignment[] = response.data.map((task: Assignment) => ({
+    ...task,
+    title: task.title ?? "Tanpa judul",
+    type: task.type ?? "task",
+    deadline: task.end_time ?? task.deadline,
+    student: task.submission_summary ? {
+      total_submitted: task.submission_summary.submitted,
+      student_need_to_submit: task.submission_summary.total_students,
+    } : task.student,
+  }));
+  const pagination = response.meta?.pagination;
+  if (Number.isInteger(pagination?.total_pages)) {
+    return { rows: tasks, totalPages: pagination.total_pages, total: pagination.total ?? tasks.length };
   }
-  return { rows: response.data, totalPages, total: response.meta.pagination.total ?? response.data.length };
+
+  // V3 mengirim seluruh tugas kelas tanpa metadata halaman.
+  const query = search.trim().toLowerCase();
+  const matches = tasks.filter(task => task.title.toLowerCase().includes(query));
+  const start = (page - 1) * limit;
+  return {
+    rows: matches.slice(start, start + limit),
+    totalPages: Math.ceil(matches.length / limit),
+    total: matches.length,
+  };
 }
 
 export function lectureDetailError(error: unknown) {
